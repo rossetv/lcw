@@ -268,7 +268,7 @@ test('a gate is written once the week reaches the mark of an unfinished run', ()
   assert.equal(gateFor({ ...state, status: 'paused', pausedReason: 'mark' }, { percentUsed: 90, resetsAt }, NOW).reason, 'mark')
 })
 
-test('a gate is written over one on disk only where that one has no reset time and the new one has', () => {
+test('a gate is written over one on disk only where that one has no reset time, or a later one, and the new one has one', () => {
   const resetsAt = '2026-11-22T14:00:00.000Z'
   const known = { reason: 'mark', markPercent: 75, usedPercent: 80, resetsAt, at: NOW }
   const unknown = { ...known, resetsAt: null }
@@ -277,6 +277,8 @@ test('a gate is written over one on disk only where that one has no reset time a
   assert.equal(replacesGate(unknown, known), true)
   assert.equal(replacesGate({ ...known, resetsAt: undefined }, known), true, 'one another program wrote without the field')
   assert.equal(replacesGate(known, { ...known, usedPercent: 90 }), false)
+  assert.equal(replacesGate(known, { ...known, resetsAt: '2026-11-20T14:00:00.000Z' }), true, 'another account whose week resets sooner')
+  assert.equal(replacesGate(known, { ...known, resetsAt: '2026-11-24T14:00:00.000Z' }), false)
   assert.equal(replacesGate(unknown, unknown), false)
   assert.equal(replacesGate({ reason: 'mark', unit: 'usd', retryAt: NOW }, known), false, 'a dollar gate')
   assert.equal(replacesGate(unknown, null), false)

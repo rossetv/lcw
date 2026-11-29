@@ -60,3 +60,16 @@ test('a reading that does not say when it was seen keeps the higher figure', () 
   assert.equal(mergeUsage(seen(80, 100), week(30, R)).sevenDay.percentUsed, 80)
   assert.equal(mergeUsage(seen(80, 100), week(90, R)).sevenDay.percentUsed, 90)
 })
+
+test('after a change of account, the newer reading stands whichever way the reset time moved', () => {
+  const old = seen(93, 100, R2)
+  const other = mergeUsage(old, seen(99, 200, R))
+  assert.deepEqual(other.sevenDay, { percentUsed: 99, resetsAt: R })
+  assert.equal(mergeUsage(other, seen(65, 150, R2)), other, 'an idle session from before the change does not bring the old account back')
+})
+
+test('a reading of a week that is over never replaces one of the running week, however recently it was seen', () => {
+  const now = Date.parse('2026-06-15T00:00:00.000Z')
+  const running = { ...seen(3, now - 1000, R2), at: now - 1000 }
+  assert.equal(mergeUsage(running, { ...seen(95, now, R), at: now }), running)
+})

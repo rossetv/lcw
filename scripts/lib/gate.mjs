@@ -53,7 +53,8 @@ function updateDefaultGate(paths, state, usage, now, money, intent, io) {
   if (on && state.status === 'paused' && state.pausedReason === 'human') return on // the human paused it, so no gate: resume evaluates the mark again
   const has = fs.existsSync(paths.gate)
   if (has && gateExpired(readJson(paths.gate), now)) return false // the mod wakes the session; only resume and mark remove it
-  const repair = !money && previous && !previous.unit && !Number.isFinite(Date.parse(previous.resetsAt ?? '')) && Date.parse(usage?.sevenDay?.resetsAt ?? '') > now
+  // a gate with no reset time, or a later one than the figure's (another account's week), takes the figure's
+  const repair = !money && previous && !previous.unit && !(Date.parse(previous.resetsAt ?? '') <= Date.parse(usage?.sevenDay?.resetsAt ?? '')) && Date.parse(usage?.sevenDay?.resetsAt ?? '') > now
   if (on && !has && money) {
     io.write(paths.gate, { reason: 'mark', unit: 'usd', markUsd: money.markUsd, usedUsd: money.spentUsd, retryAt: next0800(now), retried: false, at: now })
   } else if (on && (!has || repair)) {

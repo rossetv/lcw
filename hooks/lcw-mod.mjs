@@ -384,12 +384,12 @@ export function quotaWakeEvidence(gate, quota, now) {
   }
 }
 
-/** Whether a native usage gate can gain a known reset; dollar and external gates keep their own evidence. */
+/** Whether a native usage gate can gain a known or earlier reset; dollar and external gates keep their own evidence. */
 export function replacesGate(current, next) {
   if (!next) return false
   if (!current) return true
-  const known = (g) => Number.isFinite(Date.parse(g?.resetsAt ?? ''))
-  return !['usd', 'quota'].includes(current.unit) && !['usd', 'quota'].includes(next.unit) && !known(current) && known(next)
+  const reset = (g) => Date.parse(g?.resetsAt ?? '')
+  return !['usd', 'quota'].includes(current.unit) && !['usd', 'quota'].includes(next.unit) && Number.isFinite(reset(next)) && !(reset(current) <= reset(next))
 }
 
 /**

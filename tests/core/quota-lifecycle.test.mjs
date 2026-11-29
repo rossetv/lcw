@@ -503,6 +503,21 @@ test('native gate reconciliation fills a missing reset only from current evidenc
   })
 })
 
+test('a native gate moves to the figure\'s sooner reset, as after a change of account, so the run still wakes', async () => {
+  const f = fixture()
+  put(sessionFile(f.home, 'native'), { billing: 'subscription', quotaSelection: null })
+  const paths = { gate: `${f.home}/gate`, state: `${f.home}/state.json` }
+  const state = { driver: 'native', status: 'paused', pausedReason: 'mark', markPercent: 75 }
+  const gate = { reason: 'mark', markPercent: 75, usedPercent: 93, resetsAt: '2026-02-09T12:00:00.000Z', at: now - 1000 }
+  put(paths.state, state)
+  put(paths.gate, gate)
+  put(usageFile(f.home), { at: now, sevenDay: { percentUsed: 99, resetsAt: reset } })
+  withHome(f.home, () => {
+    assert.equal(reconcileGate(paths, gate, 'sync', now).hold, true)
+    assert.equal(readJson(paths.gate).resetsAt, reset)
+  })
+})
+
 test('legacy retries are serialized and never change run status or trust unsafe helper input', async () => {
   const f = fixture()
   const options = { ...f.options, session: 'native', env: { ...f.options.env, ANTHROPIC_BASE_URL: '' } }
