@@ -64,6 +64,10 @@ function engine(on: any, state: string, agents: { list: any[] }, drops = 0, kept
 
 const start = ($: any) => $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
 const sitting = (w: { prompts: string[] }) => w.prompts.filter((p) => /work is sitting/.test(p))
+const idle = (w: { prompts: string[] }) => w.prompts.filter((p) => /nothing in it is/.test(p))
+// A sweep whose only wave has merged: nothing is open, nothing is queued.
+const landed = (over: object = {}, waves: object[] = [{ n: 1, fixes: 2, status: 'shipped', merged: true, pr: 5 }]) =>
+  sweep({ sweep: { round: 3, prs: 'merged', approvedAt: NOW, hunt: { running: 0 }, waves }, ...over }, [])
 
 test('a wave of a sweep with no agent at work for ten minutes is put to the main loop, with how to record why, and the wave with an agent is not named', async ($, on) => {
   const w = engine(on, sweep(), { list: [worker('a2', 'Build the importer for wave 2')] })
@@ -181,4 +185,49 @@ test('the card says no agent is at work under a wave that has sat ten minutes, a
   expect(await band.find({ type: 'Text', text: /no agent at work/ })).toBeUndefined()
   expect(await band.find({ type: 'Text', text: /ships after the importer/ })).toBeDefined()
   await band.unmount()
+})
+
+test('a running sweep with no wave open or queued and no agent at work is told to carry on after ten minutes, and three times at most', async ($, on) => {
+  const w = engine(on, landed(), { list: [] })
+  await start($)
+  await w.pass(9)
+  expect(idle(w).length).toBe(0)
+  await w.pass(2)
+  expect(idle(w).length).toBe(1)
+  for (const fact of [/wave add/, /stages\/hunt\.md/, /pause human/]) expect(idle(w)[0]).toMatch(fact)
+  expect(sitting(w).length).toBe(0)
+  await w.pass(20)
+  expect(idle(w).length).toBe(1)
+  await w.pass(15)
+  expect(idle(w).length).toBe(2)
+  await w.pass(31)
+  expect(idle(w).length).toBe(3)
+  expect(idle(w)[2]).toMatch(/not be told this again/)
+  await w.pass(90)
+  expect(idle(w).length).toBe(3)
+})
+
+test('a sweep with an agent at work is not told it is idle', async ($, on) => {
+  const busy = engine(on, landed(), { list: [worker('h1', 'Hunt round 4: the player')] })
+  await start($)
+  await busy.pass(11)
+  await busy.pass(31)
+  expect(idle(busy).length).toBe(0)
+})
+
+test('a sweep whose next wave is queued gets the sitting notice, not the idle one', async ($, on) => {
+  const w = engine(on, landed({}, [{ n: 1, fixes: 2, status: 'shipped', merged: true, pr: 5 }, { n: 2, fixes: 1, status: 'queued', waits: 'needs the files of wave 1' }]), { list: [] })
+  await start($)
+  await w.pass(11)
+  expect(idle(w).length).toBe(0)
+  expect(sitting(w).length).toBe(1)
+  expect(sitting(w)[0]).toMatch(/Wave 2 has been queued for 1\d minutes; you recorded "needs the files of wave 1"/)
+})
+
+test('a paused sweep with nothing open is left alone', async ($, on) => {
+  const w = engine(on, landed({ status: 'paused', pausedReason: 'human' }), { list: [] })
+  await start($)
+  await w.pass(11)
+  await w.pass(31)
+  expect(idle(w).length).toBe(0)
 })

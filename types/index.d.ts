@@ -3,7 +3,7 @@
 export type LcwCompletion = Record<string, { at: number; tries: number; sent: boolean }>
 export type LcwCarry = { firstAt: number; kind: string; tries: number; dueAt: number | null }
 export type LcwNudged = Record<string, { at: number; times: number; tokens?: number }>
-export type LcwSat = { run?: string; waves?: Record<string, { since: number; queued: boolean; told?: number; mark?: string }>; last?: number; again?: number }
+export type LcwSat = { run?: string; waves?: Record<string, { since: number; queued: boolean; told?: number; mark?: string }>; last?: number; again?: number; idle?: { since: number; told?: number; count: number } | null }
 
 declare module 'claude-code' {
   interface PluginState {

@@ -17,7 +17,7 @@ import { activeQuota, CLAIM_MS, evaluateQuota, quotaOff, REFRESH_MS } from '../l
 import type { QuotaView } from '../lib/quota.mjs'
 import {
   addTotals, addUsage, buttons, carryDue, carryFailed, carryPrompt, completionPrompt, countsTurn, compactInstructions, cardMotion, cardPace, gateFor, isShown, layout, measureStep,
-  longNudges, nudgeable, quietCounts, reopenDue, reopenPrompt, replacesGate, resumePrompt, sittingPrompt, sittingWaves, stallNudges, stallPrompt, themeFrom, trackAgents, usageFrom, usdWakePrompt,
+  idlePrompt, idleSweep, longNudges, nudgeable, quietCounts, reopenDue, reopenPrompt, replacesGate, resumePrompt, sittingPrompt, sittingWaves, stallNudges, stallPrompt, themeFrom, trackAgents, usageFrom, usdWakePrompt,
   wakeable, wakeDue, wakePrompt, quotaWakeEvidence, quotaBilling, gateIdentity, waveOfBrief, isHuntBrief, briefOf,
 } from './lcw-mod.mjs'
 import type { CardAgent, Carry, Nudged, Row, Sat, Seen, Span, Told, Totals } from './lcw-mod.mjs'
@@ -773,12 +773,20 @@ async function pollAgents($: EngineInterface) {
     // agent's wave is still being read: after a reload every wave would look empty. Nor while the card shows the run
     // paused, as at its usage mark, where the state may still say running and no agent may start.
     const working = S.agents.filter((a) => !a.held)
+    const idleWas = S.sat.run === run.state.id ? S.sat.idle ?? null : null
     if (S.mode === 'paused') S.sat = {}
     else if (sweep && !working.some((a) => a.wave == null && S.waves[a.id] === undefined && (S.waveAsked[a.id] ?? 0) < WAVE_TRIES)) {
       const before = S.sat
       const sit = sittingWaves(run.state, S.agents, before, now)
-      S.sat = sit.sat
+      S.sat = { ...sit.sat, idle: idleWas }
       if (sit.due.length) void submitSoon($, sittingPrompt(sit.due, working.filter((a) => a.wave == null).length)).then((sent) => sent || retryLater($, () => unsit($, sit, before)))
+    }
+    // A sweep with no wave to name gets no sitting notice: with nothing open, nothing queued and nothing at work, it is
+    // told so, or it would stay as it is until the person asks why.
+    if (sweep && S.mode !== 'paused') {
+      const idle = idleSweep(run.state, working.length === 0 && !S.turnRunning, idleWas, now)
+      S.sat = { ...S.sat, idle: idle.idle }
+      if (idle.due) void submitSoon($, idlePrompt($.plugin.root, idle.due)).then((sent) => sent || retryLater($, () => { if (S.sat.idle === idle.idle) S.sat = { ...S.sat, idle: idleWas } }))
     }
   } else { S.nudged = {}; S.sat = {} }
   keepNotices($)

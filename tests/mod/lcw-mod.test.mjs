@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 
 import {
   addTotals, addUsage, agentTokens, buttons, cardMotion, cardPace, countsTurn, compactInstructions, gateFor, isShown, layout, reopenDue, reopenPrompt, resumePrompt,
-  longNudges, quietCounts, replacesGate, sittingPrompt, sittingWaves, stallNudges, stallPrompt, themeFrom, trackAgents, usageFrom, wakeDue, wakePrompt, waveOfBrief, isHuntBrief, briefOf,
+  idlePrompt, idleSweep, longNudges, quietCounts, replacesGate, sittingPrompt, sittingWaves, stallNudges, stallPrompt, themeFrom, trackAgents, usageFrom, wakeDue, wakePrompt, waveOfBrief, isHuntBrief, briefOf,
   measureStep, usdWakePrompt, carryDue, carryFailed, carryPrompt,
 } from '../../hooks/lcw-mod.mjs'
 import { buildView, renderCard } from '../../lib/card.mjs'
@@ -535,7 +535,51 @@ test('the notice names each wave, how long, what was recorded for it, and how to
   for (const fact of [/^LCW: work is sitting in this sweep\./, /wave 18 \(in Build, 12 minutes\) and wave 19 \(in Review, 58 minutes, as when you were last asked; you recorded "its screens need the player files", so see whether that still holds\)/,
     /start now whatever can run/, /lcw set waits="<why>" --wave <n>/, /Wave 24 has been queued for 135 minutes: see whether it can start now/, /2 agents are at work whose wave LCW could not read/]) assert.match(p, fact)
   const one = sittingPrompt([{ n: 24, queued: true, stage: '', waits: '', ms: 10 * MIN, again: false }])
-  assert.doesNotMatch(one, /No agent is at work|lcw set waits|could not read/)
+  assert.doesNotMatch(one, /No agent is at work|could not read|you recorded/)
+  assert.match(one, /lcw set waits="<why>" --wave 24/, 'a queued wave can say why it has not started')
+  const held = sittingPrompt([{ n: 24, queued: true, stage: '', waits: 'needs the player files of wave 23', ms: 40 * MIN, again: true }])
+  assert.match(held, /Wave 24 has been queued for 40 minutes; you recorded "needs the player files of wave 23", so see whether that still holds/)
+})
+
+test('a running sweep with nothing open, queued or at work is found idle after ten minutes, three times at most, thirty minutes apart', () => {
+  const shipped = { n: 1, status: 'shipped', merged: true }
+  const s = { id: 'run-1', status: 'running', sweep: { prs: 'merged', approvedAt: NOW, hunt: { running: 0 }, waves: [shipped] } }
+  let idle
+  const look = (minute, state = s, quiet = true) => { const r = idleSweep(state, quiet, idle, NOW + minute * MIN); idle = r.idle; return r.due }
+  assert.equal(look(0), null)
+  assert.equal(look(9), null)
+  assert.deepEqual(look(10), { ms: 10 * MIN, time: 1, most: 3 })
+  assert.equal(look(39), null, 'not again within thirty minutes')
+  assert.equal(look(40).time, 2)
+  assert.equal(look(70).time, 3)
+  assert.equal(look(200), null, 'three times in all')
+  // work that starts ends the count, and the ten minutes start again after it
+  assert.equal(look(201, s, false), null)
+  assert.equal(idle, null)
+  assert.equal(look(205), null)
+  assert.equal(look(215).time, 1)
+})
+
+test('a sweep is not idle while a wave is open or queued, hunters are out, its charter is not approved, or it is not running', () => {
+  const base = { prs: 'merged', approvedAt: NOW, hunt: { running: 0 }, waves: [{ n: 1, status: 'shipped', merged: true }] }
+  const idleAt = (state) => { const first = idleSweep(state, true, null, NOW); return idleSweep(state, true, first.idle, NOW + 60 * MIN).due }
+  assert.ok(idleAt({ id: 'r', status: 'running', sweep: base }))
+  for (const [why, state] of [
+    ['a running wave', { id: 'r', status: 'running', sweep: { ...base, waves: [{ n: 2, status: 'running', stage: 'Build' }] } }],
+    ['a queued wave', { id: 'r', status: 'running', sweep: { ...base, waves: [{ n: 2, status: 'queued' }] } }],
+    ['a shipped wave whose pull request has not merged', { id: 'r', status: 'running', sweep: { ...base, waves: [{ n: 1, status: 'shipped', merged: false }] } }],
+    ['hunters out', { id: 'r', status: 'running', sweep: { ...base, hunt: { running: 2 } } }],
+    ['a charter not yet approved', { id: 'r', status: 'running', sweep: { ...base, approvedAt: null } }],
+    ['a paused sweep', { id: 'r', status: 'paused', sweep: base }],
+    ['a build', { id: 'r', status: 'running' }],
+  ]) assert.equal(idleAt(state), null, why)
+})
+
+test('the idle notice says what to start, how to hold on the person\'s word, and when it is the last', () => {
+  const first = idlePrompt('/plugin', { ms: 12 * MIN, time: 1, most: 3 })
+  for (const fact of [/^LCW: this sweep is running and nothing in it is/, /nothing has been at work for 12 minutes/, /node "\/plugin\/scripts\/lcw\.mjs" wave add/, /stages\/hunt\.md/, /Ending the sweep/, /lcw\.mjs" pause human/]) assert.match(first, fact)
+  assert.doesNotMatch(first, /not be told this again/)
+  assert.match(idlePrompt('/plugin', { ms: 75 * MIN, time: 3, most: 3 }), /not be told this again/)
 })
 
 test('agents are counted quiet after five still minutes and stalled after fifteen, as the card marks them', () => {

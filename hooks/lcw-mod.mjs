@@ -3,6 +3,7 @@
 import { gateExpired } from '../lib/usage.mjs'
 import { MAX_AGE_MS } from '../lib/quota.mjs'
 import { thresholds as TH } from '../lib/theme.mjs'
+import { isOpenWave } from '../lib/banner.mjs'
 import { recordReading, next0800 } from '../lib/spend.mjs'
 import { settle, replied } from '../lib/billing.mjs'
 import { clip, dollars, len, tokens as tokenCount } from '../lib/format.mjs'
@@ -236,8 +237,36 @@ export function sittingPrompt(due, unplaced = 0) {
   return [
     'LCW: work is sitting in this sweep.',
     open.length && `No agent is at work for ${list(open.map(one))}. Look at what each is waiting for and whether that has happened, and start now whatever can run, beside the work already running: the person should never have to ask why a wave has no agent. Where a wave cannot move yet, record why in a few words the person would understand, lcw set waits="<why>" --wave <n>: the card shows it under that wave, and you are asked about the wave again only once a task has ended or a wave has moved.`,
-    ...queued.map((x) => `Wave ${x.n} has been queued for ${mins(x.ms)} minutes: see whether it can start now, as stages/plan.md says under "In a sweep".`),
+    ...queued.map((x) => `Wave ${x.n} has been queued for ${mins(x.ms)} minutes${x.waits ? `; you recorded "${x.waits}", so see whether that still holds` : ''}: see whether it can start now, as stages/plan.md says under "In a sweep". Where it cannot yet, record why, lcw set waits="<why>" --wave ${x.n}.`),
     unplaced > 0 && `${unplaced === 1 ? 'One agent is' : unplaced + ' agents are'} at work whose wave LCW could not read; ${unplaced === 1 ? 'it' : 'one of them'} may be working for a wave named here.`,
+  ].filter(Boolean).join(' ')
+}
+
+/**
+ * A running sweep with nothing in it: its charter is approved, no wave is open or queued, no hunt round has hunters
+ * out, and nothing has been at work (quiet: no agent, and no turn of the main session) for sitMs. The sitting notice
+ * needs a wave to name, so this is the one that speaks when there is none. It is said again every againMs while
+ * nothing starts, `most` times in all; work that starts ends the count.
+ * idle: {since, told, count} from the previous poll, or nothing.
+ */
+export function idleSweep(state, quiet, idle, now, sitMs = TH.waveSitsAfterMinutes * 6e4, againMs = TH.waveAskedAgainAfterMinutes * 6e4, most = 3) {
+  const sw = state?.sweep
+  const empty = !!sw?.approvedAt && state.status === 'running' && !!quiet && !(Number(sw.hunt?.running) > 0)
+    && !(sw.waves ?? []).some((w) => w.status === 'queued' || isOpenWave(state, w))
+  if (!empty) return { due: null, idle: null }
+  const rec = idle ?? { since: now, count: 0 }
+  if (now - rec.since < sitMs || rec.count >= most || (rec.told != null && now - rec.told < againMs)) return { due: null, idle: rec }
+  return { due: { ms: now - rec.since, time: rec.count + 1, most }, idle: { ...rec, told: now, count: rec.count + 1 } }
+}
+
+/** The prompt for a sweep that idleSweep found empty. It says what to do in full, since the session's skill text may be older than this. */
+export function idlePrompt(root, due) {
+  return [
+    `LCW: this sweep is running and nothing in it is: no wave is open, none is queued, and nothing has been at work for ${Math.floor(due.ms / 6e4)} minutes.`,
+    'A sweep ends as charter.md says or at the usage mark, and never so that the person can test what has shipped: tell them what to test, and carry on.',
+    `Do the first of these that holds. Something is known and is in no wave, such as an ask of the person's, a leftover, or a fix held for files that have since landed: queue it and start it (\`${cli(root)} wave add\`, then \`wave start\`). Otherwise, if the last hunt round sorted fixes, start the next round as stages/hunt.md says. Otherwise it found nothing to fix: end the sweep as stages/hunt.md says under "Ending the sweep".`,
+    `If the person told you to hold, run \`${cli(root)} pause human\`, so that the card shows the sweep paused.`,
+    due.time >= due.most && 'You will not be told this again.',
   ].filter(Boolean).join(' ')
 }
 
