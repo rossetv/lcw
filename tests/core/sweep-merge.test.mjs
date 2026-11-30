@@ -12,7 +12,6 @@ test('merge readies a draft, merges it with a merge commit on the GitHub remote,
   assert.equal(r.code, 0, r.out)
   assert.deepEqual(gh.calls(), [
     'pr view 12 -R acme/widgets --json state,isDraft,baseRefName,headRefOid',
-    'repo view acme/widgets --json defaultBranchRef',
     'pr ready 12 -R acme/widgets',
     'pr merge 12 -R acme/widgets --merge --match-head-commit abc123',
     'pr view 12 -R acme/widgets --json state',
@@ -22,7 +21,7 @@ test('merge readies a draft, merges it with a merge commit on the GitHub remote,
   assert.deepEqual(t.state().sweep.waves.map((w) => w.merged), [true, false])
   assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /wave 1 merged/)
   assert.equal((await cli(['merge', '1'], { ...t.o, env: gh.env })).code, 1, 'merged already')
-  assert.equal(gh.calls().length, 7)
+  assert.equal(gh.calls().length, 6)
   // a wave that lands says what is queued behind it, and why, or that nothing is
   assert.match(r.out, /nothing is queued/)
   t.edit((s) => s.sweep.waves.push({ n: 3, fixes: 1, status: 'queued', waits: 'needs the files of wave 2' }))
@@ -368,7 +367,7 @@ test('a merge GitHub refuses puts the pull request it readied back to draft, and
   const refused = fakeGh({ GH_FAIL: 'pr merge' })
   assert.equal((await cli(['merge', '1'], { ...t.o, env: refused.env })).code, 1)
   assert.equal(t.state().sweep.waves[0].merged, false)
-  assert.deepEqual(refused.calls().slice(2), ['pr ready 12 -R acme/widgets', 'pr merge 12 -R acme/widgets --merge --match-head-commit abc123', 'pr ready 12 -R acme/widgets --undo'])
+  assert.deepEqual(refused.calls().slice(1), ['pr ready 12 -R acme/widgets', 'pr merge 12 -R acme/widgets --merge --match-head-commit abc123', 'pr ready 12 -R acme/widgets --undo'])
   const open = fakeGh({ GH_FAIL: 'pr merge', GH_DRAFT: 'false' })
   assert.equal((await cli(['merge', '1'], { ...t.o, env: open.env })).code, 1)
   assert.ok(!open.calls().some((c) => c.startsWith('pr ready')), open.calls().join('\n'))
@@ -428,4 +427,40 @@ test('a merge GitHub refuses says so when the pull request could not be put back
   const r = await cli(['merge', '1'], { ...t.o, env: fakeGh({ GH_FAIL: 'pr merge', GH_UNDO_FAIL: '1' }).env })
   assert.equal(r.code, 1)
   assert.match(r.out, /still marked ready/)
+})
+
+test('a sweep branched from another branch than the default lands its waves there, and refuses a pull request based on the default branch', async () => {
+  const t = await sweep()
+  git(t.repo, 'checkout', '-q', '-b', 'dev')
+  fs.writeFileSync(`${t.dir}/charter.md`, 'goals: fix the backlog\n')
+  await t.cli('approval')
+  await t.cli('stage', 'Hunt')
+  await t.cli('worktree')
+  // where the main checkout goes next does not move the target
+  git(t.repo, 'checkout', '-q', 'main')
+  assert.equal(t.state().sweep.into, 'dev')
+  await t.cli('set', 'sweep.prs=merged')
+  t.edit((s) => { s.sweep.waves = [1, 2].map((n) => ({ n, fixes: 1, status: 'shipped', branch: `lcw/tidy-wave-${n}`, pr: 11 + n, merged: false, dropped: 0, fixed: 1 })) })
+  assert.match((await t.cli('status')).out, /into: dev/)
+
+  const onDev = fakeGh({ GH_BASE: 'dev' })
+  const r = await cli(['merge', '1'], { ...t.o, env: onDev.env })
+  assert.equal(r.code, 0, r.out)
+  assert.ok(onDev.calls().includes('pr merge 12 -R acme/widgets --merge --match-head-commit abc123'), onDev.calls().join('\n'))
+  assert.ok(onDev.calls().some((c) => c === 'pr list -R acme/widgets --base lcw/tidy-wave-1 --state open --json number'))
+
+  const onMain = fakeGh()
+  const refused = await cli(['merge', '2'], { ...t.o, env: onMain.env })
+  assert.equal(refused.code, 1, refused.out)
+  assert.match(refused.out, /based on main, not the sweep's target branch dev/)
+  assert.ok(!wrote(onMain), onMain.calls().join('\n'))
+})
+
+test('a sweep with no target recorded and a detached main checkout lands on the default branch', async () => {
+  const t = await shippedWaves()
+  git(t.repo, 'checkout', '-q', '--detach')
+  const gh = fakeGh()
+  const r = await cli(['merge', '1'], { ...t.o, env: gh.env })
+  assert.equal(r.code, 0, r.out)
+  assert.ok(gh.calls().includes('repo view acme/widgets --json defaultBranchRef'), gh.calls().join('\n'))
 })

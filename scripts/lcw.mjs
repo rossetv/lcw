@@ -64,7 +64,7 @@ let args = []
 const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge'
 const USAGE = `lcw commands: ${COMMANDS}
 start <name> --title "<line>" [--shape build|sweep] starts a run, a build by default. A build's stages are Brainstorm Spec Plan Build Review Ship, a sweep's Charter Hunt Plan Build Review Ship; stage takes only the run's own.
-In a sweep: set sweep.charter=<0-10> (charter lines settled), sweep.open=<n> (questions open now) and sweep.prs=stacked|merged|end; approval asks for the charter in Charter, and stage Hunt needs that asked, charter.md written, no wave queued and every open wave built (in Review, back in Build from it, or in Ship); a round entered with a wave short of Ship is an early one, which status shows and which cannot end the sweep; with waves open it makes .claude/worktrees/<name>-latest, detached, holding every open wave's work (the newest wave's tip alone if they conflict), which status prints as latest work while the round runs. worktree makes only the branch lcw/<name>; the session stays in the main checkout and each wave gets its own worktree.
+In a sweep: set sweep.charter=<0-10> (charter lines settled), sweep.open=<n> (questions open now) and sweep.prs=stacked|merged|end; approval asks for the charter in Charter, and stage Hunt needs that asked, charter.md written, no wave queued and every open wave built (in Review, back in Build from it, or in Ship); a round entered with a wave short of Ship is an early one, which status shows and which cannot end the sweep; with waves open it makes .claude/worktrees/<name>-latest, detached, holding every open wave's work (the newest wave's tip alone if they conflict), which status prints as latest work while the round runs. worktree makes only the branch lcw/<name>, from the branch the main checkout is on, which is where the waves land and status prints as into; the session stays in the main checkout and each wave gets its own worktree.
 hunt [--areas N] [--hunted N] [--running N] [--findings N] [--fix N] [--park N] [--drop N] records this round's hunt and its sorting. wave add <fixes> ... queues one wave for each number, while none is queued. wave start starts the front queued wave in Plan, on lcw/<name>-wave-<n> in its own worktree .claude/worktrees/<name>-wave-<n>, cut from the open wave before it (or lcw/<name>); beside a wave still being planned or built it is cut from where that wave was cut, holds none of its work, and takes it in once it is built; any number of waves may be open at once; it prints the worktree, its plan and the files the open waves have changed, which its fixes must not need. wave files prints those files, each wave's over its review range, listing, for a wave at merging or shipped and held for its merge, only what the point the next wave would be cut from lacks of it; wave defer <k> moves k of the wave's fixes to the next queued wave, queuing one if none is. wave take merges into it, in its worktree, the latest of the sweep's branch and of every earlier open wave that it lacks, oldest first, once the wave before it is built; stage Review, stage Ship and the final checks need all of them, and stage Ship, from any stage, needs every fix of the wave recorded pass, partial, parked or dropped. wave round raises the review round, and wave round <r> sets it. wave step closures (in Review), "final checks" (in Ship, once every earlier open wave is at merging on the head its checks passed on, and no task of the wave is running), merging (on the head its final checks started on, or with none for a wave that sits on the head the wave before it was checked on) or none says where the wave stands; a wave sent back from Ship clears the later waves' final checks. With sweep.prs merged the waves are independent: each is cut from lcw/<name>, which follows the default branch, takes in only that, and is checked, shipped and merged in any order. wave shipped [--pr <number>], at step merging and in wave order, fast-forwards lcw/<name> to it (merged as it goes: in any order, and lcw/<name> stays) (a wave with no commits is recorded empty, with no pull request) and removes the worktrees of the waves shipped before it, unless one holds uncommitted or untracked files; wave pr <n> <number|url> records the pull request of a wave that shipped without one, or one opened again in place of a pull request GitHub closed unmerged. merge <wave> merges a shipped wave's pull request with a merge commit when sweep.prs is merged, and only at the head whose checks passed; a wave whose pull request GitHub already merged into the default branch, at the wave's tip, before the wave shipped, is recorded as landed (--pr <number> names the pull request when none is recorded), and the ledger notes it if its final checks had not passed on that head; merge <wave> --wait <minutes> first waits, up to that many minutes (at most 60), for the pull request's GitHub checks, and merges only once every one has passed or been skipped, with at least one passed; it ends, merging nothing, at the first failed check, and when the run is paused, stopped or finished. task <id> dropped drops a task; stop --pr <number|url> records the pull request a stopped sweep opened.
 --wave <n> names the wave that stage Plan|Build|Review|Ship, task, req, set plan.*, milestone or waits, ledger, ask and wave round|step|take|defer|shipped act on. Without it they act on the open wave whose worktree lcw runs in, else the only open wave; with several open they refuse, but ledger writes the run's ledger only and ask is the run's own, as they are during a hunt. ask --wave marks the wave waiting until its asks are answered. ledger --wave may name a shipped wave, and set takes --wave with any key. set waits="<why>" --wave <n> records, in a few words the person would understand, why an open wave has no agent at work: the card shows it under the wave, the wave's ledger keeps it, and it goes when the wave moves or one of its tasks starts; waits= with nothing after it takes it away. A flag and its value may be one word, --wave=<n>.
 req <id> rename "<name>" and req <id> drop change a requirement when what is built changes; in a sweep's running wave req <id> park takes a fix out of the wave for the person, and req <id> partial marks a fix that was built but leaves the charter's done line unmet: it is not counted as fixed. req <id> drop --wave <n> drops a fix a shipped wave parked.
@@ -228,14 +228,26 @@ function unbuiltTail(open) {
 }
 // each step of a wave and the stage it belongs to: 'merging' means its final checks passed and it is landing
 const STEPS = { closures: ['Review'], 'final checks': ['Review', 'Ship'], merging: ['Ship'], none: true }
-/** Merged as it goes: each wave is its own pull request to the default branch, so the waves do not stack and land in no fixed order. */
+/** Merged as it goes: each wave is its own pull request to the sweep's target branch, so the waves do not stack and land in no fixed order. */
 const independent = (s) => s.sweep?.prs === 'merged'
-/** For independent waves, the sweep's branch follows the default branch, which holds every merged wave: moves it to the fetched default branch where it can fast-forward. */
+/**
+ * The branch a sweep's work lands on: the one the main checkout was on when the sweep branched from it. A sweep from
+ * before that was recorded takes the one the main checkout is on now; null when it is detached, for the default branch.
+ */
+function sweepTarget(s) {
+  if (s.sweep?.into) return s.sweep.into
+  try { return git(s.repoRoot, 'symbolic-ref', '-q', '--short', 'HEAD') } catch { return null }
+}
+/** The sweep's target branch, else the GitHub repository's default branch. */
+const landsOn = (s, root, repo) => sweepTarget(s) ?? JSON.parse(gh(root, 'repo', 'view', repo, '--json', 'defaultBranchRef')).defaultBranchRef.name
+/** For independent waves, the sweep's branch follows its target branch, which holds every merged wave: moves it to the fetched target where it can fast-forward. */
 function followDefault(s) {
   if (!independent(s) || !s.branch) return
   const root = s.repoRoot
+  const into = sweepTarget(s)
   let ref = null
-  try { ref = git(root, 'symbolic-ref', '-q', 'refs/remotes/origin/HEAD') } catch {
+  if (into) ref = `refs/remotes/origin/${into}`
+  else try { ref = git(root, 'symbolic-ref', '-q', 'refs/remotes/origin/HEAD') } catch {
     ref = ['main', 'master'].map((b) => `refs/remotes/origin/${b}`).find((r) => { try { git(root, 'rev-parse', '-q', '--verify', r); return true } catch { return false } })
   }
   if (!ref) return
@@ -953,7 +965,9 @@ const commands = {
       const caughtUp = catchUp(s.repoRoot)
       try { git(s.repoRoot, 'branch', branch) } catch (e) { fail(worktreeRefused(s.repoRoot, e)) }
       const base = git(s.repoRoot, 'rev-parse', `refs/heads/${branch}`)
-      change(run, `branch ${branch} from ${base}`, (st) => { st.branch = branch; st.base = base })
+      let into = null
+      try { into = git(s.repoRoot, 'symbolic-ref', '-q', '--short', 'HEAD') } catch {}
+      change(run, `branch ${branch} from ${base}${into ? ` on ${into}, where its work lands` : ''}`, (st) => { st.branch = branch; st.base = base; if (into) st.sweep.into = into })
       return out(branch, ...(caughtUp ? [`note: ${caughtUp}`] : []))
     }
     if (s.worktree) return out(s.worktree)
@@ -1256,7 +1270,7 @@ const commands = {
       // a sweep from before waves had worktrees of their own may keep one on its branch, and git moves a checked-out branch only there
       let oldOnBranch = false
       try { oldOnBranch = Boolean(s.worktree) && git(s.worktree, 'symbolic-ref', '-q', 'HEAD') === `refs/heads/${s.branch}` } catch {}
-      // independent waves land on the default branch through their own pull requests, and the sweep's branch follows it
+      // independent waves land on the sweep's target branch through their own pull requests, and the sweep's branch follows it
       if (!independent(s)) try {
         if (oldOnBranch) git(s.worktree, 'merge', '--ff-only', '-q', tip)
         else git(root, 'branch', '-f', s.branch, tip)
@@ -1327,15 +1341,15 @@ const commands = {
     let view, main
     try {
       view = JSON.parse(gh(root, 'pr', 'view', pr, '-R', repo, '--json', 'state,isDraft,baseRefName,headRefOid'))
-      main = JSON.parse(gh(root, 'repo', 'view', repo, '--json', 'defaultBranchRef')).defaultBranchRef.name
+      main = landsOn(run.state, root, repo)
     } catch (e) { fail(`gh could not read #${pr}: ${firstLine(e)}. Nothing was recorded.`) }
     // merged into an earlier wave's branch whose delete failed, so GitHub never retargeted it
-    if (view.state === 'MERGED' && view.baseRefName !== main) fail(`#${pr} was merged into ${view.baseRefName}, not the default branch ${main}, so its changes have not landed; it needs you. Nothing was recorded and its branch is kept.`)
+    if (view.state === 'MERGED' && view.baseRefName !== main) fail(`#${pr} was merged into ${view.baseRefName}, not the sweep's target branch ${main}, so its changes have not landed; it needs you. Nothing was recorded and its branch is kept.`)
     // merged earlier but never recorded: go on to the branch, do not merge twice
     if (view.state !== 'MERGED') {
       if (view.state === 'CLOSED') fail(`#${pr} was closed without being merged. Open a new pull request for ${wave.branch} and record it with lcw wave pr ${n} <number>. Or, only if its base branch ${view.baseRefName} still exists, reopen #${pr} and run lcw merge ${n} again; there is nothing to record then. Nothing was merged or recorded.`)
       // the next wave's pull request is opened on this wave's branch, and GitHub retargets it only when that branch is deleted
-      if (view.baseRefName !== main) fail(`#${pr} is based on ${view.baseRefName}, not the default branch ${main}; retarget it to ${main} first (gh pr edit ${pr} -R ${repo} --base ${main}). Nothing was merged or recorded.`)
+      if (view.baseRefName !== main) fail(`#${pr} is based on ${view.baseRefName}, not the sweep's target branch ${main}; retarget it to ${main} first (gh pr edit ${pr} -R ${repo} --base ${main}). Nothing was merged or recorded.`)
       let state, readied = false, back = ''
       try {
         if (view.isDraft) { gh(root, 'pr', 'ready', pr, '-R', repo); readied = true }
@@ -1370,7 +1384,7 @@ const commands = {
 
 /**
  * A wave whose pull request GitHub merged before LCW did (by hand, or before the wave shipped): records what GitHub
- * says, so LCW's record does not drift from what landed. Only when GitHub merged it into the default branch at the
+ * says, so LCW's record does not drift from what landed. Only when GitHub merged it into the sweep's target branch at the
  * wave's own tip, so no later commit is recorded as landed. What has landed is recorded, never refused; the ledger notes
  * a wave whose final checks had not passed on that head.
  */
@@ -1385,7 +1399,7 @@ function recordLanded(run, w, wave) {
   let view, main
   try {
     view = JSON.parse(gh(root, 'pr', 'view', pr, '-R', repo, '--json', 'state,baseRefName,headRefOid,mergeCommit'))
-    main = JSON.parse(gh(root, 'repo', 'view', repo, '--json', 'defaultBranchRef')).defaultBranchRef.name
+    main = landsOn(run.state, root, repo)
   } catch (e) { fail(`gh could not read #${pr}: ${firstLine(e)}. Nothing was recorded.`) }
   if (view.state !== 'MERGED' || view.baseRefName !== main) fail(`${said} Nothing was changed.`)
   // a wave branch deleted after its merge holds nothing more; one moved on since must hold nothing the merge lacks
@@ -1430,7 +1444,7 @@ async function waitForChecks() {
   stillOn(run, pr)
   try {
     const view = JSON.parse(gh(root, 'pr', 'view', pr, '-R', repo, '--json', 'state,baseRefName'))
-    if (view.state !== 'OPEN' || view.baseRefName !== JSON.parse(gh(root, 'repo', 'view', repo, '--json', 'defaultBranchRef')).defaultBranchRef.name) return
+    if (view.state !== 'OPEN' || view.baseRefName !== landsOn(s, root, repo)) return
   } catch { return }
   // the ledger holds a wait's start and, when it merges nothing, its end: a session compacted meanwhile reads both
   appendLedger(run.paths, `wave ${wave.n}: waiting up to ${limit} minutes for the checks of #${pr}, to merge it once they pass`, wave)
@@ -1668,7 +1682,7 @@ function sweepStatus(run) {
   const s = run.state
   const w = s.sweep
   return [
-    `pull requests: ${PR_CHOICES[w.prs] ?? 'not chosen yet'}  round: ${w.round}${s.stage === 'Hunt' && w.early?.length ? ` (early: wave ${w.early.join(', ')} was short of Ship during it, so it cannot end the sweep)` : ''}  fixed: ${w.fixed}  ${w.partial ? `partly fixed: ${w.partial}  ` : ''}parked: ${w.parked}  dropped: ${w.dropped}`,
+    `pull requests: ${PR_CHOICES[w.prs] ?? 'not chosen yet'}${s.branch ? `  into: ${sweepTarget(s) ?? 'the default branch'}` : ''}  round: ${w.round}${s.stage === 'Hunt' && w.early?.length ? ` (early: wave ${w.early.join(', ')} was short of Ship during it, so it cannot end the sweep)` : ''}  fixed: ${w.fixed}  ${w.partial ? `partly fixed: ${w.partial}  ` : ''}parked: ${w.parked}  dropped: ${w.dropped}`,
     'waves:', ...(w.waves.length ? w.waves.map((x) => `  ${x.n} [${x.status}] ${fixesIn(x)} fixes  branch: ${x.branch ?? 'none yet'}  ${x.pr ? `PR #${x.pr} ${x.merged ? 'merged' : 'not merged'}` : x.empty ? 'empty, no PR' : 'no PR'}${x.status === 'queued' && x.waits ? `  waits: ${x.waits}` : ''}`) : ['  none queued']),
     ...openWaves(s).flatMap((x) => waveStatus(run, x)),
     // a hunt round reads its own worktree of every open wave's work; otherwise the newest wave's worktree holds the latest
