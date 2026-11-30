@@ -23,6 +23,12 @@ test('merge readies a draft, merges it with a merge commit on the GitHub remote,
   assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /wave 1 merged/)
   assert.equal((await cli(['merge', '1'], { ...t.o, env: gh.env })).code, 1, 'merged already')
   assert.equal(gh.calls().length, 7)
+  // a wave that lands says what is queued behind it, and why, or that nothing is
+  assert.match(r.out, /nothing is queued/)
+  t.edit((s) => s.sweep.waves.push({ n: 3, fixes: 1, status: 'queued', waits: 'needs the files of wave 2' }))
+  const second = await cli(['merge', '2'], { ...t.o, env: fakeGh().env })
+  assert.equal(second.code, 0, second.out)
+  assert.match(second.out, /queued: wave 3 \(waits: needs the files of wave 2\)/)
 })
 
 /** Waits for a condition, failing with a message once the deadline passes, so a background lcw that died cannot hang the test. */

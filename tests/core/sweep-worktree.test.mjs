@@ -303,3 +303,34 @@ test('re-recording a hunt round\'s park and drop counts after the totals were se
   await t.cli('hunt', '--park', '0', '--drop', '0')
   assert.deepEqual([t.state().sweep.parked, t.state().sweep.dropped], [0, 0])
 })
+
+test('a queued wave says why it has not started: status shows it, its plan stays out of reach, and starting it takes the reason away', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '2', '1')
+  await t.start()
+  const queued = () => t.state().sweep.waves[1]
+  assert.equal(queued().status, 'queued')
+  const set = await t.cli('set', 'waits=needs the player files of wave 1', '--wave', '2')
+  assert.equal(set.code, 0, set.out)
+  assert.equal(queued().waits, 'needs the player files of wave 1')
+  assert.match((await t.cli('status')).out, /^ {2}2 \[queued\] 1 fixes .*waits: needs the player files of wave 1$/m)
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /wave 2 waits: needs the player files of wave 1/)
+  const plan = await t.cli('set', 'plan.tasks=3', '--wave', '2')
+  assert.equal(plan.code, 1, 'only its reason: a queued wave has no plan yet')
+  assert.equal((await t.cli('task', 'add', 'T1', 'a task', '--wave', '2')).code, 1)
+  // wave 1 lands on the sweep's branch: the command says what is queued and why
+  await t.cli('stage', 'Ship')
+  const landed = await t.ship()
+  assert.equal(landed.code, 0, landed.out)
+  assert.match(landed.out, /queued: wave 2 \(waits: needs the player files of wave 1\).*wave start/)
+  const started = await t.start()
+  assert.equal(started.code, 0, started.out)
+  assert.equal('waits' in queued(), false)
+})
+
+test('a wave that lands with nothing queued says so, since a fix held for its files can start now', async () => {
+  const t = await shipping(1)
+  const landed = await t.ship()
+  assert.equal(landed.code, 0, landed.out)
+  assert.match(landed.out, /nothing is queued.*wave 1.*lcw wave add/)
+})

@@ -83,15 +83,28 @@ test('a command that goes past a process refusal and then cannot work writes no 
   assert.doesNotMatch(t.ledger(), BYPASS)
 })
 
-test('final checks start past a running task with --bypass', async () => {
+test('a --bypass that meets no refusal says it was not needed and writes no bypass', async () => {
   const t = await planning()
   await t.cli('stage', 'Ship')
   await t.cli('task', 'add', 'T1', 'fix it')
   await t.cli('task', 'T1', 'running')
-  assert.match((await t.cli('wave', 'step', 'final checks')).out, /still running.*--bypass/)
   const r = await t.cli('wave', 'step', 'final checks', '--bypass', 'the worker only writes its report')
   assert.equal(r.code, 0, r.out)
   assert.equal(t.wave().step, 'final checks')
+  assert.match(r.out, /--bypass was not needed/)
+  assert.doesNotMatch(t.ledger(), BYPASS)
+  assert.equal(t.state().bypasses, undefined)
+  // a refusal that names the flag is silent about it once its reason is used
+  await t.cli('stage', 'Plan')
+  const used = await t.cli('wave', 'round', '--bypass', 'the review ran early by hand')
+  assert.equal(used.code, 0, used.out)
+  assert.doesNotMatch(used.out, /not needed/)
+  // and of two reasons where one refusal is met, the spare one is said
+  await t.cli('stage', 'Plan')
+  const spare = await t.cli('wave', 'round', '--bypass', 'a second early round', '--bypass', 'in case')
+  assert.equal(spare.code, 0, spare.out)
+  assert.match(spare.out, /1 of its 2 reasons/)
+  assert.equal(t.state().bypasses, 2)
 })
 
 test('refusals that are hard, or that come first, never give way to --bypass, name it, or write a bypass', async () => {
@@ -158,11 +171,19 @@ test('a wave shipped past its stage and final checks is bypassed once per refusa
   const t = await planning()
   commit(t.wt, 'b.txt')
   await t.cli('stage', 'Build')
-  const r = await t.cli('wave', 'shipped', '--bypass', 'checked by hand')
+  // one reason goes past one refusal: the second refusal stands, and nothing is changed or written
+  const one = await t.cli('wave', 'shipped', '--bypass', 'checked by hand')
+  assert.equal(one.code, 1, one.out)
+  assert.match(one.out, /another --bypass/)
+  assert.equal(t.wave().status, 'running')
+  assert.doesNotMatch(t.ledger(), BYPASS)
+  const r = await t.cli('wave', 'shipped', '--bypass', 'the person asked for it as it stands', '--bypass', 'checked by hand')
   assert.equal(r.code, 0, r.out)
   assert.equal(t.wave().status, 'shipped')
   const lines = t.ledger().split('\n').filter((l) => BYPASS.test(l))
   assert.equal(lines.length, 2, lines.join('\n'))
+  assert.match(lines[0], /the person asked for it as it stands; went past: /, 'each refusal carries its own reason, in the order met')
+  assert.match(lines[1], /checked by hand; went past: /)
   assert.doesNotMatch(t.ledger(), /moved from null/)
   assert.match((await t.cli('status')).out, /^bypasses: 2$/m)
   assert.equal(t.state().bypasses, 2, 'the state keeps the count, for the card')

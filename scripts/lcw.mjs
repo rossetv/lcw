@@ -25,12 +25,15 @@ import { noteQuotaSession, readSessionQuota, quotaUsage, quotaLine, sessionBilli
 
 class Fail extends Error {}
 const fail = (msg) => { throw new Fail(msg) }
-// the process refusals --bypass went past in this call, which change() writes to the ledger
+// the process refusals --bypass went past in this call, each with its own reason, which change() writes to the ledger
 let passed = []
-/** A refusal of LCW's process, not of what cannot work: with --bypass "<why>" it is recorded and the command goes on. */
+// how many of this call's --bypass reasons a refusal has used
+let met = 0
+/** A refusal of LCW's process, not of what cannot work: with --bypass "<why>" it is recorded and the command goes on. Each --bypass goes past one refusal. */
 const block = (msg) => {
   if (flags.bypass === undefined) fail(`${msg} If this rule is wrong here (not standard LCW): add --bypass "<why>".`)
-  passed.push(msg.replace(/ Nothing was changed\.$/, ''))
+  if (met >= flags.bypass.length) fail(`${msg} This command's --bypass has gone past ${met > 1 ? `${met} refusals` : 'one refusal'} already, and each refusal needs its own reason: add another --bypass "<why>" for this one.`)
+  passed.push({ refusal: msg.replace(/ Nothing was changed\.$/, ''), why: flags.bypass[met++] })
 }
 // "now" is LCW_NOW (epoch ms) when it is set, else the clock, so tests can fix midnight and 08:00
 const now = () => (Number.isFinite(Number(process.env.LCW_NOW)) && process.env.LCW_NOW !== '' ? Number(process.env.LCW_NOW) : Date.now())
@@ -74,7 +77,7 @@ quota-command <endpoint> <command line> sets an external weekly subscription sou
 ask "<question>" [--waiting N] [--wave N] puts a question to the person in LCW's box, answered by number in plain words; ask "<what you want from them>" --no-wait does the same for something nothing waits on (a look at a mock, a try on their own device): no wave or task is held, and the card marks it until answer <n>; with --a "<label>: <meaning>" --b ... [--c ...] --recommend <a|b|c> its options are buttons too, the recommended one drawn in pink, and a press records the answer as answer <n> "<label>: <meaning>" does.
 question add <id> --text --why --a "<label>: <meaning>" --b ... [--c ...] --recommend <a|b|c> puts a short question to the person in LCW's box, in a sweep, the recommended option drawn in pink; question <id> pick <a|b|c|park> is what a press records, question <id> answer "<words>" records an answer they typed, question <id> used marks one acted on, and question alone lists them.
 checkpoint "<next step>" records the next step: under 200K tokens of context nothing compacts and the turn carries on; from 200K it asks for checkpoint --compact (compact when the turn ends) or checkpoint --keep "<why>" ["<next step>"]; near the window's end, or with no reading of the size, it compacts. checkpoint --compact "<step>" compacts at any size.
---bypass "<why>" goes past a refusal of LCW's process, one that names the flag, and writes "BYPASS, not standard LCW: <why>; went past: <refusal>" to the ledger for the person to review; the usage mark, approval and what cannot work never give way.
+--bypass "<why>" goes past a refusal of LCW's process, one that names the flag, and writes "BYPASS, not standard LCW: <why>; went past: <refusal>" to the ledger for the person to review; the usage mark, approval and what cannot work never give way. Each --bypass goes past one refusal: a command that meets two needs two, each with its own reason, and one that meets none says the flag was not needed.
 help, -h and --help print this and change nothing. Any other argument starting with "-" is refused. Text such as a ledger line must not start with "-".`
 // where the output goes: the terminal when lcw runs as a program, a buffer when main() runs it
 let print = console.log
@@ -109,7 +112,10 @@ function parse(argv) {
     else if (name && (name === 'session' || name === 'bypass' || allowed.includes(name))) {
       const next = /^--([a-z]+(?:-[a-z]+)*)(?:=|$)/.exec(argv[i + 1] ?? '')?.[1]
       if (joined === undefined && (i + 1 >= argv.length || (next && (next === 'session' || next === 'bypass' || allowed.includes(next) || switches.includes(next))))) refuse(`${a} needs a value`)
-      flags[name] = joined === undefined ? argv[++i] : joined.trim()
+      const value = joined === undefined ? argv[++i] : joined.trim()
+      // one reason for each refusal the command may meet, in the order it meets them
+      if (name === 'bypass') (flags.bypass ??= []).push(value)
+      else flags[name] = value
     } else if (a === '-h' || a === '--help') help()
     else {
       const own = [...allowed.map((n) => `--${n} <value>`), ...switches.map((n) => `--${n}`), '--session <id>']
@@ -121,8 +127,8 @@ function parse(argv) {
   ;[command, ...rest] = quotaWords ? ['quota-command', ...quotaWords] : spendWords ? ['spend-command', ...spendWords] : args
   if (command === 'help') help()
   if (flags.bypass !== undefined) {
-    flags.bypass = String(flags.bypass).replace(/\s+/g, ' ').trim()
-    if (!flags.bypass) refuse(`--bypass needs the reason this run leaves standard LCW, as --bypass "<why>", for the person to review. ${SEE_HELP}`)
+    flags.bypass = flags.bypass.map((why) => String(why).replace(/\s+/g, ' ').trim())
+    if (flags.bypass.some((why) => !why)) refuse(`--bypass needs the reason this run leaves standard LCW, as --bypass "<why>", for the person to review. ${SEE_HELP}`)
   }
   if (argv[0] !== command && argv.length) refuse(`The command must come first, as in "lcw status --session <id>". ${SEE_HELP}`)
 }
@@ -149,8 +155,8 @@ function change(run, note, fn, wave) {
   save(run.paths, s)
   const about = wave === undefined ? ledgerWave(s) : wave
   appendLedger(run.paths, note, about)
-  for (const refusal of passed.splice(0)) {
-    const line = `BYPASS, not standard LCW: ${flags.bypass}; went past: ${refusal}`
+  for (const { refusal, why } of passed.splice(0)) {
+    const line = `BYPASS, not standard LCW: ${why}; went past: ${refusal}`
     appendLedger(run.paths, line, about)
     out(`${line} (list it to the person at the end)`)
   }
@@ -196,12 +202,12 @@ const ownWave = (s) => { const w = waveHere(s, true); return Array.isArray(w) ? 
  * reached only by --wave or from its worktree, so it never takes a command meant for the run. With several running and none of these,
  * a command refuses, or gets null when `several` is 'run'. `shipped` lets --wave name a wave that has shipped.
  */
-function waveOf(s, { several = 'refuse', shipped = false } = {}) {
+function waveOf(s, { several = 'refuse', shipped = false, queued = false } = {}) {
   if (!isSweep(s)) return flags.wave === undefined ? null : fail(`--wave is for a sweep; run ${s.id} is a build. Nothing was changed.`)
   if (flags.wave !== undefined) {
     const n = wholeNumber(flags.wave, '--wave')
     const w = s.sweep.waves.find((x) => x.n === n) || fail(`No wave ${n}. Nothing was changed.`)
-    if (w.status === 'queued') fail(`Wave ${n} is queued and has not started. Nothing was changed.`)
+    if (w.status === 'queued') return queued ? w : fail(`Wave ${n} is queued and has not started. Nothing was changed.`)
     if (!shipped && !isOpenWave(s, w)) fail(`Wave ${n} has shipped. Nothing was changed.`)
     return w
   }
@@ -221,7 +227,7 @@ function unbuiltTail(open) {
   return tail
 }
 // each step of a wave and the stage it belongs to: 'merging' means its final checks passed and it is landing
-const STEPS = { closures: 'Review', 'final checks': 'Ship', merging: 'Ship', none: true }
+const STEPS = { closures: ['Review'], 'final checks': ['Review', 'Ship'], merging: ['Ship'], none: true }
 /** Merged as it goes: each wave is its own pull request to the default branch, so the waves do not stack and land in no fixed order. */
 const independent = (s) => s.sweep?.prs === 'merged'
 /** For independent waves, the sweep's branch follows the default branch, which holds every merged wave: moves it to the fetched default branch where it can fast-forward. */
@@ -568,11 +574,13 @@ const commands = {
     })
     // a wave keeps its own plan and milestone, and what it waits for while it has no agent
     const ofWave = (k) => ['plan', 'milestone', 'waits'].includes(k.split('.')[0])
-    const wave = pairs.some(([k]) => ofWave(k)) ? waveOf(run.state) : null
-    if (wave) mustRun(wave)
+    // a queued wave has no plan or milestone yet, but it can say why it has not started
+    const onlyWaits = pairs.every(([k]) => !ofWave(k) || k === 'waits')
+    const wave = pairs.some(([k]) => ofWave(k)) ? waveOf(run.state, { queued: onlyWaits }) : null
+    if (wave && wave.status !== 'queued') mustRun(wave)
     const waits = pairs.find(([k]) => k === 'waits')
     if (waits) {
-      if (!wave) fail('waits is a wave\'s own: it says why an open wave of a sweep has no agent at work. Nothing was changed.')
+      if (!wave) fail('waits is a wave\'s own: it says why an open wave of a sweep has no agent at work, or why a queued one has not started. Nothing was changed.')
       waits[1] = String(waits[1] ?? '').replace(/\s+/g, ' ').trim()
     }
     const waited = wave?.waits
@@ -1110,6 +1118,7 @@ const commands = {
           status: 'running', branch, stage: 'Plan', stageSince: now(), step: null, round: 0, waiting: false,
           tasks: [], requirements: [], plan: freshPlan(), milestone: null, worktree, after, base, checked: null,
         })
+        delete next.waits // why it had not started no longer holds
         Object.assign(st, { tasks: [], requirements: [], plan: freshPlan(), milestone: null })
         enterStage(st, 'Plan')
       }, next)
@@ -1131,7 +1140,10 @@ const commands = {
       const step = words.join(' ')
       if (!STEPS[step]) fail(`Usage: lcw wave step <${Object.keys(STEPS).join('|')}> [--wave n]`)
       const wave = mustRun(waveOf(s) || fail('No wave is open. Nothing was changed.'))
-      if (STEPS[step] !== true && wave.stage !== STEPS[step]) block(`The step ${step} is in ${STEPS[step]}; wave ${wave.n} is in ${wave.stage}. Nothing was changed.`)
+      // a wave whose final checks ran while it was still reviewed enters Ship as it goes to merging, by Ship's own rules
+      const entering = step === 'merging' && wave.stage === 'Review'
+      if (entering) mustBeReadyToShip(s, wave)
+      else if (STEPS[step] !== true && !STEPS[step].includes(wave.stage)) block(`The step ${step} is in ${STEPS[step].join(' or ')}; wave ${wave.n} is in ${wave.stage}. Nothing was changed.`)
       let checked = null
       // one wave's final checks at a time, in order: each earlier wave's have passed on the head it holds now, and this wave runs on all of them
       const earlier = independent(s) ? [] : openWaves(s).filter((x) => x.n < wave.n && x.status === 'running')
@@ -1144,30 +1156,36 @@ const commands = {
         if (behind) block(`${behind.why}, so ${what} would pass on work that is not its own. ${behind.how}, then lcw wave take --wave ${wave.n}. Nothing was changed.`)
       }
       if (step === 'final checks') {
-        const running = (wave.tasks ?? []).filter((t) => t.status === 'running')
-        if (running.length) block(`Wave ${wave.n}'s ${running.length > 1 ? 'tasks' : 'task'} ${running.map((t) => t.id).join(', ')} ${running.length > 1 ? 'are' : 'is'} still running; its final checks start on a settled head, once every worker has reported. Nothing was changed.`)
+        // a task still running is no refusal: the agent that runs the checks is one, and a worker's late commit moves the head, which merging refuses
         inOrder('its final checks')
         checked = tipOf(s, wave)
       }
       if (step === 'merging') {
         const tip = tipOf(s, wave)
         if (wave.step === 'merging' && tip === wave.checked) return out(`wave ${wave.n} is at merging already, at ${tip}`)
-        if (wave.step === 'final checks' && wave.checked) {
+        // the head final checks recorded stands while the wave's closures are checked, which comes after them when they started in Review
+        if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked) {
           if (tip !== wave.checked) block(`${wave.branch} moved from ${wave.checked} to ${tip} while its final checks ran, so they do not count; run them again on the settled head. Nothing was changed.`)
         } else {
           inOrder('its merge')
           // a wave with nothing of its own beyond what it took in sits on the head the wave before it was checked on
           const under = independent(s) && wave.base ? wave.base : earlier.at(-1)?.checked ?? git(s.repoRoot, 'rev-parse', `refs/heads/${s.branch}`)
-          if (tip !== under) block(`Wave ${wave.n} has no final checks running; they pass before it merges. Nothing was changed.`)
+          if (tip !== under) block(`Wave ${wave.n}'s final checks are not on record: lcw wave step "final checks" --wave ${wave.n} records the head they run on, in Review or in Ship, and lcw wave step merging follows once they pass. Nothing was changed.`)
         }
         checked = tip
       }
+      if (entering) appendLedger(run.paths, `wave ${wave.n} stage: Ship`, wave)
       change(run, `wave ${wave.n} step: ${step}${checked ? ` at ${checked}` : ''}`, (st) => {
         if (step !== 'merging' && (wave.step === 'final checks' || wave.step === 'merging')) clearLater(st, wave)
-        Object.assign(wave, { step: step === 'none' ? null : step, checked })
+        if (entering) {
+          Object.assign(wave, { stage: 'Ship', stageSince: now(), milestone: null })
+          followWave(st, 'Ship')
+        }
+        // closures are checked on the head the final checks recorded: a closure's commit moves it, and merging refuses that
+        Object.assign(wave, { step: step === 'none' ? null : step, checked: step === 'closures' ? wave.checked ?? null : checked })
         delete wave.waits
       }, wave)
-      return out(`wave ${wave.n} step ${step}${checked ? ` at ${checked}` : ''}`)
+      return out(...(entering ? [`wave ${wave.n} stage Ship`] : []), `wave ${wave.n} step ${step}${checked ? ` at ${checked}` : ''}`)
     }
     if (sub === 'take') {
       const wave = mustRun(waveOf(s) || fail('No wave is open. Nothing was changed.'))
@@ -1260,7 +1278,8 @@ const commands = {
         st.sweep.partial = (st.sweep.partial ?? 0) + partial
         st.sweep.dropped += wave.dropped
       }, wave)
-      return out(note)
+      // independent waves land when their pull request merges, and lcw merge says this then
+      return out(note, ...(independent(s) ? [] : [queuedLine(s, wave.n)]))
     }
     if (sub === 'pr') {
       const [n, ref] = words
@@ -1345,7 +1364,7 @@ const commands = {
     }
     if (!left && moved.length) left = `, ${moved.map((p) => `#${p}`).join(', ')} moved onto ${main}, its remote branch deleted`
     change(run, `wave ${n} merged: PR #${pr} with a merge commit${left || ', its remote branch deleted'}`, () => { wave.merged = true }, wave)
-    out(`merged wave ${n}: #${pr}${left}`)
+    out(`merged wave ${n}: #${pr}${left}`, queuedLine(run.state, n))
   },
 }
 
@@ -1388,7 +1407,7 @@ function recordLanded(run, w, wave) {
     }
     Object.assign(wave, { pr: Number(pr), merged: true })
   }, wave)
-  return out(`recorded wave ${n} as merged: #${pr}`)
+  return out(`recorded wave ${n} as merged: #${pr}`, queuedLine(run.state, n))
 }
 
 let passedHead = null // the pull request's head when its checks were read and passed, for lcw merge to pin
@@ -1560,12 +1579,7 @@ function waveStage(run, wave, stage) {
   if (wave.stage === stage) return out(`wave ${wave.n} stage ${stage}`) // already there: a repeat must not clear its step, checked head or the later waves' checks
   if (stage === 'Review') mustHoldRange(run.state, wave, 'its review')
   // from any stage: a wave sent back to Build for its review's fixes, or emptied before its review, enters Ship here too
-  if (stage === 'Ship') {
-    mustHoldRange(run.state, wave, 'entering Ship')
-    // a fix set back for a later round and never given its verdict again would ship uncounted
-    const open = (wave.requirements ?? []).filter((r) => r.status === 'todo' || r.status === 'failing')
-    if (open.length) block(`Wave ${wave.n} cannot enter Ship with ${open.map((r) => `${r.id} ${r.status}`).join(', ')}: record each fix as it stands, lcw req <id> pass|partial --wave ${wave.n}, or take it out with lcw req <id> park|drop --wave ${wave.n}. Nothing was changed.`)
-  }
+  if (stage === 'Ship') mustBeReadyToShip(run.state, wave)
   // the round running now may read code this wave's review will change again, as a round started with it short of Ship would
   const sw = run.state.sweep
   const early = run.state.stage === 'Hunt' && wave.stage === 'Ship' && BUSY.includes(stage) && !(sw.early ?? []).includes(wave.n)
@@ -1574,16 +1588,31 @@ function waveStage(run, wave, stage) {
   change(run, `wave ${wave.n} stage: ${stage}${early ? `; ${early}` : ''}`, (s) => {
     if (early) (s.sweep.early ??= []).push(wave.n)
     if (stage === 'Review' && !wave.round) wave.round = 1 // a later round is raised by lcw wave round
-    // its final checks no longer count, and nor do those of the waves after it, which ran on top of it
-    if (wave.step === 'final checks' || wave.step === 'merging') clearLater(s, wave)
-    Object.assign(wave, { stage, stageSince: now(), step: null, milestone: null, checked: null })
+    // final checks started while the wave was reviewed still count as it enters Ship: the head they recorded is the one merging compares
+    const kept = stage === 'Ship' && wave.stage === 'Review' && wave.checked && (wave.step === 'final checks' || wave.step === 'closures') ? { step: 'final checks', checked: wave.checked } : { step: null, checked: null }
+    // any other move ends them, and those of the waves after it, which ran on top of it
+    if (!kept.step && (wave.step === 'final checks' || wave.step === 'merging')) clearLater(s, wave)
+    Object.assign(wave, { stage, stageSince: now(), milestone: null, ...kept })
     delete wave.waits
-    const { stage: was, stageSince: since } = s
-    enterStage(s, stage)
-    if (was === 'Hunt') Object.assign(s, { stage: was, stageSince: since })
-    mirror(s)
+    followWave(s, stage)
   }, wave)
   out(`wave ${wave.n} stage ${stage}`, ...(early ? [early] : []))
+}
+
+/** The run's stage follows the wave that moved, except during a hunt round, which keeps Hunt. */
+function followWave(s, stage) {
+  const { stage: was, stageSince: since } = s
+  enterStage(s, stage)
+  if (was === 'Hunt') Object.assign(s, { stage: was, stageSince: since })
+  mirror(s)
+}
+
+/** What entering Ship asks of a wave: it holds every branch it takes in, and each of its fixes has its verdict. */
+function mustBeReadyToShip(s, wave) {
+  mustHoldRange(s, wave, 'entering Ship')
+  // a fix set back for a later round and never given its verdict again would ship uncounted
+  const open = (wave.requirements ?? []).filter((r) => r.status === 'todo' || r.status === 'failing')
+  if (open.length) block(`Wave ${wave.n} cannot enter Ship with ${open.map((r) => `${r.id} ${r.status}`).join(', ')}: record each fix as it stands, lcw req <id> pass|partial --wave ${wave.n}, or take it out with lcw req <id> park|drop --wave ${wave.n}. Nothing was changed.`)
 }
 
 /**
@@ -1616,6 +1645,13 @@ function mustHoldRange(s, w, what) {
 }
 const notTakenIn = (s, w, what) => `Wave ${w.n} has not taken in the latest of ${missingFrom(s, w).join(', ')}; take it in with lcw wave take --wave ${w.n} before ${what}. Nothing was changed.`
 
+/** What a landing wave frees, said at the moment a hold on its files lifts: the queued waves and why each waits, or that nothing is queued. */
+function queuedLine(s, n) {
+  const queued = (s.sweep?.waves ?? []).filter((x) => x.status === 'queued')
+  if (!queued.length) return `nothing is queued: a fix held for wave ${n}'s files can be queued and started now (lcw wave add, lcw wave start)`
+  return `queued: ${queued.map((x) => `wave ${x.n}${x.waits ? ` (waits: ${x.waits})` : ''}`).join(', ')}. Wave ${n} has landed: see whether wave ${queued[0].n} can start now (lcw wave start)`
+}
+
 /** The later open waves' final checks ran on top of this wave as it was, so they no longer count. */
 function clearLater(s, wave) {
   if (independent(s)) return
@@ -1633,7 +1669,7 @@ function sweepStatus(run) {
   const w = s.sweep
   return [
     `pull requests: ${PR_CHOICES[w.prs] ?? 'not chosen yet'}  round: ${w.round}${s.stage === 'Hunt' && w.early?.length ? ` (early: wave ${w.early.join(', ')} was short of Ship during it, so it cannot end the sweep)` : ''}  fixed: ${w.fixed}  ${w.partial ? `partly fixed: ${w.partial}  ` : ''}parked: ${w.parked}  dropped: ${w.dropped}`,
-    'waves:', ...(w.waves.length ? w.waves.map((x) => `  ${x.n} [${x.status}] ${fixesIn(x)} fixes  branch: ${x.branch ?? 'none yet'}  ${x.pr ? `PR #${x.pr} ${x.merged ? 'merged' : 'not merged'}` : x.empty ? 'empty, no PR' : 'no PR'}`) : ['  none queued']),
+    'waves:', ...(w.waves.length ? w.waves.map((x) => `  ${x.n} [${x.status}] ${fixesIn(x)} fixes  branch: ${x.branch ?? 'none yet'}  ${x.pr ? `PR #${x.pr} ${x.merged ? 'merged' : 'not merged'}` : x.empty ? 'empty, no PR' : 'no PR'}${x.status === 'queued' && x.waits ? `  waits: ${x.waits}` : ''}`) : ['  none queued']),
     ...openWaves(s).flatMap((x) => waveStatus(run, x)),
     // a hunt round reads its own worktree of every open wave's work; otherwise the newest wave's worktree holds the latest
     `latest work: ${s.stage === 'Hunt' && w.latest && fs.existsSync(w.latest) ? w.latest : [...w.waves].reverse().find((x) => x.worktree && fs.existsSync(x.worktree))?.worktree ?? s.repoRoot}`,
@@ -1977,6 +2013,7 @@ async function exec(argv, dir) {
   flags = {}
   args = []
   passed = []
+  met = 0
   held = null
   lockHeld = null
   passedHead = null
@@ -2006,6 +2043,8 @@ async function exec(argv, dir) {
       commands[command]()
     })
     else await commands[command]()
+    // a reason that nothing asked for is a habit forming: say so, so that the flag is kept for a refusal that names it
+    if (flags.bypass !== undefined && met < flags.bypass.length) out(met ? `--bypass: ${met} of its ${flags.bypass.length} reasons went past a refusal; the rest were not needed` : '--bypass was not needed: this command met no refusal. Leave it off until a refusal names it.')
     // A reminder above the line, on the commands the orchestrator runs; workers' lcw calls never see it.
     if (['stage', 'set', 'status'].includes(command)) {
       const ctx = contextOf(sessionId)

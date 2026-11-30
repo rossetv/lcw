@@ -264,15 +264,93 @@ test('an earlier wave whose head moved after its final checks passed holds back 
   assert.match(r.out, /Wave 1/)
 })
 
-test('final checks do not start while a task of the wave is running', async () => {
+test('final checks start while a task of the wave is running, and a commit that lands after them is refused at merging', async () => {
   const t = await shipping(1)
-  await t.cli('task', 'add', 'T1', 'fix it')
-  await t.cli('task', 'T1', 'running')
-  const r = await t.cli('wave', 'step', 'final checks')
+  commit(t.wt, 'a.txt', 'fix\n')
+  await t.cli('task', 'add', 'FC', 'final checks')
+  await t.cli('task', 'FC', 'running')
+  const started = await t.cli('wave', 'step', 'final checks')
+  assert.equal(started.code, 0, started.out)
+  const late = commit(t.wt, 'late.txt', 'late\n')
+  const r = await t.cli('wave', 'step', 'merging')
   assert.equal(r.code, 1)
-  assert.match(r.out, /T1/)
-  await t.cli('task', 'T1', 'done')
+  assert.match(r.out, new RegExp(late))
+  assert.equal(t.state().sweep.waves[0].step, 'final checks')
   assert.equal((await t.cli('wave', 'step', 'final checks')).code, 0)
+  assert.equal((await t.cli('wave', 'step', 'merging')).code, 0)
+})
+
+test('final checks recorded while the wave is reviewed still count once it enters Ship, by stage Ship or by merging itself', async () => {
+  for (const enter of ['stage', 'merging']) {
+    const t = await hunting(`tidy-${enter}`)
+    await t.cli('wave', 'add', '1')
+    await t.start()
+    const tip = commit(t.wt, 'a.txt', 'fix\n')
+    await t.cli('stage', 'Build')
+    assert.equal((await t.cli('wave', 'step', 'final checks')).code, 1, 'a wave still being built has no final checks')
+    await t.cli('stage', 'Review')
+    const started = await t.cli('wave', 'step', 'final checks')
+    assert.equal(started.code, 0, started.out)
+    const wave = () => t.state().sweep.waves[0]
+    assert.deepEqual([wave().stage, wave().step, wave().checked], ['Review', 'final checks', tip])
+    if (enter === 'stage') {
+      assert.equal((await t.cli('stage', 'Ship')).code, 0)
+      assert.deepEqual([wave().stage, wave().step, wave().checked], ['Ship', 'final checks', tip], enter)
+    }
+    const merging = await t.cli('wave', 'step', 'merging')
+    assert.equal(merging.code, 0, merging.out)
+    assert.deepEqual([wave().stage, wave().step, wave().checked], ['Ship', 'merging', tip], enter)
+    assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /wave 1 stage: Ship/)
+    assert.equal((await t.cli('wave', 'shipped')).code, 0)
+  }
+})
+
+test('final checks recorded before the closures step still count: through stage Ship, or straight to merging, and not once a closure moves the head', async () => {
+  for (const enter of ['stage', 'merging', 'moved']) {
+    const t = await hunting(`tidy-${enter}`)
+    await t.cli('wave', 'add', '1')
+    await t.start()
+    const tip = commit(t.wt, 'a.txt', 'fix\n')
+    await t.cli('stage', 'Review')
+    assert.equal((await t.cli('wave', 'step', 'final checks')).code, 0)
+    assert.equal((await t.cli('wave', 'step', 'closures')).code, 0)
+    const wave = () => t.state().sweep.waves[0]
+    assert.deepEqual([wave().step, wave().checked], ['closures', tip], enter)
+    if (enter === 'moved') {
+      const closure = commit(t.wt, 'closure.txt', 'closed\n')
+      const r = await t.cli('wave', 'step', 'merging')
+      assert.equal(r.code, 1)
+      assert.match(r.out, new RegExp(closure))
+      assert.equal(wave().stage, 'Review')
+      continue
+    }
+    if (enter === 'stage') assert.equal((await t.cli('stage', 'Ship')).code, 0)
+    const merging = await t.cli('wave', 'step', 'merging')
+    assert.equal(merging.code, 0, merging.out)
+    assert.deepEqual([wave().stage, wave().step, wave().checked], ['Ship', 'merging', tip], enter)
+  }
+})
+
+test('merging from Review enters Ship by Ship\'s own rules, and with no final checks on record it names the step to run', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  commit(t.wt, 'a.txt', 'fix\n')
+  await t.cli('req', 'add', 'F1', 'a fix')
+  await t.cli('stage', 'Review')
+  const open = await t.cli('wave', 'step', 'merging')
+  assert.equal(open.code, 1)
+  assert.match(open.out, /F1/, 'a fix with no verdict holds it, as at stage Ship')
+  assert.equal(t.state().sweep.waves[0].stage, 'Review')
+  await t.cli('req', 'F1', 'pass')
+  const unrecorded = await t.cli('wave', 'step', 'merging')
+  assert.equal(unrecorded.code, 1)
+  assert.match(unrecorded.out, /lcw wave step "final checks" --wave 1/)
+  assert.equal(t.state().sweep.waves[0].stage, 'Review', 'a refused step moves nothing')
+  // sent back to Build, the checks no longer count
+  await t.cli('wave', 'step', 'final checks')
+  await t.cli('stage', 'Build')
+  assert.deepEqual([t.state().sweep.waves[0].step, t.state().sweep.waves[0].checked], [null, null])
 })
 
 test('a wave with nothing of its own beyond what it took in merges with no final checks, once the wave before it has passed', async () => {

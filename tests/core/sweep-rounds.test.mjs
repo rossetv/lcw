@@ -57,10 +57,10 @@ test('wave shipped is refused outside Ship, and nothing moves', async () => {
   await t.cli('wave', 'add', '1')
   await t.start()
   commit(t.wt, 'b.txt', 'fix\n')
-  for (const stage of ['Build', 'Review']) {
-    await t.cli('stage', stage)
-    assert.equal((await t.ship()).code, 1, stage)
-  }
+  await t.cli('stage', 'Build')
+  assert.equal((await t.ship()).code, 1, 'Build')
+  await t.cli('stage', 'Review')
+  assert.equal((await t.cli('wave', 'shipped')).code, 1, 'Review')
   assert.equal(t.state().sweep.waves[0].status, 'running')
   assert.notEqual(git(t.repo, 'rev-parse', 'lcw/tidy'), git(t.repo, 'rev-parse', 'lcw/tidy-wave-1'))
   await t.cli('stage', 'Ship')
