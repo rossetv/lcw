@@ -334,3 +334,48 @@ test('a wave that lands with nothing queued says so, since a fix held for its fi
   assert.equal(landed.code, 0, landed.out)
   assert.match(landed.out, /nothing is queued.*wave 1.*lcw wave add/)
 })
+
+const bypassLines = (t) => fs.readFileSync(`${t.dir}/ledger.md`, 'utf8').split('\n').filter((l) => l.includes('BYPASS, not standard LCW')).length
+
+test('where git cannot use the repository\'s own folder, wave start\'s refusal names --in, and once lcw worktree --in names a folder the waves start there with no flag and no second bypass', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1')
+  fs.mkdirSync(`${t.repo}/.claude`, { recursive: true })
+  fs.writeFileSync(`${t.repo}/.claude/worktrees`, 'a file where the folder would go\n')
+  const refused = await t.start()
+  assert.equal(refused.code, 1)
+  assert.match(refused.out, /--in <folder> --bypass/)
+  const trees = tmp('trees')
+  const named = await t.cli('worktree', '--in', trees, '--bypass', 'git cannot write under .claude here')
+  assert.equal(named.code, 0, named.out)
+  assert.equal((await t.start()).code, 0)
+  assert.equal(t.wt, `${trees}/tidy-wave-1`)
+  assert.equal((await t.start()).code, 0)
+  assert.equal(t.wt, `${trees}/tidy-wave-2`)
+  assert.equal(bypassLines(t), 1)
+})
+
+test('wave start --in moves only the worktrees made from then on: the open wave stays, and the hunt\'s worktree follows and goes when the sweep stops', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  const wt1 = t.wt
+  await t.cli('stage', 'Ship')
+  assert.equal((await t.cli('stage', 'Hunt')).code, 0)
+  const before = `${t.repo}/.claude/worktrees/tidy-latest`
+  assert.ok(fs.existsSync(before))
+  await t.cli('wave', 'add', '1')
+  const trees = tmp('trees')
+  const moved = await t.start('--in', trees, '--bypass', 'git cannot write under .claude here')
+  assert.equal(moved.code, 0, moved.out)
+  assert.equal(t.wt, `${trees}/tidy-wave-2`)
+  assert.ok(fs.existsSync(`${wt1}/a.txt`), 'the wave already open keeps its worktree')
+  assert.equal((await t.cli('stage', 'Ship', '--wave', '2')).code, 0)
+  const hunt = await t.cli('stage', 'Hunt')
+  assert.equal(hunt.code, 0, hunt.out)
+  assert.ok(!fs.existsSync(before), 'the last round\'s worktree is not left behind in the old folder')
+  assert.ok(fs.existsSync(`${trees}/tidy-latest/a.txt`))
+  assert.match((await t.cli('status')).out, new RegExp(`^worktrees in: ${trees}$`, 'm'))
+  assert.equal((await t.cli('stop')).code, 0)
+  assert.ok(!fs.existsSync(`${trees}/tidy-latest`))
+})

@@ -111,8 +111,10 @@ function survey(cwd, lcwHome) {
     const t = { type: 'worktree', path: w.path, branch: w.branch, head: w.head }
     // A live sweep's waves keep their worktrees: an open one is being worked in, a shipped one holds the latest work.
     const holds = (s) => [s.worktree, ...(Array.isArray(s.sweep?.waves) ? s.sweep.waves.map((x) => x?.worktree) : [])].some((p) => p && real(p) === w.path)
-    // a live sweep's hunt reads its <name>-latest worktree, even when that sits at a commit already in the default branch
-    const hunted = (s) => s.shape === 'sweep' && typeof s.name === 'string' && w.path === real(`${main}/.claude/worktrees/${s.name}-latest`)
+    // a live sweep's hunt reads its <name>-latest worktree, even when that sits at a commit already in the default branch:
+    // where the run recorded it, or in the folder its worktrees go in, which the run may have named since
+    const trees = (s) => (typeof s.worktreesIn === 'string' && s.worktreesIn ? s.worktreesIn : `${main}/.claude/worktrees`)
+    const hunted = (s) => s.shape === 'sweep' && typeof s.name === 'string' && [s.sweep?.latest, `${trees(s)}/${s.name}-latest`].some((p) => typeof p === 'string' && real(p) === w.path)
     const liveRun = live.find((s) => holds(s) || hunted(s))
     const endedRun = runs.find((s) => ended(s) && holds(s))
     // The folder was deleted by hand: only git's record of it is left. A branch keeps its commits when that record

@@ -41,8 +41,8 @@ const now = () => (Number.isFinite(Number(process.env.LCW_NOW)) && process.env.L
 // flags each command takes (all take a value); --session and --bypass are accepted everywhere
 const COMMAND_FLAGS = {
   start: ['title', 'shape'], task: ['model', 'effort', 'wave'], req: ['wave'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend'],
-  approval: ['meaning', 'recommend'], finish: ['pr', 'branch'], stop: ['pr'],
-  hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend'], merge: ['wait', 'pr'],
+  approval: ['meaning', 'recommend'], finish: ['pr', 'branch'], stop: ['pr'], worktree: ['in'],
+  hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend'], merge: ['wait', 'pr'],
 }
 // flags that take no value
 const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'] }
@@ -71,12 +71,13 @@ req <id> rename "<name>" and req <id> drop change a requirement when what is bui
 approval ["<Go label>" ...] [--meaning "<what Go builds>"] [--recommend <n>] puts the Brainstorm's question, Is this what you want built?, in LCW's box above the prompt, with Go (or each label given, at most 3 of up to 20 characters), Yes, but … and Something else; its buttons only fill the prompt. With several Go labels, --recommend <n> is needed: the one Claude recommends, which the box draws in pink. Asked again, it replaces the last; a new stage clears it.
 take <runId> makes this session take over a run of this repository that no session has shown for 15 minutes; abandon <runId> stops such a run for good and removes its worktree when nothing in it is uncommitted, keeping its branch.
 awake keeps this computer from idle sleep until the run pauses, finishes or stops, or Claude Code exits; awake --check prints {canHold, heldByOther, kept}. where --json prints {main, key, run}.
-flags: --session <id> (any command); --bypass "<why>" (any command); start --title --shape; task --model --effort --wave; req --wave; set --wave; stage --wave; ledger --wave; ask --waiting --no-wait --wave --a --b --c --recommend; approval --meaning --recommend; finish --pr --branch; stop --pr; hunt --areas --hunted --running --findings --fix --park --drop; wave --pr --wave; merge --wait --pr; where --json; awake --check
+flags: --session <id> (any command); --bypass "<why>" (any command); start --title --shape; task --model --effort --wave; req --wave; set --wave; stage --wave; ledger --wave; ask --waiting --no-wait --wave --a --b --c --recommend; approval --meaning --recommend; finish --pr --branch; stop --pr; worktree --in; hunt --areas --hunted --running --findings --fix --park --drop; wave --pr --wave --in; merge --wait --pr; where --json; awake --check
 spend-command <command line> sets the command that prints your 7-day spend in dollars, spend-command off turns it off, spend-command alone says what is set. Everything after spend-command is the command line, joined with single spaces (quote it as one argument if it needs quotes, pipes or ;), and a final --session <id> is not part of it. The command must print the dollars spent in the last 7 days as one number, such as 1240.55 (a leading $ and thousands commas are fine), exit 0, and finish within 30 seconds. LCW runs it in the background every 5 minutes, once across all sessions; while it fails, the figure is its last reading, running down as that reading's days drop out of the 7 days, plus what LCW counted since, and lcw usage says what went wrong.
 quota-command <endpoint> <command line> sets an external weekly subscription source for sessions whose ANTHROPIC_BASE_URL matches that endpoint; quota-command alone inspects it, quota-command off disables it. Quote the command as one argument for shell syntax; a final --session <id> is not part of it. Keep credentials out of command text. Setup requires a successful v:1 quota JSON reading within 30 seconds; failed setup leaves the prior setting intact. Refreshes are shared every 5 minutes; failed, refused or expired readings hold new work, never supply dollar estimates. The source is account-wide, not this machine's spend.
 ask "<question>" [--waiting N] [--wave N] puts a question to the person in LCW's box, answered by number in plain words; ask "<what you want from them>" --no-wait does the same for something nothing waits on (a look at a mock, a try on their own device): no wave or task is held, and the card marks it until answer <n>; with --a "<label>: <meaning>" --b ... [--c ...] --recommend <a|b|c> its options are buttons too, the recommended one drawn in pink, and a press records the answer as answer <n> "<label>: <meaning>" does.
 question add <id> --text --why --a "<label>: <meaning>" --b ... [--c ...] --recommend <a|b|c> puts a short question to the person in LCW's box, in a sweep, the recommended option drawn in pink; question <id> pick <a|b|c|park> is what a press records, question <id> answer "<words>" records an answer they typed, question <id> used marks one acted on, and question alone lists them.
 checkpoint "<next step>" records the next step: under 200K tokens of context nothing compacts and the turn carries on; from 200K it asks for checkpoint --compact (compact when the turn ends) or checkpoint --keep "<why>" ["<next step>"]; near the window's end, or with no reading of the size, it compacts. checkpoint --compact "<step>" compacts at any size.
+worktree --in <folder> and wave start --in <folder> name another folder, by its full path, for the worktrees the run makes from then on, when git cannot make one in the repository's .claude/worktrees on this machine: the refusal they meet takes --bypass "<why>", worktrees already made stay where they are, and status prints the folder as worktrees in.
 --bypass "<why>" goes past a refusal of LCW's process, one that names the flag, and writes "BYPASS, not standard LCW: <why>; went past: <refusal>" to the ledger for the person to review; the usage mark, approval and what cannot work never give way. Each --bypass goes past one refusal: a command that meets two needs two, each with its own reason, and one that meets none says the flag was not needed.
 help, -h and --help print this and change nothing. Any other argument starting with "-" is refused. Text such as a ledger line must not start with "-".`
 // where the output goes: the terminal when lcw runs as a program, a buffer when main() runs it
@@ -961,21 +962,27 @@ const commands = {
     const branch = `lcw/${s.name}`
     // a sweep's session stays in the main checkout and each wave gets its own worktree, so the sweep has only its branch
     if (isSweep(s)) {
-      if (s.branch) return out(s.branch)
+      const trees = treesFor(s)
+      if (s.branch) {
+        if (trees !== treesDir(s)) change(run, `worktrees go in ${trees}`, (st) => keepTrees(st, trees))
+        return out(s.branch)
+      }
       const caughtUp = catchUp(s.repoRoot)
       try { git(s.repoRoot, 'branch', branch) } catch (e) { fail(worktreeRefused(s.repoRoot, e)) }
       const base = git(s.repoRoot, 'rev-parse', `refs/heads/${branch}`)
       let into = null
       try { into = git(s.repoRoot, 'symbolic-ref', '-q', '--short', 'HEAD') } catch {}
-      change(run, `branch ${branch} from ${base}${into ? ` on ${into}, where its work lands` : ''}`, (st) => { st.branch = branch; st.base = base; if (into) st.sweep.into = into })
+      change(run, `branch ${branch} from ${base}${into ? ` on ${into}, where its work lands` : ''}`, (st) => { st.branch = branch; st.base = base; if (into) st.sweep.into = into; keepTrees(st, trees) })
       return out(branch, ...(caughtUp ? [`note: ${caughtUp}`] : []))
     }
+    if (s.worktree && flags.in !== undefined) fail(`This run's worktree is already at ${s.worktree}, and --in names only where a new one goes. Nothing was changed.`)
     if (s.worktree) return out(s.worktree)
+    const trees = treesFor(s)
     const caughtUp = catchUp(s.repoRoot)
     let real
-    try { real = addWorktree(run, `${s.repoRoot}/.claude/worktrees/${s.name}`, branch) } catch (e) { fail(worktreeRefused(s.repoRoot, e)) }
+    try { real = addWorktree(run, `${trees}/${s.name}`, branch) } catch (e) { fail(worktreeRefused(s.repoRoot, e, `${trees}/${s.name}`)) }
     const base = git(real, 'rev-parse', 'HEAD') // the commit the run branched from: reviewers read the change from it
-    change(run, `worktree ${real} on ${branch} from ${base}`, (st) => { st.worktree = real; st.branch = branch; st.base = base })
+    change(run, `worktree ${real} on ${branch} from ${base}`, (st) => { st.worktree = real; st.branch = branch; st.base = base; keepTrees(st, trees) })
     out(real, ...(caughtUp ? [`note: ${caughtUp}`] : []))
   },
 
@@ -1113,15 +1120,16 @@ const commands = {
       const open = openWaves(s)
       const newest = open.at(-1)
       const next = w.waves.find((x) => x.status === 'queued') || fail('No wave is queued: queue one with lcw wave add. Nothing was changed.')
+      const trees = treesFor(s)
       followDefault(s)
       const after = independent(s) ? s.branch : newest?.branch ?? s.branch
       const beside = independent(s) ? [] : unbuiltTail(open)
       if (beside.length && !beside[0].base) fail(`Wave ${beside[0].n} is in ${beside[0].stage} and has no recorded start, so no wave can be cut beside it; the next wave starts once it is built and in Review. Nothing was changed.`)
       const from = cutFrom(s, open)
       const branch = `${s.branch}-wave-${next.n}`
-      const wanted = `${s.repoRoot}/.claude/worktrees/${s.name}-wave-${next.n}`
+      const wanted = `${trees}/${s.name}-wave-${next.n}`
       let worktree
-      try { worktree = addWorktree(run, wanted, branch, from) } catch (e) { fail(`git could not make the worktree ${wanted} on ${branch} from ${from}: ${firstLine(e)}. Nothing was changed.`) }
+      try { worktree = addWorktree(run, wanted, branch, from) } catch (e) { fail(`git could not make the worktree ${wanted} on ${branch} from ${from}: ${firstLine(e)}. Nothing was changed.${ELSEWHERE}`) }
       const base = git(s.repoRoot, 'rev-parse', `refs/heads/${branch}`)
       const dir = waveDir(run.dir, next.n)
       fs.mkdirSync(dir, { recursive: true })
@@ -1134,6 +1142,7 @@ const commands = {
         })
         delete next.waits // why it had not started no longer holds
         Object.assign(st, { tasks: [], requirements: [], plan: freshPlan(), milestone: null })
+        keepTrees(st, trees)
         enterStage(st, 'Plan')
       }, next)
       const besideLines = beside.length ? [`beside ${besideNames}, still being built: this wave holds none of ${beside.length > 1 ? 'their' : 'its'} work, and takes it in once ${beside.length > 1 ? 'each is' : 'it is'} built (lcw wave take --wave ${next.n}). The list below shows only what ${beside.length > 1 ? 'they have' : 'it has'} changed so far: ${beside.length > 1 ? 'their plans name' : 'its plan names'} the files ${beside.length > 1 ? 'their' : 'its'} tasks own, which this wave's fixes must not need either.`] : []
@@ -1533,13 +1542,41 @@ function forgetMissing(root, dir) {
   try { git(root, 'worktree', 'remove', '--force', dir) } catch {}
 }
 
-/** A new worktree on a new branch, kept out of the main checkout's git status, where lcw finds this run. Returns its real path. */
-const worktreeRefused = (root, e) => {
+const ownTrees = (s) => `${s.repoRoot}/.claude/worktrees`
+/** The folder the run's next worktree goes in: the repository's own, unless the run named another. A worktree already made stays where its record says. */
+const treesDir = (s) => s.worktreesIn || ownTrees(s)
+const keepTrees = (st, dir) => { if (dir === ownTrees(st)) delete st.worktreesIn; else st.worktreesIn = dir }
+// the git refusal is all an open session reads of this, so it names the way out and which folder to try first
+const ELSEWHERE = ' If git cannot make a worktree in that folder on this machine, name another for this run\'s worktrees: run this again with --in <folder> --bypass "<why>". Give the folder\'s full path, and try a new dot-folder inside the repository first, where agents write without asking the person.'
+
+/** The folder this command's worktree goes in. --in names another for the rest of the run: a machine where git cannot use the repository's own must not stop the run, and the person reads why it left. */
+function treesFor(s) {
+  if (flags.in === undefined) return treesDir(s)
+  // a "~" the shell left alone, or a path relative to wherever lcw was run, would land the worktrees somewhere nobody meant
+  if (!path.isAbsolute(flags.in)) fail(`--in takes a folder's full path, not ${JSON.stringify(flags.in)}. Nothing was changed.`)
+  const dir = path.resolve(flags.in)
+  if (dir !== treesDir(s) && dir !== ownTrees(s)) block(`A run's worktrees go in ${ownTrees(s)}; --in names another folder only when git cannot make one there. Nothing was changed.`)
+  return dir
+}
+
+const worktreeRefused = (root, e, dir) => {
   try { git(root, 'rev-parse', '--git-dir') } catch { return 'lcw worktree needs a git repository, and this folder is not in one: run git init, or work in a repository. Nothing was changed.' }
-  return `git could not make the worktree: ${firstLine(e)}. Nothing was changed.`
+  return `git could not make the worktree${dir ? ` ${dir}` : ''}: ${firstLine(e)}. Nothing was changed.${dir ? ELSEWHERE : ''}`
 }
 const branchExists = (root, branch) => { try { git(root, 'rev-parse', '--verify', '-q', `refs/heads/${branch}`); return true } catch { return false } }
 
+/** Keeps a worktree inside the main checkout out of its git status. */
+function excludeTree(root, real) {
+  const rel = path.relative(fs.realpathSync(root), path.dirname(real)).split(path.sep).join('/')
+  if (rel.startsWith('..') || path.isAbsolute(rel)) return
+  const line = rel ? `${rel}/` : `/${path.basename(real)}/`
+  const exclude = path.resolve(root, git(root, 'rev-parse', '--git-path', 'info/exclude'))
+  fs.mkdirSync(path.dirname(exclude), { recursive: true })
+  const text = fs.existsSync(exclude) ? fs.readFileSync(exclude, 'utf8') : ''
+  if (!text.split('\n').includes(line)) fs.appendFileSync(exclude, `${text && !text.endsWith('\n') ? '\n' : ''}${line}\n`)
+}
+
+/** A new worktree on a new branch, kept out of the main checkout's git status, where lcw finds this run. Returns its real path. */
 function addWorktree(run, dir, branch, from) {
   const root = run.state.repoRoot
   forgetMissing(root, dir)
@@ -1549,11 +1586,8 @@ function addWorktree(run, dir, branch, from) {
     if (!had && branchExists(root, branch)) try { git(root, 'branch', '-D', branch) } catch {}
     throw e
   }
-  const exclude = path.resolve(root, git(root, 'rev-parse', '--git-path', 'info/exclude'))
-  fs.mkdirSync(path.dirname(exclude), { recursive: true })
-  const text = fs.existsSync(exclude) ? fs.readFileSync(exclude, 'utf8') : ''
-  if (!text.split('\n').includes('.claude/worktrees/')) fs.appendFileSync(exclude, `${text && !text.endsWith('\n') ? '\n' : ''}.claude/worktrees/\n`)
   const real = fs.realpathSync(dir)
+  excludeTree(root, real)
   writeJson(placeFile(home(), real), { runDir: run.dir })
   return real
 }
@@ -1686,6 +1720,7 @@ function sweepStatus(run) {
     'waves:', ...(w.waves.length ? w.waves.map((x) => `  ${x.n} [${x.status}] ${fixesIn(x)} fixes  branch: ${x.branch ?? 'none yet'}  ${x.pr ? `PR #${x.pr} ${x.merged ? 'merged' : 'not merged'}` : x.empty ? 'empty, no PR' : 'no PR'}${x.status === 'queued' && x.waits ? `  waits: ${x.waits}` : ''}`) : ['  none queued']),
     ...openWaves(s).flatMap((x) => waveStatus(run, x)),
     // a hunt round reads its own worktree of every open wave's work; otherwise the newest wave's worktree holds the latest
+    ...(s.worktreesIn ? [`worktrees in: ${s.worktreesIn}`] : []),
     `latest work: ${s.stage === 'Hunt' && w.latest && fs.existsSync(w.latest) ? w.latest : [...w.waves].reverse().find((x) => x.worktree && fs.existsSync(x.worktree))?.worktree ?? s.repoRoot}`,
     `folder: ${run.dir}`, `charter: ${run.dir}/charter.md`, `findings: ${run.dir}/findings.md`, `parked: ${run.dir}/parked.md`, `ledger: ${run.paths.ledger}`,
   ]
@@ -1704,7 +1739,8 @@ function waveStatus(run, x) {
   ]
 }
 
-const latestDir = (s) => `${s.repoRoot}/.claude/worktrees/${s.name}-latest`
+// where the hunt's worktree is, which a folder named since does not move, else where the next one goes
+const latestDir = (s) => (s.sweep?.latest && fs.existsSync(s.sweep.latest) ? s.sweep.latest : `${treesDir(s)}/${s.name}-latest`)
 
 /**
  * Removes the hunt's throwaway worktree, if there is one; says what became of it. It holds nothing of its own to lose,
@@ -1758,6 +1794,7 @@ function freshLatest(s, round) {
   forgetMissing(s.repoRoot, dir)
   try { git(s.repoRoot, 'worktree', 'add', '-q', '--detach', dir, `refs/heads/${newest.branch}`) } catch (e) { fail(`git could not make the worktree ${dir}: ${firstLine(e)}. Nothing was changed.`) }
   const real = fs.realpathSync(dir)
+  excludeTree(s.repoRoot, real)
   const tip = git(real, 'rev-parse', 'HEAD')
   // this round diffs against the last round's commit, which may exist only there, so the two newest refs stay
   const kept = () => {

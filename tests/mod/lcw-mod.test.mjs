@@ -715,6 +715,7 @@ test('a row with wide characters is laid out to the width in terminal cells', as
 test('a hunt probe is told by its brief naming the sweep\'s latest-work worktree', () => {
   assert.equal(isHuntBrief('Read the code in /repo/.claude/worktrees/tidy-latest and report', 'tidy'), true)
   assert.equal(isHuntBrief('Read /repo/.claude/worktrees/tidy-latest/src', 'tidy'), true)
+  assert.equal(isHuntBrief('Read /elsewhere/trees/tidy-latest/src', 'tidy'), true, 'a run whose worktrees go in another folder')
   assert.equal(isHuntBrief('Work in /repo/.claude/worktrees/tidy-wave-2', 'tidy'), false)
   assert.equal(isHuntBrief('Read /repo/.claude/worktrees/other-latest', 'tidy'), false, 'another sweep\'s')
   assert.equal(isHuntBrief('Read /repo/.claude/worktrees/tidy-latest', null), false)

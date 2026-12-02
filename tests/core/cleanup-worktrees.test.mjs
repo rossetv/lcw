@@ -158,6 +158,22 @@ test('a live sweep keeps its detached -latest hunt worktree even at a tip alread
   assert.ok(listed.includes(`worktree:${over}`))
 })
 
+test('a live sweep whose worktrees go in another folder keeps its hunt worktree there, and one it recorded before the folder was named', () => {
+  const repo = makeRepo()
+  const h = tmp('home')
+  const [trees, earlier] = [tmp('trees'), tmp('earlier')]
+  const latest = (dir) => { git(repo, 'worktree', 'add', '-q', '--detach', dir, 'main'); return fs.realpathSync(dir) }
+  const followed = latest(`${trees}/s-latest`)
+  const recorded = latest(`${earlier}/u-latest`)
+  const stray = latest(`${trees}/stray`)
+  runState(h, repo, 'r-s', { status: 'running', shape: 'sweep', name: 's', repoRoot: repo, worktree: null, worktreesIn: trees, sweep: { waves: [] } })
+  runState(h, repo, 'r-u', { status: 'running', shape: 'sweep', name: 'u', repoRoot: repo, worktree: null, worktreesIn: trees, sweep: { waves: [], latest: recorded } })
+  const listed = names(candidates(repo, h))
+  assert.ok(!listed.includes(`worktree:${followed}`))
+  assert.ok(!listed.includes(`worktree:${recorded}`))
+  assert.ok(listed.includes(`worktree:${stray}`), 'a worktree no run holds is still offered')
+})
+
 test('a worktree with a skip-worktree or assume-unchanged edit is not listed, nor its branch', () => {
   for (const flag of ['--skip-worktree', '--assume-unchanged']) {
     const repo = makeRepo()

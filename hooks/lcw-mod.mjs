@@ -466,9 +466,9 @@ export function waveOfBrief(prompt, description, name) {
   return found ? Number(found[1]) : null
 }
 
-/** Whether a brief names the worktree of a hunt round's latest work, <name>-latest: the brief of a hunt probe. */
+/** Whether a brief names the worktree of a hunt round's latest work, <name>-latest, in whichever folder the run's worktrees go: the brief of a hunt probe. */
 export function isHuntBrief(prompt, name) {
-  return !!name && new RegExp('\\.claude/worktrees/' + String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-latest\\b').test(String(prompt ?? ''))
+  return !!name && new RegExp('/' + String(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '-latest\\b').test(String(prompt ?? ''))
 }
 
 /**
