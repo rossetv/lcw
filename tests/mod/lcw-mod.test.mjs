@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 
 import {
   addTotals, addUsage, agentTokens, buttons, cardMotion, cardPace, countsTurn, compactInstructions, gateFor, isShown, layout, reopenDue, reopenPrompt, resumePrompt,
-  idlePrompt, idleSweep, longNudges, quietCounts, replacesGate, sittingPrompt, sittingWaves, stallNudges, stallPrompt, themeFrom, trackAgents, usageFrom, wakeDue, wakePrompt, waveOfBrief, isHuntBrief, briefOf,
+  idleBuild, idleBuildPrompt, idlePrompt, idleSweep, longNudges, quietCounts, replacesGate, sittingPrompt, sittingWaves, stallNudges, stallPrompt, themeFrom, trackAgents, usageFrom, wakeDue, wakePrompt, waveOfBrief, isHuntBrief, briefOf,
   measureStep, usdWakePrompt, carryDue, carryFailed, carryPrompt,
 } from '../../hooks/lcw-mod.mjs'
 import { buildView, renderCard } from '../../lib/card.mjs'
@@ -545,7 +545,7 @@ test('a running sweep with nothing open, queued or at work is found idle after t
   const shipped = { n: 1, status: 'shipped', merged: true }
   const s = { id: 'run-1', status: 'running', sweep: { prs: 'merged', approvedAt: NOW, hunt: { running: 0 }, waves: [shipped] } }
   let idle
-  const look = (minute, state = s, quiet = true) => { const r = idleSweep(state, quiet, idle, NOW + minute * MIN); idle = r.idle; return r.due }
+  const look = (minute, state = s, empty = true, still = true) => { const r = idleSweep(state, empty, still, idle, NOW + minute * MIN); idle = r.idle; return r.due }
   assert.equal(look(0), null)
   assert.equal(look(9), null)
   assert.deepEqual(look(10), { ms: 10 * MIN, time: 1, most: 3 })
@@ -558,11 +558,16 @@ test('a running sweep with nothing open, queued or at work is found idle after t
   assert.equal(idle, null)
   assert.equal(look(205), null)
   assert.equal(look(215).time, 1)
+  // the notice is a turn of the main session: it starts the ten minutes again and keeps the count
+  assert.equal(look(216, s, true, false), null)
+  assert.equal(look(217), null)
+  assert.equal(look(244), null, 'not again within thirty minutes')
+  assert.equal(look(245).time, 2)
 })
 
 test('a sweep is not idle while a wave is open or queued, hunters are out, its charter is not approved, or it is not running', () => {
   const base = { prs: 'merged', approvedAt: NOW, hunt: { running: 0 }, waves: [{ n: 1, status: 'shipped', merged: true }] }
-  const idleAt = (state) => { const first = idleSweep(state, true, null, NOW); return idleSweep(state, true, first.idle, NOW + 60 * MIN).due }
+  const idleAt = (state) => { const first = idleSweep(state, true, true, null, NOW); return idleSweep(state, true, true, first.idle, NOW + 60 * MIN).due }
   assert.ok(idleAt({ id: 'r', status: 'running', sweep: base }))
   for (const [why, state] of [
     ['a running wave', { id: 'r', status: 'running', sweep: { ...base, waves: [{ n: 2, status: 'running', stage: 'Build' }] } }],
@@ -580,6 +585,46 @@ test('the idle notice says what to start, how to hold on the person\'s word, and
   for (const fact of [/^LCW: this sweep is running and nothing in it is/, /nothing has been at work for 12 minutes/, /node "\/plugin\/scripts\/lcw\.mjs" wave add/, /stages\/hunt\.md/, /Ending the sweep/, /lcw\.mjs" pause human/]) assert.match(first, fact)
   assert.doesNotMatch(first, /not be told this again/)
   assert.match(idlePrompt('/plugin', { ms: 75 * MIN, time: 3, most: 3 }), /not be told this again/)
+})
+
+test('a running Build with nothing at work is found still after ten minutes, three times at most, and not a sweep, a Brainstorm or a run that is not running', () => {
+  const s = { id: 'run-1', status: 'running', stage: 'Review' }
+  let idle
+  const look = (minute, { state = s, empty = true, still = true } = {}) => { const r = idleBuild(state, empty, still, idle, NOW + minute * MIN); idle = r.idle; return r.due }
+  assert.equal(look(0), null)
+  assert.equal(look(9), null)
+  assert.deepEqual(look(10), { ms: 10 * MIN, time: 1, most: 3 })
+  // the notice is a turn of the main session: it starts the ten minutes again and keeps the count
+  assert.equal(look(11, { still: false }), null)
+  assert.equal(look(12), null)
+  assert.equal(look(39), null, 'not again within thirty minutes')
+  assert.equal(look(40).time, 2)
+  assert.equal(look(41, { still: false }), null)
+  assert.equal(look(69), null, 'the turn has ended, and the ten minutes start again')
+  assert.equal(look(78), null)
+  assert.equal(look(79).time, 3)
+  assert.equal(look(80, { still: false }), null)
+  assert.equal(look(300), null, 'three times in all')
+  assert.equal(look(301, { empty: false }), null)
+  assert.equal(idle, null, 'an agent at work ends the count')
+  const stillAt = (state) => { const first = idleBuild(state, true, true, null, NOW); return idleBuild(state, true, true, first.idle, NOW + 60 * MIN).due }
+  assert.ok(stillAt(s))
+  assert.ok(stillAt({ ...s, asks: [{ n: 1, text: 'which name?', nowait: true }] }), 'an ask nothing waits on holds no notice back')
+  for (const [why, state] of [
+    ['a sweep', { ...s, sweep: { waves: [] } }],
+    ['a Build in Brainstorm', { ...s, stage: 'Brainstorm' }],
+    ['a Build that waits for the person', { ...s, status: 'with-you' }],
+    ['a Build with an ask open that work waits on', { ...s, asks: [{ n: 1, text: 'may I push?' }] }],
+    ['a paused Build', { ...s, status: 'paused' }],
+    ['no run', null],
+  ]) assert.equal(stillAt(state), null, why)
+})
+
+test('the notice to a still Build says to look for a lost agent, to send it on before launching again, and when it is the last', () => {
+  const first = idleBuildPrompt('/plugin', { ms: 12 * MIN, time: 1, most: 3 })
+  for (const fact of [/^LCW: this run is running and nothing in it is/, /nothing has been at work for 12 minutes/, /ListAgents/, /SendMessage to its id/, /only if it does not answer/, /node "\/plugin\/scripts\/lcw\.mjs" set health=/]) assert.match(first, fact)
+  assert.doesNotMatch(first, /not be told this again/)
+  assert.match(idleBuildPrompt('/plugin', { ms: 75 * MIN, time: 3, most: 3 }), /not be told this again/)
 })
 
 test('agents are counted quiet after five still minutes and stalled after fifteen, as the card marks them', () => {

@@ -44,6 +44,8 @@ function engine(on: any, state: string, agents: { list: any[] }, drops = 0, kept
     prompts.push(e.text)
     return { text: e.text }
   })
+  on('turn.start', (_: any, e: any) => ({ turnId: e.turnId }))
+  on('turn.complete', (_: any, e: any) => ({ text: e.answer ?? '' }))
   on('agent.list', () => ({ value: agents.list }))
   on('config.list', () => ({ value: [] }))
   on('ui.invalidate', () => ({ value: undefined }))
@@ -187,8 +189,15 @@ test('the card says no agent is at work under a wave that has sat ten minutes, a
   await band.unmount()
 })
 
-test('a running sweep with no wave open or queued and no agent at work is told to carry on after ten minutes, and three times at most', async ($, on) => {
+test('a running sweep with no wave open or queued and no agent at work is told to carry on after ten minutes, and three times at most though each notice is a turn', async ($, on) => {
   const w = engine(on, landed(), { list: [] })
+  // Each notice is answered in a turn of the main session, which the mod sees start and end.
+  const answered = async () => {
+    await $.turn.start({ text: '', turnId: 't' } as any)
+    await w.pass(1)
+    await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, reason: 'answer', turnId: 't' } as any)
+    await w.pass(0)
+  }
   await start($)
   await w.pass(9)
   expect(idle(w).length).toBe(0)
@@ -196,13 +205,16 @@ test('a running sweep with no wave open or queued and no agent at work is told t
   expect(idle(w).length).toBe(1)
   for (const fact of [/wave add/, /stages\/hunt\.md/, /pause human/]) expect(idle(w)[0]).toMatch(fact)
   expect(sitting(w).length).toBe(0)
+  await answered()
   await w.pass(20)
   expect(idle(w).length).toBe(1)
   await w.pass(15)
   expect(idle(w).length).toBe(2)
+  await answered()
   await w.pass(31)
   expect(idle(w).length).toBe(3)
   expect(idle(w)[2]).toMatch(/not be told this again/)
+  await answered()
   await w.pass(90)
   expect(idle(w).length).toBe(3)
 })

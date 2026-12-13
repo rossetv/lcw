@@ -17,10 +17,10 @@ import { activeQuota, CLAIM_MS, evaluateQuota, quotaOff, REFRESH_MS } from '../l
 import type { QuotaView } from '../lib/quota.mjs'
 import {
   addTotals, addUsage, buttons, carryDue, carryFailed, carryPrompt, completionPrompt, countsTurn, compactInstructions, cardMotion, cardPace, gateFor, isShown, layout, measureStep,
-  idlePrompt, idleSweep, longNudges, nudgeable, quietCounts, reopenDue, reopenPrompt, replacesGate, resumePrompt, sittingPrompt, sittingWaves, stallNudges, stallPrompt, themeFrom, trackAgents, usageFrom, usdWakePrompt,
+  idleBuild, idleBuildPrompt, idlePrompt, idleSweep, longNudges, nudgeable, quietCounts, reopenDue, reopenPrompt, replacesGate, resumePrompt, sittingPrompt, sittingWaves, stallNudges, stallPrompt, themeFrom, trackAgents, usageFrom, usdWakePrompt,
   wakeable, wakeDue, wakePrompt, quotaWakeEvidence, quotaBilling, gateIdentity, waveOfBrief, isHuntBrief, briefOf,
 } from './lcw-mod.mjs'
-import type { CardAgent, Carry, Nudged, Row, Sat, Seen, Span, Told, Totals } from './lcw-mod.mjs'
+import type { CardAgent, Carry, Idle, Nudged, Row, Sat, Seen, Span, Told, Totals } from './lcw-mod.mjs'
 import {
   AWAKE_EVERY_MS, RUNS_EVERY_MS, awakeApplies, awakeCheckWanted, claudeCommand, dismissKeys, markSpell, pressPlan, ringKey, proxyQuotaEndpoint, proxyQuotaHost, runFact, said, sameBox, spendFailingFact,
   statusLineFact, unfinishedCandidates, unfinishedFact, usageFact, weeklyDue, weeklyIdle,
@@ -569,6 +569,13 @@ function owe($: EngineInterface, runDir: string, text: string, wait = 700) {
   $.clock.after(wait, due)
 }
 
+// An idle notice that was not sent is taken off the count, so it falls due again. The record is found by what the
+// notice wrote in it, since a turn that started meanwhile has put a copy in its place.
+function unidle(told: Idle | null, was: Idle | null) {
+  const now = S.sat.idle
+  if (told && now && now.told === told.told && now.count === told.count) S.sat = { ...S.sat, idle: { ...now, told: was?.told, count: was?.count ?? 0 } }
+}
+
 // Notices that were not sent are taken off the record, where no later poll has changed it, so they fall due again.
 function unsay($: EngineInterface, stall: { due: { id: string }[]; nudged: Nudged }, was: Nudged, long: { id: string }[]) {
   const nudged = { ...S.nudged }
@@ -761,6 +768,8 @@ async function pollAgents($: EngineInterface) {
   // An agent that has stalled, or been long at work, is the orchestrator's to look at: tell the main loop, which acts
   // once it is idle. Who was told of long work is kept through a pause, so nobody is told twice.
   if (nudgeable(run.state)) {
+    // Asked before anything below reads the notices' records: a record read before a wait may be stale after it.
+    const mine = !sweep && S.agents.length === 0 && run.state.status === 'running' && run.state.driver === await $.session.id()
     const was = S.nudged
     const stall = stallNudges(S.agents, S.nudged, now)
     S.nudged = stall.nudged
@@ -784,9 +793,18 @@ async function pollAgents($: EngineInterface) {
     // A sweep with no wave to name gets no sitting notice: with nothing open, nothing queued and nothing at work, it is
     // told so, or it would stay as it is until the person asks why.
     if (sweep && S.mode !== 'paused') {
-      const idle = idleSweep(run.state, working.length === 0 && !S.turnRunning, idleWas, now)
+      const idle = idleSweep(run.state, working.length === 0, !S.turnRunning, idleWas, now)
       S.sat = { ...S.sat, idle: idle.idle }
-      if (idle.due) void submitSoon($, idlePrompt($.plugin.root, idle.due)).then((sent) => sent || retryLater($, () => { if (S.sat.idle === idle.idle) S.sat = { ...S.sat, idle: idleWas } }))
+      if (idle.due) void submitSoon($, idlePrompt($.plugin.root, idle.due)).then((sent) => sent || retryLater($, () => unidle(idle.idle, idleWas)))
+    }
+    // A Build is told too: an agent whose report never arrives leaves it with nothing listed and nothing running.
+    // Only the session that drives the run is told, and not while it is held at its mark, compacting, or owed a
+    // prompt of its own.
+    if (!sweep && S.mode !== 'paused') {
+      const still = !S.turnRunning && !S.compacting && !S.carry && !S.owed && !S.facts?.usage?.atMark
+      const idle = idleBuild(run.state, mine, still, idleWas, now)
+      S.sat = { run: run.state.id, idle: idle.idle }
+      if (idle.due) void submitSoon($, idleBuildPrompt($.plugin.root, idle.due)).then((sent) => sent || retryLater($, () => unidle(idle.idle, idleWas)))
     }
   } else { S.nudged = {}; S.sat = {} }
   keepNotices($)

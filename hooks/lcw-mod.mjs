@@ -244,19 +244,54 @@ export function sittingPrompt(due, unplaced = 0) {
 
 /**
  * A running sweep with nothing in it: its charter is approved, no wave is open or queued, no hunt round has hunters
- * out, and nothing has been at work (quiet: no agent, and no turn of the main session) for sitMs. The sitting notice
- * needs a wave to name, so this is the one that speaks when there is none. It is said again every againMs while
- * nothing starts, `most` times in all; work that starts ends the count.
+ * out, and nothing has been at work (empty: no agent; still: no turn of the main session) for sitMs. The sitting
+ * notice needs a wave to name, so this is the one that speaks when there is none. It is said again every againMs
+ * while nothing starts, `most` times in all; work that starts ends the count.
  * idle: {since, told, count} from the previous poll, or nothing.
  */
-export function idleSweep(state, quiet, idle, now, sitMs = TH.waveSitsAfterMinutes * 6e4, againMs = TH.waveAskedAgainAfterMinutes * 6e4, most = 3) {
+export function idleSweep(state, empty, still, idle, now, sitMs = TH.waveSitsAfterMinutes * 6e4, againMs = TH.waveAskedAgainAfterMinutes * 6e4, most = 3) {
   const sw = state?.sweep
-  const empty = !!sw?.approvedAt && state.status === 'running' && !!quiet && !(Number(sw.hunt?.running) > 0)
+  const bare = !!sw?.approvedAt && state.status === 'running' && !!empty && !(Number(sw.hunt?.running) > 0)
     && !(sw.waves ?? []).some((w) => w.status === 'queued' || isOpenWave(state, w))
-  if (!empty) return { due: null, idle: null }
-  const rec = idle ?? { since: now, count: 0 }
+  return idleClock(bare, still, idle, now, sitMs, againMs, most)
+}
+
+/**
+ * When a run with nothing at work is told so: once that has lasted sitMs, again every againMs, `most` times in all.
+ * bare: nothing is at work in it. still: no turn of the main session runs. A turn starts the sitMs again and keeps
+ * the count, since each notice is a turn itself and would otherwise be the first every time; only a run that is no
+ * longer bare ends the count. While a turn runs, since is null.
+ */
+function idleClock(bare, still, idle, now, sitMs, againMs, most) {
+  if (!bare) return { due: null, idle: null }
+  if (!still) return { due: null, idle: idle ? { ...idle, since: null } : null }
+  const rec = !idle ? { since: now, count: 0 } : idle.since == null ? { ...idle, since: now } : idle
   if (now - rec.since < sitMs || rec.count >= most || (rec.told != null && now - rec.told < againMs)) return { due: null, idle: rec }
   return { due: { ms: now - rec.since, time: rec.count + 1, most }, idle: { ...rec, told: now, count: rec.count + 1 } }
+}
+
+/**
+ * A running Build with nothing at work: no agent is listed (empty) and no turn of the main session runs (still), for
+ * sitMs. An agent that ended its turn to wait for a command, and was never woken when it ended, leaves a Build like
+ * this, and nothing else speaks: the stall notice needs an agent to name. Brainstorm is left out, since the person is
+ * in the conversation there, and so is a Build with an ask open that work waits on, which the card already shows.
+ * It is told as idleSweep tells a sweep, with the same record.
+ */
+export function idleBuild(state, empty, still, idle, now, sitMs = TH.waveSitsAfterMinutes * 6e4, againMs = TH.waveAskedAgainAfterMinutes * 6e4, most = 3) {
+  const bare = !!state && !state.sweep && state.status === 'running' && state.stage !== 'Brainstorm' && !!empty
+    && !(state.asks ?? []).some((a) => !a.nowait)
+  return idleClock(bare, still, idle, now, sitMs, againMs, most)
+}
+
+/** The prompt for a Build that idleBuild found still. It says what to do in full, since the session's skill text may be older than this. */
+export function idleBuildPrompt(root, due) {
+  return [
+    `LCW: this run is running and nothing in it is: no agent is listed, and nothing has been at work for ${Math.floor(due.ms / 6e4)} minutes.`,
+    'An agent you were waiting for may have ended without its report reaching you. Look with ListAgents and at what the ledger says is out.',
+    'Tell an agent that should still be at work to carry on, with SendMessage to its id, and launch its task again only if it does not answer. If nothing is missing, do what the stage file names next.',
+    `If you are waiting for the person, or for a command of your own, say what for in words they would understand: \`${cli(root)} set health="<what the run waits for>"\`.`,
+    due.time >= due.most && 'You will not be told this again.',
+  ].filter(Boolean).join(' ')
 }
 
 /** The prompt for a sweep that idleSweep found empty. It says what to do in full, since the session's skill text may be older than this. */
