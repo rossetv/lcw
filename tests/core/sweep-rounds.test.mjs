@@ -97,6 +97,21 @@ test('a wave with no commits ships empty with no pull request, and the waves aft
   assert.ok(gh.calls().includes('pr merge 9 -R acme/widgets --merge --match-head-commit abc123'))
 })
 
+test('an empty wave of a sweep merged as it goes ships from merging with no take-in', async () => {
+  const t = await hunting()
+  await t.cli('set', 'sweep.prs=merged')
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  await t.cli('req', 'add', 'F1', 'one')
+  await t.cli('req', 'F1', 'drop')
+  await t.cli('stage', 'Ship')
+  assert.equal((await t.cli('wave', 'step', 'merging')).code, 0)
+  const shipped = await t.cli('wave', 'shipped')
+  assert.equal(shipped.code, 0, shipped.out)
+  const wave = t.state().sweep.waves[0]
+  assert.deepEqual([wave.status, wave.empty, wave.pr], ['shipped', true, null])
+})
+
 test('wave pr records the pull request of a shipped wave that has none, as a number or a URL, and replaces only one GitHub closed unmerged', async () => {
   const t = await shipping(1)
   commit(t.wt, 'b.txt', 'fix\n')
