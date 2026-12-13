@@ -73,6 +73,10 @@ test('a wave with no commits ships empty with no pull request, and the waves aft
   await t.cli('req', 'F1', 'park')
   await t.cli('req', 'add', 'F2', 'two')
   await t.cli('req', 'F2', 'drop')
+  const early = await t.cli('wave', 'shipped')
+  assert.equal(early.code, 1)
+  assert.match(early.out, /Wave 1 has no commits of its own, so it has no final checks to run: lcw wave step merging --wave 1 first/)
+  assert.equal((await t.cli('wave', 'step', 'merging')).code, 0, 'the step it names goes through with no final checks')
   assert.equal((await t.ship('--pr', '5')).code, 1, 'a pull request for nothing')
   assert.equal((await t.ship()).code, 0)
   const empty = t.state().sweep.waves[0]

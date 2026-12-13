@@ -321,6 +321,7 @@ test('final checks recorded before the closures step still count: through stage 
       const r = await t.cli('wave', 'step', 'merging')
       assert.equal(r.code, 1)
       assert.match(r.out, new RegExp(closure))
+      assert.doesNotMatch(r.out, /records it/, 'a closure\'s commit never counts as checked')
       assert.equal(wave().stage, 'Review')
       continue
     }
