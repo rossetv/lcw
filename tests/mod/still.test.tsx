@@ -206,3 +206,12 @@ test('a Build held at its usage mark is not told, though its state still says ru
   await w.pass(31)
   expect(w.still().length).toBe(0)
 })
+
+test('a Build at its usage mark with no gate written yet is not told', async ($, on) => {
+  const w = engine(on, build(), { list: [] })
+  w.files['/lcw/usage.json'] = JSON.stringify({ at: NOW, sevenDay: { percentUsed: 80, resetsAt: new Date(NOW + 3 * 24 * 60 * MIN).toISOString() }, source: 'statusline' })
+  await start($)
+  await w.pass(11)
+  await w.pass(31)
+  expect(w.still().length).toBe(0)
+})

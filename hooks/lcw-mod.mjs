@@ -290,6 +290,7 @@ export function idleBuildPrompt(root, due) {
     'An agent you were waiting for may have ended without its report reaching you. Look with ListAgents and at what the ledger says is out.',
     'Tell an agent that should still be at work to carry on, with SendMessage to its id, and launch its task again only if it does not answer. If nothing is missing, do what the stage file names next.',
     `If you are waiting for the person, or for a command of your own, say what for in words they would understand: \`${cli(root)} set health="<what the run waits for>"\`.`,
+    `If the person told you to hold, run \`${cli(root)} pause human\`, so that the card shows the run paused.`,
     due.time >= due.most && 'You will not be told this again.',
   ].filter(Boolean).join(' ')
 }

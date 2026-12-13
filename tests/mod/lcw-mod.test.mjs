@@ -622,7 +622,7 @@ test('a running Build with nothing at work is found still after ten minutes, thr
 
 test('the notice to a still Build says to look for a lost agent, to send it on before launching again, and when it is the last', () => {
   const first = idleBuildPrompt('/plugin', { ms: 12 * MIN, time: 1, most: 3 })
-  for (const fact of [/^LCW: this run is running and nothing in it is/, /nothing has been at work for 12 minutes/, /ListAgents/, /SendMessage to its id/, /only if it does not answer/, /node "\/plugin\/scripts\/lcw\.mjs" set health=/]) assert.match(first, fact)
+  for (const fact of [/^LCW: this run is running and nothing in it is/, /nothing has been at work for 12 minutes/, /ListAgents/, /SendMessage to its id/, /only if it does not answer/, /node "\/plugin\/scripts\/lcw\.mjs" set health=/, /lcw\.mjs" pause human/]) assert.match(first, fact)
   assert.doesNotMatch(first, /not be told this again/)
   assert.match(idleBuildPrompt('/plugin', { ms: 75 * MIN, time: 3, most: 3 }), /not be told this again/)
 })
