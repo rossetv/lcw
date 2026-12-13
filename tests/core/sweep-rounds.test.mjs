@@ -97,6 +97,23 @@ test('a wave with no commits ships empty with no pull request, and the waves aft
   assert.ok(gh.calls().includes('pr merge 9 -R acme/widgets --merge --match-head-commit abc123'))
 })
 
+test('an empty wave with final checks on record at a head it has since moved from is told to run them again, not to merge', async () => {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F1', 'one')
+  await t.cli('req', 'F1', 'drop')
+  assert.equal((await t.cli('wave', 'step', 'final checks')).code, 0)
+  // the sweep's branch moves on under the recorded head, and the wave takes it in: still empty, at a new head
+  const on = git(t.repo, 'commit-tree', 'lcw/tidy^{tree}', '-p', 'lcw/tidy', '-m', 'moved on')
+  git(t.repo, 'update-ref', 'refs/heads/lcw/tidy', on)
+  const take = await t.cli('wave', 'take')
+  assert.equal(take.code, 0, take.out)
+  assert.equal(git(t.wt, 'rev-parse', 'HEAD'), on)
+  const r = await t.cli('wave', 'shipped')
+  assert.equal(r.code, 1)
+  assert.doesNotMatch(r.out, /no final checks to run/, 'merging would refuse on the moved head')
+  assert.match(r.out, /run them again on the settled head|final checks have not passed/)
+})
+
 test('an empty wave of a sweep merged as it goes ships from merging with no take-in', async () => {
   const t = await hunting()
   await t.cli('set', 'sweep.prs=merged')

@@ -306,7 +306,7 @@ test('final checks recorded while the wave is reviewed still count once it enter
 })
 
 test('final checks recorded before the closures step still count: through stage Ship, or straight to merging, and not once a closure moves the head', async () => {
-  for (const enter of ['stage', 'merging', 'moved']) {
+  for (const enter of ['stage', 'merging', 'moved', 'stage-moved']) {
     const t = await hunting(`tidy-${enter}`)
     await t.cli('wave', 'add', '1')
     await t.start()
@@ -325,7 +325,16 @@ test('final checks recorded before the closures step still count: through stage 
       assert.equal(wave().stage, 'Review')
       continue
     }
-    if (enter === 'stage') assert.equal((await t.cli('stage', 'Ship')).code, 0)
+    if (enter === 'stage' || enter === 'stage-moved') assert.equal((await t.cli('stage', 'Ship')).code, 0)
+    if (enter === 'stage-moved') {
+      // a closure's commit, the wave having entered Ship after closures, gets no word on recording the new head either
+      const late = commit(t.wt, 'closure.txt', 'closed\n')
+      const r = await t.cli('wave', 'step', 'merging')
+      assert.equal(r.code, 1)
+      assert.match(r.out, new RegExp(late))
+      assert.doesNotMatch(r.out, /records it/)
+      continue
+    }
     const merging = await t.cli('wave', 'step', 'merging')
     assert.equal(merging.code, 0, merging.out)
     assert.deepEqual([wave().stage, wave().step, wave().checked], ['Ship', 'merging', tip], enter)

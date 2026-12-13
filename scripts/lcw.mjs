@@ -1188,7 +1188,7 @@ const commands = {
         if (wave.step === 'merging' && tip === wave.checked) return out(`wave ${wave.n} is at merging already, at ${tip}`)
         // the head final checks recorded stands while the wave's closures are checked, which comes after them when they started in Review
         if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked) {
-          if (tip !== wave.checked) block(`${wave.branch} moved from ${wave.checked} to ${tip} while its final checks ran, so they do not count; run them again on the settled head.${wave.step === 'closures' ? '' : ` Only where the suites in fact ran on ${tip} and passed there, as when the base branch was merged in after the head was recorded: lcw wave step "final checks" --wave ${wave.n} records it, with a ledger line that says why, and lcw wave step merging follows.`} Nothing was changed.`)
+          if (tip !== wave.checked) block(`${wave.branch} moved from ${wave.checked} to ${tip} while its final checks ran, so they do not count; run them again on the settled head.${wave.step === 'closures' || wave.closed ? '' : ` Only where the suites in fact ran on ${tip} and passed there, as when the base branch was merged in after the head was recorded: lcw wave step "final checks" --wave ${wave.n} records it, with a ledger line that says why, and lcw wave step merging follows.`} Nothing was changed.`)
         } else {
           inOrder('its merge')
           // a wave with nothing of its own beyond what it took in sits on the head the wave before it was checked on
@@ -1206,6 +1206,9 @@ const commands = {
         }
         // closures are checked on the head the final checks recorded: a closure's commit moves it, and merging refuses that
         Object.assign(wave, { step: step === 'none' ? null : step, checked: step === 'closures' ? wave.checked ?? null : checked })
+        // a head moved after closures is a closure's commit, which no final checks ran on
+        if (step === 'closures') wave.closed = true
+        else if (step !== 'merging') delete wave.closed
         delete wave.waits
       }, wave)
       return out(...(entering ? [`wave ${wave.n} stage Ship`] : []), `wave ${wave.n} step ${step}${checked ? ` at ${checked}` : ''}`)
@@ -1274,8 +1277,9 @@ const commands = {
       if (empty && pr) fail(`${wave.branch} has no commits, so there is no pull request to record. Nothing was changed.`)
       if (!independent(s)) try { git(root, 'merge-base', '--is-ancestor', s.branch, tip) } catch { fail(`${s.branch} has commits ${wave.branch} does not, so it cannot fast-forward to the wave. Nothing was changed.`) }
       if (wave.stage !== 'Ship') block(`A wave ships in Ship; wave ${wave.n} is in ${wave.stage}. Nothing was changed.`)
-      // an empty wave merges with no final checks; one from before waves recorded their base is told the usual steps, which it can run
-      if (wave.step !== 'merging') block(empty && (!independent(s) || wave.base)
+      // an empty wave merges with no final checks; one from before waves recorded their base, or with a recorded head it has
+      // moved from, is told the usual steps, which it can run
+      if (wave.step !== 'merging') block(empty && (!independent(s) || wave.base) && (!wave.checked || wave.checked === tip)
         ? `Wave ${wave.n} has no commits of its own, so it has no final checks to run: lcw wave step merging --wave ${wave.n} first, then lcw wave shipped. Nothing was changed.`
         : `Wave ${wave.n}'s final checks have not passed${wave.step ? ` (it is at ${wave.step})` : ''}: lcw wave step "final checks" when they start, then lcw wave step merging. Nothing was changed.`)
       if (wave.checked && tip !== wave.checked) block(`${wave.branch} moved from ${wave.checked} to ${tip} since its final checks started, so they do not count; run them again on the settled head. Nothing was changed.`)
@@ -1644,6 +1648,7 @@ function waveStage(run, wave, stage) {
     // any other move ends them, and those of the waves after it, which ran on top of it
     if (!kept.step && (wave.step === 'final checks' || wave.step === 'merging')) clearLater(s, wave)
     Object.assign(wave, { stage, stageSince: now(), milestone: null, ...kept })
+    if (!kept.step) delete wave.closed
     delete wave.waits
     followWave(s, stage)
   }, wave)
