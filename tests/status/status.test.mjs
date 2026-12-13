@@ -8,6 +8,7 @@ import { mapInput } from '../../scripts/statusline.mjs'
 import { renderStatusRows } from '../../lib/status.mjs'
 import { toAnsi } from '../../lib/paint.mjs'
 import { gitOf } from '../../scripts/lib/diff.mjs'
+import { compactChoice } from '../../lib/checkpoint.mjs'
 
 // The lines added and removed, as the status line asks git for them.
 const diffOf = (cwd, home, now) => gitOf(cwd, home, now, ['diff']).diff
@@ -460,6 +461,19 @@ test('the status line saves its session\'s context size for lcw checkpoint', asy
   const saved = readJson(`${home}/cache/context-ctx1.json`)
   assert.equal(saved.tokens, 310_000)
   assert.equal(saved.window, 1_000_000)
+})
+
+test('the saved context size is the tokens the last request held and the window their share is of, not a share of the size Claude Code reports', async () => {
+  const context_window = { used_percentage: 36, context_window_size: 1_000_000, current_usage: { input_tokens: 2, output_tokens: 900, cache_creation_input_tokens: 2_000, cache_read_input_tokens: 139_998 } }
+  const { home } = await line(JSON.stringify({ session_id: 'ctx2', cwd: tmp('cwd'), context_window }))
+  const saved = readJson(`${home}/cache/context-ctx2.json`)
+  assert.deepEqual([saved.tokens, saved.window], [142_000, 394_444])
+  // at 85% of the span before Claude Code compacts by itself, lcw checkpoint compacts, though the reported size is far off
+  const near = await line(JSON.stringify({ session_id: 'ctx4', cwd: tmp('cwd'), context_window: { used_percentage: 85, context_window_size: 1_000_000, current_usage: { input_tokens: 5_000, cache_creation_input_tokens: 0, cache_read_input_tokens: 330_000 } } }))
+  assert.equal(compactChoice(readJson(`${near.home}/cache/context-ctx4.json`)), 'compact')
+  assert.equal(compactChoice(readJson(`${home}/cache/context-ctx2.json`)), 'keep')
+  const none = await line(JSON.stringify({ session_id: 'ctx3', cwd: tmp('cwd'), context_window: { used_percentage: 36, context_window_size: 1_000_000, current_usage: null } }))
+  assert.equal(readJson(`${none.home}/cache/context-ctx3.json`).tokens, 360_000, 'before the first request there is no count')
 })
 
 test('the mascot counts the open waves of a sweep, not the empty run-level lists', async () => {

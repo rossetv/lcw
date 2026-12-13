@@ -166,9 +166,16 @@ function readRecords(inp, now, gitFresh = undefined) {
   const runBranch = latest ? latest.branch ?? run.state.branch : run?.state.branch
   const mapped = mapInput(inp, now, mark, runTree ? [] : ['diff'], gitFresh)
   const input = mapped.input
-  // The context's size for lcw checkpoint, which cannot see it: the share Claude Code reports of the window it reports.
+  // The context's size for lcw checkpoint, which cannot see it: the tokens the last request held, as Claude Code
+  // counts them, and the window its share is of. That window is the span before Claude Code compacts by itself,
+  // which can be well under the size it reports: the share of the reported size read two and a half times too
+  // high, so it only stands in where no count is given.
   const pct = num(inp.context_window?.used_percentage), win = num(inp.context_window?.context_window_size)
-  if (pct !== null && win) for (const id of ids) try { saveContext(contextFile(h, id), Math.round(pct / 100 * win), win, now) } catch {}
+  const last = inp.context_window?.current_usage
+  const held = (num(last?.input_tokens) ?? 0) + (num(last?.cache_creation_input_tokens) ?? 0) + (num(last?.cache_read_input_tokens) ?? 0)
+  const context = held > 0 ? held : pct !== null && win ? Math.round(pct / 100 * win) : null
+  const span = held > 0 && pct > 0 ? Math.round(held * 100 / pct) : win
+  if (context !== null && span) for (const id of ids) try { saveContext(contextFile(h, id), context, span, now) } catch {}
   // Claude Code hands each session the figure it saw at its own last reply, so two bars can differ. The newest
   // one any session has reported is kept in usage.json, and that is what every bar and mascot shows: nothing
   // once the week it was read in is over.
