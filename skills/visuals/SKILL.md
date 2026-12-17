@@ -1,6 +1,6 @@
 ---
 name: visuals
-description: How to draw a diagram or any other picture a person understands at a glance - mocks, diagrams, charts and options side by side - for the brainstorm, for a document such as a README, and for the pull request. Load before drawing anything for a person in an LCW run.
+description: How to draw a diagram or any other picture a person understands at a glance - mocks, diagrams, charts and options side by side - for the brainstorm, for a document such as a README, and for the pull request. Load before drawing anything for a person.
 user-invocable: false
 ---
 

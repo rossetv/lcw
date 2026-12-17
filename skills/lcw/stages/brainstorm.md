@@ -4,7 +4,7 @@ The human has said WHAT they want. Your job here is to find out what they really
 
 ## First, check the repository can ship
 
-Before the first question, check: is this a git repository (`git rev-parse --show-toplevel`)? Does it have a GitHub remote (`git remote -v`) that `gh` can push to (`gh auth status`)? Say what you found in one line, now rather than at the end. For example: "There is no GitHub remote, so at the end I will leave a branch for you instead of a draft pull request." A run needs git for its worktree; if this is not a git repository, say so and offer to create one.
+Before the first question, check: is this a git repository (`git rev-parse --show-toplevel`)? Does it have a GitHub remote (`git remote -v`) that `gh` can push to (`gh auth status`)? Is it public (`gh repo view --json visibility`)? With no remote it is not public. Otherwise only `PRIVATE` counts as private: anything else, no answer included, and a remote not on GitHub, is public. Say what you found in one line, now rather than at the end, and write whether it is public at the top of brainstorm.md. For example: "There is no GitHub remote, so at the end I will leave a branch for you instead of a draft pull request." A run needs git for its worktree; if this is not a git repository, say so and offer to create one.
 
 Then `lcw set health="working out what you want"`.
 
@@ -24,6 +24,7 @@ Use what comes back:
 
 - Tell the human in a line or two what you took from earlier runs.
 - Do not ask again what they have already decided. Play it back as a reading ("last time you chose X because Y; I am taking that to hold here") so they can strike it.
+- Where earlier runs show the human had you merge, deploy and check the result live once the pull request was open, play that back as a reading too, so they can strike it.
 - If what they ask now goes against an earlier decision, say so and ask which stands.
 - Earlier runs are context, not rules. What the human says now wins, and an intent they approved weighs more than one from a run that was stopped.
 

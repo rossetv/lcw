@@ -33,7 +33,7 @@ Coverage is not a goal. Ten tests that each guard something beat a hundred that 
 - **Check outcomes, not insides:** what came back, what was written, what the person sees.
 - **Real things where they are cheap:** a temporary folder, a real repository, a database in memory. Fake only what is slow, costs money or lives outside: the network, the clock, a model.
 
-A failing test is fixed or reported. It is never deleted, skipped or loosened to get to green.
+A failing test is fixed or reported. It is never deleted, skipped or loosened to get to green. Nor is it called flaky and run again: a test is flaky only once it has passed and failed on the same commit, and then the test is at fault: fixed where this run wrote it, otherwise reported.
 
 ## Fast
 
@@ -41,6 +41,7 @@ A slow suite gets run less, and then it guards less. A unit test takes milliseco
 
 - **Call the code, not the program.** Starting a process for each check is the usual thief. Keep one or two end-to-end tests for the wiring and test the rest through functions.
 - **No real waiting.** No sleep and no real clock: pass the time in, and step it in the test. Start from a fixed instant, such as noon on a set date, in a fixed time zone where the code reads local time: never the current time, nor one worked out from it, which passes at noon and fails at night. Step it in as few moves as the test needs.
+- **In a browser, check where things end up.** Wait for the state or the event (the panel is open, the request was sent), then check it. Never check a frame caught part-way, a time in milliseconds or a size in pixels: those pass on a quiet machine and fail on a busy one. How a transition looks is checked by looking, in Review.
 - **Build a fixture once** where the tests only read it; build it per test only where a test changes it.
 - **Small cases.** Three inputs that differ in kind, not three hundred that differ in number.
 - **Independent, so they can run in parallel.** Each test makes what it needs in its own temporary place and leaves nothing: no shared file, no fixed port, no reliance on order. Turn on the runner's parallel mode where the project allows it.

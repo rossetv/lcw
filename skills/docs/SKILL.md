@@ -1,6 +1,6 @@
 ---
 name: docs
-description: How to write a document people will read - a README, a guide, a changelog - so that it is short, shows before it tells and carries no filler. Load before writing or changing any document for people in an LCW run.
+description: How to write a document people will read - a README, a guide, a changelog - so that it is short, shows before it tells and carries no filler. Load before writing or changing any document for people.
 user-invocable: false
 ---
 

@@ -26,6 +26,10 @@ lcw hunt --areas 36 --hunted 14 --running 6 --findings 23
 
 Write each report into findings.md under its part as it arrives, so after a compaction you can see which parts have reported. A report with no recipe is not a finding: ask the probe for what is missing, and if it cannot say, leave it out. A finding already parked or dropped in an earlier round is not sorted again; one written in during a wave (what a partly fixed fix left, or a concern its review sent on because the wave had not changed it) is sorted with this round's, and so is each question answered and not yet used (`lcw question`), as plan.md's step 4 says.
 
+## Using the product
+
+Where the charter's goals are about what a person sees or gets (pages, screens, motion, answers), reading code is not enough: each such part's probe also uses the running product, as the charter's proof line says, by default the repository's own stand-in with sample data. It opens every page and state of its part in real browser engines at the person's own sizes, and for an animation or a transition captures a run of frames and reads them in order. It uses the repository's own browser tooling, or Playwright installed in a scratch folder outside the repository. Browsers run headless, so nothing opens on the person's screen; a live site that needs their login is used in their own browser only where the charter says so. A browser is heavy, and other runs may share the machine: keep few running at once, look at the machine's load (`uptime`) before you launch more, and hold the next launch while it is high; say the same in each such probe's brief, since the probe opens the browsers. A machine that crawls slows every agent on it.
+
 ## Sorting
 
 When every part has reported, and in round 1 the baseline the charter launched too (charter.md, "Baseline"), sort each finding against the charter, and write the sort and its reason beside it in findings.md.
