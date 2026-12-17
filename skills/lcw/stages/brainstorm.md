@@ -46,7 +46,7 @@ People understand what they can see, so show far more than you tell. Whenever th
 - **A choice:** the options side by side, drawn the same way, each with what it costs.
 - **Numbers:** a chart, or a table where the exact values matter.
 
-Your first questions about anything the human will look at come with a first mock of your best reading. That the answers will change it is the reason to draw it now, not to wait: a picture is quicker to correct than six questions are to answer.
+Your first questions about anything the human will look at come with a first mock of your best reading. That the answers will change it is the reason to draw it now, not to wait: a picture is quicker to correct than six questions are to answer. A redesign is the exception (SKILL.md, "Agents"): it is drawn blind, and your other questions go on while it is drawn.
 
 If the change has anything the human will look at, the brainstorm is not finished until they have approved a mock of it. If it has more than a few moving parts, it is not finished until they have seen a diagram of how they fit. Load the `lcw:visuals` skill with the Skill tool before you draw anything. It says how to make a picture good to look at and how to put it in front of the human: as a Claude artifact where there is one, as a local page opened in their browser where there is not.
 
