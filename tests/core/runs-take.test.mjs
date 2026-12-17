@@ -39,6 +39,36 @@ test('take refuses a run a session has shown in the last 15 minutes, and changes
   assert.equal(fresh.state().status, 'with-you')
 })
 
+test('take lets a session of the same live Claude Code take a run shown in the last 15 minutes, as after an account switch', async () => {
+  const t = await abandoned()
+  fs.writeFileSync(`${t.dir}/mod-alive`, String(Date.now() - 60000))
+  const claude = fakeClaude()
+  try {
+    for (const id of ['s1', 's2']) {
+      const file = `${t.home}/sessions/${id}.json`
+      fs.writeFileSync(file, JSON.stringify({ ...(fs.existsSync(file) ? readJson(file) : {}), claudePid: claude.pid }))
+    }
+    const r = await cli(['take', t.id], t.other)
+    assert.equal(r.code, 0, r.out)
+    assert.equal(t.state().driver, 's2')
+  } finally { claude.kill() }
+})
+
+test('take still refuses a run shown in the last 15 minutes when both sessions name the same Claude Code pid that has ended', async () => {
+  const t = await abandoned()
+  fs.writeFileSync(`${t.dir}/mod-alive`, String(Date.now() - 60000))
+  const claude = fakeClaude()
+  await new Promise((done) => { claude.once('exit', done); claude.kill() })
+  for (const id of ['s1', 's2']) {
+    const file = `${t.home}/sessions/${id}.json`
+    fs.writeFileSync(file, JSON.stringify({ ...(fs.existsSync(file) ? readJson(file) : {}), claudePid: claude.pid }))
+  }
+  const r = await cli(['take', t.id], t.other)
+  assert.equal(r.code, 1)
+  assert.match(r.out, /shown by a session/)
+  assert.equal(t.state().driver, 's1')
+})
+
 test('take binds this session to a run left alone, makes it the driver and prints where its worktree is', async () => {
   const t = await abandoned()
   const r = await cli(['take', t.id], t.other)

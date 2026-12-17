@@ -268,3 +268,28 @@ test('waves land in order, and a shipped wave\'s worktree stays as the latest wo
   assert.equal(git(t.repo, 'rev-parse', 'lcw/tidy'), git(t.wt2, 'rev-parse', 'HEAD'))
   assert.match((await t.cli('status')).out, new RegExp(`^latest work: ${t.wt2}$`, 'm'))
 })
+
+test('a wave that starts Build from Plan with no fix recorded is told to record its fixes, and still changes stage', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  const r = await t.cli('stage', 'Build')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /^note: wave 1 has no fix recorded\. Record each fix it builds \(lcw req add F<id> "<recipe in a line>" --wave 1\)/m)
+  assert.equal(t.state().sweep.waves[0].stage, 'Build')
+})
+
+test('the no-fix note is left out for a wave with a fix, and on a return from Review to Build', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  await t.cli('req', 'add', 'F1', 'one')
+  assert.doesNotMatch((await t.cli('stage', 'Build')).out, /no fix recorded/)
+  const u = await hunting()
+  await u.cli('wave', 'add', '1')
+  await u.start()
+  await u.cli('stage', 'Review')
+  const r = await u.cli('stage', 'Build')
+  assert.equal(r.code, 0, r.out)
+  assert.doesNotMatch(r.out, /no fix recorded/)
+})

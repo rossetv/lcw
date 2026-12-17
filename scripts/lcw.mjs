@@ -1371,7 +1371,17 @@ const commands = {
         if (view.isDraft) { gh(root, 'pr', 'ready', pr, '-R', repo); readied = true }
         // only the head whose checks passed: a commit pushed since would land on checks that never ran on it
         const head = passedHead || view.headRefOid
-        try { gh(root, 'pr', 'merge', pr, '-R', repo, '--merge', ...(head ? ['--match-head-commit', head] : [])) } catch (e) {
+        const merge = (...more) => gh(root, 'pr', 'merge', pr, '-R', repo, '--merge', ...(head ? ['--match-head-commit', head] : []), ...more)
+        let email = ''
+        try { email = git(root, 'config', 'user.email') } catch {}
+        try {
+          // GitHub would otherwise stamp the merge commit with the account's primary email, not the one this repository commits as
+          if (!email) merge()
+          else try { merge('--author-email', email) } catch (e) {
+            if (!/email|author/i.test(String(e.stderr ?? '')) && !String(e.stderr ?? '').includes(email)) throw e
+            merge()
+          }
+        } catch (e) {
           // a refused merge leaves it as it was; a queued one exits 0 and is not undone
           if (readied) try { gh(root, 'pr', 'ready', pr, '-R', repo, '--undo'); back = ' It is a draft again.' } catch { back = ' It is still marked ready for review, not a draft.' }
           throw e
@@ -1640,6 +1650,9 @@ function waveStage(run, wave, stage) {
   const early = run.state.stage === 'Hunt' && wave.stage === 'Ship' && BUSY.includes(stage) && !(sw.early ?? []).includes(wave.n)
     ? `round ${sw.round} is now an early one: wave ${wave.n} left Ship during it, so if it finds nothing to fix the sweep does not end on it: one more round follows once every open wave holds in Ship`
     : null
+  const noFix = stage === 'Build' && wave.stage === 'Plan' && !(wave.requirements ?? []).length && !wave.dropped
+    ? `note: wave ${wave.n} has no fix recorded. Record each fix it builds (lcw req add F<id> "<recipe in a line>" --wave ${wave.n}), or the sweep counts it as 0 fixed and its review has nothing to give a verdict on. A wave that only writes closures needs none.`
+    : null
   change(run, `wave ${wave.n} stage: ${stage}${early ? `; ${early}` : ''}`, (s) => {
     if (early) (s.sweep.early ??= []).push(wave.n)
     if (stage === 'Review' && !wave.round) wave.round = 1 // a later round is raised by lcw wave round
@@ -1652,7 +1665,7 @@ function waveStage(run, wave, stage) {
     delete wave.waits
     followWave(s, stage)
   }, wave)
-  out(`wave ${wave.n} stage ${stage}`, ...(early ? [early] : []))
+  out(`wave ${wave.n} stage ${stage}`, ...(early ? [early] : []), ...(noFix ? [noFix] : []))
 }
 
 /** The run's stage follows the wave that moved, except during a hunt round, which keeps Hunt. */
@@ -1878,11 +1891,13 @@ function namedRun() {
 function checkClaim(run) {
   const s = run.state
   if (s.status === 'finished' || s.status === 'stopped') fail(`Run ${s.id} is ${s.status}. Nothing was changed.`)
-  const ago = now() - lastShown(run.paths)
-  if (ago < SHOWN_WITHIN_MS) fail(`Run ${s.id} was shown by a session ${ageText(ago)} ago, so it may still be open there. Nothing was changed.`)
   const driverPid = readJson(sessionFile(home(), s.driver ?? ''))?.claudePid
-  // /clear starts a new session id in the same Claude Code process: that process is this session's own, not another's
-  if (s.driver && s.driver !== sessionId && claudeAlive(driverPid) && driverPid !== readJson(sessionFile(home(), sessionId))?.claudePid) fail(`Run ${s.id} is driven by a Claude Code session that is still open. Nothing was changed.`)
+  const driverAlive = claudeAlive(driverPid)
+  // /clear or an account switch starts a new session id in the same Claude Code process: that process is this session's own, not another's
+  const sameClaude = driverAlive && driverPid === readJson(sessionFile(home(), sessionId))?.claudePid
+  const ago = now() - lastShown(run.paths)
+  if (!sameClaude && ago < SHOWN_WITHIN_MS) fail(`Run ${s.id} was shown by a session ${ageText(ago)} ago, so it may still be open there. Nothing was changed.`)
+  if (s.driver && s.driver !== sessionId && driverAlive && !sameClaude) fail(`Run ${s.id} is driven by a Claude Code session that is still open. Nothing was changed.`)
   run.from = s.driver // before adopt makes this session the driver
   const mine = command === 'take' ? open(readJson(sessionFile(home(), sessionId))?.runDir) : null
   if (mine && mine.dir !== run.dir) fail(`This session drives run ${mine.state.id}. Nothing was changed.`)

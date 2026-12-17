@@ -464,3 +464,32 @@ test('a sweep with no target recorded and a detached main checkout lands on the 
   assert.equal(r.code, 0, r.out)
   assert.ok(gh.calls().includes('repo view acme/widgets --json defaultBranchRef'), gh.calls().join('\n'))
 })
+
+test('merge stamps the merge commit with the repository\'s own email, and leaves the flag off when it has none', async () => {
+  const t = await shippedWaves()
+  git(t.repo, 'config', 'user.email', 'me@example.com')
+  const gh = fakeGh()
+  const r = await cli(['merge', '1'], { ...t.o, env: gh.env })
+  assert.equal(r.code, 0, r.out)
+  assert.deepEqual(gh.calls().filter((c) => c.startsWith('pr merge')), ['pr merge 12 -R acme/widgets --merge --match-head-commit abc123 --author-email me@example.com'])
+  git(t.repo, 'config', '--unset', 'user.email')
+  const plain = fakeGh()
+  assert.equal((await cli(['merge', '2'], { ...t.o, env: plain.env })).code, 0)
+  assert.deepEqual(plain.calls().filter((c) => c.startsWith('pr merge')).map((c) => c.includes('--author-email')), [false])
+})
+
+test('a merge GitHub refuses for its author email merges on a retry without it, and any other refusal is not retried', async () => {
+  const t = await shippedWaves()
+  git(t.repo, 'config', 'user.email', 'me@example.com')
+  const gh = fakeGh({ GH_EMAIL_FAIL: 'GraphQL: me@example.com is not a verified email of this account' })
+  const r = await cli(['merge', '1'], { ...t.o, env: gh.env })
+  assert.equal(r.code, 0, r.out)
+  assert.deepEqual(gh.calls().filter((c) => c.startsWith('pr merge')), [
+    'pr merge 12 -R acme/widgets --merge --match-head-commit abc123 --author-email me@example.com',
+    'pr merge 12 -R acme/widgets --merge --match-head-commit abc123',
+  ])
+  assert.deepEqual(t.state().sweep.waves.map((w) => w.merged), [true, false])
+  const refused = fakeGh({ GH_FAIL: 'pr merge' })
+  assert.equal((await cli(['merge', '2'], { ...t.o, env: refused.env })).code, 1)
+  assert.equal(refused.calls().filter((c) => c.startsWith('pr merge')).length, 1)
+})
