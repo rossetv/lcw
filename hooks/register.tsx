@@ -553,7 +553,7 @@ const submitSoon = ($: EngineInterface, text: string) =>
 const RETRY_MS = 30000
 const retryLater = ($: EngineInterface, fn: () => void) => void $.clock.after(RETRY_MS, fn)
 
-// A prompt that carries the run on, tried again until sent while this session drives the run; the person's own takes over.
+// A prompt that carries the run on, tried again until sent while this session drives the unfinished run; the person's own takes over.
 function owe($: EngineInterface, runDir: string, text: string, wait = 700) {
   const owed = { runDir, text }
   S.owed = owed
@@ -561,7 +561,7 @@ function owe($: EngineInterface, runDir: string, text: string, wait = 700) {
   const due = () => void (async () => {
     if (S.owed !== owed) return
     if (!S.refreshed) return void $.clock.after(700, due)
-    if (S.run?.runDir !== runDir) { S.owed = null; keepOwed($); return }
+    if (S.run?.runDir !== runDir || S.run.state.status === 'finished') { S.owed = null; keepOwed($); return }
     const sent = await submit($, { text })
     if (S.owed !== owed) return
     if (sent) { S.owed = null; keepOwed($) } else owe($, runDir, text, RETRY_MS)
@@ -596,7 +596,7 @@ function unsay($: EngineInterface, stall: { due: { id: string }[]; nudged: Nudge
 function unsit($: EngineInterface, sit: { due: { n: number }[]; sat: Sat }, was: Sat) {
   if (S.sat.last !== sit.sat.last) return
   const waves = { ...S.sat.waves }
-  for (const d of sit.due) { const now = waves[d.n]; if (now) waves[d.n] = { ...now, told: was.waves?.[d.n]?.told, mark: was.waves?.[d.n]?.mark } }
+  for (const d of sit.due) { const now = waves[d.n]; if (now) waves[d.n] = { ...now, told: was.waves?.[d.n]?.told, mark: was.waves?.[d.n]?.mark, land: was.waves?.[d.n]?.land } }
   S.sat = { ...S.sat, waves, last: was.last, again: was.again }
   keepNotices($)
 }

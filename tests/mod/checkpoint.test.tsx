@@ -118,6 +118,21 @@ test('a resume the engine drops after the compaction is sent later, with no seco
   expect(w.resumes().length).toBe(1)
 })
 
+test('a resume the engine drops is not sent once the run has finished, though the card still shows it, nor after a reload', async ($, on) => {
+  const w = engine(on, files({ [RUN + '/checkpoint']: STEP }), { drops: 1 })
+  await start($)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(1)
+  expect(w.resumes().length).toBe(0)
+  w.files[RUN + '/state.json'] = JSON.stringify({ id: '20261118-x', name: 'x', status: 'finished', finishedAt: NOW, stage: 'Ship', stageSince: NOW - 60000, createdAt: NOW - 60000 })
+  await w.clock.advance(40000)
+  expect(w.resumes().length).toBe(0)
+  await start($)
+  await w.clock.advance(60000)
+  expect(w.resumes().length).toBe(0)
+})
+
 test('a resume not yet sent when the mod reloads is sent by the reloaded mod, once', async ($, on) => {
   const w = engine(on, files({ [RUN + '/checkpoint']: STEP }), { drops: 1 })
   await start($)

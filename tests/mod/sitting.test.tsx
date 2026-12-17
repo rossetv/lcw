@@ -85,17 +85,47 @@ test('a wave of a sweep with no agent at work for ten minutes is put to the main
   expect(sitting(w).length).toBe(1)
 })
 
-test('a sitting wave is asked about again once a task has ended, with what was recorded for it, and not before thirty minutes are up', async ($, on) => {
+// Each notice is answered in a turn of the main session, which the mod sees start and end.
+const answered = async ($: any, w: { pass: (minutes: number) => Promise<void> }) => {
+  await $.turn.start({ text: '', turnId: 't' } as any)
+  await w.pass(1)
+  await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, reason: 'answer', turnId: 't' } as any)
+  await w.pass(0)
+}
+const done = { tasks: [{ id: 'T1', title: 'a task', status: 'done' }] }
+
+test('a sitting wave with no reason recorded is asked about again once a task has ended, and not before thirty minutes are up', async ($, on) => {
   const w = engine(on, sweep(), { list: [worker('a2', 'Build the importer for wave 2')] })
   await start($)
   await w.pass(11)
   expect(sitting(w).length).toBe(1)
-  w.set(sweep({}, [wave(1, 'Review', { waits: 'ships after the importer' }), wave(2, 'Build', { tasks: [{ id: 'T1', title: 'a task', status: 'done' }] })]))
+  await answered($, w)
+  w.set(sweep({}, [wave(1, 'Review'), wave(2, 'Build', done)]))
   await w.pass(15)
   expect(sitting(w).length).toBe(1)
   await w.pass(20)
   expect(sitting(w).length).toBe(2)
+  expect(sitting(w)[1]).toMatch(/wave 1 \(in Review, \d+ minutes, as when you were last asked\)/)
+})
+
+test('a sitting wave with a reason recorded is not asked about again when a task ends, but is once a wave ships, with what was recorded', async ($, on) => {
+  const w = engine(on, sweep(), { list: [worker('a2', 'Build the importer for wave 2')] })
+  await start($)
+  await w.pass(11)
+  expect(sitting(w).length).toBe(1)
+  await answered($, w)
+  w.set(sweep({}, [wave(1, 'Review', { waits: 'ships after the importer' }), wave(2, 'Build', done)]))
+  await w.pass(35)
+  await w.pass(35)
+  expect(sitting(w).length).toBe(1)
+  w.set(sweep({}, [wave(1, 'Review', { waits: 'ships after the importer' }), wave(2, 'Ship', { ...done, status: 'shipped' })]))
+  await w.pass(1)
+  await w.pass(1)
+  expect(sitting(w).length).toBe(2)
   expect(sitting(w)[1]).toMatch(/wave 1 \(in Review, \d+ minutes, as when you were last asked; you recorded "ships after the importer", so see whether that still holds\)/)
+  await answered($, w)
+  await w.pass(35)
+  expect(sitting(w).length).toBe(2)
 })
 
 test('a paused sweep is asked nothing', async ($, on) => {
@@ -191,13 +221,6 @@ test('the card says no agent is at work under a wave that has sat ten minutes, a
 
 test('a running sweep with no wave open or queued and no agent at work is told to carry on after ten minutes, and three times at most though each notice is a turn', async ($, on) => {
   const w = engine(on, landed(), { list: [] })
-  // Each notice is answered in a turn of the main session, which the mod sees start and end.
-  const answered = async () => {
-    await $.turn.start({ text: '', turnId: 't' } as any)
-    await w.pass(1)
-    await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, reason: 'answer', turnId: 't' } as any)
-    await w.pass(0)
-  }
   await start($)
   await w.pass(9)
   expect(idle(w).length).toBe(0)
@@ -205,16 +228,16 @@ test('a running sweep with no wave open or queued and no agent at work is told t
   expect(idle(w).length).toBe(1)
   for (const fact of [/wave add/, /stages\/hunt\.md/, /pause human/]) expect(idle(w)[0]).toMatch(fact)
   expect(sitting(w).length).toBe(0)
-  await answered()
+  await answered($, w)
   await w.pass(20)
   expect(idle(w).length).toBe(1)
   await w.pass(15)
   expect(idle(w).length).toBe(2)
-  await answered()
+  await answered($, w)
   await w.pass(31)
   expect(idle(w).length).toBe(3)
   expect(idle(w)[2]).toMatch(/not be told this again/)
-  await answered()
+  await answered($, w)
   await w.pass(90)
   expect(idle(w).length).toBe(3)
 })

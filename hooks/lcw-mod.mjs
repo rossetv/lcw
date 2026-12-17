@@ -120,7 +120,8 @@ export const nudgeable = (state) => !!state && !['finished', 'stopped', 'paused'
  * Which stalled agents the orchestrator is told about now. An agent is stalled when it is running and its
  * tokens have not moved for stalledMs (the card's own threshold), or when it has been held that long. It is named
  * when it gets there, then again every againMs while it stays there, three times in all: by then the orchestrator
- * has been told enough. why says which: 'still' or 'held'.
+ * has been told enough. A held agent is named once, since its tokens move with each report it gives. why says which:
+ * 'still' or 'held'.
  * nudged: {id: {at, times, tokens}} from the previous poll; the returned one holds only agents still listed whose
  * tokens have not moved since, so a record outlives a restart of the agents' clocks (a reload of the mod).
  */
@@ -132,7 +133,7 @@ export function stallNudges(agents, nudged, now, stalledMs = TH.agentStalledAfte
     const last = nudged?.[a.id]?.tokens === a.tokens ? nudged[a.id] : undefined
     if (!why) { if (last) next[a.id] = last; continue }
     if (!last) { next[a.id] = { at: now, times: 1, tokens: a.tokens }; due.push({ ...a, times: 1, why }) }
-    else if (last.times < 3 && now - last.at >= againMs) { next[a.id] = { at: now, times: last.times + 1, tokens: a.tokens }; due.push({ ...a, times: last.times + 1, why }) }
+    else if (last.times < (why === 'held' ? 1 : 3) && now - last.at >= againMs) { next[a.id] = { at: now, times: last.times + 1, tokens: a.tokens }; due.push({ ...a, times: last.times + 1, why }) }
     else next[a.id] = last
   }
   return { due, nudged: next }
@@ -170,7 +171,7 @@ export function stallPrompt(due, all) {
       // The notice waits for a turn to end, and the agent may have moved on by the time it is read.
       (n) => `If ${n === 1 ? 'it is' : 'they are'} still stalled, do not keep waiting. Act now as the lcw skill says under "When an agent stalls": ask it once what it is doing; if it has already been asked, or is going round in circles, stop it and give its work to a fresh agent.`],
     ['held', (a) => `${name(a)} gave its report ${mins(a.heldMs)} minutes ago and has not ended${again(a)}`, 'agents have reported and not ended',
-      'Such an agent ended its turn with background work of its own still running, such as a command that never ended, and until that work ends it stays on LCW\'s card, though ListAgents may call it completed. Do not message it: a message would start it working again. If its report was complete, stop it now, TaskStop with its id, which ends that work too: its turn has ended, and it still needs this stop. If its report said it was waiting for that work, leave it: it will report again.'],
+      'Such an agent ended its turn with background work of its own still running, such as a command that never ended, and until that work ends it stays on LCW\'s card, though ListAgents may call it completed. Do not message it: a message would start it working again. If its report was complete, stop it now, TaskStop with its id, which ends that work too: its turn has ended, and it still needs this stop. If its report said it was waiting for that work, leave it: it will report again. You are told this once for each report.'],
     ['long', (a) => `${name(a)} has been at work for ${mins(a.listedMs)} minutes and has used ${tokenCount(a.tokens)} tokens`, 'agents have been at work for a long time',
       'This is a check, not a fault: long work may be going well, and then it carries on. See whether it is getting somewhere from what it has produced so far, such as its commits and the files it has changed, without interrupting it. If it is, do nothing. Only if you cannot tell, ask it once where it has got to, SendMessage to its id, and tell it to carry on after it answers. If it is going round in circles, stop it, TaskStop with its id, and give its work to a fresh agent with what you learned. You are told this once.'],
   ]
@@ -188,21 +189,27 @@ const SIT_STAGES = ['Plan', 'Build', 'Review']
 const sweepMark = (state) => (state?.sweep?.waves ?? [])
   .map((w) => [w.n, w.status, w.stage ?? '', w.step ?? '', w.round ?? 0, (w.tasks ?? []).filter((t) => t.status === 'done').length].join(':')).join(' ')
 
+// What moves only when a wave gets further, not when a task ends: a recorded wait is mostly for another wave.
+const landMark = (state) => (state?.sweep?.waves ?? [])
+  .map((w) => [w.n, w.status, w.stage ?? '', w.step === 'merging' ? 'merging' : '', w.merged ? 'merged' : ''].join(':')).join(' ')
+
 /**
  * Which of a sweep's waves the orchestrator is asked about now. A wave sits when it is being planned, built or
  * reviewed, does not wait on the person, and no agent has been at work for it for sitMs (a held agent is not at work);
  * the front queued wave sits once it has been queued that long. A wave is named when it gets there. While it goes on
- * sitting it is named again only once a task has ended or a wave has moved since, and no sooner than againMs after;
- * such repeats share one clock, so one notice in againMs carries them all. No two notices come within apartMs, so
+ * sitting it is named again only once a task has ended or a wave has moved since (a wave with a reason recorded: once
+ * a wave has changed stage, started, reached merging, shipped or merged), and no sooner than againMs after; such
+ * repeats share one clock, so one notice in againMs carries them all. No two notices come within apartMs, so
  * waves that come to sit close together are asked about together.
  * agents: the live agents, each with the wave it works for where that is known.
- * sat: {run, waves: {n: {since, queued, told, mark}}, last, again} from the previous poll; the returned one holds only
+ * sat: {run, waves: {n: {since, queued, told, mark, land}}, last, again} from the previous poll; the returned one holds only
  * the waves still sitting, so a wave that gets an agent starts over.
  */
 export function sittingWaves(state, agents, sat, now, sitMs = TH.waveSitsAfterMinutes * 6e4, againMs = TH.waveAskedAgainAfterMinutes * 6e4, apartMs = TH.waveNoticesApartMinutes * 6e4) {
   const waves = state?.sweep?.waves ?? []
   const before = sat?.run === state?.id ? sat : {}
   const mark = sweepMark(state)
+  const land = landMark(state)
   const busy = new Set((agents ?? []).filter((a) => !a.held && a.wave != null).map((a) => a.wave))
   const front = waves.find((w) => w.status === 'queued')
   const next = {}
@@ -216,9 +223,9 @@ export function sittingWaves(state, agents, sat, now, sitMs = TH.waveSitsAfterMi
     if (now - rec.since >= sitMs) sitting.push({ n: w.n, queued, stage: w.stage ?? '', waits: typeof w.waits === 'string' ? w.waits : '', ms: now - rec.since, rec })
   }
   const first = sitting.filter((x) => x.rec.told == null)
-  const again = now - (before.again ?? -Infinity) >= againMs ? sitting.filter((x) => x.rec.told != null && x.rec.mark !== mark && now - x.rec.told >= againMs) : []
+  const again = now - (before.again ?? -Infinity) >= againMs ? sitting.filter((x) => x.rec.told != null && (x.waits ? x.rec.land !== land : x.rec.mark !== mark) && now - x.rec.told >= againMs) : []
   const due = now - (before.last ?? -Infinity) >= apartMs ? [...first, ...again] : []
-  for (const x of due) next[x.n] = { ...x.rec, told: now, mark }
+  for (const x of due) next[x.n] = { ...x.rec, told: now, mark, land }
   return {
     due: due.map(({ rec, ...x }) => ({ ...x, again: rec.told != null })),
     sat: { run: state?.id, waves: next, last: due.length ? now : before.last, again: due.some((x) => x.rec.told != null) ? now : before.again },
@@ -236,8 +243,8 @@ export function sittingPrompt(due, unplaced = 0) {
   const one = (x) => `wave ${x.n} (in ${x.stage}, ${mins(x.ms)} minutes${x.again ? ', as when you were last asked' : ''}${x.waits ? `; you recorded "${x.waits}", so see whether that still holds` : ''})`
   return [
     'LCW: work is sitting in this sweep.',
-    open.length && `No agent is at work for ${list(open.map(one))}. Look at what each is waiting for and whether that has happened, and start now whatever can run, beside the work already running: the person should never have to ask why a wave has no agent. Where a wave cannot move yet, record why in a few words the person would understand, lcw set waits="<why>" --wave <n>: the card shows it under that wave, and you are asked about the wave again only once a task has ended or a wave has moved.`,
-    ...queued.map((x) => `Wave ${x.n} has been queued for ${mins(x.ms)} minutes${x.waits ? `; you recorded "${x.waits}", so see whether that still holds` : ''}: see whether it can start now, as stages/plan.md says under "In a sweep". Where it cannot yet, record why, lcw set waits="<why>" --wave ${x.n}.`),
+    open.length && `No agent is at work for ${list(open.map(one))}. Look at what each is waiting for and whether that has happened, and start now whatever can run, beside the work already running: the person should never have to ask why a wave has no agent. Where a wave cannot move yet, record why in a few words the person would understand, lcw set waits="<why>" --wave <n>: the card shows it under that wave, and you are asked about that wave again only once a wave has changed stage, started, reached merging, shipped or merged; a wave with no reason recorded is asked about again once a task has ended or a wave has moved.`,
+    ...queued.map((x) => `Wave ${x.n} has been queued for ${mins(x.ms)} minutes${x.waits ? `; you recorded "${x.waits}", so see whether that still holds` : ''}: see whether it can start now, as stages/plan.md says under "In a sweep". Where it cannot yet, record why, lcw set waits="<why>" --wave ${x.n}, and it is asked about again only once a wave has changed stage, started, reached merging, shipped or merged.`),
     unplaced > 0 && `${unplaced === 1 ? 'One agent is' : unplaced + ' agents are'} at work whose wave LCW could not read; ${unplaced === 1 ? 'it' : 'one of them'} may be working for a wave named here.`,
   ].filter(Boolean).join(' ')
 }

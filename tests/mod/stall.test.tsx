@@ -39,6 +39,8 @@ function engine(on: any, status: string, agents: { list: unknown[] }, drops = 0,
     prompts.push(e.text)
     return { text: e.text }
   })
+  on('turn.start', (_: any, e: any) => ({ turnId: e.turnId }))
+  on('turn.complete', (_: any, e: any) => ({ text: e.answer ?? '' }))
   on('agent.list', () => ({ value: agents.list }))
   on('config.list', () => ({ value: [] }))
   on('ui.invalidate', () => ({ value: undefined }))
@@ -91,8 +93,14 @@ test('an agent that reported and is still listed fifteen minutes later is report
   expect(w.prompts.length).toBe(0)
   await w.pass(2)
   expect(w.prompts.length).toBe(1)
-  for (const fact of [/Add date filters/, /id a1/, /gave its report 16 minutes ago/, /Do not message it/, /TaskStop with its id/]) expect(w.prompts[0]).toMatch(fact)
+  for (const fact of [/Add date filters/, /id a1/, /gave its report 16 minutes ago/, /Do not message it/, /TaskStop with its id/, /told this once for each report/]) expect(w.prompts[0]).toMatch(fact)
   expect(/When an agent stalls/.test(w.prompts[0] ?? '')).toBe(false)
+  // the notice is answered in a turn of the main session, and the same report is not named again
+  await $.turn.start({ text: '', turnId: 't' } as any)
+  await w.pass(1)
+  await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, reason: 'answer', turnId: 't' } as any)
+  for (const minutes of [6, 6, 30]) await w.pass(minutes)
+  expect(w.prompts.length).toBe(1)
 })
 
 test('an agent that waits on an agent it launched is not held, and one whose turn ran again is held from its new end', async ($, on) => {

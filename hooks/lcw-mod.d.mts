@@ -64,7 +64,7 @@ export function longNudges(agents: readonly CardAgent[] | undefined, told: Told 
   { due: (CardAgent & { why: 'long' })[]; told: Told }
 export function stallPrompt(due: readonly (CardAgent & { times?: number; why?: 'still' | 'held' | 'long' })[], all: readonly CardAgent[] | undefined): string
 export type Idle = { since: number | null; told?: number; count: number }
-export type Sat = { run?: string; waves?: Record<string, { since: number; queued: boolean; told?: number; mark?: string }>; last?: number; again?: number; idle?: Idle | null }
+export type Sat = { run?: string; waves?: Record<string, { since: number; queued: boolean; told?: number; mark?: string; land?: string }>; last?: number; again?: number; idle?: Idle | null }
 export type SittingWave = { n: number; queued: boolean; stage: string; waits: string; ms: number; again: boolean }
 export function sittingWaves(state: any, agents: readonly { held?: boolean; wave?: number | null }[] | undefined, sat: Sat | undefined, now: number, sitMs?: number, againMs?: number, apartMs?: number):
   { due: SittingWave[]; sat: Sat }

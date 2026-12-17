@@ -396,14 +396,20 @@ test('an agent that only waits on a shell or a child is never reported', () => {
   assert.deepEqual(stallNudges(t2.agents, {}, NOW + 40 * MIN).due, [])
 })
 
-test('a held agent is reported on the same schedule as a stalled one, as held', () => {
-  const held = (minutes) => stalling('h', 0, { status: 'waiting', held: true, heldMs: minutes * MIN })
+test('a held agent is reported as held once it has been held as long as a stalled one, once for each report', () => {
+  const held = (minutes, tokens = 1000) => stalling('h', 0, { status: 'waiting', held: true, heldMs: minutes * MIN, tokens })
   let r = stallNudges([held(14)], {}, NOW)
   assert.deepEqual(r.due, [])
   r = stallNudges([held(15)], r.nudged, NOW + MIN)
   assert.deepEqual(r.due.map((a) => [a.id, a.times, a.why]), [['h', 1, 'held']])
   r = stallNudges([held(20)], r.nudged, NOW + 6 * MIN)
-  assert.deepEqual(r.due.map((a) => [a.times, a.why]), [[2, 'held']])
+  assert.deepEqual(r.due, [], 'not again for the same report')
+  r = stallNudges([held(60)], r.nudged, NOW + 46 * MIN)
+  assert.deepEqual(r.due, [])
+  // a new report moves its tokens: that one is named once in turn
+  r = stallNudges([held(0, 1500)], r.nudged, NOW + 47 * MIN)
+  r = stallNudges([held(15, 1500)], r.nudged, NOW + 62 * MIN)
+  assert.deepEqual(r.due.map((a) => [a.times, a.why]), [[1, 'held']])
   assert.equal(stallNudges([stalling('a', 15)], {}, NOW).due[0].why, 'still')
 })
 
@@ -421,7 +427,7 @@ test('an agent long at work is named once, and not while held, stalled or waitin
 
 test('the prompt tells a held agent and a long one apart from a stalled one, each with what to do', () => {
   const held = stallPrompt([{ ...stalling('p1', 0, { heldMs: 16 * MIN }), times: 1, why: 'held' }], [])
-  for (const fact of ['Build the p1', 'id p1', 'gave its report 16 minutes ago', 'ListAgents may call it completed', 'Do not message it', 'TaskStop with its id', 'leave it']) assert.ok(held.includes(fact), fact)
+  for (const fact of ['Build the p1', 'id p1', 'gave its report 16 minutes ago', 'ListAgents may call it completed', 'Do not message it', 'TaskStop with its id', 'leave it', 'told this once for each report.']) assert.ok(held.includes(fact), fact)
   assert.ok(!held.includes('When an agent stalls'))
   const long = stallPrompt([{ ...stalling('w1', 0, { listedMs: 61 * MIN, tokens: 1200000 }), why: 'long' }], [])
   for (const fact of ['Build the w1', 'id w1', '61 minutes', '1.2M tokens', 'a check, not a fault', 'do nothing', 'told this once']) assert.ok(long.includes(fact), fact)
@@ -483,13 +489,30 @@ test('a wave in Ship, one that waits on the person and one that has shipped are 
   assert.deepEqual(looks([[0, built, [{ wave: 1, held: true }, { wave: 2, held: false }]], [10, built, [{ wave: 1, held: true }, { wave: 2, held: false }]]]).due, [[], ['1']])
 })
 
-test('a sitting wave is named again only once a task has ended or a wave has moved, and no sooner than thirty minutes on', () => {
+test('a sitting wave with no reason recorded is named again only once a task has ended or a wave has moved, and no sooner than thirty minutes on', () => {
   const s = sweepOf({ 3: { status: 'shipped' } })
   const moved = sweepOf({ 2: { tasks: [{ status: 'done' }] }, 3: { status: 'shipped' } })
   // nothing has changed: never again
   assert.deepEqual(looks([[0, s, on(2)], [10, s, on(2)], [45, s, on(2)], [120, s, on(2)]]).due, [[], ['1'], [], []])
   // a task ended at minute 20: named again at minute 40, thirty after the first time, and then not until more has changed
   assert.deepEqual(looks([[0, s, on(2)], [10, s, on(2)], [20, moved, on(2)], [39, moved, on(2)], [40, moved, on(2)], [80, moved, on(2)]]).due, [[], ['1'], [], [], ['1 again'], []])
+})
+
+test('a sitting wave with a reason recorded after it was named is named again only once a wave changes stage, starts, reaches merging, ships or merges', () => {
+  const s = sweepOf({ 3: { status: 'shipped' } })
+  const why = { waits: 'ships after wave 2' }
+  const first = looks([[0, s, on(2)], [10, s, on(2)]]).sat
+  // a task ends, a round is raised and a step other than merging is reached: never again
+  const moved = sweepOf({ 1: why, 2: { tasks: [{ status: 'done' }], round: 2, step: 'closures' }, 3: { status: 'shipped' } })
+  assert.deepEqual(looks([[20, moved, on(2)], [45, moved, on(2)], [120, moved, on(2)]], first).due, [[], [], []])
+  const started = { id: 'run-1', sweep: { waves: [{ n: 1, status: 'running', stage: 'Review', waits: 'starts after wave 2' }, { n: 2, status: 'running', stage: 'Build' }, { n: 3, status: 'queued' }] } }
+  const startedFirst = looks([[0, started, on(2, 3)], [10, started, on(2, 3)]]).sat
+  const begun = { id: 'run-1', sweep: { waves: [started.sweep.waves[0], started.sweep.waves[1], { n: 3, status: 'running', stage: 'Plan' }] } }
+  assert.deepEqual(looks([[50, begun, on(2, 3)], [120, begun, on(2, 3)]], startedFirst).due, [['1 again'], []], 'started')
+  for (const [what, two] of [['a new stage', { stage: 'Review' }], ['merging', { step: 'merging' }], ['shipped', { status: 'shipped' }], ['merged', { status: 'shipped', merged: true }]]) {
+    const landed = sweepOf({ 1: why, 2: two, 3: { status: 'shipped' } })
+    assert.deepEqual(looks([[20, moved, on(2)], [50, landed, on(2)], [120, landed, on(2)]], first).due, [[], ['1 again'], []], what)
+  }
 })
 
 test('waves that come to sit close together are asked about in one notice, and repeats share one clock', () => {
@@ -533,7 +556,7 @@ test('the notice names each wave, how long, what was recorded for it, and how to
     { n: 24, queued: true, stage: '', waits: '', ms: 135 * MIN, again: false },
   ], 2)
   for (const fact of [/^LCW: work is sitting in this sweep\./, /wave 18 \(in Build, 12 minutes\) and wave 19 \(in Review, 58 minutes, as when you were last asked; you recorded "its screens need the player files", so see whether that still holds\)/,
-    /start now whatever can run/, /lcw set waits="<why>" --wave <n>/, /Wave 24 has been queued for 135 minutes: see whether it can start now/, /2 agents are at work whose wave LCW could not read/]) assert.match(p, fact)
+    /start now whatever can run/, /lcw set waits="<why>" --wave <n>: the card shows it under that wave, and you are asked about that wave again only once a wave has changed stage, started, reached merging, shipped or merged; a wave with no reason recorded is asked about again once a task has ended or a wave has moved\./, /Wave 24 has been queued for 135 minutes: see whether it can start now/, /2 agents are at work whose wave LCW could not read/]) assert.match(p, fact)
   const one = sittingPrompt([{ n: 24, queued: true, stage: '', waits: '', ms: 10 * MIN, again: false }])
   assert.doesNotMatch(one, /No agent is at work|could not read|you recorded/)
   assert.match(one, /lcw set waits="<why>" --wave 24/, 'a queued wave can say why it has not started')
