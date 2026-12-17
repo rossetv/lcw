@@ -33,7 +33,7 @@ Coverage is not a goal. Ten tests that each guard something beat a hundred that 
 - **Check outcomes, not insides:** what came back, what was written, what the person sees.
 - **Real things where they are cheap:** a temporary folder, a real repository, a database in memory. Fake only what is slow, costs money or lives outside: the network, the clock, a model.
 
-A failing test is fixed or reported. It is never deleted, skipped or loosened to get to green. Nor is it called flaky and run again: a test is flaky only once it has passed and failed on the same commit, and then the test is at fault: fixed where this run wrote it, otherwise reported.
+A failing test is fixed or reported. It is never deleted, skipped or loosened to get to green. Before calling a test flaky, see it pass and fail on the same commit: most "flaky" tests are real failures. A flaky test this run wrote is worth fixing rather than rerunning; one it did not write is reported.
 
 ## Fast
 
