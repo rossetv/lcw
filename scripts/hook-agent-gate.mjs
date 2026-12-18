@@ -3,6 +3,7 @@ import { findRun } from './lib/runs.mjs'
 import { gateHolds, atMark, readUsage, sessionIds, sessionMark, driverMark } from './lib/gate.mjs'
 import { readMoney } from './lib/money.mjs'
 import { dollars } from '../lib/format.mjs'
+import { launchNote } from './lib/launch-note.mjs'
 import { noteQuotaSession, readSessionQuota, quotaLine } from './lib/quota-session.mjs'
 
 try {
@@ -47,5 +48,7 @@ try {
       process.exit(2)
     }
   }
+  const note = launchNote(input.tool_input)
+  if (note) process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: note } }))
 } catch {}
 process.exit(0)
