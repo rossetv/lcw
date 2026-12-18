@@ -120,7 +120,7 @@ LCW tells you when an agent has run for fifteen minutes without moving, and the 
 
 1. Ask it once what it is doing and what it needs: SendMessage to the id LCW gave you. If it answers and moves again, let it finish.
 2. If LCW tells you about the same agent again, your question went unanswered. Stop it: TaskStop with that id. If it cannot be stopped, stop the agent that launched it. Do the same at once for an agent that is going round in circles.
-3. Give its work to a fresh agent, one tier up (models.md), with what you learned. If it stood still on a shell command, name the command in the fresh brief and have it run from a file. For a worker: `lcw task <task> todo`, then launch the task again, and say in the brief that an earlier worker stalled and may have left half-done changes in the files it owns.
+3. Give its work to a fresh agent on the same model, with what you learned; only work that itself failed twice moves up (models.md). If it stood still on a shell command, name the command in the fresh brief and have it run from a file. For a worker: `lcw task <task> todo`, then launch the task again, and say in the brief that an earlier worker stalled and may have left half-done changes in the files it owns.
 4. `lcw ledger "<the agent> stalled on <its work>: <what you did>"`.
 
 Where an extra orchestrator launched the stalled agent, send that orchestrator the same news first; step in yourself if it does not act.

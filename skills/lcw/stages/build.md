@@ -18,7 +18,8 @@ A worker never saw the brainstorm, so its brief is all it knows of the intent. G
 - the run's worktree, its path copied exactly as `lcw status` prints it, and the files it owns, its tests included, as paths relative to it;
 - its task id, the full `lcw` command line and the commit convention from plan.md, because a worker commits its own files and marks its own task done;
 - whether the repository is public, as brainstorm.md says, and where it is, that nothing of the person's own goes in what it commits (SKILL.md);
-- the path of spec.md for reference.
+- the path of spec.md for reference;
+- what you settled for it: the approach, what must never happen, and for a screen the approved picture or the exact values. For a worker on Opus, a line `Why Opus: <what is still open>` (models.md).
 
 ## Workstreams with their own orchestrator
 
@@ -36,9 +37,9 @@ If two workers did touch the same file, launch a worker to settle the result fro
 
 ## Keep pushing
 
-After every report ask: is anything stuck? Is this going well? How can we speed this up: more in parallel, a task split, a cheaper model where a test can check the work? How can we improve this? Act on the answers, and keep health current (`lcw set health="On track: the export's date filter is done, its download button is next."`; in a sweep, the sweep's own sentence or two, as below).
+After every report ask: is anything stuck? Is this going well? How can we speed this up: more in parallel, a task split, a better brief that lets Sonnet do it? How can we improve this? Act on the answers, and keep health current (`lcw set health="On track: the export's date filter is done, its download button is next."`; in a sweep, the sweep's own sentence or two, as below).
 
-A task that has failed twice, or is going round in circles, moves up a tier with what was learned (see models.md); it is not simply retried. A task that cannot be done is parked, `lcw task <task> parked`, with the reason in the ledger; it goes in the pull request.
+A task that has failed twice, or is going round in circles, moves up as models.md says, with what was learned; it is not simply retried, and never goes to Fable. A task that cannot be done is parked, `lcw task <task> parked`, with the reason in the ledger; it goes in the pull request.
 
 Unblock workers and settle conflicts between them from the intent: not by asking the human, and not by doing their work for them. Where the intent is silent, earlier runs in this repository show what this human cares about (see "Asking the human" in SKILL.md). Write each decision in the ledger with its reason, and mark the ones the human should check with "check:" so the pull request can list them.
 

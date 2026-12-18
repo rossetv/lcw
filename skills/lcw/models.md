@@ -1,29 +1,32 @@
 # Models and effort
 
-You choose the model and the effort for every agent you launch, at the moment you launch it, and you are free to choose any. The Agent tool takes both on each call: `model` is fable, opus, sonnet or haiku, and `effort` is low, medium, high, xhigh or max. This skill asks you to name the level every time; the relative values "higher" and "lower" are refused. Each LCW agent has the default shown below, and what you pass at launch overrides it.
+**You decide; Sonnet builds.** You choose the model and the effort for every agent at the moment you launch it, and you name both each time: a launch that names only the model gets the effort in the agent's own file. The Agent tool takes `model` (fable, opus, sonnet or haiku) and `effort` (low, medium, high, xhigh or max; "higher" and "lower" are refused).
+
+Sonnet at medium effort is the default and needs no reason. In past runs, for commits of 151 to 400 lines, a Sonnet worker cost $0.59 where an Opus one cost $3.34, with no clear difference in how often a review sent the work back. Sonnet does well when a task is well defined and well scoped: the brief says what to build, where, and how to tell it is done. Opus does better when a task is open-ended or not yet well defined: a design, a cause nobody has found, an approach nobody has chosen.
+
+So a task that looks hard is first a brief to improve. Settle the approach yourself, with a probe for the facts, put it in the brief, and give Sonnet the settled task. A risky task or a screen is no exception once its approach or its look is settled.
 
 This table is guidance, not a rule.
 
 | Job | Model | Effort |
 |---|---|---|
 | Brainstorm and the pictures it shows, spec, plan, top orchestrator (which never writes or reviews code), final judgment against the intent, the pull request's text | the human's own session (Fable recommended) | the human's (high recommended) |
-| Probe that finds, lists and reports | Haiku | low |
-| Probe that needs a judgment, such as reading earlier runs for what the human decided, or that runs a small real test | Sonnet | medium |
-| Blind reviewer | Opus | high |
-| Feasibility review | Opus | high |
-| Extra orchestrators | Opus | high |
-| Worker on a mechanical task | Haiku | low |
-| Worker on a clear task that tests can check | Sonnet | medium |
-| Worker on a hard task, or one nothing can check | Opus | high |
-| A task stuck twice, a dispute, a hard call the plan left open | one tier up, ending at Fable | high; xhigh at Fable |
-| Milestone check: the blind correctness review of a milestone's code | Opus or Sonnet, as plan.md gives each milestone | high |
-| Code review against the spec | Opus or Sonnet, as plan.md gives each group | high |
-| Comparing the built thing with the approved examples | Opus | high |
-| Ledger entries, summaries, routine git work | Haiku | low |
+| Worker: any task whose approach is settled, screens, risky code, review fixes and documents included | Sonnet | medium |
+| Worker on a task that is still open after a better brief | Opus | medium |
+| Designer, and the worker that draws pictures | Opus | medium |
+| Review against the spec, and the milestone check | Sonnet | high |
+| The same two where a miss costs money, data or security | Opus | high |
+| Comparing the built thing with the approved examples | Sonnet | high |
+| Running the suites, checking closures, resolving a merge and checking it | Sonnet | medium |
+| Probe that needs a judgment, hunts an open area, or runs a small real test | Sonnet | medium |
+| Probe that hunts where a miss costs money, data or security | Opus | high |
+| Probe that finds, lists and reports; a version raise, ledger entries, routine git work | Haiku | medium |
+| Blind reviewer, feasibility review | Opus | high |
+| Extra orchestrators | Opus | medium |
 
-The tiers, from the bottom: Haiku, Sonnet, Opus, Fable.
-
-- Work that a test or a second reader can check runs as cheap as its difficulty allows. The last independent check stays senior.
-- A stuck task moves up a tier. It is not simply retried.
-- Senior agents hand simple work down. Tell every agent you launch on an expensive model, such as Fable or Opus, that it may launch probes on cheaper models (the probe agent, Haiku at low effort), and that reading code, searching and similar simple work should go to them. The LCW agents that default to Opus or Fable already say this; say it in the brief when you move any other agent up.
+- **Opus on a worker says why.** Put a line in its brief, `Why Opus: <what is still open>`, and the same few words beside the task in plan.md. "It is complex" is no reason; what nobody has settled yet is. Without the line the launch still goes ahead, and a note asks you for it.
+- **Fable never implements.** It advises, where the session has it as its advisor.
+- **A task that failed twice** goes to a fresh Opus agent at medium effort with what was learned, to find the cause and finish it. If that fails, Opus at high effort, with a fresh diagnosis (the advisor's too, where there is one). If that fails as well, park it with what was learned. It is never simply retried.
+- **An agent that stalled on a tool or an error** has not failed at the task: give the work to a fresh agent on the same model.
+- Tell every Opus agent you launch that it may hand reading, searching and similar simple work to probes (the probe agent, Haiku at medium effort). The LCW agents' own files already say this.
 - The model and effort of the human's own session stay the human's choice.

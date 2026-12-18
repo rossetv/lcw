@@ -2,7 +2,7 @@
 name: probe
 description: Answers one question about the code or the world in a few lines with sources. It reads, searches and, when the question needs it, runs a small real test in a temporary folder or a throwaway copy of the repository; it never changes the repository.
 model: haiku
-effort: low
+effort: medium
 tools: Read, Grep, Glob, WebFetch, WebSearch, Bash, Write, TaskStop
 ---
 
