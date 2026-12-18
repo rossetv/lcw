@@ -14,7 +14,7 @@ const MOD = new URL('../../scripts/lib/spend-command.mjs', import.meta.url).href
 const RUNNER = fileURLToPath(new URL('../../scripts/spend-refresh.mjs', import.meta.url))
 process.env.TZ = 'Europe/Dublin'
 const T0 = 1795000000000 // a fixed "now", in November 2026
-const WINDOW = Math.floor(T0 / 300000)
+const WINDOW = Math.floor(T0 / 60000)
 
 test('parseFigure accepts one non-negative amount, with an optional $ and thousands commas', () => {
   for (const [text, usd] of [['1240', 1240], ['$1,240.55\n', 1240.55], ['  12,345,678 ', 12345678], ['0', 0], ['\n\n7.5\n', 7.5]]) {
@@ -243,7 +243,7 @@ test('a window is claimed once, and the next window can be claimed again', () =>
   const home = homeWith(null)
   assert.equal(claimWindow(home, T0), true)
   assert.equal(claimWindow(home, T0 + 1000), false)
-  assert.equal(claimWindow(home, T0 + 300000), true)
+  assert.equal(claimWindow(home, T0 + 60000), true)
 })
 
 test('processes racing for one window get exactly one winner', async () => {
@@ -413,7 +413,7 @@ test('setting a command that prints a figure saves it, takes its reading and say
   assert.equal(readJson(settingFile(home)).command, 'echo 1240')
   const reading = readJson(readingFile(home))
   assert.deepEqual([reading.command, reading.usd, reading.at, reading.fails], ['echo 1240', 1240, NOW, 0])
-  assert.ok(fs.existsSync(`${home}/cache/spend-try-${Math.floor(NOW / 300000)}`), 'the first reading counts as this window\'s run')
+  assert.ok(fs.existsSync(`${home}/cache/spend-try-${Math.floor(NOW / 60000)}`), 'the first reading counts as this window\'s run')
 })
 
 test('a command that gives no figure is refused, whatever it printed, and nothing is saved', async () => {

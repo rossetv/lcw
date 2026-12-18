@@ -72,7 +72,7 @@ approval ["<Go label>" ...] [--meaning "<what Go builds>"] [--recommend <n>] put
 take <runId> makes this session take over a run of this repository that no session has shown for 15 minutes; abandon <runId> stops such a run for good and removes its worktree when nothing in it is uncommitted, keeping its branch.
 awake keeps this computer from idle sleep until the run pauses, finishes or stops, or Claude Code exits; awake --check prints {canHold, heldByOther, kept}. where --json prints {main, key, run}.
 flags: --session <id> (any command); --bypass "<why>" (any command); start --title --shape; task --model --effort --wave; req --wave; set --wave; stage --wave; ledger --wave; ask --waiting --no-wait --wave --a --b --c --recommend; approval --meaning --recommend; finish --pr --branch; stop --pr; worktree --in; hunt --areas --hunted --running --findings --fix --park --drop; wave --pr --wave --in; merge --wait --pr; where --json; awake --check
-spend-command <command line> sets the command that prints your 7-day spend in dollars, spend-command off turns it off, spend-command alone says what is set. Everything after spend-command is the command line, joined with single spaces (quote it as one argument if it needs quotes, pipes or ;), and a final --session <id> is not part of it. The command must print the dollars spent in the last 7 days as one number, such as 1240.55 (a leading $ and thousands commas are fine), exit 0, and finish within 30 seconds. LCW runs it in the background every 5 minutes, once across all sessions; while it fails, the figure is its last reading, running down as that reading's days drop out of the 7 days, plus what LCW counted since, and lcw usage says what went wrong.
+spend-command <command line> sets the command that prints your 7-day spend in dollars, spend-command off turns it off, spend-command alone says what is set. Everything after spend-command is the command line, joined with single spaces (quote it as one argument if it needs quotes, pipes or ;), and a final --session <id> is not part of it. The command must print the dollars spent in the last 7 days as one number, such as 1240.55 (a leading $ and thousands commas are fine), exit 0, and finish within 30 seconds. LCW runs it in the background every minute, once across all sessions. Its reading is the week's figure: LCW does not add its own estimate to it, so a provider the estimate does not know is not counted wrongly. While the command fails, the figure is its last reading, running down as that reading's days drop out of the 7 days, and lcw usage says what went wrong.
 quota-command <endpoint> <command line> sets an external weekly subscription source for sessions whose ANTHROPIC_BASE_URL matches that endpoint; quota-command alone inspects it, quota-command off disables it. Quote the command as one argument for shell syntax; a final --session <id> is not part of it. Keep credentials out of command text. Setup requires a successful v:1 quota JSON reading within 30 seconds; failed setup leaves the prior setting intact. Refreshes are shared every 5 minutes; failed, refused or expired readings hold new work, never supply dollar estimates. The source is account-wide, not this machine's spend.
 ask "<question>" [--waiting N] [--wave N] puts a question to the person in LCW's box, answered by number in plain words; ask "<what you want from them>" --no-wait does the same for something nothing waits on (a look at a mock, a try on their own device): no wave or task is held, and the card marks it until answer <n>; with --a "<label>: <meaning>" --b ... [--c ...] --recommend <a|b|c> its options are buttons too, the recommended one drawn in pink, and a press records the answer as answer <n> "<label>: <meaning>" does.
 question add <id> --text --why --a "<label>: <meaning>" --b ... [--c ...] --recommend <a|b|c> puts a short question to the person in LCW's box, in a sweep, the recommended option drawn in pink; question <id> pick <a|b|c|park> is what a press records, question <id> answer "<words>" records an answer they typed, question <id> used marks one acted on, and question alone lists them.
@@ -871,17 +871,21 @@ const commands = {
       if (cmd?.failing) {
         const total = Math.round(view.spentUsd)
         const reading = Math.round(cmd.readingUsd)
-        const since = Math.round(cmd.sinceUsd)
         // the reading's oldest days drop out of the 7 days as it ages, so less of it counts than it said
-        const left = total - since < reading ? `${dollars(total - since)} of the ${dollars(reading)}` : dollars(reading)
+        const left = total < reading ? `${dollars(total)} of the ${dollars(reading)}` : dollars(reading)
         return out(
-          `last 7 days: ${dollars(total)} spent (${left} from your spend command ${ageText(at - cmd.at)} ago, plus ${dollars(since)} LCW counted since) ${cap}`,
-          `spend command: failing${cmd.failingSince == null ? '' : ` since ${sinceText(cmd.failingSince, at)}`}${cmd.lastError ? `, it ${cmd.lastError}` : ''}`,
-          todayLine, markLine)
+          `last 7 days: ${dollars(total)} spent (${left} from your spend command ${ageText(at - cmd.at)} ago, its oldest days dropping out) ${cap}`,
+          `spend command: failing${cmd.failingSince ? ` since ${sinceText(cmd.failingSince, at)}` : ''}${cmd.lastError ? `, it ${cmd.lastError}` : ''}`,
+          markLine)
       }
-      const source = cmd ? `(from your spend command, ${ageText(at - cmd.at)} ago)` : 'on this machine (estimate)'
+      if (cmd) {
+        return out(
+          `last 7 days: ${dollars(view.spentUsd)} spent (from your spend command, ${ageText(at - cmd.at)} ago) ${cap}`,
+          `rolling 7d: ${dollars(view.pace.usd)} ${view.pace.short ? 'short' : 'spare'}`,
+          markLine)
+      }
       return out(
-        `last 7 days: ${dollars(view.spentUsd)} spent ${source} ${cap}`,
+        `last 7 days: ${dollars(view.spentUsd)} spent on this machine (estimate) ${cap}`,
         `${todayLine} · rolling 7d ${dollars(view.pace.usd)} ${view.pace.short ? 'short' : 'spare'}`,
         markLine)
     }

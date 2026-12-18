@@ -12,8 +12,8 @@ export interface Money {
   runUsd?: number;
   /** When a paused run tries again (epoch ms), and whether a try has already found the spend still over the mark. */
   retryAt?: number; retried?: boolean;
-  /** Present while the spend command's reading is the week's figure: the reading, when it was taken (epoch ms), what LCW counted since, and whether the command is failing (the right part then says so). */
-  command?: { readingUsd: number; at: number; sinceUsd: number; failing: boolean; failingSince: number | null; lastError: string | null };
+  /** Present while the spend command's reading is the week's figure: the reading, when it was taken (epoch ms), and whether the command is failing (the right part then says so). */
+  command?: { readingUsd: number; at: number; failing: boolean; failingSince: number | null; lastError: string | null };
 }
 
 export interface StatusInput {

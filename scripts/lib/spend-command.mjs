@@ -1,6 +1,6 @@
 // The spend command: a local command line the person names that prints their real 7-day spend. This module runs
 // it, keeps its setting and its last reading under the LCW home, and starts the background runner at most once per
-// 5-minute window across every open session. Nothing here ever makes the status bar or a hook wait on the command.
+// one-minute window across every open session. Nothing here ever makes the status bar or a hook wait on the command.
 import fs from 'node:fs'
 import os from 'node:os'
 import { spawn } from 'node:child_process'
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { readJson, writeJson } from './store.mjs'
 import { spendCommandFile, spendReadingFile, spendTryFile } from '../../lib/key.mjs'
 
-export const WINDOW_MS = 300000
+export const WINDOW_MS = 60000
 const KEEP_BYTES = 64 * 1024
 const DRAIN_MS = 500 // how long after the command exits its output may still be arriving
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP']
@@ -172,7 +172,7 @@ export function recordResult(home, command, result, startedAt) {
   return true
 }
 
-/** True for the one caller that creates this 5-minute window's lock. A lock is never broken: its name dates it. */
+/** True for the one caller that creates this one-minute window's lock. A lock is never broken: its name dates it. */
 export function claimWindow(home, now) {
   try {
     const file = spendTryFile(home, Math.floor(now / WINDOW_MS))
