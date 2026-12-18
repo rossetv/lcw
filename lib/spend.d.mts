@@ -7,7 +7,7 @@ export interface Money {
 }
 export interface SpendReading { usd: number; at: number; fails: number; failingSince: number | null; lastError: string | null }
 export interface SpendCommandView {
-  readingUsd: number; at: number; sinceUsd: number; failing: boolean; failingSince: number | null; lastError: string | null
+  readingUsd: number; at: number; failing: boolean; failingSince: number | null; lastError: string | null
 }
 export const DEFAULT_CAP_USD: number
 export const SPEND_COMMAND_FAILS: number

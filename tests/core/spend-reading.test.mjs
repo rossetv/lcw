@@ -24,29 +24,30 @@ test('without a reading the money view is what it was, with no command field', (
   assert.equal('command' in plain, false)
 })
 
-test('the 7-day figure is what of the reading is still in the week, plus what LCW counted since it', () => {
-  // $50 before the reading, $30 after it (a later quarter); the reading is 3 hours old.
+test('the 7-day figure is what of the reading is still in the week, with LCW\'s own count not added', () => {
+  // $50 before the reading, $30 after it; the reading is 3 hours old. LCW's own count is ignored, and no
+  // 'since' figure is kept: the local estimate can be far off for another provider's model.
   const records = [feed([[at(9, 8), 0], [at(10, 8), 50], [at(10, 10), 80]])]
   const view = moneyFrom({ ...base, records, now: at(10, 12), reading: reading({ usd: 1680 }) })
-  near(view.spentUsd, 1680 * LEFT_AFTER_3H + 30) // $1,650 of the reading, and $30
-  assert.equal(view.command.sinceUsd, 30)
+  near(view.spentUsd, 1680 * LEFT_AFTER_3H) // $1,650: the reading alone
+  assert.equal('sinceUsd' in view.command, false)
   assert.equal(view.command.readingUsd, 1680)
-  assert.equal(view.todayUsd, 80) // LCW's own count
+  assert.equal(view.todayUsd, 0)
+  assert.equal(view.ratePerDay, 0)
 })
 
 test('spend from before the reading is not counted twice', () => {
   const records = [feed([[at(9, 8), 0], [at(10, 8), 500]])]
   const view = moneyFrom({ ...base, records, now: at(10, 12), reading: reading() })
   near(view.spentUsd, 1000 * LEFT_AFTER_3H)
-  assert.equal(view.command.sinceUsd, 0)
+  assert.equal(view.todayUsd, 0)
 })
 
-test('the quarter that holds the reading counts whole, so the figure errs high', () => {
-  // reading at 09:10; $20 spent at 09:05 is in the same quarter and counts, $5 at 09:20 counts too.
+test('LCW\'s own count, even in the quarter that holds the reading, is not added to it', () => {
+  // reading at 09:10; $20 spent at 09:05 and $5 at 09:20; the reading is 2h50 old, so $990 of its $1,000 is left.
   const records = [feed([[at(10, 8), 0], [at(10, 9, 5), 20], [at(10, 9, 20), 25]])]
   const view = moneyFrom({ ...base, records, now: at(10, 12), reading: reading({ at: at(10, 9, 10) }) })
-  assert.equal(view.command.sinceUsd, 25)
-  near(view.spentUsd, 1000 * (1 - (170 / 60) / 168) + 25) // the reading is 2h50 old
+  near(view.spentUsd, 1000 * (1 - (170 / 60) / 168))
 })
 
 test('the mark follows the figure from the reading', () => {
@@ -62,21 +63,20 @@ test('three failed runs in a row make the command failing, and the figure still 
   assert.equal(run(2).command.failing, false)
   const failing = run(3)
   assert.equal(failing.command.failing, true)
-  near(failing.spentUsd, 1000 * LEFT_AFTER_3H + 40)
+  near(failing.spentUsd, 1000 * LEFT_AFTER_3H)
   assert.equal(failing.command.failingSince, at(10, 10))
   assert.equal(failing.command.lastError, 'printed "401 Unauthorized"')
 })
 
-test('the pace runs the reading dollars down over the week, as its days drop out, while today\'s rate adds to it', () => {
-  // A fresh reading of $3000 at rate 0: the peak is now, the reading itself. A record from before it changes nothing.
+test('the pace goes by the reading alone: it runs down as its days drop out, and LCW\'s rate does not add to it', () => {
+  // A fresh reading of $3000 at rate 0: the peak is now, the reading itself. Records from before it change nothing.
   const old = feed([[at(4, 8), 0], [at(4, 9), 900]])
   const view = moneyFrom({ ...base, records: [old], now: at(10, 12), reading: reading({ usd: 3000, at: at(10, 12) }) })
   assert.deepEqual(view.pace, { usd: 1000, short: false })
-  // A steady $100 a day: a $700 reading loses $100 a day as its days drop out and today's spending adds $100 a day,
-  // so the 7-day figure stays at $700. Holding the reading whole would have counted the week twice: $1,400, short.
-  const steady = feed([[at(10, 0), 0], [at(10, 11, 45), 50]]) // $50 by noon, before the reading's quarter
-  const flat = moneyFrom({ ...base, cap: { usd: 1000 }, records: [steady], now: at(10, 12), reading: reading({ usd: 700, at: at(10, 12) }) })
-  near(flat.ratePerDay, 100)
+  // $50 spent by noon in LCW's count is ignored for the rate too: a $700 reading of a $1,000 cap is $300 spare.
+  const counted = feed([[at(10, 0), 0], [at(10, 11, 45), 50]])
+  const flat = moneyFrom({ ...base, cap: { usd: 1000 }, records: [counted], now: at(10, 12), reading: reading({ usd: 700, at: at(10, 12) }) })
+  near(flat.ratePerDay, 0)
   near(flat.pace.usd, 300)
   assert.equal(flat.pace.short, false)
 })

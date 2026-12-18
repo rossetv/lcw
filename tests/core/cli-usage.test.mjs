@@ -284,8 +284,10 @@ test('lcw usage takes the week from a working spend command and names it', async
   withCommand(home)
   const o = { home, cwd: tmp('x'), session: 's1' }
   await at(['cap', '4000'], o)
-  const [, today, mark] = (await at(['usage'], o)).out.trim().split('\n')
-  assert.match(today, /^today: \$85 by 10:00, a rate of \$204 a day · rolling 7d \$[\d,]+ (spare|short)$/)
+  const [week, pace, mark] = (await at(['usage'], o)).out.trim().split('\n')
+  assert.match(week, /^last 7 days: \$1,240 spent \(from your spend command, 3 min ago\) of a \$4,000 cap$/)
+  assert.match(pace, /^rolling 7d: \$[\d,]+ (spare|short)$/)
+  assert.doesNotMatch(pace, /today/, 'the day\'s estimate is not shown when the reading is the figure')
   assert.match(mark, /\$3,000.*75%.*\bok\b/)
   withCommand(home, { usd: 3100 })
   assert.match((await at(['usage'], o)).out, /mark: \$3,000 \(75%\) · at the mark/, 'the command\'s figure is what reaches the mark')
@@ -296,13 +298,12 @@ test('lcw usage shows a failing spend command with the three figures adding up, 
   payg(home)
   const o = { home, cwd: tmp('x'), session: 's1' }
   await at(['cap', '4000'], o)
-  // the reading is 2h old, so 2 of its 168 hours have dropped out: 1239.6 * 166/168 is 1224.8, and LCW counted $85
-  // since; the sum 1309.8 rounds to $1,310, and the parts shown add up to it
+  // the reading is 2h old, so 2 of its 168 hours have dropped out: 1239.6 * 166/168 is 1224.8, which rounds to
+  // $1,225; LCW's own $85 count since is not added
   withCommand(home, { usd: 1239.6, at: NOW - 2 * 3600000, fails: 3, failingSince: NOW - 35 * 60000, lastError: 'printed "401 Unauthorized"' })
-  const [week, failing, today, mark, ...rest] = (await at(['usage'], o)).out.trim().split('\n')
-  assert.match(week, /^last 7 days: \$1,310 spent .*\$1,225 of the \$1,240 .* 2h ago.*\$85 LCW counted since.* \$4,000 cap$/)
+  const [week, failing, mark, ...rest] = (await at(['usage'], o)).out.trim().split('\n')
+  assert.match(week, /^last 7 days: \$1,225 spent \(\$1,225 of the \$1,240 from your spend command 2h ago, its oldest days dropping out\) of a \$4,000 cap$/)
   assert.match(failing, /^spend command: failing since 09:25, .*401 Unauthorized/)
-  assert.match(today, /^today: \$85 by 10:00, a rate of \$204 a day$/, 'no rolling pace while the command fails')
   assert.match(mark, /\$3,000.*75%.*\bok\b/)
   assert.deepEqual(rest, [])
   withCommand(home, { usd: 1240, at: NOW - 2 * 3600000, fails: 3, failingSince: NOW - 2 * 86400000, lastError: 'printed nothing' })

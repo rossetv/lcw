@@ -20,9 +20,9 @@ const spent = (usd: number) => JSON.stringify({ v: 1, base: 0, max: usd, q: { [M
 const usdGate = (retryAt: number) =>
   JSON.stringify({ reason: 'mark', unit: 'usd', markUsd: 3000, usedUsd: 3050, retryAt, retried: false, at: NOW - DAY })
 const setting = (command = CMD) => JSON.stringify({ v: 1, command, setAt: NOW - 3 * DAY })
-// A reading taken two days ago, before what LCW counted. Five of its seven days still count: of $4,000, $2,857,
-// and with the $150 LCW counted since, $3,007 reaches the $3,000 mark, which LCW's count alone does not.
-const OVER = 4000
+// A reading taken two days ago. Five of its seven days still count: of $4,300, $3,071 reaches the $3,000 mark,
+// which LCW's own $150 count does not, and which is not added to the reading.
+const OVER = 4300
 const reading = (usd: number, extra: object = {}, command = CMD) =>
   JSON.stringify({ v: 1, command, usd, at: NOW - 2 * DAY, fails: 0, failingSince: null, lastError: null, triedAt: NOW - 2 * DAY, ...extra })
 
@@ -79,7 +79,7 @@ const start = ($: any) => $.session.start({ cwd: '/', surface: 'terminal', isInt
 const measure = ($: any, usd: number) => $.session.measure({ context: { window: 200000 }, changed: ['cost'], rateLimits: [], cost: { usd } } as any)
 const json = (text?: string) => JSON.parse(text ?? 'null')
 
-test('the dollar gate trips on the command\'s reading plus what LCW counted since, though LCW\'s count alone is under the mark', async ($, on) => {
+test('the dollar gate trips on the command\'s reading alone, though LCW\'s own count is under the mark', async ($, on) => {
   const w = engine(on, {
     ...base('running'), '/lcw/spend-command.json': setting(), '/lcw/spend-reading.json': reading(OVER), [SPEND + '/s1.json']: spent(150),
   })

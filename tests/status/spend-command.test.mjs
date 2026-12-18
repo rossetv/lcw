@@ -56,20 +56,20 @@ async function tick(home, { billing = 'payg', cwd = CWD } = {}) {
 }
 const spent = (rows) => /(\$[\d,]+) ▰/.exec(rows[1])?.[1]
 
-test('a working reading gives the week its figure plus what LCW counted since, and the right part is today\'s', async () => {
-  const home = payg({ 4: 500, 0: 520 }) // $500 an hour ago (before the reading), $20 since it
+test('a working reading is the week\'s figure on its own, LCW\'s own count not added, and the right part is the pace', async () => {
+  const home = payg({ 4: 500, 0: 520 }) // LCW's own count: $500 before the reading, $20 after it
   setting(home); reading(home, { agoMs: 3 * 60000 }); lock(home)
   const { rows } = await tick(home)
-  assert.equal(spent(rows), '$1,260', rows.join('\n')) // not LCW's own $520
+  assert.equal(spent(rows), '$1,240', rows.join('\n')) // the $1,240 reading, not LCW's $520 and not $1,260
   assert.match(rows[1], /\|[▰▱]* \$3,000/)
   assert.match(rows[1], /rolling 7d · \$[\d,]+ (spare|short)$/)
 })
 
 test('a command that failed 3 times in a row replaces the right part with its age, in the caution colour, and keeps the figure', async () => {
-  const home = payg({ 12: 100, 4: 146 }) // $46 after the reading, which is 2 hours old
+  const home = payg({ 12: 100, 4: 146 })
   setting(home); reading(home, { agoMs: 2 * HOUR, fails: 3 }); lock(home)
   const { raw, rows } = await tick(home)
-  assert.equal(spent(rows), '$1,271', rows.join('\n')) // 2 of the reading's 168 hours have dropped out: $1,225, and $46
+  assert.equal(spent(rows), '$1,225', rows.join('\n')) // 2 of the reading's 168 hours have dropped out: $1,225
   assert.match(rows[1], /\|[▰▱]* \$3,000 +spend command failing · 2h old$/)
   assert.ok(!/spare|short|rolling/.test(rows[1]), rows[1])
   assert.ok(raw.includes(CAUTION + 'spend command failing · 2h old'), 'in the caution colour')
@@ -79,7 +79,7 @@ test('a command that has failed only twice is not yet called failing', async () 
   const home = payg({ 12: 100, 4: 146 })
   setting(home); reading(home, { agoMs: 2 * HOUR, fails: 2 }); lock(home)
   const { rows } = await tick(home)
-  assert.equal(spent(rows), '$1,271')
+  assert.equal(spent(rows), '$1,225')
   assert.match(rows[1], /rolling 7d/)
   assert.ok(!rows.join('').includes('failing'))
 })
