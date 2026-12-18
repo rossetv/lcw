@@ -263,7 +263,7 @@ export function answeredPrompt(run, ask, words) {
 export function fixSpendPrompt(root, sessionId, f) {
   const said = f?.lastError ? ` The last time it ${String(f.lastError).replace(/\s+/g, ' ').trim()}.` : ''
   return [
-    `LCW: the person pressed Fix it on the box saying their spend check is failing: the command LCW runs every 5 minutes to read their 7-day spend has failed ${f?.fails ?? 'several'} times in a row.${said}`,
+    `LCW: the person pressed Fix it on the box saying their spend check is failing: the command LCW runs every minute to read their 7-day spend has failed ${f?.fails ?? 'several'} times in a row.${said}`,
     `Help them find the problem and set a command that works. Run \`${cli(root)} spend-command --session ${sessionId}\` to see what is set, run that command yourself to see what it prints, and agree a fix with them.`,
     `Set the working one with \`${cli(root)} spend-command <command line> --session ${sessionId}\`: it must print the dollars spent in the last 7 days as one number, exit 0 and finish within 30 seconds.`,
     `If they would rather have no spend check, \`${cli(root)} spend-command off --session ${sessionId}\` turns it off. Change nothing else.`,

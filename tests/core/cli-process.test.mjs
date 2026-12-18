@@ -77,7 +77,7 @@ const families = [
     (w) => editState(w, (s) => { s.sweep.waves = [{ n: 1, fixes: 1, status: 'shipped', branch: 'lcw/tidy-wave-1', pr: 12, merged: false, dropped: 0, fixed: 1 }] }),
     ['merge', '1', '--wait', '1'], (w) => editState(w, (s) => { s.sweep.waves[0].merged = true; s.status = 'paused' }), ['merge', '1', '--wait', '1']]],
   ['usage and mark', [['mark', '60'], ['cap', '4000'], ['usage'], ['start', 'demo', '--title', 'Demo run'], ['mark', '3000usd'], ['mark', '101'], ['usage'], ['status']]],
-  // the clock is pinned, so the 5-minute window that names the spend-try file is the same in both passes
+  // the clock is pinned, so the one-minute window that names the spend-try file is the same in both passes
   ['spend', [['spend-command'], ['spend-command', 'echo', '1240'], ['spend-command'], ['spend-command', 'true'], ['spend-command', 'off'], ['spend-command', 'off']], { LCW_NOW: String(Date.parse('2026-01-01T12:00:00Z')) }],
   ['quota', [['quota-command'], ['quota-command', 'http://localhost:8080/v1', 'printf secret'], ['quota-command', 'http://localhost:8080/v1', quotaCmd], ['quota-command'], ['quota-command', 'off']]],
   ['cleanup', [['start', 'demo', '--title', 'Demo run'], ['worktree'], { args: ['abandon', 'ID'], session: 's2' }, leftAlone,

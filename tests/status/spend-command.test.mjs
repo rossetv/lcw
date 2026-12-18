@@ -40,7 +40,7 @@ const reading = (home, { usd = 1240, agoMs, fails = 0, command = CMD }) => write
   v: 1, command, usd, at: NOW - agoMs, fails, failingSince: fails >= 3 ? NOW - agoMs : null, lastError: fails ? 'printed nothing' : null, triedAt: NOW - agoMs,
 })
 /** This window's lock, so that the tick starts nothing that could rewrite the reading in the middle of a check. */
-const lock = (home) => { fs.mkdirSync(home + '/cache', { recursive: true }); fs.writeFileSync(spendTryFile(home, Math.floor(NOW / 300000)), '') }
+const lock = (home) => { fs.mkdirSync(home + '/cache', { recursive: true }); fs.writeFileSync(spendTryFile(home, Math.floor(NOW / 60000)), '') }
 
 const CWD = tmp('cwd') // the bar names the folder, so every tick stands in the same one
 const tickEnv = (home) => ({ PATH: process.env.PATH, HOME: home, LCW_HOME: home, LCW_NOW: String(NOW), TZ: 'Europe/Dublin', COLUMNS: '130', LCW_THEME: 'dark' })
@@ -117,7 +117,7 @@ test('the program, run for real, with a command set and no lock starts the refre
   setting(home, 'echo 1300')
   const r = spawnSync('node', [LINE], { input: tickInput('payg', CWD), encoding: 'utf8', env: tickEnv(home) })
   assert.equal(r.status, 0)
-  assert.ok(fs.existsSync(spendTryFile(home, Math.floor(NOW / 300000))), 'the window is claimed')
+  assert.ok(fs.existsSync(spendTryFile(home, Math.floor(NOW / 60000))), 'the window is claimed')
   const until = Date.now() + 20000
   while (Date.now() < until && readJson(home + '/spend-reading.json')?.usd !== 1300) await new Promise((r) => setTimeout(r, 50))
   const got = readJson(home + '/spend-reading.json')
