@@ -50,6 +50,16 @@ test('LCW\'s own count, even in the quarter that holds the reading, is not added
   near(view.spentUsd, 1000 * (1 - (170 / 60) / 168))
 })
 
+test('with a reading the run has no dollar figure of its own, since LCW\'s count can be far off', () => {
+  const records = [feed([[at(9, 8), 0], [at(10, 11), 30]])]
+  const input = { ...base, records, state: { usdAtStart: 5 }, sessionCum: 30, now: at(10, 12) }
+  assert.equal(moneyFrom(input).runUsd, 25)
+  // $25 in LCW's count against a $10 reading: the run figure would claim more than the week's bill.
+  const view = moneyFrom({ ...input, reading: reading({ usd: 10, at: at(10, 12) }) })
+  assert.equal('runUsd' in view, false)
+  near(view.spentUsd, 10)
+})
+
 test('the mark follows the figure from the reading', () => {
   const view = moneyFrom({ ...base, records: [], now: at(10, 12), reading: reading({ usd: 3000, at: at(10, 12) }) })
   assert.equal(view.atMark, true)
