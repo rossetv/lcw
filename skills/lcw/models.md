@@ -23,7 +23,7 @@ This table is guidance, not a rule.
 | Probe that finds, lists and reports; a version raise, ledger entries, routine git work | Haiku | medium |
 | Blind reviewer, feasibility review | Opus | high |
 | Extra orchestrators | Opus | medium |
-| Advisor, when designing a foundation later work will stand on (an app's design, a skeleton, a schema or contract, security, risky work), or when stuck or failing repeatedly | Fable | high |
+| Advisor, when designing a foundation later work will stand on (an app's design, a skeleton, a schema or contract, security, risky work), when stuck or failing repeatedly, or when the human sounds angry or frustrated | Fable | high |
 
 - **Opus on a worker says why.** Put a line in its brief, `Why Opus: <what is still open>`, and the same few words beside the task in plan.md. "It is complex" is no reason; what nobody has settled yet is. Without the line the launch still goes ahead, and a note asks you for it.
 - **Fable never implements.** It advises, as the advisor (`lcw:advisor`, which only the main session launches).

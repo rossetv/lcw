@@ -69,6 +69,8 @@ Whether to consult it is your judgment, not a step of the workflow: a second opi
 
 Escalate to it when the work stalls: you are stuck, hitting a dead end, or the same thing keeps failing — a task that has failed twice, a fix or review round that keeps coming back with nothing moving, or a problem whose cause you cannot find. Give it what was tried and what came back, and ask for a fresh cause and a way forward; do not simply retry the same approach. This is the time to reach for the stronger model rather than waiting it out.
 
+Also escalate when the human sounds angry, frustrated or aggressive. Their tone is a signal that something in the work is wrong, possibly where you cannot see it: give the advisor their words and the run's records and diff, and ask what the run is doing wrong and what to change before you answer or carry on. Do not defend the work or just apologise; find the cause.
+
 A clear, small decision needs no second opinion, so skip it there; on a foundation, even one you think is settled, a second look is usually worth it.
 
 Weigh what it says as a senior colleague's view: act on what is real, and write in the ledger any decision it changed. If it finds nothing to change, carry on. Only you launch the advisor; agents never do, and their own files tell them so. A doubt in an agent's report is yours to settle, with the advisor when it is a hard call.
