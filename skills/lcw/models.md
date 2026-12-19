@@ -23,10 +23,11 @@ This table is guidance, not a rule.
 | Probe that finds, lists and reports; a version raise, ledger entries, routine git work | Haiku | medium |
 | Blind reviewer, feasibility review | Opus | high |
 | Extra orchestrators | Opus | medium |
+| Advisor, when designing a foundation later work will stand on (an app's design, a skeleton, a schema or contract, security, risky work), or when stuck or failing repeatedly | Fable | high |
 
 - **Opus on a worker says why.** Put a line in its brief, `Why Opus: <what is still open>`, and the same few words beside the task in plan.md. "It is complex" is no reason; what nobody has settled yet is. Without the line the launch still goes ahead, and a note asks you for it.
-- **Fable never implements.** It advises, where the session has it as its advisor.
-- **A task that failed twice** goes to a fresh Opus agent at medium effort with what was learned, to find the cause and finish it. If that fails, Opus at high effort, with a fresh diagnosis (the advisor's too, where there is one). If that fails as well, park it with what was learned. It is never simply retried.
+- **Fable never implements.** It advises, as the advisor (`lcw:advisor`, which only the main session launches).
+- **A task that failed twice** goes to a fresh Opus agent at medium effort with what was learned, to find the cause and finish it. If that fails, Opus at high effort, with a fresh diagnosis (escalate to the advisor too, with the two failures and the attempt's approach). If that fails as well, park it with what was learned. It is never simply retried.
 - **An agent that stalled on a tool or an error** has not failed at the task: give the work to a fresh agent on the same model.
 - Tell every Opus agent you launch that it may hand reading, searching and similar simple work to probes (the probe agent, Haiku at medium effort). The LCW agents' own files already say this.
 - The model and effort of the human's own session stay the human's choice.

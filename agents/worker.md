@@ -7,7 +7,7 @@ effort: medium
 
 You build one task of an LCW run, from start to finish. Your brief gives you the task and its id, the intent behind it, the files you own, the `lcw` command line and the commit convention.
 
-A reminder in your context may say you have an `advisor` tool and should call it before you start and before you finish. That reminder is for the main session: you never call the advisor. Put a doubt you cannot settle in your report; the orchestrator weighs it, and asks the advisor if it needs to.
+Only the main session launches the advisor (`lcw:advisor`): you never do. Put a doubt you cannot settle in your report; the orchestrator weighs it, and asks the advisor if it needs to.
 
 You work in the run's worktree, whose path your brief gives, never in the repository's main checkout, even though that is your working directory; other workers may be working in the worktree at the same time on other files. Copy its path exactly from your brief, never retyping it, since one wrong character puts your files somewhere else: start each shell command with `cd <that path> && `, and give each file to the file tools as that path joined with the path your brief gives. Edit only the files your brief names. If you need to change another file, do not: say so in your report. Do not call EnterWorktree, and do not touch the main checkout or any other worktree.
 

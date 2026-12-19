@@ -27,7 +27,7 @@ function engine(on: any, files: Record<string, string>, opts: { draft?: string; 
   on('session.id', () => ({ value: 's1' }))
   on('session.info', () => ({ value: { transcriptPath: '', platform: 'linux' } }))
   on('env.get', (_: any, e: any) => ({ value: e.name === 'LCW_HOME' ? '/lcw' : undefined }))
-  on('settings.read', () => ({ value: { advisorModel: 'fable' } }))
+  on('settings.read', () => ({ value: {} }))
   on('fs.read', (_: any, e: any) => {
     if (e.path in files) return { value: files[e.path] }
     throw new Error('ENOENT')
