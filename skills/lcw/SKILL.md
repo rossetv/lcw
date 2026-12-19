@@ -73,6 +73,8 @@ Also escalate when the human sounds angry, frustrated or aggressive. Their tone 
 
 A clear, small decision needs no second opinion, so skip it there; on a foundation, even one you think is settled, a second look is usually worth it.
 
+Use one advisor per foundation conversation, not one per run: launch it for the design review, send any follow-ups to that same advisor with SendMessage while its context is warm (within about five minutes), and let it end when the design is settled. The next foundation or problem starts a fresh advisor; do not keep one alive between calls.
+
 Weigh what it says as a senior colleague's view: act on what is real, and write in the ledger any decision it changed. If it finds nothing to change, carry on. Only you launch the advisor; agents never do, and their own files tell them so. A doubt in an agent's report is yours to settle, with the advisor when it is a hard call.
 
 ## Starting, or carrying on
