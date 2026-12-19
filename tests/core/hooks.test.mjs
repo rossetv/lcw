@@ -580,17 +580,6 @@ test('session start on a per-token sign-in states the mark in dollars, asks for 
   assert.ok(!/example/i.test(out), 'nor said')
 })
 
-test('session start notes a Claude Code started with --advisor, and notes it again when a later start has none', async () => {
-  const home = tmp('home')
-  const repo = makeRepo()
-  await startNote(home, repo, { ...KEY, LCW_CLAUDE_ARGS: 'claude --model opus --advisor fable' })
-  assert.equal(sessionOf(home, 'p1').advisorFlag, true)
-  await startNote(home, repo, { ...KEY, LCW_CLAUDE_ARGS: 'claude --advisor=fable' })
-  assert.equal(sessionOf(home, 'p1').advisorFlag, true)
-  await startNote(home, repo, { ...KEY, LCW_CLAUDE_ARGS: 'claude --resume --advisory-mode x' })
-  assert.equal(sessionOf(home, 'p1').advisorFlag, false, 'a flag that only starts with --advisor is not it')
-})
-
 test('session start gives every command the note names in a form lcwOnly lets through, and asks no cap question once the cap is stated', async () => {
   const home = tmp('home')
   const repo = makeRepo()

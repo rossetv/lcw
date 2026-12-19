@@ -121,18 +121,12 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     assert.deepEqual(read(settings).permissions, { additionalDirectories: ['/other'] })
   })
 
-  test('install --advisor turns the advisor on, and uninstall takes back only what it set', async () => {
+  test('install sets no advisor', async () => {
     const home = tmp('home'), settings = tmp('s') + '/settings.json'
     fs.writeFileSync(settings, JSON.stringify({ theme: 'dark' }))
-    assert.equal(read(settings).advisorModel, undefined)
     assert.equal((await setup(home, settings, 'install')).code, 0)
-    assert.equal(read(settings).advisorModel, undefined, 'plain install leaves the advisor alone')
-    const i = await setup(home, settings, 'install', '--advisor')
-    assert.equal(i.code, 0, i.err)
-    assert.equal(read(settings).advisorModel, 'fable')
-    assert.match((await setup(home, settings, 'status')).out, /advisorModel: fable/)
-    await setup(home, settings, 'uninstall')
-    assert.deepEqual(read(settings), { theme: 'dark' })
+    assert.equal(read(settings).advisorModel, undefined)
+    assert.doesNotMatch((await setup(home, settings, 'status')).out, /advisorModel/)
   })
 
   test('install turns AI attribution off and uninstall puts back what was there; an attribution already off is left alone', async () => {
@@ -149,18 +143,6 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     await setup(home, settings, 'install')
     await setup(home, settings, 'uninstall')
     assert.deepEqual(read(settings).attribution, off)
-  })
-
-  test('the advisor the human already chose is never changed or removed', async () => {
-    const home = tmp('home'), settings = tmp('s') + '/settings.json'
-    fs.writeFileSync(settings, JSON.stringify({ advisorModel: 'opus' }))
-    const a = await setup(home, settings, 'advisor')
-    assert.equal(a.code, 0, a.err)
-    assert.match(a.out, /already/)
-    assert.equal(read(settings).advisorModel, 'opus')
-    await setup(home, settings, 'install', '--advisor')
-    await setup(home, settings, 'uninstall')
-    assert.equal(read(settings).advisorModel, 'opus')
   })
 
   test('auto turns the status rows on when there is no status line, with a backup and one line, and then stays quiet', async () => {
@@ -287,10 +269,10 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     assert.deepEqual(read(home + '/notices.json'), { attributionTold: true, statusline: 'moved' })
   })
 
-  test('install lets the advisor and spend boxes ask again and leaves the other boxes\' choices', async () => {
+  test('install lets the spend box ask again and leaves the other boxes\' choices', async () => {
     const home = tmp('home'), settings = tmp('s') + '/settings.json'
     const kept = { statusline: 'never', 'cleanup:k': 'never', awake: 'never', guide: 'never', 'whatsnew:1.2.3': 'never', attributionTold: true }
-    fs.writeFileSync(home + '/notices.json', JSON.stringify({ ...kept, advisor: 'never', spend: 'never', auto: 'off' }))
+    fs.writeFileSync(home + '/notices.json', JSON.stringify({ ...kept, spend: 'never', auto: 'off' }))
     assert.equal((await setup(home, settings, 'install')).code, 0)
     assert.deepEqual(read(home + '/notices.json'), kept)
   })

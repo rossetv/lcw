@@ -62,26 +62,6 @@ function settleBilling(ids, signedIn) {
   return signedIn
 }
 
-/**
- * Whether Claude Code was started with --advisor, read from its own command line (CLAUDE_PID); the advisor banner
- * then stays away, as it does for advisorModel in the settings. LCW_CLAUDE_ARGS stands in for the command line in tests.
- */
-function startedWithAdvisor() {
-  let args = process.env.LCW_CLAUDE_ARGS
-  if (args === undefined && process.env.CLAUDE_PID) {
-    try { args = execFileSync('ps', ['-o', 'args=', '-p', process.env.CLAUDE_PID], { encoding: 'utf8', timeout: 2000, stdio: ['ignore', 'pipe', 'ignore'] }) } catch {}
-  }
-  return /(^|\s)--advisor(\s|=|$)/.test(args ?? '')
-}
-
-/** Keeps the flag in the session's file, where the mod reads it; written only when it changes. */
-function noteAdvisor(id) {
-  const file = sessionFile(home(), id)
-  const session = readJson(file)
-  const flag = startedWithAdvisor()
-  if (!!session?.advisorFlag !== flag) writeJson(file, { ...session, advisorFlag: flag })
-}
-
 /** Keeps Claude Code's process id in the session's file, where the mod reads it; written only when it changes. */
 function noteClaudePid(id) {
   const claudePid = Number(process.env.CLAUDE_PID)
@@ -162,7 +142,6 @@ try {
   const signedIn = signIn()
   noteQuotaSession(ids, { startup: true, defaultBilling: signedIn })
   const billing = ids.length ? settleBilling(ids, signedIn) : 'unclear'
-  if (ids.length) noteAdvisor(ids[0])
   const money = billing === 'payg' ? readMoney({ sessionId: ids, now }) : null
   const mark = sessionMark(ids)
   const quota = readSessionQuota(ids, now, mark)
@@ -183,7 +162,7 @@ try {
     }
   }
   else lines.push(`This session has a usage mark, run or no run: ${mark}% of the week${mark === DEFAULT_MARK ? ' unless the user raises it' : ', as the user set it'}. When they say "run up to N%", run: ${cli} mark N. When they say to finish regardless of the limit, run: ${cli} mark 100. It holds for this session only. When a hook tells you the session is at its mark, stop and tell the user; never raise the mark without their explicit words.`)
-  lines.push(`If the user says "set up LCW": run node ${sh(`${root}/scripts/setup.mjs`)} install (it puts LCW's status rows and the no-AI-attribution settings in place, and lets the advisor and spend banners ask again) and say what was set. If they ask to uninstall LCW: run node ${sh(`${root}/scripts/setup.mjs`)} uninstall, say what it put back, then tell them to run /plugin uninstall lcw@lcw to remove the plugin itself.`)
+  lines.push(`If the user says "set up LCW": run node ${sh(`${root}/scripts/setup.mjs`)} install (it puts LCW's status rows and the no-AI-attribution settings in place, and lets the spend banner ask again) and say what was set. If they ask to uninstall LCW: run node ${sh(`${root}/scripts/setup.mjs`)} uninstall, say what it put back, then tell them to run /plugin uninstall lcw@lcw to remove the plugin itself.`)
   if (!hasGit()) lines.push('git is not installed or not on the PATH. LCW runs need it: tell the user once, before anything else.')
   if (run) {
     const s = run.state

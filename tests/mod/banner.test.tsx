@@ -37,64 +37,37 @@ function engine(on: any, files: Record<string, string>, settings: Record<string,
 
 const payg = { '/lcw/sessions/s1.json': JSON.stringify({ billing: 'payg' }) }
 
-test('with no advisor set, the advisor banner is drawn with no run, and Not now takes it away for the session', async ($, on) => {
-  engine(on, {})
-  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  const band = await $.ui.mount(BAND)
-  expect(await band.find({ type: 'Text', text: /Turn on Fable as your advisor\?/ })).toBeDefined()
-  await band.press({ key: 'banner:advisor:later' })
-  await band.unmount()
-  const again = await $.ui.mount(BAND)
-  expect(await again.find({ type: 'Text', text: /advisor/ })).toBeUndefined()
-  await again.unmount()
-})
-
-test('Not now is kept where a reload of the mod finds it', async ($, on) => {
-  const w = engine(on, {})
-  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  const band = await $.ui.mount(BAND)
-  await band.press({ key: 'banner:advisor:later' })
-  await band.unmount()
-  expect(w.kept.dismissed?.value).toEqual(['advisor'])
-})
-
-test('a box dismissed before a reload of the mod stays away after it', async ($, on) => {
-  engine(on, {}, {}, { dismissed: { shape: 'kept-1', value: ['advisor'] } })
-  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  const band = await $.ui.mount(BAND)
-  expect(await band.find({ type: 'Text', text: /advisor/ })).toBeUndefined()
-  await band.unmount()
-})
-
-test('Turn it on runs setup to turn the advisor on', async ($, on) => {
-  const seen = engine(on, {})
-  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  const band = await $.ui.mount(BAND)
-  expect(await band.find({ type: 'Button', text: /Turn it on/ })).toBeDefined()
-  await band.press({ key: 'banner:advisor:fix' })
-  expect(seen.runs.some((argv) => argv.at(-2)?.endsWith('scripts/setup.mjs') && argv.at(-1) === 'advisor')).toBe(true)
-  await band.unmount()
-})
-
-test("Don't ask again is kept on the machine", async ($, on) => {
-  const seen = engine(on, {})
-  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  const band = await $.ui.mount(BAND)
-  await band.press({ key: 'banner:advisor:never' })
-  expect(JSON.parse(seen.writes['/lcw/notices.json'] ?? 'null')).toEqual({ advisor: 'never' })
-  await band.unmount()
-})
-
-test('a set advisor and a subscription draw nothing', async ($, on) => {
-  engine(on, { '/lcw/sessions/s1.json': JSON.stringify({ billing: 'subscription' }) }, { advisorModel: 'fable' })
+test('a subscription session with no run draws nothing', async ($, on) => {
+  engine(on, { '/lcw/sessions/s1.json': JSON.stringify({ billing: 'subscription' }) })
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
   const band = await $.ui.mount(BAND)
   expect(await band.find({ type: 'Text', text: /LCW/ })).toBeUndefined()
   await band.unmount()
 })
 
+test('Not now takes a banner away for the session, and is kept where a reload of the mod finds it', async ($, on) => {
+  const w = engine(on, payg)
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const band = await $.ui.mount(BAND)
+  expect(await band.find({ type: 'Text', text: /What's your weekly cap\?/ })).toBeDefined()
+  await band.press({ key: 'banner:cap:later' })
+  await band.unmount()
+  expect(w.kept.dismissed?.value).toEqual(['cap'])
+  const again = await $.ui.mount(BAND)
+  expect(await again.find({ type: 'Text', text: /weekly cap/ })).toBeUndefined()
+  await again.unmount()
+})
+
+test('a box dismissed before a reload of the mod stays away after it', async ($, on) => {
+  engine(on, payg, {}, { dismissed: { shape: 'kept-1', value: ['cap'] } })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const band = await $.ui.mount(BAND)
+  expect(await band.find({ type: 'Text', text: /weekly cap/ })).toBeUndefined()
+  await band.unmount()
+})
+
 test('on API billing with no cap, Keep $4,000 saves the cap; Set my cap hands over to Claude', async ($, on) => {
-  const seen = engine(on, payg, { advisorModel: 'fable' })
+  const seen = engine(on, payg)
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
   const band = await $.ui.mount(BAND)
   expect(await band.find({ type: 'Text', text: /What's your weekly cap\?/ })).toBeDefined()
@@ -104,7 +77,7 @@ test('on API billing with no cap, Keep $4,000 saves the cap; Set my cap hands ov
 })
 
 test('Set my cap hands over to Claude with a prompt in the person\'s words', async ($, on) => {
-  const seen = engine(on, payg, { advisorModel: 'fable' })
+  const seen = engine(on, payg)
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
   const band = await $.ui.mount(BAND)
   await band.press({ key: 'banner:cap:set' })
@@ -112,16 +85,8 @@ test('Set my cap hands over to Claude with a prompt in the person\'s words', asy
   await band.unmount()
 })
 
-test('a session started with --advisor is not asked to turn it on', async ($, on) => {
-  engine(on, { '/lcw/sessions/s1.json': JSON.stringify({ billing: 'subscription', advisorFlag: true }) })
-  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
-  const band = await $.ui.mount(BAND)
-  expect(await band.find({ type: 'Text', text: /advisor/ })).toBeUndefined()
-  await band.unmount()
-})
-
 const bound = {
-  '/lcw/sessions/s1.json': JSON.stringify({ runDir: '/lcw/repos/r/runs/x', billing: 'subscription' }),
+  '/lcw/sessions/s1.json': JSON.stringify({ runDir: '/lcw/repos/r/runs/x', billing: 'payg' }),
   '/lcw/repos/r/runs/x/state.json': JSON.stringify({ id: '20261118-x', name: 'x', status: 'running', stage: 'Build', stageSince: 1000 }),
 }
 
@@ -129,17 +94,17 @@ test('during a run the banner sits above the card, and where both do not fit the
   engine(on, bound)
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
   const band = await $.ui.mount(BAND)
-  expect(await band.find({ type: 'Text', text: /Turn on Fable as your advisor\?/ })).toBeDefined()
+  expect(await band.find({ type: 'Text', text: /What's your weekly cap\?/ })).toBeDefined()
   expect(await band.find({ type: 'Text', text: /^LCW Build · $/ })).toBeDefined()
   await band.unmount()
   const tight = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 12, bodyColumns: 50 } })
-  expect(await tight.find({ type: 'Text', text: /advisor/ })).toBeUndefined()
+  expect(await tight.find({ type: 'Text', text: /weekly cap/ })).toBeUndefined()
   expect(await tight.find({ type: 'Text', text: /^LCW Build · $/ })).toBeDefined()
   await tight.unmount()
 })
 
 test('with a cap set and no spend command, the spend check is offered and Set it up sends its prompt', async ($, on) => {
-  const seen = engine(on, { ...payg, '/lcw/cap.json': JSON.stringify({ usd: 5000 }) }, { advisorModel: 'fable' })
+  const seen = engine(on, { ...payg, '/lcw/cap.json': JSON.stringify({ usd: 5000 }) })
   await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
   const band = await $.ui.mount(BAND)
   expect(await band.find({ type: 'Text', text: /Check your real spend/ })).toBeDefined()

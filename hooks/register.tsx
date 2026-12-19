@@ -877,8 +877,7 @@ async function gather($: EngineInterface, now: number): Promise<BannerFacts> {
   // The run is the one the card shows, so the box and the card tell the same story. With one, the facts of the mark
   // are the run's, which the refresh has read: of this session's own only its row is needed.
   const run = S.run
-  const [advisorModel, statusLine, own, cap, command, reading, notices, update, cleanup] = await Promise.all([
-    $.settings.read({ key: 'advisorModel' }).catch(() => 'unread'),
+  const [statusLine, own, cap, command, reading, notices, update, cleanup] = await Promise.all([
     // The user settings file alone: the one Put LCW's back writes.
     $.settings.read({ key: 'statusLine', source: 'user' }).catch(() => undefined),
     run ? $.session.id().then((id) => readSession($, id)).then((session) => ({ session, quota: null, usage: null, money: null })) : markFacts($),
@@ -909,7 +908,7 @@ async function gather($: EngineInterface, now: number): Promise<BannerFacts> {
   // When the week reached the mark, until it has been below it for a minute: a climb back is another occurrence of the mark box.
   S.mark = markSpell(S.mark, week.atMark, now)
   return {
-    now, mac: S.mac, billing: quotaBilling(run?.session ?? session, quota), advisorModel, advisorFlag: !!session?.advisorFlag, capSet: Number(cap?.usd) > 0,
+    now, mac: S.mac, billing: quotaBilling(run?.session ?? session, quota), capSet: Number(cap?.usd) > 0,
     spendCommandSet: !!command?.command, notices, proxyQuota, dismissed: S.banner.dismissed, repoKey: S.repoKey ?? undefined,
     run: runF,
     usage: { ...week, since: S.mark.since || undefined },

@@ -7,7 +7,7 @@ const at = (day, h, m = 0) => new Date(2024, 10, day, h, m).getTime()
 // Thursday 21 Nov 2024, 16:00; the week resets on Fri 22 Nov at 14:00.
 const now = at(21, 16)
 const resetsAt = new Date(at(22, 14)).toISOString()
-const base = { now, advisorModel: 'fable', billing: 'subscription', repoKey: 'shop-1a2b3c4d', mac: true }
+const base = { now, billing: 'subscription', repoKey: 'shop-1a2b3c4d', mac: true }
 const run = { id: '20241120-export-csv', title: 'export-csv', stage: 'Build', status: 'running', done: 14, left: 6, asks: [], runningSince: at(21, 9) }
 const sub = { usedPercent: 80, resetsAt, markPercent: 75 }
 const payg = { billing: 'payg', capSet: true, spendCommandSet: true }
@@ -19,7 +19,7 @@ export const A1 = { ...base, update: { running: '0.1.1', devCheckout: false, ava
 ] } } }
 export const A2 = { ...base, update: { running: '0.1.1', updated: { to: '0.1.4', from: '0.1.1', at: now, bullets: [] } } }
 export const B = { ...base, update: { running: '0.1.4', updated: { to: '0.1.4', from: '0.1.1', at: now, bullets: [
-  'Banners ask to turn on the advisor and, on API billing, for your weekly cap and a spend check.',
+  'Banners ask, on API billing, for your weekly cap and a spend check.',
   'Commits and pull requests never say an AI made them.',
   "A pull request's Check only shows a decision you might regret.",
 ] } } }

@@ -7,7 +7,7 @@ import * as S from './banner-samples.mjs'
 import { runFact } from '../../hooks/boxes.mjs'
 
 test('proxy setup asks rather than assuming billing, before dollar setup and without exposing the endpoint', () => {
-  const facts = { advisorModel: 'fable', billing: 'payg', proxyQuota: { host: 'proxy.example', key: 'connection', canSetup: true } }
+  const facts = { billing: 'payg', proxyQuota: { host: 'proxy.example', key: 'connection', canSetup: true } }
   const b = bannerFor(facts)
   assert.equal(b?.kind, 'proxyquota')
   assert.equal(b.title, 'Using a subscription-backed proxy?')
@@ -23,7 +23,7 @@ test('proxy setup asks rather than assuming billing, before dollar setup and wit
 const kindOf = (facts) => bannerFor(facts)?.kind ?? null
 
 test('the agent limits box shows while the session runs with too few agents and the settings do not already raise them', () => {
-  const low = { advisorModel: 'fable', billing: 'subscription', mac: true, limits: { concurrent: 20, depth: 3, env: null } }
+  const low = { billing: 'subscription', mac: true, limits: { concurrent: 20, depth: 3, env: null } }
   const b = bannerFor(low)
   assert.deepEqual([b.kind, b.key, b.title], ['limits', '20:3', 'Claude Code runs only 20 agents at once here.'])
   assert.match(b.lines[0], /^LCW works with up to 80 at once, nested 5 deep: .* Raise the limits\? It changes your Claude Code settings on this Mac, and holds for sessions opened from now on\.$/)
@@ -57,26 +57,22 @@ function chain(facts) {
   return kinds
 }
 
-test('the advisor, the cap and the spend check come in order, and nothing else for a subscriber who has the advisor', () => {
-  assert.equal(kindOf({}), 'advisor')
-  assert.equal(kindOf({ advisorModel: 'fable' }), null)
-  assert.equal(kindOf({ advisorModel: 'fable', billing: 'payg' }), 'cap')
-  assert.equal(kindOf({ advisorModel: 'fable', billing: 'payg', capSet: true }), 'spend')
-  assert.equal(kindOf({ advisorModel: 'fable', billing: 'payg', capSet: true, spendCommandSet: true }), null)
+test('the cap and the spend check come in order, and nothing else for a subscriber', () => {
+  assert.equal(kindOf({}), null)
+  assert.equal(kindOf({ billing: 'payg' }), 'cap')
+  assert.equal(kindOf({ billing: 'payg', capSet: true }), 'spend')
+  assert.equal(kindOf({ billing: 'payg', capSet: true, spendCommandSet: true }), null)
 })
 
-test("Not now lasts the session, Don't ask again the machine, and --advisor counts as set", () => {
-  assert.equal(kindOf({ dismissed: new Set(['advisor']) }), null)
-  assert.equal(kindOf({ notices: { advisor: 'never' } }), null)
-  assert.equal(kindOf({ advisorFlag: true }), null)
-  assert.equal(kindOf({ advisorModel: 'fable', billing: 'payg', dismissed: new Set(['cap']) }), null, 'no spend check before a cap')
-  assert.equal(kindOf({ advisorModel: 'fable', billing: 'payg', capSet: true, notices: { spend: 'never' } }), null)
+test("Not now lasts the session and Don't ask again the machine", () => {
+  assert.equal(kindOf({ billing: 'payg', dismissed: new Set(['cap']) }), null, 'no spend check before a cap')
+  assert.equal(kindOf({ billing: 'payg', capSet: true, notices: { spend: 'never' } }), null)
 })
 
 test('the most urgent box shows first, and the next one when it goes', () => {
   const run = { ...S.D1.run, asks: [{ n: 1, text: 'q', waiting: 1 }] }
-  const withRun = { ...S.D1, ...S.E, advisorModel: undefined, capSet: false, run, billing: 'payg', update: { running: '0.1.1', updated: { to: '0.1.4' } }, cleanup: S.N.cleanup, statusLine: S.M.statusLine }
-  assert.deepEqual(chain(withRun), ['answer', 'mark', 'spendfail', 'restart', 'cleanup', 'statusline', 'advisor', 'cap'])
+  const withRun = { ...S.D1, ...S.E, capSet: false, run, billing: 'payg', update: { running: '0.1.1', updated: { to: '0.1.4' } }, cleanup: S.N.cleanup, statusLine: S.M.statusLine }
+  assert.deepEqual(chain(withRun), ['answer', 'mark', 'spendfail', 'restart', 'cleanup', 'statusline', 'cap'])
   const noRun = { ...S.K, ...S.E, ...S.F, ...S.A1, billing: 'payg', capSet: false, cleanup: S.N.cleanup, statusLine: S.M.statusLine }
   assert.deepEqual(chain(noRun), ['mark', 'spendfail', 'unfinished', 'update', 'cleanup', 'statusline', 'cap'])
   const running = { ...S.L, ...S.B, update: { ...S.B.update, available: S.A1.update.available }, cleanup: S.N.cleanup }
@@ -85,7 +81,7 @@ test('the most urgent box shows first, and the next one when it goes', () => {
 })
 
 test('a box shows only where its conditions hold', () => {
-  const has = { advisorModel: 'fable' }
+  const has = {}
   const no_ = (facts, what) => assert.equal(kindOf({ ...has, ...facts }), null, what)
   assert.equal(kindOf({ ...has, ...S.L }), 'awake')
   no_({ ...S.L, sleep: { canHold: false } }, 'where LCW cannot hold off sleep')
@@ -167,7 +163,7 @@ test('a raise is offered only above what is used and above the mark; never a dol
 })
 
 test('at the dollar mark with no run, the box promises no 08:00 try, since nothing is retried then', () => {
-  const k = bannerFor({ advisorModel: 'fable', billing: 'payg', usage: { spentUsd: 3100, capUsd: 4000, markUsd: 3000, atMark: true, since: 1 } })
+  const k = bannerFor({ billing: 'payg', usage: { spentUsd: 3100, capUsd: 4000, markUsd: 3000, atMark: true, since: 1 } })
   assert.equal(k.kind, 'mark')
   assert.doesNotMatch(textOf(k) + k.options.map((o) => o[1]).join(), /08:00/)
   assert.equal(k.options.at(-1)[1], 'Wait')
@@ -209,10 +205,10 @@ test('the spend check box says why it failed in the stored words, and calls only
 })
 
 test('a mark box without the figures it needs does not show', () => {
-  const paused = { ...S.D1, advisorModel: undefined }
+  const paused = { ...S.D1, billing: 'payg', capSet: false }
   for (const usage of [undefined, {}, { markPercent: 75 }, { usedPercent: 80 }]) {
     const b = bannerFor({ ...paused, usage })
-    assert.equal(b?.kind, 'advisor', 'the next box shows, not a NaN one')
+    assert.equal(b?.kind, 'cap', 'the next box shows, not a NaN one')
     assert.doesNotMatch(b ? textOf(b) : '', /NaN/)
   }
   assert.equal(kindOf({ ...S.K, usage: { atMark: true } }), null)
@@ -234,7 +230,7 @@ test('a dismissal hides that occurrence only; a new occurrence brings the box ba
   const paused = bannerFor(S.D1)
   assert.notEqual(kindOf({ ...S.D1, dismissed: new Set(['mark:' + paused.key]) }), 'mark')
   assert.equal(kindOf({ ...S.D1, run: { ...S.D1.run, pausedAt: S.D1.run.pausedAt + 1 }, dismissed: new Set(['mark:' + paused.key]) }), 'mark', 'a new pause')
-  const money = { advisorModel: 'fable', billing: 'payg', usage: { spentUsd: 3100, capUsd: 4000, markUsd: 3000, atMark: true, since: 1 } }
+  const money = { billing: 'payg', usage: { spentUsd: 3100, capUsd: 4000, markUsd: 3000, atMark: true, since: 1 } }
   const atMark = bannerFor(money)
   assert.equal(kindOf({ ...money, dismissed: new Set(['mark:' + atMark.key]) }), 'cap', 'Wait until 08:00 hides this climb to the mark')
   assert.equal(kindOf({ ...money, usage: { ...money.usage, since: 2 }, dismissed: new Set(['mark:' + atMark.key]) }), 'mark', 'a new climb to the mark')
@@ -308,7 +304,7 @@ test('a word longer than the box is cut rather than breaking the border', () => 
 
 // A run at the end of its Brainstorm, its playback asking for approval at time 5.
 const approving = (approval = { go: [], meaning: '', at: 5 }, over = {}) => ({
-  advisorModel: 'fable', run: runFact({ id: 'r1', name: 'phone-rows', stage: 'Brainstorm', status: 'with-you', approval, ...over }),
+  run: runFact({ id: 'r1', name: 'phone-rows', stage: 'Brainstorm', status: 'with-you', approval, ...over }),
 })
 
 test('the approval box shows from the playback until the person sends anything, and only in a Brainstorm with them', () => {
@@ -326,8 +322,8 @@ test('the approval box shows from the playback until the person sends anything, 
 })
 
 test('the approval box comes after the run\'s open questions and before every other box', () => {
-  const facts = { ...approving(), advisorModel: undefined, run: { ...approving().run, asks: [{ n: 1, text: 'q', at: 1 }] } }
-  assert.deepEqual(chain(facts), ['answer', 'approve', 'advisor'])
+  const facts = { ...approving(), run: { ...approving().run, asks: [{ n: 1, text: 'q', at: 1 }] } }
+  assert.deepEqual(chain(facts), ['answer', 'approve'])
 })
 
 test('the approval box draws its replies in a column, Go variants on one row, every row as wide as the box', () => {

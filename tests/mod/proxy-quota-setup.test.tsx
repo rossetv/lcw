@@ -29,7 +29,7 @@ function engine(on: any, files: Record<string, string> = initial()) {
     expect(['LCW_HOME', 'HOME', 'ANTHROPIC_BASE_URL'].includes(e.name)).toBe(true)
     return { value: e.name === 'LCW_HOME' ? '/lcw' : e.name === 'ANTHROPIC_BASE_URL' ? control.endpoint : undefined }
   })
-  on('settings.read', () => ({ value: { advisorModel: 'fable' } }))
+  on('settings.read', () => ({ value: {} }))
   on('fs.read', async (_: any, e: any) => {
     reads.push(e.path)
     const before = control.beforeFile; control.beforeFile = undefined

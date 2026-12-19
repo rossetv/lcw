@@ -2,7 +2,7 @@ import type { Row } from '../hooks/lcw-mod.mjs'
 
 export type BannerKind =
   | 'answer' | 'approve' | 'mark' | 'spendfail' | 'unfinished' | 'awake' | 'restart' | 'update' | 'whatsnew' | 'guide' | 'cleanup' | 'statusline' | 'limits'
-  | 'advisor' | 'cap' | 'spend' | 'question' | 'proxyquota'
+  | 'cap' | 'spend' | 'question' | 'proxyquota'
 
 /** One box: its kind, the occurrence key (a dismissal is "kind:key"), the title, plain lines, bullets, and [id, label] options. */
 export interface Banner {
@@ -49,9 +49,9 @@ export interface BannerFacts {
   now?: number
   billing?: 'subscription' | 'payg' | string
   proxyQuota?: { host: string; key: string; canSetup: boolean } | null
-  advisorModel?: unknown; advisorFlag?: boolean; capSet?: boolean; spendCommandSet?: boolean
+  capSet?: boolean; spendCommandSet?: boolean
   notices?: Record<string, string | boolean> | null
-  /** 'kind:key' of each box dismissed this session; 'kind' alone for the advisor, cap and spend boxes. */
+  /** 'kind:key' of each box dismissed this session; 'kind' alone for the cap and spend boxes. */
   dismissed?: Set<string>
   repoKey?: string
   /** The machine is a Mac: the cleanup box says "this Mac", else "this computer". */
@@ -80,7 +80,7 @@ export interface BannerFacts {
   answerFill?: string
 }
 
-export const BANNERS: Record<'advisor' | 'cap' | 'spend', { title: string; body: string; options: [string, string][] }>
+export const BANNERS: Record<'cap' | 'spend', { title: string; body: string; options: [string, string][] }>
 export function bannerFor(facts?: BannerFacts): Banner | null
 /** The answer box's key for a run with open questions: the run and when its newest open question was asked. */
 export function answerKey(run: BannerRun): string

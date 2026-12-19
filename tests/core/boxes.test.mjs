@@ -38,7 +38,7 @@ test('a proxy is known by its host name, whatever its port or path, and each hos
 })
 
 test('proxy choices only acknowledge, and setup fills a generic conversation with no configuration command', () => {
-  const facts = { advisorModel: 'fable', proxyQuota: { host: 'proxy.example', key: 'connection', canSetup: true } }
+  const facts = { proxyQuota: { host: 'proxy.example', key: 'connection', canSetup: true } }
   for (const choice of ['setup', 'keep', 'dismiss']) {
     const plan = press(facts, choice)
     assert.ok(plan)
@@ -123,19 +123,19 @@ test('a button the box does not offer does nothing', () => {
 
 test('the box of asks that hold nothing does not ring', () => {
   const run = runFact({ id: 'r1', name: 'export-csv', status: 'running', stage: 'Build', tasks: [], asks: [{ n: 1, text: 'Look at the mock', at: 1, nowait: true }] })
-  const box = bannerFor({ now: NOW, advisorModel: 'fable', run })
+  const box = bannerFor({ now: NOW, run })
   assert.equal(box.forYou, true)
   assert.equal(ringKey(box), null)
 })
 
 test("a sweep's question rings once, though an ask arriving while it is up changes the box", () => {
-  const sweep = (asks) => ({ now: NOW, advisorModel: 'fable', run: runFact({ ...asking([Q('Q1')]), asks }) })
+  const sweep = (asks) => ({ now: NOW, run: runFact({ ...asking([Q('Q1')]), asks }) })
   const before = bannerFor(sweep([{ n: 1, text: 'Which remote?', at: NOW - MIN }]))
   const after = bannerFor(sweep([{ n: 1, text: 'Which remote?', at: NOW - MIN }, { n: 2, text: 'And the tag?', at: NOW }]))
   assert.equal(before.kind, 'question')
   assert.notEqual(before.key, after.key)
   assert.equal(ringKey(after), ringKey(before))
-  assert.notEqual(ringKey(bannerFor({ now: NOW, advisorModel: 'fable', run: runFact(asking([Q('Q2')])) })), ringKey(before), 'the next question rings')
+  assert.notEqual(ringKey(bannerFor({ now: NOW, run: runFact(asking([Q('Q2')])) })), ringKey(before), 'the next question rings')
 })
 
 const unfinished = (status) => unfinishedFact({ dir: '/runs/r2', shownAt: NOW - 3600000, state: { id: 'r2', name: 'old-run', status, stage: 'Build' } },
@@ -211,13 +211,13 @@ test('Clean Up gives the removal two minutes, and Keep the default cap keeps the
   const clean = press({ now: NOW, repoKey: 'repo-1', cleanup: { at: 5, title: 'Merged', bullets: [] } }, 'clean')
   assert.equal(clean.steps[0].timeoutMs, 120000)
   assert.match(clean.working, /Cleaning up/)
-  const keep = press({ now: NOW, billing: 'payg', advisorModel: 'fable' }, 'keep')
+  const keep = press({ now: NOW, billing: 'payg' }, 'keep')
   assert.deepEqual(argvs(keep), [`cap ${DEFAULT_CAP_USD} --session s1`])
   assert.ok(keep.toast.includes(dollars(DEFAULT_CAP_USD)))
 })
 
 test('Raise it runs setup for the limits and says what it printed, and Do not ask again is kept for the machine', () => {
-  const facts = { now: NOW, advisorModel: 'fable', billing: 'subscription', limits: { concurrent: 20, depth: 3, env: null } }
+  const facts = { now: NOW, billing: 'subscription', limits: { concurrent: 20, depth: 3, env: null } }
   const raise = press(facts, 'raise')
   assert.deepEqual(raise.steps.map((s) => s.argv.slice(1)), [['/plug/scripts/setup.mjs', 'limits']])
   assert.deepEqual([raise.toast, raise.dismiss], ['output', true])
@@ -234,9 +234,9 @@ test('Update now gives the update its 180 seconds', () => {
 
 test('Not now hides one occurrence of a new box, and the bare kind of an old one', () => {
   assert.deepEqual(dismissKeys({ kind: 'answer', key: '1,2' }), ['answer:1,2'])
-  assert.deepEqual(dismissKeys({ kind: 'advisor', key: 'advisor' }), ['advisor'])
+  assert.deepEqual(dismissKeys({ kind: 'cap', key: 'cap' }), ['cap'])
   const run = (asks) => runFact({ id: 'r1', name: 'x', status: 'running', stage: 'Build', asks })
-  const set = { now: NOW, advisorModel: 'fable' }
+  const set = { now: NOW }
   const dismissed = new Set(dismissKeys(bannerFor({ ...set, run: run([{ n: 1, text: 'Which?', at: NOW - MIN }]) })))
   assert.equal(bannerFor({ ...set, dismissed, run: run([{ n: 1, text: 'Which?', at: NOW - MIN }]) }), null)
   assert.equal(bannerFor({ ...set, dismissed, run: run([{ n: 1, text: 'Which?', at: NOW - MIN }, { n: 2, text: 'And?', at: NOW }]) })?.kind, 'answer')
@@ -319,7 +319,7 @@ test("the status line is LCW's only when it is a command setup wrote for this ho
 })
 
 test("the replaced box keeps away under Keep mine, old or new, but not for the notice setup writes when it moves LCW's command", () => {
-  const facts = (notices) => ({ now: NOW, advisorModel: 'fable', statusLine: { command: 'starship', mine: false }, notices })
+  const facts = (notices) => ({ now: NOW, statusLine: { command: 'starship', mine: false }, notices })
   assert.equal(bannerFor(facts({ statusline: 'moved' }))?.kind, 'statusline')
   for (const kept of [{ statusline: 'never' }, { statusline: 'moved', statuslineKept: 'never' }]) assert.equal(bannerFor(facts(kept))?.kind, undefined, JSON.stringify(kept))
 })
@@ -375,14 +375,14 @@ test('a process is taken for Claude Code only when its program, or the script no
 })
 
 test('the unfinished run box says it removes a worktree only for a run that has one, read from its state', () => {
-  const abandon = (over) => bannerFor({ now: NOW, advisorModel: 'fable', unfinished: unfinishedFact({ dir: '/runs/r2', shownAt: NOW - 3600000,
+  const abandon = (over) => bannerFor({ now: NOW, unfinished: unfinishedFact({ dir: '/runs/r2', shownAt: NOW - 3600000,
     state: { id: 'r2', name: 'old-run', status: 'running', stage: 'Spec', worktree: null, branch: null, ...over } }, '') }).lines.at(-1)
   assert.equal(abandon({ worktree: '/repo/.claude/worktrees/old-run', branch: 'lcw/old-run' }), 'Abandon stops it for good and removes its worktree; its branch stays, so no work is lost.')
   assert.equal(abandon({}), 'Abandon stops it for good.')
 })
 
 test("the unfinished box counts a sweep's wave worktrees, as the sweep has none of its own", () => {
-  const abandon = (waves) => bannerFor({ now: NOW, advisorModel: 'fable', unfinished: unfinishedFact({ dir: '/runs/s2', shownAt: NOW - 3600000,
+  const abandon = (waves) => bannerFor({ now: NOW, unfinished: unfinishedFact({ dir: '/runs/s2', shownAt: NOW - 3600000,
     state: { id: 's2', name: 'old-sweep', shape: 'sweep', status: 'running', stage: 'Build', worktree: null, branch: 'lcw/old-sweep', sweep: { waves } } }, '') }).lines.at(-1)
   assert.match(abandon([{ n: 1, status: 'shipped', worktree: null }, { n: 2, status: 'running', worktree: '/wt/old-sweep-wave-2' }]), /removes its worktrees?;/)
   assert.doesNotMatch(abandon([{ n: 1, status: 'shipped', worktree: null }]), /worktree/)
@@ -398,7 +398,7 @@ test('the approval reaches the boxes only while the run is with the person in it
 })
 
 test('a reply on the approval box only fills the prompt: no command, no prompt sent', () => {
-  const facts = { now: NOW, advisorModel: 'fable', run: runFact({ id: 'r1', stage: 'Brainstorm', status: 'with-you', approval: { go: ['Go (a)', 'Go (b)'], at: 5 } }) }
+  const facts = { now: NOW, run: runFact({ id: 'r1', stage: 'Brainstorm', status: 'with-you', approval: { go: ['Go (a)', 'Go (b)'], at: 5 } }) }
   assert.deepEqual(press(facts, 'go2'), { fillText: 'Go (b)', dismiss: true })
   assert.deepEqual(press(facts, 'but'), { fillText: 'Yes, but ', dismiss: true })
   assert.deepEqual(press(facts, 'else'), { fillText: 'Something else: ', dismiss: true })
@@ -414,7 +414,7 @@ test("a sweep's approval is read in its Charter, with its own Go meaning, and a 
   assert.equal(runFact(state({ stage: 'Hunt', status: 'running' })).approval, undefined)
   assert.equal(runFact({ ...state(), shape: undefined }).approval, undefined, 'a build is not approved in a Charter')
   assert.equal(runFact({ id: 'r1', stage: 'Brainstorm', status: 'with-you', approval: { at: 5 } }).shape, 'build')
-  const facts = { now: NOW, advisorModel: 'fable', run: fact }
+  const facts = { now: NOW, run: fact }
   assert.deepEqual(press(facts, 'go1'), { fillText: 'Go', dismiss: true })
   assert.deepEqual(press(facts, 'but'), { fillText: 'Yes, but ', dismiss: true })
   assert.deepEqual(press(facts, 'else'), { fillText: 'Something else: ', dismiss: true })
@@ -439,7 +439,7 @@ const asking = (questions) => ({ id: 'r1', name: 'tidy', status: 'running', stag
 const Q = (id, status = 'open') => ({ id, text: `Question ${id}?`, why: 'why', status, options: [{ key: 'a', label: 'Fix it', meaning: 'built next wave' }, { key: 'b', label: 'Keep it', meaning: 'closed as decided' }] })
 
 test('a sweep\'s open questions show one at a time, counted among all it asked, and a press saves it with no prompt', () => {
-  const facts = { now: NOW, advisorFlag: true, run: runFact(asking([Q('Q1', 'answered'), Q('Q2'), Q('Q3')])) }
+  const facts = { now: NOW, run: runFact(asking([Q('Q1', 'answered'), Q('Q2'), Q('Q3')])) }
   const box = bannerFor(facts)
   assert.equal(box.kind, 'question')
   assert.equal(box.questionId, 'Q2')
@@ -452,25 +452,25 @@ test('a sweep\'s open questions show one at a time, counted among all it asked, 
 })
 
 test('Other only puts the question in the prompt, and the box stays until the words sent are recorded', () => {
-  const plan = press({ now: NOW, advisorFlag: true, run: runFact(asking([Q('Q2')])) }, 'other')
+  const plan = press({ now: NOW, run: runFact(asking([Q('Q2')])) }, 'other')
   assert.deepEqual(argvs(plan), [])
   assert.equal(plan.fillText, 'Your call on Q2: ')
   assert.ok(!plan.dismiss)
 })
 
 test('the keep-awake box comes before a sweep\'s questions', () => {
-  const facts = { now: NOW, advisorFlag: true, sleep: { canHold: true }, run: runFact({ ...asking([Q('Q1')]), runningSince: '2026-11-20T11:00:00Z' }) }
+  const facts = { now: NOW, sleep: { canHold: true }, run: runFact({ ...asking([Q('Q1')]), runningSince: '2026-11-20T11:00:00Z' }) }
   assert.equal(bannerFor(facts).kind, 'awake')
 })
 
 test('no box asks once every question is answered, or the run is finished', () => {
-  assert.equal(bannerFor({ now: NOW, advisorFlag: true, run: runFact(asking([Q('Q1', 'answered'), Q('Q2', 'used')])) }), null)
-  assert.equal(bannerFor({ now: NOW, advisorFlag: true, run: runFact({ ...asking([Q('Q1')]), status: 'finished' }) }), null)
+  assert.equal(bannerFor({ now: NOW, run: runFact(asking([Q('Q1', 'answered'), Q('Q2', 'used')])) }), null)
+  assert.equal(bannerFor({ now: NOW, run: runFact({ ...asking([Q('Q1')]), status: 'finished' }) }), null)
 })
 
 test('a run paused at the mark shows the mark box before its questions', () => {
   const run = { ...asking([Q('Q1')]), status: 'paused', pausedReason: 'mark', pausedAt: '2026-11-20T03:00:00Z' }
-  const facts = { now: NOW, advisorFlag: true, run: runFact(run), usage: { usedPercent: 76, markPercent: 75, resetsAt: '2026-11-22T14:00:00Z' } }
+  const facts = { now: NOW, run: runFact(run), usage: { usedPercent: 76, markPercent: 75, resetsAt: '2026-11-22T14:00:00Z' } }
   assert.equal(bannerFor(facts).kind, 'mark')
 })
 
@@ -540,7 +540,7 @@ test("a press on the box of asks that hold nothing answers its own ask, not the 
   const options = [{ key: 'a', label: 'Ship it', meaning: 'as drawn' }, { key: 'b', label: 'Change it', meaning: 'say what' }]
   const run = runFact({ id: 'r1', name: 'export-csv', status: 'running', stage: 'Build', tasks: [],
     asks: [{ n: 1, text: 'Which format?', at: 1, options, recommend: 'a' }, { n: 2, text: 'Look at the mock', at: 2, nowait: true, options, recommend: 'a' }] })
-  const facts = { now: NOW, advisorModel: 'fable', run }
+  const facts = { now: NOW, run }
   const holds = bannerFor(facts)
   const offered = bannerFor({ ...facts, dismissed: new Set(['answer:' + holds.key]) })
   assert.deepEqual(pressPlan(offered, 'a', facts, CTX).steps[0].argv.slice(2, 4), ['answer', '2'])

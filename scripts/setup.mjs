@@ -1,4 +1,4 @@
-// Setup: node setup.mjs install [--advisor]|advisor|statusline|limits|auto|uninstall|status [--settings <path>]
+// Setup: node setup.mjs install|statusline|limits|auto|uninstall|status [--settings <path>]
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -15,7 +15,6 @@ const bin = `${lcw}/bin`
 const setupRoot = `${bin}/setup-root`
 const prevFile = `${lcw}/previous-statusline.json`
 const addedDirFile = `${lcw}/added-directory`
-const advisorFile = `${lcw}/set-advisor`
 const depthFile = `${lcw}/set-depth`
 const agentsFile = `${lcw}/set-agents`
 // Each agent limit a run needs, with the record LCW keeps of having set it: the value, and under it the one it replaced.
@@ -83,14 +82,6 @@ function save(settings) {
 }
 
 const mine = (sl) => isLcwStatusLine(sl?.command, lcw)
-
-/** Turns on the advisor a run consults at every stage; leaves a choice the human already made. */
-function setAdvisor(s) {
-  if (s.advisorModel !== undefined) return out(`advisorModel is already "${s.advisorModel}"; left as it is`)
-  s.advisorModel = 'fable'
-  writeAtomic(advisorFile, 'fable\n')
-  out('set advisorModel to "fable": a second model reviews the work at every stage of a run')
-}
 
 /**
  * Before a command older mods do not know as LCW's goes in the settings: their "replaced" box stays away while any
@@ -170,16 +161,11 @@ if (cmd === 'install') {
   const s = load()
   setStatusLine(s)
   const notices = readJson(noticesFile(lcw))
-  // a set up turns automatic setup back on and lets the advisor and spend boxes ask again (the cap box keeps no choice); the other boxes' choices stay
-  const asksAgain = ['auto', 'advisor', 'spend']
+  // a set up turns automatic setup back on and lets the spend box ask again (the cap box keeps no choice); the other boxes' choices stay
+  const asksAgain = ['auto', 'spend']
   if (notices && asksAgain.some((k) => k in notices)) { for (const k of asksAgain) delete notices[k]; writeJson(noticesFile(lcw), notices) }
   setRunSettings(s)
   if (setAttributionOff(s)) out('set attribution.commit and attribution.pr to "": no AI attribution in commits or pull requests')
-  if (rest.includes('--advisor')) setAdvisor(s)
-  save(s)
-} else if (cmd === 'advisor') {
-  const s = load()
-  setAdvisor(s)
   save(s)
 } else if (cmd === 'statusline') {
   const s = load()
@@ -268,8 +254,6 @@ if (cmd === 'install') {
     } else out('left your attribution setting: it has changed since LCW set it')
     done.push(attributionFile)
   }
-  if (fs.existsSync(advisorFile) && s.advisorModel === 'fable') { delete s.advisorModel; out('removed advisorModel') }
-  done.push(advisorFile)
   if (fs.existsSync(settingsPath)) save(s)
   for (const f of done) fs.rmSync(f, { force: true })
   for (const f of [...STATUS_FILES.map((f) => `${bin}/${f}`), setupRoot]) if (fs.existsSync(f)) { fs.rmSync(f); out(`deleted ${f}`) }
@@ -284,8 +268,7 @@ if (cmd === 'install') {
   out(`permissions.additionalDirectories has ${lcw}: ${s.permissions?.additionalDirectories?.includes(lcw) ? 'yes' : 'no'}`)
   out(`env.CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: ${s.env?.CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH ?? 'unset'}`)
   out(`env.CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS: ${s.env?.CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS ?? 'unset'}`)
-  out(`advisorModel: ${s.advisorModel ?? 'unset'}`)
   out(`AI attribution: ${s.attribution?.commit === '' && s.attribution?.pr === '' ? 'off' : 'on'}`)
 } else {
-  fail('usage: node setup.mjs install [--advisor]|advisor|statusline|limits|auto|uninstall|status [--settings <path>]')
+  fail('usage: node setup.mjs install|statusline|limits|auto|uninstall|status [--settings <path>]')
 }

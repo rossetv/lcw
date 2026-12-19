@@ -41,7 +41,7 @@ function engine(on: any, files: Record<string, string>, opts: {
   on('session.info', () => ({ value: { transcriptPath: '', platform: opts.platform ?? 'linux' } }))
   on('env.get', (_: any, e: any) => ({ value: e.name === 'LCW_HOME' ? '/lcw' : undefined }))
   // settings: the user settings file; project: a project's, over it in the merge.
-  const user = { advisorModel: 'fable', ...opts.settings }
+  const user = { ...opts.settings }
   on('settings.read', (_: any, e: any) => ({ value: !e.source ? { ...user, ...opts.project } : e.source === 'user' ? user : e.source === 'project' ? { ...opts.project } : {} }))
   on('fs.read', (_: any, e: any) => {
     reads.push(e.path)

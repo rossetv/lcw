@@ -389,9 +389,6 @@ export function pressPlan(banner, option, facts, ctx) {
     case 'statusline':
       if (option === 'keep') return { notices: { statuslineKept: 'never' }, dismiss: true }
       return { steps: [script('setup.mjs', 'statusline')], fail: "LCW could not put its status rows back: ", toast: "LCW's status rows are back.", dismiss: true }
-    case 'advisor':
-      if (option === 'never') return { notices: { advisor: 'never' }, dismiss: true }
-      return { steps: [script('setup.mjs', 'advisor')], fail: 'LCW could not turn the advisor on: ', toast: 'Fable advisor is on from your next session.', dismiss: true }
     case 'cap':
       if (option === 'set') return { prompt: { text: 'Set my weekly cap for LCW.', asUser: true }, dismiss: true }
       return {
