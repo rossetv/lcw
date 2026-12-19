@@ -18,7 +18,8 @@ const exec = (cmd, args, { input, ...opts } = {}) => new Promise((resolve) => {
   p.stdout.on('data', (d) => { stdout += d })
   p.stderr.on('data', (d) => { stderr += d })
   p.on('close', (status) => resolve({ status, stdout, stderr }))
-  if (input !== undefined) p.stdin.end(input)
+  // a command that ends before reading its input closes the pipe first
+  if (input !== undefined) { p.stdin.on('error', () => {}); p.stdin.end(input) }
 })
 const setup = async (home, settings, cmd, ...more) => {
   const r = await exec('node', [SETUP, cmd, ...more, '--settings', settings], { env: { ...env0, LCW_HOME: home, CLAUDE_CONFIG_DIR: INSTALLED } })

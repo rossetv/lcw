@@ -166,7 +166,7 @@ for (const [name, stub] of [['a live hold', null], ['a hold when ps itself fails
 
 test('WSL cannot hold off the computer\'s sleep', { skip: process.platform === 'win32' }, () => {
   assert.equal(canHold('linux', { WSL_DISTRO_NAME: 'Ubuntu' }), false)
-  assert.equal(canHold('darwin', { WSL_DISTRO_NAME: 'Ubuntu' }), process.platform === 'darwin')
+  assert.equal(canHold('darwin', { WSL_DISTRO_NAME: 'Ubuntu' }), true)
 })
 
 test('awake on WSL says WSL cannot keep Windows awake', async () => {
