@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { hookIn } from './hook-inproc.mjs'
-import { tmp, makeRepo, GATE_HOOK } from './helpers.mjs'
+import { tmp, makeRepo, begin, GATE_HOOK } from './helpers.mjs'
+import { foreignLaunch } from '../../scripts/lib/launch-note.mjs'
 
 process.env.LCW_AUTH_STATUS_JSON = 'fail' // no test runs the real `claude auth status`
 
@@ -44,4 +45,49 @@ test('at the mark the launch is refused and no note is added', async () => {
   fs.rmSync(`${home}/usage.json`)
   assert.equal(r.code, 2)
   assert.equal(r.out, '')
+})
+
+test('foreignLaunch reads a reason from the prompt\'s first line only, and lets LCW agents and the WebFetch helper pass', () => {
+  assert.equal(foreignLaunch(worker({})), null)
+  assert.equal(foreignLaunch({ subagent_type: 'web-fetch', prompt: 'Read.' }), null)
+  assert.equal(foreignLaunch(undefined), null)
+  assert.deepEqual(foreignLaunch({ subagent_type: 'general-purpose', description: 'Design  it', prompt: 'Design it.' }), { type: 'general-purpose', description: 'Design it', why: '' })
+  assert.equal(foreignLaunch({ subagent_type: 'Plan', prompt: '--bypass "no LCW agent plans"\nPlan it.' }).why, 'no LCW agent plans')
+  assert.equal(foreignLaunch({ subagent_type: 'Plan', prompt: '--bypass \'second reason\'\nPlan it.' }).why, 'second reason')
+  assert.equal(foreignLaunch({ subagent_type: 'Plan', prompt: 'Plan it.\n--bypass "not the first line"' }).why, '')
+})
+
+test('a run refuses another kind of agent until the launch gives --bypass and a reason', async () => {
+  const t = await begin()
+  const inRun = (tool_input, extra = {}) => hookIn(GATE_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo, tool_input, ...extra }) })
+  const gp = (prompt) => ({ subagent_type: 'general-purpose', description: 'Design the page', model: 'opus', effort: 'medium', prompt })
+  const ledger = () => fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
+
+  const refused = await inRun(gp('Design it.'))
+  assert.equal(refused.code, 2)
+  assert.match(refused.err, /LCW's agents only/)
+  assert.match(refused.err, /--bypass "<why>" as the first line/)
+  assert.equal((await inRun(gp('--bypass ""\nDesign it.'))).code, 2)
+  assert.equal((await inRun(gp('Design it.\n--bypass "later"'))).code, 2)
+  assert.doesNotMatch(ledger(), /BYPASS/)
+
+  const ok = await inRun(gp('--bypass "no LCW agent draws new directions"\nDesign it.'))
+  assert.equal(ok.code, 0)
+  const line = 'BYPASS, not standard LCW: no LCW agent draws new directions; went past: launching a general-purpose agent in place of an LCW agent: Design the page'
+  assert.ok(ledger().includes(line))
+  assert.match(ok.out, /list it to the person/)
+  assert.match((await t.cli('status')).out, /bypasses: 1/)
+
+  assert.equal((await inRun({ subagent_type: 'lcw:worker', model: 'sonnet', effort: 'medium', prompt: 'Build T1.' })).code, 0)
+  assert.equal((await inRun({ subagent_type: 'lcw:orchestrator', model: 'opus', effort: 'medium', prompt: 'Drive the milestone.' })).code, 0)
+  assert.equal((await inRun({ subagent_type: 'web-fetch', prompt: 'Read the docs.' })).code, 0)
+})
+
+test('only the main session and LCW orchestrators are held to LCW\'s agents', async () => {
+  const t = await begin()
+  const from = (agent_id, agent_type, tool_input) => hookIn(GATE_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo, agent_id, agent_type, tool_input }) })
+  const gp = { subagent_type: 'general-purpose', description: 'Answer one', prompt: 'Answer it.' }
+  assert.equal((await from('a1', 'lcw:orchestrator', gp)).code, 2)
+  assert.equal((await from('a2', 'lcw:worker', gp)).code, 0)
+  assert.equal((await from('a3', 'general-purpose', gp)).code, 0)
 })

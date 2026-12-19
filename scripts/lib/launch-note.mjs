@@ -11,6 +11,25 @@ function defaults(type) {
 
 const family = (model) => /fable|opus|sonnet|haiku/i.exec(String(model ?? ''))?.[0].toLowerCase()
 
+// Claude Code's own helpers that its tools launch (WebFetch's reader), not agents a launch picks.
+const HARNESS_AGENTS = new Set(['web-fetch'])
+
+/**
+ * A launch of an agent that is not one of LCW's: { type, description, why }, where why is the reason on the prompt's
+ * first line (--bypass "<why>") and '' when there is none. null for an LCW agent, a helper, or no agent launch.
+ */
+export function foreignLaunch(input) {
+  const type = input?.subagent_type
+  if (typeof type !== 'string' || !type || /^lcw:[\w-]+$/.test(type) || HARNESS_AGENTS.has(type)) return null
+  const first = String(input.prompt ?? '').split('\n').find((line) => line.trim()) ?? ''
+  const m = /^\s*--bypass(?:=|\s+)(?:"([^"]*)"|'([^']*)'|(.+?))\s*$/.exec(first)
+  return {
+    type,
+    description: String(input.description ?? '').replace(/\s+/g, ' ').trim(),
+    why: (m?.[1] ?? m?.[2] ?? m?.[3] ?? '').trim(),
+  }
+}
+
 /** What to say about the model and effort of an LCW agent's launch, or '' when there is nothing to say. It never refuses one. */
 export function launchNote(input) {
   const type = /^lcw:([\w-]+)$/.exec(input?.subagent_type ?? '')?.[1]

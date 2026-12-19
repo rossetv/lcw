@@ -3,7 +3,8 @@ import { findRun } from './lib/runs.mjs'
 import { gateHolds, atMark, readUsage, sessionIds, sessionMark, driverMark } from './lib/gate.mjs'
 import { readMoney } from './lib/money.mjs'
 import { dollars } from '../lib/format.mjs'
-import { launchNote } from './lib/launch-note.mjs'
+import { launchNote, foreignLaunch } from './lib/launch-note.mjs'
+import { appendLedger } from './lib/store.mjs'
 import { noteQuotaSession, readSessionQuota, quotaLine } from './lib/quota-session.mjs'
 
 try {
@@ -46,6 +47,20 @@ try {
         ? `LCW: this session is at its usage mark: ${dollars(money.spentUsd)} was spent in the last 7 days and the mark is ${dollars(money.markUsd)}. Launch no new agents. Finish the step you are on, stop, and tell the user. Only their explicit "run up to" a dollar figure or a percentage lifts it: lcw mark Xusd or lcw mark N.\n`
         : 'LCW: this session is at its usage mark. Launch no new agents. Finish the step you are on, stop, and tell the user. Only their explicit "run up to N%" lifts it: lcw mark N.\n')
       process.exit(2)
+    }
+  }
+  // The main session and LCW's orchestrators launch the run's agents; other agents' own helpers are theirs to pick.
+  if (run && (!input.agent_id || input.agent_type === 'lcw:orchestrator')) {
+    const foreign = foreignLaunch(input.tool_input)
+    if (foreign && !foreign.why) {
+      process.stderr.write(`LCW: this run launches LCW's agents only (lcw:worker, lcw:reviewer, lcw:probe, lcw:milestone-reviewer, lcw:feasibility-reviewer, lcw:blind-reviewer, lcw:orchestrator), not a ${foreign.type} agent. Use one of them. If none of them can do this job, launch it again with --bypass "<why>" as the first line of its prompt, the reason in words the person understands: the launch goes ahead and the ledger keeps a BYPASS line naming the agent and the reason, for the person to review and for LCW to be fixed so it is not needed.\n`)
+      process.exit(2)
+    }
+    if (foreign) {
+      const refusal = `launching a ${foreign.type} agent in place of an LCW agent${foreign.description ? `: ${foreign.description}` : ''}`
+      const line = `BYPASS, not standard LCW: ${foreign.why}; went past: ${refusal}`
+      appendLedger(run.paths, line)
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: `LCW: ${line} (list it to the person at the end)` } }))
     }
   }
   const note = launchNote(input.tool_input)
