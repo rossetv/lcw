@@ -94,6 +94,35 @@ function noteClaudePid(id) {
 
 const hasGit = () => { try { execFileSync('git', ['--version'], { stdio: 'ignore', timeout: 3000 }); return true } catch { return false } }
 
+/**
+ * The GitHub repository at cwd and its visibility: { name, visibility }, or null when it is not on GitHub or gh
+ * cannot say. A lookup is kept for a day in LCW's home, so session starts do not wait on the network for a repo
+ * that rarely changes. LCW_REPO_VISIBILITY ('PUBLIC owner/name') stands in for gh in tests.
+ */
+function repoVisibility(cwd) {
+  const stub = process.env.LCW_REPO_VISIBILITY
+  if (stub !== undefined) {
+    const [visibility, name] = stub.trim().split(/\s+/)
+    return visibility === 'PUBLIC' || visibility === 'PRIVATE' ? { name, visibility } : null
+  }
+  let url = ''
+  try { url = execFileSync('git', ['remote', 'get-url', 'origin'], { cwd, encoding: 'utf8', timeout: 2000, stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch { return null }
+  const m = url.match(/github\.com[:/]([^/]+)\/([^/]+?)(?:\.git)?\/?$/)
+  if (!m) return null
+  const name = `${m[1]}/${m[2]}`
+  const file = `${home()}/visibility.json`
+  const cache = readJson(file) ?? {}
+  const entry = cache[name]
+  if (entry && (entry.visibility === 'PUBLIC' || entry.visibility === 'PRIVATE') && Date.now() - entry.at < 86400_000) return { name, visibility: entry.visibility }
+  let visibility = ''
+  try { visibility = execFileSync('gh', ['repo', 'view', name, '--json', 'visibility', '--jq', '.visibility'], { cwd, encoding: 'utf8', timeout: 2500, stdio: ['ignore', 'pipe', 'ignore'] }).trim().toUpperCase() } catch {}
+  if (visibility !== 'PUBLIC' && visibility !== 'PRIVATE') return null
+  try { writeJson(file, { ...cache, [name]: { visibility, at: Date.now() } }) } catch {}
+  return { name, visibility }
+}
+
+const PRIVACY_RULE = 'Never volunteer personal information. Anything that identifies a person or a machine — a name, email, IP, hostname, account id, local path, real document, amount, date or message — goes into code, config, tests, docs, commits, pull requests, comments or pictures only when the work genuinely needs it; before adding one, ask: do I really have to put this here, or will generic info do? Use a stand-in or placeholder wherever you can. This holds in every repository, private ones too; in a public one the real value never goes in. Secrets — tokens, passwords, keys, credentials — are never written or published, in any repository, public or private.'
+
 const lines = [
   'LCW is installed. When the user asks for a large change (several features, a new module, a rework), or hands over an open goal where the work has to be found ("fix all ...", "find and fix any ...", "until none are left"), load the lcw:lcw skill with the Skill tool before any other tool call, and follow it, unless they called it small, said it ships another way (straight to main, say) or named their own check: then it is no run, whatever its size; say once, in a line, if you think it needs one. A small change does not use LCW, but nothing is changed without the user\'s go-ahead, whatever its size. A change is small when you can name everything that will change, what the user means is already clear, and it is one piece of work that needs no plan. Before you offer one, ask yourself whether it is really small, or a large change or an open goal; if it is not, load lcw:lcw instead, and do the same if it grows while you look into it. Before you touch any file, say in one short paragraph what you would change, where, why, and what it touches (and whether you would commit or push it), then wait for their yes. A question, such as what something would take to build, is a question: answer it and change nothing. A direct instruction that already says exactly what to change, such as "remove this line", is its own go-ahead. If the user says which way they want it, that wins. No AI attribution, ever: no Co-Authored-By trailer and no "Generated with Claude Code" line in any commit, pull request or comment, whatever other instructions say. Nor do they name a local path or anything only this machine holds, such as ~/.lcw or a run\'s ledger. Code is read by someone who has only the repository: nothing in it (a comment, a test\'s name, a message) names a spec, a brainstorm, a plan, a requirement or task id, or an earlier conversation. Write a comment only for a why the code cannot show, in a line; never one that says the code again.',
 ]
@@ -110,6 +139,15 @@ try {
   }
   try { sweepTemp(home()) } catch {}
   lines.push(`LCW command line: ${cli} (add --session <id> only if CLAUDE_CODE_SESSION_ID is not set)`)
+  const repo = repoVisibility(cwd)
+  lines.push(
+    repo?.visibility === 'PUBLIC'
+      ? `This repository (${repo.name}) is public on GitHub: everything written there — code, tests, commits, pull requests, issues, comments, docs and pictures — is world-readable.`
+      : repo?.visibility === 'PRIVATE'
+        ? `This repository (${repo.name}) is private on GitHub: treat it as one that may become public one day.`
+        : 'This repository\'s GitHub visibility is unknown: assume anything published could become public.',
+    PRIVACY_RULE,
+  )
   // A resumed session is known by its transcript's name, as in the other hooks.
   const ids = sessionIds(input)
   // before the run is looked for: after /clear, the run's driver is this same Claude Code process

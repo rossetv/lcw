@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { hookIn } from './hook-inproc.mjs'
-import { tmp, makeRepo, run, cli, begin, readJson, fakeClaude, installedConfig, START_HOOK, GATE_HOOK, LIMIT_HOOK, ACTIVITY_HOOK } from './helpers.mjs'
+import { tmp, makeRepo, run, cli, begin, readJson, fakeClaude, installedConfig, git, START_HOOK, GATE_HOOK, LIMIT_HOOK, ACTIVITY_HOOK } from './helpers.mjs'
 import * as gate from '../../scripts/lib/gate.mjs'
 import { cases } from './mark-cases.mjs'
 import { next as nextActivity } from '../../lib/activity.mjs'
@@ -127,6 +127,35 @@ test('session-start hook without a run prints the rule and the command', () => {
   assert.match(r.out, /"set up LCW"[^\n]*setup\.mjs install/)
   assert.ok(!/notices\.json/.test(r.out), 'the person\'s standing choices are not deleted')
   assert.ok(fs.existsSync(`${fs.readFileSync(`${home}/plugin-root`, 'utf8').trim()}/scripts/lcw.mjs`))
+})
+
+test('session-start hook says whether the repository is public and never to volunteer personal information', () => {
+  const repo = makeRepo()
+  const start = (env) => run(START_HOOK, [], { home: tmp('home'), cwd: repo, input: JSON.stringify({ session_id: 'a', cwd: repo }), env: { CLAUDE_CONFIG_DIR: installedConfig(), ...env } }).out
+  const pub = start({ LCW_REPO_VISIBILITY: 'PUBLIC rossetv/lcw' })
+  assert.match(pub, /This repository \(rossetv\/lcw\) is public on GitHub/)
+  assert.match(pub, /Never volunteer personal information/)
+  assert.match(pub, /This holds in every repository, private ones too/)
+  assert.match(pub, /Secrets[^\n]*never written or published/)
+  const priv = start({ LCW_REPO_VISIBILITY: 'PRIVATE acme/app' })
+  assert.match(priv, /This repository \(acme\/app\) is private on GitHub: treat it as one that may become public/)
+  assert.match(priv, /Never volunteer personal information/)
+  const unknown = start({ LCW_REPO_VISIBILITY: 'fail' })
+  assert.match(unknown, /visibility is unknown: assume anything published could become public/)
+})
+
+test('session-start hook asks gh for a GitHub remote once a day, and keeps the answer in LCW\'s home', () => {
+  const repo = makeRepo()
+  git(repo, 'remote', 'add', 'origin', 'git@github.com:rossetv/lcw.git')
+  const gh = `${tmp('bin')}/gh`
+  fs.writeFileSync(gh, '#!/bin/sh\nprintf "PRIVATE\\n"\n', { mode: 0o755 })
+  const home = tmp('home')
+  const start = (env) => run(START_HOOK, [], { home, cwd: repo, input: JSON.stringify({ session_id: 'a', cwd: repo }), env: { CLAUDE_CONFIG_DIR: installedConfig(), ...env } })
+  assert.match(start({ PATH: `${path.dirname(gh)}:${process.env.PATH}` }).out, /This repository \(rossetv\/lcw\) is private on GitHub/)
+  assert.equal(readJson(`${home}/visibility.json`)['rossetv/lcw'].visibility, 'PRIVATE')
+  // gh now fails: the answer comes from the cache written on the first start
+  fs.writeFileSync(gh, '#!/bin/sh\nexit 1\n', { mode: 0o755 })
+  assert.match(start({ PATH: `${path.dirname(gh)}:${process.env.PATH}` }).out, /This repository \(rossetv\/lcw\) is private on GitHub/)
 })
 
 test('a session start from a throwaway copy leaves the pointer and the status line\'s files alone, whether there are any or not', async () => {
