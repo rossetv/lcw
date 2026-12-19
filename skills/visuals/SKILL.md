@@ -1,6 +1,6 @@
 ---
 name: visuals
-description: How to draw a diagram or any other picture a person understands at a glance - mocks, diagrams, charts and options side by side - for the brainstorm, for a document such as a README, and for the pull request. Load before drawing anything for a person.
+description: How to draw a diagram or any other picture a person understands at a glance - mocks, clickable prototypes, diagrams, charts and options side by side - for the brainstorm, for a document such as a README, and for the pull request. Load before drawing anything for a person.
 user-invocable: false
 ---
 
@@ -15,6 +15,7 @@ Whenever the human would otherwise have to imagine it. Draw it before you ask th
 | The human is asking, or should be | Show |
 |---|---|
 | What will I see? A screen, a page, a message, a report, a status bar, terminal output | A mock, with real content, in every state that matters |
+| Can I try it? Buttons, inputs, menus, a flow to click through | A clickable local prototype, built from the product's own UI elements |
 | How does it work? Steps, states, who talks to whom, what happens when a step fails | A diagram |
 | Which way should it go? | The options side by side, drawn the same way, each with what it costs |
 | How much, how fast, how does it change? | A chart, or a table where the exact values matter |
@@ -29,25 +30,28 @@ That depends on what the picture is for:
 
 | The picture is for | It goes |
 |---|---|
-| the brainstorm | a Claude artifact, or a local page when there is no Artifact tool: the rest of this section |
+| the brainstorm | a local page for a prototype; other pictures as a Claude artifact, or a local page when there is no Artifact tool: the rest of this section |
 | a document in the repository | an SVG file beside the document, as the `lcw:docs` skill says |
 | the pull request | SVG files pushed with `lcw pictures`, as the `lcw:pull-request` skill says |
 
-For the brainstorm, first find out whether you have the Artifact tool. It may be a tool you call directly, one listed among the tools to load first (load it with ToolSearch, `select:Artifact`), or one you reach from inside a script; there, list the tools you have and look for it. If it exists, the picture is published as an artifact. That is the rule: a local page being quicker to make is not a reason to break it.
+For the brainstorm, a prototype — a mock the human can click through, with buttons, inputs, menus and other controls that work, built from the product's own UI elements and styles — is a local page in the run folder's `artifacts/` folder, opened in the human's browser, never a Claude artifact. A local file can reuse the product's real styles and shared parts, such as buttons, inputs and cards, so the prototype looks and behaves like the thing it stands for; a Claude canvas cannot. Prefer a local prototype whenever the human would try the thing rather than only look at it.
+
+For the brainstorm's other pictures — a diagram, a chart, a static mock, options side by side — first find out whether you have the Artifact tool. It may be a tool you call directly, one listed among the tools to load first (load it with ToolSearch, `select:Artifact`), or one you reach from inside a script; there, list the tools you have and look for it. If it exists, those pictures are published as an artifact. That is the rule for them: a local page being quicker to make is not a reason to break it. A prototype is the exception: its controls have to work.
 
 Before you write either kind, load the skills your client lists for designing artifacts, for diagrams and for charts, where it lists any. They are the reference for how a picture should look, for a local page as much as for an artifact; where they and this file differ, they win. Only their rules about publishing do not apply to a local page.
 
-**1. A Claude artifact, when the tool exists.**
+**1. A Claude artifact, when the tool exists and the picture is not a prototype.**
 
 - Ask the tool what this account can make (its quickstart, with what you are making) and follow what it returns. For screens, layouts and their states use the Design type when the account has it: a canvas with one artboard per state, so the human can compare them and comment on each. For figures use the type for data when there is one. For a diagram or anything else, a page.
 - Publish, give the human the link, and say in a line or two what to look at and what you need from them. Republish to the same artifact as things change.
 - The human can comment on the artifact itself. Tell them once that a comment thread has to be sent to Claude before you can answer on it. When they say they have commented, read the comments: they are the human's word, the same as what they type. Answer each one and resolve it.
 
-**2. A local page, only when there is no Artifact tool, or a publish has failed or been refused.**
+**2. A local page, for a prototype, or when there is no Artifact tool, or a publish has failed or been refused.**
 
-- One HTML file with everything inside it: styles, scripts and pictures, nothing fetched from the network, so it opens anywhere.
+- For a prototype, build it from the product's real UI elements: its shared styles and parts such as buttons, inputs and cards where the repository has them, and wire the controls so they work, with states that change, menus that open and forms that take input. It is not a picture of controls; it is the controls.
+- One HTML file with everything inside it, or for a prototype a folder with an index page and the styles, scripts and parts it reuses: nothing fetched from the network, so it opens anywhere.
 - Open it in the human's browser with the system's opener (`open` on macOS, `xdg-open` on Linux, `wslview`, or `explorer.exe` with the path from `wslpath -w`, on WSL, `start` on Windows) and give them the full path. Where nothing can open it, such as a remote session, give the path and say so.
-- Say why it is a local page, in a few words.
+- Where the page is a fallback rather than a prototype, say why it is a local page, in a few words.
 
 **Either way, keep the source.** Save a copy of every picture's files in the run folder's `artifacts/` folder (`lcw start` printed it; `lcw where` prints the run folder). With no run, use a temporary folder outside the repository. Never save one in the repository; the one exception is a picture that belongs to a document the change itself adds or alters (see the `lcw:docs` skill). Write in brainstorm.md what each picture shows, its link or path, what the human said about it and what they approved.
 

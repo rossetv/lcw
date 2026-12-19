@@ -42,14 +42,14 @@ Do not offer a list, a table or any other proof "in the pull request", in a ques
 
 People understand what they can see, so show far more than you tell. Whenever the human would otherwise have to imagine something, draw it, and draw it before you ask the question it answers:
 
-- **What they will see:** a mock of every screen, page, message or output the change adds or alters, in the states that matter. Where the output is text or answers rather than a screen, show it as a terminal transcript or a table of inputs and what each gives back. Each one the human approves is an approved example, and Review checks the build against it.
+- **What they will see:** a mock of every screen, page, message or output the change adds or alters, in the states that matter. Where the human would try it rather than only look at it, build a clickable local prototype from the product's real UI elements (its buttons, inputs, styles), not a Claude artifact, so its controls work. Where the output is text or answers rather than a screen, show it as a terminal transcript or a table of inputs and what each gives back. Each one the human approves is an approved example, and Review checks the build against it.
 - **How it works:** a diagram of the flow, the states, or who talks to whom, and what happens when a step fails.
 - **A choice:** the options side by side, drawn the same way, each with what it costs.
 - **Numbers:** a chart, or a table where the exact values matter.
 
 Your first questions about anything the human will look at come with a first mock of your best reading. That the answers will change it is the reason to draw it now, not to wait: a picture is quicker to correct than six questions are to answer. A redesign is the exception (SKILL.md, "Agents"): it is drawn blind, and your other questions go on while it is drawn.
 
-If the change has anything the human will look at, the brainstorm is not finished until they have approved a mock of it. If it has more than a few moving parts, it is not finished until they have seen a diagram of how they fit. Load the `lcw:visuals` skill with the Skill tool before you draw anything. It says how to make a picture good to look at and how to put it in front of the human: as a Claude artifact where there is one, as a local page opened in their browser where there is not.
+If the change has anything the human will look at, the brainstorm is not finished until they have approved a mock of it. If it has more than a few moving parts, it is not finished until they have seen a diagram of how they fit. Load the `lcw:visuals` skill with the Skill tool before you draw anything. It says how to make a picture good to look at, how to build a prototype locally from the product's own UI elements so its buttons and controls work, and how to put it in front of the human: as a local page for a prototype, or as a Claude artifact where there is one for the other pictures, a local page where there is not.
 
 ## Checking the facts
 
