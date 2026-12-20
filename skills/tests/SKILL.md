@@ -45,7 +45,7 @@ A slow suite gets run less, and then it guards less. A unit test takes milliseco
 - **Build a fixture once** where the tests only read it; build it per test only where a test changes it.
 - **Small cases.** Three inputs that differ in kind, not three hundred that differ in number.
 - **Independent, so they can run in parallel.** Each test makes what it needs in its own temporary place and leaves nothing: no shared file, no fixed port, no reliance on order. Turn on the runner's parallel mode where the project allows it.
-- **Run what your change can break** while you work: the tests of your own part. The milestone check runs the tests the milestone touched, and the suites the change can reach run once, in Review.
+- **Run what your change can break** while you work: the tests of your own part. The milestone check runs the tests the milestone touched, and the suites the change can reach run once, in Review. A change that cannot alter behaviour (styling, spacing, copy, comments) needs no test run at all: look at it. Never start a suite while another of yours is running, and never run the same suite twice on the same code.
 - **Measure.** A test that takes more than a second needs a reason. Say in your report how long your tests take.
 
 ## Before you say done
