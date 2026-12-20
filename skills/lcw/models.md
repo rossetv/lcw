@@ -13,7 +13,7 @@ This table is guidance, not a rule.
 | Brainstorm and the pictures it shows, spec, plan, top orchestrator (which never writes or reviews code), final judgment against the intent, the pull request's text | the human's own session (Fable recommended) | the human's (high recommended) |
 | Worker: any task whose approach is settled, screens, risky code, review fixes and documents included | Sonnet | medium |
 | Worker on a task that is still open after a better brief | Opus | medium |
-| Designer, and the worker that draws pictures | Opus | medium |
+| Designer (`lcw:designer`), and the worker that draws pictures | Opus | medium |
 | Review against the spec, and the milestone check | Sonnet | high |
 | The same two where a miss costs money, data or security | Opus | high |
 | Comparing the built thing with the approved examples | Sonnet | high |
