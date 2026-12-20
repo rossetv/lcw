@@ -19,7 +19,8 @@ const HARNESS_AGENTS = new Set(['web-fetch'])
  * first line (--bypass "<why>") and '' when there is none. null for an LCW agent, a helper, or no agent launch.
  */
 export function foreignLaunch(input) {
-  if (!input?.prompt) return null
+  // Nothing to launch: no type and no prompt.
+  if (!input || (!input.subagent_type && !('prompt' in input))) return null
   // A launch that names no type runs as general-purpose.
   const type = typeof input.subagent_type === 'string' && input.subagent_type ? input.subagent_type : 'general-purpose'
   if (/^lcw:[\w-]+$/.test(type) || HARNESS_AGENTS.has(type)) return null
