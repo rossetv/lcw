@@ -449,12 +449,12 @@ test('the week gauge and its figures are as wide as the group above, whatever th
   }
 });
 
-test('a finished build links its PR without claiming an unknown draft or merge state', () => {
+test('a finished build shows its PR URL as plain text, without claiming an unknown draft or merge state', () => {
   const input = inputsOf('Done');
   const rows = renderCard(buildView(input), { width: 126 });
-  assert.match(toPlain(rows), /PR: #482/);
+  assert.ok(toPlain(rows).includes('PR: ' + input.state.pr.url));
   assert.doesNotMatch(toPlain(rows), /draft|open for your review|merged/);
-  assert.equal(rows.flat().find(s => s.t === '#482')?.href, input.state.pr.url);
+  assert.ok(rows.flat().every(s => !s.href), 'a link would print its URL again in a terminal without OSC 8 links');
 });
 
 test('finished sweeps name PRs neutrally unless a recorded merge supports more', () => {
