@@ -287,14 +287,15 @@ describe('what a draw saves', { concurrency: true }, () => {
     assert.equal(await compareFresh(s, baseInput(s), new Map([[S + 3, frames.get(S + 3)]])), 1)
   })
 
-  test('the sweep clears git records not written for a day, and every old diff record', async () => {
+  test('the sweep clears git and context records not written for a day, and every diff record', async () => {
     const home = tmp('home')
     aged(`${home}/cache/git-00000001.json`, DAY + 1000)
     aged(`${home}/cache/git-00000002.json`, DAY - 1000)
     aged(`${home}/cache/diff-00000003.json`, 1000)
     aged(`${home}/cache/context-s1.json`, 2 * DAY)
+    aged(`${home}/cache/context-s2.json`, 1000)
     sweepTemp(home, NOW)
-    assert.deepEqual(fs.readdirSync(`${home}/cache`).sort(), ['context-s1.json', 'git-00000002.json'])
+    assert.deepEqual(fs.readdirSync(`${home}/cache`).sort(), ['context-s2.json', 'git-00000002.json'])
   })
 
   test('the sweep clears records of once-only notes not written for a week', async () => {
