@@ -129,6 +129,36 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     assert.doesNotMatch((await setup(home, settings, 'status')).out, /advisorModel/)
   })
 
+  for (const cmd of ['install', 'uninstall']) {
+    test(`${cmd} removes the advisor an older LCW set, with its marker`, async () => {
+      const home = tmp('home'), settings = tmp('s') + '/settings.json'
+      fs.writeFileSync(settings, JSON.stringify({ advisorModel: 'fable', theme: 'dark' }))
+      fs.writeFileSync(home + '/set-advisor', 'fable\n')
+      const r = await setup(home, settings, cmd)
+      assert.equal(r.code, 0)
+      assert.deepEqual(read(settings).advisorModel, undefined)
+      assert.equal(read(settings).theme, 'dark')
+      assert.ok(!fs.existsSync(home + '/set-advisor'))
+    })
+  }
+
+  test('an advisor the person changed is kept, and only the marker goes', async () => {
+    const home = tmp('home'), settings = tmp('s') + '/settings.json'
+    fs.writeFileSync(settings, JSON.stringify({ advisorModel: 'opus' }))
+    fs.writeFileSync(home + '/set-advisor', 'fable\n')
+    await setup(home, settings, 'install')
+    assert.equal(read(settings).advisorModel, 'opus')
+    assert.ok(!fs.existsSync(home + '/set-advisor'))
+  })
+
+  test('an advisor with no marker is never touched', async () => {
+    const home = tmp('home'), settings = tmp('s') + '/settings.json'
+    fs.writeFileSync(settings, JSON.stringify({ advisorModel: 'fable' }))
+    await setup(home, settings, 'install')
+    await setup(home, settings, 'uninstall')
+    assert.equal(read(settings).advisorModel, 'fable')
+  })
+
   test('install turns AI attribution off and uninstall puts back what was there; an attribution already off is left alone', async () => {
     const home = tmp('home'), settings = tmp('s') + '/settings.json'
     fs.writeFileSync(settings, JSON.stringify({ attribution: { commit: 'Co-Authored-By: x', sessionUrl: false } }))
