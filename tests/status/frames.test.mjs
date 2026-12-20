@@ -298,6 +298,14 @@ describe('what a draw saves', { concurrency: true }, () => {
     assert.deepEqual(fs.readdirSync(`${home}/cache`).sort(), ['context-s2.json', 'git-00000002.json'])
   })
 
+  test('the sweep clears a visibility lookup\'s claim file once it is an hour old', async () => {
+    const home = tmp('home')
+    aged(`${home}/cache/visibility-try-acme_app-1`, 2 * 3600_000)
+    aged(`${home}/cache/visibility-try-acme_app-2`, 1000)
+    sweepTemp(home, NOW)
+    assert.deepEqual(fs.readdirSync(`${home}/cache`), ['visibility-try-acme_app-2'])
+  })
+
   test('the sweep clears records of once-only notes not written for a week', async () => {
     const home = tmp('home')
     aged(`${home}/told/old.json`, 7 * DAY + 1000)
