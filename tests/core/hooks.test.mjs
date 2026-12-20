@@ -144,18 +144,65 @@ test('session-start hook says whether the repository is public and never to volu
   assert.match(unknown, /visibility is unknown: assume anything published could become public/)
 })
 
-test('session-start hook asks gh for a GitHub remote once a day, and keeps the answer in LCW\'s home', () => {
+// A stub gh that logs each run to `ran` and answers `answer` after `delay` seconds.
+function stubGh(answer, delay = 0) {
+  const dir = tmp('bin')
+  fs.writeFileSync(`${dir}/gh`, `#!/bin/sh\necho ran >> "${dir}/ran"\nsleep ${delay}\nprintf "${answer}\\n"\n`, { mode: 0o755 })
+  return { dir, ran: () => fs.existsSync(`${dir}/ran`) }
+}
+const seen = (home) => { try { return readJson(`${home}/visibility.json`) } catch { return {} } }
+const until = async (check) => { for (let i = 0; i < 100 && !check(); i++) await new Promise((r) => setTimeout(r, 50)) }
+
+function visibilityStart(home, gh) {
   const repo = makeRepo()
-  git(repo, 'remote', 'add', 'origin', 'git@github.com:rossetv/lcw.git')
-  const gh = `${tmp('bin')}/gh`
-  fs.writeFileSync(gh, '#!/bin/sh\nprintf "PRIVATE\\n"\n', { mode: 0o755 })
+  git(repo, 'remote', 'add', 'origin', 'git@github.com:owner/name.git')
+  return hookIn(START_HOOK, { home, cwd: repo, input: JSON.stringify({ session_id: 'a', cwd: repo }), env: { CLAUDE_CONFIG_DIR: installedConfig(), PATH: `${gh.dir}:${process.env.PATH}` } })
+}
+
+test('session start with no stored visibility says it is unknown and looks it up in the background', async () => {
   const home = tmp('home')
-  const start = (env) => run(START_HOOK, [], { home, cwd: repo, input: JSON.stringify({ session_id: 'a', cwd: repo }), env: { CLAUDE_CONFIG_DIR: installedConfig(), ...env } })
-  assert.match(start({ PATH: `${path.dirname(gh)}:${process.env.PATH}` }).out, /This repository \(rossetv\/lcw\) is private on GitHub/)
-  assert.equal(readJson(`${home}/visibility.json`)['rossetv/lcw'].visibility, 'PRIVATE')
-  // gh now fails: the answer comes from the cache written on the first start
-  fs.writeFileSync(gh, '#!/bin/sh\nexit 1\n', { mode: 0o755 })
-  assert.match(start({ PATH: `${path.dirname(gh)}:${process.env.PATH}` }).out, /This repository \(rossetv\/lcw\) is private on GitHub/)
+  const gh = stubGh('PRIVATE')
+  assert.match((await visibilityStart(home, gh)).out, /visibility is unknown/)
+  await until(() => seen(home)['owner/name'])
+  assert.equal(readJson(`${home}/visibility.json`)['owner/name'].visibility, 'PRIVATE')
+})
+
+test('session start uses a day-old visibility at any age and refreshes it in the background', async () => {
+  const home = tmp('home')
+  fs.writeFileSync(`${home}/visibility.json`, JSON.stringify({ 'owner/name': { visibility: 'PUBLIC', at: Date.now() - 2 * 86400_000 }, 'other/repo': { visibility: 'PRIVATE', at: 1 } }))
+  const gh = stubGh('PRIVATE')
+  assert.match((await visibilityStart(home, gh)).out, /This repository \(owner\/name\) is public on GitHub/)
+  await until(() => seen(home)['owner/name']?.visibility === 'PRIVATE')
+  const cache = readJson(`${home}/visibility.json`)
+  assert.equal(cache['owner/name'].visibility, 'PRIVATE')
+  assert.equal(cache['other/repo'].visibility, 'PRIVATE', 'other repositories keep their entries')
+})
+
+test('session start does not look up a repository whose lookup failed within the hour', async () => {
+  const home = tmp('home')
+  fs.writeFileSync(`${home}/visibility.json`, JSON.stringify({ 'owner/name': { failedAt: Date.now() - 600_000 } }))
+  const gh = stubGh('PRIVATE')
+  assert.match((await visibilityStart(home, gh)).out, /visibility is unknown/)
+  await new Promise((r) => setTimeout(r, 400))
+  assert.ok(!gh.ran())
+})
+
+test('a failed background lookup keeps the stored answer and notes the failure', async () => {
+  const home = tmp('home')
+  fs.writeFileSync(`${home}/visibility.json`, JSON.stringify({ 'owner/name': { visibility: 'PUBLIC', at: Date.now() - 2 * 86400_000 } }))
+  const gh = stubGh('oops')
+  await visibilityStart(home, gh)
+  await until(() => seen(home)['owner/name']?.failedAt)
+  const entry = readJson(`${home}/visibility.json`)['owner/name']
+  assert.equal(entry.visibility, 'PUBLIC')
+  assert.ok(entry.failedAt)
+})
+
+test('session start does not wait for a slow gh', async () => {
+  const gh = stubGh('PRIVATE', 5)
+  const t0 = Date.now()
+  await visibilityStart(tmp('home'), gh)
+  assert.ok(Date.now() - t0 < 3000)
 })
 
 test('a session start from a throwaway copy leaves the pointer and the status line\'s files alone, whether there are any or not', async () => {
