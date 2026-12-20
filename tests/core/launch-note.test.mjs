@@ -51,6 +51,8 @@ test('foreignLaunch reads a reason from the prompt\'s first line only, and lets 
   assert.equal(foreignLaunch(worker({})), null)
   assert.equal(foreignLaunch({ subagent_type: 'web-fetch', prompt: 'Read.' }), null)
   assert.equal(foreignLaunch(undefined), null)
+  assert.deepEqual(foreignLaunch({ description: 'x', prompt: 'Do it.' }), { type: 'general-purpose', description: 'x', why: '' })
+  assert.equal(foreignLaunch({ subagent_type: '', prompt: '--bypass "reason"\nDo it.' }).why, 'reason')
   assert.deepEqual(foreignLaunch({ subagent_type: 'general-purpose', description: 'Design  it', prompt: 'Design it.' }), { type: 'general-purpose', description: 'Design it', why: '' })
   assert.equal(foreignLaunch({ subagent_type: 'Plan', prompt: '--bypass "no LCW agent plans"\nPlan it.' }).why, 'no LCW agent plans')
   assert.equal(foreignLaunch({ subagent_type: 'Plan', prompt: '--bypass \'second reason\'\nPlan it.' }).why, 'second reason')
