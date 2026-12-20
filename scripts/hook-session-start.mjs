@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { runsDir, repoKey } from '../lib/key.mjs'
 import { home, mainCheckout, writeAtomic, readJson, writeJson, sweepTemp, sweepAfter } from './lib/store.mjs'
@@ -76,8 +76,7 @@ const hasGit = () => { try { execFileSync('git', ['--version'], { stdio: 'ignore
 
 /**
  * The GitHub repository at cwd and its visibility: { name, visibility }, or null when it is not on GitHub or gh
- * cannot say. A lookup is kept for a day in LCW's home, so session starts do not wait on the network for a repo
- * that rarely changes. LCW_REPO_VISIBILITY ('PUBLIC owner/name') stands in for gh in tests.
+ * cannot say. The answer comes from LCW's home, where a background lookup keeps it fresh: a session start never waits on the network. LCW_REPO_VISIBILITY ('PUBLIC owner/name') stands in for gh in tests.
  */
 function repoVisibility(cwd) {
   const stub = process.env.LCW_REPO_VISIBILITY
@@ -91,14 +90,23 @@ function repoVisibility(cwd) {
   if (!m) return null
   const name = `${m[1]}/${m[2]}`
   const file = `${home()}/visibility.json`
-  const cache = readJson(file) ?? {}
-  const entry = cache[name]
-  if (entry && (entry.visibility === 'PUBLIC' || entry.visibility === 'PRIVATE') && Date.now() - entry.at < 86400_000) return { name, visibility: entry.visibility }
-  let visibility = ''
-  try { visibility = execFileSync('gh', ['repo', 'view', name, '--json', 'visibility', '--jq', '.visibility'], { cwd, encoding: 'utf8', timeout: 2500, stdio: ['ignore', 'pipe', 'ignore'] }).trim().toUpperCase() } catch {}
-  if (visibility !== 'PUBLIC' && visibility !== 'PRIVATE') return null
-  try { writeJson(file, { ...cache, [name]: { visibility, at: Date.now() } }) } catch {}
-  return { name, visibility }
+  const entry = (readJson(file) ?? {})[name]
+  const known = entry && (entry.visibility === 'PUBLIC' || entry.visibility === 'PRIVATE')
+  const now = Date.now()
+  if ((!known || now - entry.at > 86400_000) && !(now - (entry?.failedAt ?? 0) < 3600_000)) startLookup(name, now)
+  return known ? { name, visibility: entry.visibility } : null
+}
+
+/** Starts the lookup in the background, once per hour for a repository, and never waits for it. */
+function startLookup(name, now) {
+  try {
+    const dir = `${home()}/cache`
+    fs.mkdirSync(dir, { recursive: true })
+    fs.closeSync(fs.openSync(`${dir}/visibility-try-${name.replace(/[^\w.-]/g, '_')}-${Math.floor(now / 3600_000)}`, 'wx'))
+    const child = spawn(process.execPath, [path.join(root, 'scripts', 'visibility-refresh.mjs'), name], { detached: true, stdio: 'ignore', env: process.env })
+    child.on('error', () => {})
+    child.unref()
+  } catch {}
 }
 
 const PRIVACY_RULE = 'Never volunteer personal information. Anything that identifies a person or a machine — a name, email, IP, hostname, account id, local path, real document, amount, date or message — goes into code, config, tests, docs, commits, pull requests, comments or pictures only when the work genuinely needs it; before adding one, ask: do I really have to put this here, or will generic info do? Use a stand-in or placeholder wherever you can. This holds in every repository, private ones too; in a public one the real value never goes in. Secrets — tokens, passwords, keys, credentials — are never written or published, in any repository, public or private.'
