@@ -17,6 +17,7 @@ const prevFile = `${lcw}/previous-statusline.json`
 const addedDirFile = `${lcw}/added-directory`
 const depthFile = `${lcw}/set-depth`
 const agentsFile = `${lcw}/set-agents`
+const advisorFile = `${lcw}/set-advisor`
 // Each agent limit a run needs, with the record LCW keeps of having set it: the value, and under it the one it replaced.
 const LIMITS = [{ ...AGENT_LIMITS.depth, file: depthFile }, { ...AGENT_LIMITS.concurrent, file: agentsFile }]
 const attributionFile = `${lcw}/previous-attribution.json`
@@ -157,8 +158,16 @@ function setRunSettings(s) {
   return changed
 }
 
+/** Takes out the advisor an older LCW turned on, unless the person has changed it since. */
+function dropOldAdvisor(s) {
+  if (!fs.existsSync(advisorFile)) return
+  if (s.advisorModel === 'fable') { delete s.advisorModel; out('removed advisorModel, which an older LCW set') }
+}
+
 if (cmd === 'install') {
   const s = load()
+  dropOldAdvisor(s)
+  fs.rmSync(advisorFile, { force: true })
   setStatusLine(s)
   const notices = readJson(noticesFile(lcw))
   // a set up turns automatic setup back on and lets the spend box ask again (the cap box keeps no choice); the other boxes' choices stay
@@ -254,6 +263,8 @@ if (cmd === 'install') {
     } else out('left your attribution setting: it has changed since LCW set it')
     done.push(attributionFile)
   }
+  dropOldAdvisor(s)
+  done.push(advisorFile)
   if (fs.existsSync(settingsPath)) save(s)
   for (const f of done) fs.rmSync(f, { force: true })
   for (const f of [...STATUS_FILES.map((f) => `${bin}/${f}`), setupRoot]) if (fs.existsSync(f)) { fs.rmSync(f); out(`deleted ${f}`) }
