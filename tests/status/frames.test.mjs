@@ -60,7 +60,7 @@ export async function main({ input, write }) {
   // the pinned bytes are of the script run alone, which leaves a margin of 5 where the installed command leaves 4
   const env = { ...process.env, COLUMNS: String(process.env.COLUMNS - 1), PATH: ${JSON.stringify(FAKE)} + ':' + process.env.PATH, LCW_FAKE_DATE: Math.floor(Number(process.env.LCW_NOW) / 1000) + '+0000', LCW_NODE_LOG: ${JSON.stringify(`${r}/node.log`)} }
   write(await new Promise((resolve) => {
-    const p = execFile(${JSON.stringify(shell)}, ['-c', '. "' + bin + '/statusline.sh"'], { env, encoding: 'utf8' }, (e, stdout) => resolve(stdout))
+    const p = execFile(${JSON.stringify(shell)}, ['-c', '. "$1"', 'sh', bin + '/statusline.sh'], { env, encoding: 'utf8' }, (e, stdout) => resolve(stdout))
     p.stdin.end(input)
   }))
 }
