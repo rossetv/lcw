@@ -67,7 +67,8 @@ const defs = [
 export const fixtures = defs.map((d) => ({ columns: '120', theme: 'dark', tz: 'Europe/London', now: NOW0, ...d }))
 
 const gitEnv = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t',
-  GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' }
+  GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'maintenance.auto', GIT_CONFIG_VALUE_0: 'false' } // see gitEnv in tests/core/helpers.mjs
 
 /** The environment a draw runs in: nothing from this machine but the way to find node and git. */
 const envOf = (f, home, now) => ({ PATH: process.env.PATH, HOME: home + '/h', LCW_HOME: home, COLUMNS: f.columns, TZ: f.tz, LCW_THEME: f.theme, LCW_NOW: String(now), ...gitEnv })
