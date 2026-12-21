@@ -20,7 +20,10 @@ process.env.HOME = tmp('home-guard')
 // nor Claude Code's real config folder, which would decide whether the plugin under test counts as installed
 delete process.env.CLAUDE_CONFIG_DIR
 
-const gitEnv = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' }
+// A commit starts git's maintenance in the background, which holds a lock file in .git/objects for a moment after
+// the commit returns: a copy of the repository taken then fails when that file goes.
+const gitEnv = { GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t',
+  GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'maintenance.auto', GIT_CONFIG_VALUE_0: 'false' }
 
 export function git(cwd, ...args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...gitEnv } }).trim()
