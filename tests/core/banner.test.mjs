@@ -574,3 +574,17 @@ test("the question box's short form, which the mod draws where height is short, 
     assert.ok(full - short >= 6, `${short} rows against ${full} at ${cols}`)
   }
 })
+
+test('where clicks do not reach the buttons, a box that asks says to type and the others name the keys', () => {
+  const drawn = (facts, ...how) => bannerRows(bannerFor(facts), 100, true, ...how).map((r) => r.map((s) => s.t).join('')).join('\n')
+  const short = (facts) => bannerRows({ ...bannerFor(facts), choices: undefined }, 100, true, false, false).map((r) => r.map((s) => s.t).join('')).join('\n')
+  for (const text of [drawn(S.P, false, false), drawn(S.P, true, false), drawn(S.J, false, false), short(S.P)]) {
+    assert.match(text, /Type your reply/)
+    assert.doesNotMatch(text, /click|ctrl\+x|fills your prompt/)
+  }
+  const update = drawn(S.A1, false, false)
+  assert.match(update, /ctrl\+x, Tab, Enter/)
+  assert.doesNotMatch(update, /click|Type your reply/)
+  assert.match(drawn(S.A1), /click · or ctrl\+x, Tab, Enter/)
+  assert.doesNotMatch(bannerFor({ ...S.H, clicks: false }).lines.join(' '), /[Cc]lick/)
+})

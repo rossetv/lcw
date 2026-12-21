@@ -150,6 +150,8 @@ const S = {
   updateText: '',
   mark: { since: 0, below: 0 },
   autoDone: false,
+  // False in Claude Code's classic renderer, which passes no clicks on.
+  clicks: true,
   pressing: false,
   // The agent limits this session runs with: undefined until read, null when they could not be.
   limits: undefined as { concurrent: number; depth: number } | null | undefined,
@@ -922,6 +924,7 @@ async function gather($: EngineInterface, now: number): Promise<BannerFacts> {
     limits: await limitsFact($),
     answerFill: S.banner.answerFill || undefined,
     repliedAt: S.repliedAt,
+    clicks: S.clicks,
   }
 }
 
@@ -1154,9 +1157,9 @@ async function weekly($: EngineInterface, now: number) {
   if (!(await submit($, { text }))) S.weeklyText = text
 }
 
-// LCW's status rows and attribution off, by themselves, on a watched session's first draw.
+// LCW's status rows, attribution off and, from the classic renderer, fullscreen, by themselves, on a watched session's first draw.
 async function autoSetup($: EngineInterface) {
-  const r = await $.process.run(['node', `${$.plugin.root}/scripts/setup.mjs`, 'auto'], { timeoutMs: 10000 }).catch(() => null)
+  const r = await $.process.run(['node', `${$.plugin.root}/scripts/setup.mjs`, 'auto', ...(S.clicks ? [] : ['--classic'])], { timeoutMs: 10000 }).catch(() => null)
   if (r?.exitCode !== 0) return
   for (const line of String(r.stdout ?? '').split('\n').map((l) => l.trim()).filter(Boolean)) $.ui.toast(line, { timeoutMs: 8000 })
 }
@@ -1706,13 +1709,14 @@ export const register: Register = (on) => {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     try {
       void start($).catch(() => {})
+      S.clicks = e.viewport?.isFullscreen !== false
       if (S.interactive && !S.autoDone) { S.autoDone = true; void autoSetup($).catch(() => {}) }
       const run = S.run
       const shown = S.banner.shown
       const cols = e.props.bodyColumns
       const room = e.props.maxRows - TOP_GAP - (e.props.view.agentId ? 1 : 0)
       // Over a run's card the box is as wide as the card, which takes the whole width.
-      let drawn = shown && !e.props.hasSurvey ? bannerRows(shown, cols, !!run) : []
+      let drawn = shown && !e.props.hasSurvey ? bannerRows(shown, cols, !!run, false, S.clicks) : []
       let banner = drawn
       if ((!run && !banner.length) || e.props.hasSurvey) {
         S.holdsCard = !!run
@@ -1742,10 +1746,10 @@ export const register: Register = (on) => {
         const boxed = drawn.length > 0 && (shown?.kind === 'mark' || shown?.kind === 'answer')
         card = draw(room, boxed)
         // The approval box has a tight form, one row shorter, for where the full one does not fit above the card.
-        if (shown?.kind === 'approve' && drawn.length && room - drawn.length - 1 < Math.min(CARD_ROOM, card.length)) banner = drawn = bannerRows(shown, cols, true, true)
+        if (shown?.kind === 'approve' && drawn.length && room - drawn.length - 1 < Math.min(CARD_ROOM, card.length)) banner = drawn = bannerRows(shown, cols, true, true, S.clicks)
         // A question, and an ask with options, has a short form too: the question and its buttons in a row, without what each one means.
         const choosing = shown?.kind === 'question' || (shown?.kind === 'answer' && !!shown.choices)
-        if (choosing && drawn.length && room - drawn.length - 1 < Math.min(CARD_ROOM, card.length)) banner = drawn = bannerRows({ ...shown, choices: undefined, lines: [] }, cols, true)
+        if (choosing && drawn.length && room - drawn.length - 1 < Math.min(CARD_ROOM, card.length)) banner = drawn = bannerRows({ ...shown, choices: undefined, lines: [] }, cols, true, false, S.clicks)
         // Where both do not fit, the approval or the question box (or an ask's options, or an ask that holds nothing) stays
         // and the card takes what is left, or goes: only the box asks it. Any other box waits and the card keeps the rows it needs (up to
         // CARD_ROOM), since the card carries what that box says.
