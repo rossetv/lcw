@@ -2,6 +2,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { format } from 'node:util'
 import { runsDir, repoKey, runPaths, placeFile, slug, sessionFile, spendFile, contextFile } from '../lib/key.mjs'
@@ -2057,7 +2058,7 @@ function save(paths, s) {
 
 function withLock(dir, fn) {
   const lock = `${dir}/lock`
-  const token = `${process.pid}-${Math.random().toString(36).slice(2)}`
+  const token = `${process.pid}-${randomUUID()}`
   const until = Date.now() + LOCK_WAIT_MS
   for (;;) {
     try { fs.mkdirSync(lock); break } catch (e) {
