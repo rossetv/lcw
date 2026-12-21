@@ -77,7 +77,7 @@ async function launch(s, input = INPUT, args = [`${S}+0000`]) {
 }
 /** One tick of the whole command in sh, with only the fake `date` and `extra` on the PATH. */
 async function tick(s, { input = INPUT, path = FAKE } = {}) {
-  const r = await exec('/bin/sh', ['-c', `. '${s.home}/bin/statusline.sh'`], { input, env: env(s, { PATH: path, LCW_FAKE_DATE: `${S}+0000` }) })
+  const r = await exec('/bin/sh', ['-c', '. "$1"', 'sh', `${s.home}/bin/statusline.sh`], { input, env: env(s, { PATH: path, LCW_FAKE_DATE: `${S}+0000` }) })
   assert.equal(r.status, 0, r.stderr)
   return r.stdout
 }
@@ -86,7 +86,7 @@ const lastRows = (s, rows = 'the rows on screen\n') => { fs.mkdirSync(`${s.home}
 
 /** The command in each shell, with nothing to start: it prints the approved line and nothing on stderr. */
 const brokenInEveryShell = (s) => Promise.all(['/bin/sh', '/bin/bash', '/bin/zsh', '/bin/dash'].filter((x) => fs.existsSync(x)).map(async (shell) => {
-  const r = await exec(shell, ['-c', `. '${s.home}/bin/statusline.sh'`], { input: INPUT, env: env(s, { PATH: FAKE, LCW_FAKE_DATE: `${S}+0000` }) })
+  const r = await exec(shell, ['-c', '. "$1"', 'sh', `${s.home}/bin/statusline.sh`], { input: INPUT, env: env(s, { PATH: FAKE, LCW_FAKE_DATE: `${S}+0000` }) })
   assert.deepEqual([r.status, r.stdout, r.stderr], [0, BROKEN, ''], shell)
 }))
 
