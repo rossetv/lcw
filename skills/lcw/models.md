@@ -14,8 +14,10 @@ This table is guidance, not a rule.
 | Worker: any task whose approach is settled, screens, risky code, review fixes and documents included | Sonnet | medium |
 | Worker on a task that is still open after a better brief | Opus | medium |
 | Designer (`lcw:designer`), and the worker that draws pictures | Opus | medium |
-| Review against the spec, and the milestone check | Sonnet | high |
-| The same two where a miss costs money, data or security | Opus | high |
+| Review against the spec | Sonnet | high |
+| Review against the spec, for a group whose requirements are rules about who may do or see what | Opus | high |
+| The milestone check | Sonnet | high |
+| The milestone check where a miss costs money, data or security | Opus | high |
 | Comparing the built thing with the approved examples | Sonnet | high |
 | Running the suites, checking closures, resolving a merge and checking it | Sonnet | medium |
 | Probe that needs a judgment, hunts an open area, or runs a small real test | Sonnet | medium |
@@ -26,6 +28,7 @@ This table is guidance, not a rule.
 | Advisor, when designing a foundation later work will stand on (an app's design, a skeleton, a schema or contract, security, risky work), when stuck or failing repeatedly, or when the human sounds angry or frustrated | Fable | high |
 
 - **Opus on a worker says why.** Put a line in its brief, `Why Opus: <what is still open>`, and the same few words beside the task in plan.md. "It is complex" is no reason; what nobody has settled yet is. Without the line the launch still goes ahead, and a note asks you for it.
+- **One Opus pass over risky code, not two.** Review against the spec checks given requirements one by one, the well-scoped work Sonnet does well. The milestone check is the open-ended hunt for what goes wrong, where Opus earns its cost, and it reads the same code, a milestone at a time. Only the spec reviewer knows who was meant to be allowed what, so a group of such rules keeps Opus.
 - **Fable never implements.** It advises, as the advisor (`lcw:advisor`, which only the main session launches).
 - **A task that failed twice** goes to a fresh Opus agent at medium effort with what was learned, to find the cause and finish it. If that fails, Opus at high effort, with a fresh diagnosis (escalate to the advisor too, with the two failures and the attempt's approach). If that fails as well, park it with what was learned. It is never simply retried.
 - **An agent that stalled on a tool or an error** has not failed at the task: give the work to a fresh agent on the same model.

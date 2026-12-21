@@ -32,7 +32,7 @@ Decide each detail brainstorm.md leaves to Claude, choosing what serves the inte
 
 ## Review groups
 
-Split the requirements into the groups Review will check, by area, three or four to a group and never more than four. Give each group a model for its reviewer: Opus where a miss costs money, data or security, Sonnet for the rest. When unsure, Sonnet.
+Split the requirements into the groups Review will check, by area, three or four to a group and never more than four. Reviewers are Sonnet, high. Give a group Opus only where its requirements are rules about who may do or see what: the milestone check has no spec, so nothing else checks those.
 
 ## Approved examples
 
