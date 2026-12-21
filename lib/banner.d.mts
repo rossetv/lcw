@@ -78,6 +78,8 @@ export interface BannerFacts {
   repliedAt?: number
   /** The key of the answer box whose Answer now could not fill the prompt. */
   answerFill?: string
+  /** false where Claude Code passes no clicks on (its classic renderer): the first-run guide names the keys. */
+  clicks?: boolean
 }
 
 export const BANNERS: Record<'cap' | 'spend', { title: string; body: string; options: [string, string][] }>
@@ -88,7 +90,8 @@ export function answerKey(run: BannerRun): string
 export function approveKey(run: BannerRun & { approval: NonNullable<BannerRun['approval']> }): string
 /** overCard: a run's card is drawn under it, at the full cols, so the box is as wide. */
 /** tight: the approval box without its plain line, for where the full one does not fit. */
-export function bannerRows(banner: Banner | null, cols: number, overCard?: boolean, tight?: boolean): Row[]
+/** clicks: false where a click reaches no button, so the box says to type or names the keys. */
+export function bannerRows(banner: Banner | null, cols: number, overCard?: boolean, tight?: boolean, clicks?: boolean): Row[]
 
 export type OpenWave = { n: number; stage: string; step: string | null; waiting: boolean; worktree?: string; tasks: any[]; requirements: any[] }
 /** Whether a wave of a sweep's state is open: running, or shipped and unmerged while the charter merges as it goes, never an empty one. */

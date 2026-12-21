@@ -144,6 +144,14 @@ test('a watched session runs setup auto on its first draw and says what it turne
   await band.unmount()
 })
 
+test('setup auto is told when the session is in the classic renderer', async ($, on) => {
+  const w = engine(on, {})
+  await start($)
+  const band = await $.ui.mount({ ...BAND, viewport: { columns: 100, rows: 50, isFullscreen: false } } as any)
+  expect(w.runs.filter((a) => a.includes('auto') && a.at(-1) === '--classic').length).toBe(1)
+  await band.unmount()
+})
+
 test('Run up to 90% on a run paused at the mark raises the mark, resumes the run and asks Claude to carry on; the card drops its hint', async ($, on) => {
   const w = engine(on, bound(paused))
   await start($)

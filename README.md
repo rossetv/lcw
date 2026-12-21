@@ -10,7 +10,7 @@
   <img src="hero.svg" width="830" alt="One LCW run in a terminal: you ask Claude to add shared lists to a to-do app, Claude plays back what it understood and you approve once, agents build it while a card above the prompt shows the stage, the tasks and each agent with its model and tokens and two rows below show the mascot, the model, the context and the week's usage against the mark, and then a draft pull request opens and the card shows the run finished.">
 </p>
 
-The card above the prompt shows the stage, the tasks, each agent with its model and tokens, and anything waiting on you; the two rows under it show the model, context and week's usage against the mark. Talk to an agent by clicking it, or ctrl+x, Tab, Tab, Enter.
+The card above the prompt shows the stage, the tasks, each agent with its model and tokens, and anything waiting on you; the two rows under it show the model, context and week's usage against the mark. Talk to an agent by clicking it (in fullscreen), or ctrl+x, Tab, Tab, Enter.
 
 ## Install
 
@@ -20,6 +20,8 @@ The card above the prompt shows the stage, the tasks, each agent with its model 
 ```
 
 The rows turn on by themselves, unless you already have a status line; then say "set up LCW". If the rows ever go missing, `~/.lcw/statusline.log` says why; if it has nothing, say "set up LCW". Needs macOS or Linux, Node 18 or later, and git.
+
+Clicks work only in Claude Code's fullscreen renderer, over SSH too. Unless you have chosen a renderer, LCW turns it on once, from your next start; `/tui default` goes back.
 
 ## Then just ask
 

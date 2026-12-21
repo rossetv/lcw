@@ -9,10 +9,10 @@ import { noticesFile } from '../../lib/key.mjs'
 const SETUP = new URL('../../scripts/setup.mjs', import.meta.url).pathname
 const INSTALLED = installedConfig()
 // install waits 300 ms for older mods after it sets a notice for them; a notice already there skips the wait
-const setup = (home, settings, cmd) => {
+const setup = (home, settings, cmd, env = {}) => {
   const notices = noticesFile(home)
   if (!fs.existsSync(notices)) { fs.mkdirSync(home, { recursive: true }); fs.writeFileSync(notices, JSON.stringify({ statusline: 'moved' })) }
-  const r = spawnSync('node', [SETUP, cmd, '--settings', settings], { cwd: tmp('cwd'), encoding: 'utf8', env: { ...process.env, LCW_HOME: home, CLAUDE_CONFIG_DIR: INSTALLED } })
+  const r = spawnSync('node', [SETUP, ...cmd.split(' '), '--settings', settings], { cwd: tmp('cwd'), encoding: 'utf8', env: { ...process.env, LCW_HOME: home, CLAUDE_CONFIG_DIR: INSTALLED, TMUX: '', ...env } })
   return { code: r.status, out: r.stdout, err: r.stderr }
 }
 const read = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
@@ -181,4 +181,52 @@ test('setup keeps every link of a chain whose last file is not there yet', () =>
   assert.ok(fs.lstatSync(`${dir}/a.json`).isSymbolicLink())
   assert.ok(fs.lstatSync(`${dir}/b.json`).isSymbolicLink(), 'the middle link is not replaced by a file')
   assert.ok(read(`${dir}/real/c.json`).statusLine)
+})
+
+test('auto turns fullscreen on once from the classic renderer, says so, and uninstall takes it out', () => {
+  const home = tmp('home'), settings = tmp('s') + '/settings.json'
+  fs.writeFileSync(settings, '{}')
+  setup(home, settings, 'auto')
+  assert.equal(read(settings).tui, undefined, 'a session already in fullscreen changes nothing')
+  assert.match(setup(home, settings, 'auto --classic').out, /turned on fullscreen/)
+  assert.equal(read(settings).tui, 'fullscreen')
+  setup(home, settings, 'uninstall')
+  assert.equal(read(settings).tui, undefined)
+})
+
+test('auto does not bring fullscreen back once the person has taken it out', () => {
+  const home = tmp('home'), settings = tmp('s') + '/settings.json'
+  fs.writeFileSync(settings, '{}')
+  setup(home, settings, 'auto --classic')
+  const { tui, ...without } = read(settings)
+  fs.writeFileSync(settings, JSON.stringify(without))
+  assert.doesNotMatch(setup(home, settings, 'auto --classic').out, /fullscreen/)
+  assert.equal(read(settings).tui, undefined)
+})
+
+test('auto leaves the renderer to a person who has chosen one or turned the mouse off, and uninstall leaves theirs', () => {
+  const cases = [
+    [{ tui: 'default' }, {}], [{ axScreenReader: true }, {}], [{ env: { CLAUDE_CODE_DISABLE_MOUSE: '1' } }, {}], [{}, { CLAUDE_CODE_NO_FLICKER: '0' }],
+  ]
+  for (const [own, env] of cases) {
+    const home = tmp('home'), settings = tmp('s') + '/settings.json'
+    fs.writeFileSync(settings, JSON.stringify(own))
+    assert.doesNotMatch(setup(home, settings, 'auto --classic', env).out, /fullscreen/)
+    assert.equal(read(settings).tui, own.tui, JSON.stringify([own, env]))
+  }
+  const home = tmp('home'), settings = tmp('s') + '/settings.json'
+  fs.writeFileSync(settings, JSON.stringify({ tui: 'fullscreen' }))
+  setup(home, settings, 'auto --classic')
+  setup(home, settings, 'uninstall')
+  assert.equal(read(settings).tui, 'fullscreen')
+})
+
+test('auto leaves fullscreen off in tmux control mode, and turns it on in a plain tmux', () => {
+  for (const [mode, want] of [['1', undefined], ['0', 'fullscreen']]) {
+    const home = tmp('home'), settings = tmp('s') + '/settings.json', bin = tmp('bin')
+    fs.writeFileSync(settings, '{}')
+    fs.writeFileSync(`${bin}/tmux`, `#!/bin/sh\necho ${mode}\n`, { mode: 0o755 })
+    setup(home, settings, 'auto --classic', { TMUX: '/tmp/x,1,0', PATH: `${bin}:${process.env.PATH}` })
+    assert.equal(read(settings).tui, want, mode)
+  }
 })

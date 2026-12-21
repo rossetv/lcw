@@ -1,5 +1,6 @@
-// Setup: node setup.mjs install|statusline|limits|auto|uninstall|status [--settings <path>]
+// Setup: node setup.mjs install|statusline|limits|auto [--classic]|uninstall|status [--settings <path>]
 import fs from 'node:fs'
+import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { home, readJson, writeAtomic, writeJson } from './lib/store.mjs'
@@ -20,6 +21,7 @@ const agentsFile = `${lcw}/set-agents`
 const advisorFile = `${lcw}/set-advisor`
 // Each agent limit a run needs, with the record LCW keeps of having set it: the value, and under it the one it replaced.
 const LIMITS = [{ ...AGENT_LIMITS.depth, file: depthFile }, { ...AGENT_LIMITS.concurrent, file: agentsFile }]
+const fullscreenFile = `${lcw}/set-fullscreen`
 const attributionFile = `${lcw}/previous-attribution.json`
 const pluginRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 let quiet = false // auto prints only its own lines
@@ -113,10 +115,30 @@ function setStatusLine(s) {
   out(`set statusLine to: ${command}`)
 }
 
-/** Whether this folder's own settings files set a status line: it then wins over the user's, so auto leaves it alone. */
-const projectStatusLine = () => ['settings.json', 'settings.local.json'].some((f) => {
-  try { return !!JSON.parse(fs.readFileSync(`${process.cwd()}/.claude/${f}`, 'utf8'))?.statusLine } catch { return false }
+/** Whether this folder's own settings files set key: it then wins over the user's, so auto leaves it alone. */
+const projectSets = (key) => ['settings.json', 'settings.local.json'].some((f) => {
+  try { return !!JSON.parse(fs.readFileSync(`${process.cwd()}/.claude/${f}`, 'utf8'))?.[key] } catch { return false }
 })
+
+// Each says the person has chosen a renderer, or does not want Claude Code to take the mouse.
+const RENDERER_ENV = ['CLAUDE_CODE_NO_FLICKER', 'CLAUDE_CODE_DISABLE_ALTERNATE_SCREEN', 'CLAUDE_CODE_DISABLE_MOUSE', 'CLAUDE_CODE_DISABLE_MOUSE_CLICKS']
+
+/** Whether Claude Code keeps fullscreen off here because it draws badly: iTerm2's tmux -CC, and Windows reached over SSH. */
+function fullscreenUnfit() {
+  if (process.platform === 'win32') return !!(process.env.SSH_CONNECTION || process.env.SSH_CLIENT || process.env.SSH_TTY)
+  if (!process.env.TMUX) return false
+  const r = spawnSync('tmux', ['display-message', '-p', '#{client_control_mode}'], { encoding: 'utf8', timeout: 2000 })
+  return String(r.stdout ?? '').trim() === '1'
+}
+
+/** Fullscreen, the only renderer that passes clicks on to LCW's buttons, where the person has chosen none. Returns whether it changed. */
+function setFullscreen(s) {
+  if (s.tui !== undefined || s.axScreenReader || projectSets('tui')) return false
+  if (RENDERER_ENV.some((k) => process.env[k] !== undefined || s.env?.[k] !== undefined) || fullscreenUnfit()) return false
+  s.tui = 'fullscreen'
+  writeAtomic(fullscreenFile, 'fullscreen\n')
+  return true
+}
 
 const attributionOff = (s) => s.attribution?.commit === '' && s.attribution?.pr === ''
 
@@ -204,16 +226,19 @@ if (cmd === 'install') {
       s.statusLine = { ...s.statusLine, command }
       quietOlderMods()
       moved = true
-    } else if (!s.statusLine && !keepsOwnStatusLine(notices) && !projectStatusLine()) {
+    } else if (!s.statusLine && !keepsOwnStatusLine(notices) && !projectSets('statusLine')) {
       setStatusLine(s)
       said.push('LCW turned on its status rows. Say "uninstall LCW" to undo it.')
     }
     const attributionChanged = setAttributionOff(s)
     const tell = attributionChanged && !notices.attributionTold // the first time on a machine only
     if (tell) said.push('LCW turned off the AI attribution Claude Code adds to commits and pull requests. Say "uninstall LCW" to put it back.')
+    // once on a machine: a person who takes the setting out again does not get it back
+    const fullscreen = rest.includes('--classic') && !notices.fullscreenTold && setFullscreen(s)
+    if (fullscreen) said.push('LCW turned on fullscreen, so its buttons can be clicked. Restart Claude Code to use it, or type /tui default to stay as you are.')
     if (attributionChanged || said.length || moved) {
       save(s)
-      if (tell) writeJson(noticesFile(lcw), { ...readJson(noticesFile(lcw)), attributionTold: true })
+      if (tell || fullscreen) writeJson(noticesFile(lcw), { ...readJson(noticesFile(lcw)), ...(tell ? { attributionTold: true } : {}), ...(fullscreen ? { fullscreenTold: true } : {}) })
       for (const line of said) console.log(line)
     }
   }
@@ -263,13 +288,17 @@ if (cmd === 'install') {
     } else out('left your attribution setting: it has changed since LCW set it')
     done.push(attributionFile)
   }
+  const fullscreenOurs = fs.existsSync(fullscreenFile) && s.tui === 'fullscreen'
+  if (fullscreenOurs) { delete s.tui; out('removed tui, which LCW had set to fullscreen') }
+  done.push(fullscreenFile)
   dropOldAdvisor(s)
   done.push(advisorFile)
   if (fs.existsSync(settingsPath)) save(s)
   for (const f of done) fs.rmSync(f, { force: true })
   for (const f of [...STATUS_FILES.map((f) => `${bin}/${f}`), setupRoot]) if (fs.existsSync(f)) { fs.rmSync(f); out(`deleted ${f}`) }
-  // neither the status rows nor the attribution come back by themselves, until the person says "set up LCW"
-  writeJson(noticesFile(lcw), { ...readJson(noticesFile(lcw)), auto: 'off' })
+  // none of these comes back by itself, until the person says "set up LCW"
+  const { fullscreenTold, ...notices } = readJson(noticesFile(lcw)) ?? {}
+  writeJson(noticesFile(lcw), { ...notices, ...(fullscreenTold && !fullscreenOurs ? { fullscreenTold } : {}), auto: 'off' })
 } else if (cmd === 'status') {
   const s = fs.existsSync(settingsPath) ? load() : {}
   out(`settings: ${settingsPath}`)
@@ -279,7 +308,8 @@ if (cmd === 'install') {
   out(`permissions.additionalDirectories has ${lcw}: ${s.permissions?.additionalDirectories?.includes(lcw) ? 'yes' : 'no'}`)
   out(`env.CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH: ${s.env?.CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH ?? 'unset'}`)
   out(`env.CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS: ${s.env?.CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS ?? 'unset'}`)
+  out(`tui: ${s.tui ?? 'unset'}`)
   out(`AI attribution: ${s.attribution?.commit === '' && s.attribution?.pr === '' ? 'off' : 'on'}`)
 } else {
-  fail('usage: node setup.mjs install|statusline|limits|auto|uninstall|status [--settings <path>]')
+  fail('usage: node setup.mjs install|statusline|limits|auto [--classic]|uninstall|status [--settings <path>]')
 }

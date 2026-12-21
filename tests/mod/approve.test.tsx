@@ -234,3 +234,14 @@ test('a mark box that waits for room above the card does not ring; it rings once
   expect(w.notified.length).toBe(1)
   await roomy.unmount()
 })
+
+test('the box says to type in the classic renderer, and offers the click in fullscreen', async ($, on) => {
+  engine(on, approving())
+  await start($)
+  for (const [isFullscreen, says, not] of [[false, /Type your reply/, /click/], [true, /click · or/, /Type your reply/]] as const) {
+    const band = await $.ui.mount({ ...BAND, viewport: { columns: 100, rows: 50, isFullscreen } } as any)
+    expect(await band.find({ type: 'Text', text: says })).toBeDefined()
+    expect(await band.find({ type: 'Text', text: not })).toBeUndefined()
+    await band.unmount()
+  }
+})
