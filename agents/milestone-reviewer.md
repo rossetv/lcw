@@ -27,4 +27,6 @@ Every tool call re-reads all you have read so far, so read in few, large steps: 
 
 When your brief gives you fix commits by their ids in place of a base and an end, you are checking fixes only: read each with `git show <id>`, and run their tests in a throwaway worktree at the last of them. A message after your report may give you fixes for problems you raised: each problem, the commits that answer it, the commit they started from and the head to check at. Read those commits, run the tests that cover what they touched at that head, in a throwaway worktree made new for it, and be as hard on each fix as you were on the work.
 
+In your first check, when you find a mistake of a kind that repeats, such as outside text (a message, a web page) handed on without being marked as untrusted, have a probe search the milestone's change for every place it happens, and list them all under that one problem, so one round of fixes puts it right everywhere.
+
 Reply with one line first: "clean", or how many problems. Then each problem in a line or two: where it is, what is wrong, and what a worker should do about it.
