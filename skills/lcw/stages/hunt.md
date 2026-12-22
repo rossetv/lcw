@@ -18,7 +18,7 @@ Split the round into parts: for a list such as a backlog, about eight items to a
 
 Brief each probe with the charter's goals, non-goals, anti-goals, no-go zones and proof line, its part (the area and its files, and its items or its angle), and what to report. For each problem it finds, a recipe: where it is, what input or situation shows it, what goes wrong, who it hurts, and where else in its part it saw the same mistake. For a backlog item, whether it is still true. If it finds nothing, it says so. Its description on the status bar names its part: "Hunt Billing, items 1 to 8: still true? what would fix each?".
 
-List the round's parts in findings.md, then launch the probes in batches of up to about ten, and the next as each finishes. Keep the bar current, counting parts:
+List the round's parts in findings.md, then launch the probes in batches of up to about ten, and the next as each finishes; probes that drive a browser follow LCW's busy note first (stages/build.md, Launching a milestone). Keep the bar current, counting parts:
 
 ```
 lcw hunt --areas 36 --hunted 14 --running 6 --findings 23
@@ -28,7 +28,7 @@ Write each report into findings.md under its part as it arrives, so after a comp
 
 ## Using the product
 
-Where the charter's goals are about what a person sees or gets (pages, screens, motion, answers), reading code is not enough: each such part's probe also uses the running product, as the charter's proof line says, by default the repository's own stand-in with sample data. It opens every page and state of its part in real browser engines at the person's own sizes, and for an animation or a transition captures a run of frames and reads them in order. It uses the repository's own browser tooling, or Playwright installed in a scratch folder outside the repository. Browsers run headless, so nothing opens on the person's screen; a live site that needs their login is used in their own browser only where the charter says so. A browser is heavy, and other runs may share the machine: keep few running at once, look at the machine's load (`uptime`) before you launch more, and hold the next launch while it is high; say the same in each such probe's brief, since the probe opens the browsers. A machine that crawls slows every agent on it.
+Where the charter's goals are about what a person sees or gets (pages, screens, motion, answers), reading code is not enough: each such part's probe also uses the running product, as the charter's proof line says, by default the repository's own stand-in with sample data. It opens every page and state of its part in real browser engines at the person's own sizes, and for an animation or a transition captures a run of frames and reads them in order. It uses the repository's own browser tooling, or Playwright installed in a scratch folder outside the repository. Browsers run headless, so nothing opens on the person's screen; a live site that needs their login is used in their own browser only where the charter says so. A browser is heavy, and other sessions may share the machine: keep few running at once, and follow LCW's busy note before launching more (stages/build.md, Launching a milestone); say in each such probe's brief to keep few browsers open, since the probe opens them. A machine that crawls slows every agent on it.
 
 ## Sorting
 
