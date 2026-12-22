@@ -9,14 +9,14 @@ import { sessionFile } from '../../lib/key.mjs'
 import { fakeClaude, tmp } from './helpers.mjs'
 
 const PS = [
-  '  100     1  12.0 /usr/local/bin/claude --resume',
-  '  101   100 250.0 node node_modules/.bin/vitest run',
-  '  200     1   5.0 claude',
-  '  201   200  50.0 /bin/zsh -c npm run build',
-  '  300     1 180.0 /work/shop/.claude/worktrees/cart/server --port 1',
-  '  301   300  90.0 /usr/bin/helper',
-  '  400     1 100.0 /work/shop/.claude/worktrees/cart-2/server',
-  '  500     1  70.0 /Applications/Browser.app/Contents/MacOS/Browser',
+  '  100     1  12.0 05:00 /usr/local/bin/claude --resume',
+  '  101   100 250.0 05:00 node node_modules/.bin/vitest run',
+  '  200     1   5.0 05:00 claude',
+  '  201   200  50.0 05:00 /bin/zsh -c npm run build',
+  '  300     1 180.0 05:00 /work/shop/.claude/worktrees/cart/server --port 1',
+  '  301   300  90.0 05:00 /usr/bin/helper',
+  '  400     1 100.0 05:00 /work/shop/.claude/worktrees/cart-2/server',
+  '  500     1  70.0 05:00 /Applications/Browser.app/Contents/MacOS/Browser',
 ].join('\n')
 
 test('a process counts to the session above it, else to the run folder it names, and its children with it', () => {
@@ -134,4 +134,97 @@ test('a busy launch is noted and logged with each session by id; a quiet one is 
   assert.match(loadNote('mine', { launch: true }), /^machine busy: load/)
   loadNote('mine') // not a launch
   assert.match(fs.readFileSync(`${home}/load.log`, 'utf8'), /^\S+Z load=\d+ shown=1 mine=[\d.]+( \S+)*\n$/)
+})
+
+test('how long a process has run is read with or without hours and days', () => {
+  const rows = parsePs('1 0 0.0 00:07 a\n2 0 0.0 01:02:03 b\n3 0 0.0 2-00:00:05 c')
+  assert.deepEqual(rows.map((p) => p.seconds), [7, 3723, 172805])
+})
+
+// pids above any real one, so nothing on this machine is read for them
+const A = 5000100
+const B = 5000200
+const CORES = os.cpus().length
+const row = (pid, ppid, cpu, command) => `${pid} ${ppid} ${cpu.toFixed(1)} 05:00 ${command}`
+const TWO = [row(A, 1, 0, 'claude'), row(B, 1, 0, 'claude')]
+
+/** A busy machine whose ps and lsof are these shell scripts; returns a scratch LCW home with its sessions folder. */
+function busyMachine(t, ps, lsof = 'exit 0') {
+  const home = tmp('share')
+  const bin = tmp('share-bin')
+  for (const [name, script] of [['ps', ps], ['lsof', lsof]]) fs.writeFileSync(`${bin}/${name}`, `#!/bin/sh\n${script}\n`, { mode: 0o755 })
+  const before = { LCW_HOME: process.env.LCW_HOME, LCW_LOAD: process.env.LCW_LOAD, PATH: process.env.PATH }
+  t.after(() => {
+    for (const [key, value] of Object.entries(before)) {
+      if (value === undefined) delete process.env[key]
+      else process.env[key] = value
+    }
+  })
+  Object.assign(process.env, { LCW_HOME: home, LCW_LOAD: String(CORES * 10), PATH: `${bin}:${before.PATH}` })
+  fs.mkdirSync(`${home}/sessions`)
+  return home
+}
+
+// the listing, and nothing for the environments asked for with -E
+const listing = (rows) => `case "$*" in *-E*) exit 0;; esac\ncat <<'END'\n${rows.join('\n')}\nEND`
+
+const record = (home, id, data) => fs.writeFileSync(sessionFile(home, id), JSON.stringify(data))
+
+/** A session's record bound to an unfinished run of its own; returns the run's folder. */
+function bound(home, id, claudePid) {
+  const runDir = `${home}/run-${id}`
+  fs.mkdirSync(runDir)
+  fs.writeFileSync(`${runDir}/state.json`, JSON.stringify({ status: 'running', driver: id }))
+  record(home, id, { claudePid, runDir })
+  return runDir
+}
+
+const orphan = (pid, cpu, runDir) => row(pid, 1, cpu, `node ${runDir}/node_modules/.bin/vitest run`)
+
+test('a listing of processes that failed, was cut off or is empty gives no note', { skip: process.platform === 'win32' }, (t) => {
+  for (const ps of ['exit 1', `printf '%s\\n' '${TWO[0]}'; exit 1`, 'exit 0', 'echo garbled']) {
+    record(busyMachine(t, ps), 'mine', { claudePid: A })
+    assert.equal(loadNote('mine'), '', ps)
+  }
+})
+
+// about 3 s: the time limit is what is under test
+test('the commands share one time limit, past which there is no note', { skip: process.platform !== 'darwin' }, (t) => {
+  const rows = [...TWO, row(5000900, 1, 300, 'server')]
+  const home = busyMachine(t, `case "$*" in *-E*) exec sleep 2;; esac\nsleep 2\ncat <<'END'\n${rows.join('\n')}\nEND`)
+  record(home, 'mine', { claudePid: A })
+  assert.equal(loadNote('mine'), '')
+})
+
+test('each session is told only of the runs its own ended agents left, and counts what runs in its run folder', { skip: process.platform === 'win32' }, (t) => {
+  const home = busyMachine(t, 'exit 1')
+  const runA = bound(home, 'aa', A)
+  const runB = bound(home, 'bb', B)
+  const rows = [...TWO, orphan(5000301, CORES * 100, runA), orphan(5000401, 200, runB)]
+  const bin = process.env.PATH.split(':')[0]
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing(rows)}\n`)
+  const a = loadNote('aa')
+  assert.match(a, /pid 5000301\. /)
+  assert.doesNotMatch(a, /5000401/)
+  // Linux takes cpu from /proc, where these processes do not exist
+  if (process.platform === 'darwin') {
+    assert.ok(a.includes(`Cores in use: yours ${CORES}, another session 2, no session's 0.`), a)
+    assert.equal(loadNote('bb'), '')
+  }
+})
+
+test('a record older than the process now holding its pid is another session, long gone', { skip: process.platform === 'win32' }, (t) => {
+  const home = busyMachine(t, 'exit 1')
+  const old = bound(home, 'aa-gone', A)
+  const anHourAgo = new Date(Date.now() - 3600_000)
+  fs.utimesSync(sessionFile(home, 'aa-gone'), anHourAgo, anHourAgo)
+  record(home, 'mine', { claudePid: A }) // written since that process started, as after a resume or a compaction
+  record(home, 'other', { claudePid: B })
+  const bin = process.env.PATH.split(':')[0]
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing([row(A, 1, 50, 'claude'), row(B, 1, 50, 'claude'), orphan(5000301, 100, old)])}\n`)
+  for (const id of ['mine', 'aa-gone']) assert.doesNotMatch(loadNote(id), /5000301/, id)
+  loadNote('other', { launch: true })
+  const log = fs.readFileSync(`${home}/load.log`, 'utf8')
+  assert.doesNotMatch(log, /aa-gone/)
+  if (process.platform === 'darwin') assert.match(log, / mine=0\.5 /)
 })
