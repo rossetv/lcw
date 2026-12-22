@@ -133,15 +133,15 @@ export function look({ sessionId, now }) {
   mustBe(sessionId)
   const seen = readJson(seenFile()) ?? { sessions: {}, runs: {}, repos: {}, machine: {}, lookedAt: now }
   const found = others(sessionId)
-  if (!found) return 'the processes could not be listed'
-  const { sessions, procs, live } = found
+  // without the list of processes nothing is known of the sessions, but the machine is still looked at
+  const { sessions, procs, live } = found ?? { sessions: [] }
   const values = privateValues()
   const trips = []
   const calls = []
   const card = []
   const parts = []
   const shown = new Set()
-  const regular = now - seen.lookedAt >= LOOK_EVERY_MS
+  const regular = !!found && now - seen.lookedAt >= LOOK_EVERY_MS
 
   for (const s of sessions) {
     const was = seen.sessions[s.id] ??= { seenAt: now }
@@ -173,16 +173,17 @@ export function look({ sessionId, now }) {
         || (!s.run && !at.agents ? 'nothing running' : '') || `${at.agents} agent${at.agents === 1 ? '' : 's'} at work${was.landedAt ? `, last finished ${duration(Math.max(0, now - was.landedAt))} ago` : ''}`,
     })
   }
-  for (const id of Object.keys(seen.sessions)) if (!sessions.some((s) => s.id === id)) delete seen.sessions[id]
+  if (found) for (const id of Object.keys(seen.sessions)) if (!sessions.some((s) => s.id === id)) delete seen.sessions[id]
 
   const figures = readMachine()
-  const machine = judgeMachine(figures, seen.machine, now, sessions.some((s) => s.run?.state.status === 'running'))
+  const machine = judgeMachine(figures, seen.machine, now, !found || sessions.some((s) => s.run?.state.status === 'running'))
   seen.machine = machine.keep
   const said = Object.fromEntries(sessions.map((s) => [s.name, seen.sessions[s.id].personAt ?? 0]))
-  calls.push(...aboutRuns(seen.runs, sessions, said, now), ...machine.calls.map((c) => ({ key: `machine:${c.kind}:${now}`, urgent: true, text: c.text })))
+  if (found) calls.push(...aboutRuns(seen.runs, sessions, said, now))
+  calls.push(...machine.calls.map((c) => ({ key: `machine:${c.kind}:${now}`, urgent: true, text: c.text })))
   const strained = machine.trips.length > 0
   const words = machine.trips.map((t) => `The machine: ${t.text}.`)
-  if (strained) words.push(`Heaviest: ${heaviest(sessions, procs, live).join('; ')}.`)
+  if (strained && found) words.push(`Heaviest: ${heaviest(sessions, procs, live).join('; ')}.`)
   if (machine.trips.some((t) => t.kind === 'disk')) words.push('Left behind on the disk:', ...leftoverLines(readJson(leftoversFile())?.places))
 
   const resting = atItsMark(sessionId, now)
@@ -196,7 +197,7 @@ export function look({ sessionId, now }) {
     for (const c of calls) raise(whip, c, now)
     // what caused a call has gone: the box goes with it
     const stands = new Set(calls.map((c) => c.key))
-    for (const c of whip.calls ?? []) if (['open', 'taken'].includes(c.state) && /^(failed|prompt|ask|undriven|ready):/.test(c.key) && !stands.has(c.key)) c.state = 'cleared'
+    if (found) for (const c of whip.calls ?? []) if (['open', 'taken'].includes(c.state) && /^(failed|prompt|ask|undriven|ready):/.test(c.key) && !stands.has(c.key)) c.state = 'cleared'
     // a phone is not rung at night for what can wait, nor for a second thing that waits while a first one does
     const up = now - Math.max(...Object.values(said), 0) < 2 * HOUR || (new Date(now).getHours() >= 8 && new Date(now).getHours() < 22)
     const ringing = openCalls(whip).some((c) => c.waits && c.push)
@@ -218,7 +219,7 @@ export function look({ sessionId, now }) {
       }
     }
   })
-  writeNext({ card: { at: now, sessions: card, machine: strained || machine.keep.told.load || machine.keep.told.memory ? `the machine is strained: load ${Math.round(figures.load)} on ${figures.cores} cores` : '', resting } })
+  writeNext({ card: { at: now, sessions: found ? card : readJson(nextFile(home()))?.card?.sessions ?? [], machine: strained || machine.keep.told.load || machine.keep.told.memory ? `the machine is strained: load ${Math.round(figures.load)} on ${figures.cores} cores` : '', resting } })
   writeJson(seenFile(), seen)
   measureLater(figures, now)
   return ''

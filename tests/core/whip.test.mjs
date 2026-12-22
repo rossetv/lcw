@@ -244,6 +244,23 @@ test('a run whose session has gone calls the person after ten minutes; a paused 
   assert.match(calls()[0], /"The shop importer" is unfinished, in Build/)
 })
 
+test('a machine too busy to list its processes is still watched, and no run is taken for one nobody drives', () => {
+  world()
+  lookAt(1)
+  const path = process.env.PATH
+  const bin = tmp('bin')
+  fs.writeFileSync(`${bin}/ps`, '#!/bin/sh\nexit 1\n', { mode: 0o755 })
+  const calm = process.env.LCW_MACHINE
+  try {
+    process.env.PATH = `${bin}:${path}`
+    process.env.LCW_MACHINE = JSON.stringify({ load: 90, cores: 10, memory: 1 })
+    lookAt(2, 8, 13)
+  } finally { process.env.PATH = path; process.env.LCW_MACHINE = calm }
+  assert.match(wake(), /The machine: load 90 on 10 cores for over ten minutes/)
+  assert.deepEqual(calls(), [])
+  assert.equal(readJson(nextFile(home)).card.sessions.length, 2)
+})
+
 test('at night the phone rings only for what cannot wait', () => {
   world({ shop: { asks: [{ n: 1, text: 'May I merge?', at: at(NOON - 60 * MIN) }] } })
   assert.equal(record().calls[0].push, true, 'at noon it rings')

@@ -44,11 +44,12 @@ function transcriptOf(ids) {
   return best
 }
 
-/** The other open sessions: [{ id, pid, name, file, run }], and the machine's processes they were found in. */
+/** The other open sessions: [{ id, pid, name, file, run }], and the machine's processes they were found in; null when those could not be listed. */
 export function others(me) {
   const listed = Date.now()
   let procs = []
-  try { procs = processes() } catch { return null }
+  // nobody waits for the look, and the list comes slowest when the machine is overloaded: when the look matters most
+  try { procs = processes(Date.now() + 20_000) } catch { return null }
   const live = liveSessions(claudeStarts(procs, listed))
   const sessions = []
   for (const [pid, { ids, runDirs }] of live) {
