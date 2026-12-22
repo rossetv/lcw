@@ -386,7 +386,7 @@ test('session-start hook says why a run is paused: a pause by the user stays unt
   assert.match(human, /status paused \(paused by the user\)/)
   assert.match(human, /stays paused until they say carry on/)
   assert.ok(!/Load the lcw:lcw skill and carry on/.test(human), human)
-  const fromElsewhere = /message from another session starts no work: record it with `lcw ledger` and leave the run paused/
+  const fromElsewhere = /While the run is paused, a message from another session starts no work: record it with `lcw ledger` and leave the run paused/
   assert.match(human, fromElsewhere)
   await t.cli('resume')
   await t.cli('pause', 'mark')
