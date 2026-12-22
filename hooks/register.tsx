@@ -1639,8 +1639,9 @@ export const register: Register = (on) => {
     return next(e)
   })
 
-  // The Artifact tool's definition is as large as every other tool's together and seldom used: it waits behind tool search, for the session and its agents.
-  on('tool.describe', { tool: 'Artifact' }, async ($, e, next) => ({ ...(await next(e)), isDeferred: true }))
+  // The artifact tools' definitions are as large as every other tool's together and seldom used: they wait behind tool search, for the
+  // session and its agents. Claude Code has them as one tool, Artifact, or as the tools of its claude-artifacts server.
+  on('tool.describe', { tool: /^(Artifact$|mcp__claude-artifacts__)/ }, async ($, e, next) => ({ ...(await next(e)), isDeferred: true }))
 
   // An ended session's marker is lowered and stays down: after a /clear the process goes on under a new id.
   on('session.end', async ($, e, next) => {
