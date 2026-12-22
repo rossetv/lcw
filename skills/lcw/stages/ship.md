@@ -6,7 +6,7 @@ The draft pull request is what the human comes back to, so you write its text yo
 
 ## The text
 
-Load the `lcw:pull-request` skill with the Skill tool and write the pull request as it says, from the brainstorm, the spec and the ledger: What, Why, How and Scope, in that order, each short, What and How each with its picture, then Check, only when a decision is risky or one they might regret, as the skill says.
+Load the `lcw:pull-request` skill with the Skill tool and write the pull request as it says, from the brainstorm, the spec and the ledger: What, Why, How and Scope, in that order, each short, What and How each with its picture, then Check, only when a decision is risky or one they might regret, as the skill says. The worker drawing the pictures was launched as the review ended (stages/review.md). Unless the ledger says they are ready, wait for its report; launch one now only if the ledger names none, or the one it names is gone.
 
 Save it in a temporary file for `--body-file`, and record the counts for the status bar:
 
@@ -19,10 +19,12 @@ lcw set closing.decisionsToCheck=<n> closing.parked=<n>
 ## With a GitHub remote
 
 ```
-git push -u origin lcw/<name>
+git -C <worktree> push -u origin lcw/<name>
 gh pr create --draft --head lcw/<name> --base <default branch> --title "<title>" --body-file <file>
 lcw finish --pr <url>
 ```
+
+Push from the worktree, as above: a pre-push hook of the repository's checks the files of the folder git runs in, and the main checkout holds another branch's.
 
 Write the title in the run's commit convention too: a repository that squashes its pull requests makes the title the commit message.
 
@@ -60,7 +62,7 @@ A wave in Ship holds: its review has passed and its closures are checked, and it
 1. Wait until every earlier open wave's final checks have passed (it is at merging, or has shipped) and no worker is committing to this wave: every worker of the wave has reported, and its head is settled. `lcw wave step "final checks"` refuses while an earlier wave's have not passed.
 2. Take in the wave before again, `lcw wave take --wave <n>` (when it refuses, naming `lcw wave take --wave <m>`, run that first, once every worker of wave m has reported; it also refuses while one of that wave's tasks runs), resolving a conflict as stages/review.md says, its resolution checked by a reviewer as it says there before step 3 (after a compaction, the ledger line `lcw wave take` wrote for the conflict says it waits for one); a wrong one goes back to a worker, and the reviewer checks again. Check with `git -C <its worktree> status` that everything is committed; if it is not, launch a worker to sort it out.
 3. `lcw wave step "final checks" --wave <n>`. It records the head the checks run on and prints it. It works while the wave is still in Review too, for checks launched alongside a round you expect to be the last (stages/review.md): `lcw wave step merging` then takes the wave into Ship itself, by the rules of `lcw stage Ship`.
-4. Whole suites running side by side slow each other and the whole machine, so prefer to start this when no other wave's final checks are running, and wait while `lcw` says "machine busy". Launch one reviewer agent (Sonnet, medium) with that commit, briefed as the reviewer who runs the suites in stages/review.md: the test suites and the repository's own checks, the checks tied to a shared service included, in a throwaway worktree at that commit, against charter.md's baseline. Where the charter counts the pull requests' checks, or a batch's one run, as the whole-suite run, it runs only what the charter left for this machine.
+4. Whole suites running side by side slow each other and the whole machine, so prefer to start this when no other wave's final checks are running, and wait while `lcw` says "machine busy". Launch one reviewer agent (Sonnet, medium) with that commit, briefed as the reviewer who runs the suites in stages/review.md: the test suites and the repository's own checks, the checks tied to a shared service included, in a throwaway worktree at that commit, against charter.md's baseline. Where the charter counts the pull requests' checks, or a batch's one run, as the whole-suite run, it runs only what the charter left for this machine. Where the wave opens a pull request that will have pictures (`lcw:pull-request`, In a sweep), launch their worker in the same go, or once the round is in where one is still out, unless the wave's ledger names one already: `lcw ledger --wave <n> "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. If a later fix changes what a picture shows, tell that worker once the fix has passed, and write the "being drawn" line again.
 5. When they pass, `lcw wave step merging --wave <n>`. If it refuses because the head moved, that run does not count: wait until the head settles, and run them again from step 2. Only where the suites in fact ran on the new head and passed there, as when the base branch was merged in after the head was recorded, is the new head recorded as it stands: `lcw wave step "final checks" --wave <n>`, a ledger line that says why, then `lcw wave step merging --wave <n>`. A commit made after the suites ran, a closure's or a formatter's included, never counts: run them again.
 
 **When they fail**, the wave goes back: `lcw ledger --wave <n> "final checks failed: <what>"`, then `lcw stage Build --wave <n>` and fix tasks as stages/review.md says under Judging, or `lcw stage Review --wave <n>` when a reviewer must find the cause first. It is fixed and reviewed again, and when that review passes, the closures reviewer checks its closures again, after a worker corrects any the fixes made wrong.
@@ -76,7 +78,7 @@ Sending a wave back, or running its final checks again, clears the final checks 
 **Stacked, or merged as it goes.** The wave pushes its own branch, never `lcw/<name>`, which these two never push, and pushes it and opens its pull request only once every earlier wave has shipped. Write the text as above, from charter.md, the wave's fixes in findings.md and the ledger, then:
 
 ```
-git push -u origin lcw/<name>-wave-<n>
+git -C <the wave's worktree> push -u origin lcw/<name>-wave-<n>
 gh pr create --draft --head lcw/<name>-wave-<n> --base <base> --title "<title>" --body-file <file>
 lcw wave shipped --wave <n> --pr <number>
 ```

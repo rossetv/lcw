@@ -128,7 +128,7 @@ test('sweep-only commands are refused in a build', async () => {
   const state = `${/^folder: (.+)$/m.exec(started.out)[1]}/state.json`
   for (const a of [['task', 'add', 'T1', 'x'], ['req', 'add', 'R1', 'one']]) await cli(a, o)
   const before = fs.readFileSync(state, 'utf8')
-  for (const a of [['hunt', '--fix', '1'], ['wave', 'add', '2'], ['merge', '1'], ['task', 'T1', 'dropped'], ['req', 'R1', 'partial'], ['stop', '--pr', 'https://github.com/a/b/pull/1']]) {
+  for (const a of [['hunt', '--fix', '1'], ['wave', 'add', '2'], ['merge', '1'], ['req', 'R1', 'partial'], ['stop', '--pr', 'https://github.com/a/b/pull/1']]) {
     assert.equal((await cli(a, o)).code, 1, a.join(' '))
   }
   assert.equal(fs.readFileSync(state, 'utf8'), before, 'the refusals changed nothing')

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { tmp, makeRepo, git, cli } from './helpers.mjs'
+import { tmp, makeRepo, git, cli, begin } from './helpers.mjs'
 import { sweep, hunting, shipping, commit, overlapping, bothShipping } from './sweep-kit.mjs'
 
 test('status prints every open wave with its stage, round, worktree, review range and own lists', async () => {
@@ -190,6 +190,17 @@ test('wave shipped is refused when the sweep\'s branch cannot fast-forward to th
   assert.equal((await t.cli('wave', 'shipped')).code, 1)
   assert.equal(git(t.repo, 'rev-parse', 'lcw/tidy'), aside)
   assert.equal(t.state().sweep.waves[0].status, 'running')
+})
+
+test('a task whose problem was not real is dropped in a build too, and counts as neither left nor parked', async () => {
+  const t = await begin('b')
+  await t.cli('task', 'add', 'F1', 'a fix')
+  await t.cli('task', 'F1', 'running')
+  const r = await t.cli('task', 'F1', 'dropped')
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.state().tasks[0].status, 'dropped')
+  await t.cli('stage', 'Build')
+  assert.doesNotMatch((await t.cli('status')).out, /parked/)
 })
 
 test('task dropped is a task status in a sweep', async () => {
