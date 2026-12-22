@@ -30,4 +30,4 @@ export function openCalls(whip: Whip | null | undefined): WhipCall[]
 export function phoneText(call: WhipCall): string
 export function resetDue(facts: { tokens?: number; warm?: boolean; floor?: number; repliedAt?: number; now: number }): boolean
 export function callBox(calls: { n: number; name?: string; text: string }[] | undefined): Banner | null
-export function whipRows(card: WhipCard | null | undefined, whip: Whip, cols: number, now: number, maxRows?: number): Row[]
+export function whipRows(card: WhipCard | null | undefined, whip: Whip, cols: number, now: number, maxRows?: number, held?: boolean): Row[]

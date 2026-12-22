@@ -19,13 +19,18 @@ const ATTRIBUTION = /^\s*Co-Authored-By:.*\b(?:Claude|Anthropic)\b|Generated wit
 /** The values listed as private, in lower case; shorter ones than four letters would match everywhere. */
 export const privateValues = () => (readText(privateFile()) ?? '').split('\n').map((l) => l.trim().toLowerCase()).filter((l) => l.length >= 4 && !l.startsWith('#'))
 
+/** Whether a text holds one of these values as a word of its own, not as part of a longer one. */
+export const holds = (text, values) => {
+  const low = text.toLowerCase()
+  return values.some((v) => low.includes(v) && new RegExp(`(?<![\\p{L}\\p{N}])${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'u').test(low))
+}
+
 /** What is wrong with a text: 'a token or key', 'a private value', 'a path of this machine', or null. Never the value itself. */
-export function leakIn(text, { values = [], open = true, paths = true } = {}) {
+export function leakIn(text, { values = [], open = true } = {}) {
   if (TOKENS.some((t) => t.test(text))) return 'a token or key'
   if (!open) return null
-  const low = text.toLowerCase()
-  if (values.some((v) => low.includes(v))) return 'a value listed as private'
-  return paths && text.includes(`${os.homedir()}/`) ? 'a path of this machine' : null
+  if (holds(text, values)) return 'a value listed as private'
+  return text.includes(`${os.homedir()}/`) ? 'a path of this machine' : null
 }
 
 /** One commit of `git log --format=raw -p` output: { sha, signed, committer, message, files: [[name, added lines]] }. */
@@ -50,32 +55,33 @@ export function parseCommits(raw) {
 export function wrongWith(commit, { values, open, signs }) {
   const at = commit.sha.slice(0, 9)
   const inMessage = leakIn(commit.message, { values, open })
-  if (inMessage) return { kind: 'leak', text: `commit ${at} has ${inMessage} in its message` }
+  if (inMessage) return { kind: 'leak', what: inMessage, text: `commit ${at} has ${inMessage} in its message` }
   for (const [name, added] of commit.files) {
     const found = leakIn(added, { values, open })
-    if (found) return { kind: 'leak', text: `commit ${at} adds ${found} in ${name}` }
+    if (found) return { kind: 'leak', what: found, text: `commit ${at} adds ${found} in ${name}` }
   }
   if (ATTRIBUTION.test(commit.message)) return { kind: 'attribution', text: `commit ${at} says an AI wrote it` }
   if (signs && !commit.signed) return { kind: 'unsigned', text: `commit ${at} is not signed, and this repository signs its commits` }
   return null
 }
 
-const git = (root, ...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', timeout: 10_000, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] })
-const quiet = (root, ...args) => { try { return git(root, ...args).trim() } catch { return '' } }
+const git = (root, more, ...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', timeout: 10_000, maxBuffer: 64 * 1024 * 1024, stdio: ['pipe', 'pipe', 'ignore'], ...more })
+const quiet = (root, more, ...args) => { try { return git(root, more, ...args).trim() } catch { return '' } }
 
 /**
  * The commits made here since the branches stood at `tips`, judged: { wrong: [{kind, text}], tips }. The first look at
  * a repository only notes where its branches stand. open: the repository is public, or nobody knows.
  */
 export function newCommits(root, tips, { open }) {
-  const now = quiet(root, 'for-each-ref', '--format=%(objectname)', 'refs/heads').split('\n').filter(Boolean)
+  const now = quiet(root, {}, 'for-each-ref', '--format=%(objectname)', 'refs/heads').split('\n').filter(Boolean)
   const fresh = [...new Set(now)].filter((t) => !tips?.includes(t))
   if (!tips || !fresh.length) return { wrong: [], tips: now }
-  const known = tips.filter((t) => quiet(root, 'cat-file', '-t', t) === 'commit')
-  const me = quiet(root, 'config', 'user.email')
-  const signs = quiet(root, 'config', '--type=bool', 'commit.gpgsign') === 'true'
+  // a tip may be gone since, and git refuses a whole list for one it does not know
+  const known = quiet(root, { input: tips.join('\n') }, 'cat-file', '--batch-check').split('\n').filter((l) => / commit /.test(l)).map((l) => l.split(' ')[0])
+  const me = quiet(root, {}, 'config', 'user.email')
+  const signs = quiet(root, {}, 'config', '--type=bool', 'commit.gpgsign') === 'true'
   let raw = ''
-  try { raw = git(root, 'log', '--no-merges', '--max-count=200', '--format=raw', '-p', '--unified=0', '--no-color', '--no-ext-diff', '--no-textconv', ...fresh, '--not', ...known) } catch { return { wrong: [], tips } }
+  try { raw = git(root, {}, 'log', '--no-merges', '--max-count=200', '--format=raw', '-p', '--unified=0', '--no-color', '--no-ext-diff', '--no-textconv', ...fresh, '--not', ...known) } catch { return { wrong: [{ kind: 'unread', what: 'unread', text: 'its new commits could not be read, so nobody has looked for private data in them' }], tips: now } }
   const values = privateValues()
   return { wrong: parseCommits(raw).filter((c) => !me || c.committer === me).map((c) => wrongWith(c, { values, open, signs })).filter(Boolean), tips: now }
 }
@@ -83,11 +89,12 @@ export function newCommits(root, tips, { open }) {
 /** What is wrong with the text a shell command publishes on GitHub, its own words or the file it takes them from; null when nothing is. */
 export function wrongPublished(command, cwd, { values, open }) {
   if (!/\bgh\s+(pr|issue|release)\s+(create|edit|comment|review)\b/.test(command)) return null
-  let body = ''
+  // what it says itself, in its title and body, and the files it takes them from; not the repository and paths it names
+  let body = [...command.matchAll(/(?:--title|--body|--notes|\s-[tbn])[ =](?:"((?:[^"\\]|\\.)*)"|'([^']*)')/g)].map((m) => m[1] ?? m[2])
+    .concat([...command.matchAll(/<<-?\s*(['"]?)(\w+)\1[^\n]*\n([\s\S]*?)\n\s*\2\b/g)].map((m) => m[3])).join('\n')
   for (const m of command.matchAll(/(?:--body-file|--notes-file|-F)[ =]["']?([^\s"']+)/g)) {
     try { body += fs.readFileSync(path.resolve(cwd || '/', m[1]), 'utf8').slice(0, 256 * 1024) } catch {}
   }
-  // the command names files of this machine that it does not publish
-  const found = leakIn(body, { values, open }) ?? leakIn(command, { values, open, paths: false })
-  return found ? `a text published on GitHub has ${found}` : null
+  const found = leakIn(body, { values, open })
+  return found ? { kind: 'leak', what: found, text: `a text published on GitHub has ${found}` } : null
 }

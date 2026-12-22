@@ -12,10 +12,10 @@ import { readMoney } from './money.mjs'
 import { readSessionQuota } from './quota-session.mjs'
 import { claudeAlive } from './awake.mjs'
 import { clearPlace, judgeMachine, leftoverLines, measureLeftovers, readMachine } from './machine.mjs'
-import { privateFile, privateValues } from './leaks.mjs'
+import { holds, privateFile, privateValues } from './leaks.mjs'
 import { findRun } from './runs.mjs'
 import { home, readJson, readText, writeAtomic, writeJson } from './store.mjs'
-import { added, claudeSaid, personSaid } from './transcript.mjs'
+import { claudeSaid, eachLine, personSaid } from './transcript.mjs'
 import { COMMIT_MS, aboutRuns, heaviest, judgeSession, lookPart, others, quoted, readCommits, readSession, repoOf, standing } from './whip-watch.mjs'
 
 const MIN = 60_000
@@ -26,6 +26,7 @@ const FOLLOW_MS = 20 * MIN
 const TALKING_MS = 10 * MIN
 const PER_SUBJECT = 2
 const PER_HOUR = 3
+const PER_DAY = 6
 const KEPT = 200
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
@@ -65,10 +66,13 @@ export function liveWhip() {
   return whip?.session && !whip.stoppedAt && claudeAlive(whip.pid) ? whip : null
 }
 
-/** /clear gives the same Claude Code a new session id: the Whip goes on under it. */
-export function followClear(sessionId) {
+/** The Whip goes on under the new session id a /clear gives it, and in the new process a resume gives it. */
+export function keepPlace(ids, source) {
   const pid = Number(process.env.CLAUDE_PID)
-  if (sessionId && pid && read().pid === pid && !read().stoppedAt) change((whip) => { whip.session = sessionId })
+  const was = read()
+  if (!pid || !ids[0] || !was.session || was.stoppedAt) return
+  if (source === 'clear' && was.pid === pid) change((whip) => { whip.session = ids[0] })
+  else if (ids.includes(was.session) && was.pid !== pid && !claudeAlive(was.pid)) change((whip) => { whip.pid = pid })
 }
 
 function mustBe(sessionId) {
@@ -108,6 +112,7 @@ function stop({ sessionId, now }) {
 
 /** Raises a call to the person, once for each key while it stands, and never for one they said to leave. */
 function raise(whip, { key, name = '', text, phone, urgent = false, waits = false }, now) {
+  if (isPrivate(`${name} ${phone ?? text}`)) phone = 'something needs you; it is in the Whip\'s box.'
   whip.calls ??= []
   if (whip.calls.some((c) => c.key === key && (c.state === 'open' || c.state === 'left' || c.state === 'taken'))) return null
   const n = (whip.calls.at(-1)?.n ?? 0) + 1
@@ -135,23 +140,30 @@ export function look({ sessionId, now }) {
   const calls = []
   const card = []
   const parts = []
+  const shown = new Set()
   const regular = now - seen.lookedAt >= LOOK_EVERY_MS
 
   for (const s of sessions) {
     const was = seen.sessions[s.id] ??= { seenAt: now }
+    // a repository new to GitHub, or to LCW, is asked about again
+    if (was.repo && !/^(public|private)$/.test(was.repo.face) && now - was.repoAt >= 10 * MIN) delete was.repo
+    if (!was.repo) was.repoAt = now
     const repo = was.repo ??= repoOf(s, readJson(`${process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`}/sessions/${s.pid}.json`)?.cwd)
     const own = readSession(was, s, now, { open: repo.open, values })
     if (!(repo.root in seen.repos) || now - (was.committedAt ?? 0) < COMMIT_MS) own.push(...readCommits(seen.repos, repo.root, repo.open))
     const at = standing(s.run, was, now)
     const judged = judgeSession(was, s, at, procs, now)
     was.wrong ??= {}
-    // a commit cannot be taken back by the next one: each kind is told once a day for each session
-    const wrong = own.filter((t) => !(now - (was.wrong[t.kind] ?? 0) < DAY) && (was.wrong[t.kind] = now))
+    // each thing is told once a day for each session, and counted in the look after that; a token or key every time
+    const wrong = own.filter((t) => {
+      if (t.what !== 'a token or key' && now - (was.wrong[t.what] ?? 0) < DAY) { was.fresh.odd[`again, ${t.what}`] = (was.fresh.odd[`again, ${t.what}`] ?? 0) + 1; return false }
+      return (was.wrong[t.what] = now)
+    })
     trips.push(...wrong.map((t) => ({ ...t, text: `${t.text}. The repository is ${repo.root}, ${repo.face}`, s })), ...judged.trips.map((t) => ({ ...t, s })))
     calls.push(...judged.calls.map((c) => ({ ...c, name: s.name })))
     if (regular) {
       const part = lookPart(was, s, at, judged.hour, judged.share, repo, now)
-      if (part) parts.push(part)
+      if (part) { parts.push(part); shown.add(s.id) }
     }
     const trouble = judged.calls[0] ?? (was.told.silent && { text: 'silent' }) ?? null
     const watch = was.told.waiting ? `agents waiting ${Math.round(judged.share * 100)}% of the time` : at.round >= 4 ? `review round ${at.round}` : ''
@@ -174,9 +186,11 @@ export function look({ sessionId, now }) {
   if (machine.trips.some((t) => t.kind === 'disk')) words.push('Left behind on the disk:', ...leftoverLines(readJson(leftoversFile())?.places))
 
   const resting = atItsMark(sessionId, now)
+  // at its mark no Claude is woken: what cannot be undone goes to the person instead
+  if (resting) calls.push(...trips.filter((t) => ['leak', 'protection'].includes(t.kind)).map((t) => ({ key: `rest:${t.what}:${now}`, name: t.s.name, text: `${t.text}. The Whip rests at its usage mark, so nobody has told it.`, phone: `${t.what}. The Whip rests at its usage mark.`, urgent: true })))
   if (regular) {
     seen.lookedAt = now
-    for (const was of Object.values(seen.sessions)) delete was.fresh
+    for (const s of sessions) if (shown.has(s.id)) delete seen.sessions[s.id].fresh
   }
   change((whip) => {
     for (const c of calls) raise(whip, c, now)
@@ -191,6 +205,7 @@ export function look({ sessionId, now }) {
     if (!resting) {
       const due = regular ? follow(whip, now) : []
       const lost = (whip.nudges ?? []).filter((n) => n.state === 'sending' && now - n.sentAt > 2 * MIN && !n.lost)
+      lost.push(...(whip.nudges ?? []).filter((n) => n.state === 'failed' && !n.lost))
       lost.forEach((n) => { n.lost = true })
       const taken = (whip.calls ?? []).filter((c) => ['taken', 'left'].includes(c.state) && !c.told)
       const text = wakeText({ trips, words, parts, due, lost, taken: regular || trips.length ? taken : [], regular, figures, now })
@@ -223,7 +238,7 @@ function wakeText({ trips, words, parts, due, lost, taken, regular, figures, now
     ...words,
     ...parts,
     ...due.map((n) => `Nudge ${n.n} to ${quoted(n.name, 60)} about ${quoted(n.about, 80)}, sent ${duration(now - n.sentAt)} ago. You expected: ${quoted(n.expect, 200)}. Did it happen? Then: lcw whip settle ${n.n} worked|ignored|wrong`),
-    ...lost.map((n) => `Nudge ${n.n} to ${quoted(n.name, 60)} may not have arrived. It is not sent again by itself.`),
+    ...lost.map((n) => `Nudge ${n.n} to ${quoted(n.name, 60)} ${n.state === 'failed' ? `was not delivered (${quoted(n.why, 120)})` : 'may not have arrived'}. It is not sent again by itself.`),
     ...taken.map((c) => `The person answered call ${c.n} (${quoted(c.text, 100)}): ${c.state === 'taken' ? 'they are on it' : 'leave it be'}.`),
   ].join('\n')
 }
@@ -248,7 +263,7 @@ const target = (word) => {
   return hits[0]
 }
 
-const isPrivate = (text) => privateValues().some((v) => text.toLowerCase().includes(v))
+const isPrivate = (text) => holds(text, privateValues())
 
 const same = (a, b) => a.toLowerCase().replace(/\W+/g, ' ').trim() === b.toLowerCase().replace(/\W+/g, ' ').trim()
 
@@ -266,6 +281,7 @@ function nudge({ sessionId, now, args: [word, flag], input }) {
     whip.nudges ??= []
     const mine = whip.nudges.filter((n) => n.session === s.id && n.state !== 'failed')
     if (mine.filter((n) => same(n.about, about) && now - n.at < DAY).length >= PER_SUBJECT) refuse(`You have told it about "${about}" twice. Its decision stands: if it matters, call the person to settle it ("lcw whip call ${s.id.slice(0, 8)}"), with both sides.`)
+    if (mine.filter((n) => now - n.at < DAY).length >= PER_DAY) refuse(`That is ${PER_DAY} nudges to it in a day already. If it still goes wrong, the person has to know: "lcw whip call ${s.id.slice(0, 8)}".`)
     if (!harm) {
       if (mine.filter((n) => now - n.at < HOUR).length >= PER_HOUR) refuse('That would be the fourth nudge to it in an hour. Wait, or call the person if it cannot.')
       if (state?.status === 'paused') refuse('Its run is paused, so there is nothing to nudge.')
@@ -276,7 +292,7 @@ function nudge({ sessionId, now, args: [word, flag], input }) {
     const n = (whip.nudges.at(-1)?.n ?? 0) + 1
     const whole = [`The Whip here, the session our user set to watch over the others. About ${about}:`, text,
       'Take it as possibly right and check it. Then act on it, or tell me no in one message with your reason: your decision stands until our user settles it. What our user set themselves is theirs to change, not mine or yours.'].join('\n\n')
-    whip.nudges.push({ n, session: s.id, name: s.name, about, expect, text: whole, harm, at: now, state: 'queued' })
+    whip.nudges.push({ n, session: s.id, name: s.name, about, expect, said: text, text: whole, harm, at: now, state: 'queued' })
     noteUseful(whip)
     // the box shows what was said; the phone only what it is about, which holds nothing private
     if (harm) raise(whip, { key: `harm:${n}`, name: s.name, text: `${about}: ${quoted(text, 260)} The Whip has told it.`, phone: `${about}. The Whip has told it.`, urgent: true }, now)
@@ -291,7 +307,7 @@ function mark({ sessionId, now, args: [n, state, ...why] }) {
   mustBe(sessionId)
   return change((whip) => {
     const nudge = whip.nudges?.find((x) => x.n === Number(n)) ?? refuse(`No nudge ${n}.`)
-    if (state === 'sending' && nudge.state !== 'queued') refuse(`Nudge ${n} is ${nudge.state} already.`)
+    if (({ sending: 'queued', sent: 'sending', failed: 'sending' })[state] !== nudge.state) refuse(`Nudge ${n} is ${nudge.state}, so it cannot be marked ${state}.`)
     nudge.state = state
     if (state === 'sending') nudge.sentAt = now
     if (state === 'failed') { nudge.why = why.join(' ').slice(0, 200) }
@@ -347,38 +363,41 @@ function note({ sessionId, args: [word], input }) {
 /** The person's own words in a session, newest last, from its whole transcript. */
 export function wordsIn(file, { since = 0, most = 60 } = {}) {
   const out = []
-  for (const line of added(file, 0, Infinity).lines) {
-    if (!line.includes('"human"') && !line.includes('"bridge"') && !line.includes('LCW: the person') && !line.includes('"answers"')) continue
+  const whole = eachLine(file, (line) => {
+    if (!line.includes('"human"') && !line.includes('"bridge"') && !line.includes('LCW: the person') && !line.includes('"answers"')) return
     try {
       const row = JSON.parse(line)
       const at = Date.parse(row.timestamp)
       if (at >= since) for (const text of personSaid(row)) out.push({ at, text })
     } catch {}
-  }
-  return out.slice(-most)
+  })
+  return whole ? out.slice(-most) : null
 }
 
 /** What the person said to this session since a time, each with what Claude answered it: [{ at, text, answer }]. */
 export function talkIn(file, since) {
   const talk = []
   let answering = false
-  for (const line of added(file, 0, Infinity).lines) {
+  eachLine(file, (line) => {
+    if (!/"type":"(?:user|assistant|attachment)"/.test(line)) return
     let row
-    try { row = JSON.parse(line) } catch { continue }
+    try { row = JSON.parse(line) } catch { return }
     const said = personSaid(row)
     if (said.length) {
       answering = Date.parse(row.timestamp) >= since
       if (answering) talk.push(...said.map((text) => ({ at: Date.parse(row.timestamp), text, answer: '' })))
     } else if (row.type === 'user' && row.origin?.kind) answering = false // a prompt of LCW's or another session's: what follows answers that
     else if (answering) for (const text of claudeSaid(row)) talk.at(-1).answer = text
-  }
+  })
   return talk
 }
 
 function words({ args: [word, ...find] }) {
   const s = target(word ?? '')
   const about = find.join(' ').toLowerCase()
-  const all = wordsIn(s.file, { most: Infinity }).filter((w) => !about || w.text.toLowerCase().includes(about))
+  const said = wordsIn(s.file, { most: Infinity })
+  if (!said) refuse('Its transcript could not be read to the end, so what the person said there is not known. Say nothing of it.')
+  const all = said.filter((w) => !about || w.text.toLowerCase().includes(about))
   return all.slice(-60).map((w) => `${new Date(w.at).toISOString().slice(0, 16).replace('T', ' ')} ${quoted(w.text, 700)}`).join('\n') || 'nothing found'
 }
 
@@ -397,7 +416,7 @@ function memory({ sessionId, now }) {
     `# Your rules\n\n${rules}`,
     `# What the person told you here\n\nYou have dealt with all of it. Keep to it; do none of it again.\n\n${told.map((w) => `- ${new Date(w.at).toISOString().slice(0, 16)} ${quoted(w.text, 900)}${w.answer ? `\n  You answered: ${quoted(w.answer, 300)}` : ''}`).join('\n') || 'Nothing beyond starting you.'}`,
     `# Your notes on each session\n\n${sessions.map((s) => `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)})\n${readText(noteFile(s.id)) ?? 'none yet'}`).join('\n\n') || 'no other session is open'}`,
-    `# Your nudges of the last day\n\n${nudges.map((n) => `- ${n.n}, ${quoted(n.name, 60)}, ${quoted(n.about, 80)}: ${n.outcome ?? n.state}`).join('\n') || 'none'}`,
+    `# Your nudges of the last day\n\n${nudges.map((n) => `- ${n.n}, ${quoted(n.name, 60)}, ${quoted(n.about, 80)}: ${n.outcome ?? `${n.state}. You said: ${quoted(n.said, 900)} You expected: ${quoted(n.expect, 200)}`}`).join('\n') || 'none'}`,
     `# Calls open with the person\n\n${openCalls(whip).map((c) => `- ${c.n}: ${quoted(c.text, 200)}`).join('\n') || 'none'}`,
   ].join('\n\n')
 }
@@ -411,7 +430,7 @@ const transcript = (id) => {
 function brief({ sessionId, now, args = [] }) {
   const whip = read()
   const own = transcript(sessionId)
-  const last = own ? wordsIn(own, { most: 2 }) : []
+  const last = (own && wordsIn(own, { most: 2 })) || []
   const from = Number(args[0]) > 0 ? now - Number(args[0]) * HOUR : Math.min(now - HOUR, last[0]?.at ?? now - 12 * HOUR)
   const lines = [`In the last ${duration(now - from)}:`]
   const waits = openCalls(whip).map((c) => `call ${c.n}${c.name ? `, ${quoted(c.name, 60)}` : ''}: ${c.text}`)

@@ -179,6 +179,7 @@ const S = {
   whipNext: null as WhipNext | null,
   whipLookedAt: -Infinity,
   whipBusy: false,
+  whipHeld: false,
   // What the Whip's context is reset to, held only while its own /compact runs; the tokens it held after the last reset, -1 until read.
   whipMemory: '',
   whipFloor: 0,
@@ -1531,7 +1532,11 @@ async function whipPass($: EngineInterface) {
       // Claude Code leaves it out when the person is at this terminal, where the box shows and rings.
       await $.tool.call({ tool: 'PushNotification', message: phoneText(c), status: 'proactive' } as any).catch(() => null)
     }
-    if (!whipIdle() || (await draft($)) !== '') return
+    const typed = (await draft($)) !== ''
+    // what the person left unsent in the prompt holds every wake back: the card says so
+    const held = typed && !!S.whipNext?.wake
+    if (held !== S.whipHeld) { S.whipHeld = held; S.dirty = true }
+    if (!whipIdle() || typed) return
     if (whip.naming && await whipCli($, ['named']) !== null) await $.command.run({ command: 'rename', args: 'The Whip' }).catch(() => null)
     const wake = S.whipNext?.wake
     if (!wake) return
@@ -1747,7 +1752,7 @@ export const register: Register = (on) => {
 
   // The Whip writes to another session only through lcw whip nudge, which keeps its limits; its own agents it may write to.
   on('session.send', async ($, e, next) => {
-    if (!S.whip || e.agentId || e.origin.kind !== 'model' || /^a[0-9a-f]{8,}$/.test(e.to) || S.agents.some((a) => a.id === e.to)) return next(e)
+    if (!S.whip || e.origin.kind !== 'model' || e.to === 'main' || /^a[0-9a-f]{8,}$/.test(e.to) || S.agents.some((a) => a.id === e.to)) return next(e)
     return { isDelivered: false, reason: 'The Whip writes to another session with "lcw whip nudge", which keeps count of what it said and why. Nothing was sent.' }
   })
 
@@ -1806,7 +1811,7 @@ export const register: Register = (on) => {
       const cols = e.props.bodyColumns
       const room = e.props.maxRows - TOP_GAP - (e.props.view.agentId ? 1 : 0)
       // Over a run's card the box is as wide as the card, which takes the whole width.
-      const watching = !run && S.whip && !e.props.hasSurvey ? whipRows(S.whipNext?.card, S.whip, cols, await $.clock.now(), room) : []
+      const watching = !run && S.whip && !e.props.hasSurvey ? whipRows(S.whipNext?.card, S.whip, cols, await $.clock.now(), room, S.whipHeld) : []
       let drawn = shown && !e.props.hasSurvey ? bannerRows(shown, cols, !!run || watching.length > 0, false, S.clicks) : []
       let banner = drawn
       if ((!run && !banner.length && !watching.length) || e.props.hasSurvey) {

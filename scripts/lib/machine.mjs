@@ -7,7 +7,7 @@ import { home, readJson } from './store.mjs'
 
 const GB = 1024 ** 3
 const say = (program, args, ms = 2000) => {
-  try { return execFileSync(program, args, { encoding: 'utf8', timeout: ms, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return '' }
+  try { return execFileSync(program, args, { encoding: 'utf8', timeout: ms, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'ignore'] }) } catch (e) { return typeof e.status === 'number' ? String(e.stdout ?? '') : '' }
 }
 
 /** Memory as macOS judges it (1 fine, 2 warning, 4 critical); on Linux the same steps from the share still available. */
@@ -103,7 +103,9 @@ const DU_MS = 60_000
 const sizeOf = (dir) => {
   const at = dir.replace(/^~(?=\/)/, os.homedir())
   if (!at || !fs.existsSync(at)) return 0
-  return (Number(say('du', ['-sk', at], DU_MS).split(/\s/)[0]) || 0) * 1024
+  // du still gives its total when it could not read a folder; with no figure at all it ran out of time
+  const kb = Number(say('du', ['-sk', at], DU_MS).split(/\s/)[0])
+  return kb ? kb * 1024 : null
 }
 
 /** The size docker gives its build cache, from `docker system df --format`. */
@@ -119,7 +121,7 @@ function finishedRuns() {
   for (const key of dirsIn(repos)) {
     for (const id of dirsIn(`${repos}/${key}/runs`)) {
       const dir = `${repos}/${key}/runs/${id}`
-      if (['finished', 'stopped'].includes(readJson(`${dir}/state.json`)?.status)) total += sizeOf(`${dir}/artifacts`)
+      if (['finished', 'stopped'].includes(readJson(`${dir}/state.json`)?.status)) total += sizeOf(`${dir}/artifacts`) ?? 0
     }
   }
   return total
@@ -129,11 +131,11 @@ const dirsIn = (dir) => { try { return fs.readdirSync(dir, { withFileTypes: true
 /** The places holding a gigabyte or more, largest first: [{ id, name, bytes, clears, note }]. It can take a minute. */
 export function measureLeftovers() {
   return PLACES.map((p) => ({ id: p.id, name: p.name, bytes: p.size ? p.size() : sizeOf(p.dir()), clears: !!p.clear, ...(p.note ? { note: p.note } : {}) }))
-    .filter((p) => p.bytes >= GB).sort((a, b) => b.bytes - a.bytes)
+    .filter((p) => p.bytes === null || p.bytes >= GB).sort((a, b) => (b.bytes ?? 0) - (a.bytes ?? 0))
 }
 
 export const leftoverLines = (list) => (list ?? []).map((p) =>
-  `${Math.round(p.bytes / GB)} GB ${p.name}: ${p.clears ? `\`lcw whip clear ${p.id}\`, on the person's yes` : p.note}`)
+  `${p.bytes === null ? 'Too much to size in a minute:' : `${Math.round(p.bytes / GB)} GB`} ${p.name}: ${p.clears ? `\`lcw whip clear ${p.id}\`, on the person's yes` : p.note}`)
 
 /** Clears one place with its own tool, and gives what it said. Throws when there is no such command or it fails. */
 export function clearPlace(id) {

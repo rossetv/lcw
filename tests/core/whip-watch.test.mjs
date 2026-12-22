@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { tmp } from './helpers.mjs'
 
 process.env.LCW_HOME = tmp('home')
+const { activityFile } = await import('../../lib/key.mjs')
 const { breaksProtection, judgeSession, lookPart, readLedger, standing } = await import('../../scripts/lib/whip-watch.mjs')
 
 const NOON = Date.parse('2026-12-01T12:00:00Z')
@@ -37,6 +39,21 @@ test('a run that has written nothing for 45 minutes wakes it once, with the proc
   assert.match(trip.text, /written anything for 46m.*pid 60 for 45m: "xcodebuild test"/)
   assert.deepEqual(more, [])
   assert.deepEqual(judge(was, session(), NOON + 60 * MIN).trips, [])
+})
+
+test('a run that waits on GitHub or on its merge is not silent', () => {
+  const s = session()
+  const procs = [{ pid: 60, ppid: 50, seconds: 3000, command: 'zsh -c x' }, { pid: 61, ppid: 60, seconds: 2990, command: 'node /p/scripts/lcw.mjs merge 4 --wait 60' }]
+  assert.deepEqual(judgeSession({ wroteAt: NOON }, s, standing(s.run, {}, NOON), procs, NOON + 50 * MIN).trips, [])
+})
+
+test('a permission prompt nobody answers calls the person; one answered long ago does not', () => {
+  fs.mkdirSync(`${process.env.LCW_HOME}/activity`, { recursive: true })
+  fs.writeFileSync(activityFile(process.env.LCW_HOME, 's'), JSON.stringify({ state: 'needs', at: NOON }))
+  const calls = (mainAt) => judge({ wroteAt: NOON + 19 * MIN, mainAt }, session(), NOON + 20 * MIN).calls.map((c) => c.text)
+  assert.match(calls(NOON)[0], /waited 20m for you to approve/)
+  assert.deepEqual(calls(NOON + 5 * MIN), [])
+  fs.rmSync(activityFile(process.env.LCW_HOME, 's'))
 })
 
 test('silence is no alarm where the run is paused, waits on the person or is still in the brainstorm', () => {

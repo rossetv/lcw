@@ -69,6 +69,12 @@ const agentFiles = (file) => {
 
 // Loops that ask GitHub or LCW whether something outside is done wait on that, not on this machine.
 const POLLS = /\bgh\s+(run|pr|api)\b|lcw\.mjs["']?\s+merge|--wait\b/
+/** Whether a session, or a command it started, is asking whether something outside is done. */
+const polling = (procs, pid) => {
+  const own = new Set([pid])
+  for (const p of [...procs].sort((a, b) => b.seconds - a.seconds)) if (own.has(p.ppid)) own.add(p.pid)
+  return procs.some((p) => p.pid !== pid && own.has(p.pid) && POLLS.test(p.command))
+}
 const kindOf = (command) => { const c = bare(command); return !waits(c) ? 'run' : POLLS.test(c) ? 'poll' : 'wait' }
 
 /** Whether a command, quotes and here-documents out, forces a protected branch or changes a repository's protection. */
@@ -150,6 +156,7 @@ export function readSession(was, s, now, { open: isOpen, values }) {
     const stat = fs.statSync(file, { throwIfNoEntry: false })
     if (!stat) continue
     if (files.includes(file)) was.wroteAt = Math.max(was.wroteAt ?? 0, stat.mtimeMs)
+    if (file === s.file) was.mainAt = stat.mtimeMs
     if (was.files[file] === undefined && first) {
       // the past is not judged, but where things stand is read from it
       was.files[file] = stat.size
@@ -183,9 +190,9 @@ const waveLedgers = (dir) => { try { return fs.readdirSync(`${dir}/waves`).map((
 
 function readCommand(was, command, cwd, { isOpen, values, trips, now }) {
   const broke = breaksProtection(command)
-  if (broke) trips.push({ kind: 'protection', text: broke })
+  if (broke) trips.push({ kind: 'protection', what: broke, text: broke })
   const leaked = wrongPublished(command, cwd, { values, open: isOpen })
-  if (leaked) trips.push({ kind: 'leak', text: leaked })
+  if (leaked) trips.push(leaked)
   const c = bare(command)
   if (/\bgit\b[^\n;&|]*\bcommit\b/.test(c)) was.committedAt = now
   if (/\bgit\b[^\n;&|]*\bpush\b|\bgh\s+(pr|issue|release)\s+(create|edit|comment)\b/.test(c)) was.fresh.published++
@@ -267,7 +274,7 @@ export function judgeSession(was, s, at, procs, now) {
   trip('waiting', !lately && hour.agents >= 3 && hour.active >= 60 && share >= 0.5, share < 0.35, () => (was.waitedAt = now) &&
     `its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes, ${hour.agents} agents). Most often in: ${hour.heads.map(([h, n]) => `${quoted(h, 110)} (${n}x)`).join('; ')}`)
   const quiet = now - (was.wroteAt ?? now)
-  const silent = atWork(s.run) && !at.asks.length && quiet >= SILENT_MS
+  const silent = atWork(s.run) && !at.asks.length && quiet >= SILENT_MS && !polling(procs, s.pid)
   trip('silent', silent, quiet < SILENT_MS, () => {
     const kids = childrenOf(procs, s.pid)
     return `neither it nor its agents have written anything for ${duration(quiet)}, and nothing waits on the person. ${kids.length ? `Its processes: ${kids.join('; ')}` : 'It has no process of its own running.'}`
@@ -275,7 +282,8 @@ export function judgeSession(was, s, at, procs, now) {
   const doing = readJson(activityFile(home(), s.id))
   const stands = now - (doing?.at ?? now) >= STANDS_MS
   if (doing?.state === 'failed' && stands) calls.push({ key: `failed:${s.id}:${doing.at}`, text: `It stopped on an error ${duration(now - doing.at)} ago (${doing.error ?? 'kind unknown'}) and has not carried on.` })
-  if (doing?.state === 'needs' && stands && s.run) calls.push({ key: `prompt:${s.id}:${doing.at}`, text: `It has waited ${duration(now - doing.at)} for you to approve something in its own window.` })
+  // the record outlives the answer, but a conversation that has gone on since is waiting on nobody
+  if (doing?.state === 'needs' && stands && s.run && (was.mainAt ?? 0) <= doing.at + 10_000) calls.push({ key: `prompt:${s.id}:${doing.at}`, text: `It has waited ${duration(now - doing.at)} for you to approve something in its own window.` })
   const ask = at.asks.find((a) => now - (Date.parse(a.at) || Number(a.at) || now) >= ASKED_MS)
   if (ask && running(s.run)) calls.push({ key: `ask:${s.run.state.id}:${ask.at}`, waits: true, phone: 'Work waits on your answer.', text: `Work waits on your answer: ${quoted(ask.text, 220)}` })
   return { trips, calls, hour, share }
@@ -323,12 +331,15 @@ export function flagsOf(was, s, at, hour, now) {
   return { lines: Object.values(flags), news }
 }
 
-/** One session's part of the regular look, or '' when nothing about it is new. */
+/**
+ * One session's part of the regular look, or '' when it did nothing to judge: the person's words alone are kept for the
+ * next one, since what matters is what the session makes of them.
+ */
 export function lookPart(was, s, at, hour, share, repo, now) {
   const n = was.fresh ?? fresh()
   const { lines: flags, news } = flagsOf(was, s, at, hour, now)
   const odd = Object.entries(n.odd).map(([name, times]) => `${name}${times > 1 ? ` (${times} times)` : ''}`)
-  if (!(n.person.length || n.decided.length || n.landed || odd.length || news || (n.published && repo.open))) return ''
+  if (!(n.decided.length || n.landed || odd.length || news || (n.published && repo.open))) return ''
   const clock = (t) => new Date(t).toTimeString().slice(0, 5)
   const run = s.run ? `${s.run.state.sweep ? 'sweep' : 'build'} ${quoted(s.run.state.title ?? s.run.state.name, 80)}, ${at.stage}, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work. Records: ${s.run.dir}` : 'no LCW run'
   const lines = [

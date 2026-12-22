@@ -51,9 +51,12 @@ test('commits that were there before, and those of others, are not judged', () =
 
 test('a pull request\'s text is judged by its words and its body file, not by where that file lies', () => {
   const dir = tmp('body')
-  const say = (text) => { fs.writeFileSync(`${dir}/body.md`, text); return wrongPublished(`cd ${os.homedir()}/x && gh pr create --title "New" --body-file ${dir}/body.md`, dir, { values: ['elm street 12'], open: true }) }
-  assert.equal(say('All good'), null)
+  const say = (text) => { fs.writeFileSync(`${dir}/body.md`, text); return wrongPublished(`cd ${os.homedir()}/x && gh pr create --title "New" --body-file ${dir}/body.md -R elm/shop`, dir, { values: ['elm street 12', 'elm'], open: true })?.text ?? null }
+  assert.equal(say('All good'), null, 'the repository it names is no part of what it publishes')
+  assert.equal(say('The helmet and the realm'), null, 'a value inside a longer word is another word')
   assert.match(say('Tested at Elm Street 12'), /a value listed as private/)
   assert.match(say(`See ${os.homedir()}/notes.md`), /a path of this machine/)
+  const heredoc = 'gh pr comment 5 --body "$(cat <<\'EOF\'\nIt says "Elm Street 12" there\nEOF\n)"'
+  assert.match(wrongPublished(heredoc, dir, { values: ['elm street 12'], open: true }).text, /a value listed as private/)
   assert.equal(wrongPublished('gh pr view 5 # Elm Street 12', dir, { values: ['elm street 12'], open: true }), null)
 })

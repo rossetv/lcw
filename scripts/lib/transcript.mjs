@@ -25,6 +25,30 @@ export function added(file, from, most = MOST_BYTES) {
   }
 }
 
+/**
+ * Gives every whole line of a file to `each`, a few megabytes at a time: a transcript can be longer than the longest
+ * string there is. False when the file could not be read to its end.
+ */
+export function eachLine(file, each) {
+  let fd
+  try {
+    fd = fs.openSync(file, 'r')
+    const chunk = Buffer.alloc(4 * 1024 * 1024)
+    let rest = Buffer.alloc(0)
+    for (let got; (got = fs.readSync(fd, chunk, 0, chunk.length, null)) > 0;) {
+      const bytes = Buffer.concat([rest, chunk.subarray(0, got)])
+      let from = 0
+      for (let end; (end = bytes.indexOf(10, from)) >= 0; from = end + 1) if (end > from) each(bytes.toString('utf8', from, end))
+      rest = Buffer.from(bytes.subarray(from))
+    }
+    return true
+  } catch {
+    return false
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd)
+  }
+}
+
 const texts = (content) => (typeof content === 'string' ? [content] : (Array.isArray(content) ? content : []).filter((b) => b?.type === 'text').map((b) => String(b.text ?? '')))
 const own = (text) => text.replace(/<system-reminder[\s\S]*?<\/system-reminder[^>]*>/g, '').trim()
 
@@ -35,7 +59,7 @@ export function personSaid(row) {
   if (row.type === 'user' && row.toolUseResult?.answers && typeof row.toolUseResult.answers === 'object') {
     return Object.entries(row.toolUseResult.answers).map(([asked, answer]) => `(asked "${asked}") ${answer}`)
   }
-  if (kind === 'human') return texts(sent ? sent.prompt : row.message?.content).map(own).filter((t) => t && !t.startsWith('<'))
+  if (kind === 'human' || kind === 'bridge') return texts(sent ? sent.prompt : row.message?.content).map(own).filter((t) => t && !t.startsWith('<'))
   if (kind === 'plugin' && row.type === 'user') {
     return texts(row.message?.content).map(own).filter((t) => /\bLCW: the person (answered|pressed)\b/.test(t)).map((t) => t.slice(t.indexOf('LCW: ')))
   }

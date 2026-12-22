@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmp } from './helpers.mjs'
-import { added, bare, personSaid, waits } from '../../scripts/lib/transcript.mjs'
+import { added, bare, eachLine, personSaid, waits } from '../../scripts/lib/transcript.mjs'
 
 test('only whole lines added since the last look are read, and a half-written one is left for the next', () => {
   const file = `${tmp('log')}/a.jsonl`
@@ -23,10 +23,20 @@ test('after a long pause only the end of a large file is read, from a whole line
   assert.deepEqual(added(file, 0, 15).lines, ['third line'])
 })
 
+test('a transcript of many megabytes is given line by line and whole, and one that cannot be read is no empty one', () => {
+  const file = `${tmp('log')}/a.jsonl`
+  const lines = Array.from({ length: 9 }, (_, i) => `${i}é${'x'.repeat(1024 * 1024)}`)
+  fs.writeFileSync(file, `${lines.join('\n')}\n`)
+  const got = []
+  assert.equal(eachLine(file, (l) => got.push(l)), true)
+  assert.ok(got.length === 9 && got.every((l, i) => l === lines[i]))
+  assert.equal(eachLine(`${file}.gone`, () => {}), false)
+})
+
 test('the person\'s words are told from what LCW, another session or a command put in the conversation', () => {
   const user = (content, kind, more) => ({ type: 'user', message: { content }, origin: { kind }, ...more })
   const said = [
-    user('no more than two browsers', 'human'),
+    user('no more than two browsers', 'bridge'),
     { type: 'attachment', attachment: { type: 'queued_command', prompt: 'and keep it quiet', origin: { kind: 'human' } } },
     user([{ type: 'text', text: '<system-reminder>be brief</system-reminder>ship it' }], 'human'),
     user('x', undefined, { origin: undefined, toolUseResult: { answers: { 'Which one?': 'The blue one' } } }),

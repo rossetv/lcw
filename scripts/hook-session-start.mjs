@@ -15,7 +15,7 @@ import { sessionFile } from '../lib/key.mjs'
 import { openWaves } from '../lib/banner.mjs'
 import { toldFile } from '../lib/mark.mjs'
 import { copyStatusFiles, isCurrentInstall } from './lib/status-files.mjs'
-import { followClear, liveWhip } from './lib/whip.mjs'
+import { keepPlace, liveWhip } from './lib/whip.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 // a path as one shell word, so a folder with a space or a quote in it still runs
@@ -156,7 +156,7 @@ try {
   ids.forEach(noteClaudePid) // a resumed payload names two ids; either may be the live one
   try { sweepAfter(home(), claudeAlive) } catch {}
   try {
-    if (input.source === 'clear') followClear(ids[0])
+    keepPlace(ids, input.source)
     const whip = liveWhip()
     if (whip) lines.push(ids.includes(whip.session) ? 'This session is the Whip, which watches over the others: load the lcw:whip skill if its rules are not in this conversation.' : WHIP)
   } catch {}
