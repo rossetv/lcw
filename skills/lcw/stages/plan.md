@@ -42,7 +42,7 @@ If the spec lists approved examples, decide how Review will reach each of their 
 
 ## GitHub's checks
 
-In a Build, find out what GitHub's pull request checks run and record it in plan.md: the jobs that run the tests, by name; whether they work now, on the default branch and on recent pull requests, judged job by job and not by a run's overall colour; what they leave out, a job that skips draft pull requests included; and what else those workflows do, such as publishing or previews. They count only in a public repository, where they are free to run. Where they count and the test jobs work, the whole-suite run on the final head is theirs (stages/review.md).
+In a Build, find out what GitHub's pull request checks run and record it in plan.md: the jobs that run the tests, by name; whether they work now, on the default branch and on recent pull requests, judged job by job and not by a run's overall colour; what they leave out, a job that skips draft pull requests included; and what else those workflows do, such as publishing or previews. They count only in a public repository, where they are free to run. Where they count, the whole-suite run on the final head is theirs for the test jobs that work (stages/review.md). A test job that does not work is not named: it counts as left out, and its suite runs here.
 
 ## Write plan.md
 
