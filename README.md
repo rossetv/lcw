@@ -31,11 +31,15 @@ Clicks work only in Claude Code's fullscreen renderer, over SSH too. Unless you 
 
 A small change is just made when you say yes, with no run.
 
+Your open sessions treat each other as colleagues, in a run or not: they write to one another when something concerns the other, and agree who builds a piece both need. When the laptop is busy, a session using more than its share of it is told to hold back agents that test or drive a browser. It is a nudge; nothing is refused.
+
 ## How it works
 
 <p align="center">
   <img src="how.svg" width="830" alt="How LCW works. You say what you want. For one change, a Build: in Brainstorm Claude plays your intent back and you approve once, then a reviewer that saw nothing else reads the Spec cold and explains it back. For an open goal, a Sweep: you approve a Charter once, then probes hunt for problems, and nothing is fixed until a recipe shows it is real. Both then go on their own through Plan, Build, Review and Ship. Each task owns its files, each milestone is checked blind, and fresh reviewers check every requirement while the full suites run. It ends at a draft pull request for you to review. A Sweep goes back to Hunt until a round finds nothing. It stops at your usage mark, 75% of the week unless you raise it.">
 </p>
+
+Where a public repository's pull request checks run its tests, and those jobs work, a Build leaves those suites to GitHub. Its draft pull request then opens before the run is over, marked not ready until it is.
 
 <details>
 <summary><b>The full architecture</b></summary>
