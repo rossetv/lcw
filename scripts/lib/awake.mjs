@@ -42,13 +42,19 @@ export const alive = (pid) => {
   try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' }
 }
 
+/** Whether a command line is Claude Code's: its program (or the script node runs) is named claude. */
+export function isClaude(command) {
+  // the desktop app's path holds a space, where it must not be split
+  const [first, second] = command.trim().replaceAll('/Library/Application Support/', '/Library/ApplicationSupport/').split(/\s+/)
+  return /claude/i.test(/(^|\/)node(js)?$/.test(first) ? second || '' : first || '')
+}
+
 /** Whether pid is a running Claude Code process (pids get reused): its program (or the script node runs) is named claude. */
 export function claudeAlive(pid) {
   if (!alive(pid)) return false
   try {
     const out = execFileSync('ps', ['-ww', '-o', 'args=', '-p', String(pid)], { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] })
-    const [first, second] = out.trim().split(/\s+/)
-    return /claude/i.test(/(^|\/)node(js)?$/.test(first) ? second || '' : first || '')
+    return isClaude(out)
   } catch { return false }
 }
 

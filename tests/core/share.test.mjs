@@ -6,6 +6,7 @@ import { once } from 'node:events'
 import os from 'node:os'
 import { parsePs, owners, statTicks, envSession, noteText, trimmed, loadNote, coresBetween, psEnvironments, lsofFolders, marksOf, processes, folders } from '../../scripts/lib/share.mjs'
 import { sessionFile } from '../../lib/key.mjs'
+import { claudeAlive } from '../../scripts/lib/awake.mjs'
 import { fakeClaude, tmp } from './helpers.mjs'
 
 const PS = [
@@ -29,6 +30,17 @@ test('a process placed by its environment or folder takes its children with it, 
   assert.equal(found.get(301), 100)
   assert.equal(found.get(101), 100)
   assert.equal(found.has(500), false)
+})
+
+test('an app is no session\'s though it names a run folder, unless it is in the session\'s own tree', () => {
+  const ps = [
+    '  100     1  12.0 05:00 claude',
+    '  101   100  90.0 05:00 /Applications/Browser.app/Contents/MacOS/Browser --headless',
+    '  200     1  90.0 05:00 /Applications/Editor.app/Contents/MacOS/Editor /work/shop/.claude/worktrees/cart',
+  ].join('\n')
+  const found = owners(parsePs(ps), { claudes: new Set([100]), dirs: [{ dir: '/work/shop/.claude/worktrees/cart', pid: 100 }] })
+  assert.equal(found.get(101), 100)
+  assert.equal(found.has(200), false)
 })
 
 test('only the session id is read from an environment, and the last one, after the arguments', () => {
@@ -70,13 +82,13 @@ test('two readings of /proc give each process the cores it used between them, an
   assert.deepEqual([...coresBetween(before, after, 0.3)], [[1, 2], [2, 0], [3, 0]])
 })
 
-const names = new Map([[1, 'Payments'], [2, 'Export filters']])
 const used = (...pairs) => new Map(pairs)
-const note = (more) => noteText({ load: 31.2, cores: 14, me: 1, names, left: [], none: 2, ...more })
+const note = (more) => noteText({ load: 31.2, cores: 14, me: 1, left: [], busyLeft: [], partial: false, none: 2, ...more })
 
 test('a session over its share is told what each uses and to start no testing agent', () => {
   const text = note({ used: used([1, 9], [2, 3], [3, 0.2]) })
-  assert.match(text, /^machine busy: load 31 on 14 cores\. Cores in use: yours 9, Export filters 3, no session's 2\. A fair share between 2 sessions is about 7, and yours is over it: start no new agent/)
+  assert.match(text, /^machine busy: load 31 on 14 cores\. Cores in use: yours 9, another session 3, no session's 2\. A fair share between 2 sessions is about 7, and yours is over it: start no new agent/)
+  assert.match(text, /while this note shows.*lcw status.*after an hour.*one testing agent at a time\.$/)
 })
 
 test('a session under its share hears nothing while another is over', () => {
@@ -85,8 +97,13 @@ test('a session under its share hears nothing while another is over', () => {
 
 test('when nobody is over a share, one session alone or several alike, the general note is given', () => {
   for (const u of [used([1, 13]), used([1, 6], [2, 6]), used()]) {
-    assert.match(note({ used: u }), /no session is over a fair share.*until the load is under 14\.$/)
+    assert.match(note({ used: u }), /no session is over a fair share.*while this note shows.*lcw status.*after an hour.*one testing agent at a time\.$/)
   }
+})
+
+test('a session is over its share from one whole core above it, so no figure reads over that is not', () => {
+  assert.match(note({ used: used([1, 7.6], [2, 6.4]) }), /no session is over/)
+  assert.match(note({ used: used([1, 8], [2, 6]) }), /yours 8, another session 6.*about 7, and yours is over/)
 })
 
 test('a share is never under two cores, and idle sessions do not shrink it', () => {
@@ -95,9 +112,15 @@ test('a share is never under two cores, and idle sessions do not shrink it', () 
   assert.match(note({ used: used([1, 8], [2, 6], [3, 0.4], [4, 0]) }), /between 2 sessions is about 7, and yours is over/)
 })
 
+test('with part of the lookup missing the over-share note stands and the general one is withheld', () => {
+  assert.match(note({ used: used([1, 9], [2, 3]), partial: true }), /yours is over/)
+  assert.equal(note({ used: used([1, 6]), partial: true }), '')
+})
+
 test('a quiet machine gives no note, and left-behind runs are named by pid', () => {
   assert.equal(note({ load: 21, used: used() }), '')
   assert.match(note({ used: used(), left: [41, 42] }), /Left behind.*pid 41, 42/)
+  assert.match(note({ used: used(), busyLeft: [43] }), /pid 43\. End it by that pid if you no longer need it/)
 })
 
 test('the log keeps its newest whole lines once it is too long', () => {
@@ -148,19 +171,21 @@ const CORES = os.cpus().length
 const row = (pid, ppid, cpu, command) => `${pid} ${ppid} ${cpu.toFixed(1)} 05:00 ${command}`
 const TWO = [row(A, 1, 0, 'claude'), row(B, 1, 0, 'claude')]
 
+// as they were before any test: one that makes two busy machines must not put the first one's back
+const ENV = { LCW_HOME: process.env.LCW_HOME, LCW_LOAD: process.env.LCW_LOAD, PATH: process.env.PATH }
+
 /** A busy machine whose ps and lsof are these shell scripts; returns a scratch LCW home with its sessions folder. */
 function busyMachine(t, ps, lsof = 'exit 0') {
   const home = tmp('share')
   const bin = tmp('share-bin')
   for (const [name, script] of [['ps', ps], ['lsof', lsof]]) fs.writeFileSync(`${bin}/${name}`, `#!/bin/sh\n${script}\n`, { mode: 0o755 })
-  const before = { LCW_HOME: process.env.LCW_HOME, LCW_LOAD: process.env.LCW_LOAD, PATH: process.env.PATH }
   t.after(() => {
-    for (const [key, value] of Object.entries(before)) {
+    for (const [key, value] of Object.entries(ENV)) {
       if (value === undefined) delete process.env[key]
       else process.env[key] = value
     }
   })
-  Object.assign(process.env, { LCW_HOME: home, LCW_LOAD: String(CORES * 10), PATH: `${bin}:${before.PATH}` })
+  Object.assign(process.env, { LCW_HOME: home, LCW_LOAD: String(CORES * 10), PATH: `${bin}:${ENV.PATH}` })
   fs.mkdirSync(`${home}/sessions`)
   return home
 }
@@ -193,7 +218,57 @@ test('the commands share one time limit, past which there is no note', { skip: p
   const rows = [...TWO, row(5000900, 1, 300, 'server')]
   const home = busyMachine(t, `case "$*" in *-E*) exec sleep 2;; esac\nsleep 2\ncat <<'END'\n${rows.join('\n')}\nEND`)
   record(home, 'mine', { claudePid: A })
+  assert.equal(loadNote('mine', { launch: true }), '')
+  assert.match(fs.readFileSync(`${home}/load.log`, 'utf8'), / shown=[01] /)
+})
+
+test('a lookup that fails leaves an over-share note standing', { skip: process.platform !== 'darwin' }, (t) => {
+  const rows = [row(A, 1, CORES * 100, 'claude'), row(B, 1, 100, 'claude'), row(5000900, 1, 300, 'server')]
+  const home = busyMachine(t, `case "$*" in *-E*) kill -9 $$;; esac\ncat <<'END'\n${rows.join('\n')}\nEND`, 'kill -9 $$')
+  record(home, 'mine', { claudePid: A })
+  record(home, 'other', { claudePid: B })
+  assert.match(loadNote('mine'), /yours is over/)
+  const bin = process.env.PATH.split(':')[0]
+  const alike = [row(A, 1, 100, 'claude'), row(B, 1, 100, 'claude'), rows[2]]
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\ncase "$*" in *-E*) kill -9 $$;; esac\ncat <<'END'\n${alike.join('\n')}\nEND\n`)
+  assert.equal(loadNote('mine'), '') // nobody over, but a session may be: not said
+})
+
+test('a listing that failed or ran out of time still logs a launch, with why', { skip: process.platform === 'win32' }, (t) => {
+  const home = busyMachine(t, 'exit 1')
+  assert.equal(loadNote('mine', { launch: true }), '')
   assert.equal(loadNote('mine'), '')
+  assert.match(fs.readFileSync(`${home}/load.log`, 'utf8'), /^\S+Z load=\d+ shown=0 listing=failed\n$/)
+})
+
+test('a small left-behind process is looked up too, and a busy one of this session\'s is named by pid', { skip: process.platform !== 'darwin' }, (t) => {
+  const workers = Array.from({ length: 10 }, (_, i) => row(5000500 + i, 1, 30, 'worker'))
+  const rows = [...TWO, ...workers, row(5000700, 1, 80, 'server'), row(5000701, 1, 4, 'idle')]
+  const home = busyMachine(t, 'exit 1')
+  const runA = bound(home, 'aa', A)
+  record(home, 'bb', { claudePid: B })
+  const bin = process.env.PATH.split(':')[0]
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing(rows)}\n`)
+  const cwds = [...workers.map((w) => w.split(' ')[0]), '5000700', '5000701'].map((pid) => `p${pid}\nfcwd\nn${runA}`).join('\n')
+  fs.writeFileSync(`${bin}/lsof`, `#!/bin/sh\ncat <<'END'\n${cwds}\nEND\n`)
+  loadNote('aa', { launch: true })
+  assert.match(fs.readFileSync(`${home}/load.log`, 'utf8'), / aa=3\.8 /)
+  assert.match(loadNote('aa'), /pid 5000700\. End it by that pid if you no longer need it/)
+  assert.doesNotMatch(loadNote('aa'), /5000500|5000701/)
+})
+
+test('a Claude Code under a path with a space in Application Support is recognised', { skip: process.platform !== 'darwin' }, async (t) => {
+  const dir = `${tmp('share')}/Library/Application Support/Claude/claude-code/1.0/claude.app/Contents/MacOS`
+  fs.mkdirSync(dir, { recursive: true })
+  fs.symlinkSync(process.execPath, `${dir}/claude`)
+  const child = spawn(`${dir}/claude`, ['-e', 'console.log(); setInterval(() => {}, 1000)'], { stdio: ['ignore', 'pipe', 'ignore'] })
+  t.after(() => child.kill())
+  await once(child.stdout, 'data') // until then ps may show it as the process that is starting it
+  assert.equal(claudeAlive(child.pid), true)
+  const home = busyMachine(t, `case "$*" in *-E*) exit 0;; esac\ncat <<'END'\n${row(A, 1, 50, `${dir}/claude --resume`)}\nEND`)
+  record(home, 'mine', { claudePid: A })
+  loadNote('mine', { launch: true })
+  assert.match(fs.readFileSync(`${home}/load.log`, 'utf8'), / mine=0\.5 /)
 })
 
 test('each session is told only of the runs its own ended agents left, and counts what runs in its run folder', { skip: process.platform === 'win32' }, (t) => {

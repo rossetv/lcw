@@ -3,12 +3,14 @@ import fs from 'node:fs'
 import os from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { idName } from '../../lib/key.mjs'
+import { isClaude } from './awake.mjs'
 import { testRuns } from './busy.mjs'
 import { open } from './runs.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { home, readJson, writeAtomic } from './store.mjs'
 
 const AT_WORK = 0.5 // cores
+const LOOKED_UP = 0.05 // cores: a pool of test workers on a loaded machine gets little each
 const LOG_MAX = 256 * 1024
 const COMMANDS_MS = 3000 // for all of a note's commands together: an agent launch waits for them
 const busy = (load, cores) => cores > 0 && load > cores * 1.5
@@ -26,10 +28,8 @@ export function parsePs(text) {
   return procs
 }
 
-const isClaude = (command) => {
-  const [first, second] = command.split(/\s+/)
-  return /claude/i.test(/(^|\/)node(js)?$/.test(first) ? second || '' : first || '')
-}
+// an app keeps running by itself, whoever opened it, so only the process tree gives it to a session
+const isApp = (p) => p.command.startsWith('/Applications/')
 
 const names = (command, dir) => {
   for (let i = command.indexOf(dir); i >= 0; i = command.indexOf(dir, i + 1)) {
@@ -41,6 +41,7 @@ const names = (command, dir) => {
 /**
  * pid -> the Claude Code process its work belongs to. In order: the nearest one above it in the process tree; a run
  * folder named in its command line, or in one above it; a mark (pid -> owner) on it or above it. Others are left out.
+ * An app is not placed by a folder it names.
  */
 export function owners(procs, { claudes, dirs = [], marks = new Map() }) {
   const byPid = new Map(procs.map((p) => [p.pid, p]))
@@ -48,7 +49,7 @@ export function owners(procs, { claudes, dirs = [], marks = new Map() }) {
   const found = new Map()
   const rules = [
     (p) => (claudes.has(p.pid) ? p.pid : undefined),
-    (p) => longest.find((d) => names(p.command, d.dir))?.pid,
+    (p) => (isApp(p) ? undefined : longest.find((d) => names(p.command, d.dir))?.pid),
     (p) => marks.get(p.pid),
   ]
   for (const rule of rules) {
@@ -76,23 +77,27 @@ export function statTicks(text) {
 
 /**
  * The note for the session whose Claude Code is `me`. used: Claude Code pid -> cores; none: cores no session uses;
- * left: pids of test runs an ended agent of this session left behind.
+ * left: pids of test runs an ended agent of this session left behind; busyLeft: its other busy left-behind processes;
+ * partial: some processes could not be looked up, so use is only undercounted.
  */
-export function noteText({ load, cores, used, none, me, names: called, left }) {
+export function noteText({ load, cores, used, none, me, left, busyLeft, partial }) {
   if (!busy(load, cores)) return ''
   const working = [...used].filter(([, n]) => n >= AT_WORK)
   const share = Math.max(2, cores / Math.max(1, working.length))
-  const over = working.length > 1 ? working.filter(([, n]) => n > share).map(([pid]) => pid) : []
-  if (over.length && !over.includes(me)) return ''
+  // a whole core above it, so the rounded figures never call a session over when they look level
+  const over = working.length > 1 ? working.filter(([, n]) => n - share >= 1).map(([pid]) => pid) : []
+  if (over.length ? !over.includes(me) : partial) return ''
   const head = `machine busy: load ${Math.round(load)} on ${cores} cores`
-  const orphans = left.length ? ` Left behind by an ended agent of yours: pid ${left.join(', ')}. End it by that pid.` : ''
-  if (!over.length) return `${head}, and no session is over a fair share. Launch agents that test or drive a browser a few at a time, and start no whole suite until the load is under ${cores}.${orphans}`
+  const wayOut = ' Look again in about ten minutes (lcw status); after an hour, carry on with one testing agent at a time.'
+  const orphans = (left.length ? ` Left behind by an ended agent of yours: pid ${left.join(', ')}. End it by that pid.` : '') +
+    (busyLeft.length ? ` Also left running by you: pid ${busyLeft.join(', ')}. End it by that pid if you no longer need it.` : '')
+  if (!over.length) return `${head}, and no session is over a fair share. Launch agents that test or drive a browser a few at a time, and start no whole suite while this note shows.${wayOut}${orphans}`
   const list = [
     `yours ${Math.round(used.get(me))}`,
-    ...working.filter(([pid]) => pid !== me).sort((a, b) => b[1] - a[1]).map(([pid, n]) => `${called.get(pid) || 'another session'} ${Math.round(n)}`),
+    ...working.filter(([pid]) => pid !== me).sort((a, b) => b[1] - a[1]).map(([, n]) => `another session ${Math.round(n)}`),
     `no session's ${Math.round(none)}`,
   ].join(', ')
-  return `${head}. Cores in use: ${list}. A fair share between ${working.length} sessions is about ${Math.round(share)}, and yours is over it: start no new agent that tests or drives a browser until it is under. A single named test just runs, and agents that only read or write carry on.${orphans}`
+  return `${head}. Cores in use: ${list}. A fair share between ${working.length} sessions is about ${Math.round(share)}, and yours is over it: start no new agent that tests or drives a browser while this note shows. A single named test just runs, and agents that only read or write carry on.${wayOut}${orphans}`
 }
 
 /** A log longer than max characters cut to the whole lines of its newer half; null when it is short enough. */
@@ -111,7 +116,7 @@ const read = (program, args, until = Date.now() + COMMANDS_MS, partial = true) =
   try {
     return execFileSync(program, args, { encoding: 'utf8', timeout: Math.max(1, until - Date.now()), killSignal: 'SIGKILL', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LC_ALL: LOCALE } })
   } catch (e) {
-    if (!partial || e.code === 'ETIMEDOUT') throw e
+    if (!partial || e.status === null || e.code) throw e // it never ran, was killed or ran out of time
     return String(e.stdout || '')
   }
 }
@@ -193,10 +198,23 @@ export function marksOf(pids, { environments, folders, claudeOf, claudes, dirs }
   return marks
 }
 
+/** pid -> when it started, for each running Claude Code. listed: when the processes were read. */
+export const claudeStarts = (procs, listed) => new Map(procs.filter((p) => isClaude(p.command)).map((p) => [p.pid, listed - p.seconds * 1000]))
+
+/**
+ * LCW's record of a session, when the process it names is a running Claude Code; null when there is none. A record
+ * last written before that process started is of an earlier one that had the same pid.
+ */
+export function currentRecord(path, started) {
+  const row = readJson(path)
+  if (!started.has(row?.claudePid)) return null
+  // ps counts whole seconds
+  return fs.statSync(path, { throwIfNoEntry: false })?.mtimeMs < started.get(row.claudePid) - 2000 ? null : row
+}
+
 /**
  * The live sessions LCW has on record: Claude Code pid -> its session ids and the runs they are bound to.
- * started: each running Claude Code's pid -> when it started. A record last written before then is of an earlier
- * process that had the same pid.
+ * started: as claudeStarts gives it.
  */
 function liveSessions(started) {
   const live = new Map()
@@ -204,11 +222,8 @@ function liveSessions(started) {
   try { entries = fs.readdirSync(`${home()}/sessions`) } catch {}
   for (const entry of entries) {
     if (!entry.endsWith('.json')) continue
-    const path = `${home()}/sessions/${entry}`
-    const row = readJson(path)
-    if (!started.has(row?.claudePid)) continue
-    // ps counts whole seconds
-    if (fs.statSync(path, { throwIfNoEntry: false })?.mtimeMs < started.get(row.claudePid) - 2000) continue
+    const row = currentRecord(`${home()}/sessions/${entry}`, started)
+    if (!row) continue
     const session = live.get(row.claudePid) ?? { ids: [], runDirs: new Set() }
     session.ids.push(entry.slice(0, -'.json'.length))
     if (row.runDir) session.runDirs.add(row.runDir)
@@ -243,7 +258,7 @@ function writeLog(line) {
 
 /**
  * The note on the machine's load for one session, '' when there is nothing to say or anything fails. A launch of
- * an agent on a busy machine is also logged.
+ * an agent on a busy machine is also logged, with why when the processes could not be listed.
  */
 export function loadNote(sessionId, { launch = false } = {}) {
   try {
@@ -252,12 +267,17 @@ export function loadNote(sessionId, { launch = false } = {}) {
     const cores = os.cpus().length
     if (!busy(load, cores)) return ''
 
+    const log = (shown, ...rest) => {
+      if (launch) try { writeLog([new Date().toISOString(), `load=${Math.round(load)}`, `shown=${shown}`, ...rest].join(' ')) } catch {}
+    }
     const until = Date.now() + COMMANDS_MS
     const listed = Date.now()
-    const procs = processes(until)
-    if (!procs.length) return ''
+    let procs = []
+    let listing = 'failed'
+    try { procs = processes(until) } catch (e) { if (e.code === 'ETIMEDOUT') listing = 'slow' }
+    if (!procs.length) { log(0, `listing=${listing}`); return '' }
     if (process.platform === 'linux') sample(procs)
-    const live = liveSessions(new Map(procs.filter((p) => isClaude(p.command)).map((p) => [p.pid, listed - p.seconds * 1000])))
+    const live = liveSessions(claudeStarts(procs, listed))
     const pids = new Map([...live].flatMap(([pid, { ids }]) => ids.map((id) => [id, pid])))
     const pidOf = (id) => pids.get(idName(id))
     const me = pidOf(sessionId ?? '')
@@ -265,10 +285,12 @@ export function loadNote(sessionId, { launch = false } = {}) {
     const dirs = runFolders(live, pidOf)
     let found = owners(procs, { claudes, dirs })
 
-    const heavy = procs.filter((p) => !found.has(p.pid) && p.cpu >= AT_WORK && p.pid !== process.pid).map((p) => p.pid)
-    if (heavy.length) {
-      const commands = { environments: (ids) => environments(ids, until), folders: (ids) => folders(ids, until) }
-      found = owners(procs, { claudes, dirs, marks: marksOf(heavy, { ...commands, claudeOf: pidOf, claudes, dirs }) })
+    let partial = false
+    const unplaced = procs.filter((p) => !found.has(p.pid) && p.cpu >= LOOKED_UP && !isApp(p) && p.pid !== process.pid).map((p) => p.pid)
+    if (unplaced.length) {
+      const optional = (lookUp) => (ids) => { try { return lookUp(ids, until) } catch { partial = true; return new Map() } }
+      const commands = { environments: optional(environments), folders: optional(folders) }
+      found = owners(procs, { claudes, dirs, marks: marksOf(unplaced, { ...commands, claudeOf: pidOf, claudes, dirs }) })
     }
 
     const used = new Map([...claudes].map((pid) => [pid, 0]))
@@ -281,12 +303,13 @@ export function loadNote(sessionId, { launch = false } = {}) {
     const records = new Map([...claudes].map((pid) => [pid, sessionRecord(pid)]))
     const orphans = new Set(testRuns(procs.map((p) => `${p.pid} ${p.ppid} ${p.command}`).join('\n')).filter((r) => r.orphan).map((r) => r.pid))
     const left = [...orphans].filter((pid) => me !== undefined && found.get(pid) === me)
-    const note = noteText({ load, cores, used, none, me, names: new Map([...records].map(([pid, r]) => [pid, r.name])), left })
+    const busyLeft = me === undefined ? [] : procs.filter((p) => p.ppid === 1 && p.cpu >= AT_WORK && found.get(p.pid) === me && !claudes.has(p.pid) && !orphans.has(p.pid)).map((p) => p.pid)
+    const note = noteText({ load, cores, used, none, me, left, busyLeft, partial })
 
     if (launch) {
       const each = [...used].filter(([pid, n]) => n >= 0.1 || pid === me)
         .map(([pid, n]) => `${pid === me ? sessionId : records.get(pid).id ?? live.get(pid).ids[0]}=${n.toFixed(1)}`)
-      try { writeLog([new Date().toISOString(), `load=${Math.round(load)}`, `shown=${note ? 1 : 0}`, ...each, `none=${none.toFixed(1)}`].join(' ')) } catch {}
+      log(note ? 1 : 0, ...each, `none=${none.toFixed(1)}`)
     }
     return note
   } catch {
