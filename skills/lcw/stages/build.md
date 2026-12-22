@@ -9,7 +9,7 @@ Take the milestones in the order plan.md gives them. A milestone's tasks all run
 1. `lcw task <task> running`.
 2. Launch the worker agent with the model and effort chosen for the task (you may change them now), a plain description of the task, and no name. Do not pass `isolation` to the Agent tool. The worker's working directory is the main checkout; it works in the run's worktree, whose path its brief gives.
 
-LCW's note that the machine is busy comes before "launch them together", and before starting a queued wave, for agents that test or drive a browser only. Over this session's share, start no new one until it is under; where no session is over its share, launch them a few at a time. Agents that only read or write launch at once. Never put one lock around the run's tests: in one Build that left agents waiting for most of their time.
+LCW's note that the machine is busy comes before "launch them together", and before starting a queued wave, for agents that test or drive a browser only. Over this session's share, start no new one until it is under (when to look again, and for how long: SKILL.md, A busy machine comes first); where no session is over its share, launch them a few at a time. Agents that only read or write launch at once. Never put one lock around the run's tests: in one Build that left agents waiting for most of their time.
 
 Workers share the run's worktree, and a milestone's tasks own separate files; that is what lets them run together. The next milestone starts as soon as this one's tasks are all done, parked or dropped: its check runs alongside (see Milestones). Build never runs more than one milestone ahead of a clean check: milestone 3 waits until milestone 1's check is clean, its fixes included.
 
