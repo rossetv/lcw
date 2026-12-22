@@ -249,7 +249,7 @@ test('pictures go to one commit on a ref outside every branch, and the change is
   const head = git(t.repo, 'rev-parse', 'HEAD')
   const r = await t.cli('pictures', `${dir}/what.svg`, `${dir}/how it works.svg`)
   assert.equal(r.code, 0, r.out)
-  const sha = git(bare, 'rev-parse', 'refs/lcw/pictures/pics')
+  const [sha] = git(bare, 'for-each-ref', '--format=%(objectname)', 'refs/lcw/pictures').split('\n')
   assert.deepEqual(r.out.trim().split('\n'), [`https://github.com/acme/widgets/raw/${sha}/what.svg`, `https://github.com/acme/widgets/raw/${sha}/how%20it%20works.svg`])
   assert.deepEqual(git(bare, 'ls-tree', '--name-only', sha).split('\n').sort(), ['how it works.svg', 'what.svg'])
   assert.equal(git(bare, 'for-each-ref', 'refs/heads'), '')

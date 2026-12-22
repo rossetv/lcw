@@ -1,0 +1,87 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { tmp, git, begin } from './helpers.mjs'
+import { hunting, shipping, commit } from './sweep-kit.mjs'
+
+/** A bare repository that takes t.repo's pushes, a pre-push hook that notes the folder it runs in, and a picture to push. */
+function pictureKit(t) {
+  const bare = tmp('bare')
+  git(bare, 'init', '-q', '--bare')
+  if (!git(t.repo, 'remote')) git(t.repo, 'remote', 'add', 'origin', 'https://github.com/acme/widgets.git')
+  git(t.repo, 'remote', 'set-url', '--push', 'origin', bare)
+  const seen = `${tmp('hook')}/seen`
+  fs.mkdirSync(`${t.repo}/.git/hooks`, { recursive: true })
+  fs.writeFileSync(`${t.repo}/.git/hooks/pre-push`, `#!/bin/sh\ngit rev-parse --show-toplevel >> '${seen}'\n`, { mode: 0o755 })
+  const file = `${tmp('pictures')}/what.svg`
+  fs.writeFileSync(file, '<svg xmlns="http://www.w3.org/2000/svg"/>')
+  const pushed = () => git(bare, 'for-each-ref', '--format=%(objectname)', 'refs/lcw/pictures').split('\n').filter(Boolean)
+  return { bare, file, pushed, hookRanIn: () => fs.readFileSync(seen, 'utf8').trim().split('\n') }
+}
+
+test('pictures are pushed from the run\'s worktree, so the repository\'s pre-push hook judges the run\'s own files', async () => {
+  const t = await begin('pics')
+  const k = pictureKit(t)
+  const wt = (await t.cli('worktree')).out.trim()
+  const r = await t.cli('pictures', k.file)
+  assert.equal(r.code, 0, r.out)
+  assert.deepEqual(k.hookRanIn(), [wt])
+  git(t.repo, 'worktree', 'remove', wt)
+  const later = await t.cli('pictures', k.file)
+  assert.equal(later.code, 0, later.out)
+  assert.deepEqual(k.hookRanIn(), [wt, t.repo], 'with the worktree gone, the main checkout')
+})
+
+test('every wave\'s pictures stay reachable, each pushed from its own wave\'s worktree', async () => {
+  const t = await hunting('tidy')
+  const k = pictureKit(t)
+  await t.cli('wave', 'add', '2', '3')
+  await t.start()
+  const first = t.wt
+  await t.start()
+  assert.notEqual(t.wt, first)
+  const linked = []
+  for (const n of ['1', '2']) {
+    fs.appendFileSync(k.file, `<!-- wave ${n} -->`)
+    const r = await t.cli('pictures', k.file, '--wave', n)
+    assert.equal(r.code, 0, r.out)
+    linked.push(/^https:\/\/github\.com\/acme\/widgets\/raw\/(\w+)\/what\.svg\n$/.exec(r.out)[1])
+  }
+  assert.deepEqual(k.pushed().sort(), linked.sort())
+  assert.deepEqual(k.hookRanIn(), [first, t.wt])
+  assert.match(fs.readFileSync(`${t.dir}/waves/2/ledger.md`, 'utf8'), /pictures pushed/)
+  assert.match((await t.cli('pictures', k.file)).out, /--wave <n>/, 'with several waves open, it says how to name one')
+})
+
+test('pictures of a sweep with no wave open are pushed from the last wave\'s worktree, which holds the sweep\'s work', async () => {
+  const t = await shipping(1, 'tidy')
+  const k = pictureKit(t)
+  commit(t.wt, 'b.txt', 'two\n')
+  await t.cli('req', 'add', 'F1', 'a fix')
+  await t.cli('req', 'F1', 'pass')
+  await t.ship()
+  assert.equal(t.state().sweep.waves[0].status, 'shipped')
+  const r = await t.cli('pictures', k.file)
+  assert.equal(r.code, 0, r.out)
+  assert.deepEqual(k.hookRanIn(), [t.wt])
+})
+
+const keygen = spawnSync('ssh-keygen', ['-?']).error ? 'this machine has no ssh-keygen' : false
+test('the pictures\' commit is signed where the repository signs its commits, and nothing is pushed when signing fails', { skip: keygen }, async () => {
+  const t = await begin('pics')
+  const k = pictureKit(t)
+  const key = `${tmp('key')}/id`
+  assert.equal(spawnSync('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-f', key]).status, 0)
+  for (const [name, value] of [['gpg.format', 'ssh'], ['user.signingkey', key], ['commit.gpgsign', 'true']]) git(t.repo, 'config', name, value)
+  const r = await t.cli('pictures', k.file)
+  assert.equal(r.code, 0, r.out)
+  const [signed] = k.pushed()
+  assert.match(git(k.bare, 'cat-file', 'commit', signed), /^gpgsig -----BEGIN SSH SIGNATURE-----$/m)
+  git(t.repo, 'config', 'user.signingkey', `${key}-gone`)
+  fs.appendFileSync(k.file, '<!-- redrawn -->')
+  const refused = await t.cli('pictures', k.file)
+  assert.equal(refused.code, 1)
+  assert.match(refused.out, /could not sign.*Nothing was pushed/s)
+  assert.deepEqual(k.pushed(), [signed])
+})
