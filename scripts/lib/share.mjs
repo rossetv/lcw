@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { sessionFile } from '../../lib/key.mjs'
 import { testRuns } from './busy.mjs'
 import { open } from './runs.mjs'
+import { sessionRecord } from './session-record.mjs'
 import { home, readJson, writeAtomic } from './store.mjs'
 
 const AT_WORK = 0.5 // cores
@@ -97,10 +98,13 @@ export function trimmed(text, max) {
   return tail.slice(tail.indexOf('\n') + 1)
 }
 
+// UTF-8, or ps and lsof escape accents and no run folder matches; a point for decimals either way
+const LOCALE = process.platform === 'darwin' ? 'en_US.UTF-8' : 'C.UTF-8'
+
 // a command that fails for one pid that has ended still prints the others
 const read = (program, args) => {
   try {
-    return execFileSync(program, args, { encoding: 'utf8', timeout: 3000, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LC_ALL: 'C' } })
+    return execFileSync(program, args, { encoding: 'utf8', timeout: 3000, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LC_ALL: LOCALE } })
   } catch (e) {
     return String(e.stdout || '')
   }
@@ -108,44 +112,79 @@ const read = (program, args) => {
 
 const file = (path) => { try { return fs.readFileSync(path, 'utf8') } catch { return '' } }
 
+/** pid -> cores, from two readings of each /proc/<pid>/stat; a process missing from either reading used none. */
+export function coresBetween(before, after, seconds) {
+  return new Map([...before].map(([pid, first]) => {
+    const last = after.get(pid)
+    return [pid, first && last ? Math.max(0, statTicks(last) - statTicks(first)) / 100 / seconds : 0]
+  }))
+}
+
+export const processes = () => parsePs(read('ps', ['-axww', '-o', 'pid=,ppid=,pcpu=,command=']))
+
 // Linux's ps averages a process over its whole life, so take two readings of its cpu time
 function sample(procs) {
-  const ticks = () => new Map(procs.map((p) => [p.pid, file(`/proc/${p.pid}/stat`)]).filter(([, t]) => t).map(([pid, t]) => [pid, statTicks(t)]))
-  const before = ticks()
+  const readings = () => new Map(procs.map((p) => [p.pid, file(`/proc/${p.pid}/stat`)]))
+  const before = readings()
   const from = Date.now()
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300)
-  const after = ticks()
-  const seconds = (Date.now() - from) / 1000
-  for (const p of procs) p.cpu = before.has(p.pid) && after.has(p.pid) ? Math.max(0, after.get(p.pid) - before.get(p.pid)) / 100 / seconds : 0
+  const cores = coresBetween(before, readings(), (Date.now() - from) / 1000)
+  for (const p of procs) p.cpu = cores.get(p.pid)
+}
+
+/** pid -> the session id in its environment, from `ps -Eww -o pid=,command=` output. */
+export function psEnvironments(text) {
+  const found = new Map()
+  for (const line of text.split('\n')) {
+    const m = line.match(/^\s*(\d+)\s+(.*)$/)
+    if (m) found.set(Number(m[1]), envSession(m[2]))
+  }
+  return found
+}
+
+/** pid -> its working folder, from `lsof -d cwd -Fn` output. */
+export function lsofFolders(text) {
+  const found = new Map()
+  let pid
+  for (const line of text.split('\n')) {
+    if (line[0] === 'p') pid = Number(line.slice(1))
+    else if (line[0] === 'n') found.set(pid, line.slice(1))
+  }
+  return found
 }
 
 /** pid -> the session id in its environment. */
 function environments(pids) {
-  const found = new Map()
-  if (process.platform === 'linux') {
-    for (const pid of pids) found.set(pid, envSession(file(`/proc/${pid}/environ`)))
-  } else {
-    for (const line of read('ps', ['-Eww', '-o', 'pid=,command=', '-p', pids.join(',')]).split('\n')) {
-      const m = line.match(/^\s*(\d+)\s+(.*)$/)
-      if (m) found.set(Number(m[1]), envSession(m[2]))
-    }
-  }
-  return found
+  if (process.platform !== 'linux') return psEnvironments(read('ps', ['-Eww', '-o', 'pid=,command=', '-p', pids.join(',')]))
+  return new Map(pids.map((pid) => [pid, envSession(file(`/proc/${pid}/environ`))]))
 }
 
 /** pid -> its working folder. */
-function folders(pids) {
+export function folders(pids) {
+  if (process.platform !== 'linux') return lsofFolders(read('lsof', ['-a', '-w', '-n', '-P', '-d', 'cwd', '-Fn', '-p', pids.join(',')]))
   const found = new Map()
-  if (process.platform === 'linux') {
-    for (const pid of pids) try { found.set(pid, fs.readlinkSync(`/proc/${pid}/cwd`)) } catch {}
-  } else {
-    let pid
-    for (const line of read('lsof', ['-a', '-w', '-n', '-P', '-d', 'cwd', '-Fn', '-p', pids.join(',')]).split('\n')) {
-      if (line[0] === 'p') pid = Number(line.slice(1))
-      else if (line[0] === 'n') found.set(pid, line.slice(1))
+  for (const pid of pids) try { found.set(pid, fs.readlinkSync(`/proc/${pid}/cwd`)) } catch {}
+  return found
+}
+
+/**
+ * pid -> Claude Code pid for processes the tree and command lines did not place: by the session id in the
+ * environment, else by a working folder inside a run's. claudeOf gives a session id's Claude Code pid.
+ */
+export function marksOf(pids, { environments, folders, claudeOf, claudes, dirs }) {
+  const marks = new Map()
+  for (const [pid, id] of environments(pids)) {
+    const claudePid = id && claudeOf(id)
+    if (claudes.has(claudePid)) marks.set(pid, claudePid)
+  }
+  const rest = pids.filter((pid) => !marks.has(pid))
+  if (rest.length && dirs.length) {
+    for (const [pid, cwd] of folders(rest)) {
+      const dir = dirs.filter((d) => cwd === d.dir || cwd.startsWith(`${d.dir}/`)).sort((a, b) => b.dir.length - a.dir.length)[0]
+      if (dir) marks.set(pid, dir.pid)
     }
   }
-  return found
+  return marks
 }
 
 /** The live sessions LCW has on record: Claude Code pid -> its session ids and the runs they are bound to. */
@@ -181,13 +220,6 @@ function runFolders(live) {
   return dirs
 }
 
-/** What Claude Code records of a session: undocumented, so anything unexpected leaves it unnamed. */
-function record(pid) {
-  const row = readJson(`${process.env.CLAUDE_CONFIG_DIR || `${process.env.HOME}/.claude`}/sessions/${pid}.json`)
-  const name = typeof row?.name === 'string' ? row.name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
-  return { name, id: typeof row?.sessionId === 'string' && /^[\w-]+$/.test(row.sessionId) ? row.sessionId : null }
-}
-
 function writeLog(line) {
   const path = `${home()}/load.log`
   fs.mkdirSync(home(), { recursive: true })
@@ -207,7 +239,7 @@ export function loadNote(sessionId, { launch = false } = {}) {
     const cores = os.cpus().length
     if (!busy(load, cores)) return ''
 
-    const procs = parsePs(read('ps', ['-axww', '-o', 'pid=,ppid=,pcpu=,command=']))
+    const procs = processes()
     if (process.platform === 'linux') sample(procs)
     const live = liveSessions(new Set(procs.filter((p) => isClaude(p.command)).map((p) => p.pid)))
     const me = readJson(sessionFile(home(), sessionId ?? ''))?.claudePid
@@ -217,19 +249,8 @@ export function loadNote(sessionId, { launch = false } = {}) {
 
     const heavy = procs.filter((p) => !found.has(p.pid) && p.cpu >= AT_WORK && p.pid !== process.pid).map((p) => p.pid)
     if (heavy.length) {
-      const marks = new Map()
-      for (const [pid, id] of environments(heavy)) {
-        const claudePid = id && readJson(sessionFile(home(), id))?.claudePid
-        if (claudes.has(claudePid)) marks.set(pid, claudePid)
-      }
-      const rest = heavy.filter((pid) => !marks.has(pid))
-      if (rest.length && dirs.length) {
-        for (const [pid, cwd] of folders(rest)) {
-          const dir = dirs.filter((d) => cwd === d.dir || cwd.startsWith(`${d.dir}/`)).sort((a, b) => b.dir.length - a.dir.length)[0]
-          if (dir) marks.set(pid, dir.pid)
-        }
-      }
-      found = owners(procs, { claudes, dirs, marks })
+      const claudeOf = (id) => readJson(sessionFile(home(), id))?.claudePid
+      found = owners(procs, { claudes, dirs, marks: marksOf(heavy, { environments, folders, claudeOf, claudes, dirs }) })
     }
 
     const used = new Map([...claudes].map((pid) => [pid, 0]))
@@ -239,7 +260,7 @@ export function loadNote(sessionId, { launch = false } = {}) {
       if (owner === undefined) none += p.cpu
       else used.set(owner, used.get(owner) + p.cpu)
     }
-    const records = new Map([...claudes].map((pid) => [pid, record(pid)]))
+    const records = new Map([...claudes].map((pid) => [pid, sessionRecord(pid)]))
     const orphans = new Set(testRuns(procs.map((p) => `${p.pid} ${p.ppid} ${p.command}`).join('\n')).filter((r) => r.orphan).map((r) => r.pid))
     const left = [...orphans].filter((pid) => me !== undefined && found.get(pid) === me)
     const note = noteText({ load, cores, used, none, me, names: new Map([...records].map(([pid, r]) => [pid, r.name])), left })

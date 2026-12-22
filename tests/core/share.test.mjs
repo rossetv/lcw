@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import os from 'node:os'
-import { parsePs, owners, statTicks, envSession, noteText, trimmed, loadNote } from '../../scripts/lib/share.mjs'
+import { parsePs, owners, statTicks, envSession, noteText, trimmed, loadNote, coresBetween, psEnvironments, lsofFolders, marksOf, processes, folders } from '../../scripts/lib/share.mjs'
 import { sessionFile } from '../../lib/key.mjs'
 import { fakeClaude, tmp } from './helpers.mjs'
 
@@ -38,6 +40,36 @@ test('cpu time is read past a program name that holds spaces and brackets', () =
   assert.equal(statTicks('7 (a (b) c) S 1 7 7 0 -1 4194304 10 0 0 0 250 50 3 4 20 0 1 0 99'), 300)
 })
 
+const claudes = new Set([100, 200])
+const dirs = [{ dir: '/work/shop', pid: 200 }, { dir: '/work/shop/.claude/worktrees/cart', pid: 100 }]
+const claudeOf = (id) => ({ 'aa-1': 100, 'closed-9': 999 })[id]
+const marked = (environments, folders) => [...marksOf([300, 400, 500, 600], { environments: () => environments, folders, claudeOf, claudes, dirs })].sort((a, b) => a[0] - b[0])
+
+test('a heavy process goes to the session its environment names, else to the deepest run folder it works in', () => {
+  const environments = psEnvironments([
+    '  300 node server.js HOME=/h CLAUDE_CODE_SESSION_ID=aa-1 TOKEN=x',
+    '  400 node other.js HOME=/h CLAUDE_CODE_SESSION_ID=closed-9',
+    '  500 /usr/bin/browser',
+  ].join('\n'))
+  const lsof = lsofFolders('p400\nfcwd\nn/work/shop/.claude/worktrees/cart/web\np500\nfcwd\nn/work/shop-2\np600\nfcwd\nn/work/shop\n')
+  let asked
+  const found = marked(environments, (pids) => { asked = pids; return lsof })
+  assert.deepEqual(found, [[300, 100], [400, 100], [600, 200]])
+  assert.deepEqual(asked, [400, 500, 600]) // the folder is only read for those still unplaced
+})
+
+test('an environment read from /proc, its entries split by NUL, places a process too', () => {
+  const environments = new Map([[300, envSession('HOME=/h\0CLAUDE_CODE_SESSION_ID=aa-1\0TOKEN=x\0')]])
+  assert.deepEqual(marked(environments, () => new Map()), [[300, 100]])
+})
+
+test('two readings of /proc give each process the cores it used between them, and none to one that ended', () => {
+  const stat = (name, utime, stime) => `7 (${name}) S 1 7 7 0 -1 4194304 10 0 0 0 ${utime} ${stime} 3 4 20 0 1 0 99`
+  const before = new Map([[1, stat('Web (dev) 1', 100, 20)], [2, stat('node', 500, 0)], [3, stat('sh', 9, 9)]])
+  const after = new Map([[1, stat('Web (dev) 1', 150, 30)], [2, ''], [3, stat('sh', 9, 9)]])
+  assert.deepEqual([...coresBetween(before, after, 0.3)], [[1, 2], [2, 0], [3, 0]])
+})
+
 const names = new Map([[1, 'Payments'], [2, 'Export filters']])
 const used = (...pairs) => new Map(pairs)
 const note = (more) => noteText({ load: 31.2, cores: 14, me: 1, names, left: [], none: 2, ...more })
@@ -71,6 +103,16 @@ test('a quiet machine gives no note, and left-behind runs are named by pid', () 
 test('the log keeps its newest whole lines once it is too long', () => {
   assert.equal(trimmed('aaaa\nbbbb\n', 100), null)
   assert.equal(trimmed('aaaa\nbbbb\ncccc\ndddd\n', 12), 'dddd\n')
+})
+
+test('a folder with an accent is read as it is written, from command lines and working folders', { skip: process.platform === 'win32' }, async (t) => {
+  const dir = `${fs.realpathSync(tmp('share'))}/café`
+  fs.mkdirSync(dir)
+  const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)', `${dir}/x`], { cwd: dir, stdio: 'ignore' })
+  t.after(() => child.kill())
+  await once(child, 'spawn')
+  assert.ok(processes().find((p) => p.pid === child.pid)?.command.includes(dir))
+  assert.equal(folders([child.pid]).get(child.pid), dir)
 })
 
 test('a busy launch is noted and logged with each session by id; a quiet one is neither', (t) => {
