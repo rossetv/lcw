@@ -118,6 +118,7 @@ test('session-start hook without a run prints the rule and the command', () => {
   assert.match(r.out, /open goal[^\n]*load the lcw:lcw skill/, 'an open goal loads the skill as a large change does')
   assert.match(r.out, /nothing is changed without the user's go-ahead, whatever its size/)
   assert.match(r.out, /answer it and change nothing/)
+  assert.match(r.out, /a new question takes the next number not used yet, and one you ask again keeps its number/)
   assert.ok(!/just make it/.test(r.out))
   assert.match(r.out, /scripts\/lcw\.mjs/)
   assert.ok(!/Unfinished/.test(r.out))
