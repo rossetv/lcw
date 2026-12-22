@@ -15,8 +15,9 @@ const other = fakeClaude()
 test.after(() => other.kill())
 
 const BUSY = { LCW_LOAD: String(os.cpus().length * 10) }
-const PLANNING = /Also at work in this repository: another session: Tidy the cache, [\s\S]*run that started first builds it/
-const LANDED = /Also at work in this repository: another session: Tidy the cache, [\s\S]*tell that session now/
+const PLANNING = /Also at work in this repository: another session: "Tidy the cache", [\s\S]*run that started first builds it/
+const AT_START = /Also at work in this repository: another session: "Tidy the cache", started before yours, \w+, waiting on the person, [\s\S]*again at planning/
+const LANDED = /Also at work in this repository: another session: "Tidy the cache", [\s\S]*tell that session now/
 const PEERS = /Also at work/
 
 /** Another open session, with its own run in the same repository. */
@@ -54,7 +55,7 @@ test('start, stage Plan and a landed pull request list the other runs, each at i
   const o = { home, cwd: repo, session: 's1' }
   const lcw = async (...a) => (await cli(a, o)).out
 
-  assert.match(await lcw('start', 'mine', '--title', 'Mine'), PLANNING)
+  assert.match(await lcw('start', 'mine', '--title', 'Mine'), AT_START)
   assert.match(await lcw('stage', 'Plan'), PLANNING)
   assert.doesNotMatch(await lcw('stage', 'Build'), PEERS)
   assert.match(await lcw('set', 'pr=https://github.com/acme/widgets/pull/7'), LANDED)
@@ -88,7 +89,7 @@ test('a wave lists the other runs as it starts, is planned, ships and gets its p
   const early = await t.cli('wave', 'shipped')
   assert.equal(early.code, 1)
   assert.doesNotMatch(early.out, PEERS)
-  assert.match((await t.ship()).out, LANDED)
+  assert.doesNotMatch((await t.ship()).out, PEERS)
   assert.match((await t.cli('wave', 'pr', '1', '12')).out, LANDED)
 })
 
@@ -103,4 +104,46 @@ test('a merge lists the other runs, whether it merged or recorded GitHub\'s, and
   const recorded = await cli(['merge', '2'], { ...t.o, env: fakeGh({ GH_STATE: 'MERGED', GH_HEAD: '' }).env })
   assert.equal(recorded.code, 0, recorded.out)
   assert.match(recorded.out, LANDED)
+})
+
+test('a wave shipped with its pull request lists the other runs', async () => {
+  const t = await hunting()
+  await neighbour(t)
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  commit(t.wt, 'b.txt', 'one\n')
+  await t.cli('stage', 'Ship')
+  assert.match((await t.ship('--pr', '12')).out, LANDED)
+})
+
+test('a sweep stopped with its pull request, and a build finished on a branch, list the other runs', async () => {
+  const s = await hunting()
+  await neighbour(s)
+  assert.match((await s.cli('stop', '--pr', '9')).out, LANDED)
+  const b = await begin()
+  await neighbour(b)
+  assert.match((await b.cli('finish', '--branch', 'lcw/demo')).out, LANDED)
+})
+
+test('the recorded pull request shows in status and the ledger, and pr=null clears it as pr= does', async () => {
+  const t = await begin()
+  const url = 'https://github.com/acme/widgets/pull/7'
+  await t.cli('set', `pr=${url}`)
+  assert.ok((await t.cli('status')).out.includes(`\npull request: ${url}\n`))
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /pull request recorded: \S+pull\/7/)
+  for (const clear of ['pr=null', 'pr=']) {
+    await t.cli('set', `pr=${url}`)
+    await t.cli('set', clear)
+    assert.equal(t.state().pr, null, clear)
+    assert.doesNotMatch((await t.cli('status')).out, /^pull request:/m)
+  }
+})
+
+test('status tells a session with no run of a busy machine, after its own message and with its own exit code', async () => {
+  const o = { home: tmp('home'), cwd: makeRepo(), session: 's1' }
+  const busy = await cli(['status'], { ...o, env: BUSY })
+  assert.equal(busy.code, 1)
+  assert.match(busy.out, /^No LCW run for this session[^\n]*\nmachine busy: load/)
+  assert.doesNotMatch((await cli(['status'], o)).out, /machine busy/)
+  assert.doesNotMatch((await cli(['task', 'add', 'T1', 'x'], { ...o, env: BUSY })).out, /machine busy/)
 })

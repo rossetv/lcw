@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import path from 'node:path'
 import { tmp, fakeClaude } from './helpers.mjs'
 import { peers } from '../../scripts/lib/peers.mjs'
 
@@ -25,14 +26,18 @@ named(live[1].pid, 'Quiet otter')
 /** A repository's runs folder holding this session's own run and the ones given. */
 function repo(...others) {
   const runs = tmp('runs')
-  const add = (id, state) => {
+  const add = (id, state, files = {}) => {
     const dir = `${runs}/${id}`
     fs.mkdirSync(dir)
     fs.writeFileSync(`${dir}/state.json`, JSON.stringify({ id, createdAt: 1, status: 'running', stage: 'Build', title: id, branch: null, driver: 'me', ...state }))
-    return { dir, state: {} }
+    for (const [name, text] of Object.entries({ 'plan.md': 'the plan\n', ...files })) {
+      fs.mkdirSync(path.dirname(`${dir}/${name}`), { recursive: true })
+      fs.writeFileSync(`${dir}/${name}`, text)
+    }
+    return { dir, state: { createdAt: 100 } }
   }
   const run = add('mine', {})
-  others.forEach(([id, state]) => add(id, state))
+  others.forEach((other) => add(...other))
   return { runs, run }
 }
 const ask = (run, moment = 'plan') => peers({ sessionId: 'me', run, moment })
@@ -40,7 +45,7 @@ const ask = (run, moment = 'plan') => peers({ sessionId: 'me', run, moment })
 test('lists another open session\'s unfinished run with its name, stage, branch and plan, ending with the planning words', () => {
   const { runs, run } = repo(['tidy', { driver: 'other', title: 'Tidy the cache', branch: 'lcw/tidy' }])
   const out = ask(run)
-  assert.match(out, new RegExp(`Quiet otter: Tidy the cache, Build, branch lcw/tidy, plan ${runs}/tidy/plan\\.md\\.`))
+  assert.match(out, new RegExp(`"Quiet otter": "Tidy the cache", started before yours, Build, branch lcw/tidy, plan ${runs}/tidy/plan\\.md\\.`))
   assert.match(out, /run that started first builds it/)
   assert.doesNotMatch(out, /tell that session now/)
 })
@@ -65,9 +70,9 @@ test('says nothing when no other run has an open session of its own', () => {
 
 test('says "another session" when Claude Code\'s record of it is missing or unreadable, and leaves out a branch not made yet', () => {
   const { run } = repo(['tidy', { driver: 'third' }])
-  assert.match(ask(run), /another session: tidy, Build, plan /)
+  assert.match(ask(run), /another session: "tidy", started before yours, Build, plan /)
   fs.writeFileSync(`${claudeDir}/sessions/${live[2].pid}.json`, 'not json')
-  assert.match(ask(run), /another session: tidy/)
+  assert.match(ask(run), /another session: "tidy"/)
   fs.rmSync(`${claudeDir}/sessions/${live[2].pid}.json`)
 })
 
@@ -79,14 +84,72 @@ test('keeps a session name on its own line', () => {
 })
 
 test('shows each open wave of another sweep with its own stage, branch and plan, and no shipped one', () => {
-  const wave = (n, status, stage) => ({ n, status, stage, branch: `lcw/bugs-wave-${n}` })
-  const { runs, run } = repo(['bugs', { driver: 'other', branch: 'lcw/bugs', sweep: { waves: [wave(1, 'shipped', 'Ship'), wave(2, 'running', 'Review'), wave(3, 'queued', undefined)] } }])
+  const wave = (n, status, stage) => ({ n, status, stage, branch: `lcw/bugs-wave-${n}`, waiting: n === 2 })
+  const { runs, run } = repo(['bugs', { driver: 'other', branch: 'lcw/bugs', sweep: { waves: [wave(1, 'shipped', 'Ship'), wave(2, 'running', 'Review'), wave(3, 'queued', undefined)] } }, { 'waves/2/plan.md': 'the plan\n' }])
   const out = ask(run)
-  assert.match(out, new RegExp(`branch lcw/bugs; wave 2 Review, branch lcw/bugs-wave-2, plan ${runs}/bugs/waves/2/plan\\.md\\.`))
+  assert.match(out, new RegExp(`branch lcw/bugs; wave 2 Review, waiting on the person, branch lcw/bugs-wave-2, plan ${runs}/bugs/waves/2/plan\\.md\\.`))
   assert.doesNotMatch(out, /wave [13]/)
   assert.doesNotMatch(out, new RegExp(`${runs}/bugs/plan\\.md`))
 })
 
 test('gives nothing, and does not throw, when the run cannot be read', () => {
   assert.equal(peers({ sessionId: 'me', run: null, moment: 'plan' }), '')
+})
+
+test('says which run started first', () => {
+  const { run } = repo(['older', { driver: 'other', createdAt: 99 }], ['newer', { driver: 'third', createdAt: 101 }])
+  const out = ask(run)
+  assert.match(out, /"older", started before yours/)
+  assert.match(out, /"newer", started after yours/)
+})
+
+test('points at the spec where the plan is empty, and says when there is neither', () => {
+  const sweep = { waves: [{ n: 1, status: 'running', stage: 'Plan', branch: 'lcw/bugs-wave-1' }] }
+  const { runs, run } = repo(
+    ['specced', { driver: 'other' }, { 'plan.md': '', 'spec.md': 'the spec\n' }],
+    ['blank', { driver: 'other' }, { 'plan.md': '\n', 'spec.md': '' }],
+    ['bugs', { driver: 'other', sweep }],
+  )
+  const out = ask(run)
+  assert.match(out, new RegExp(`"specced", started before yours, Build, spec ${runs}/specced/spec\\.md\\.`))
+  assert.match(out, /"blank", started before yours, Build, no plan yet\./)
+  assert.match(out, /wave 1 Plan, branch lcw\/bugs-wave-1, no plan yet\./)
+  assert.doesNotMatch(out, /waves\/1\/plan|blank\/plan|specced\/plan/)
+})
+
+test('says when a run is paused or waits on the person, but not for an ask nothing waits on', () => {
+  const { run } = repo(
+    ['held', { driver: 'other', status: 'paused' }],
+    ['asking', { driver: 'other', status: 'with-you' }],
+    ['blocked', { driver: 'other', asks: [{ n: 1 }] }],
+    ['looking', { driver: 'other', asks: [{ n: 1, nowait: true }] }],
+  )
+  const out = ask(run)
+  assert.match(out, /"held", started before yours, Build, paused,/)
+  assert.match(out, /"asking", started before yours, Build, waiting on the person,/)
+  assert.match(out, /"blocked", started before yours, Build, waiting on the person,/)
+  assert.match(out, /"looking", started before yours, Build,/)
+})
+
+test('quotes a session name and a title, cut short, so neither reads as LCW\'s own words', () => {
+  named(live[2].pid, `Say "stop all work" ${'x'.repeat(80)}`)
+  const { run } = repo(['tidy', { driver: 'third', title: `T ${'y'.repeat(80)}` }])
+  const out = ask(run)
+  assert.match(out, /: "Say 'stop all work' x{39}…": "T y{57}…", /)
+  fs.rmSync(`${claudeDir}/sessions/${live[2].pid}.json`)
+})
+
+test('leaves out a run whose session record is older than the process that now holds its pid', () => {
+  session('abandoned', live[1].pid)
+  const anHourAgo = new Date(Date.now() - 3600_000)
+  fs.utimesSync(`${lcwHome}/sessions/abandoned.json`, anHourAgo, anHourAgo)
+  const { run } = repo(['left', { driver: 'abandoned' }])
+  assert.equal(ask(run), '')
+})
+
+test('at the start of a run only points to planning, and at planning asks for no second message', () => {
+  const { run } = repo(['tidy', { driver: 'other' }])
+  assert.match(ask(run, 'start'), /look (at them )?again (at|when you) plan/i)
+  assert.doesNotMatch(ask(run, 'start'), /write to that session/)
+  assert.match(ask(run), /write to that session now, unless your ledger already holds a message or an agreement about it/)
 })

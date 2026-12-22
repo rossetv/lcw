@@ -66,7 +66,7 @@ let args = []
 const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge'
 const USAGE = `lcw commands: ${COMMANDS}
 start <name> --title "<line>" [--shape build|sweep] starts a run, a build by default. A build's stages are Brainstorm Spec Plan Build Review Ship, a sweep's Charter Hunt Plan Build Review Ship; stage takes only the run's own.
-In a build, set pr=<url> records the draft pull request opened before the run is finished.
+In a build, set pr=<url> records the draft pull request opened before the run is finished, and pr= or pr=null clears it.
 In a sweep: set sweep.charter=<0-10> (charter lines settled), sweep.open=<n> (questions open now) and sweep.prs=stacked|merged|end; approval asks for the charter in Charter, and stage Hunt needs that asked, charter.md written, no wave queued and every open wave built (in Review, back in Build from it, or in Ship); a round entered with a wave short of Ship is an early one, which status shows and which cannot end the sweep; with waves open it makes .claude/worktrees/<name>-latest, detached, holding every open wave's work (the newest wave's tip alone if they conflict), which status prints as latest work while the round runs. worktree makes only the branch lcw/<name>, from the branch the main checkout is on, which is where the waves land and status prints as into; the session stays in the main checkout and each wave gets its own worktree.
 hunt [--areas N] [--hunted N] [--running N] [--findings N] [--fix N] [--park N] [--drop N] records this round's hunt and its sorting. wave add <fixes> ... queues one wave for each number, while none is queued. wave start starts the front queued wave in Plan, on lcw/<name>-wave-<n> in its own worktree .claude/worktrees/<name>-wave-<n>, cut from the open wave before it (or lcw/<name>); beside a wave still being planned or built it is cut from where that wave was cut, holds none of its work, and takes it in once it is built; any number of waves may be open at once; it prints the worktree, its plan and the files the open waves have changed, which its fixes must not need. wave files prints those files, each wave's over its review range, listing, for a wave at merging or shipped and held for its merge, only what the point the next wave would be cut from lacks of it; wave defer <k> moves k of the wave's fixes to the next queued wave, queuing one if none is. wave take merges into it, in its worktree, the latest of the sweep's branch and of every earlier open wave that it lacks, oldest first, once the wave before it is built; stage Review, stage Ship and the final checks need all of them, and stage Ship, from any stage, needs every fix of the wave recorded pass, partial, parked or dropped. wave round raises the review round, and wave round <r> sets it. wave step closures (in Review), "final checks" (in Ship, once every earlier open wave is at merging on the head its checks passed on, and no task of the wave is running), merging (on the head its final checks started on, or with none for a wave that sits on the head the wave before it was checked on) or none says where the wave stands; a wave sent back from Ship clears the later waves' final checks. With sweep.prs merged the waves are independent: each is cut from lcw/<name>, which follows the default branch, takes in only that, and is checked, shipped and merged in any order. wave shipped [--pr <number>], at step merging and in wave order, fast-forwards lcw/<name> to it (merged as it goes: in any order, and lcw/<name> stays) (a wave with no commits is recorded empty, with no pull request) and removes the worktrees of the waves shipped before it, unless one holds uncommitted or untracked files; wave pr <n> <number|url> records the pull request of a wave that shipped without one, or one opened again in place of a pull request GitHub closed unmerged. merge <wave> merges a shipped wave's pull request with a merge commit when sweep.prs is merged, and only at the head whose checks passed; a wave whose pull request GitHub already merged into the default branch, at the wave's tip, before the wave shipped, is recorded as landed (--pr <number> names the pull request when none is recorded), and the ledger notes it if its final checks had not passed on that head; merge <wave> --wait <minutes> first waits, up to that many minutes (at most 60), for the pull request's GitHub checks, and merges only once every one has passed or been skipped, with at least one passed; it ends, merging nothing, at the first failed check, and when the run is paused, stopped or finished. task <id> dropped drops a task; stop --pr <number|url> records the pull request a stopped sweep opened.
 --wave <n> names the wave that stage Plan|Build|Review|Ship, task, req, set plan.*, milestone or waits, ledger, ask, pictures and wave round|step|take|defer|shipped act on. Without it they act on the open wave whose worktree lcw runs in, else the only open wave; with several open they refuse, but ledger writes the run's ledger only and ask is the run's own, as they are during a hunt. ask --wave marks the wave waiting until its asks are answered. ledger --wave may name a shipped wave, and set takes --wave with any key. set waits="<why>" --wave <n> records, in a few words the person would understand, why an open wave has no agent at work: the card shows it under the wave, the wave's ledger keeps it, and it goes when the wave moves or one of its tasks starts; waits= with nothing after it takes it away. A flag and its value may be one word, --wave=<n>.
@@ -138,14 +138,16 @@ function parse(argv) {
 }
 
 let held = null // the run, locked and freshly read, for commands that change state
-const need = () => held || findRun({ sessionId, cwd }) || fail('No LCW run for this session. Use "lcw start <name> --title ..." or "lcw runs".')
+const NO_RUN = 'No LCW run for this session. Use "lcw start <name> --title ..." or "lcw runs".'
+const need = () => held || findRun({ sessionId, cwd }) || fail(NO_RUN)
 const out = (...lines) => print(lines.join('\n'))
-// The other open sessions' runs in this repository, at a moment their news can be acted on: 'plan' or 'landed'
+// The other open sessions' runs in this repository, at a moment their news can be acted on: 'start', 'plan' or 'landed'
 const tellPeers = (run, moment) => {
   const text = peers({ sessionId: sessionId ?? run.state.driver, run, moment })
   if (text) out(text)
 }
 const samePr = (a, b) => !!a && !!b && (a.number ?? a.url) === (b.number ?? b.url)
+const prSaid = (pr) => pr.url ?? (pr.number ? `#${pr.number}` : pr.branch ?? pr)
 const weekLine = (usage) => (usage?.sevenDay ? `week: ${usage.sevenDay.percentUsed}% used` : 'week: unknown')
 
 /**
@@ -497,11 +499,12 @@ const commands = {
     if (!sessionId) lines.push('note: no session id (CLAUDE_CODE_SESSION_ID or --session), so this session is not bound to the run')
     try { if (!git(cwd, 'remote')) lines.push('note: this repository has no remote; the run will end on a local branch, not a pull request') } catch {}
     out(...lines)
-    tellPeers({ dir, state }, 'plan')
+    tellPeers({ dir, state }, 'start')
   },
 
   status() {
-    const run = need()
+    // a session with no run has no other place to look again, as the note on a busy machine asks it to
+    const run = held || findRun({ sessionId, cwd }) || fail([NO_RUN, loadNote(sessionId)].filter(Boolean).join('\n'))
     moveOldWave(run.state) // shown as it will be saved by the next command that changes the run
     const s = run.state
     const p = run.paths
@@ -516,6 +519,7 @@ const commands = {
       `mark: ${money ? moneyMark(money) : `${driverMark(s)}%`}${s.worktree ? `  worktree: ${s.worktree}  branch: ${s.branch}` : ''}${s.base ? `  base: ${s.base}` : ''}`,
       ...(quota ? [quotaLine(quota), ...(quota.hold ? ['new work held'] : [])] : []),
       ...(bypasses ? [`bypasses: ${bypasses}`] : []),
+      ...(s.pr ? [`pull request: ${prSaid(s.pr)}`] : []),
       'tasks:', ...(s.tasks.length ? s.tasks.map((t) => `  ${t.id} [${t.status}] ${t.title}`) : ['  none']),
       'asks:', ...(s.asks.length ? s.asks.map((a) => `  ${a.n}. ${a.text}${a.wave ? ` (wave ${a.wave})` : ''}${a.nowait ? ' (nothing waits on it)' : ''}`) : ['  none']),
       ...((s.questions ?? []).length ? ['questions (lcw question):', ...s.questions.map(questionLine)] : []),
@@ -598,7 +602,7 @@ const commands = {
       if (PROTECTED.includes(top)) fail(`Cannot set ${key} here`)
       // a build's draft pull request, opened before the run is finished, is recorded as finish --pr records one
       const raw = a.slice(i + 1)
-      const value = key === 'pr' && !isSweep(run.state) ? (raw ? prOf(raw, run.state.repoRoot) : null) : parseValue(raw)
+      const value = key === 'pr' && !isSweep(run.state) ? (raw && raw !== 'null' ? prOf(raw, run.state.repoRoot) : null) : parseValue(raw)
       if (top === 'sweep') checkSweepSetting(run.state, key, value)
       return [key, value]
     })
@@ -621,7 +625,10 @@ const commands = {
     // but why a wave sat is set seldom, and is worth keeping once the wave has moved and the reason is gone; the same reason given again is not a new line
     if (waits?.[1] && waits[1] !== waited) appendLedger(run.paths, `wave ${wave.n} waits: ${waits[1]}`, wave)
     out(`set ${pairs.map(([k]) => k).join(', ')}`)
-    if (!isSweep(run.state) && run.state.pr && !samePr(had, run.state.pr) && pairs.some(([k]) => k === 'pr')) tellPeers(run, 'landed')
+    if (!isSweep(run.state) && run.state.pr && !samePr(had, run.state.pr) && pairs.some(([k]) => k === 'pr')) {
+      appendLedger(run.paths, `pull request recorded: ${prSaid(run.state.pr)}`)
+      tellPeers(run, 'landed')
+    }
     const health = pairs.find(([k]) => k === 'health')?.[1]
     if (health !== undefined) {
       // the words are for the person, who reads every wave's stage and tasks off the card already
@@ -955,6 +962,7 @@ const commands = {
       if (flags.pr) s.pr = prOf(flags.pr, s.repoRoot)
     })
     out('stopped', ...(dropped ? [dropped] : []))
+    if (flags.pr) tellPeers(run, 'landed')
   },
 
   finish() {
@@ -978,7 +986,7 @@ const commands = {
       else if (flags.branch) s.pr = { branch: flags.branch }
     })
     out(`finished ${run.state.id}`, ...(dropped ? [dropped] : []))
-    if (flags.pr && !samePr(had, run.state.pr)) tellPeers(run, 'landed')
+    if ((flags.pr || flags.branch) && !samePr(had, run.state.pr)) tellPeers(run, 'landed')
   },
 
   worktree() {
@@ -1354,7 +1362,7 @@ const commands = {
       }, wave)
       // independent waves land when their pull request merges, and lcw merge says this then
       out(note, ...(independent(s) ? [] : [queuedLine(s, wave.n)]))
-      if (!empty) tellPeers(run, 'landed')
+      if (pr) tellPeers(run, 'landed') // with no pull request only a local branch has moved
       return
     }
     if (sub === 'pr') {
