@@ -30,7 +30,7 @@ Four sections, with these headings, in this order. Never another order, nothing 
 - **How**: a diagram of how it works, then at most three lines the human would act on: a choice that shaped it, a limit, something that now behaves differently. Then one line on how it was checked.
 - **Scope**: what was agreed before anything was built, as one brief table.
 
-Where another open pull request matters to this one, one of How's lines says which should land first and why, in terms of the code, never by a session's name.
+Where another run's work matters to this one, its pull request open or not, one of How's lines says which should land first and why, in terms of the code, never by a session's name.
 
 After them, a closing section, **Check**, only when something earns it. It holds a decision made during the run that is risky, or that the human might regret once they find it, each with its reason. It also holds a part of what was agreed that was not built as agreed: a parked task, or a build that differs from an approved example, with why.
 
