@@ -47,7 +47,7 @@ const COMMAND_FLAGS = {
   hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in'], pictures: ['wave'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend'], merge: ['wait', 'pr'],
 }
 // flags that take no value
-const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'] }
+const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'], tidy: ['check', 'all'] }
 const MUTATING = ['stage', 'set', 'task', 'req', 'ask', 'answer', 'question', 'approval', 'mark', 'pause', 'resume', 'stop', 'finish', 'worktree', 'take', 'abandon', 'hunt', 'wave', 'merge']
 // commands that name their run by its id, rather than acting on the run this session drives
 const BY_ID = ['take', 'abandon']
@@ -63,7 +63,7 @@ const HUNT_COUNTS = ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'd
 
 let flags = {}
 let args = []
-const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge whip'
+const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge whip tidy'
 const USAGE = `lcw commands: ${COMMANDS}
 start <name> --title "<line>" [--shape build|sweep] starts a run, a build by default. A build's stages are Brainstorm Spec Plan Build Review Ship, a sweep's Charter Hunt Plan Build Review Ship; stage takes only the run's own.
 In a build, set pr=<url> records the draft pull request opened before the run is finished, and pr= or pr=null clears it.
@@ -83,6 +83,7 @@ checkpoint "<next step>" records the next step: under 200K tokens of context not
 worktree --in <folder> and wave start --in <folder> name another folder, by its full path, for the worktrees the run makes from then on, when git cannot make one in the repository's .claude/worktrees on this machine: the refusal they meet takes --bypass "<why>", worktrees already made stay where they are, and status prints the folder as worktrees in.
 --bypass "<why>" goes past a refusal of LCW's process, one that names the flag, and writes "BYPASS, not standard LCW: <why>; went past: <refusal>" to the ledger for the person to review; the usage mark, approval and what cannot work never give way. Each --bypass goes past one refusal: a command that meets two needs two, each with its own reason, and one that meets none says the flag was not needed. A run's main session and orchestrators launch LCW's agents only: the launch hook refuses any other kind unless the launch's prompt starts with --bypass "<why>", and writes the same BYPASS line to the ledger.
 whip start|stop|brief|words|nudge|settle|call|note|clear is the Whip's own: the one session the person set to watch the others (the lcw:whip skill). Its texts come on standard input, in a quoted here-document.
+tidy [<runId>] [--all] [--check] removes from this repository's finished runs (with --all, every repository's) the large files in their artifacts that no record of any run names; with --check it only says what would go. Records are never touched.
 help, -h and --help print this and change nothing. Any other argument starting with "-" is refused. Text such as a ledger line must not start with "-".`
 // where the output goes: the terminal when lcw runs as a program, a buffer when main() runs it
 let print = console.log
@@ -1074,6 +1075,20 @@ const commands = {
     const { code, out: said } = whip(name, { sessionId, args: words, input: reads ? fs.readFileSync(0, 'utf8') : '', now: now() })
     if (code) fail(said)
     if (said) out(said)
+  },
+
+  async tidy() {
+    const { heavy, size, tidyPlan, tidyRun } = await import('./lib/tidy.mjs')
+    const keys = flags.all ? fs.readdirSync(`${home()}/repos`) : [repoKey(mainCheckout(cwd))]
+    const plan = keys.flatMap(tidyPlan).filter((r) => r.files.length && (!rest[0] || r.id === rest[0])).sort((a, b) => b.bytes - a.bytes)
+    if (!plan.length) return out('nothing to tidy: every large file of the finished runs here is named in a record')
+    const sum = (runs) => size(runs.reduce((n, r) => n + r.bytes, 0))
+    if (flags.check) {
+      return out(`${sum(plan)} would go from ${plan.length} finished run${plan.length > 1 ? 's' : ''}. Nothing was changed.`,
+        ...plan.flatMap((r) => [`${r.id}: ${size(r.bytes)} of ${size(r.total)}, ${r.files.length} files`, ...heavy(r, rest[0] ? Infinity : 3).map((l) => `  ${l}`)]))
+    }
+    const done = plan.map((r) => ({ ...r, ...tidyRun(r) }))
+    out(`${sum(done)} removed from ${done.length} finished run${done.length > 1 ? 's' : ''}; each one's ledger says so and its tidied.txt lists the files`)
   },
 
   // Resume on the unfinished-run box: this session takes the run over and carries on from its next step.
