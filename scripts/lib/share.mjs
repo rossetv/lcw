@@ -28,9 +28,13 @@ export function parsePs(text) {
   return procs
 }
 
+// a headless browser's helpers carry no flag of their own, so what is above them says it too
+const headless = (p, byPid, seen = new Set()) => !!p && !seen.has(p.pid) &&
+  (/\s--headless(?![\w-])/.test(p.command) || headless(byPid.get(p.ppid), byPid, seen.add(p.pid)))
+
 // an app the person has open keeps running by itself, so only the process tree gives it to a session; the
 // developer tools' programs and a headless browser are run by commands, not opened
-const isApp = (p) => p.command.startsWith('/Applications/') && !p.command.includes('/Contents/Developer/') && !/\s--headless(?![\w-])/.test(p.command)
+const isApp = (p, byPid) => p.command.startsWith('/Applications/') && !p.command.includes('/Contents/Developer/') && !headless(p, byPid)
 
 const names = (command, dir) => {
   for (let i = command.indexOf(dir); i >= 0; i = command.indexOf(dir, i + 1)) {
@@ -50,7 +54,7 @@ export function owners(procs, { claudes, dirs = [], marks = new Map() }) {
   const found = new Map()
   const rules = [
     (p) => (claudes.has(p.pid) ? p.pid : undefined),
-    (p) => (isApp(p) ? undefined : longest.find((d) => names(p.command, d.dir))?.pid),
+    (p) => (isApp(p, byPid) ? undefined : longest.find((d) => names(p.command, d.dir))?.pid),
     (p) => marks.get(p.pid),
   ]
   for (const rule of rules) {
@@ -290,7 +294,8 @@ export function loadNote(sessionId, { launch = false } = {}) {
     let found = owners(procs, { claudes, dirs })
 
     let partial = false
-    const unplaced = procs.filter((p) => !found.has(p.pid) && p.cpu >= LOOKED_UP && !isApp(p) && p.pid !== process.pid).map((p) => p.pid)
+    const byPid = new Map(procs.map((p) => [p.pid, p]))
+    const unplaced = procs.filter((p) => !found.has(p.pid) && p.cpu >= LOOKED_UP && !isApp(p, byPid) && p.pid !== process.pid).map((p) => p.pid)
     if (unplaced.length) {
       const optional = (lookUp) => (ids) => { try { return lookUp(ids, until) } catch { partial = true; return new Map() } }
       const commands = { environments: optional(environments), folders: optional(folders) }

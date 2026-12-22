@@ -335,6 +335,27 @@ test('a lookup of environments that fails or runs out of time names no left-behi
   }
 })
 
+/** The cores logged for a session and for no session, with a browser under launchd whose busy helper works in its run folder. */
+function browser(t, flags) {
+  const home = busyMachine(t, 'exit 1')
+  const runA = bound(home, 'aa', A)
+  const app = '/Applications/Browser.app/Contents'
+  const rows = [...TWO, row(5000800, 1, 0, `${app}/MacOS/Browser${flags}`), row(5000801, 5000800, 92, `${app}/Frameworks/Helper --type=renderer`)]
+  const bin = process.env.PATH.split(':')[0]
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing(rows)}\n`)
+  fs.writeFileSync(`${bin}/lsof`, `#!/bin/sh\nprintf '%s\\n' p5000801 fcwd 'n${runA}'\n`)
+  loadNote('aa', { launch: true })
+  return fs.readFileSync(`${home}/load.log`, 'utf8').match(/ aa=.*/)[0]
+}
+
+test('the busy helper of a headless browser counts to the session whose run folder it works in', { skip: process.platform !== 'darwin' }, (t) => {
+  assert.equal(browser(t, ' --headless=new'), ' aa=0.9 none=0.0')
+})
+
+test('the busy helper of a browser the person has open counts to no session', { skip: process.platform !== 'darwin' }, (t) => {
+  assert.equal(browser(t, ''), ' aa=0.0 none=0.9')
+})
+
 test('a record older than the process now holding its pid is another session, long gone', { skip: process.platform === 'win32' }, (t) => {
   const home = busyMachine(t, 'exit 1')
   const old = bound(home, 'aa-gone', A)
