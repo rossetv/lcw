@@ -32,7 +32,7 @@ A worker tests its own work, commits its own files and runs `lcw task <task> don
 - **A decision it made.** If the human should know of it: `lcw ledger "check: <the decision and its reason>"`.
 - **Something it could not do**, or a file it needed and did not own. Decide from the intent and launch a worker for it.
 - **A question.** Answer it from the spec and the brainstorm.
-- **A test it did not see fail.** Name that test to the check that follows its task: the milestone reviewer, one that checks fixes only included, or for a review fix the reviewer it goes back to. The check takes the fix out, or breaks the line the test guards, in its own throwaway worktree and sees whether the test fails.
+- **A test it did not see fail.** Write it down, since the check may start only after a compaction: `lcw ledger "not seen failing: <test>, of <task>"` (`--wave <n>` in a sweep). Then name that test to the check that follows its task: the milestone reviewer, one that checks fixes only included, or for a review fix the reviewer it goes back to. The check takes the fix out, or breaks the line the test guards, in its own throwaway worktree and sees whether the test fails.
 
 If two workers did touch the same file, launch a worker to settle the result from the intent.
 
