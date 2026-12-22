@@ -34,7 +34,7 @@ test('a private value in a new commit of a public repository is told, without th
 
 test('a private repository may hold private values, but no repository may hold a token', () => {
   assert.deepEqual(commit('Elm Street 12\n', { open: false }), [])
-  assert.match(commit(`key=${TOKEN}\n`, { open: false })[0].text, /a token or key/)
+  assert.equal(commit(`key=${TOKEN}\n`, { open: false })[0].what, 'a token or key')
 })
 
 test('a line saying an AI wrote it, and a missing signature where the repository signs, are told', () => {

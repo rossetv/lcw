@@ -37,7 +37,7 @@ Your open sessions treat each other as colleagues, in a run or not: they write t
 
 Type `/whip` in a spare tab, or say "start whipping the other sessions", and that session watches the others for you. It nudges one that waits for no good reason, goes in circles, drifts from what you asked, lets private data out or overloads the computer. The session may say no; what they cannot settle comes to you, in a box there and on your phone when Remote Control is on.
 
-It uses no tokens while all is well. Ask it how things are when you come back, and say "stop whipping" to end it. It stops at your usage mark like any session, so say "run up to 100%" for a night's watch.
+The watching itself uses no tokens: Claude is woken only for what cannot wait, and once every 45 minutes if there is something new to judge. Ask it how things are when you come back, and say "stop whipping" to end it. It stops at your usage mark like any session, so say "run up to 100%" for a night's watch.
 
 ## How it works
 

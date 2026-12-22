@@ -94,23 +94,28 @@ const ODD = [
 
 const fresh = () => ({ person: [], told: '', decided: [], landed: 0, done: 0, published: 0, odd: {} })
 
-/** The minutes agents spent, and of them waiting, in the last hour: { agents, active, waiting, heads }. */
+// What a command prints when another one holds what it needs. Counted, never quoted: it is text from anywhere.
+const HELD = /\banother\b[^\n]{0,60}\b(?:running|in progress|holds?)\b|\bwait(?:ing|s)? for\b[^\n]{0,40}\b(?:lock|slot|turn)\b|\block (?:is )?held\b/i
+
+/** The minutes agents spent, and of them waiting, in the last hour, and how often one was told that another holds a lock: { agents, active, waiting, heads, locked }. */
 export function hourOf(was, now) {
   const from = Math.floor((now - HOUR) / BUCKET_MS)
   const names = new Set()
   const heads = {}
   let active = 0
   let waiting = 0
+  let locked = 0
   for (const [bucket, b] of Object.entries(was.hours ?? {})) {
     if (Number(bucket) <= from) continue
     for (const [name, [a, w]] of Object.entries(b.agents)) { names.add(name); active += a; waiting += w }
     for (const [head, n] of Object.entries(b.heads)) heads[head] = (heads[head] ?? 0) + n
+    locked += b.locked ?? 0
   }
   // a wait still going on has no result yet
   for (const [name, a] of Object.entries(was.agents ?? {})) {
     if (now - a.at < 20 * MIN && Object.values(a.calls).includes('wait')) { names.add(name); active += now - a.at; waiting += now - a.at }
   }
-  return { agents: names.size, active: active / MIN, waiting: waiting / MIN, heads: Object.entries(heads).sort((a, b) => b[1] - a[1]).slice(0, 2) }
+  return { agents: names.size, active: active / MIN, waiting: waiting / MIN, locked, heads: Object.entries(heads).sort((a, b) => b[1] - a[1]).slice(0, 2) }
 }
 
 /** Takes one row of an agent's transcript into the tally of how its time goes. */
@@ -136,7 +141,11 @@ export function tallyRow(was, name, row, now) {
     const head = (/\b(?:until|while|sleep)\b.*/.exec(said)?.[0] ?? said).slice(0, 110)
     b.heads[head] = (b.heads[head] ?? 0) + 1
   }
-  for (const { id } of resultsOf(row)) delete a.calls[id]
+  for (const { id, text } of resultsOf(row)) {
+    delete a.calls[id]
+    const b = was.hours[Math.floor(at / BUCKET_MS)]
+    if (b && HELD.test(text.slice(-2000))) b.locked = (b.locked ?? 0) + 1
+  }
 }
 
 /** How long after a commit command its commit is looked for: a repository's hooks may take minutes. */
@@ -270,9 +279,6 @@ export function judgeSession(was, s, at, procs, now) {
   }
   const hour = hourOf(was, now)
   const share = hour.active ? hour.waiting / hour.active : 0
-  const lately = now - (was.waitedAt ?? 0) < 4 * HOUR // a run that waits by its nature is not told of all day
-  trip('waiting', !lately && hour.agents >= 3 && hour.active >= 60 && share >= 0.5, share < 0.35, () => (was.waitedAt = now) &&
-    `its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes, ${hour.agents} agents). Most often in: ${hour.heads.map(([h, n]) => `${quoted(h, 110)} (${n}x)`).join('; ')}`)
   const quiet = now - (was.wroteAt ?? now)
   const silent = atWork(s.run) && !at.asks.length && quiet >= SILENT_MS && !polling(procs, s.pid)
   trip('silent', silent, quiet < SILENT_MS, () => {
@@ -318,6 +324,11 @@ export function aboutRuns(runs, sessions, said, now) {
 /** The flags that stand on a session at a look, each new once: the poor reasons and loops no single figure proves. */
 export function flagsOf(was, s, at, hour, now) {
   const flags = {}
+  const share = hour.active ? hour.waiting / hour.active : 0
+  // not an alarm: an agent also waits like this for a long build of its own
+  if (hour.agents >= 3 && hour.active >= 60 && share >= 0.5) {
+    flags[`waiting-${Math.floor(now / (4 * HOUR))}`] = `its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes), ${hour.locked ? `and were told ${hour.locked} times that another holds the lock` : 'with no word of a lock, so perhaps each for a build of its own'}. Most often in: ${hour.heads.map(([h, n]) => `${quoted(h, 110)} (${n} times)`).join('; ')}`
+  }
   if (atWork(s.run)) {
     const landed = Math.max(was.landedAt ?? 0, was.seenAt ?? now)
     if (at.agents && now - landed > HOUR && s.run.state.stage !== 'Plan') flags.landing = `nothing finished for ${duration(now - landed)}, with ${at.agents} agent${at.agents > 1 ? 's' : ''} at work`
@@ -335,7 +346,7 @@ export function flagsOf(was, s, at, hour, now) {
  * One session's part of the regular look, or '' when it did nothing to judge: the person's words alone are kept for the
  * next one, since what matters is what the session makes of them.
  */
-export function lookPart(was, s, at, hour, share, repo, now) {
+export function lookPart(was, s, at, hour, repo, now) {
   const n = was.fresh ?? fresh()
   const { lines: flags, news } = flagsOf(was, s, at, hour, now)
   const odd = Object.entries(n.odd).map(([name, times]) => `${name}${times > 1 ? ` (${times} times)` : ''}`)
@@ -348,9 +359,9 @@ export function lookPart(was, s, at, hour, share, repo, now) {
     n.told && `It last said: ${quoted(n.told, 300)}`,
     s.run?.state.health && `Its card says: ${quoted(s.run.state.health, 160)}`,
     ...n.decided.slice(-6).map((d) => `Its ledger: ${quoted(d, 220)}`),
-    `Since the last look: ${n.done} task${n.done === 1 ? '' : 's'} done, ${n.landed} landed, ${n.published} published.${hour.agents >= 3 ? ` Its agents waited ${Math.round(share * 100)}% of the last hour.` : ''}`,
+    `Since the last look: ${n.done} task${n.done === 1 ? '' : 's'} done, ${n.landed} landed, ${n.published} published.`,
     odd.length && `Seen: ${odd.join('; ')}.`,
-    flags.length && `Worth a thought: ${flags.join('; ')}.`,
+    flags.length && `Worth a thought: ${flags.join('. ')}.`,
   ]
   return lines.filter(Boolean).join('\n').slice(0, 2600)
 }

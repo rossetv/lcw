@@ -65,7 +65,7 @@ test('silence is no alarm where the run is paused, waits on the person or is sti
 test('a poor reason to wait is shown at one look, not at every one while it stands', () => {
   const s = session({ sweep: { waves: [{ n: 8, status: 'queued', waits: 'two agents hold the queue file' }] } })
   const was = { wroteAt: NOON }
-  const look = (now) => lookPart(was, s, standing(s.run, was, now), { agents: 0 }, 0, { root: '/shop', open: true, face: 'public' }, now)
+  const look = (now) => lookPart(was, s, standing(s.run, was, now), { agents: 0 }, { root: '/shop', open: true, face: 'public' }, now)
   assert.match(look(NOON), /wave 8 waits: "two agents hold the queue file"/)
   assert.equal(look(NOON + 45 * MIN), '')
   s.run.state.sweep.waves[0].waits = 'the review of wave 7'

@@ -33,6 +33,8 @@ export function leakIn(text, { values = [], open = true } = {}) {
   return text.includes(`${os.homedir()}/`) ? 'a path of this machine' : null
 }
 
+const TEST_FILE = /(?:^|\/)(?:tests?|spec|fixtures?|examples?|__tests__)\/|[._](?:test|spec)\./i
+
 /** One commit of `git log --format=raw -p` output: { sha, signed, committer, message, files: [[name, added lines]] }. */
 export function parseCommits(raw) {
   const commits = []
@@ -58,7 +60,8 @@ export function wrongWith(commit, { values, open, signs }) {
   if (inMessage) return { kind: 'leak', what: inMessage, text: `commit ${at} has ${inMessage} in its message` }
   for (const [name, added] of commit.files) {
     const found = leakIn(added, { values, open })
-    if (found) return { kind: 'leak', what: found, text: `commit ${at} adds ${found} in ${name}` }
+    // tests are full of made-up keys, so one there is told as the other things are, not every time
+    if (found) return { kind: 'leak', what: TEST_FILE.test(name) ? `${found} in a test` : found, text: `commit ${at} adds ${found} in ${name}` }
   }
   if (ATTRIBUTION.test(commit.message)) return { kind: 'attribution', text: `commit ${at} says an AI wrote it` }
   if (signs && !commit.signed) return { kind: 'unsigned', text: `commit ${at} is not signed, and this repository signs its commits` }

@@ -40,7 +40,8 @@ export function readMachine() {
   if (process.env.LCW_MACHINE) return { free: Infinity, battery: null, ...JSON.parse(process.env.LCW_MACHINE) } // set by tests
   let free = Infinity
   try { const s = fs.statfsSync(os.homedir()); free = s.bavail * s.bsize } catch {}
-  return { load: os.loadavg()[0], cores: os.cpus().length, memory: pressure(), free, battery: battery() }
+  // the load of the last five minutes: a peak of seconds is no trouble
+  return { load: os.loadavg()[1], cores: os.cpus().length, memory: pressure(), free, battery: battery() }
 }
 
 export const LOAD_FOR_MS = 10 * 60_000

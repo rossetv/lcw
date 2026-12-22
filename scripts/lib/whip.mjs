@@ -162,11 +162,11 @@ export function look({ sessionId, now }) {
     trips.push(...wrong.map((t) => ({ ...t, text: `${t.text}. The repository is ${repo.root}, ${repo.face}`, s })), ...judged.trips.map((t) => ({ ...t, s })))
     calls.push(...judged.calls.map((c) => ({ ...c, name: s.name })))
     if (regular) {
-      const part = lookPart(was, s, at, judged.hour, judged.share, repo, now)
+      const part = lookPart(was, s, at, judged.hour, repo, now)
       if (part) { parts.push(part); shown.add(s.id) }
     }
     const trouble = judged.calls[0] ?? (was.told.silent && { text: 'silent' }) ?? null
-    const watch = was.told.waiting ? `agents waiting ${Math.round(judged.share * 100)}% of the time` : at.round >= 4 ? `review round ${at.round}` : ''
+    const watch = judged.hour.agents >= 3 && judged.hour.active >= 60 && judged.share >= 0.5 ? `agents waiting ${Math.round(judged.share * 100)}% of the time` : at.round >= 4 ? `review round ${at.round}` : ''
     card.push({
       id: s.id.slice(0, 8), name: s.name, stage: at.stage, tone: trouble ? 'bad' : watch ? 'watch' : 'ok',
       says: trouble ? (at.asks.length ? 'waits on you' : was.told.silent ? `silent for ${duration(now - was.wroteAt)}` : 'has stopped') : watch
@@ -393,7 +393,8 @@ export function talkIn(file, since) {
 }
 
 function words({ args: [word, ...find] }) {
-  const s = target(word ?? '')
+  // any session may read what the person told the Whip, so that it need not take the Whip's word for it
+  const s = word === 'whip' ? { file: transcript(read().session) ?? refuse('There is no Whip.') } : target(word ?? '')
   const about = find.join(' ').toLowerCase()
   const said = wordsIn(s.file, { most: Infinity })
   if (!said) refuse('Its transcript could not be read to the end, so what the person said there is not known. Say nothing of it.')
