@@ -290,10 +290,12 @@ test('each session is told only of the runs its own ended agents left, and count
   const runA = bound(home, 'aa', A)
   const runB = bound(home, 'bb', B)
   const rows = [...TWO, orphan(5000301, CORES * 100, runA), orphan(5000401, 200, runB)]
+  const envs = [environment(rows[2], 'aa'), environment(rows[3], 'bb')]
   const bin = process.env.PATH.split(':')[0]
-  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing(rows)}\n`)
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing(rows, envs)}\n`)
   const a = loadNote('aa')
-  assert.match(a, /pid 5000301\. /)
+  // Linux reads environments from /proc, where these processes do not exist
+  if (process.platform === 'darwin') assert.match(a, /pid 5000301\. /)
   assert.doesNotMatch(a, /5000401/)
   // Linux takes cpu from /proc, where these processes do not exist
   if (process.platform === 'darwin') {
@@ -302,21 +304,35 @@ test('each session is told only of the runs its own ended agents left, and count
   }
 })
 
-test('a left-behind process is named only when its environment names no other session, a busy one only when that can be read', { skip: process.platform !== 'darwin' }, (t) => {
+test('a left-behind process is named only when its environment can be read and names no other session', { skip: process.platform !== 'darwin' }, (t) => {
   const home = busyMachine(t, 'exit 1')
   const runA = bound(home, 'aa', A)
   record(home, 'bb', { claudePid: B })
   const server = (pid) => row(pid, 1, 90, `server ${runA}/x`)
   const [theirs, ours, unmarked, unread] = [5000700, 5000701, 5000702, 5000703].map(server)
-  const [theirRun, unreadRun] = [5000301, 5000302].map((pid) => orphan(pid, 100, runA))
-  const rows = [...TWO, theirs, ours, unmarked, unread, theirRun, unreadRun]
-  const envs = [environment(theirs, 'bb'), environment(ours, 'aa'), environment(unmarked), unread.replace(/^(\d+) \S+ \S+ \S+ /, '$1 '), environment(theirRun, 'bb')]
+  const [theirRun, unreadRun, ourRun] = [5000301, 5000302, 5000303].map((pid) => orphan(pid, 100, runA))
+  const rows = [...TWO, theirs, ours, unmarked, unread, theirRun, unreadRun, ourRun]
+  const envs = [environment(theirs, 'bb'), environment(ours, 'aa'), environment(unmarked), unread.replace(/^(\d+) \S+ \S+ \S+ /, '$1 '), environment(theirRun, 'bb'), environment(ourRun, 'aa')]
   const bin = process.env.PATH.split(':')[0]
   fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing(rows, envs)}\n`)
   const note = loadNote('aa', { launch: true })
   assert.match(note, /Possibly left running by you: pid 5000701, 5000702\./)
-  assert.match(note, /Left behind by an ended agent of yours: pid 5000302\./)
-  assert.match(fs.readFileSync(`${home}/load.log`, 'utf8'), / aa=5\.6 /) // all still counted
+  assert.match(note, /Left behind by an ended agent of yours: pid 5000303\./)
+  assert.match(fs.readFileSync(`${home}/load.log`, 'utf8'), / aa=6\.6 /) // all still counted
+})
+
+// about 3 s: one case waits out the commands' time limit
+test('a lookup of environments that fails or runs out of time names no left-behind test run', { skip: process.platform !== 'darwin' }, (t) => {
+  for (const lookUp of ['exec sleep 5', 'exit 1']) {
+    const home = busyMachine(t, 'exit 1')
+    const run = orphan(5000301, 100, bound(home, 'aa', A)) // another session's, in this run's folder
+    const bin = process.env.PATH.split(':')[0]
+    fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\ncase "$*" in *-E*) ${lookUp};; esac\ncat <<'END'\n${TWO[0]}\n${run}\nEND\n`)
+    const note = loadNote('aa', { launch: true })
+    assert.match(note, /^machine busy/, lookUp)
+    assert.doesNotMatch(note, /5000301/, lookUp)
+    assert.match(fs.readFileSync(`${home}/load.log`, 'utf8'), / aa=1\.0 /, lookUp) // still counted
+  }
 })
 
 test('a record older than the process now holding its pid is another session, long gone', { skip: process.platform === 'win32' }, (t) => {
@@ -327,7 +343,8 @@ test('a record older than the process now holding its pid is another session, lo
   record(home, 'mine', { claudePid: A }) // written since that process started, as after a resume or a compaction
   record(home, 'other', { claudePid: B })
   const bin = process.env.PATH.split(':')[0]
-  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing([row(A, 1, 50, 'claude'), row(B, 1, 50, 'claude'), orphan(5000301, 100, old)])}\n`)
+  const left = orphan(5000301, 100, old)
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing([row(A, 1, 50, 'claude'), row(B, 1, 50, 'claude'), left], [environment(left)])}\n`)
   for (const id of ['mine', 'aa-gone']) assert.doesNotMatch(loadNote(id), /5000301/, id)
   loadNote('other', { launch: true })
   const log = fs.readFileSync(`${home}/load.log`, 'utf8')

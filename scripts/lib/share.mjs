@@ -309,10 +309,11 @@ export function loadNote(sessionId, { launch = false } = {}) {
     const mine = me === undefined ? [] : procs.filter((p) => found.get(p.pid) === me && (orphans.has(p.pid) || p.ppid === 1 && p.cpu >= AT_WORK && !claudes.has(p.pid)))
     let envs = new Map()
     if (mine.length) try { envs = environments(mine.map((p) => p.pid), until, new Map(mine.map((p) => [p.pid, p.command]))) } catch {}
-    // a run folder named in its command line places a process another session may have started
-    const theirs = (pid) => !!envs.get(pid) && pidOf(envs.get(pid)) !== me
-    const left = mine.filter((p) => orphans.has(p.pid) && !theirs(p.pid)).map((p) => p.pid)
-    const busyLeft = mine.filter((p) => !orphans.has(p.pid) && envs.has(p.pid) && !theirs(p.pid)).map((p) => p.pid)
+    // a run folder named in its command line places a process another session may have started: one is named only
+    // once its environment has been read and names no other
+    const named = mine.filter((p) => envs.has(p.pid) && (!envs.get(p.pid) || pidOf(envs.get(p.pid)) === me))
+    const left = named.filter((p) => orphans.has(p.pid)).map((p) => p.pid)
+    const busyLeft = named.filter((p) => !orphans.has(p.pid)).map((p) => p.pid)
     const note = noteText({ load, cores, used, none, me, left, busyLeft, partial })
 
     if (launch) {
