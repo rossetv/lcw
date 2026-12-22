@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 1135" width="830" height="1135" role="img" aria-label="What you see: the Whip's card watching three sessions, a nudge arriving in the Notes app session with its answer, and the box and phone notification that call you when the two cannot agree."><style>svg{--bg:#ffffff;--bd:#d1d9e0;--fg:#1f2328;--mut:#59636e;--ln:#6e7781;--blue:#0969da;--tint:#ddf4ff}@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--bd:#3d444d;--fg:#f0f6fc;--mut:#9198a1;--ln:#7d8590;--blue:#4493f8;--tint:#121d2f}}
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}.fg{fill:var(--fg)}.mut{fill:var(--mut)}.blue{fill:var(--blue)}.onfg{fill:var(--bg)}
+.page{fill:var(--bg)}.box{fill:var(--bg);stroke:var(--bd);stroke-width:1.5}.new{fill:var(--tint);stroke:var(--blue);stroke-width:1.5}
+.tag{fill:var(--bg);stroke:var(--blue)}.track{fill:var(--bd)}.fill{fill:var(--fg)}.badge{fill:var(--bg);stroke:var(--ln)}
+.bl{fill:none;stroke:var(--blue);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.db{fill:var(--blue)}
+.ring{fill:none;stroke-width:4}.rb{stroke:var(--blue)}.rg{stroke:var(--ln)}
+
+.term{fill:#141312;stroke:#4a4743;stroke-width:1}.tn{stroke:var(--blue);stroke-width:1.5}.bar{fill:#24221f}.light{fill:#57534d}.tab{fill:#141312}
+.t{fill:#e9e6df}.tm{fill:#b3aea4}.td{fill:#8c8880}.white{fill:#e9e6df}.hair{fill:none;stroke:#3a3732}.cursor{fill:#8c8880}
+.lcw{fill:none;stroke:#ee9bd6;stroke-width:1.25}.gap{fill:#141312}.pink{fill:#ee9bd6}.ink{fill:#1c1b19}.grey{fill:#3a3732}
+.glow{fill:#ee9bd6;fill-opacity:.07;stroke:#ee9bd6;stroke-width:3}
+.ok{fill:#8fce8b}.watch{fill:#e6c173}.halo-c{fill:none;stroke:#e6c173;stroke-width:2}
+.msgbox{fill:#1e1d1b;stroke:#4493f8;stroke-width:1.5}.tagt{fill:#141312;stroke:#4493f8}.bluet{fill:#4493f8}
+.phone{fill:#0b0f18;stroke:var(--ln)}.lock{fill:#ffffff}.note{fill:#eceff4;stroke:#0969da;stroke-width:1.5}.tagl{fill:#ffffff;stroke:#0969da}.bluel{fill:#0969da}
+.f0{stop-color:var(--bg);stop-opacity:0}.f1{stop-color:var(--bg);stop-opacity:1}
+.a,.v{animation-duration:16s;animation-timing-function:linear;animation-iteration-count:infinite}.a{opacity:0}
+@keyframes b0{0%{opacity:0}0%{opacity:0}1.563%{opacity:1}22.188%{opacity:1}23.75%{opacity:0}100%{opacity:0}}.b0{animation-name:b0}
+@keyframes green{0%{opacity:0}3.125%{opacity:0}5%{opacity:1}13.75%{opacity:1}15%{opacity:0}100%{opacity:0}}.green{animation-name:green}
+@keyframes halo{0%{opacity:0;transform:scale(.5)}14.375%{opacity:0;transform:scale(.5)}15%{opacity:.9;transform:scale(.5)}21.875%{opacity:0;transform:scale(1.6)}100%{opacity:0;transform:scale(1.6)}}.halo{animation-name:halo}
+.halo{transform-origin:67.4px 264.5px}
+@keyframes b1{0%{opacity:0}23.75%{opacity:0}25.313%{opacity:1}55.937%{opacity:1}57.5%{opacity:0}100%{opacity:0}}.b1{animation-name:b1}
+@keyframes msg{0%{opacity:1;transform:none}24.375%{opacity:1;transform:none}26.25%{opacity:0;transform:none}26.375%{opacity:0;transform:translateY(10px)}31.25%{opacity:0;transform:translateY(10px)}34.063%{opacity:1;transform:none}100%{opacity:1;transform:none}}.msg{animation-name:msg}
+@keyframes ans{0%{opacity:1;transform:none}24.375%{opacity:1;transform:none}26.25%{opacity:0;transform:none}26.375%{opacity:0;transform:translateY(10px)}44.375%{opacity:0;transform:translateY(10px)}47.188%{opacity:1;transform:none}100%{opacity:1;transform:none}}.ans{animation-name:ans}
+@keyframes b2{0%{opacity:0}57.5%{opacity:0}59.062%{opacity:1}98.438%{opacity:1}100%{opacity:0}100%{opacity:0}}.b2{animation-name:b2}
+@keyframes lit{0%{opacity:0}60%{opacity:0}62.5%{opacity:1}88.75%{opacity:1}91.25%{opacity:0}100%{opacity:0}}.lit{animation-name:lit}
+@keyframes push{0%{opacity:1;transform:none}58.125%{opacity:1;transform:none}60%{opacity:0;transform:none}60.125%{opacity:0;transform:translateY(-13px)}68.75%{opacity:0;transform:translateY(-13px)}71.563%{opacity:1;transform:none}100%{opacity:1;transform:none}}.push{animation-name:push}
+@media (prefers-reduced-motion:reduce){.a,.v{animation:none}}</style><defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34466a"/><stop offset="1" stop-color="#1a2336"/></linearGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="f0"/><stop offset="1" class="f1"/></linearGradient></defs><rect class="page" width="830" height="1135"/>
+
+
+<text x="20" y="39" class="fg" font-size="20" font-weight="600" textLength="422.5">The Whip watches your other Claude sessions</text>
+<text x="20" y="62" class="mut" font-size="13" textLength="500.4">You start it with /whip, in a tab of its own. What this change adds is marked in blue.</text>
+<circle cx="30" cy="98" r="9.5" class="badge"/>
+<text x="27" y="102.3" class="fg" font-size="12" font-weight="600" textLength="5.9">1</text>
+<text x="48" y="103.6" class="fg" font-size="16" font-weight="600" textLength="336">It watches, and says nothing while all is well.</text>
+<rect x="20" y="126" width="790" height="268" rx="10" class="term tn"/>
+<path d="M21 165V136a9 9 0 0 1 9 -9H800a9 9 0 0 1 9 9V165Z" class="bar"/>
+<circle cx="38" cy="151" r="4.5" class="light"/>
+<circle cx="52" cy="151" r="4.5" class="light"/>
+<circle cx="66" cy="151" r="4.5" class="light"/>
+<text x="131.6" y="155.3" class="td" font-size="12" font-weight="400" textLength="80.7">Shop importer</text>
+<text x="323" y="155.3" class="td" font-size="12" font-weight="400" textLength="58">Notes app</text>
+<text x="503.6" y="155.3" class="td" font-size="12" font-weight="400" textLength="56.9">Photo site</text>
+<rect x="622" y="139" width="180" height="26" rx="6" class="tab"/>
+<rect x="622" y="156" width="180" height="10" rx="0" class="tab"/>
+<text x="684.1" y="155.3" class="t" font-size="12" font-weight="600" textLength="55.8">The Whip</text>
+<rect x="757.8" y="117" width="38.2" height="18" rx="9" class="tag"/>
+<text x="764.8" y="130.2" class="blue" font-size="12" font-weight="600" textLength="24.2">new</text>
+<text x="44" y="190" class="m t" font-size="13" textLength="7.8">›</text>
+<text x="59.7" y="190" class="m t" font-size="13" textLength="39.1">/whip</text>
+<rect x="40" y="219" width="750" height="113" rx="8" class="lcw"/>
+<rect x="56" y="217" width="140.9" height="4" rx="0" class="gap"/>
+<path d="M67.7 214.5l4.5 4.5l-4.5 4.5l-4.5 -4.5Z" class="pink"/>
+<text x="79.5" y="223.6" class="m pink" font-size="13" font-weight="600" textLength="109.6">LCW · The Whip</text>
+<rect x="609.6" y="217" width="164.4" height="4" rx="0" class="gap"/>
+<text x="617.5" y="223.6" class="m td" font-size="13" textLength="148.7">watching 3 sessions</text>
+<circle cx="67.4" cy="243.5" r="4.5" class="ok"/>
+<text x="83" y="248.2" class="m t" font-size="13" textLength="101.7">Shop importer</text>
+<text x="255.2" y="248.2" class="m tm" font-size="13" textLength="93.9">2 waves open</text>
+<text x="372.6" y="248.2" class="m td" font-size="13" textLength="297.4">6 agents at work, last finished 4m ago</text>
+<circle cx="67.4" cy="264.5" r="4.5" class="watch"/>
+<circle cx="67.4" cy="264.5" r="5" class="ok a green"/>
+<circle cx="67.4" cy="264.5" r="9" class="halo-c a halo"/>
+<text x="83" y="269.2" class="m t" font-size="13" textLength="70.4">Notes app</text>
+<text x="255.2" y="269.2" class="m tm" font-size="13" textLength="47">Review</text>
+<text x="372.6" y="269.2" class="m t" font-size="13" textLength="234.8">agents waiting 64% of the time</text>
+<circle cx="67.4" cy="285.5" r="4.5" class="ok"/>
+<text x="83" y="290.2" class="m t" font-size="13" textLength="78.3">Photo site</text>
+<text x="255.2" y="290.2" class="m tm" font-size="13" textLength="47">no run</text>
+<text x="372.6" y="290.2" class="m td" font-size="13" textLength="117.4">nothing running</text>
+<text x="59.6" y="316.2" class="m td" font-size="13" textLength="571.3">looked 12s ago · today 2 nudges, 1 worked · woke 3 times, 2 for something</text>
+<path d="M40 350H790M40 380H790" class="hair"/>
+<text x="44" y="369.7" class="m t" font-size="13" textLength="7.8">›</text>
+<rect x="59.7" y="357.5" width="7.5" height="15" rx="0" class="cursor"/>
+<circle cx="30" cy="440" r="9.5" class="badge"/>
+<text x="26.2" y="444.3" class="fg" font-size="12" font-weight="600" textLength="7.6">2</text>
+<text x="48" y="445.6" class="fg" font-size="16" font-weight="600" textLength="411.7">It nudges like a colleague, and the session may say no.</text>
+<rect x="20" y="468" width="790" height="286" rx="10" class="term"/>
+<path d="M21 507V478a9 9 0 0 1 9 -9H800a9 9 0 0 1 9 9V507Z" class="bar"/>
+<circle cx="38" cy="493" r="4.5" class="light"/>
+<circle cx="52" cy="493" r="4.5" class="light"/>
+<circle cx="66" cy="493" r="4.5" class="light"/>
+<text x="131.6" y="497.3" class="td" font-size="12" font-weight="400" textLength="80.7">Shop importer</text>
+<rect x="262" y="481" width="180" height="26" rx="6" class="tab"/>
+<rect x="262" y="498" width="180" height="10" rx="0" class="tab"/>
+<text x="321.9" y="497.3" class="t" font-size="12" font-weight="600" textLength="60.2">Notes app</text>
+<text x="503.6" y="497.3" class="td" font-size="12" font-weight="400" textLength="56.9">Photo site</text>
+<text x="685.1" y="497.3" class="td" font-size="12" font-weight="400" textLength="53.9">The Whip</text>
+<g class="v msg">
+<rect x="40" y="529" width="750" height="102" rx="6" class="msgbox"/>
+<rect x="737.8" y="520" width="38.2" height="18" rx="9" class="tagt"/>
+<text x="744.8" y="533.2" class="bluet" font-size="12" font-weight="600" textLength="24.2">new</text>
+<text x="54" y="555.2" class="m t" font-size="13" textLength="7.8">›</text>
+<text x="69.7" y="555.2" class="m t" font-size="13" textLength="93.9">Message from</text>
+<text x="171.4" y="555.2" class="m t" font-size="13" font-weight="600" textLength="78.3">@The Whip:</text>
+<text x="69.7" y="577.2" class="m t" font-size="13" textLength="626.1">The Whip here, the session our user set to watch over the others. About the test</text>
+<text x="69.7" y="596.2" class="m t" font-size="13" textLength="610.5">lock: 29 of your 40 agents waited behind one lock in the last hour. Take it as</text>
+<text x="69.7" y="615.2" class="m t" font-size="13" textLength="219.1">possibly right and check it.</text>
+</g>
+<g class="v ans">
+<circle cx="57.9" cy="658.5" r="4" class="white"/>
+<text x="69.7" y="663.2" class="m t" font-size="13" textLength="696.6">Checked: the lock is left over from an older run, and nobody asked for it. Taking it out.</text>
+<text x="69.7" y="687.2" class="m td" font-size="13" textLength="446.1">or: No. Our user asked for one test at a time on Tuesday.</text>
+</g>
+<path d="M40 710H790M40 740H790" class="hair"/>
+<text x="44" y="729.7" class="m t" font-size="13" textLength="7.8">›</text>
+<rect x="59.7" y="717.5" width="7.5" height="15" rx="0" class="cursor"/>
+<circle cx="30" cy="800" r="9.5" class="badge"/>
+<text x="26.1" y="804.3" class="fg" font-size="12" font-weight="600" textLength="7.9">3</text>
+<text x="48" y="805.6" class="fg" font-size="16" font-weight="600" textLength="292.7">When they cannot settle it, it calls you.</text>
+<rect x="20" y="828" width="540" height="285" rx="10" class="term tn"/>
+<path d="M21 867V838a9 9 0 0 1 9 -9H550a9 9 0 0 1 9 9V867Z" class="bar"/>
+<circle cx="38" cy="853" r="4.5" class="light"/>
+<circle cx="52" cy="853" r="4.5" class="light"/>
+<circle cx="66" cy="853" r="4.5" class="light"/>
+<text x="100.4" y="857.3" class="td" font-size="12" font-weight="400" textLength="80.7">Shop importer</text>
+<text x="229.2" y="857.3" class="td" font-size="12" font-weight="400" textLength="58">Notes app</text>
+<text x="347.3" y="857.3" class="td" font-size="12" font-weight="400" textLength="56.9">Photo site</text>
+<rect x="434.5" y="841" width="117.5" height="26" rx="6" class="tab"/>
+<rect x="434.5" y="858" width="117.5" height="10" rx="0" class="tab"/>
+<text x="465.4" y="857.3" class="t" font-size="12" font-weight="600" textLength="55.8">The Whip</text>
+<rect x="507.8" y="819" width="38.2" height="18" rx="9" class="tag"/>
+<text x="514.8" y="832.2" class="blue" font-size="12" font-weight="600" textLength="24.2">new</text>
+<rect x="40" y="893" width="500" height="156" rx="8" class="glow a lit"/>
+<rect x="40" y="893" width="500" height="156" rx="8" class="lcw"/>
+<rect x="56" y="891" width="219.1" height="4" rx="0" class="gap"/>
+<path d="M67.7 888.5l4.5 4.5l-4.5 4.5l-4.5 -4.5Z" class="pink"/>
+<text x="79.5" y="897.6" class="m pink" font-size="13" font-weight="600" textLength="187.8">LCW · The Whip needs you</text>
+<text x="56" y="925.2" class="m t" font-size="13" font-weight="600" textLength="289.6">The Whip calls you about &quot;Notes app&quot;.</text>
+<text x="56" y="950.2" class="m t" font-size="13" textLength="399.2">You asked for one export format, and it is building</text>
+<text x="56" y="969.2" class="m t" font-size="13" textLength="414.8">three. I told it twice. It says you changed your mind</text>
+<text x="56" y="988.2" class="m t" font-size="13" textLength="273.9">on Tuesday, and I cannot find that.</text>
+<rect x="56" y="1007" width="71" height="26" rx="5" class="pink"/>
+<text x="68" y="1024.7" class="m ink" font-size="13" font-weight="600" textLength="47">Got it</text>
+<rect x="137" y="1007" width="86.6" height="26" rx="5" class="grey"/>
+<text x="149" y="1024.7" class="m t" font-size="13" textLength="62.6">Leave it</text>
+<text x="297" y="1024.7" class="m td" font-size="13" textLength="227">click · or ctrl+x, Tab, Enter</text>
+<path d="M40 1069H540M40 1099H540" class="hair"/>
+<text x="44" y="1088.7" class="m t" font-size="13" textLength="7.8">›</text>
+<rect x="59.7" y="1076.5" width="7.5" height="15" rx="0" class="cursor"/>
+<path d="M604 1113V858a30 30 0 0 1 30 -30H780a30 30 0 0 1 30 30V1113Z" class="phone"/>
+<path d="M610 1113V858a24 24 0 0 1 24 -24H780a24 24 0 0 1 24 24V1113Z" fill="url(#wall)"/>
+<rect x="680" y="842" width="54" height="15" rx="7.5" fill="#0b0f18"/>
+<text x="656.9" y="886" class="lock" font-size="12" font-weight="600" textLength="100.2">Thursday 14 May</text>
+<text x="649.7" y="929" class="lock" font-size="44" font-weight="600" textLength="114.6">10:42</text>
+<g class="v push">
+<rect x="620" y="954" width="174" height="94" rx="14" class="note"/>
+<rect x="741.8" y="945" width="38.2" height="18" rx="9" class="tagl"/>
+<text x="748.8" y="958.2" class="bluel" font-size="12" font-weight="600" textLength="24.2">new</text>
+<text x="633" y="978.7" class="ink" font-size="13" font-weight="600" textLength="123.9">Claude · Notes app:</text>
+<text x="633" y="996.7" class="ink" font-size="13" textLength="110.8">One export format</text>
+<text x="633" y="1014.7" class="ink" font-size="13" textLength="54.3">or three?</text>
+<text x="633" y="1032.7" class="ink" font-size="13" textLength="103.3">We do not agree.</text>
+</g>
+<rect x="602" y="1057" width="210" height="57" fill="url(#fade)"/>
+<g class="a b0"><circle cx="30" cy="98" r="10" class="fill"/>
+<text x="27" y="102.3" class="onfg" font-size="12" font-weight="600" textLength="5.9">1</text>
+</g>
+<g class="a b1"><circle cx="30" cy="440" r="10" class="fill"/>
+<text x="26.2" y="444.3" class="onfg" font-size="12" font-weight="600" textLength="7.6">2</text>
+</g>
+<g class="a b2"><circle cx="30" cy="800" r="10" class="fill"/>
+<text x="26.1" y="804.3" class="onfg" font-size="12" font-weight="600" textLength="7.9">3</text>
+</g>
+</svg>

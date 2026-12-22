@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 998" width="830" height="998" role="img" aria-label="How the Whip works: a script looks at your other Claude sessions once a minute with no model, wakes the Whip only for what cannot wait or is new, the Whip may send a nudge that the session can act on or refuse with a reason, and it calls you when they cannot settle it."><style>svg{--bg:#ffffff;--bd:#d1d9e0;--fg:#1f2328;--mut:#59636e;--ln:#6e7781;--blue:#0969da;--tint:#ddf4ff}@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--bd:#3d444d;--fg:#f0f6fc;--mut:#9198a1;--ln:#7d8590;--blue:#4493f8;--tint:#121d2f}}
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.m{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}.fg{fill:var(--fg)}.mut{fill:var(--mut)}.blue{fill:var(--blue)}.onfg{fill:var(--bg)}
+.page{fill:var(--bg)}.box{fill:var(--bg);stroke:var(--bd);stroke-width:1.5}.new{fill:var(--tint);stroke:var(--blue);stroke-width:1.5}
+.tag{fill:var(--bg);stroke:var(--blue)}.track{fill:var(--bd)}.fill{fill:var(--fg)}.badge{fill:var(--bg);stroke:var(--ln)}
+.bl{fill:none;stroke:var(--blue);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.db{fill:var(--blue)}
+.ring{fill:none;stroke-width:4}.rb{stroke:var(--blue)}.rg{stroke:var(--ln)}
+.bullet{fill:var(--mut)}
+.a,.v{animation-duration:18s;animation-timing-function:linear;animation-iteration-count:infinite}.a{opacity:0}
+@keyframes b0{0%{opacity:0}0%{opacity:0}1.389%{opacity:1}24.167%{opacity:1}25.556%{opacity:0}100%{opacity:0}}.b0{animation-name:b0}
+@keyframes t1{0%{opacity:0;transform:scaleX(0)}0%{opacity:0;transform:scaleX(0)}0.111%{opacity:1;transform:scaleX(0)}25.222%{opacity:1;transform:scaleX(1)}25.444%{opacity:0;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}.t1{animation-name:t1}
+.t1{transform-origin:20px 0}
+@keyframes b2{0%{opacity:0}25.556%{opacity:0}26.944%{opacity:1}59.722%{opacity:1}61.111%{opacity:0}100%{opacity:0}}.b2{animation-name:b2}
+@keyframes t3{0%{opacity:0;transform:scaleX(0)}25.556%{opacity:0;transform:scaleX(0)}25.667%{opacity:1;transform:scaleX(0)}60.778%{opacity:1;transform:scaleX(1)}61%{opacity:0;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}.t3{animation-name:t3}
+.t3{transform-origin:319px 0}
+@keyframes b4{0%{opacity:0}61.111%{opacity:0}62.5%{opacity:1}98.611%{opacity:1}100%{opacity:0}100%{opacity:0}}.b4{animation-name:b4}
+@keyframes t5{0%{opacity:0;transform:scaleX(0)}61.111%{opacity:0;transform:scaleX(0)}61.222%{opacity:1;transform:scaleX(0)}99.667%{opacity:1;transform:scaleX(1)}99.889%{opacity:0;transform:scaleX(1)}100%{opacity:0;transform:scaleX(1)}}.t5{animation-name:t5}
+.t5{transform-origin:557.4px 0}
+@keyframes r6{0%{opacity:0}0%{opacity:0}1.667%{opacity:1}2.778%{opacity:1}4.444%{opacity:0}50%{opacity:0}51.667%{opacity:1}53.889%{opacity:1}55.556%{opacity:0}67.778%{opacity:0}69.444%{opacity:1}71.667%{opacity:1}73.333%{opacity:0}93.333%{opacity:0}95%{opacity:1}98.333%{opacity:1}100%{opacity:0}100%{opacity:0}}.r6{animation-name:r6}
+@keyframes r7{0%{opacity:0}6.667%{opacity:0}8.333%{opacity:1}11.111%{opacity:1}12.778%{opacity:0}22.222%{opacity:0}23.889%{opacity:1}24.444%{opacity:1}26.111%{opacity:0}28.889%{opacity:0}30.556%{opacity:1}31.667%{opacity:1}33.333%{opacity:0}100%{opacity:0}}.r7{animation-name:r7}
+@keyframes r8{0%{opacity:0}14.444%{opacity:0}16.111%{opacity:1}18.333%{opacity:1}20%{opacity:0}34.444%{opacity:0}36.111%{opacity:1}37.222%{opacity:1}38.889%{opacity:0}100%{opacity:0}}.r8{animation-name:r8}
+@keyframes r9{0%{opacity:0}40.556%{opacity:0}42.222%{opacity:1}43.333%{opacity:1}45%{opacity:0}57.778%{opacity:0}59.444%{opacity:1}59.444%{opacity:1}61.111%{opacity:0}76.667%{opacity:0}78.333%{opacity:1}80.556%{opacity:1}82.222%{opacity:0}100%{opacity:0}}.r9{animation-name:r9}
+@keyframes r10{0%{opacity:0}46.111%{opacity:0}47.778%{opacity:1}48.333%{opacity:1}50%{opacity:0}61.111%{opacity:0}62.778%{opacity:1}63.333%{opacity:1}65%{opacity:0}100%{opacity:0}}.r10{animation-name:r10}
+@keyframes r11{0%{opacity:0}84.444%{opacity:0}86.111%{opacity:1}89.444%{opacity:1}91.111%{opacity:0}100%{opacity:0}}.r11{animation-name:r11}
+@keyframes r12{0%{opacity:0}46.111%{opacity:0}47.778%{opacity:1}49.444%{opacity:1}51.111%{opacity:0}100%{opacity:0}}.r12{animation-name:r12}
+@keyframes d13{0%{opacity:0;transform:translate(415px,180px)}3.333%{opacity:0;transform:translate(415px,180px)}3.444%{opacity:1;transform:translate(415px,180px)}7.667%{opacity:1;transform:translate(415px,232px)}7.778%{opacity:0;transform:translate(415px,232px)}100%{opacity:0;transform:translate(415px,232px)}}.d13{animation-name:d13}
+@keyframes d14{0%{opacity:0;transform:translate(415px,354px)}11.667%{opacity:0;transform:translate(415px,354px)}11.778%{opacity:1;transform:translate(415px,354px)}15.444%{opacity:1;transform:translate(415px,400px)}15.556%{opacity:0;transform:translate(415px,400px)}100%{opacity:0;transform:translate(415px,400px)}}.d14{animation-name:d14}
+@keyframes d15{0%{opacity:0;transform:translate(270px,475px)}18.333%{opacity:0;transform:translate(270px,475px)}18.444%{opacity:1;transform:translate(270px,475px)}18.943%{opacity:1;transform:translate(246px,475px)}22.724%{opacity:1;transform:translate(246px,293px)}23.222%{opacity:1;transform:translate(270px,293px)}23.333%{opacity:0;transform:translate(270px,293px)}100%{opacity:0;transform:translate(270px,293px)}}.d15{animation-name:d15}
+@keyframes d16{0%{opacity:0;transform:translate(415px,180px)}26.111%{opacity:0;transform:translate(415px,180px)}26.222%{opacity:1;transform:translate(415px,180px)}29.889%{opacity:1;transform:translate(415px,232px)}30%{opacity:0;transform:translate(415px,232px)}100%{opacity:0;transform:translate(415px,232px)}}.d16{animation-name:d16}
+@keyframes d17{0%{opacity:0;transform:translate(415px,354px)}32.222%{opacity:0;transform:translate(415px,354px)}32.333%{opacity:1;transform:translate(415px,354px)}35.444%{opacity:1;transform:translate(415px,400px)}35.556%{opacity:0;transform:translate(415px,400px)}100%{opacity:0;transform:translate(415px,400px)}}.d17{animation-name:d17}
+@keyframes d18{0%{opacity:0;transform:translate(310px,550px)}37.778%{opacity:0;transform:translate(310px,550px)}37.889%{opacity:1;transform:translate(310px,550px)}41.556%{opacity:1;transform:translate(310px,644px)}41.667%{opacity:0;transform:translate(310px,644px)}100%{opacity:0;transform:translate(310px,644px)}}.d18{animation-name:d18}
+@keyframes d19{0%{opacity:0;transform:translate(270px,732px)}43.889%{opacity:0;transform:translate(270px,732px)}44%{opacity:1;transform:translate(270px,732px)}45.462%{opacity:1;transform:translate(176px,732px)}47.111%{opacity:1;transform:translate(176px,838px)}47.222%{opacity:0;transform:translate(176px,838px)}100%{opacity:0;transform:translate(176px,838px)}}.d19{animation-name:d19}
+@keyframes d20{0%{opacity:0;transform:translate(330px,766px)}43.889%{opacity:0;transform:translate(330px,766px)}44%{opacity:1;transform:translate(330px,766px)}47.111%{opacity:1;transform:translate(330px,838px)}47.222%{opacity:0;transform:translate(330px,838px)}100%{opacity:0;transform:translate(330px,838px)}}.d20{animation-name:d20}
+@keyframes d21{0%{opacity:0;transform:translate(44px,838px)}47.778%{opacity:0;transform:translate(44px,838px)}47.889%{opacity:1;transform:translate(44px,838px)}51.556%{opacity:1;transform:translate(44px,180px)}51.667%{opacity:0;transform:translate(44px,180px)}100%{opacity:0;transform:translate(44px,180px)}}.d21{animation-name:d21}
+@keyframes d22{0%{opacity:0;transform:translate(140px,180px)}53.889%{opacity:0;transform:translate(140px,180px)}54%{opacity:1;transform:translate(140px,180px)}57.789%{opacity:1;transform:translate(140px,678px)}58.778%{opacity:1;transform:translate(270px,678px)}58.889%{opacity:0;transform:translate(270px,678px)}100%{opacity:0;transform:translate(270px,678px)}}.d22{animation-name:d22}
+@keyframes d23{0%{opacity:0;transform:translate(44px,838px)}63.333%{opacity:0;transform:translate(44px,838px)}63.444%{opacity:1;transform:translate(44px,838px)}68.778%{opacity:1;transform:translate(44px,180px)}68.889%{opacity:0;transform:translate(44px,180px)}100%{opacity:0;transform:translate(44px,180px)}}.d23{animation-name:d23}
+@keyframes d24{0%{opacity:0;transform:translate(140px,180px)}71.667%{opacity:0;transform:translate(140px,180px)}71.778%{opacity:1;transform:translate(140px,180px)}76.448%{opacity:1;transform:translate(140px,678px)}77.667%{opacity:1;transform:translate(270px,678px)}77.778%{opacity:0;transform:translate(270px,678px)}100%{opacity:0;transform:translate(270px,678px)}}.d24{animation-name:d24}
+@keyframes d25{0%{opacity:0;transform:translate(560px,678px)}80.556%{opacity:0;transform:translate(560px,678px)}80.667%{opacity:1;transform:translate(560px,678px)}81.839%{opacity:1;transform:translate(612px,678px)}85.444%{opacity:1;transform:translate(612px,838px)}85.556%{opacity:0;transform:translate(612px,838px)}100%{opacity:0;transform:translate(612px,838px)}}.d25{animation-name:d25}
+@keyframes d26{0%{opacity:0;transform:translate(786px,838px)}89.444%{opacity:0;transform:translate(786px,838px)}89.556%{opacity:1;transform:translate(786px,838px)}94.889%{opacity:1;transform:translate(786px,180px)}95%{opacity:0;transform:translate(786px,180px)}100%{opacity:0;transform:translate(786px,180px)}}.d26{animation-name:d26}
+@media (prefers-reduced-motion:reduce){.a,.v{animation:none}}</style><rect class="page" width="830" height="998"/>
+<rect x="20" y="112" width="790" height="68" rx="8" class="box"/>
+<rect x="270" y="232" width="290" height="122" rx="8" class="new"/>
+<rect x="270" y="400" width="290" height="150" rx="8" class="new"/>
+<rect x="270" y="644" width="290" height="122" rx="8" class="new"/>
+<rect x="20" y="838" width="230" height="140" rx="8" class="new"/>
+<rect x="270" y="838" width="290" height="140" rx="8" class="new"/>
+<rect x="580" y="838" width="230" height="140" rx="8" class="box"/>
+<path d="M415 180L415 231" class="bl"/>
+<path d="M410 225L415 231L420 225" class="bl"/>
+<path d="M415 354L415 399" class="bl"/>
+<path d="M410 393L415 399L420 393" class="bl"/>
+<path d="M310 550L310 643" class="bl"/>
+<path d="M305 637L310 643L315 637" class="bl"/>
+<path d="M372 550L372 643" class="bl"/>
+<path d="M367 637L372 643L377 637" class="bl"/>
+<path d="M270 475L254 475Q246 475 246 467L246 301Q246 293 254 293L269 293" class="bl"/>
+<path d="M263 288L269 293L263 298" class="bl"/>
+<path d="M270 732L184 732Q176 732 176 740L176 837" class="bl"/>
+<path d="M171 831L176 837L181 831" class="bl"/>
+<path d="M44 838L44 181" class="bl"/>
+<path d="M49 187L44 181L39 187" class="bl"/>
+<path d="M140 180L140 670Q140 678 148 678L269 678" class="bl"/>
+<path d="M263 673L269 678L263 683" class="bl"/>
+<path d="M560 678L604 678Q612 678 612 686L612 837" class="bl"/>
+<path d="M607 831L612 837L617 831" class="bl"/>
+<path d="M560 266L712 266Q720 266 720 274L720 837" class="bl"/>
+<path d="M715 831L720 837L725 831" class="bl"/>
+<path d="M786 838L786 181" class="bl"/>
+<path d="M791 187L786 181L781 187" class="bl"/>
+<path d="M330 766L330 837" class="bl"/>
+<path d="M325 831L330 837L335 831" class="bl"/>
+<path d="M430 838L430 767" class="bl"/>
+<path d="M435 773L430 767L425 773" class="bl"/>
+<rect x="20" y="112" width="790" height="68" rx="8" class="ring rg a r6"/>
+<rect x="270" y="232" width="290" height="122" rx="8" class="ring rb a r7"/>
+<rect x="270" y="400" width="290" height="150" rx="8" class="ring rb a r8"/>
+<rect x="270" y="644" width="290" height="122" rx="8" class="ring rb a r9"/>
+<rect x="20" y="838" width="230" height="140" rx="8" class="ring rb a r10"/>
+<rect x="580" y="838" width="230" height="140" rx="8" class="ring rg a r11"/>
+<rect x="270" y="838" width="290" height="140" rx="8" class="ring rb a r12"/>
+<text x="20" y="39" class="fg" font-size="20" font-weight="600" textLength="188.3">How the Whip works</text>
+<circle cx="30" cy="69" r="9.5" class="badge"/>
+<text x="27" y="73.3" class="fg" font-size="12" font-weight="600" textLength="5.9">1</text>
+<text x="48" y="73.7" class="fg" font-size="13" font-weight="600" textLength="183">Most minutes: nothing to say</text>
+<rect x="20" y="87" width="211" height="2" rx="1" class="track"/>
+<circle cx="329" cy="69" r="9.5" class="badge"/>
+<text x="325.2" y="73.3" class="fg" font-size="12" font-weight="600" textLength="7.6">2</text>
+<text x="347" y="73.7" class="fg" font-size="13" font-weight="600" textLength="122.5">A nudge that works</text>
+<rect x="319" y="87" width="150.5" height="2" rx="1" class="track"/>
+<circle cx="567.4" cy="69" r="9.5" class="badge"/>
+<text x="563.5" y="73.3" class="fg" font-size="12" font-weight="600" textLength="7.9">3</text>
+<text x="585.4" y="73.7" class="fg" font-size="13" font-weight="600" textLength="189.6">They disagree, so you settle it</text>
+<rect x="557.4" y="87" width="217.6" height="2" rx="1" class="track"/>
+<text x="34" y="140" class="fg" font-size="14" font-weight="600" textLength="183.5">Your other Claude sessions</text>
+<text x="34" y="162.7" class="mut" font-size="13" textLength="573.8">Each works on its own run. Their conversations, run records and commits are on this computer.</text>
+<rect x="507.8" y="223" width="38.2" height="18" rx="9" class="tag"/>
+<text x="514.8" y="236.2" class="blue" font-size="12" font-weight="600" textLength="24.2">new</text>
+<text x="284" y="260" class="fg" font-size="14" font-weight="600" textLength="57.7">The look</text>
+<text x="284" y="282.7" class="mut" font-size="13" textLength="212.5">Once a minute, a small script reads</text>
+<text x="284" y="300.7" class="mut" font-size="13" textLength="211">only what was added since the last</text>
+<text x="284" y="318.7" class="mut" font-size="13" textLength="220.6">one, and how the computer is doing.</text>
+<text x="284" y="336.7" class="mut" font-size="13" textLength="128.3">No model, no tokens.</text>
+<rect x="507.8" y="391" width="38.2" height="18" rx="9" class="tag"/>
+<text x="514.8" y="404.2" class="blue" font-size="12" font-weight="600" textLength="24.2">new</text>
+<text x="284" y="428" class="fg" font-size="14" font-weight="600" textLength="180.8">Anything that cannot wait?</text>
+<circle cx="287" cy="447.5" r="2" class="bullet"/>
+<text x="297" y="452.2" class="mut" font-size="13" textLength="158.6">a run silent for 45 minutes</text>
+<circle cx="287" cy="468.5" r="2" class="bullet"/>
+<text x="297" y="473.2" class="mut" font-size="13" textLength="145.1">private data, a key or an</text>
+<text x="297" y="490.2" class="mut" font-size="13" textLength="104.1">unsigned commit</text>
+<circle cx="287" cy="506.5" r="2" class="bullet"/>
+<text x="297" y="511.2" class="mut" font-size="13" textLength="140.5">the main branch forced</text>
+<circle cx="287" cy="527.5" r="2" class="bullet"/>
+<text x="297" y="532.2" class="mut" font-size="13" textLength="198.6">memory, disk or load past its line</text>
+<rect x="507.8" y="635" width="38.2" height="18" rx="9" class="tag"/>
+<text x="514.8" y="648.2" class="blue" font-size="12" font-weight="600" textLength="24.2">new</text>
+<text x="284" y="672" class="fg" font-size="14" font-weight="600" textLength="63.9">The Whip</text>
+<text x="284" y="694.7" class="mut" font-size="13" textLength="189.7">Claude, woken with the facts. It</text>
+<text x="284" y="712.7" class="mut" font-size="13" textLength="223.7">checks them at the source and reads</text>
+<text x="284" y="730.7" class="mut" font-size="13" textLength="188.9">your latest words before it says</text>
+<text x="284" y="748.7" class="mut" font-size="13" textLength="201.4">anything. Usually it does nothing.</text>
+<rect x="197.8" y="829" width="38.2" height="18" rx="9" class="tag"/>
+<text x="204.8" y="842.2" class="blue" font-size="12" font-weight="600" textLength="24.2">new</text>
+<text x="34" y="866" class="fg" font-size="14" font-weight="600" textLength="55.9">A nudge</text>
+<text x="34" y="888.7" class="mut" font-size="13" textLength="170.4">Two at most on one subject,</text>
+<text x="34" y="906.7" class="mut" font-size="13" textLength="160.4">three an hour to a session,</text>
+<text x="34" y="924.7" class="mut" font-size="13" textLength="178">and none while you are there.</text>
+<text x="34" y="942.7" class="mut" font-size="13" textLength="166.2">It never suggests loosening</text>
+<text x="34" y="960.7" class="mut" font-size="13" textLength="80.8">what you set.</text>
+<rect x="507.8" y="829" width="38.2" height="18" rx="9" class="tag"/>
+<text x="514.8" y="842.2" class="blue" font-size="12" font-weight="600" textLength="24.2">new</text>
+<text x="284" y="866" class="fg" font-size="14" font-weight="600" textLength="58.4">Its notes</text>
+<text x="284" y="888.7" class="mut" font-size="13" textLength="225.4">What you want from each session, its</text>
+<text x="284" y="906.7" class="mut" font-size="13" textLength="205">nudges, and what you told it. Past</text>
+<text x="284" y="924.7" class="mut" font-size="13" textLength="200">80,000 tokens its conversation is</text>
+<text x="284" y="942.7" class="mut" font-size="13" textLength="218.1">cleared and starts again from these,</text>
+<text x="284" y="960.7" class="mut" font-size="13" textLength="113">with no model call.</text>
+<text x="594" y="866" class="fg" font-size="14" font-weight="600" textLength="25.1">You</text>
+<text x="594" y="888.7" class="mut" font-size="13" textLength="128.5">Called when they still</text>
+<text x="594" y="906.7" class="mut" font-size="13" textLength="142.4">disagree, or when harm</text>
+<text x="594" y="924.7" class="mut" font-size="13" textLength="174">cannot be undone. What you</text>
+<text x="594" y="942.7" class="mut" font-size="13" textLength="139.3">then say to the session</text>
+<text x="594" y="960.7" class="mut" font-size="13" textLength="55.8">settles it.</text>
+<text x="426" y="208" class="blue" font-size="12" textLength="91.7">what was added</text>
+<text x="426" y="379" class="blue" font-size="12" textLength="74">what it found</text>
+<text x="321" y="599" class="blue" font-size="12" textLength="19.4">yes</text>
+<text x="383" y="575.3" class="blue" font-size="12" textLength="149.3">no: every 45 minutes, only</text>
+<text x="383" y="591.3" class="blue" font-size="12" textLength="137.5">what is new: agents that</text>
+<text x="383" y="607.3" class="blue" font-size="12" textLength="127.2">mostly wait, reviews in</text>
+<text x="383" y="623.3" class="blue" font-size="12" textLength="145.5">circles, what was decided</text>
+<text x="193.8" y="374" class="blue" font-size="12" textLength="43.2">neither:</text>
+<text x="194.2" y="390" class="blue" font-size="12" textLength="42.8">nothing</text>
+<text x="188.5" y="406" class="blue" font-size="12" textLength="48.5">happens</text>
+<text x="187" y="806" class="blue" font-size="12" textLength="72.1">worth saying</text>
+<text x="54" y="593" class="blue" font-size="12" textLength="35.5">nudge</text>
+<text x="150" y="593" class="blue" font-size="12" textLength="92.2">acts, or says no,</text>
+<text x="150" y="609" class="blue" font-size="12" textLength="75.3">with a reason</text>
+<text x="622" y="712" class="blue" font-size="12" textLength="53">calls you:</text>
+<text x="622" y="728" class="blue" font-size="12" textLength="67.7">a box, a bell</text>
+<text x="622" y="744" class="blue" font-size="12" textLength="49.3">and your</text>
+<text x="622" y="760" class="blue" font-size="12" textLength="35.3">phone</text>
+<text x="574" y="290.3" class="blue" font-size="12" textLength="130">straight to you, with no</text>
+<text x="574" y="306.3" class="blue" font-size="12" textLength="118.1">Claude in between: a</text>
+<text x="574" y="322.3" class="blue" font-size="12" textLength="129.8">run has nobody driving</text>
+<text x="574" y="338.3" class="blue" font-size="12" textLength="90.2">it, a session has</text>
+<text x="574" y="354.3" class="blue" font-size="12" textLength="126.9">stopped on an error or</text>
+<text x="574" y="370.3" class="blue" font-size="12" textLength="110.7">waits on you, or the</text>
+<text x="574" y="386.3" class="blue" font-size="12" textLength="137.6">computer is about to fail</text>
+<text x="756.6" y="593" class="blue" font-size="12" textLength="20.4">you</text>
+<text x="734.6" y="609" class="blue" font-size="12" textLength="42.4">settle it</text>
+<text x="341" y="806" class="blue" font-size="12" textLength="33.5">keeps</text>
+<text x="441" y="806" class="blue" font-size="12" textLength="66.3">starts again</text>
+<g class="a b0"><circle cx="30" cy="69" r="10" class="fill"/>
+<text x="27" y="73.3" class="onfg" font-size="12" font-weight="600" textLength="5.9">1</text>
+</g>
+<rect x="20" y="86.5" width="211" height="3" rx="1" class="fill a t1"/>
+<g class="a b2"><circle cx="329" cy="69" r="10" class="fill"/>
+<text x="325.2" y="73.3" class="onfg" font-size="12" font-weight="600" textLength="7.6">2</text>
+</g>
+<rect x="319" y="86.5" width="150.5" height="3" rx="1" class="fill a t3"/>
+<g class="a b4"><circle cx="567.4" cy="69" r="10" class="fill"/>
+<text x="563.5" y="73.3" class="onfg" font-size="12" font-weight="600" textLength="7.9">3</text>
+</g>
+<rect x="557.4" y="86.5" width="217.6" height="3" rx="1" class="fill a t5"/>
+<circle r="5" class="db a d13"/>
+<circle r="5" class="db a d14"/>
+<circle r="5" class="db a d15"/>
+<circle r="5" class="db a d16"/>
+<circle r="5" class="db a d17"/>
+<circle r="5" class="db a d18"/>
+<circle r="5" class="db a d19"/>
+<circle r="5" class="db a d20"/>
+<circle r="5" class="db a d21"/>
+<circle r="5" class="db a d22"/>
+<circle r="5" class="db a d23"/>
+<circle r="5" class="db a d24"/>
+<circle r="5" class="db a d25"/>
+<circle r="5" class="db a d26"/>
+</svg>
