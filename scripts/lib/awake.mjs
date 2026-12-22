@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawn, execFileSync } from 'node:child_process'
+import { isClaude } from '../../lib/claude.mjs'
 import { awakeFile } from '../../lib/key.mjs'
 import { readJson, writeJson } from './store.mjs'
 
@@ -40,13 +41,6 @@ export function holdCommand(platform, claudePid, why) {
 export const alive = (pid) => {
   if (!Number.isInteger(pid) || pid <= 1) return false
   try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' }
-}
-
-/** Whether a command line is Claude Code's: its program (or the script node runs) is named claude. */
-export function isClaude(command) {
-  // the desktop app's path holds a space, where it must not be split
-  const [first, second] = command.trim().replaceAll('/Library/Application Support/', '/Library/ApplicationSupport/').split(/\s+/)
-  return /claude/i.test(/(^|\/)node(js)?$/.test(first) ? second || '' : first || '')
 }
 
 /** Whether pid is a running Claude Code process (pids get reused): its program (or the script node runs) is named claude. */

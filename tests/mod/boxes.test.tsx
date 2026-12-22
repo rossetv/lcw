@@ -502,6 +502,16 @@ test('a run shown in the last 15 minutes, or whose Claude Code is still open, is
   await band.unmount()
 })
 
+test('a run driven by a desktop app session, whose program path holds a space, is not offered', async ($, on) => {
+  const desktop = '/Users/a/Library/Application Support/Claude/claude-code/1.0/claude.app/Contents/MacOS/claude --resume'
+  const w = engine(on, { ...leftHalfway({ driver: 's0' }), '/lcw/sessions/s0.json': JSON.stringify({ claudePid: 4242 }) }, { answer: psSays(desktop) })
+  await start($)
+  await w.clock.advance(2000)
+  const band = await $.ui.mount(BAND)
+  expect(await band.find({ type: 'Text', text: /stopped halfway/ })).toBeUndefined()
+  await band.unmount()
+})
+
 test("a run whose driver's pid another program now has is offered", async ($, on) => {
   const w = engine(on, { ...leftHalfway({ driver: 's0' }), '/lcw/sessions/s0.json': JSON.stringify({ claudePid: 4242 }) }, { answer: psSays('/usr/bin/python3 server.py') })
   await start($)

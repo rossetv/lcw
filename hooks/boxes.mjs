@@ -4,6 +4,7 @@ import { thresholds as TH } from '../lib/theme.mjs'
 import { DEFAULT_CAP_USD } from '../lib/spend.mjs'
 import { dollars } from '../lib/format.mjs'
 import { isLcwStatusLine, openWaves, workOf } from '../lib/banner.mjs'
+import { isClaude } from '../lib/claude.mjs'
 import { activeQuota, normalizeEndpoint, quotaOff } from '../lib/quota.mjs'
 
 export function proxyQuotaEndpoint(value, configuration, ...sessions) {
@@ -132,10 +133,7 @@ export function markSpell(prev, atMark, now) {
 }
 
 /** Whether a command line, as ps -o args= prints it, is Claude Code's: its program, or the script node runs, is named claude (lcw judges a driver so). */
-export function claudeCommand(args) {
-  const [first = '', second = ''] = String(args ?? '').trim().split(/\s+/)
-  return /claude/i.test(/(^|\/)node(js)?$/.test(first) ? second : first)
-}
+export const claudeCommand = (args) => isClaude(String(args ?? ''))
 
 /** The spend command's failures, from readingOf's reading; null when none is set or read. */
 export const spendFailingFact = (reading) => (reading ? { fails: reading.fails, since: reading.failingSince ?? undefined, lastError: reading.lastError } : null)
