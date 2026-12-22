@@ -1,0 +1,256 @@
+// Who is using the cores while the machine is busy, and what to tell one session about its share of them.
+import fs from 'node:fs'
+import os from 'node:os'
+import { execFileSync } from 'node:child_process'
+import { sessionFile } from '../../lib/key.mjs'
+import { testRuns } from './busy.mjs'
+import { open } from './runs.mjs'
+import { home, readJson, writeAtomic } from './store.mjs'
+
+const AT_WORK = 0.5 // cores
+const LOG_MAX = 256 * 1024
+const busy = (load, cores) => cores > 0 && load > cores * 1.5
+
+/** The processes in `ps -axo pid=,ppid=,pcpu=,command=` output, cpu in cores. */
+export function parsePs(text) {
+  const procs = []
+  for (const line of text.split('\n')) {
+    const m = line.match(/^\s*(\d+)\s+(\d+)\s+([\d.]+)\s+(.*)$/)
+    if (m) procs.push({ pid: Number(m[1]), ppid: Number(m[2]), cpu: Number(m[3]) / 100, command: m[4] })
+  }
+  return procs
+}
+
+const isClaude = (command) => {
+  const [first, second] = command.split(/\s+/)
+  return /claude/i.test(/(^|\/)node(js)?$/.test(first) ? second || '' : first || '')
+}
+
+const names = (command, dir) => {
+  for (let i = command.indexOf(dir); i >= 0; i = command.indexOf(dir, i + 1)) {
+    if (/^$|^[/\s'":]/.test(command.charAt(i + dir.length))) return true
+  }
+  return false
+}
+
+/**
+ * pid -> the Claude Code process its work belongs to. In order: the nearest one above it in the process tree; a run
+ * folder named in its command line, or in one above it; a mark (pid -> owner) on it or above it. Others are left out.
+ */
+export function owners(procs, { claudes, dirs = [], marks = new Map() }) {
+  const byPid = new Map(procs.map((p) => [p.pid, p]))
+  const longest = [...dirs].sort((a, b) => b.dir.length - a.dir.length)
+  const found = new Map()
+  const rules = [
+    (p) => (claudes.has(p.pid) ? p.pid : undefined),
+    (p) => longest.find((d) => names(p.command, d.dir))?.pid,
+    (p) => marks.get(p.pid),
+  ]
+  for (const rule of rules) {
+    for (const proc of procs) {
+      if (found.has(proc.pid)) continue
+      const seen = new Set()
+      for (let p = proc; p && !seen.has(p.pid); p = byPid.get(p.ppid)) {
+        seen.add(p.pid)
+        const owner = found.get(p.pid) ?? rule(p)
+        if (owner !== undefined) { found.set(proc.pid, owner); break }
+      }
+    }
+  }
+  return found
+}
+
+/** The session id in a process's command line with its environment; nothing else of it is kept. */
+export const envSession = (text) => [...text.matchAll(/(?:^|[\s\0])CLAUDE_CODE_SESSION_ID=([\w-]+)/g)].pop()?.[1] ?? null
+
+/** utime + stime from /proc/<pid>/stat; the program name before them may hold anything. */
+export function statTicks(text) {
+  const fields = text.slice(text.lastIndexOf(')') + 2).split(' ')
+  return Number(fields[11]) + Number(fields[12])
+}
+
+/**
+ * The note for the session whose Claude Code is `me`. used: Claude Code pid -> cores; none: cores no session uses;
+ * left: pids of test runs an ended agent of this session left behind.
+ */
+export function noteText({ load, cores, used, none, me, names: called, left }) {
+  if (!busy(load, cores)) return ''
+  const working = [...used].filter(([, n]) => n >= AT_WORK)
+  const share = Math.max(2, cores / Math.max(1, working.length))
+  const over = working.length > 1 ? working.filter(([, n]) => n > share).map(([pid]) => pid) : []
+  if (over.length && !over.includes(me)) return ''
+  const head = `machine busy: load ${Math.round(load)} on ${cores} cores`
+  const orphans = left.length ? ` Left behind by an ended agent of yours: pid ${left.join(', ')}. End it by that pid.` : ''
+  if (!over.length) return `${head}, and no session is over a fair share. Launch agents that test or drive a browser a few at a time, and start no whole suite until the load is under ${cores}.${orphans}`
+  const list = [
+    `yours ${Math.round(used.get(me))}`,
+    ...working.filter(([pid]) => pid !== me).sort((a, b) => b[1] - a[1]).map(([pid, n]) => `${called.get(pid) || 'another session'} ${Math.round(n)}`),
+    `no session's ${Math.round(none)}`,
+  ].join(', ')
+  return `${head}. Cores in use: ${list}. A fair share between ${working.length} sessions is about ${Math.round(share)}, and yours is over it: start no new agent that tests or drives a browser until it is under. A single named test just runs, and agents that only read or write carry on.${orphans}`
+}
+
+/** A log longer than max characters cut to the whole lines of its newer half; null when it is short enough. */
+export function trimmed(text, max) {
+  if (text.length <= max) return null
+  const tail = text.slice(-Math.floor(max / 2) - 1)
+  return tail.slice(tail.indexOf('\n') + 1)
+}
+
+// a command that fails for one pid that has ended still prints the others
+const read = (program, args) => {
+  try {
+    return execFileSync(program, args, { encoding: 'utf8', timeout: 3000, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LC_ALL: 'C' } })
+  } catch (e) {
+    return String(e.stdout || '')
+  }
+}
+
+const file = (path) => { try { return fs.readFileSync(path, 'utf8') } catch { return '' } }
+
+// Linux's ps averages a process over its whole life, so take two readings of its cpu time
+function sample(procs) {
+  const ticks = () => new Map(procs.map((p) => [p.pid, file(`/proc/${p.pid}/stat`)]).filter(([, t]) => t).map(([pid, t]) => [pid, statTicks(t)]))
+  const before = ticks()
+  const from = Date.now()
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300)
+  const after = ticks()
+  const seconds = (Date.now() - from) / 1000
+  for (const p of procs) p.cpu = before.has(p.pid) && after.has(p.pid) ? Math.max(0, after.get(p.pid) - before.get(p.pid)) / 100 / seconds : 0
+}
+
+/** pid -> the session id in its environment. */
+function environments(pids) {
+  const found = new Map()
+  if (process.platform === 'linux') {
+    for (const pid of pids) found.set(pid, envSession(file(`/proc/${pid}/environ`)))
+  } else {
+    for (const line of read('ps', ['-Eww', '-o', 'pid=,command=', '-p', pids.join(',')]).split('\n')) {
+      const m = line.match(/^\s*(\d+)\s+(.*)$/)
+      if (m) found.set(Number(m[1]), envSession(m[2]))
+    }
+  }
+  return found
+}
+
+/** pid -> its working folder. */
+function folders(pids) {
+  const found = new Map()
+  if (process.platform === 'linux') {
+    for (const pid of pids) try { found.set(pid, fs.readlinkSync(`/proc/${pid}/cwd`)) } catch {}
+  } else {
+    let pid
+    for (const line of read('lsof', ['-a', '-w', '-n', '-P', '-d', 'cwd', '-Fn', '-p', pids.join(',')]).split('\n')) {
+      if (line[0] === 'p') pid = Number(line.slice(1))
+      else if (line[0] === 'n') found.set(pid, line.slice(1))
+    }
+  }
+  return found
+}
+
+/** The live sessions LCW has on record: Claude Code pid -> its session ids and the runs they are bound to. */
+function liveSessions(claudePids) {
+  const live = new Map()
+  let entries = []
+  try { entries = fs.readdirSync(`${home()}/sessions`) } catch {}
+  for (const entry of entries) {
+    if (!entry.endsWith('.json')) continue
+    const row = readJson(`${home()}/sessions/${entry}`)
+    if (!claudePids.has(row?.claudePid)) continue
+    const session = live.get(row.claudePid) ?? { ids: [], runDirs: new Set() }
+    session.ids.push(entry.slice(0, -'.json'.length))
+    if (row.runDir) session.runDirs.add(row.runDir)
+    live.set(row.claudePid, session)
+  }
+  return live
+}
+
+/** The folders of the live sessions' unfinished runs; a run another live session drives is that one's. */
+function runFolders(live) {
+  const dirs = []
+  for (const [pid, { runDirs }] of live) {
+    for (const runDir of runDirs) {
+      const run = open(runDir)
+      if (!run) continue
+      const driver = readJson(sessionFile(home(), run.state.driver ?? ''))?.claudePid
+      if (driver !== pid && live.has(driver)) continue
+      const own = [run.dir, run.state.worktree, run.state.sweep?.latest, ...(run.state.sweep?.waves ?? []).map((w) => w.worktree)]
+      for (const dir of own) if (dir) dirs.push({ dir, pid })
+    }
+  }
+  return dirs
+}
+
+/** What Claude Code records of a session: undocumented, so anything unexpected leaves it unnamed. */
+function record(pid) {
+  const row = readJson(`${process.env.CLAUDE_CONFIG_DIR || `${process.env.HOME}/.claude`}/sessions/${pid}.json`)
+  const name = typeof row?.name === 'string' ? row.name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
+  return { name, id: typeof row?.sessionId === 'string' && /^[\w-]+$/.test(row.sessionId) ? row.sessionId : null }
+}
+
+function writeLog(line) {
+  const path = `${home()}/load.log`
+  fs.mkdirSync(home(), { recursive: true })
+  fs.appendFileSync(path, `${line}\n`) // one short append, so lines from several processes do not mix
+  const short = trimmed(file(path), LOG_MAX)
+  if (short !== null) writeAtomic(path, short)
+}
+
+/**
+ * The note on the machine's load for one session, '' when there is nothing to say or anything fails. A launch of
+ * an agent on a busy machine is also logged.
+ */
+export function loadNote(sessionId, { launch = false } = {}) {
+  try {
+    if (process.platform === 'win32') return ''
+    const load = process.env.LCW_LOAD ? Number(process.env.LCW_LOAD) : os.loadavg()[0] // set by tests
+    const cores = os.cpus().length
+    if (!busy(load, cores)) return ''
+
+    const procs = parsePs(read('ps', ['-axww', '-o', 'pid=,ppid=,pcpu=,command=']))
+    if (process.platform === 'linux') sample(procs)
+    const live = liveSessions(new Set(procs.filter((p) => isClaude(p.command)).map((p) => p.pid)))
+    const me = readJson(sessionFile(home(), sessionId ?? ''))?.claudePid
+    const claudes = new Set(live.keys())
+    const dirs = runFolders(live)
+    let found = owners(procs, { claudes, dirs })
+
+    const heavy = procs.filter((p) => !found.has(p.pid) && p.cpu >= AT_WORK && p.pid !== process.pid).map((p) => p.pid)
+    if (heavy.length) {
+      const marks = new Map()
+      for (const [pid, id] of environments(heavy)) {
+        const claudePid = id && readJson(sessionFile(home(), id))?.claudePid
+        if (claudes.has(claudePid)) marks.set(pid, claudePid)
+      }
+      const rest = heavy.filter((pid) => !marks.has(pid))
+      if (rest.length && dirs.length) {
+        for (const [pid, cwd] of folders(rest)) {
+          const dir = dirs.filter((d) => cwd === d.dir || cwd.startsWith(`${d.dir}/`)).sort((a, b) => b.dir.length - a.dir.length)[0]
+          if (dir) marks.set(pid, dir.pid)
+        }
+      }
+      found = owners(procs, { claudes, dirs, marks })
+    }
+
+    const used = new Map([...claudes].map((pid) => [pid, 0]))
+    let none = 0
+    for (const p of procs) {
+      const owner = found.get(p.pid)
+      if (owner === undefined) none += p.cpu
+      else used.set(owner, used.get(owner) + p.cpu)
+    }
+    const records = new Map([...claudes].map((pid) => [pid, record(pid)]))
+    const orphans = new Set(testRuns(procs.map((p) => `${p.pid} ${p.ppid} ${p.command}`).join('\n')).filter((r) => r.orphan).map((r) => r.pid))
+    const left = [...orphans].filter((pid) => me !== undefined && found.get(pid) === me)
+    const note = noteText({ load, cores, used, none, me, names: new Map([...records].map(([pid, r]) => [pid, r.name])), left })
+
+    if (launch) {
+      const each = [...used].filter(([pid, n]) => n >= 0.1 || pid === me)
+        .map(([pid, n]) => `${pid === me ? sessionId : records.get(pid).id ?? live.get(pid).ids[0]}=${n.toFixed(1)}`)
+      try { writeLog([new Date().toISOString(), `load=${Math.round(load)}`, `shown=${note ? 1 : 0}`, ...each, `none=${none.toFixed(1)}`].join(' ')) } catch {}
+    }
+    return note
+  } catch {
+    return ''
+  }
+}
