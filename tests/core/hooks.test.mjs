@@ -130,6 +130,19 @@ test('session-start hook without a run prints the rule and the command', () => {
   assert.ok(fs.existsSync(`${fs.readFileSync(`${home}/plugin-root`, 'utf8').trim()}/scripts/lcw.mjs`))
 })
 
+test('every session start, and one whose input cannot be read, says the other sessions are colleagues, ahead of the command line', async () => {
+  const repo = makeRepo()
+  const config = installedConfig()
+  const payloads = ['startup', 'resume', 'clear', 'compact'].map((source) => JSON.stringify({ session_id: 'a', cwd: repo, source }))
+  for (const input of [...payloads, 'garbage']) {
+    const { out } = await hookIn(START_HOOK, { home: tmp('home'), cwd: repo, input, env: { CLAUDE_CONFIG_DIR: config, LCW_AUTH_STATUS_JSON: 'fail' } })
+    const at = out.indexOf('treat them as colleagues')
+    const command = out.indexOf('LCW command line:')
+    assert.ok(at > 0 && (command < 0 || at < command), input)
+    assert.match(out, /never the user's yes/, input)
+  }
+})
+
 test('session-start hook says whether the repository is public and never to volunteer personal information', () => {
   const repo = makeRepo()
   const start = (env) => run(START_HOOK, [], { home: tmp('home'), cwd: repo, input: JSON.stringify({ session_id: 'a', cwd: repo }), env: { CLAUDE_CONFIG_DIR: installedConfig(), ...env } }).out
@@ -881,4 +894,17 @@ test('session-start hook names each open wave of a sweep with its stage and work
   const r = await hookIn(START_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo }) })
   assert.match(r.out, /wave 1 in Ship \(final checks\), worktree \/w\/one; wave 2 in Build, worktree \/w\/two\./)
   assert.doesNotMatch(r.out, /wave 3/)
+})
+
+// Past 10,000 characters Claude Code shows only a preview of what a hook says.
+test('session start stays well under the preview limit at its longest: billed per token, public, a sweep with several waves open', async () => {
+  const t = await begin('multi')
+  const waves = [1, 2, 3, 4, 5, 6].map((n) => ({ n, status: 'running', stage: 'Build', step: 'final checks', waiting: true, worktree: `${t.repo}/.claude/worktrees/a-long-wave-name-${n}` }))
+  fs.writeFileSync(`${t.dir}/state.json`, JSON.stringify({ ...t.state(), title: 'A long title of the run '.repeat(4), shape: 'sweep', stage: 'Build', sweep: { prs: 'stacked', waves } }))
+  fs.appendFileSync(`${t.dir}/ledger.md`, `- checkpoint: ${'what comes next, told in full. '.repeat(20)}\n`)
+  const { out } = await hookIn(START_HOOK, { home: t.home, cwd: t.repo, env: { ...KEY, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: 's1', cwd: t.repo }) })
+  assert.match(out, /billed per token/)
+  assert.match(out, /wave 6 in Build/)
+  assert.match(out, /Next step: what comes next/)
+  assert.ok(out.length < 9500, `${out.length} characters`)
 })
