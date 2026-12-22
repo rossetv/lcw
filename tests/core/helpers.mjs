@@ -85,11 +85,11 @@ export function cli(args, { home, cwd, session, env: more = {} } = {}) {
   })
 }
 
-/** A live process whose program is named claude, as Claude Code's is: node under a link of that name. Kill it when done. */
-export function fakeClaude() {
+/** A live process whose program is named claude, as Claude Code's is: node under a link of that name. Kill it when done; it ends by itself after `life`. */
+export function fakeClaude(life = 30000) {
   const bin = `${tmp('bin')}/claude`
   fs.symlinkSync(process.execPath, bin)
-  const child = spawn(bin, ['-e', 'setTimeout(() => {}, 30000)'], { stdio: 'ignore' })
+  const child = spawn(bin, ['-e', `setTimeout(() => {}, ${life})`], { stdio: 'ignore' })
   child.unref()
   for (let i = 0; i < 100 && !/claude/.test(execFileSync('ps', ['-o', 'args=', '-p', String(child.pid)], { encoding: 'utf8' })); i++) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
   return child

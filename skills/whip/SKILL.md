@@ -69,7 +69,7 @@ When LCW asks what came of a nudge, look, then `lcw whip settle <n> worked|ignor
 
 ## What the person tells you for the others
 
-"Tell them the laptop is theirs tonight" is for you to pass on: one nudge to each session it concerns, their words in quotes, with when they said it and until when it holds. Each session reads them for itself (`lcw whip words whip`) and judges what they mean for its run. An approval, or anything risky and hard to undo, you never pass on: say which session to tell it in.
+"Tell them the laptop is theirs tonight" is for you to pass on: one nudge to each session it concerns, their words in quotes, with when they said it, until when it holds, and the command that shows it: `lcw whip words whip "<some of those words>"`. Each session reads them for itself and judges what they mean for its run. If it finds they do not cover its case, that stands: no second nudge and no call, only a line when the person is back. An approval, or anything risky and hard to undo, you never pass on: say which session to tell it in.
 
 ## Calling the person
 

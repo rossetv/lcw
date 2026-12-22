@@ -392,8 +392,9 @@ export function talkIn(file, since) {
   return talk
 }
 
-function words({ args: [word, ...find] }) {
-  // any session may read what the person told the Whip, so that it need not take the Whip's word for it
+function words({ sessionId, args: [word, ...find] }) {
+  // a session may read what the person told the Whip, so that it need not take the Whip's word for it: that, and not the rest
+  if (word === 'whip' && !isWhip(read(), sessionId) && find.join(' ').length < 8) refuse('Give some of the words the Whip passed on, as in: lcw whip words whip "the laptop is theirs". What else the person told it is not for this session.')
   const s = word === 'whip' ? { file: transcript(read().session) ?? refuse('There is no Whip.') } : target(word ?? '')
   const about = find.join(' ').toLowerCase()
   const said = wordsIn(s.file, { most: Infinity })

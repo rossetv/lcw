@@ -327,7 +327,7 @@ export function flagsOf(was, s, at, hour, now) {
   const share = hour.active ? hour.waiting / hour.active : 0
   // not an alarm: an agent also waits like this for a long build of its own
   if (hour.agents >= 3 && hour.active >= 60 && share >= 0.5) {
-    flags[`waiting-${Math.floor(now / (4 * HOUR))}`] = `its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes), ${hour.locked ? `and were told ${hour.locked} times that another holds the lock` : 'with no word of a lock, so perhaps each for a build of its own'}. Most often in: ${hour.heads.map(([h, n]) => `${quoted(h, 110)} (${n} times)`).join('; ')}`
+    flags[`${hour.locked ? 'queue' : 'builds'}-${Math.floor(now / (4 * HOUR))}`] = `its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes), ${hour.locked ? `and were told ${hour.locked} times that another holds the lock` : 'with no word of a lock, so perhaps each for a build of its own'}. Most often in: ${hour.heads.map(([h, n]) => `${quoted(h, 110)} (${n} times)`).join('; ')}`
   }
   if (atWork(s.run)) {
     const landed = Math.max(was.landedAt ?? 0, was.seenAt ?? now)
@@ -337,7 +337,8 @@ export function flagsOf(was, s, at, hour, now) {
     for (const w of at.held) flags[`held-${w.n}-${w.why}`] = `wave ${w.n} waits: ${quoted(w.why, 200)}`
   }
   was.flagged ??= {}
-  const news = Object.keys(flags).some((k) => !was.flagged[k])
+  // long builds alone make no look due; they are said when there is something else to say
+  const news = Object.keys(flags).some((k) => !was.flagged[k] && !k.startsWith('builds-'))
   was.flagged = Object.fromEntries(Object.keys(flags).map((k) => [k, was.flagged[k] ?? now]))
   return { lines: Object.values(flags), news }
 }
