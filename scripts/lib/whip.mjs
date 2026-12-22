@@ -15,7 +15,7 @@ import { clearPlace, judgeMachine, leftoverLines, measureLeftovers, readMachine 
 import { privateFile, privateValues } from './leaks.mjs'
 import { findRun } from './runs.mjs'
 import { home, readJson, readText, writeAtomic, writeJson } from './store.mjs'
-import { added, personSaid } from './transcript.mjs'
+import { added, claudeSaid, personSaid } from './transcript.mjs'
 import { COMMIT_MS, aboutRuns, heaviest, judgeSession, lookPart, others, quoted, readCommits, readSession, repoOf, standing } from './whip-watch.mjs'
 
 const MIN = 60_000
@@ -306,6 +306,8 @@ function settle({ sessionId, args: [n, outcome], input }) {
   return change((whip) => {
     const nudge = whip.nudges?.find((x) => x.n === Number(n)) ?? refuse(`No nudge ${n}.`)
     Object.assign(nudge, { outcome, result: text, ...(lesson ? { lesson } : {}) })
+    // what it was about needs nobody any more, so neither does the call beside it
+    if (outcome !== 'ignored') for (const c of openCalls(whip)) if (c.key === `harm:${n}`) c.state = 'cleared'
     return `nudge ${n}: ${outcome}`
   })
 }
@@ -356,6 +358,23 @@ export function wordsIn(file, { since = 0, most = 60 } = {}) {
   return out.slice(-most)
 }
 
+/** What the person said to this session since a time, each with what Claude answered it: [{ at, text, answer }]. */
+export function talkIn(file, since) {
+  const talk = []
+  let answering = false
+  for (const line of added(file, 0, Infinity).lines) {
+    let row
+    try { row = JSON.parse(line) } catch { continue }
+    const said = personSaid(row)
+    if (said.length) {
+      answering = Date.parse(row.timestamp) >= since
+      if (answering) talk.push(...said.map((text) => ({ at: Date.parse(row.timestamp), text, answer: '' })))
+    } else if (row.type === 'user' && row.origin?.kind) answering = false // a prompt of LCW's or another session's: what follows answers that
+    else if (answering) for (const text of claudeSaid(row)) talk.at(-1).answer = text
+  }
+  return talk
+}
+
 function words({ args: [word, ...find] }) {
   const s = target(word ?? '')
   const about = find.join(' ').toLowerCase()
@@ -370,13 +389,13 @@ function memory({ sessionId, now }) {
   const rules = (readText(`${root}/skills/whip/SKILL.md`) ?? '').replace(/^---[\s\S]*?\n---\n/, '').trim()
   const sessions = others(sessionId)?.sessions ?? []
   const own = readJson(`${home()}/sessions/${sessionId}.json`) && transcript(sessionId)
-  const told = own ? wordsIn(own, { since: whip.since ?? 0, most: 25 }) : []
+  const told = own ? talkIn(own, whip.since ?? 0).slice(-25) : []
   const nudges = (whip.nudges ?? []).filter((n) => now - n.at < DAY)
   return [
     'You are the Whip. LCW has just cleared this conversation, on purpose, to keep it small; what you need is here.',
     `The lcw command line: node ${root}/scripts/lcw.mjs`,
     `# Your rules\n\n${rules}`,
-    `# What the person told you here\n\n${told.map((w) => `- ${new Date(w.at).toISOString().slice(0, 16)} ${quoted(w.text, 900)}`).join('\n') || 'Nothing beyond starting you.'}`,
+    `# What the person told you here\n\nYou have dealt with all of it. Keep to it; do none of it again.\n\n${told.map((w) => `- ${new Date(w.at).toISOString().slice(0, 16)} ${quoted(w.text, 900)}${w.answer ? `\n  You answered: ${quoted(w.answer, 300)}` : ''}`).join('\n') || 'Nothing beyond starting you.'}`,
     `# Your notes on each session\n\n${sessions.map((s) => `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)})\n${readText(noteFile(s.id)) ?? 'none yet'}`).join('\n\n') || 'no other session is open'}`,
     `# Your nudges of the last day\n\n${nudges.map((n) => `- ${n.n}, ${quoted(n.name, 60)}, ${quoted(n.about, 80)}: ${n.outcome ?? n.state}`).join('\n') || 'none'}`,
     `# Calls open with the person\n\n${openCalls(whip).map((c) => `- ${c.n}: ${quoted(c.text, 200)}`).join('\n') || 'none'}`,
