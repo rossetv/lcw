@@ -614,7 +614,7 @@ const commands = {
     }
   },
 
-  task() { listItem('task', 'tasks', ['todo', 'running', 'done', 'parked', ...(isSweep(need().state) ? ['dropped'] : [])],(id, title) => ({ id, title, status: 'todo', model: flags.model ?? null, effort: flags.effort ?? null })) },
+  task() { listItem('task', 'tasks', ['todo', 'running', 'done', 'parked', 'dropped'], (id, title) => ({ id, title, status: 'todo', model: flags.model ?? null, effort: flags.effort ?? null })) },
   req() { listItem('req', 'requirements', ['todo', 'pass', 'failing', ...(isSweep(need().state) ? ['partial'] : [])], (id, name) => ({ id, name, status: 'todo' })) },
 
   ask() {
