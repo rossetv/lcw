@@ -67,6 +67,24 @@ test('pictures of a sweep with no wave open are pushed from the last wave\'s wor
   assert.deepEqual(k.hookRanIn(), [t.wt])
 })
 
+test('one pull request at the end takes its pictures from the last wave that landed, never from one still being built', async () => {
+  const t = await shipping(1, 'tidy')
+  const k = pictureKit(t)
+  await t.cli('set', 'sweep.prs=end')
+  commit(t.wt, 'b.txt', 'two\n')
+  await t.cli('req', 'add', 'F1', 'a fix')
+  await t.cli('req', 'F1', 'pass')
+  await t.ship()
+  const landed = t.wt
+  await t.cli('wave', 'add', '2')
+  await t.start()
+  assert.notEqual(t.wt, landed)
+  const r = await t.cli('pictures', k.file)
+  assert.equal(r.code, 0, r.out)
+  assert.deepEqual(k.hookRanIn(), [landed])
+  assert.doesNotMatch(r.out, /note:/)
+})
+
 const keygen = spawnSync('ssh-keygen', ['-?']).error ? 'this machine has no ssh-keygen' : false
 test('the pictures\' commit is signed where the repository signs its commits, and nothing is pushed when signing fails', { skip: keygen }, async () => {
   const t = await begin('pics')

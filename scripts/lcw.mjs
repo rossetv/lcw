@@ -999,9 +999,11 @@ const commands = {
     if (!rest.length) fail('Usage: lcw pictures <file>... [--wave <n>]')
     const s = run.state
     const root = s.repoRoot
-    const wave = flags.wave === undefined ? ledgerWave(s) : waveOf(s, { shipped: true })
-    // a sweep that opens one pull request at its end has its work in the last wave to ship
-    const own = wave ? [wave.worktree] : isSweep(s) && !openWaves(s).length ? s.sweep.waves.map((w) => w.worktree).reverse() : [s.worktree]
+    // the pictures of one pull request for the whole sweep: its work is what has landed, in the last wave to ship
+    const whole = isSweep(s) && flags.wave === undefined && (s.sweep.prs === 'end' || !openWaves(s).length)
+    const wave = flags.wave !== undefined ? waveOf(s, { shipped: true }) : whole ? null : ledgerWave(s)
+    const landed = () => s.sweep.waves.filter((w) => w.status === 'shipped').map((w) => w.worktree).reverse()
+    const own = whole ? landed() : [wave ? wave.worktree : s.worktree]
     const from = own.find((wt) => wt && fs.existsSync(wt)) ?? root
     const repo = githubRepo(root) || fail('lcw pictures needs a GitHub remote named origin. Nothing was pushed.')
     const names = rest.map((f) => path.basename(f))
@@ -1020,7 +1022,7 @@ const commands = {
     // a ref for each push: on one they shared, a later push would leave the links of an earlier one to nothing
     git(from, 'push', '-q', 'origin', `${commit}:refs/lcw/pictures/${s.name}-${commit.slice(0, 12)}`)
     appendLedger(run.paths, `pictures pushed for the pull request: ${names.join(', ')}`, wave)
-    const unnamed = !wave && isSweep(s) && openWaves(s).length
+    const unnamed = isSweep(s) && !wave && !whole
     out(...names.map((n) => `https://github.com/${repo}/raw/${commit}/${encodeURIComponent(n)}`),
       ...(unnamed ? ["note: pushed from the main checkout, which holds no wave's work; for a wave's pull request, pass --wave <n>"] : []))
   },
