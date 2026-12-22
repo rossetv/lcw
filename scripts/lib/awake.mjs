@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawn, execFileSync } from 'node:child_process'
+import { isClaude } from '../../lib/claude.mjs'
 import { awakeFile } from '../../lib/key.mjs'
 import { readJson, writeJson } from './store.mjs'
 
@@ -47,8 +48,7 @@ export function claudeAlive(pid) {
   if (!alive(pid)) return false
   try {
     const out = execFileSync('ps', ['-ww', '-o', 'args=', '-p', String(pid)], { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] })
-    const [first, second] = out.trim().split(/\s+/)
-    return /claude/i.test(/(^|\/)node(js)?$/.test(first) ? second || '' : first || '')
+    return isClaude(out)
   } catch { return false }
 }
 

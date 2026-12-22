@@ -24,11 +24,13 @@ gh pr create --draft --head lcw/<name> --base <default branch> --title "<title>"
 lcw finish --pr <url>
 ```
 
+Where the draft was opened during Review (stages/review.md), do not create another: push if the branch has moved, write the final title and text over the early ones with `gh pr edit <n> --title "<title>" --body-file <file>`, then `lcw finish --pr <url>`.
+
 Push from the worktree, as above: a pre-push hook of the repository's checks the files of the folder git runs in, and the main checkout holds another branch's.
 
 Write the title in the run's commit convention too: a repository that squashes its pull requests makes the title the commit message.
 
-The run is finished when the draft pull request is open. Tell the human in the conversation: the link, and the lines of Check in a sentence or two.
+The run is finished when the draft pull request holds its final text and `lcw finish` has run, not when an early draft first opens. Tell the human in the conversation: the link, and the lines of Check in a sentence or two.
 
 ## With no remote, or no way to push
 
@@ -62,7 +64,7 @@ A wave in Ship holds: its review has passed and its closures are checked, and it
 1. Wait until every earlier open wave's final checks have passed (it is at merging, or has shipped) and no worker is committing to this wave: every worker of the wave has reported, and its head is settled. `lcw wave step "final checks"` refuses while an earlier wave's have not passed.
 2. Take in the wave before again, `lcw wave take --wave <n>` (when it refuses, naming `lcw wave take --wave <m>`, run that first, once every worker of wave m has reported; it also refuses while one of that wave's tasks runs), resolving a conflict as stages/review.md says, its resolution checked by a reviewer as it says there before step 3 (after a compaction, the ledger line `lcw wave take` wrote for the conflict says it waits for one); a wrong one goes back to a worker, and the reviewer checks again. Check with `git -C <its worktree> status` that everything is committed; if it is not, launch a worker to sort it out.
 3. `lcw wave step "final checks" --wave <n>`. It records the head the checks run on and prints it. It works while the wave is still in Review too, for checks launched alongside a round you expect to be the last (stages/review.md): `lcw wave step merging` then takes the wave into Ship itself, by the rules of `lcw stage Ship`.
-4. Whole suites running side by side slow each other and the whole machine, so prefer to start this when no other wave's final checks are running, and wait while `lcw` says "machine busy". Launch one reviewer agent (Sonnet, medium) with that commit, briefed as the reviewer who runs the suites in stages/review.md: the test suites and the repository's own checks, the checks tied to a shared service included, in a throwaway worktree at that commit, against charter.md's baseline. Where the charter counts the pull requests' checks, or a batch's one run, as the whole-suite run, it runs only what the charter left for this machine. Where the wave opens a pull request that will have pictures (`lcw:pull-request`, In a sweep), launch their worker in the same go, or once the round is in where one is still out, unless the wave's ledger names one already: `lcw ledger --wave <n> "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. If a later fix changes what a picture shows, tell that worker once the fix has passed, and write the "being drawn" line again.
+4. Whole suites running side by side slow each other and the whole machine, so prefer to start this when no other wave's final checks are running, and hold it while `lcw` says this session is over its share, or gives its general busy note, for an hour at most. Launch one reviewer agent (Sonnet, medium) with that commit, briefed as the reviewer who runs the suites in stages/review.md: the test suites and the repository's own checks, the checks tied to a shared service included, in a throwaway worktree at that commit, against charter.md's baseline. Where the charter counts the pull requests' checks, or a batch's one run, as the whole-suite run, it runs only what the charter left for this machine. Where the wave opens a pull request that will have pictures (`lcw:pull-request`, In a sweep), launch their worker in the same go, or once the round is in where one is still out, unless the wave's ledger names one already: `lcw ledger --wave <n> "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. If a later fix changes what a picture shows, tell that worker once the fix has passed, and write the "being drawn" line again.
 5. When they pass, `lcw wave step merging --wave <n>`. If it refuses because the head moved, that run does not count: wait until the head settles, and run them again from step 2. Only where the suites in fact ran on the new head and passed there, as when the base branch was merged in after the head was recorded, is the new head recorded as it stands: `lcw wave step "final checks" --wave <n>`, a ledger line that says why, then `lcw wave step merging --wave <n>`. A commit made after the suites ran, a closure's or a formatter's included, never counts: run them again.
 
 **When they fail**, the wave goes back: `lcw ledger --wave <n> "final checks failed: <what>"`, then `lcw stage Build --wave <n>` and fix tasks as stages/review.md says under Judging, or `lcw stage Review --wave <n>` when a reviewer must find the cause first. It is fixed and reviewed again, and when that review passes, the closures reviewer checks its closures again, after a worker corrects any the fixes made wrong.
@@ -105,7 +107,7 @@ A wave that misses any criterion falls short. One that meets them all: `lcw merg
 - **gh could not read #N**: the next pass tries it again, and the end counts it as gh could not merge.
 - **Merged into another branch** than the default one: its changes have not landed and it needs the human. It stays open, and the end report says why.
 
-In every other case LCW does not read or act on CI.
+Apart from these, and a Build's wait for the test jobs plan.md names (stages/review.md), LCW does not read or act on CI.
 
 After a deploy, have an agent use the change once on the live product, as the person would, and each outside service the deploy touches: a health check or a login misses what they would see. Note what it found (`lcw ledger "live: <what was used, what it did>"`).
 

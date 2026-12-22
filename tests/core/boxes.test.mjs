@@ -369,6 +369,7 @@ test('a process is taken for Claude Code only when its program, or the script no
   assert.equal(claudeCommand('claude --continue'), true)
   assert.equal(claudeCommand('/Users/a/.local/bin/claude'), true)
   assert.equal(claudeCommand('node /usr/local/lib/node_modules/@anthropic-ai/claude-code/cli.js'), true)
+  assert.equal(claudeCommand('/Users/a/Library/Application Support/Claude/claude-code/1.0/claude.app/Contents/MacOS/claude --resume'), true, 'the desktop app')
   assert.equal(claudeCommand('/usr/bin/python3 server.py'), false, 'a reused pid')
   assert.equal(claudeCommand('node /srv/app.js'), false)
   assert.equal(claudeCommand(''), false)
