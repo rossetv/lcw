@@ -912,3 +912,21 @@ test('session start stays well under the preview limit at its longest: billed pe
   assert.match(out, /Next step: what comes next/)
   assert.ok(out.length < 9500, `${out.length} characters`)
 })
+
+test('a run too long to tell in full is cut to fit, its rules kept, and points to lcw status', async () => {
+  const t = await begin('multi')
+  const state = t.state()
+  const said = async (count, step) => {
+    const waves = Array.from({ length: count }, (_, i) => ({ n: i + 1, status: 'running', stage: 'Build', worktree: `${t.repo}/.claude/worktrees/a-long-wave-name-${i + 1}` }))
+    fs.writeFileSync(`${t.dir}/state.json`, JSON.stringify({ ...state, shape: 'sweep', stage: 'Build', status: 'paused', pausedReason: 'mark', sweep: { prs: 'stacked', waves } }))
+    fs.appendFileSync(`${t.dir}/ledger.md`, `- checkpoint: ${step}\n`)
+    return (await hookIn(START_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo }) })).out
+  }
+  for (const [count, step] of [[60, 'carry on'], [2, 'what comes next, told in full. '.repeat(400)]]) {
+    const out = await said(count, step)
+    assert.ok(out.length < 9500, `${out.length} characters`)
+    assert.match(out, /treat them as colleagues/)
+    assert.match(out, /`lcw status` prints the rest/)
+    assert.match(out, /leave the run paused/)
+  }
+})
