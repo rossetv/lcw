@@ -43,6 +43,17 @@ test('an app is no session\'s though it names a run folder, unless it is in the 
   assert.equal(found.has(200), false)
 })
 
+test('a program from the developer tools or run headless is not an app: it counts to the run folder it names', () => {
+  const cart = '/work/shop/.claude/worktrees/cart'
+  const ps = [
+    `  200     1  90.0 05:00 /Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python ${cart}/run.py`,
+    `  300     1  90.0 05:00 /Applications/Browser.app/Contents/MacOS/Browser --headless=new --user-data-dir=${cart}/tmp`,
+    '  301   300  90.0 05:00 /Applications/Browser.app/Contents/Frameworks/Helper --type=renderer',
+  ].join('\n')
+  const found = owners(parsePs(ps), { claudes: new Set([100]), dirs: [{ dir: cart, pid: 100 }] })
+  assert.deepEqual([...found.keys()].sort(), [200, 300, 301])
+})
+
 test('only the session id is read from an environment, and the last one, after the arguments', () => {
   assert.equal(envSession('tool CLAUDE_CODE_SESSION_ID=argument SECRET=x CLAUDE_CODE_SESSION_ID=abc-12 HOME=/h'), 'abc-12')
   assert.equal(envSession('tool OTHER_CLAUDE_CODE_SESSION_ID=abc'), null)
@@ -88,7 +99,7 @@ const note = (more) => noteText({ load: 31.2, cores: 14, me: 1, left: [], busyLe
 test('a session over its share is told what each uses and to start no testing agent', () => {
   const text = note({ used: used([1, 9], [2, 3], [3, 0.2]) })
   assert.match(text, /^machine busy: load 31 on 14 cores\. Cores in use: yours 9, another session 3, no session's 2\. A fair share between 2 sessions is about 7, and yours is over it: start no new agent/)
-  assert.match(text, /while this note shows.*lcw status.*after an hour.*one testing agent at a time\.$/)
+  assert.match(text, /while this note shows.*lcw status.*after an hour, carry on with one testing agent, or one suite, at a time\.$/)
 })
 
 test('a session under its share hears nothing while another is over', () => {
@@ -97,7 +108,7 @@ test('a session under its share hears nothing while another is over', () => {
 
 test('when nobody is over a share, one session alone or several alike, the general note is given', () => {
   for (const u of [used([1, 13]), used([1, 6], [2, 6]), used()]) {
-    assert.match(note({ used: u }), /no session is over a fair share.*while this note shows.*lcw status.*after an hour.*one testing agent at a time\.$/)
+    assert.match(note({ used: u }), /no session is over a fair share.*while this note shows.*lcw status.*after an hour, run the suite anyway\.$/)
   }
 })
 
@@ -120,7 +131,7 @@ test('with part of the lookup missing the over-share note stands and the general
 test('a quiet machine gives no note, and left-behind runs are named by pid', () => {
   assert.equal(note({ load: 21, used: used() }), '')
   assert.match(note({ used: used(), left: [41, 42] }), /Left behind.*pid 41, 42/)
-  assert.match(note({ used: used(), busyLeft: [43] }), /pid 43\. End it by that pid if you no longer need it/)
+  assert.match(note({ used: used(), busyLeft: [43] }), /Possibly left running by you: pid 43\. End it only if you started it for this work and nothing else uses it\./)
 })
 
 test('the log keeps its newest whole lines once it is too long', () => {
@@ -190,8 +201,11 @@ function busyMachine(t, ps, lsof = 'exit 0') {
   return home
 }
 
-// the listing, and nothing for the environments asked for with -E
-const listing = (rows) => `case "$*" in *-E*) exit 0;; esac\ncat <<'END'\n${rows.join('\n')}\nEND`
+// the listing, and for the environments asked for with -E these lines: none, so nothing can be read
+const listing = (rows, envs = []) => `case "$*" in *-E*) cat <<'END'\n${envs.join('\n')}\nEND\nexit 0;; esac\ncat <<'END'\n${rows.join('\n')}\nEND`
+
+/** A process's -E line: its command, then an environment naming this session, when one is given. */
+const environment = (line, id) => `${line.replace(/^(\d+) \S+ \S+ \S+ /, '$1 ')} HOME=/h${id ? ` CLAUDE_CODE_SESSION_ID=${id}` : ''}`
 
 const record = (home, id, data) => fs.writeFileSync(sessionFile(home, id), JSON.stringify(data))
 
@@ -248,12 +262,12 @@ test('a small left-behind process is looked up too, and a busy one of this sessi
   const runA = bound(home, 'aa', A)
   record(home, 'bb', { claudePid: B })
   const bin = process.env.PATH.split(':')[0]
-  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing(rows)}\n`)
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing(rows, rows.map((r) => environment(r)))}\n`)
   const cwds = [...workers.map((w) => w.split(' ')[0]), '5000700', '5000701'].map((pid) => `p${pid}\nfcwd\nn${runA}`).join('\n')
   fs.writeFileSync(`${bin}/lsof`, `#!/bin/sh\ncat <<'END'\n${cwds}\nEND\n`)
   loadNote('aa', { launch: true })
   assert.match(fs.readFileSync(`${home}/load.log`, 'utf8'), / aa=3\.8 /)
-  assert.match(loadNote('aa'), /pid 5000700\. End it by that pid if you no longer need it/)
+  assert.match(loadNote('aa'), /Possibly left running by you: pid 5000700\./)
   assert.doesNotMatch(loadNote('aa'), /5000500|5000701/)
 })
 
@@ -286,6 +300,23 @@ test('each session is told only of the runs its own ended agents left, and count
     assert.ok(a.includes(`Cores in use: yours ${CORES}, another session 2, no session's 0.`), a)
     assert.equal(loadNote('bb'), '')
   }
+})
+
+test('a left-behind process is named only when its environment names no other session, a busy one only when that can be read', { skip: process.platform !== 'darwin' }, (t) => {
+  const home = busyMachine(t, 'exit 1')
+  const runA = bound(home, 'aa', A)
+  record(home, 'bb', { claudePid: B })
+  const server = (pid) => row(pid, 1, 90, `server ${runA}/x`)
+  const [theirs, ours, unmarked, unread] = [5000700, 5000701, 5000702, 5000703].map(server)
+  const [theirRun, unreadRun] = [5000301, 5000302].map((pid) => orphan(pid, 100, runA))
+  const rows = [...TWO, theirs, ours, unmarked, unread, theirRun, unreadRun]
+  const envs = [environment(theirs, 'bb'), environment(ours, 'aa'), environment(unmarked), unread.replace(/^(\d+) \S+ \S+ \S+ /, '$1 '), environment(theirRun, 'bb')]
+  const bin = process.env.PATH.split(':')[0]
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing(rows, envs)}\n`)
+  const note = loadNote('aa', { launch: true })
+  assert.match(note, /Possibly left running by you: pid 5000701, 5000702\./)
+  assert.match(note, /Left behind by an ended agent of yours: pid 5000302\./)
+  assert.match(fs.readFileSync(`${home}/load.log`, 'utf8'), / aa=5\.6 /) // all still counted
 })
 
 test('a record older than the process now holding its pid is another session, long gone', { skip: process.platform === 'win32' }, (t) => {

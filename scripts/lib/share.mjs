@@ -28,8 +28,9 @@ export function parsePs(text) {
   return procs
 }
 
-// an app keeps running by itself, whoever opened it, so only the process tree gives it to a session
-const isApp = (p) => p.command.startsWith('/Applications/')
+// an app the person has open keeps running by itself, so only the process tree gives it to a session; the
+// developer tools' programs and a headless browser are run by commands, not opened
+const isApp = (p) => p.command.startsWith('/Applications/') && !p.command.includes('/Contents/Developer/') && !/\s--headless(?![\w-])/.test(p.command)
 
 const names = (command, dir) => {
   for (let i = command.indexOf(dir); i >= 0; i = command.indexOf(dir, i + 1)) {
@@ -88,16 +89,16 @@ export function noteText({ load, cores, used, none, me, left, busyLeft, partial 
   const over = working.length > 1 ? working.filter(([, n]) => n - share >= 1).map(([pid]) => pid) : []
   if (over.length ? !over.includes(me) : partial) return ''
   const head = `machine busy: load ${Math.round(load)} on ${cores} cores`
-  const wayOut = ' Look again in about ten minutes (lcw status); after an hour, carry on with one testing agent at a time.'
+  const wayOut = ' Look again in about ten minutes (lcw status); after an hour,'
   const orphans = (left.length ? ` Left behind by an ended agent of yours: pid ${left.join(', ')}. End it by that pid.` : '') +
-    (busyLeft.length ? ` Also left running by you: pid ${busyLeft.join(', ')}. End it by that pid if you no longer need it.` : '')
-  if (!over.length) return `${head}, and no session is over a fair share. Launch agents that test or drive a browser a few at a time, and start no whole suite while this note shows.${wayOut}${orphans}`
+    (busyLeft.length ? ` Possibly left running by you: pid ${busyLeft.join(', ')}. End it only if you started it for this work and nothing else uses it.` : '')
+  if (!over.length) return `${head}, and no session is over a fair share. Launch agents that test or drive a browser a few at a time, and start no whole suite while this note shows.${wayOut} run the suite anyway.${orphans}`
   const list = [
     `yours ${Math.round(used.get(me))}`,
     ...working.filter(([pid]) => pid !== me).sort((a, b) => b[1] - a[1]).map(([, n]) => `another session ${Math.round(n)}`),
     `no session's ${Math.round(none)}`,
   ].join(', ')
-  return `${head}. Cores in use: ${list}. A fair share between ${working.length} sessions is about ${Math.round(share)}, and yours is over it: start no new agent that tests or drives a browser while this note shows. A single named test just runs, and agents that only read or write carry on.${wayOut}${orphans}`
+  return `${head}. Cores in use: ${list}. A fair share between ${working.length} sessions is about ${Math.round(share)}, and yours is over it: start no new agent that tests or drives a browser while this note shows. A single named test just runs, and agents that only read or write carry on.${wayOut} carry on with one testing agent, or one suite, at a time.${orphans}`
 }
 
 /** A log longer than max characters cut to the whole lines of its newer half; null when it is short enough. */
@@ -143,12 +144,15 @@ function sample(procs) {
   for (const p of procs) p.cpu = cores.get(p.pid)
 }
 
-/** pid -> the session id in its environment, from `ps -Eww -o pid=,command=` output. */
-export function psEnvironments(text) {
+/**
+ * pid -> the session id in its environment, null when it names none, from `ps -Eww -o pid=,command=` output.
+ * A line holding no more than the process's command shows no environment, so given commands it is left out.
+ */
+export function psEnvironments(text, commands) {
   const found = new Map()
   for (const line of text.split('\n')) {
     const m = line.match(/^\s*(\d+)\s+(.*)$/)
-    if (m) found.set(Number(m[1]), envSession(m[2]))
+    if (m && commands?.get(Number(m[1]))?.trimEnd() !== m[2].trimEnd()) found.set(Number(m[1]), envSession(m[2]))
   }
   return found
 }
@@ -164,10 +168,10 @@ export function lsofFolders(text) {
   return found
 }
 
-/** pid -> the session id in its environment. */
-function environments(pids, until) {
-  if (process.platform !== 'linux') return psEnvironments(read('ps', ['-Eww', '-o', 'pid=,command=', '-p', pids.join(',')], until))
-  return new Map(pids.map((pid) => [pid, envSession(file(`/proc/${pid}/environ`))]))
+/** pid -> the session id in its environment; with commands (pid -> command line), one that cannot be read is left out. */
+function environments(pids, until, commands) {
+  if (process.platform !== 'linux') return psEnvironments(read('ps', ['-Eww', '-o', 'pid=,command=', '-p', pids.join(',')], until), commands)
+  return new Map(pids.map((pid) => [pid, file(`/proc/${pid}/environ`)]).filter(([, text]) => text).map(([pid, text]) => [pid, envSession(text)]))
 }
 
 /** pid -> its working folder. */
@@ -302,8 +306,13 @@ export function loadNote(sessionId, { launch = false } = {}) {
     }
     const records = new Map([...claudes].map((pid) => [pid, sessionRecord(pid)]))
     const orphans = new Set(testRuns(procs.map((p) => `${p.pid} ${p.ppid} ${p.command}`).join('\n')).filter((r) => r.orphan).map((r) => r.pid))
-    const left = [...orphans].filter((pid) => me !== undefined && found.get(pid) === me)
-    const busyLeft = me === undefined ? [] : procs.filter((p) => p.ppid === 1 && p.cpu >= AT_WORK && found.get(p.pid) === me && !claudes.has(p.pid) && !orphans.has(p.pid)).map((p) => p.pid)
+    const mine = me === undefined ? [] : procs.filter((p) => found.get(p.pid) === me && (orphans.has(p.pid) || p.ppid === 1 && p.cpu >= AT_WORK && !claudes.has(p.pid)))
+    let envs = new Map()
+    if (mine.length) try { envs = environments(mine.map((p) => p.pid), until, new Map(mine.map((p) => [p.pid, p.command]))) } catch {}
+    // a run folder named in its command line places a process another session may have started
+    const theirs = (pid) => !!envs.get(pid) && pidOf(envs.get(pid)) !== me
+    const left = mine.filter((p) => orphans.has(p.pid) && !theirs(p.pid)).map((p) => p.pid)
+    const busyLeft = mine.filter((p) => !orphans.has(p.pid) && envs.has(p.pid) && !theirs(p.pid)).map((p) => p.pid)
     const note = noteText({ load, cores, used, none, me, left, busyLeft, partial })
 
     if (launch) {

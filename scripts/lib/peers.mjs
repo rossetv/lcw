@@ -15,7 +15,7 @@ const quoted = (text) => {
 
 const ENDING = {
   start: 'These runs are at work here: look at them again at planning, when you know what you need.',
-  plan: 'Read its plan. If you both need the same piece, write to that session now, unless your ledger already holds a message or an agreement about it: the run that started first builds it unless you agree otherwise. Its files are not taken, and nothing waits on it.',
+  plan: 'Read its plan, or its spec, if there is one. If you both need the same piece, write to that session now, unless your ledger already holds a message or an agreement about it: the run that started first builds it unless you agree otherwise. Its files are not taken, and nothing waits on it.',
   landed: 'If this changes what it builds on, tell that session now, in one message.',
 }
 
