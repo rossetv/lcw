@@ -208,7 +208,7 @@ export const awakeCheckWanted = (state, notices, dismissed) =>
 export const dismissKeys = (banner) => (String(banner.key) === banner.kind ? [banner.kind] : [banner.kind + ':' + banner.key])
 
 /** The boxes that wait on the person's choice: each occurrence rings the terminal once. */
-const RINGS = ['question', 'approve', 'mark', 'answer']
+const RINGS = ['question', 'approve', 'mark', 'answer', 'whip']
 
 /**
  * What a box rings under, kind and occurrence; null for one that needs no choice (a mark box that offers only Wait, the
@@ -366,6 +366,8 @@ export function pressPlan(banner, option, facts, ctx) {
         promptFailed: 'This session has taken the run over. Say "carry on" to continue it.', dismiss: true,
       }
     }
+    case 'whip':
+      return { steps: [lcw('whip', 'answer', String(banner.key), option)], toast: 'output', dismiss: true }
     case 'awake':
       if (option === 'never') return { notices: { awake: 'never' }, dismiss: true }
       return { steps: [lcw('awake')], toast: 'LCW keeps this computer awake until the run pauses, finishes or stops.', dismiss: true }
