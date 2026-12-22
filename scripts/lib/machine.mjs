@@ -35,17 +35,20 @@ function battery() {
   } catch { return null }
 }
 
-/** What the machine's figures are now: load against cores, memory's step, the disk's free bytes, the battery. */
+/** What the machine's figures are now: load against cores, the cores' time so far, memory's step, the disk's free bytes, the battery. */
 export function readMachine() {
   if (process.env.LCW_MACHINE) return { free: Infinity, battery: null, ...JSON.parse(process.env.LCW_MACHINE) } // set by tests
   let free = Infinity
   try { const s = fs.statfsSync(os.homedir()); free = s.bavail * s.bsize } catch {}
+  const cpus = os.cpus()
+  const spent = cpus.map((c) => Object.values(c.times).reduce((a, b) => a + b, 0)).reduce((a, b) => a + b, 0)
   // the load of the last five minutes: a peak of seconds is no trouble
-  return { load: os.loadavg()[1], cores: os.cpus().length, memory: pressure(), free, battery: battery() }
+  return { load: os.loadavg()[1], cores: cpus.length, cpu: { idle: cpus.reduce((n, c) => n + c.times.idle, 0), spent }, memory: pressure(), free, battery: battery() }
 }
 
 export const LOAD_FOR_MS = 10 * 60_000
 const CLEAR_FOR_MS = 10 * 60_000
+const BUSY = 0.1 // idle share under which the cores are taken: many small processes in line make a high load on half idle cores
 const LOW_DISK = 20 * GB
 const NO_DISK = 5 * GB
 const LOW_BATTERY = 20
@@ -56,7 +59,9 @@ const LOW_BATTERY = 20
  * was: { since: {kind: ms}, told: {kind: ms}, clear: {kind: ms} }. working: whether a run is at work.
  */
 export function judgeMachine(m, was, now, working) {
-  const keep = { since: {}, told: { ...was?.told }, clear: {} }
+  const keep = { since: {}, told: { ...was?.told }, clear: {}, cpu: m.cpu }
+  const passed = (m.cpu?.spent ?? 0) - (was?.cpu?.spent ?? Infinity)
+  const idle = m.idle ?? (passed > 0 ? (m.cpu.idle - was.cpu.idle) / passed : 1)
   const trips = []
   const calls = []
   const over = (kind, on, forMs, out, say) => {
@@ -73,8 +78,8 @@ export function judgeMachine(m, was, now, working) {
     out.push({ kind, text: say() })
   }
   const gb = `${Math.round(m.free / GB)} GB of disk left`
-  const load = `load ${Math.round(m.load)} on ${m.cores} cores`
-  const hot = m.cores > 0 && m.load > m.cores * 1.5
+  const load = `load ${Math.round(m.load)} on ${m.cores} cores, ${Math.round(idle * 100)}% idle`
+  const hot = m.cores > 0 && m.load > m.cores * 1.5 && idle < BUSY
   over('load', hot, LOAD_FOR_MS, trips, () => `${load} for over ten minutes`)
   over('load-stays', hot, LOAD_FOR_MS + 20 * 60_000, calls, () => `The computer has been overloaded for half an hour (${load}) and it is not coming down.`)
   over('memory', m.memory >= 2, 2 * 60_000, trips, () => 'memory is short, by the system\'s own measure')
@@ -82,7 +87,7 @@ export function judgeMachine(m, was, now, working) {
   over('disk', m.free < LOW_DISK, 0, trips, () => gb)
   over('disk-critical', m.free < NO_DISK, 0, calls, () => `Only ${gb}. Sessions will fail when it runs out.`)
   over('battery', working && m.battery !== null && m.battery < LOW_BATTERY, 0, calls, () => `The computer is on battery at ${m.battery}%, and runs are still at work. They stop when it does.`)
-  return { trips, calls, keep }
+  return { trips, calls, keep, idle }
 }
 
 // Where sessions leave the most behind. clear: the tool's own command for it, never a delete of ours; without one the

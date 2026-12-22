@@ -7,7 +7,7 @@ import { START_HOOK, fakeClaude, git, makeRepo, readJson, run as hook, tmp } fro
 const home = process.env.LCW_HOME = tmp('home')
 const claudeDir = process.env.CLAUDE_CONFIG_DIR = tmp('claude')
 process.env.LCW_WHIP_NO_MEASURE = '1'
-process.env.LCW_MACHINE = JSON.stringify({ load: 2, cores: 10, memory: 1 })
+process.env.LCW_MACHINE = JSON.stringify({ load: 2, cores: 10, idle: 0.8, memory: 1 })
 delete process.env.CLAUDE_PID
 const { whip } = await import('../../scripts/lib/whip.mjs')
 const { nextFile, phoneText, whipFile } = await import('../../lib/whip.mjs')
@@ -253,10 +253,10 @@ test('a machine too busy to list its processes is still watched, and no run is t
   const calm = process.env.LCW_MACHINE
   try {
     process.env.PATH = `${bin}:${path}`
-    process.env.LCW_MACHINE = JSON.stringify({ load: 90, cores: 10, memory: 1 })
+    process.env.LCW_MACHINE = JSON.stringify({ load: 90, cores: 10, idle: 0, memory: 1 })
     lookAt(2, 8, 13)
   } finally { process.env.PATH = path; process.env.LCW_MACHINE = calm }
-  assert.match(wake(), /The machine: load 90 on 10 cores for over ten minutes/)
+  assert.match(wake(), /The machine: load 90 on 10 cores, 0% idle for over ten minutes/)
   assert.deepEqual(calls(), [])
   assert.equal(readJson(nextFile(home)).card.sessions.length, 2)
 })

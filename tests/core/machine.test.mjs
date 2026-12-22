@@ -5,7 +5,7 @@ import { batteryOf, clearPlace, dockerSize, judgeMachine } from '../../scripts/l
 const MIN = 60_000
 const GB = 1024 ** 3
 const NOON = Date.parse('2026-12-01T12:00:00Z')
-const fine = { load: 5, cores: 10, memory: 1, free: 200 * GB, battery: null }
+const fine = { load: 5, cores: 10, idle: 0.02, memory: 1, free: 200 * GB, battery: null }
 /** Judges one reading a minute, `[minutes, figures]` after each other, and gives what was told and when. */
 function play(...spells) {
   let keep
@@ -24,6 +24,14 @@ function play(...spells) {
 test('a high load wakes the Whip after ten minutes and calls the person after half an hour, once each', () => {
   assert.deepEqual(play([9, { load: 40 }], [5, {}]), [])
   assert.deepEqual(play([60, { load: 40 }]), ['10 trip load', '30 call load-stays'])
+})
+
+test('a high load on half idle cores is no trouble, told by the time the cores spent since the last look', () => {
+  assert.deepEqual(play([60, { load: 90, idle: 0.4 }]), [])
+  const at = (minute, idle, was) => judgeMachine({ ...fine, idle: undefined, load: 90, cpu: { idle: 1000 + idle, spent: 5000 + minute * 600 } }, was, NOON + minute * MIN, true)
+  assert.equal(at(1, 0, undefined).idle, 1, 'the first look cannot tell')
+  assert.equal(at(2, 300, at(1, 0, undefined).keep).idle, 0.5)
+  assert.equal(at(2, 6, at(1, 0, undefined).keep).idle, 0.01)
 })
 
 test('a figure that hovers at its line is told once, and again only after ten clear minutes', () => {

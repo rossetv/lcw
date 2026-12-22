@@ -35,7 +35,7 @@ What you look for:
 - **Drift.** What is being built is not what the person asked, in the brainstorm or since. `lcw whip words <session> [text]` gives their own words with the times; the run's brainstorm.md or charter.md and its ledger say what came of them.
 - **Claims without proof.** "Merged", "live" or "passing" that git or GitHub does not show.
 - **Private data on its way out**, and work the person kept for themselves.
-- **A strained machine.** Tell the heaviest session the figure, and let it choose what to hold back. Never push for more speed while the load is over the cores or memory is short.
+- **A strained machine.** Tell the heaviest session the figure, and let it choose what to hold back. A high load on half idle cores is only a line of small processes, no strain. Never push for more speed while the cores are busy or memory is short.
 
 ## Before a nudge
 
