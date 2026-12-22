@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import os from 'node:os'
-import { testRuns, busyLine } from '../../scripts/lib/busy.mjs'
+import { testRuns } from '../../scripts/lib/busy.mjs'
 import { begin, cli } from './helpers.mjs'
 
 const PS = [
@@ -22,12 +22,6 @@ test('counts each test run once, not its wrappers or workers, and marks the ones
     { pid: 300, orphan: false },
     { pid: 400, orphan: false },
   ])
-})
-
-test('says nothing until the load passes one and a half times the cores', () => {
-  assert.equal(busyLine({ load: 21, cores: 14, runs: [] }), '')
-  const line = busyLine({ load: 185.4, cores: 14, runs: testRuns(PS) })
-  assert.match(line, /^machine busy: load 185 on 14 cores, 4 test runs going.*1 left behind.*pid 200/)
 })
 
 test('lcw status warns the orchestrator when the machine is busy, and only then', async () => {
