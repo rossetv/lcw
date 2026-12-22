@@ -147,7 +147,7 @@ export function look({ sessionId, now }) {
     was.wrong ??= {}
     // a commit cannot be taken back by the next one: each kind is told once a day for each session
     const wrong = own.filter((t) => !(now - (was.wrong[t.kind] ?? 0) < DAY) && (was.wrong[t.kind] = now))
-    trips.push(...[...wrong, ...judged.trips].map((t) => ({ ...t, s, was })))
+    trips.push(...wrong.map((t) => ({ ...t, text: `${t.text}. The repository is ${repo.root}, ${repo.face}`, s })), ...judged.trips.map((t) => ({ ...t, s })))
     calls.push(...judged.calls.map((c) => ({ ...c, name: s.name })))
     if (regular) {
       const part = lookPart(was, s, at, judged.hour, judged.share, repo, now)
@@ -248,6 +248,8 @@ const target = (word) => {
   return hits[0]
 }
 
+const isPrivate = (text) => privateValues().some((v) => text.toLowerCase().includes(v))
+
 const same = (a, b) => a.toLowerCase().replace(/\W+/g, ' ').trim() === b.toLowerCase().replace(/\W+/g, ' ').trim()
 
 function nudge({ sessionId, now, args: [word, flag], input }) {
@@ -257,6 +259,7 @@ function nudge({ sessionId, now, args: [word, flag], input }) {
   if (text.length > 1500) refuse(`That is ${text.length} characters. A nudge is short: 1500 at most, the fact and how to check it.`)
   const s = target(word)
   const harm = flag === 'harm'
+  if (harm && isPrivate(about)) refuse('What it is about holds a value listed as private, and it goes to the person\'s phone. Name it without the value.')
   const state = s.run?.state
   const was = readJson(seenFile())?.sessions?.[s.id]
   return change((whip) => {
@@ -275,7 +278,8 @@ function nudge({ sessionId, now, args: [word, flag], input }) {
       'Take it as possibly right and check it. Then act on it, or tell me no in one message with your reason: your decision stands until our user settles it. What our user set themselves is theirs to change, not mine or yours.'].join('\n\n')
     whip.nudges.push({ n, session: s.id, name: s.name, about, expect, text: whole, harm, at: now, state: 'queued' })
     noteUseful(whip)
-    if (harm) raise(whip, { key: `harm:${n}`, name: s.name, text: `${about}: ${quoted(text, 260)} The Whip has told it.`, urgent: true }, now)
+    // the box shows what was said; the phone only what it is about, which holds nothing private
+    if (harm) raise(whip, { key: `harm:${n}`, name: s.name, text: `${about}: ${quoted(text, 260)} The Whip has told it.`, phone: `${about}. The Whip has told it.`, urgent: true }, now)
     return `nudge ${n} goes to ${quoted(s.name, 60)} within seconds${harm ? ', and the person is called beside it' : ''}. Its result is asked for at a later look.`
   })
 }
@@ -311,7 +315,7 @@ function call({ sessionId, now, args: [word], input }) {
   const { text } = readParts(input, [])
   if (!word || !text) refuse('Usage: lcw whip call <session>|machine <<\'EOF\'\n<what you need from the person, in a sentence or two; it goes to their phone, so nothing private>\nEOF')
   const s = word === 'machine' ? null : target(word)
-  if (privateValues().some((v) => text.toLowerCase().includes(v))) refuse('That text holds a value listed as private, and a call goes to their phone. Say it without the value.')
+  if (isPrivate(text)) refuse('That text holds a value listed as private, and a call goes to their phone. Say it without the value.')
   return change((whip) => {
     const n = raise(whip, { key: `call:${now}`, name: s?.name ?? '', text: text.slice(0, 400), urgent: true }, now)
     noteUseful(whip)

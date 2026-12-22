@@ -205,14 +205,15 @@ export function readLedger(was, line) {
   if (/^(check:|BYPASS|asked|ask \d|answer|parked|paused|resumed|stopped|finished|another session)/i.test(text)) was.fresh.decided.push(text.slice(0, 300))
 }
 
-/** The public face of the repository a session works in: { root, open }, open when GitHub says public or nobody knows. */
+/** The repository a session works in: { root, open, face }. open: GitHub says public, or nobody knows; face says it in words. */
 export function repoOf(s, cwd) {
   const root = s.run?.state.repoRoot ?? (cwd ? mainCheckout(cwd) : null)
-  if (!root) return { root: null, open: true }
+  if (!root) return { root: null, open: true, face: '' }
   let url = ''
   try { url = execFileSync('git', ['-C', root, 'remote', 'get-url', 'origin'], { encoding: 'utf8', timeout: 2000, stdio: ['ignore', 'pipe', 'ignore'] }).trim() } catch {}
   const name = /github\.com[:/]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(url)?.[1]
-  return { root, open: (readJson(`${home()}/visibility.json`) ?? {})[name]?.visibility !== 'PRIVATE' }
+  const seen = (readJson(`${home()}/visibility.json`) ?? {})[name]?.visibility
+  return { root, open: seen !== 'PRIVATE', face: seen ? seen.toLowerCase() : url ? 'not known to be private' : 'with no remote yet' }
 }
 
 /** The commits a session's repository gained since the last look, judged; only where one was made. */
@@ -331,7 +332,7 @@ export function lookPart(was, s, at, hour, share, repo, now) {
   const clock = (t) => new Date(t).toTimeString().slice(0, 5)
   const run = s.run ? `${s.run.state.sweep ? 'sweep' : 'build'} ${quoted(s.run.state.title ?? s.run.state.name, 80)}, ${at.stage}, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work. Records: ${s.run.dir}` : 'no LCW run'
   const lines = [
-    `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)}), ${repo.root ? `${path.basename(repo.root)}, ${repo.open ? 'public' : 'private'}` : 'no repository'}: ${run}`,
+    `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)}), ${repo.root ? `${path.basename(repo.root)}, ${repo.face}` : 'no repository'}: ${run}`,
     ...n.person.slice(-6).map((p) => `The person said, ${clock(p.at)}: ${quoted(p.text, 260)}`),
     n.told && `It last said: ${quoted(n.told, 300)}`,
     s.run?.state.health && `Its card says: ${quoted(s.run.state.health, 160)}`,

@@ -10,7 +10,7 @@ process.env.LCW_WHIP_NO_MEASURE = '1'
 process.env.LCW_MACHINE = JSON.stringify({ load: 2, cores: 10, memory: 1 })
 delete process.env.CLAUDE_PID
 const { whip } = await import('../../scripts/lib/whip.mjs')
-const { nextFile, whipFile } = await import('../../lib/whip.mjs')
+const { nextFile, phoneText, whipFile } = await import('../../lib/whip.mjs')
 
 const NOON = new Date(2026, 11, 1, 12).getTime()
 const MIN = 60_000
@@ -93,8 +93,11 @@ test('it does not pester: three an hour to a session, and none while the person 
 test('harm goes to a session the rules would spare, and the person is called beside it', () => {
   world({ shop: { status: 'paused', pausedReason: 'human' } })
   assert.equal(nudge({ harm: true, about: 'a customer list going public' }).code, 0)
-  assert.match(calls()[0], /a customer list going public/)
+  assert.match(calls()[0], /a customer list going public.*29 of 40 agents/)
   assert.equal(record().calls[0].push, true)
+  assert.doesNotMatch(phoneText(record().calls[0]), /29 of 40/, 'what the nudge says stays off the phone')
+  fs.appendFileSync(`${home}/whip/private.txt`, 'Elm Street\n')
+  assert.match(nudge({ harm: true, about: 'elm street 12' }).out, /phone/)
 })
 
 test('a nudge that is on its way is never sent again', () => {
