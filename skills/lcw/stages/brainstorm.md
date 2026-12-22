@@ -16,6 +16,7 @@ This repository may have had LCW runs before, and the human should not have to s
 - what they decided and what they turned down, in their own words where the record has them;
 - what they said must never happen;
 - what they plainly care about, run after run;
+- how each one ended: a pull request left as a draft, merged, or merged and deployed, and how long after the run finished (state.json holds the pull request and `finishedAt`; `gh pr view <url> --json state,mergedAt` says whether and when it was merged; a deploy counts only where a record shows it);
 - anything parked, limited or left unfinished that this request touches, and what a charter or a park already settled, so it is not asked again.
 
 With many runs, give it the five most recent and any whose title bears on this request.

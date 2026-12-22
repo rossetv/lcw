@@ -94,7 +94,7 @@ Then look at the PNGs once yourself, and run that check yourself. A picture pass
 lcw pictures <run folder>/artifacts/what.svg <run folder>/artifacts/how.svg
 ```
 
-It pushes the files to the repository on a ref outside every branch, so they are not part of the change and are as private as the repository, and prints a URL for each. Put each in the text as an image, with words for someone who cannot see it:
+It pushes the files to the repository on a ref outside every branch, so they are not part of the change and are as private as the repository, and prints a URL for each. In a sweep, add `--wave <n>` for the pictures of one wave's pull request. The push runs the repository's pre-push hook, where it has one, so it can take as long as the hook's checks. Put each in the text as an image, with words for someone who cannot see it:
 
 ```
 <img src="<url>" width="830" alt="<what the picture shows, in a sentence>">
