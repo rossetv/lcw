@@ -20,16 +20,39 @@ const within = (dir, roots) => roots.some((r) => dir === r || dir.startsWith(`${
 
 const SECRETS = [
   /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z]+ )*PRIVATE KEY-----|$)/g,
+  /\beyJ[\w-]+(?:\.[\w-]*){2,4}/g,
   /\bgh[pousr]_[A-Za-z0-9]{16,}/g, /\bgithub_pat_\w{20,}/g, /\bsk-[\w-]{16,}/g, /\bxox[abeoprs]-[\w-]{10,}/g, /\bAKIA[A-Z0-9]{16}\b/g,
+  /\b[sr]k_(?:live|test)_[A-Za-z0-9]{16,}/g, /\bglpat-[\w-]{16,}/g, /\bnpm_[A-Za-z0-9]{30,}/g, /\bAIza[\w-]{30,}/g,
   /\b[0-9a-f]{48,}\b/g,
-  // long random strings: capitals and digits, or mixed case with digits
+  // long random strings of capitals and digits
   /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{14,}\b/g,
-  /\b(?=[A-Za-z0-9+=]*[a-z])(?=[A-Za-z0-9+=]*[A-Z])(?=(?:[A-Za-z+=]*\d){2})[A-Za-z0-9+=]{24,}/g,
 ]
-const NAMED_SECRET = /\b(password|passwd|passphrase|secret|token|api[_ -]?key)(\s*(?:is|=|:)\s*)(?=\S*[\d!@#$%^&*])\S{6,}/gi
+// long random strings of mixed case with digits; a long camelCase name has the same letters, but is made of words
+const MIXED = /\b(?=[A-Za-z0-9+=]*[a-z])(?=[A-Za-z0-9+=]*[A-Z])(?=(?:[A-Za-z+=]*\d){2})[A-Za-z0-9+=]{24,}/g
+// each branch can end in one place only, or a long name that fails would be tried every way there is to split it
+const WORDS = /^(?:[A-Z]?[a-z]{2,}(?![a-z])|[A-Z]+(?=[A-Z][a-z]{2}|\d|$)|\d+(?!\d))*$/
+const BEARER = /(\bAuthorization["']?\s*[:=]\s*["']?(?:Bearer|Basic|token)\s+|\bBearer\s+(?=[\w.~+/=-]*\d))[\w.~+/=-]{8,}/gi
+const LINK_PASSWORD = /(\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@]*:)[^\s/]+(?=@)/gi
+// a setting's name, which may carry on (SECRET_KEY, passwordHash), a closing quote, the separator and the value
+const NAMED = /(password|passwd|passphrase|secret|token|api[_ -]?key|access[_ -]?key|private[_ -]?key)((?:[_-][a-z0-9]+|key|value|hash|\d)*)(\\?["'])?(\s*(?:\bis\b|=>|=|:)\s*)("(?:[^"\\\n]|\\.)*"|'[^'\n]*'|\S+)/gi
+
+function hideNamed(found, name, more, quote = '', between, value) {
+  const [, open, inner, shut] = /^(["']?)([\s\S]*?)(["',;.)\]}]*)$/.exec(value)
+  if (/^(?:$|[{[]|(?:\(removed|null|true|false|none|undefined)$)/i.test(inner)) return found
+  // a count of tokens is not a token
+  if (/token/i.test(name) && /^\d[\d_,.]*[km]?$/i.test(inner)) return found
+  // a quoted key or a NAME=value line is a setting, whatever its value; in prose only a value that looks made counts
+  const setting = quote || (between === '=' && name === name.toUpperCase())
+  if (!setting && !(inner.length >= 6 && /[\d!@#$%^&*]/.test(inner))) return found
+  return `${name}${more}${quote}${between}${open}(removed)${shut}`
+}
 
 /** A text with the tokens, keys and passwords of the usual shapes taken out. */
-export const scrub = (text) => SECRETS.reduce((t, rx) => t.replace(rx, '(removed)'), String(text)).replace(NAMED_SECRET, '$1$2(removed)')
+export const scrub = (text) => SECRETS.reduce((t, rx) => t.replace(rx, '(removed)'), String(text))
+  .replace(LINK_PASSWORD, '$1(removed)')
+  .replace(BEARER, '$1(removed)')
+  .replace(NAMED, hideNamed)
+  .replace(MIXED, (found) => (found.split(/[+=]/).every((part) => WORDS.test(part)) ? found : '(removed)'))
 
 /** What a press on LCW's box was, from the prompt LCW made of it: the button and the question it answered. */
 function pressOf(text) {
@@ -247,7 +270,8 @@ function entries(file, now) {
     if (m) list.push({ at: Date.parse(m[1]), text: m[2] })
     else if (list.length && line.trim()) list.at(-1).text += ` ${line.trim()}`
   }
-  return list.filter((e) => e.at <= now)
+  // scrubbed whole, before anything is cut: half a secret no longer has the shape that gives it away
+  return list.filter((e) => e.at <= now).map((e) => ({ at: e.at, text: scrub(e.text) }))
 }
 
 const reasonless = (text) => text.split(/\b(?:because|since|so that)\b|;/i)[0].replace(/[\s,:(–—-]+$/, '').trim()
@@ -398,7 +422,7 @@ function commands(files, since) {
     briefs++
     for (const [p] of brief.text.matchAll(/\/[\w./-]+\.md/g)) if (p.includes('scratchpad')) shared.add(p)
     const seen = new Set()
-    for (const s of sentences(brief.text)) {
+    for (const s of sentences(scrub(brief.text))) {
       if (!COMMANDING.test(s)) continue
       const words = s.toLowerCase().replace(/\/\S+|`[^`]*`|\b[0-9a-f]{7,}\b|\d+/g, '').replace(/[^a-z ]/g, '').split(' ').filter(Boolean).slice(0, 14)
       const key = words.join(' ')
@@ -410,7 +434,7 @@ function commands(files, since) {
     }
   }
   const rules = [...found.values()].filter((r) => r.count >= 6)
-  for (const p of [...shared].sort()) for (const s of sentences(readText(p) ?? '')) if (COMMANDING.test(s)) rules.push({ count: briefs, text: `[shared file every agent reads] ${s}` })
+  for (const p of [...shared].sort()) for (const s of sentences(scrub(readText(p) ?? ''))) if (COMMANDING.test(s)) rules.push({ count: briefs, text: `[shared file every agent reads] ${s}` })
   const seen = new Set()
   return rules.sort((a, b) => b.count - a.count).flatMap((r) => {
     const text = reasonless(r.text)

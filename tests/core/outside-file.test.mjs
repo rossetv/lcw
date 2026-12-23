@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmp, makeRepo } from './helpers.mjs'
 import { repoKey, runPaths } from '../../lib/key.mjs'
-import { buildFile, findWords, latestWords } from '../../scripts/lib/outside-file.mjs'
+import { buildFile, findWords, latestWords, openPieces, scrub } from '../../scripts/lib/outside-file.mjs'
 
 const NOW = Date.parse('2026-03-10T12:00:00Z')
 const iso = (hoursAgo) => new Date(NOW - hoursAgo * 3600_000).toISOString()
@@ -102,6 +102,58 @@ test('tokens, keys and passwords are taken out of the file and of what is kept',
   const stored = fs.readFileSync(`${process.env.LCW_HOME}/repos/${repoKey(repo)}/words.jsonl`, 'utf8')
   for (const s of [...secrets.slice(0, 4), 'MIIEow', secrets[5]]) assert.ok(!text.includes(s) && !stored.includes(s), s.slice(0, 6))
   assert.match(text, /use \(removed\) and/)
+})
+
+// each key is joined from parts, so that no scanner takes this file for a leak
+const made = 'Zq7' + 'mb4Kd9'
+const key = (prefix, n) => prefix + 'x1'.repeat(n / 2)
+const jwt = ['eyJ' + 'hbGciOiJub25lIn0', 'eyJ' + 'raXRlIjoxfQ', 'c2lnbmVk' + 'a2l0ZQ'].join('.')
+const aws = 'wJalr/K7ite' + 'MDENG/bPxRfi' + 'CYEXAMPLEKEY'
+const SHAPES = [
+  ['a setting in capitals', `OPENAI_API_KEY=${made}`, made, 'OPENAI_API_KEY='],
+  ['a name after an underscore', `DB_PASSWORD=${made}`, made, 'DB_PASSWORD='],
+  ['a setting of letters only', 'export DB_PASSWORD=correcthorse', 'correcthorse', 'export DB_PASSWORD='],
+  ['a quoted key', '{"password": "correct horse staple"}', 'horse', '"password"'],
+  ['a quoted key in camel case', `{'clientSecret': '${made}'}`, made, 'clientSecret'],
+  ['a password inside a link', `postgres://kite:${made}@db.example.com/shop`, made, 'postgres://kite:(removed)@db.example.com/shop'],
+  ['a password with an @ in a link', 'redis://:ab@' + 'cdefg@cache.example.com', 'cdefg', '@cache.example.com'],
+  ['an AWS secret access key', `aws_secret_access_key = ${aws}`, 'MDENG', 'aws_secret_access_key'],
+  ['an AWS key named in words', `the AWS secret access key is ${aws}`, 'MDENG', 'the AWS'],
+  ['a bearer header', `Authorization: Bearer ${made}${made} then retry`, made, 'then retry'],
+  ['a live Stripe key', `use ${'sk_' + 'live_' + 'x'.repeat(24)} today`, 'x'.repeat(24), 'today'],
+  ['a restricted Stripe key', `use ${'rk_' + 'live_' + 'x'.repeat(24)} today`, 'x'.repeat(24), 'today'],
+  ['a GitLab token', `use ${key('glpat' + '-', 20)} today`, 'x1x1', 'today'],
+  ['an npm token', `use ${key('npm' + '_', 36)} today`, 'x1x1', 'today'],
+  ['a Google key', `use ${key('AI' + 'za', 36)} today`, 'x1x1', 'today'],
+  ['a JWT', `cookie ${jwt} expired`, 'eyJ', 'expired'],
+]
+
+test('each shape of secret is taken out whole, with the words around it kept', () => {
+  for (const [shape, text, secret, stays] of SHAPES) {
+    const out = scrub(text)
+    for (const part of [secret, ...(shape === 'a JWT' ? jwt.split('.') : [])]) assert.ok(!out.includes(part), `${shape}: ${out}`)
+    assert.ok(out.includes(stays), `${shape}: ${out}`)
+    assert.equal(scrub(out), out, shape)
+  }
+})
+
+test('ordinary words, names and numbers stay as they are', () => {
+  for (const text of [
+    'call renderHtml5VideoPlayerComponent2 first', 'token: 200000', 'max_token: 200,000', '"token": 4096', 'TOKEN_LIMIT=200000',
+    'the token limit is 200000', 'the password is required', 'fixed in ' + 'a1b2c3d4'.repeat(5), 'see ReportFinalVersion2026Summary12.md',
+    'open https://example.com:8080/kites@2x.png', 'Bearer authentication is what it uses', 'tokenizer: cl100k_base',
+  ]) assert.equal(scrub(text), text)
+})
+
+test('a secret is taken out of a title, a prompt to the agents and a found quote before anything is cut', () => {
+  const { repo, project, transcript } = world()
+  const url = `postgres://kite:${made}@db.example.com`
+  transcript('driver', [typed(3, `the kite shop database is at ${url} now`)])
+  for (let i = 0; i < 6; i++) transcript(`agent-${i}`, [{ type: 'user', timestamp: iso(1), message: { content: `Never write to the kite database at ${url} without asking.` } }], `${project}/driver/subagents`)
+  const run = makeRun(repo, {}, [entry(2, 'stage: Build'), entry(2, `task T1 added: ${'k'.repeat(108)} ${url}`)])
+  assert.ok(!build(repo, run).text.includes(made.slice(0, 5)))
+  assert.ok(!openPieces(run, NOW).some((p) => p.title.includes(made.slice(0, 5))))
+  assert.ok(!findWords(repo, 'the kite shop database').text.includes(made))
 })
 
 test('the run\'s reasons never get into the file, and what is not a decision stays out', () => {
