@@ -196,6 +196,8 @@ const S = {
   whipLookedAt: -Infinity,
   whipBusy: false,
   whipHeld: false,
+  // The naming of this session for the run it drives: which run, whether it is over, the tries that failed and when the next may go.
+  naming: { of: '', done: false, tries: 0, retryAt: 0 },
   // What the Whip's context is reset to, held only while its own /compact runs; whether nothing was said since the last reset; when the person last sent anything here, a command included.
   whipMemory: '',
   whipFresh: false,
@@ -1544,6 +1546,28 @@ const whipCli = ($: EngineInterface, args: string[]) => lcw($, ['whip', ...args]
 
 const mainIdle = () => !S.turnRunning && !S.compacting && !S.carry && !S.owed && !S.pressing
 
+// The session driving a run takes the name lcw gives it, only while idle and over no draft: looked at again after the command.
+async function nameSelf($: EngineInterface) {
+  const run = S.run
+  if (!run || !['running', 'paused'].includes(run.state.status)) return
+  const id = await $.session.id()
+  if (run.state.driver !== id) return
+  const of = `${id} ${run.runDir}`
+  if (S.naming.of !== of) S.naming = { of, done: false, tries: 0, retryAt: 0 }
+  const n = S.naming
+  const quiet = async () => mainIdle() && (await draft($)) === ''
+  if (n.done || n.tries >= 3 || await $.clock.now() < n.retryAt || !(await quiet())) return
+  const title = (await lcw($, ['name'], NAME_MS))?.trim()
+  if (title === '') { n.done = true; return }
+  if (title !== undefined) {
+    if (!(await quiet())) return
+    n.done = await $.command.run({ command: 'rename', args: title }).then(() => true, () => false)
+    if (n.done) return
+  }
+  n.tries++
+  n.retryAt = await $.clock.now() + AGAIN_MS
+}
+
 // The Whip's pass, in the one session the person made the Whip. The look runs in a process and calls no model; Claude is
 // woken only with what it leaves. A nudge and a push are marked before they go, so neither is ever sent twice.
 async function whipPass($: EngineInterface) {
@@ -1554,7 +1578,7 @@ async function whipPass($: EngineInterface) {
     const record: Whip | null = await readJson($, whipFile(home))
     const whip = isWhip(record, await $.session.id()) ? record : null
     if (JSON.stringify(whip) !== JSON.stringify(S.whip)) { S.whip = whip; S.dirty = true }
-    if (!whip) { S.whipNext = null; return }
+    if (!whip) { S.whipNext = null; return await nameSelf($) }
     const now = await $.clock.now()
     if (now - S.whipLookedAt >= WHIP_LOOK_MS) { S.whipLookedAt = now; await whipCli($, ['look']) }
     const next: WhipNext | null = await readJson($, nextFile(home))
@@ -1617,6 +1641,7 @@ const SAVE_MS = 30000
 const STUCK_MS = 60000
 // How long after a check was asked for, or a look at stuck work changed nothing, it is asked for again.
 const AGAIN_MS = 20 * 60000
+const NAME_MS = 30000
 const OUT_CHECK_MS = 30000, OUT_STUCK_MS = 120000, OUT_HANDED_MS = 30000
 
 const outsideFile = (runDir: string, name: string) => `${runDir}/outside/${name}`
