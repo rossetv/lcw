@@ -65,6 +65,14 @@ test('status names the wave an ask is about', async () => {
   assert.match((await t.cli('status')).out, /^ {2}1\. push needs your token \(wave 2\)$/m)
 })
 
+test('a take-in beside a wave sent back to Plan says its later work comes once it is built, when this wave holds its earlier work', async () => {
+  const t = await overlapping()
+  await t.at(1, 'stage', 'Plan')
+  const r = await t.at(2, 'wave', 'take')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /wave 1 is still being planned, and its later work comes once it is built/)
+})
+
 test('wave files leaves out the newest open wave once it is at merging, as the next wave is cut from it', async () => {
   const t = await shipping(1)
   commit(t.wt, 'b.txt', 'fix\n')

@@ -1471,7 +1471,12 @@ const commands = {
       const prev = independent(s) ? null : openWaves(s).filter((x) => x.n < wave.n && x.status === 'running').at(-1)
       // what has landed does not come through a wave still being built, whose own branch is never taken in
       const unbuilt = prev && !isBuilt(prev)
-      if (unbuilt && contains(s, s.branch, wave.branch)) return out(`Wave ${wave.n} has ${s.branch} already; wave ${prev.n} is still being ${prev.stage === 'Plan' ? 'planned' : 'built'}, and its work comes once it is built. Nothing was changed.`)
+      if (unbuilt && contains(s, s.branch, wave.branch)) {
+        const shared = git(s.repoRoot, 'merge-base', `refs/heads/${prev.branch}`, `refs/heads/${wave.branch}`)
+        // past where it was cut and not yet landed: work of its own that this wave holds, from before it was sent back
+        const held = prev.base && !isAncestor(s, shared, prev.base) && !isAncestor(s, shared, `refs/heads/${s.branch}`)
+        return out(`Wave ${wave.n} has ${s.branch} already; wave ${prev.n} is still being ${prev.stage === 'Plan' ? 'planned' : 'built'}, and its ${held ? 'later ' : ''}work comes once it is built. Nothing was changed.`)
+      }
       const behind = independent(s) ? null : lagging(s, wave)
       if (behind) block(`${behind.why}, and a wave takes in only the wave before it, oldest first. ${behind.how}, then lcw wave take --wave ${wave.n} again. Nothing was changed.`)
       const from = unbuilt ? s.branch : prev?.branch ?? s.branch
