@@ -1367,7 +1367,9 @@ const commands = {
       const earlier = independent(s) ? [] : openWaves(s).filter((x) => x.n < wave.n && x.status === 'running')
       // a wave whose work a later one landed, all of it: nothing is left to check or to land
       const gone = !independent(s) && wave.landed?.length && isAncestor(s, `refs/heads/${wave.branch}`, `refs/heads/${s.branch}`)
-      const published = () => (gone ? [] : carriedBy(s, wave, tipOf(s, wave))).map(({ x, count }) => `Wave ${wave.n} carries ${count} commit${count > 1 ? 's' : ''} of wave ${x.n}, which ${reviewSaid(x)}: pushing its branch publishes ${count > 1 ? 'them' : 'it'}, and landing wave ${wave.n} lands ${count > 1 ? 'them' : 'it'}.`)
+      // an empty wave on one at merging is never pushed: that one lands the commits itself
+      const onPassed = (parts) => !independent(s) && parts.every((p) => p.x.step === 'merging') && parts.some((p) => tipOf(s, p.x) === tipOf(s, wave))
+      const published = () => (gone ? [] : carriedBy(s, wave, tipOf(s, wave))).filter((p, i, parts) => !onPassed(parts)).map(({ x, count }) => `Wave ${wave.n} carries ${count} commit${count > 1 ? 's' : ''} of wave ${x.n}, which ${reviewSaid(x)}: pushing its branch publishes ${count > 1 ? 'them' : 'it'}, and landing wave ${wave.n} lands ${count > 1 ? 'them' : 'it'}.`)
       const inOrder = (what, at) => {
         if (independent(s)) return
         for (const { x } of carriedBy(s, wave, tipOf(s, wave))) {
@@ -1408,15 +1410,20 @@ const commands = {
         }
         else if (!gone) {
           inOrder('merge goes')
-          // a wave with nothing of its own beyond what it took in sits on the head the wave before it was checked on
+          // a wave with nothing of its own beyond what it took in sits on the head the wave before it was checked on,
+          // or in the sweep's branch: a wave still being built beside it has moved on from where it was cut
           const tip = tipOf(s, wave)
-          const prev = earlier.at(-1)
+          const prev = earlier.findLast(isBuilt)
+          const landed = !independent(s) && isAncestor(s, tip, `refs/heads/${s.branch}`)
           const under = independent(s) && wave.base ? wave.base : prev ? tipOf(s, prev) : git(s.repoRoot, 'rev-parse', `refs/heads/${s.branch}`)
-          if (tip !== under || (prev && prev.step !== 'merging')) block(notOnRecord(wave))
+          if (!landed && (tip !== under || (prev && prev.step !== 'merging'))) {
+            const theirs = prev && tip === under ? carriedBy(s, wave, tip).map(({ x }) => `wave ${x.n}`) : []
+            block(`${theirs.length ? `Wave ${wave.n} has no commits of its own, so landing it lands the commits of ${theirs.join(' and ')}${s.sweep.prs === 'end' ? '' : ', which then need a pull request'}. ` : ''}${notOnRecord(wave)}`)
+          }
           // what is under it was checked at the commit on its wave's record, or never; work of its own never was
-          if (prev && tip === under) checked = prev.checked
+          if (prev && !landed && tip === under) checked = prev.checked
           // of the waves whose branch holds the sweep's, the one that landed last
-          else if (tip === under && !independent(s)) checked = [...w.waves, ...w.waves.filter((x) => x.n === w.lastLanded)].findLast((x) => x.status === 'shipped' && x.checked && contains(s, s.branch, x.branch))?.checked ?? null
+          else if ((landed || tip === under) && !independent(s)) checked = [...w.waves, ...w.waves.filter((x) => x.n === w.lastLanded)].findLast((x) => x.status === 'shipped' && x.checked && contains(s, s.branch, x.branch))?.checked ?? null
           if (checked && hasCommit(s, checked)) covered = coveredBy(s, wave, checked)
         }
         const late = !gone && sinceChecks(s, { ...wave, checked, covered })

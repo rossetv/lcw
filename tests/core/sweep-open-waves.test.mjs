@@ -372,6 +372,38 @@ test('a wave with nothing of its own beyond what it took in merges with no final
   assert.equal(t.w(2).empty, true)
 })
 
+test('an empty wave beside one still being built merges and ships with no final checks', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1')
+  await t.start()
+  await t.start()
+  await t.cli('stage', 'Ship', '--wave', '2')
+  const merging = await t.cli('wave', 'step', 'merging', '--wave', '2')
+  assert.equal(merging.code, 0, merging.out)
+  const shipped = await t.cli('wave', 'shipped', '--wave', '2')
+  assert.equal(shipped.code, 0, shipped.out)
+  assert.equal(t.state().sweep.waves[1].empty, true)
+})
+
+test('an empty wave says landing it lands the earlier wave\'s commits, and nothing of pushing once that wave is at merging', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1')
+  await t.start()
+  commit(t.wt, 'b.txt', 'one\n')
+  await t.cli('stage', 'Review')
+  await t.start()
+  await t.cli('stage', 'Ship', '--wave', '1')
+  await t.cli('stage', 'Ship', '--wave', '2')
+  const early = await t.cli('wave', 'step', 'merging', '--wave', '2')
+  assert.equal(early.code, 1, early.out)
+  assert.match(early.out, /Wave 2 has no commits of its own, so landing it lands the commits of wave 1, which then need a pull request/)
+  await t.cli('wave', 'step', 'final checks', '--wave', '1')
+  await t.cli('wave', 'step', 'merging', '--wave', '1')
+  const after = await t.cli('wave', 'step', 'merging', '--wave', '2')
+  assert.equal(after.code, 0, after.out)
+  assert.doesNotMatch(after.out, /push/)
+})
+
 test('a wave with work of its own taken past the missing check record claims no checks, and ships on that reason alone', async () => {
   const t = await overlapping()
   await t.at(1, 'stage', 'Ship')
