@@ -517,6 +517,7 @@ export function answer({ run = null, sessionId, id, how, text, shown, now = Date
     const point = change(folder, (s) => {
       const p = pointOf(s, id)
       p.answer = given
+      if (given.how === 'acted') p.actedAt ??= given.at // kept when a later answer replaces this one
       note(run, s, `outside point ${p.id} ${line}${missed ? ` (${missed})` : ''}: ${found?.text ?? said}${proof ? ` (shown by: ${proof})` : ''}`)
       return p
     })

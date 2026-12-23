@@ -609,6 +609,11 @@ test('a point made yet again is the same box, also where it was dismissed under 
   assert.equal(bannerFor({ ...S.Q, saidTwice, dismissed: new Set(['saidtwice:20241120-export-csv:P2']) }), null)
 })
 
+test('a point the session says it acted on is not put as work that carries on untouched', () => {
+  const b = bannerFor({ ...S.Q, saidTwice: { ...S.Q.saidTwice, acted: true } })
+  assert.equal(b.title, 'An outside check has said this twice, though the session says it acted:')
+})
+
 test('the offer of a Whip says the approved words, for a long run or for several at work', () => {
   const long = bannerFor(S.R)
   assert.deepEqual([long.kind, long.key], ['whipoffer', 'long:20241120-export-csv'])

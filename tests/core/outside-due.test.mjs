@@ -155,6 +155,20 @@ test('a point the builder acted on, or the latest check left out, is not put to 
   assert.deepEqual(put(made(null, null), [read(1), read(2), read(3, 'check', null)]), ['P2', 'P1'], 'a check still running')
 })
 
+test('a point acted on once and made again stays with the person, however often it is acted on', () => {
+  const acted = (ago) => ({ how: 'acted', at: iso(ago) })
+  const p1 = (answer) => point('P1', { raisedAt: iso(6 * HOUR), answer })
+  const p2 = (answer) => point('P2', { again: 'P1', raisedAt: iso(4 * HOUR), answer })
+  const p3 = (answer) => point('P3', { again: 'P2', raisedAt: iso(2 * HOUR), answer })
+  assert.equal(put([p1({ how: 'own', at: iso(5 * HOUR) }), p2(acted(3 * HOUR))]), null, 'the session stopped at last')
+  assert.deepEqual(put([p1(acted(5 * HOUR)), p2(null)]), ['P2', 'P1'])
+  assert.deepEqual(put([p1(acted(5 * HOUR)), p2(acted(3 * HOUR))]), ['P2', 'P1'])
+  assert.deepEqual(put([p1(acted(5 * HOUR)), p2(acted(3 * HOUR)), p3(acted(HOUR))]), ['P3', 'P1'])
+  assert.equal(put([p1(acted(5 * HOUR)), p2(acted(3 * HOUR))], [read(1), read(2), read(3)]), null, 'no longer repeated')
+  assert.equal(saidTwice({ checks: [read(1), read(2)], points: [p1(acted(5 * HOUR)), p2(null)] }).acted, true)
+  assert.equal(saidTwice({ checks: [read(1), read(2)], points: [p1(null), p2(null)] }).acted, false)
+})
+
 test('a Whip is offered for a long run or for several at work, and never with one open', () => {
   const sweep = { shape: 'sweep', stage: 'Hunt', approvedAt: iso(MIN), expectLong: true, runningMs: MIN, runsAtWork: 1, dismissed: [] }
   assert.equal(offerDue(sweep), 'long')

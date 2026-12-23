@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmp } from './helpers.mjs'
 import { until, world } from './outside-kit.mjs'
+import { saidTwice } from '../../lib/outside.mjs'
+import { judgeSession, standing } from '../../scripts/lib/whip-watch.mjs'
 import { answer, ask, check, settle, show } from '../../scripts/lib/outside.mjs'
 
 /** An answer given long enough ago that its second reader need not wait, or waits only `left` ms more. */
@@ -112,6 +114,20 @@ test('a reader waiting its turn does not start once the run is paused, and the r
   await until(() => w.ledger().some((l) => /judgement on P1 not started: the run is paused/.test(l)))
   assert.ok(w.ledger().some((l) => /question not started: the run is paused/.test(l)))
   assert.deepEqual(w.record().checks.map((c) => c.kind), ['check', 'check'])
+})
+
+test('acting on a point again does not hide it from the person or the Whip once it has come back', async () => {
+  const w = world()
+  await w.reading('POINT: Drop the glue.')
+  answer({ ...w.who, id: 'P1', how: 'acted', text: 'trimmed a little' })
+  await w.reading('POINT: Drop the glue. (AGAIN: P1)')
+  answer({ ...w.who, id: 'P2', how: 'acted', text: 'trimmed a little more' })
+  answer({ ...w.who, id: 'P1', how: 'acted', text: 'trimmed, as said' })
+  assert.equal(saidTwice(w.record())?.first, 'P1')
+  const s = { id: 's1', pid: 50, name: 'Kites', file: `${w.run.dir}/none.jsonl`, run: { ...w.run, dir: w.run.dir } }
+  const was = {}
+  const trips = () => judgeSession(was, s, standing(s.run, was, Date.now()), [], Date.now()).trips.filter((t) => t.kind === 'twice').length
+  assert.deepEqual([trips(), trips()], [1, 0])
 })
 
 test('the next reader is given earlier points with the words or fact that answered them, never the builder\'s sentences', async () => {

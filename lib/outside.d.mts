@@ -2,6 +2,8 @@ export interface OutsidePoint {
   id: string; n: number; text: string; again: string | null; raisedAt?: string
   answer?: { how: 'acted' | 'words' | 'fact' | 'own'; text: string; shown?: string; found?: unknown; at: string } | null
   person?: { how: 'stop' | 'carry' | 'words'; text?: string; at: string } | null
+  /** When it was first answered `acted`. */
+  actedAt?: string
   /** The process of the second reader started for this point. */
   reader?: number
 }
@@ -29,7 +31,7 @@ export function readingPrompt(args: { root: string; n: number; text: string; poi
 export function wanderingNote(reason: string): string
 export function untold(state: OutsideState | null | undefined): boolean
 export function chainOf(points: OutsidePoint[] | undefined, point: OutsidePoint): { first: string; same: OutsidePoint[] }
-export function saidTwice(state: OutsideState | null | undefined): (OutsidePoint & { first: string; ids: string[] }) | null
+export function saidTwice(state: OutsideState | null | undefined): (OutsidePoint & { first: string; ids: string[]; acted: boolean }) | null
 export const SEVERAL: number
 export interface OfferFacts {
   whipLive?: boolean; shape?: string; stage?: string; approvedAt?: string | number | null; expectLong?: boolean
