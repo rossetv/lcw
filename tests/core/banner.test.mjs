@@ -612,6 +612,8 @@ test('a point made yet again is the same box, also where it was dismissed under 
 test('a point the session says it acted on is not put as work that carries on untouched', () => {
   const b = bannerFor({ ...S.Q, saidTwice: { ...S.Q.saidTwice, acted: true } })
   assert.equal(b.title, 'An outside check has said this twice, though the session says it acted:')
+  const told = bannerFor({ ...S.Q, saidTwice: { ...S.Q.saidTwice, acted: true, did: 'closed the import screen' } })
+  assert.ok(told.lines.some((l) => l.includes('closed the import screen')), 'what it says it did')
 })
 
 test('the offer of a Whip says the approved words, for a long run or for several at work', () => {

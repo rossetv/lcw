@@ -167,6 +167,8 @@ test('a point acted on once and made again stays with the person, however often 
   assert.equal(put([p1(acted(5 * HOUR)), p2(acted(3 * HOUR))], [read(1), read(2), read(3)]), null, 'no longer repeated')
   assert.equal(saidTwice({ checks: [read(1), read(2)], points: [p1(acted(5 * HOUR)), p2(null)] }).acted, true)
   assert.equal(saidTwice({ checks: [read(1), read(2)], points: [p1(null), p2(null)] }).acted, false)
+  const said = (text, ago) => ({ ...acted(ago), text })
+  assert.equal(saidTwice({ checks: [read(1), read(2)], points: [p1(said('first try', 5 * HOUR)), p2(said('second try', 3 * HOUR))] }).did, 'second try')
 })
 
 test('a Whip is offered for a long run or for several at work, and never with one open', () => {
