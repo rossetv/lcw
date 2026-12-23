@@ -271,6 +271,22 @@ test('a round that found nothing gives way to a new one once a wave queued befor
   assert.equal(t.state().sweep.round, 3)
 })
 
+test('a sorted round with fixes is over once its earlier queued wave has started, none is queued and every open wave is built', async () => {
+  const t = await shipping(1)
+  await t.cli('wave', 'add', '1')
+  await t.cli('stage', 'Hunt')
+  await t.start()
+  await t.cli('req', 'add', 'F9', 'found by the round', '--wave', '2')
+  await t.cli('hunt', '--fix', '1', '--park', '0', '--drop', '0')
+  // wave 2 holds that fix and the one it was queued with: it was not started during the round, so none of it counts as the round's
+  const waits = await t.cli('stage', 'Hunt')
+  assert.match(waits.out, /round 2 stands.*once it is built/, 'wave 2 is still being planned')
+  assert.equal((await t.cli('stage', 'Review', '--wave', '2')).code, 0)
+  const r = await t.cli('stage', 'Hunt')
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.state().sweep.round, 3)
+})
+
 test('a wave queued after a round began and started before the sorting is that round\'s, and makes it early', async () => {
   const t = await shipping(1)
   await t.cli('stage', 'Hunt')

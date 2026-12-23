@@ -591,7 +591,10 @@ const commands = {
       // a wave that started during the round left the run in Hunt, so once every fix sorted is in such a wave the round is over like any other
       const during = sw.waves.filter((x) => sw.during?.includes(x.n)).reduce((n, x) => n + fixesIn(x), 0)
       // a wave queued before the round and started ahead of its sorting left the run in Hunt, so a round with nothing to fix gives way to the next
-      const over = sw.hunt.fix ? sw.hunt.fix <= during : sw.waves.some((x) => x.queuedAtRound === sw.round && x.status !== 'queued')
+      const ahead = sw.waves.some((x) => x.queuedAtRound === sw.round && x.status !== 'queued')
+      // where such a wave took the fixes, no later move of the run's stage marks them built: nothing left to build does
+      const built = !sw.waves.some((x) => x.status === 'queued' || (x.status === 'running' && !isBuilt(x)))
+      const over = sw.hunt.fix ? sw.hunt.fix <= during || (ahead && built) : ahead
       if (run.state.stage === 'Hunt' && !(sw.sorted && over)) {
         const stands = `stage Hunt: round ${sw.round} stands`
         if (sw.during && !sw.sorted) return out(`${stands}; no new round was started. A wave started during it: sort its findings and record its counts, that wave's fixes included (lcw hunt --fix <n> --park <n> --drop <n>).`)
