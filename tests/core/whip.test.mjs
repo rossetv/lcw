@@ -125,11 +125,11 @@ test('harm with no subject given puts none of its words on the phone', () => {
 
 test('a call keeps a long text whole, and marks a cut and where the rest stands', () => {
   world()
-  const long = `${'The reader said it twice. '.repeat(40)}Stop it, or carry on?`
+  const long = `${'The reader said it twice. '.repeat(20)}Stop it, or carry on?`
   run('call', { args: ['22222222'], input: long })
   assert.equal(calls()[0], long)
   run('call', { args: ['22222222'], input: 'word '.repeat(500), now: NOON + MIN })
-  assert.ok(calls()[1].length <= 1200)
+  assert.ok(calls()[1].length <= 700)
   assert.match(calls()[1], /… .*Whip's tab/)
 })
 

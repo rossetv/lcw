@@ -366,7 +366,7 @@ function settle({ sessionId, now, args: [n, outcome], input }) {
 }
 
 // a call's room in the box; the phone shows its own short line of it
-const CALL = 1200
+const CALL = 700
 const REST = '… The rest is in the Whip\'s tab, where it wrote this call.'
 const cut = (text) => (text.length <= CALL ? text : `${text.slice(0, CALL - REST.length).trimEnd()}${REST}`)
 
