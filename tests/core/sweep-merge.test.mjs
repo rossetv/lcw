@@ -493,3 +493,16 @@ test('a merge GitHub refuses for its author email merges on a retry without it, 
   assert.equal((await cli(['merge', '2'], { ...t.o, env: refused.env })).code, 1)
   assert.equal(refused.calls().filter((c) => c.startsWith('pr merge')).length, 1)
 })
+
+test('a sweep not merged as it goes records a pull request already merged on GitHub, and merges none itself', async () => {
+  const t = await shippedWaves('stacked')
+  const open = fakeGh({ GH_STATE: 'OPEN' })
+  const refused = await cli(['merge', '1'], { ...t.o, env: open.env })
+  assert.equal(refused.code, 1, refused.out)
+  assert.match(refused.out, /the sweep merges nothing/)
+  const merged = fakeGh({ GH_STATE: 'MERGED' })
+  const r = await cli(['merge', '1'], { ...t.o, env: merged.env })
+  assert.equal(r.code, 0, r.out)
+  assert.deepEqual(t.state().sweep.waves.map((w) => w.merged), [true, false])
+  assert.ok(![...open.calls(), ...merged.calls()].some((c) => /^(pr (merge|ready)|api )/.test(c)), merged.calls().join('\n'))
+})
