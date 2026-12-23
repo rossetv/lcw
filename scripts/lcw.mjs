@@ -27,7 +27,7 @@ import { isOpenWave } from '../lib/banner.mjs'
 import { noteQuotaSession, readSessionQuota, quotaUsage, quotaLine, sessionBilling } from './lib/quota-session.mjs'
 
 import * as outside from './lib/outside.mjs'
-import { scopeChange, scopeEnd, scopeLines, areaSaid, sessionNames, quoted, shellWord } from './lib/scopes.mjs'
+import { scopeChange, scopeEnd, scopeLines, sharedFolders, areaSaid, sessionNames, quoted, shellWord } from './lib/scopes.mjs'
 import { nameSession } from './lib/names.mjs'
 import { look } from './lib/stuck.mjs'
 import { others } from './lib/whip-watch.mjs'
@@ -2400,7 +2400,8 @@ Object.assign(commands, {
     const c = done ? scopeEnd() : scopeChange({ area, folders: flags.folders, with: flags.with })
     let dropped = ''
     change(run, c.note, (s) => { dropped = c.apply(s) })
-    out(...[c.note, dropped, !done && scopeLines(repoKey(run.state.repoRoot), run.state.id)].filter(Boolean))
+    const key = repoKey(run.state.repoRoot)
+    out(...[c.note, dropped, !done && scopeLines(key, run.state.id), !done && sharedFolders(key, run.state.id, run.state.scope.folders)].filter(Boolean))
   },
 
   // one line or nothing, and never a failure: the mod runs it unasked
