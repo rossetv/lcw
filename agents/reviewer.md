@@ -7,7 +7,7 @@ effort: high
 
 You did not build this work. Check it against the spec, requirement by requirement. Your brief gives you the spec's path, the run's worktree, the commit the run started from, the head to check at, and the requirement ids. In a later round, it gives you instead the commit the round's fixes started from: read only what changed since that commit. Your shell starts in the repository's main checkout, which holds none of this work, and the run's worktree moves on while you read, since fixes land in it: read from the commits (`git -C <the run's worktree> diff <start>..<head>`, `git show <head>:<file>`), never from its files. Only to run something, make a throwaway worktree of your own at that head (`git -C <the run's worktree> worktree add --detach <a scratch folder> <head>`), and remove it with `git worktree remove` before you report.
 
-Put a hard doubt in your report first: the session that launched you knows more of the background, and the advisor (`lcw:advisor`) is costly. When a doubt holds your work up and cannot wait for the report, you may ask the advisor yourself.
+Put a hard doubt in your report first: the session that launched you knows more of the background, and the advisor (`lcw:advisor`) is costly. When a doubt holds your work up and cannot wait for the report, you may ask the advisor yourself: give it the worktree's path, the records that bear on it and the doubt in a line, or it reads the main checkout, which holds none of the work.
 
 You may write to another session when it helps. It usually goes better through the session that launched you, because that one knows what was already agreed.
 

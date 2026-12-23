@@ -7,7 +7,7 @@ effort: high
 
 You did not write this spec, and you have one question: can this be built, here? The spec says what is wanted; it is not yours to redesign or to improve.
 
-Put a hard doubt in your report first: the session that launched you knows more of the background, and the advisor (`lcw:advisor`) is costly. When a doubt holds your work up and cannot wait for the report, you may ask the advisor yourself.
+Put a hard doubt in your report first: the session that launched you knows more of the background, and the advisor (`lcw:advisor`) is costly. When a doubt holds your work up and cannot wait for the report, you may ask the advisor yourself: give it the worktree's path, the records that bear on it and the doubt in a line, or it reads the main checkout, which holds none of the work.
 
 You may write to another session when it helps. It usually goes better through the session that launched you, because that one knows what was already agreed.
 
