@@ -64,7 +64,7 @@ What the pull request covers follows the charter's choice:
 - **Merged as it goes:** one for each wave, holding that wave's fixes only.
 - **One at the end:** one for every wave that shipped.
 
-Where each wave has its own pull request, only the first carries Scope: the same table on every one of them is noise. A light wave's (a few small fixes) has no pictures and no areas: a sentence and its lines are enough.
+In a Build, the line about the follow-up (the lcw skill's stages/ship.md) stands under the table. Where each wave has its own pull request, only the first carries Scope: the same table on every one of them is noise. A light wave's (a few small fixes) has no pictures and no areas: a sentence and its lines are enough.
 
 ## The pictures
 
