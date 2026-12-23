@@ -1434,12 +1434,12 @@ const commands = {
       // only the wave just before, once it holds everything beneath it, so work reaches each wave through the one before
       followDefault(s)
       const prev = independent(s) ? null : openWaves(s).filter((x) => x.n < wave.n && x.status === 'running').at(-1)
-      // what has landed does not come through a wave still being built
-      const past = prev && !isBuilt(prev) && !contains(s, s.branch, wave.branch)
-      if (prev && !isBuilt(prev) && !past) block(`Wave ${prev.n} is still being ${prev.stage === 'Plan' ? 'planned' : 'built'}, and wave ${wave.n} was started beside it: there is nothing to take in yet, and wave ${wave.n}'s review may go ahead. It takes wave ${prev.n} in once that wave is built and in Review. Nothing was changed.`)
+      // what has landed does not come through a wave still being built, whose own branch is never taken in
+      const unbuilt = prev && !isBuilt(prev)
+      if (unbuilt && contains(s, s.branch, wave.branch)) return out(`Wave ${wave.n} has ${s.branch} already; wave ${prev.n} is still being ${prev.stage === 'Plan' ? 'planned' : 'built'}, and its work comes once it is built. Nothing was changed.`)
       const behind = independent(s) ? null : lagging(s, wave)
       if (behind) block(`${behind.why}, and a wave takes in only the wave before it, oldest first. ${behind.how}, then lcw wave take --wave ${wave.n} again. Nothing was changed.`)
-      const from = past ? s.branch : prev?.branch ?? s.branch
+      const from = unbuilt ? s.branch : prev?.branch ?? s.branch
       const had = tipOf(s, wave)
       if (!contains(s, from, wave.branch)) {
         goAheadPastRunning(wave, (many) => `${from} is merged into the worktree ${many ? 'their agents work' : 'its agent works'} in`)
