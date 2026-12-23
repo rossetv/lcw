@@ -265,7 +265,7 @@ test('a sorted round with a wave of its own started is over, whatever it still h
   assert.doesNotMatch(r.out, /found 40/, 'the round\'s waves hold them all')
 })
 
-test('a round left with fixes in no wave of its own says so, and a wave queued before it does not count', async () => {
+test('a round whose fixes no wave has grown to hold says so', async () => {
   const t = await shipping(1)
   await t.cli('wave', 'add', '5')
   await t.cli('stage', 'Hunt')
@@ -274,8 +274,40 @@ test('a round left with fixes in no wave of its own says so, and a wave queued b
   await t.cli('hunt', '--fix', '3', '--park', '0', '--drop', '0')
   const r = await t.cli('stage', 'Hunt')
   assert.equal(t.state().sweep.round, 3, r.out)
-  assert.match(r.out, /^went ahead: Round 2 found 3 to fix and the waves queued since it began hold 0/m)
+  assert.match(r.out, /^went ahead: Round 2 found 3 to fix and the waves have grown by 0 since it began: check in findings\.md that the other 3 are in a wave/m)
   assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /went ahead: Round 2 found 3 to fix/)
+})
+
+test('a round\'s fixes held by a wave queued before it, grown during it, and by a new one are not reported short', async () => {
+  const t = await shipping(1)
+  await t.cli('wave', 'add', '1')
+  await t.cli('stage', 'Hunt')
+  await t.cli('wave', 'size', '4', '--wave', '2')
+  await t.cli('wave', 'add', '2')
+  for (const n of ['2', '3']) {
+    await t.start()
+    await t.cli('stage', 'Review', '--wave', n)
+  }
+  await t.cli('hunt', '--fix', '5', '--park', '0', '--drop', '0')
+  const r = await t.cli('stage', 'Hunt')
+  assert.equal(t.state().sweep.round, 3, r.out)
+  assert.doesNotMatch(r.out, /found 5/)
+})
+
+test('a round\'s fixes recorded in a wave queued before it and started before the sorting are not reported short', async () => {
+  const t = await shipping(1)
+  await t.cli('wave', 'add', '1')
+  await t.cli('stage', 'Hunt')
+  await t.start()
+  for (const id of ['F1', 'F2', 'F3']) await t.cli('req', 'add', id, 'a fix', '--wave', '2')
+  await t.cli('wave', 'defer', '1', '--wave', '2')
+  await t.cli('stage', 'Review', '--wave', '2')
+  await t.start()
+  await t.cli('stage', 'Review', '--wave', '3')
+  await t.cli('hunt', '--fix', '2', '--park', '0', '--drop', '0')
+  const r = await t.cli('stage', 'Hunt')
+  assert.equal(t.state().sweep.round, 3, r.out)
+  assert.doesNotMatch(r.out, /found 2/)
 })
 
 test('a fix parked in a shipped wave is refused a status with the way to take it up', async () => {

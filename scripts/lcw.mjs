@@ -636,8 +636,10 @@ const commands = {
       if (queued.length) goAhead(`${queued.length > 1 ? 'Waves' : 'Wave'} ${queued.map((x) => x.n).join(', ')} ${queued.length > 1 ? 'are' : 'is'} queued and not started; the hunt may find ${queued.length > 1 ? 'their' : 'its'} problems again.`)
       const unbuilt = openWaves(run.state).filter((x) => x.status === 'running' && !isBuilt(x))
       if (unbuilt.length) goAhead(`${unbuilt.length > 1 ? 'Waves' : 'Wave'} ${unbuilt.map((x) => `${x.n} (${x.stage})`).join(', ')} ${unbuilt.length > 1 ? 'are' : 'is'} still being planned or built; the hunt may find ${unbuilt.length > 1 ? 'their' : 'its'} problems again.`)
-      const held = sw.waves.filter((x) => x.beforeRound !== sw.round).reduce((n, x) => n + fixesIn(x), 0)
-      if (sw.hunt.fix > held) goAhead(`Round ${sw.round} found ${sw.hunt.fix} to fix and the waves queued since it began hold ${held} of them; queue any not yet in a wave from findings.md (lcw wave add).`)
+      // whichever wave took them; a round begun before the total was noted says nothing
+      const grown = sw.atRound === undefined ? sw.hunt.fix : Math.max(0, fixesHeld(sw) - sw.atRound)
+      const rest = sw.hunt.fix - grown
+      if (rest > 0) goAhead(`Round ${sw.round} found ${sw.hunt.fix} to fix and the waves have grown by ${grown} since it began: check in findings.md that the other ${rest} ${rest > 1 ? 'are' : 'is'} in a wave (lcw wave add).`)
       const charter = `${run.dir}/charter.md`
       if (!fs.existsSync(charter) || !fs.readFileSync(charter, 'utf8').trim()) block('charter.md is empty: write the agreed charter there first. Nothing was changed.')
     }
@@ -656,6 +658,7 @@ const commands = {
           if (x.status === 'queued') x.queuedAtRound = s.sweep.round
           x.beforeRound = s.sweep.round // a wave without this round's number was queued after the round began
         }
+        s.sweep.atRound = fixesHeld(s.sweep)
         s.sweep.hunt = Object.fromEntries(HUNT_COUNTS.map((k) => [k, 0]))
       }
       // the brainstorm's checklist is settled once the intent is approved; left as it was, it shows a question still open
@@ -1281,6 +1284,8 @@ const commands = {
       const k = wholeNumber(words[0], 'lcw wave size')
       const note = k ? `wave ${wave.n}: ${k} fixes, was ${wave.fixes}` : `wave ${wave.n} taken off the queue`
       change(run, note, (st) => {
+        // fixes taken out of a wave the round found there are no growth lost
+        if (st.sweep.atRound !== undefined && wave.beforeRound === st.sweep.round) st.sweep.atRound -= Math.max(0, wave.fixes - k)
         if (k) wave.fixes = k
         else st.sweep.waves = st.sweep.waves.filter((x) => x.n !== wave.n)
       })
@@ -2018,6 +2023,8 @@ function ranOn(s, w, at) {
 
 /** The fixes a wave holds: the count it was queued with, or more once findings joined it on the way. */
 const fixesIn = (x) => Math.max(x.fixes ?? 0, (x.requirements?.length ?? 0) + (x.dropped ?? 0))
+
+const fixesHeld = (sw) => sw.waves.reduce((n, x) => n + fixesIn(x), 0)
 
 /** A sweep's part of lcw status: the pull request choice, the round, each wave, each open wave's own records and its files. */
 function sweepStatus(run) {
