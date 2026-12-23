@@ -15,6 +15,9 @@ export const quoted = (text, max = 60) => {
   return `"${all.length > max ? `${all.slice(0, max - 1).join('')}…` : all.join('')}"`
 }
 
+/** A value as one word of a shell command that is printed to be run. */
+export const shellWord = (text) => `"${String(text).replace(/["\\$`]/g, '\\$&')}"`
+
 const oneLine = (text) => String(text ?? '').replace(/[\s\p{Cc}]+/gu, ' ').trim()
 const strings = (list) => (Array.isArray(list) ? list.filter((x) => typeof x === 'string') : [])
 
@@ -29,7 +32,7 @@ const runNamed = (repoRoot, said) => {
 
 const words = (text) => ` ${String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
 
-/** For lcw's change(): the ledger's words, and the run's area set in its state; apply gives a line on what that dropped, or ''. */
+/** For lcw's change(): the ledger's words, and the run's area set in its state; apply gives what that dropped and the commands that give it back, or ''. */
 export function scopeChange({ area, folders, with: agreed }) {
   const said = oneLine(area)
   const dirs = String(folders ?? '').split(',').map(oneLine).filter(Boolean)
@@ -53,8 +56,10 @@ export function scopeChange({ area, folders, with: agreed }) {
       const lostRuns = kept ? [] : strings(old?.with).filter((id) => id !== run)
       const lost = [lostDirs.length && `folders ${lostDirs.join(', ')}`, lostRuns.length && `agreed with ${lostRuns.join(', ')}`].filter(Boolean)
       if (!lost.length) return ''
-      const again = `lcw scope "${said}"${lostDirs.length ? ` --folders "${lostDirs.join(',')}"` : ''}${lostRuns.length ? ` --with ${lostRuns.join(', then --with ')}` : ''}`
-      return `This is another area, so what was said of the last one no longer stands: ${lost.join('; ')}. If it does: ${again}`
+      // --with takes one run, so each agreement has a line of its own
+      const again = (lostRuns.length ? lostRuns : [null]).map((id, i) => [`lcw scope ${shellWord(said)}`,
+        !i && lostDirs.length && `--folders ${shellWord(lostDirs.join(','))}`, id !== null && `--with ${shellWord(id)}`].filter(Boolean).join(' '))
+      return `This is another area, so what was said of the last one no longer stands: ${lost.join('; ')}. If it does:\n${again.join('\n')}`
     },
   }
 }

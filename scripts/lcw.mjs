@@ -27,7 +27,7 @@ import { isOpenWave } from '../lib/banner.mjs'
 import { noteQuotaSession, readSessionQuota, quotaUsage, quotaLine, sessionBilling } from './lib/quota-session.mjs'
 
 import * as outside from './lib/outside.mjs'
-import { scopeChange, scopeEnd, scopeLines, areaSaid, sessionNames, quoted } from './lib/scopes.mjs'
+import { scopeChange, scopeEnd, scopeLines, areaSaid, sessionNames, quoted, shellWord } from './lib/scopes.mjs'
 import { nameSession } from './lib/names.mjs'
 import { look } from './lib/stuck.mjs'
 import { others } from './lib/whip-watch.mjs'
@@ -186,9 +186,8 @@ function approvedElsewhere(run) {
     ...said.text.split('\n').map((line) => `  > ${line}`),
     ...(said.question ? [`  to the question: ${quoted(said.question, Infinity)}`] : [])]
   if (!share) {
-    const word = (text) => `"${text.replace(/["\\$`]/g, '\\$&')}"`
     return out(`the person's words of ${shown[0]}`, ...shown.slice(1), 'Nothing is recorded yet.',
-      `If these words cover this work: lcw approval --from ${word(flags.from)} ${word(quote)} --for "<the share, as you understand it>"`,
+      `If these words cover this work: lcw approval --from ${shellWord(flags.from)} ${shellWord(quote)} --for "<the share, as you understand it>"`,
       'If not, put it to the person: lcw approval')
   }
   const part = around(said.text, quote, 1000)

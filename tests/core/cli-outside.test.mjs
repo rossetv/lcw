@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { begin, cli, fakeClaude, makeRepo, readJson, tmp } from './helpers.mjs'
+import { execFileSync } from 'node:child_process'
+import { CLI, begin, cli, fakeClaude, makeRepo, readJson, tmp } from './helpers.mjs'
 import { shippedWaves } from './sweep-kit.mjs'
 
 // stands in for claude: answers every reader with the same words
@@ -141,7 +142,7 @@ test('an area set by one run is shown to the other run of the repository, and is
   assert.match(await passes(t.cli, 'scope', 'the painting', '--folders', 'paint,brushes'), /scope: the painting \(folders paint, brushes\)/)
   assert.match(await theirs(), /"the painting" \(folders paint, brushes\)/)
   assert.match((await t.cli('status')).out, /^your area: "the painting"/m)
-  assert.match(await passes(t.cli, 'scope', 'the framing'), /no longer.*folders paint, brushes.*--folders "paint,brushes"/)
+  assert.match(await passes(t.cli, 'scope', 'the framing'), /no longer.*folders paint, brushes.*\n.*--folders "paint,brushes"/)
   await passes(t.cli, 'scope', 'done')
   assert.doesNotMatch(await theirs(), /the painting/)
   assert.equal(t.state().scope, null)
@@ -149,6 +150,21 @@ test('an area set by one run is shown to the other run of the repository, and is
   assert.match(await passes(t.cli, 'scope'), /"Glue the kites": has not said its area; no tasks at work, none to come/)
   assert.match((await cli(['scope'], { home: tmp('home'), cwd: makeRepo(), session: 'none' })).out, /^No other run is open in this repository\./)
   assert.match((await cli(['scope', 'x'], { home: tmp('home'), cwd: makeRepo(), session: 'none' })).out, /No LCW run/)
+})
+
+test('the lines that give back what another area dropped do so when they are run as printed', async () => {
+  const t = await begin('paint')
+  await passes(t.cli, 'scope', 'the painting', '--folders', 'paint,the brushes', '--with', 'Shop: Mei')
+  await passes(t.cli, 'scope', 'the painting', '--with', 'glue')
+  const area = 'the "old" `echo gone` frames, $HOME and \\\\'
+  const printed = (await passes(t.cli, 'scope', area)).split('\n').filter((l) => l.startsWith('lcw scope "the'))
+  assert.deepEqual([t.state().scope.folders, t.state().scope.with], [[], []])
+
+  const env = { ...process.env, LCW_HOME: t.home, LCW_LOAD: '0', CLAUDE_CODE_SESSION_ID: 's1', LCW_CLI: CLI }
+  execFileSync('sh', ['-ec', `lcw() { node "$LCW_CLI" "$@"; }\n${printed.join('\n')}`], { cwd: t.repo, env, stdio: 'pipe' })
+
+  const { scope } = t.state()
+  assert.deepEqual([scope.area, scope.folders, scope.with], [area, ['paint', 'the brushes'], ['Shop: Mei', 'glue']])
 })
 
 test('set hours= keeps the expected length as a number over 0, and takes it away when empty', async () => {

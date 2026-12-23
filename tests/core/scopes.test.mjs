@@ -122,7 +122,7 @@ test('any other area starts afresh, and says what was dropped and how to give it
     const state = { scope: held('Mail', { folders: ['src/mail', 'web/mail'], with: ['exports', 'search'] }) }
     const said = scopeChange({ area }).apply(state)
     assert.deepEqual([state.scope.folders, state.scope.with], [[], []])
-    assert.match(said, new RegExp(`folders src/mail, web/mail.*agreed with exports, search.*lcw scope "${area}" --folders "src/mail,web/mail" --with exports.*--with search`))
+    assert.match(said, new RegExp(`folders src/mail, web/mail.*agreed with exports, search.*\\nlcw scope "${area}" --folders "src/mail,web/mail" --with "exports"\\nlcw scope "${area}" --with "search"$`))
   }
   const state = { scope: held('Mail', { folders: ['src/mail'] }) }
   assert.equal(scopeChange({ area: 'Billing', folders: 'src/bills' }).apply(state), '')
