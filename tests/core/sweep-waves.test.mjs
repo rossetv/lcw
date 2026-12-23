@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { git, cli } from './helpers.mjs'
+import { tmp, git, cli } from './helpers.mjs'
 import { hunting, shipping, commit, overlapping, bothShipping, three } from './sweep-kit.mjs'
 
 test('a wave started once the wave before it is built is cut from that wave\'s branch in its own worktree, and is told the files it changed', async () => {
@@ -315,6 +315,34 @@ test('--at takes the commit a run was on after the wave has moved past it, and n
   assert.match(r.out, /final checks ran on .*, and notes\.md changed since/, 'said at this step, while they can still be run again')
   assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /changed since/, 'merging and landing record it')
   assert.match((await t.cli('wave', 'step', 'merging')).out, /notes\.md changed since/)
+})
+
+test('final checks on a commit git has since pruned are said to be gone, and the wave still merges and ships', async () => {
+  const t = await shipping(1)
+  commit(t.wt, 'b.txt', 'fix\n')
+  const scratch = `${tmp('combined')}/wt`
+  git(t.repo, 'worktree', 'add', '-q', '--detach', scratch, 'lcw/tidy-wave-1')
+  const ran = commit(scratch, 'c.txt', 'only here\n')
+  await t.cli('wave', 'step', 'final checks', '--at', ran)
+  git(t.repo, 'worktree', 'remove', scratch)
+  git(t.repo, 'gc', '-q', '--prune=now')
+  for (const a of [['wave', 'step', 'merging'], ['wave', 'shipped']]) {
+    const r = await t.cli(...a)
+    assert.equal(r.code, 0, r.out)
+    assert.match(r.out, /^went ahead: Wave 1's final checks ran on .*, which is gone from the repository/m)
+  }
+})
+
+test('an empty wave merges behind a wave whose checked commit is gone', async () => {
+  const t = await overlapping()
+  await t.at(2, 'stage', 'Review')
+  await t.at(1, 'stage', 'Ship')
+  await t.at(2, 'stage', 'Ship')
+  await t.at(1, 'wave', 'step', 'final checks')
+  await t.at(1, 'wave', 'step', 'merging')
+  t.edit((s) => { s.sweep.waves[0].checked = '1'.repeat(40) })
+  const r = await t.at(2, 'wave', 'step', 'merging')
+  assert.equal(r.code, 0, r.out)
 })
 
 test('a commit dropped since the final checks is named, though the tip is in the checked commit', async () => {

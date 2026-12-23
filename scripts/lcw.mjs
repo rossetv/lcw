@@ -1407,7 +1407,7 @@ const commands = {
           if (prev && tip === under) checked = prev.checked
           // of the waves whose branch holds the sweep's, the one that landed last
           else if (tip === under && !independent(s)) checked = [...w.waves, ...w.waves.filter((x) => x.n === w.lastLanded)].findLast((x) => x.status === 'shipped' && x.checked && contains(s, s.branch, x.branch))?.checked ?? null
-          if (checked) covered = coveredBy(s, wave, checked)
+          if (checked && hasCommit(s, checked)) covered = coveredBy(s, wave, checked)
         }
         const late = !gone && sinceChecks(s, { ...wave, checked, covered })
         if (late) goAhead(late)
@@ -1998,6 +1998,8 @@ function unrecorded(s, w) {
   return tip !== w.mergingAt && Number(git(s.repoRoot, 'rev-list', '--count', `${independent(s) && w.base ? w.base : s.branch}..${tip}`)) > 0
 }
 
+const hasCommit = (s, commit) => { try { git(s.repoRoot, 'rev-parse', '-q', '--verify', `${commit}^{commit}`); return true } catch { return false } }
+
 /** The wave's own commit that checks run on `commit` covered: where the two part. */
 const coveredBy = (s, w, commit) => git(s.repoRoot, 'merge-base', commit, `refs/heads/${w.branch}`)
 
@@ -2010,6 +2012,8 @@ const DOCUMENT = /\.(md|mdx|markdown|txt|rst|adoc)$/i
  */
 function sinceChecks(s, w) {
   if (!w.checked) return null
+  // a commit only a throwaway worktree held goes once git prunes it
+  if (![w.checked, w.covered].filter(Boolean).every((c) => hasCommit(s, c))) return `Wave ${w.n}'s final checks ran on ${w.checked}, which is gone from the repository, so what changed since cannot be listed. Run them again if code changed; a comment or a merge is no reason.`
   const tip = tipOf(s, w)
   const differ = (from) => git(s.repoRoot, 'diff', '--name-only', '--no-renames', from, tip).split('\n').filter(Boolean)
   const unchecked = new Set(differ(w.checked))
