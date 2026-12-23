@@ -339,7 +339,9 @@ function carriedBy(s, w, tip) {
     const to = git(s.repoRoot, 'merge-base', tip, `refs/heads/${x.branch}`)
     const start = rangeFrom(s, x, to)
     const from = git(s.repoRoot, 'rev-parse', start.rev)
-    return { x, from, to, two: start.dots === '..', count: Number(git(s.repoRoot, 'rev-list', '--count', '--no-merges', `${from}..${to}`)) }
+    const count = (...more) => Number(git(s.repoRoot, 'rev-list', '--count', ...more, `${from}..${to}`))
+    // where take-in merges are all there is, they count: one may hold a resolution that lands nowhere else
+    return { x, from, to, two: start.dots === '..', count: count('--no-merges') || count() }
   }).filter((p) => p.count)
 }
 

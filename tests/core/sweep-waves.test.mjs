@@ -595,6 +595,31 @@ test('what is said of an earlier wave\'s review is true with no review round, an
   assert.match((await t.at(2, 'wave', 'step', 'merging')).out, /commits? of wave 1, which is at its final checks \(it is in Review\)/)
 })
 
+test('a take-in merge that is all a wave has left to land is named and recorded with the wave that lands it', async () => {
+  const t = await three()
+  await t.start()
+  const wt2 = t.wt
+  commit(wt2, 'shared.txt', 'wave 2 fix\n')
+  await t.ok('stage', 'Review', '--wave', '2')
+  await t.start()
+  commit(t.wt1, 'shared.txt', 'wave 1 fix\n')
+  assert.equal((await t.cli('wave', 'take', '--wave', '2')).code, 1, 'it conflicts')
+  assert.throws(() => git(wt2, 'merge', '-q', '--no-ff', 'lcw/tidy-wave-1'))
+  const resolved = commit(wt2, 'shared.txt', 'both, settled by hand\n')
+  await t.ok('stage', 'Ship', '--wave', '3')
+  await t.ok('wave', 'step', 'final checks', '--wave', '3')
+  await t.ok('wave', 'step', 'merging', '--wave', '3')
+  await t.ok('wave', 'shipped', '--wave', '3')
+  await t.ok('wave', 'add', '1')
+  await t.start()
+  await t.ok('stage', 'Ship', '--wave', '4')
+  await t.ok('wave', 'step', 'final checks', '--wave', '4')
+  await t.ok('wave', 'step', 'merging', '--wave', '4')
+  const r = await t.ok('wave', 'shipped', '--wave', '4')
+  assert.match(r.out, /went ahead: Wave 2 .*; 1 of its commits lands with wave 4\./)
+  assert.equal(t.w(2).landed.at(-1).to, resolved)
+})
+
 test('a wave going to merging says which unlanded commits of an earlier wave pushing its branch publishes', async () => {
   const t = await chain()
   await t.ok(2, 'stage', 'Ship')
