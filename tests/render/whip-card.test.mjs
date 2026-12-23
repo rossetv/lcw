@@ -39,12 +39,10 @@ test('the phone gets one short line, and the words kept for it where there are a
   assert.equal(len(phoneText({ text: 'word '.repeat(90) })) <= 190, true)
 })
 
-test('its context is reset when it is large, or cold and middling, never while the person talks to it nor right after a reset', () => {
-  const due = (over) => resetDue({ tokens: 90_000, warm: true, floor: 40_000, repliedAt: NOW - 60 * MIN, now: NOW, ...over })
+test('its context is reset at every wake, save while its own agent is out, the person is talking to it, or nothing was said since the last one', () => {
+  const due = (over) => resetDue({ agentsOut: false, personAt: NOW - 60 * MIN, freshSince: false, now: NOW, ...over })
   assert.equal(due(), true)
-  assert.equal(due({ tokens: 75_000 }), false)
-  assert.equal(due({ tokens: 75_000, warm: false }), true)
-  assert.equal(due({ repliedAt: NOW - 5 * MIN }), false)
-  assert.equal(due({ floor: 70_000 }), false)
-  assert.equal(due({ tokens: undefined }), false)
+  assert.equal(due({ agentsOut: true }), false)
+  assert.equal(due({ personAt: NOW - 5 * MIN }), false)
+  assert.equal(due({ freshSince: true }), false)
 })
