@@ -105,7 +105,7 @@ test('an answer comes first, once, and only where the words above do not already
   w.say(asked('Rebuild the index?'), reply('Fine.'))
   w.read()
   const out = w.part()
-  assert.match(out, /They answered "the small one" to "Which shop first\?"/)
+  assert.match(out, /record of an answer: "the small one" to "Which shop first\?"/)
   assert.equal(out.split('Rebuild the index?').length, 2)
   assert.doesNotMatch(out, /dollars/)
 })
@@ -313,8 +313,8 @@ test('an answer in the ledger that could be parted two ways is shown whole', () 
   w.say(reply('Fine.'))
   w.read()
   const out = w.part()
-  assert.match(out, /They answered "Q: Lid A: or B\? A: the second"\n/)
-  assert.match(out, /They answered "the small one" to "Which shop\?"/)
+  assert.match(out, /record of an answer: "Q: Lid A: or B\? A: the second"\n/)
+  assert.match(out, /record of an answer: "the small one" to "Which shop\?"/)
 })
 
 test('what the person said long ago in a long conversation is there when the Whip first sees the session', () => {
@@ -349,4 +349,31 @@ test('the latest message is shown whole up to 10,000 characters, earlier ones up
   w.read()
   w.was.workedAt = NOON + 3 * MIN
   assert.match(w.part(), /third starts [a-z ]+ \[\.\.\. \d+ characters left out/)
+})
+
+test('an answer the builder typed up is told as its record, a press and words the person typed as theirs', () => {
+  const questions = [
+    { id: 'Q1', text: 'Keep the old sheds?', at: NOON - HOUR, status: 'answered', words: 'burn them all tonight', answeredAt: NOON, options: [] },
+    { id: 'Q2', text: 'Paint them?', at: NOON - HOUR, status: 'answered', pick: 'a', pressed: true, answeredAt: NOON, options: [{ key: 'a', label: 'Blue', meaning: 'one tin' }] },
+  ]
+  const w = world({ sweep: { questions, waves: [] }, questions }, [
+    [NOON - HOUR, 'ask: Which twine?'], [NOON - HOUR, 'ask: Which paper?'], [NOON - HOUR, 'ask: Which glue?'],
+    [NOON, 'answered: Q: Which twine? A: use the green waxed twine'],
+    [NOON, 'answered: Q: Which paper? A: the thin paper will do'],
+    [NOON, 'answered (pressed): Q: Which glue? A: the white one'],
+  ])
+  w.say(typed('use the green waxed twine', NOON - MIN), reply('On it.'))
+  w.read()
+  const out = w.part()
+  assert.match(out, /They answered "use the green waxed twine" to "Which twine\?"/)
+  assert.match(out, /They answered \(pressed\) "the white one" to "Which glue\?"/)
+  assert.match(out, /They answered \(pressed\) "Blue: one tin" to "Paint them\?"/)
+  assert.match(out, /The builder's record of an answer: "the thin paper will do" to "Which paper\?"/)
+  assert.match(out, /The builder's record of an answer: "burn them all tonight" to "Keep the old sheds\?"/)
+})
+
+test('a session first seen with no run and no folder does not break the look once it has a run', () => {
+  const w = world()
+  w.was.workedAt = NOON
+  assert.match(lookPart(w.was, w.s, standing(w.run, w.was, NOON), { agents: 0, active: 0, waiting: 0 }, { root: null, open: true, face: '' }, NOON), /^## "Shop importer" \(s1234567\), no repository: build/)
 })

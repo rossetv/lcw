@@ -17,7 +17,7 @@ import { areaSaid } from './scopes.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { claudeStarts, liveSessions, owners, processes, runFolders } from './share.mjs'
 import { home, mainCheckout, readJson, readText } from './store.mjs'
-import { added, bare, commandsOf, eachLine, resultsOf, saidIn, saidOn, waits } from './transcript.mjs'
+import { added, bare, commandsOf, eachLine, eachSaid, matcher, resultsOf, saidIn, saidOn, waits } from './transcript.mjs'
 
 const MIN = 60_000
 const HOUR = 60 * MIN
@@ -300,12 +300,14 @@ export function readLedger(was, line) {
   const round = /\bround (\d+)\b/.exec(text)
   if (round) was.round = Number(round[1])
   if (/^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(text)) { was.fresh.landed++; landed() }
-  const answered = /^answered(?: \(pressed\))?: (Q: ([\s\S]*))/.exec(text)
+  const asked = /^ask(?:, nothing waits)?: ([\s\S]*)/.exec(text)
+  if (asked) was.asked = Object.fromEntries(Object.entries({ ...was.asked, [squash(scrub(asked[1]))]: at }).slice(-20))
+  const answered = /^answered( \(pressed\))?: (Q: ([\s\S]*))/.exec(text)
   if (!answered) return
   // with " A: " in the line twice, nobody can say where the question ends, so it stays whole
-  const parts = answered[2].split(' A: ')
-  const [question, words] = parts.length === 2 ? parts : ['', answered[1]]
-  was.answers = [...(was.answers ?? []), { at, question: scrub(question), text: scrub(words) }].slice(-6)
+  const parts = answered[3].split(' A: ')
+  const [question, words] = parts.length === 2 ? parts : ['', answered[2]]
+  was.answers = [...(was.answers ?? []), { at, question: scrub(question), text: scrub(words), ...(answered[1] ? { pressed: true } : {}) }].slice(-6)
 }
 
 /** The repository a session works in: { root, open, face }. open: GitHub says public, or nobody knows; face says it in words. */
@@ -490,7 +492,20 @@ function outsideLines(was, s, pieces, now) {
 // whether a question, with its choices, put a time or a cost before the person
 const PRICE = /\b\d+(?:[.,]\d+)?\s*(?:s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?)\b|\b(?:an?|half an|a few)\s+(?:minute|hour|day|week)s?\b|[$£€]\s?\d|\b\d+\s?(?:dollars|euros|USD)\b|\bcosts? (?:nothing|about)\b|\bfree of charge\b/i
 
-/** The person's last messages, and their answers to questions that these do not already show. */
+/** Which of these recorded answers the person typed into the session themselves after being asked: a record alone is the builder's. */
+function typedByThem(was, s, records) {
+  const open = records.filter((a) => !a.pressed && a.question)
+  if (!open.length) return new Set()
+  const found = new Set()
+  eachSaid(s.file, (w) => {
+    if (w.pressed) return
+    const said = { text: scrub(w.text), pressed: false }
+    for (const a of open) if (w.at >= (a.since ?? was.asked?.[squash(a.question)] ?? 0) && w.at <= a.at && matcher(a.text)(said)) found.add(a)
+  })
+  return found
+}
+
+/** The person's last messages, and the recorded answers to questions that these do not already show. */
 function personLines(was, s, now) {
   const state = s.run?.state
   const short = (text, most = SAID) => `${theirs(text, most)}${[...text].length > most ? ` (whole: lcw whip words ${s.id.slice(0, 8)})` : ''}`
@@ -504,11 +519,15 @@ function personLines(was, s, now) {
     return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${short(m.text, i === was.said.length - 1 ? LATEST : SAID)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
   })
   let swept = []
-  try { swept = state ? sweepWords([{ state }]) : [] } catch {}
+  try { swept = list(state?.questions).flatMap((q) => sweepWords([{ state: { questions: [q] } }]).map((a) => ({ ...a, since: q.at }))) } catch {}
   const answers = new Map()
   for (const a of [...list(was.answers), ...swept].sort((x, y) => x.at - y.at)) answers.set(squash(a.question || a.text), a)
   const rest = [...answers].filter(([q]) => !shown.has(q)).map(([, a]) => a).slice(-6)
-  return [...lines, ...rest.map((a) => `They answered ${short(a.text)}${a.question ? ` to ${quoted(bothEnds(a.question, 600), Infinity)}` : ''}`)]
+  const typed = typedByThem(was, s, rest)
+  return [...lines, ...rest.map((a) => {
+    const how = a.pressed ? `They answered (pressed) ${short(a.text)}` : typed.has(a) ? `They answered ${short(a.text)}` : `The builder's record of an answer: ${theirs(a.text)}`
+    return `${how}${a.question ? ` to ${quoted(bothEnds(a.question, 600), Infinity)}` : ''}`
+  })]
 }
 
 /**
@@ -527,7 +546,7 @@ export function lookPart(was, s, at, hour, repo, now, first = false) {
   const stuck = marksNow(s, now).map((m) => quoted(m.text, 300))
   const share = hour.active ? hour.waiting / hour.active : 0
   return [
-    `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)}), ${s.run || checkout(repo.root) ? `${path.basename(repo.root)}, ${repo.face}` : 'no repository'}: ${run}`,
+    `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)}), ${repo.root && (s.run || checkout(repo.root)) ? `${path.basename(repo.root)}, ${repo.face}` : 'no repository'}: ${run}`,
     ...personLines(was, s, now),
     ...pieces.slice(0, 4).map((p) => `Open for ${((now - p.since) / HOUR).toFixed(1)} h: ${quoted(p.title, 160)}${p.failed ? `, failed its check ${p.failed} time${p.failed > 1 ? 's' : ''}` : ''}`),
     ...outsideLines(was, s, pieces, now),
