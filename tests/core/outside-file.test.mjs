@@ -265,6 +265,17 @@ test('a short room keeps the newest messages, oldest first', () => {
   assert.deepEqual(latestWords({ transcript: file, room: 60 }).split('\n').map((l) => l.split(': ')[1]), ['two', 'three'])
 })
 
+test('a latest message longer than the room keeps its start and its end and says what was left out', () => {
+  const { transcript } = world()
+  const file = transcript('driver', [typed(2, 'older wish'), typed(1, `START ${'paste '.repeat(400)}now paint it red`)])
+  const out = latestWords({ transcript: file, room: 300 })
+  assert.ok(out.length <= 300, String(out.length))
+  assert.match(out, /^- [\d:T-]+: START paste[\s\S]*\[\.\.\. \d+ characters left out \.\.\.\][\s\S]*now paint it red$/)
+  const left = Number(/(\d+) characters left out/.exec(out)[1])
+  const whole = latestWords({ transcript: file, room: 10_000 }).split('\n')[1]
+  assert.equal(out.length - ` [... ${left} characters left out ...] `.length + left, whole.length)
+})
+
 test('a sweep question answered by a press is among the person\'s words', () => {
   const { repo } = world()
   makeRun(repo, { questions: [{ id: 'Q1', text: 'Two signs or one?', options: [{ key: 'a', label: 'One', meaning: 'cheaper' }], status: 'used', pick: 'a', answeredAt: Date.parse(iso(1)) }] }, [])

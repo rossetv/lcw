@@ -239,6 +239,14 @@ export function findWords(repoRoot, quote) {
 
 const said = (w, text = w.text) => (w.pressed ? `(pressed) ${text}${w.question ? ` <- to the question: ${w.question}` : ''}` : w.question ? `${text} <- to the question: ${w.question}` : text)
 
+const leftOutMark = (n) => ` [... ${n} characters left out ...] `
+
+function bothEnds(text, room) {
+  const keep = Math.max(0, room - leftOutMark(text.length).length)
+  const head = Math.ceil(keep / 2)
+  return `${text.slice(0, head)}${leftOutMark(text.length - keep)}${text.slice(text.length - (keep - head))}`.slice(0, room)
+}
+
 /** The person's latest messages in one session, oldest first, the newest kept when the room is short. */
 export function latestWords({ transcript, room }) {
   const lines = []
@@ -253,7 +261,8 @@ export function latestWords({ transcript, room }) {
   let used = 0
   for (const line of lines.reverse()) {
     if (used + line.length + 1 > room) {
-      if (!kept.length) kept.push(line.slice(0, room))
+      // an instruction often ends a long paste, so the newest message keeps both ends
+      if (!kept.length) kept.push(bothEnds(line, room))
       break
     }
     used += line.length + 1
@@ -499,7 +508,7 @@ function fit(words, blocks, over) {
       if (over <= 0 || w.shown.length <= floor + 60) break
       const keep = Math.max(floor, w.shown.length - over - 60)
       const head = Math.ceil(keep * 0.7)
-      const shorter = `${w.shown.slice(0, head)} [... ${w.shown.length - keep} characters left out ...] ${w.shown.slice(w.shown.length - (keep - head))}`
+      const shorter = `${w.shown.slice(0, head)}${leftOutMark(w.shown.length - keep)}${w.shown.slice(w.shown.length - (keep - head))}`
       over -= w.shown.length - shorter.length
       w.shown = shorter
       cut++
