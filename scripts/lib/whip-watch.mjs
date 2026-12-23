@@ -532,7 +532,8 @@ function personLines(was, s, now) {
   const typed = typedByThem(was, s, rest)
   return [...lines, ...rest.map((a) => {
     const how = a.pressed ? `They answered (pressed) ${short(a.text)}` : typed.has(a) ? `They answered ${short(a.text)}` : `The builder's record of an answer: ${theirs(a.text)}`
-    return `${how}${a.question ? ` to ${quoted(bothEnds(a.question, 600), Infinity)}` : ''}`
+    const unfound = !a.pressed && a.question && !typed.has(a) ? ' (not found typed there)' : ''
+    return `${how}${a.question ? ` to ${quoted(bothEnds(a.question, 600), Infinity)}` : ''}${unfound}`
   })]
 }
 

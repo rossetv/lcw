@@ -32,7 +32,7 @@ For every session that worked, one line: what its time went on, and why the pers
 Also look for:
 
 - **Waiting without a good reason**, and **circles**: review rounds that breed their own fixes, a wave that never lands.
-- **Drift** from what the person asked. `lcw whip words <session> [text]` gives their own words; their latest wins.
+- **Drift** from what the person asked. `lcw whip words <session> [text]` gives their own words; their latest wins. An answer LCW did not find typed in the session is only its builder's record: `words` shows what the person did say.
 - **Claims without proof**: "merged", "live" or "passing" that git or GitHub does not show, also about a run that has finished (`words` finds an ended session too).
 - **Private data on its way out**, and work the person kept for themselves.
 - **A strained machine**: tell the heaviest session the figure; it chooses what to hold back.
