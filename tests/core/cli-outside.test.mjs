@@ -22,10 +22,6 @@ const typed = (config, id, cwd, text, at = '2026-03-01T10:00:00Z') => {
   fs.appendFileSync(`${project}/${id}.jsonl`, `${JSON.stringify({ type: 'user', cwd, timestamp: at, origin: { kind: 'human' }, message: { content: text } })}\n`)
 }
 const passes = async (run, ...args) => { const r = await run(...args); assert.equal(r.code, 0, `${args.join(' ')}\n${r.out}`); return r.out }
-const until = async (what) => {
-  for (let i = 0; i < 500; i++) { if (what()) return; await new Promise((done) => setTimeout(done, 20)) }
-  assert.fail('it did not happen in time')
-}
 
 test('a run is read, its points are answered and settled, and that still works once it is paused or finished', async () => {
   const env = claude()
@@ -41,9 +37,9 @@ test('a run is read, its points are answered and settled, and that still works o
   const unfound = await ok('answer', 'P1', 'words', '- guard every kite with your life')
   assert.match(unfound, /did not find these words[\s\S]*your own reason/)
   assert.deepEqual([record().points[0].answer.how, record().points[0].answer.text], ['own', '- guard every kite with your life'])
-  await until(() => record().checks.length === 2 && record().checks[1].endedAt && !record().running)
-  await ok('handed', '2')
-  assert.deepEqual(record().ready, [])
+  // the second reader is a process of its own, and waits for the answer to stand
+  process.kill(record().points[0].reader)
+  assert.equal(record().checks.length, 1)
 
   await t.cli('pause', 'human')
   assert.match(await ok('answer', 'P1', 'fact', 'they are paper', '--shown', 'notes.txt'), /P1 answered with a fact/)

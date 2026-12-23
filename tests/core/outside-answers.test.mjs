@@ -5,6 +5,33 @@ import { tmp } from './helpers.mjs'
 import { until, world } from './outside-kit.mjs'
 import { answer, ask, check, settle, show } from '../../scripts/lib/outside.mjs'
 
+/** An answer given long enough ago that its second reader need not wait, or waits only `left` ms more. */
+const stood = (left = 0) => Date.now() - 3 * 60_000 + left
+const judges = (w) => w.record().checks.filter((c) => c.kind === 'judge')
+const pause = (ms) => new Promise((done) => setTimeout(done, ms))
+
+test('a quote put right before the second reader has waited its while starts none', async () => {
+  const w = world()
+  w.typed('please keep the long tails, they fly better')
+  await w.reading('POINT: Drop the long tails.')
+  const wrong = answer({ ...w.who, id: 'P1', how: 'words', text: 'tails are sacred to me', now: stood(1500) })
+  assert.match(wrong.note, /within a few minutes[\s\S]*second reader/)
+  await pause(500)
+  assert.equal(judges(w).length, 0, 'it has not stood long enough')
+  answer({ ...w.who, id: 'P1', how: 'words', text: 'keep the long tails' })
+  await until(() => w.ledger().some((l) => /judgement on P1 not started/.test(l)))
+  assert.equal(judges(w).length, 0)
+})
+
+test('a point the person settles while the second reader waits gets none', async () => {
+  const w = world()
+  await w.reading('POINT: Drop the long tails.')
+  answer({ ...w.who, id: 'P1', how: 'own', text: 'they fly', now: stood(800) })
+  settle({ ...w.who, id: 'P1', how: 'carry', pressed: true })
+  await until(() => w.ledger().some((l) => /judgement on P1 not started: the person has settled it/.test(l)))
+  assert.equal(judges(w).length, 0)
+})
+
 test('an answer in the person\'s words is looked up, and one they never said counts as the builder\'s own', async () => {
   const w = world()
   w.typed('please keep the long tails, they fly better')
@@ -12,7 +39,7 @@ test('an answer in the person\'s words is looked up, and one they never said cou
   const kept = answer({ ...w.who, id: 'p1', how: 'words', text: 'Keep the long tails' })
   assert.deepEqual([kept.second, kept.point.answer.how, kept.point.answer.found.text], [false, 'words', 'please keep the long tails, they fly better'])
   w.says('The reader is right.')
-  const not = answer({ ...w.who, id: 'P1', how: 'words', text: 'tails are sacred to me' })
+  const not = answer({ ...w.who, id: 'P1', how: 'words', text: 'tails are sacred to me', now: stood() })
   assert.deepEqual([not.second, not.point.answer.how, not.point.answer.text], [true, 'own', 'tails are sacred to me'])
   assert.match(not.note, /did not find[\s\S]*outside answer P1 words/)
   await until(() => w.record().ready.length)
@@ -23,7 +50,7 @@ test('a fact counts with what shows it, and without that as the builder\'s own',
   await w.reading('POINT: Drop the long tails.')
   const fact = answer({ ...w.who, id: 'P1', how: 'fact', text: 'short tails fall', shown: 'wind.log' })
   assert.deepEqual([fact.second, fact.point.answer.how, fact.point.answer.shown], [false, 'fact', 'wind.log'])
-  const bare = answer({ ...w.who, id: 'P1', how: 'fact', text: 'short tails fall' })
+  const bare = answer({ ...w.who, id: 'P1', how: 'fact', text: 'short tails fall', now: stood() })
   assert.deepEqual([bare.second, bare.point.answer.how], [true, 'own'])
   assert.match(bare.note, /--shown/)
   await until(() => w.record().ready.length)
@@ -34,7 +61,7 @@ test('a point turned down for an own reason goes to a second reader, with the fi
   await w.reading('The tails are your rule.\n\nPOINT: Drop the long tails.')
   w.says('The builder is wrong.')
   const reason = `we settled on tails: ${'a long reason. '.repeat(60)}the end`
-  assert.equal(answer({ ...w.who, id: 'P1', how: 'own', text: reason }).second, true)
+  assert.equal(answer({ ...w.who, id: 'P1', how: 'own', text: reason, now: stood() }).second, true)
   await until(() => w.record().ready.length)
   const { checks, ready, points } = w.record()
   assert.deepEqual([checks[1].kind, checks[1].point, ready, points.length], ['judge', 'P1', [2], 1])
@@ -43,13 +70,11 @@ test('a point turned down for an own reason goes to a second reader, with the fi
   assert.ok(w.ledger().some((l) => l.endsWith('the end')))
 })
 
-const judges = (w) => w.record().checks.filter((c) => c.kind === 'judge')
-
 test('one second reader per point, and none once the person has settled it', async () => {
   const w = world()
   await w.reading('POINT: Drop the tails.\nPOINT: Drop the glue.')
   w.says('No.')
-  assert.equal(answer({ ...w.who, id: 'P1', how: 'own', text: 'they fly' }).second, true)
+  assert.equal(answer({ ...w.who, id: 'P1', how: 'own', text: 'they fly', now: stood() }).second, true)
   const again = answer({ ...w.who, id: 'P1', how: 'own', text: 'they fly well' })
   assert.deepEqual([again.second, again.point.answer.text], [false, 'they fly well'])
   assert.match(again.note, /already/)
@@ -67,8 +92,8 @@ test('a second reader that waits its turn judges the latest reason', async () =>
   w.work('task 2: done')
   w.says({ text: 'Fine.', ms: 600 })
   await check(w.who)
-  answer({ ...w.who, id: 'P1', how: 'own', text: 'the first reason' })
-  answer({ ...w.who, id: 'P1', how: 'own', text: 'the second reason' })
+  answer({ ...w.who, id: 'P1', how: 'own', text: 'the first reason', now: stood() })
+  answer({ ...w.who, id: 'P1', how: 'own', text: 'the second reason', now: stood() })
   await until(() => w.record().ready.length === 2)
   assert.equal(judges(w).length, 1)
   assert.match(w.file(3), /the second reason/)
@@ -80,7 +105,7 @@ test('a reader waiting its turn does not start once the run is paused, and the r
   w.work('task 2: done')
   w.says({ text: 'Fine.', ms: 600 })
   await check(w.who)
-  answer({ ...w.who, id: 'P1', how: 'own', text: 'they fly' })
+  answer({ ...w.who, id: 'P1', how: 'own', text: 'they fly', now: stood() })
   const asked = ask({ ...w.who, question: 'Repair or buy?' })
   w.save({ status: 'paused' })
   assert.deepEqual(await asked, { ok: false, text: '', why: 'the run is paused' })
@@ -97,7 +122,7 @@ test('the next reader is given earlier points with the words or fact that answer
   answer({ ...w.who, id: 'P2', how: 'acted', text: 'BUILDER SAYS glue is gone' })
   await w.reading('POINT: Drop the string.')
   w.says('No.')
-  answer({ ...w.who, id: 'P3', how: 'own', text: 'BUILDER SAYS paint is needed' })
+  answer({ ...w.who, id: 'P3', how: 'own', text: 'BUILDER SAYS paint is needed', now: stood() })
   await until(() => w.record().ready.length)
   answer({ ...w.who, id: 'P4', how: 'fact', text: 'string holds the kite', shown: 'knot.txt' })
   await w.reading('Fine.')

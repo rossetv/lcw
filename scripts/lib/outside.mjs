@@ -24,6 +24,7 @@ const MOST_A_DAY = 12
 const LOWEST = [2, 1, 353] // the first Claude Code known to run such a reader
 const POLL_MS = 100
 const OLD_FILE = 3 * DAY
+const STANDS_MS = 3 * 60_000 // an answer's age before a second reader judges it: a misquote is put right within moments
 
 const texts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../outside')
 const PROMPT = 'Do the job the text you were given describes in its first section, on the rest of that text. Reply with the answer only.'
@@ -247,6 +248,7 @@ function question(folder, s, entry, whole) {
 /** Why this point is not for a second reader, or null. */
 function noJudge(s, point) {
   if (chainOf(s.points, point).same.some((p) => p.person)) return 'the person has settled it'
+  if (s.checks.some((c) => c.kind === 'judge' && c.point === point.id)) return 'a second reader has judged it already'
   return point.answer?.how === 'own' ? null : 'the point has another answer now'
 }
 
@@ -461,9 +463,10 @@ export async function readNow({ run, sessionId, n, killMs }) {
   })
 }
 
-/** The second reader's own process, on a point that was turned down: it waits for its turn, and its answer goes to `ready`. */
+/** The second reader's own process, on a point that was turned down: it lets the answer stand, waits for its turn, and its answer goes to `ready`. */
 export async function judgePoint({ run, sessionId, id, at, killMs }) {
-  await consult({ run, sessionId }, { kind: 'judge', point: id, why: `${id} was turned down` }, Date.parse(at), killMs)
+  await sleep(Math.max(0, Date.parse(at) + STANDS_MS - Date.now()))
+  await consult({ run, sessionId }, { kind: 'judge', point: id, why: `${id} was turned down` }, Date.now(), killMs)
 }
 
 // The answers
@@ -517,25 +520,28 @@ export function answer({ run = null, sessionId, id, how, text, shown, now = Date
       note(run, s, `outside point ${p.id} ${line}${missed ? ` (${missed})` : ''}: ${found?.text ?? said}${proof ? ` (shown by: ${proof})` : ''}`)
       return p
     })
-    const notes = []
-    if (given.as === 'words') notes.push(`LCW did not find these words in anything the person said, so the answer counts as your own reason. If they did say it, answer again with their exact words: lcw outside answer ${point.id} words "<the person's words>"`)
-    if (given.as === 'fact') notes.push(`Nothing was named that shows this, so the answer counts as your own reason. Answer again with it: lcw outside answer ${point.id} fact "<what is true>" --shown "<the command, file or page that shows it>"`)
-    if (found) notes.push(`Found: the person ${found.pressed ? 'pressed' : 'said'} it on ${found.at}.`)
     let second = false
+    let waiting = false // one is to judge it, started now or before
+    let not = null
     if (own) {
-      let not = null
       try {
         not = cannot(who, now)
         not ??= change(folder, (s) => {
           const p = pointOf(s, id)
-          const why = s.checks.some((c) => c.kind === 'judge' && c.point === p.id) || alive(p.reader) ? 'one was already started for this point' : noJudge(s, p)
+          waiting = alive(p.reader) && !s.checks.some((c) => c.kind === 'judge' && c.point === p.id)
+          const why = waiting ? 'one already waits to judge this point' : noJudge(s, p)
           if (!why) p.reader = startProcess(folder, 'judge', run?.paths.dir ?? '', sessionId ?? '', p.id, given.at, killMs)
           return why
         })
         second = !not
       } catch (e) { not = oneLine(e.message) }
-      notes.push(second ? 'A second reader now judges it, and what it says comes to you as a prompt. Carry on meanwhile.' : `No second reader was started: ${not}.`)
     }
+    const notes = []
+    const soon = second || waiting
+    if (given.as === 'words') notes.push(`LCW did not find these words in anything the person said, so the answer counts as your own reason. If they did say it, answer again with their exact words${soon ? ' within a few minutes, or a second reader weighs it' : ''}: lcw outside answer ${point.id} words "<the person's words>"`)
+    if (given.as === 'fact') notes.push(`Nothing was named that shows this, so the answer counts as your own reason. Answer again with it: lcw outside answer ${point.id} fact "<what is true>" --shown "<the command, file or page that shows it>"`)
+    if (found) notes.push(`Found: the person ${found.pressed ? 'pressed' : 'said'} it on ${found.at}.`)
+    if (own) notes.push(second ? 'A second reader judges it in a few minutes unless you answer it anew by then, and what it says comes to you as a prompt. Carry on meanwhile.' : `No second reader was started: ${not}.`)
     return { point, note: notes.join('\n') || `Recorded: ${point.id} ${line}.`, second }
   } catch (e) { return { point: null, note: `The answer could not be recorded: ${oneLine(e.message)}.`, second: false } }
 }
