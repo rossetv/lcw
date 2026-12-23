@@ -141,6 +141,7 @@ test('an area set by one run is shown to the other run of the repository, and is
   assert.match(await passes(t.cli, 'scope', 'the painting', '--folders', 'paint,brushes'), /scope: the painting \(folders paint, brushes\)/)
   assert.match(await theirs(), /"the painting" \(folders paint, brushes\)/)
   assert.match((await t.cli('status')).out, /^your area: "the painting"/m)
+  assert.match(await passes(t.cli, 'scope', 'the framing'), /no longer.*folders paint, brushes.*--folders "paint,brushes"/)
   await passes(t.cli, 'scope', 'done')
   assert.doesNotMatch(await theirs(), /the painting/)
   assert.equal(t.state().scope, null)

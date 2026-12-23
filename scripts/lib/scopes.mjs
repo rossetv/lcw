@@ -27,7 +27,9 @@ const runNamed = (repoRoot, said) => {
   return named?.id ?? said
 }
 
-/** For lcw's change(): the ledger's words, and the run's area set in its state. */
+const words = (text) => ` ${String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
+
+/** For lcw's change(): the ledger's words, and the run's area set in its state; apply gives a line on what that dropped, or ''. */
 export function scopeChange({ area, folders, with: agreed }) {
   const said = oneLine(area)
   const dirs = String(folders ?? '').split(',').map(oneLine).filter(Boolean)
@@ -35,16 +37,24 @@ export function scopeChange({ area, folders, with: agreed }) {
   return {
     note: `scope: ${said}${dirs.length ? ` (folders ${dirs.join(', ')})` : ''}${other ? `, agreed with ${other}` : ''}`,
     apply(state) {
-      // an agreement was about the area it was made for, so a changed area starts afresh
-      const same = state.scope?.area === said ? state.scope : null
-      const before = strings(same?.with)
+      // folders and agreements were about the area they were given for: one that grew still holds it, any other starts afresh
+      const old = state.scope
+      const same = old?.area === said ? old : null
+      const kept = same || (words(old?.area).trim() && words(said).includes(words(old.area))) ? old : null
+      const before = strings(kept?.with)
       const run = other && runNamed(state.repoRoot, other)
       state.scope = {
         area: said,
-        folders: dirs.length ? dirs : strings(same?.folders),
+        folders: dirs.length ? dirs : strings(kept?.folders),
         since: same?.since ?? new Date().toISOString(),
         with: run && !before.includes(run) ? [...before, run] : before,
       }
+      const lostDirs = kept || dirs.length ? [] : strings(old?.folders)
+      const lostRuns = kept ? [] : strings(old?.with).filter((id) => id !== run)
+      const lost = [lostDirs.length && `folders ${lostDirs.join(', ')}`, lostRuns.length && `agreed with ${lostRuns.join(', ')}`].filter(Boolean)
+      if (!lost.length) return ''
+      const again = `lcw scope "${said}"${lostDirs.length ? ` --folders "${lostDirs.join(',')}"` : ''}${lostRuns.length ? ` --with ${lostRuns.join(', then --with ')}` : ''}`
+      return `This is another area, so what was said of the last one no longer stands: ${lost.join('; ')}. If it does: ${again}`
     },
   }
 }

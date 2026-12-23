@@ -108,6 +108,26 @@ test('adds each run it was agreed with, by its id whether named by id or name, a
   assert.deepEqual(apply(state, scopeChange({ area: 'Billing', with: 'a run nobody has' })).with, ['a run nobody has'])
 })
 
+test('an area that grows keeps its folders and its agreements, and what is given with it still counts', () => {
+  const state = { scope: held('settings page', { folders: ['src/settings'], with: ['mine'] }) }
+  const grown = scopeChange({ area: 'Settings page and the PDF export' })
+  assert.equal(grown.apply(state), '')
+  assert.deepEqual([state.scope.folders, state.scope.with], [['src/settings'], ['mine']])
+  const more = apply(state, scopeChange({ area: 'the login, settings page and the PDF export', folders: 'src', with: 'mail' }))
+  assert.deepEqual([more.folders, more.with], [['src'], ['mine', 'mail']])
+})
+
+test('any other area starts afresh, and says what was dropped and how to give it again', () => {
+  for (const area of ['Mailing lists', 'Billing']) {
+    const state = { scope: held('Mail', { folders: ['src/mail', 'web/mail'], with: ['exports', 'search'] }) }
+    const said = scopeChange({ area }).apply(state)
+    assert.deepEqual([state.scope.folders, state.scope.with], [[], []])
+    assert.match(said, new RegExp(`folders src/mail, web/mail.*agreed with exports, search.*lcw scope "${area}" --folders "src/mail,web/mail" --with exports.*--with search`))
+  }
+  const state = { scope: held('Mail', { folders: ['src/mail'] }) }
+  assert.equal(scopeChange({ area: 'Billing', folders: 'src/bills' }).apply(state), '')
+})
+
 test('ending a scope takes it out of the state', () => {
   const state = { scope: held('Exports') }
   assert.equal(apply(state, scopeEnd()), null)
