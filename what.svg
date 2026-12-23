@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="1160" viewBox="0 0 830 1160" role="img" aria-labelledby="t d">
+<title id="t">A sweep carries on, and says what it went past</title><desc id="d">Five steps in one afternoon of a sweep, each done in the call that asked for it, each with the line LCW prints about what it went past. Below: what still stops for the person.</desc>
+<style>
+svg{--page:#ffffff;--box:#ffffff;--hold:#f6f8fa;--line:#d1d9e0;--text:#1f2328;--quiet:#59636e;--arrow:#6e7781;--blue:#0969da;--tint:#ddf4ff;--bad:#cf222e}
+@media (prefers-color-scheme:dark){svg{--page:#0d1117;--box:#0d1117;--hold:#151b23;--line:#3d444d;--text:#f0f6fc;--quiet:#9198a1;--arrow:#7d8590;--blue:#4493f8;--tint:#121d2f;--bad:#f85149}}
+text{fill:var(--text)}
+.title{font:600 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.h2{font:600 17px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.name{font:600 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.body{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.quiet{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.label{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.tag{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font:400 12.5px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.time{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.quiet,.label,.time{fill:var(--quiet)}
+.tag{fill:var(--blue)}
+.page{fill:var(--page)}
+.card{fill:var(--box);stroke:var(--line)}
+.hold{fill:var(--hold);stroke:var(--line)}
+.new{fill:var(--tint);stroke:var(--blue)}
+.changed{fill:var(--box);stroke:var(--blue)}
+.tagbox{fill:var(--box)}.tagnew{fill:var(--tint)}
+.wire{fill:none;stroke:var(--arrow);stroke-width:1.3;stroke-linejoin:round;stroke-linecap:round}
+.rail{stroke:var(--line);stroke-width:1.5}
+.bar{fill:var(--line)}.barlit{fill:var(--text)}
+.node{fill:var(--page);stroke:var(--arrow);stroke-width:1.5}
+.nodelit{fill:var(--text)}
+.tick{fill:none;stroke:var(--arrow);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ticklit{fill:none;stroke:var(--text);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:var(--text);stroke:var(--page);stroke-width:1.5}
+.edge{fill:none;stroke:var(--text);stroke-width:2}
+.halo{fill:none;stroke:var(--text);stroke-width:5;stroke-opacity:.14}
+.edge.b,.halo.b{stroke:var(--blue)}.edge.r,.halo.r{stroke:var(--bad)}
+.anim{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+.anim{animation-duration:20s;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes a1{0%{opacity:0}2%{opacity:0}3%{opacity:1}15.5%{opacity:1}16.5%{opacity:0}100%{opacity:0}}
+.a1{animation-name:a1}
+@keyframes a2{0%{opacity:0}5.5%{opacity:0}6.5%{opacity:1}15.5%{opacity:1}16.5%{opacity:0}100%{opacity:0}}
+.a2{animation-name:a2}
+@keyframes a3{0%{opacity:0}9%{opacity:0}10%{opacity:1}15.5%{opacity:1}16.5%{opacity:0}100%{opacity:0}}
+.a3{animation-name:a3}
+@keyframes a4{0%{opacity:0}17%{opacity:0}18%{opacity:1}30.5%{opacity:1}31.5%{opacity:0}100%{opacity:0}}
+.a4{animation-name:a4}
+@keyframes a5{0%{opacity:0}20.5%{opacity:0}21.5%{opacity:1}30.5%{opacity:1}31.5%{opacity:0}100%{opacity:0}}
+.a5{animation-name:a5}
+@keyframes a6{0%{opacity:0}24%{opacity:0}25%{opacity:1}30.5%{opacity:1}31.5%{opacity:0}100%{opacity:0}}
+.a6{animation-name:a6}
+@keyframes a7{0%{opacity:0}32%{opacity:0}33%{opacity:1}45.5%{opacity:1}46.5%{opacity:0}100%{opacity:0}}
+.a7{animation-name:a7}
+@keyframes a8{0%{opacity:0}35.5%{opacity:0}36.5%{opacity:1}45.5%{opacity:1}46.5%{opacity:0}100%{opacity:0}}
+.a8{animation-name:a8}
+@keyframes a9{0%{opacity:0}39%{opacity:0}40%{opacity:1}45.5%{opacity:1}46.5%{opacity:0}100%{opacity:0}}
+.a9{animation-name:a9}
+@keyframes a10{0%{opacity:0}47%{opacity:0}48%{opacity:1}60.5%{opacity:1}61.5%{opacity:0}100%{opacity:0}}
+.a10{animation-name:a10}
+@keyframes a11{0%{opacity:0}50.5%{opacity:0}51.5%{opacity:1}60.5%{opacity:1}61.5%{opacity:0}100%{opacity:0}}
+.a11{animation-name:a11}
+@keyframes a12{0%{opacity:0}54%{opacity:0}55%{opacity:1}60.5%{opacity:1}61.5%{opacity:0}100%{opacity:0}}
+.a12{animation-name:a12}
+@keyframes a13{0%{opacity:0}62%{opacity:0}63%{opacity:1}75.5%{opacity:1}76.5%{opacity:0}100%{opacity:0}}
+.a13{animation-name:a13}
+@keyframes a14{0%{opacity:0}65.5%{opacity:0}66.5%{opacity:1}75.5%{opacity:1}76.5%{opacity:0}100%{opacity:0}}
+.a14{animation-name:a14}
+@keyframes a15{0%{opacity:0}69%{opacity:0}70%{opacity:1}75.5%{opacity:1}76.5%{opacity:0}100%{opacity:0}}
+.a15{animation-name:a15}
+@keyframes a16{0%{opacity:0}2%{opacity:0}3%{opacity:1}15.5%{opacity:1}16.5%{opacity:0}100%{opacity:0}}
+.a16{animation-name:a16}
+@keyframes a17{0%{opacity:0}17%{opacity:0}18%{opacity:1}30.5%{opacity:1}31.5%{opacity:0}100%{opacity:0}}
+.a17{animation-name:a17}
+@keyframes a18{0%{opacity:0;transform:translate(78px,136.5px)}14.65%{opacity:0;transform:translate(78px,136.5px)}14.75%{opacity:1;transform:translate(78px,136.5px)}17%{opacity:1;transform:translate(78px,292.5px)}17.6%{opacity:0;transform:translate(78px,292.5px)}100%{opacity:0;transform:translate(78px,136.5px)}}
+.a18{animation-name:a18}
+@keyframes a19{0%{opacity:0}32%{opacity:0}33%{opacity:1}45.5%{opacity:1}46.5%{opacity:0}100%{opacity:0}}
+.a19{animation-name:a19}
+@keyframes a20{0%{opacity:0;transform:translate(78px,292.5px)}29.65%{opacity:0;transform:translate(78px,292.5px)}29.75%{opacity:1;transform:translate(78px,292.5px)}32%{opacity:1;transform:translate(78px,428.5px)}32.6%{opacity:0;transform:translate(78px,428.5px)}100%{opacity:0;transform:translate(78px,292.5px)}}
+.a20{animation-name:a20}
+@keyframes a21{0%{opacity:0}47%{opacity:0}48%{opacity:1}60.5%{opacity:1}61.5%{opacity:0}100%{opacity:0}}
+.a21{animation-name:a21}
+@keyframes a22{0%{opacity:0;transform:translate(78px,428.5px)}44.65%{opacity:0;transform:translate(78px,428.5px)}44.75%{opacity:1;transform:translate(78px,428.5px)}47%{opacity:1;transform:translate(78px,564.5px)}47.6%{opacity:0;transform:translate(78px,564.5px)}100%{opacity:0;transform:translate(78px,428.5px)}}
+.a22{animation-name:a22}
+@keyframes a23{0%{opacity:0}62%{opacity:0}63%{opacity:1}75.5%{opacity:1}76.5%{opacity:0}100%{opacity:0}}
+.a23{animation-name:a23}
+@keyframes a24{0%{opacity:0;transform:translate(78px,564.5px)}59.65%{opacity:0;transform:translate(78px,564.5px)}59.75%{opacity:1;transform:translate(78px,564.5px)}62%{opacity:1;transform:translate(78px,700.5px)}62.6%{opacity:0;transform:translate(78px,700.5px)}100%{opacity:0;transform:translate(78px,564.5px)}}
+.a24{animation-name:a24}
+@keyframes a25{0%{opacity:0}78%{opacity:0}79%{opacity:1}97.5%{opacity:1}98.5%{opacity:0}100%{opacity:0}}
+.a25{animation-name:a25}
+@keyframes a26{0%{opacity:0}81%{opacity:0}82%{opacity:1}97.5%{opacity:1}98.5%{opacity:0}100%{opacity:0}}
+.a26{animation-name:a26}
+@keyframes a27{0%{opacity:0}84%{opacity:0}85%{opacity:1}97.5%{opacity:1}98.5%{opacity:0}100%{opacity:0}}
+.a27{animation-name:a27}
+@keyframes a28{0%{opacity:0}87%{opacity:0}88%{opacity:1}97.5%{opacity:1}98.5%{opacity:0}100%{opacity:0}}
+.a28{animation-name:a28}
+}
+</style>
+<rect class="page" width="830" height="1160"/>
+<text class="title " x="24" y="44" textLength="463.1">A sweep carries on, and says what it went past</text><text class="quiet " x="24" y="70" textLength="478.4">One afternoon. The orchestrator takes five steps, and none of them is stopped.</text><text class="quiet " x="24" y="90" textLength="338.7">LCW prints the blue line and keeps it in the run’s record.</text><line class="rail" x1="78" y1="136.5" x2="78" y2="700.5"/><circle class="node" cx="78" cy="136.5" r="5"/><circle class="nodelit anim a16" cx="78" cy="136.5" r="6"/><circle class="node" cx="78" cy="292.5" r="5"/><circle class="nodelit anim a17" cx="78" cy="292.5" r="6"/><circle class="dot anim a18" r="5"/><circle class="node" cx="78" cy="428.5" r="5"/><circle class="nodelit anim a19" cx="78" cy="428.5" r="6"/><circle class="dot anim a20" r="5"/><circle class="node" cx="78" cy="564.5" r="5"/><circle class="nodelit anim a21" cx="78" cy="564.5" r="6"/><circle class="dot anim a22" r="5"/><circle class="node" cx="78" cy="700.5" r="5"/><circle class="nodelit anim a23" cx="78" cy="700.5" r="6"/><circle class="dot anim a24" r="5"/><rect class="card" x="98" y="114" width="708" height="142" rx="8"/><text class="name " x="114" y="141" textLength="284.7">Lands wave 2 while wave 1 is still in review</text><path class="tick" d="M650.3 136.5l4 4l7.5 -8.5"/><text class="label " x="670.3" y="141" textLength="119.7">done in the same call</text><rect class="new" x="114" y="160" width="676" height="58" rx="6"/><text class="mono " x="128" y="183.5" textLength="511.7">went ahead: Wave 1 has not passed its review (it is in Review); 3 of</text><text class="mono " x="128" y="202.5" textLength="218.2">its commits land with wave 2.</text><text class="body " x="114" y="240" textLength="324.1">Wave 1 is still reviewed in full, and lands the rest later.</text><text class="time " x="32.4" y="141" textLength="31.6">13:05</text><rect class="card" x="98" y="270" width="708" height="122" rx="8"/><text class="name " x="114" y="297" textLength="351.7">Lands wave 3 after a one-line change to a document</text><path class="tick" d="M650.3 292.5l4 4l7.5 -8.5"/><text class="label " x="670.3" y="297" textLength="119.7">done in the same call</text><rect class="new" x="114" y="316" width="676" height="58" rx="6"/><text class="mono " x="128" y="339.5" textLength="534.3">went ahead: Wave 3's final checks ran on 4c1e9a2, and README.md changed</text><text class="mono " x="128" y="358.5" textLength="549.4">since. Run them again if code changed; a comment or a merge is no reason.</text><text class="time " x="32.2" y="297" textLength="31.8">13:50</text><rect class="card" x="98" y="406" width="708" height="122" rx="8"/><text class="name " x="114" y="433" textLength="254.7">Starts a new hunt with a wave queued</text><path class="tick" d="M650.3 428.5l4 4l7.5 -8.5"/><text class="label " x="670.3" y="433" textLength="119.7">done in the same call</text><rect class="new" x="114" y="452" width="676" height="58" rx="6"/><text class="mono " x="128" y="475.5" textLength="436.5">went ahead: Wave 5 is queued and not started; the hunt may</text><text class="mono " x="128" y="494.5" textLength="180.6">find its problems again.</text><text class="time " x="31.9" y="433" textLength="32.1">14:40</text><rect class="card" x="98" y="542" width="708" height="122" rx="8"/><text class="name " x="114" y="569" textLength="313.1">Lands wave 4, though an agent never reported</text><path class="tick" d="M650.3 564.5l4 4l7.5 -8.5"/><text class="label " x="670.3" y="569" textLength="119.7">done in the same call</text><rect class="new" x="114" y="588" width="676" height="58" rx="6"/><text class="mono " x="128" y="611.5" textLength="511.7">went ahead: Wave 4's task T7 is still marked running; what its agent</text><text class="mono " x="128" y="630.5" textLength="225.8">commits later is not included.</text><text class="time " x="34.2" y="569" textLength="29.8">16:15</text><rect class="card" x="98" y="678" width="708" height="122" rx="8"/><text class="name " x="114" y="705" textLength="379.8">Takes up a fix set aside for you, once you have answered</text><path class="tick" d="M650.3 700.5l4 4l7.5 -8.5"/><text class="label " x="670.3" y="705" textLength="119.7">done in the same call</text><rect class="new" x="114" y="724" width="676" height="58" rx="6"/><text class="mono " x="128" y="747.5" textLength="504.2">went ahead: F5 was parked for the person; it is taken up again, and</text><text class="mono " x="128" y="766.5" textLength="203.2">no longer counts as parked.</text><text class="time " x="33.1" y="705" textLength="30.9">17:30</text><g class="anim a1"><rect class="halo " x="95" y="111" width="714" height="148" rx="11"/><rect class="edge " x="98" y="114" width="708" height="142" rx="8"/></g><g class="anim a2"><rect class="halo b" x="111" y="157" width="682" height="64" rx="9"/><rect class="edge b" x="114" y="160" width="676" height="58" rx="6"/></g><path class="ticklit anim a3" d="M650.3 136.5l4 4l7.5 -8.5"/><g class="anim a4"><rect class="halo " x="95" y="267" width="714" height="128" rx="11"/><rect class="edge " x="98" y="270" width="708" height="122" rx="8"/></g><g class="anim a5"><rect class="halo b" x="111" y="313" width="682" height="64" rx="9"/><rect class="edge b" x="114" y="316" width="676" height="58" rx="6"/></g><path class="ticklit anim a6" d="M650.3 292.5l4 4l7.5 -8.5"/><g class="anim a7"><rect class="halo " x="95" y="403" width="714" height="128" rx="11"/><rect class="edge " x="98" y="406" width="708" height="122" rx="8"/></g><g class="anim a8"><rect class="halo b" x="111" y="449" width="682" height="64" rx="9"/><rect class="edge b" x="114" y="452" width="676" height="58" rx="6"/></g><path class="ticklit anim a9" d="M650.3 428.5l4 4l7.5 -8.5"/><g class="anim a10"><rect class="halo " x="95" y="539" width="714" height="128" rx="11"/><rect class="edge " x="98" y="542" width="708" height="122" rx="8"/></g><g class="anim a11"><rect class="halo b" x="111" y="585" width="682" height="64" rx="9"/><rect class="edge b" x="114" y="588" width="676" height="58" rx="6"/></g><path class="ticklit anim a12" d="M650.3 564.5l4 4l7.5 -8.5"/><g class="anim a13"><rect class="halo " x="95" y="675" width="714" height="128" rx="11"/><rect class="edge " x="98" y="678" width="708" height="122" rx="8"/></g><g class="anim a14"><rect class="halo b" x="111" y="721" width="682" height="64" rx="9"/><rect class="edge b" x="114" y="724" width="676" height="58" rx="6"/></g><path class="ticklit anim a15" d="M650.3 700.5l4 4l7.5 -8.5"/><rect class="tagnew" x="739.8" y="158.4" width="38.2" height="3.2" rx="0"/><text class="tag " x="746.8" y="164.2" textLength="24.2">new</text><rect class="tagnew" x="739.8" y="314.4" width="38.2" height="3.2" rx="0"/><text class="tag " x="746.8" y="320.2" textLength="24.2">new</text><rect class="tagnew" x="739.8" y="450.4" width="38.2" height="3.2" rx="0"/><text class="tag " x="746.8" y="456.2" textLength="24.2">new</text><rect class="tagnew" x="739.8" y="586.4" width="38.2" height="3.2" rx="0"/><text class="tag " x="746.8" y="592.2" textLength="24.2">new</text><rect class="tagnew" x="739.8" y="722.4" width="38.2" height="3.2" rx="0"/><text class="tag " x="746.8" y="728.2" textLength="24.2">new</text><text class="h2 " x="24" y="846" textLength="182.5">What still stops for you</text><rect class="hold" x="24" y="862" width="251.3" height="86" rx="8"/><path class="tick" d="M42 879.5v9M47 879.5v9"/><text class="name " x="57" y="889" textLength="112.9">Your usage mark</text><text class="quiet " x="40" y="911" textLength="184.6">Work pauses when your usage</text><text class="quiet " x="40" y="929" textLength="65.4">gets there.</text><rect class="hold" x="289.3" y="862" width="251.3" height="86" rx="8"/><path class="tick" d="M307.3 879.5v9M312.3 879.5v9"/><text class="name " x="322.3" y="889" textLength="92.6">Your approval</text><text class="quiet " x="305.3" y="911" textLength="134.1">Nothing is built before</text><text class="quiet " x="305.3" y="929" textLength="74.1">you say yes.</text><rect class="hold" x="554.7" y="862" width="251.3" height="86" rx="8"/><path class="tick" d="M572.7 879.5v9M577.7 879.5v9"/><text class="name " x="587.7" y="889" textLength="83.8">Your privacy</text><text class="quiet " x="570.7" y="911" textLength="185.4">Nothing private goes into what</text><text class="quiet " x="570.7" y="929" textLength="98.4">others can read.</text><rect class="hold" x="24" y="962" width="782" height="174" rx="8"/><path class="tick" d="M42 979.5v9M47 979.5v9"/><text class="name " x="57" y="989" textLength="155">It asks you first, before</text><rect class="card" x="40" y="1004" width="242" height="36" rx="6"/><text class="body " x="111" y="1026.5" textLength="100">spending money</text><rect class="card" x="294" y="1004" width="242" height="36" rx="6"/><text class="body " x="376.2" y="1026.5" textLength="77.6">a force-push</text><rect class="card" x="548" y="1004" width="242" height="36" rx="6"/><text class="body " x="582.3" y="1026.5" textLength="173.4">changing what outsiders see</text><rect class="card" x="40" y="1052" width="750" height="68" rx="6"/><text class="body " x="54" y="1090.5" textLength="160.5">deleting what you made or</text><rect class="changed" x="222.5" y="1066" width="172" height="40" rx="6"/><text class="body " x="236.5" y="1090.5" textLength="144">cannot simply get again</text><rect class="tagbox" x="317.5" y="1064.4" width="65" height="3.2" rx="0"/><text class="tag " x="324.5" y="1070.2" textLength="51">changed</text><text class="quiet " x="412.5" y="1081.5" textLength="232.4">Data that can be downloaded again no</text><text class="quiet " x="412.5" y="1099.5" textLength="129.9">longer counts as lost.</text><g class="anim a25"><rect class="halo " x="21" y="859" width="257.3" height="92" rx="11"/><rect class="edge " x="24" y="862" width="251.3" height="86" rx="8"/></g><g class="anim a26"><rect class="halo " x="286.3" y="859" width="257.3" height="92" rx="11"/><rect class="edge " x="289.3" y="862" width="251.3" height="86" rx="8"/></g><g class="anim a27"><rect class="halo " x="551.7" y="859" width="257.3" height="92" rx="11"/><rect class="edge " x="554.7" y="862" width="251.3" height="86" rx="8"/></g><g class="anim a28"><rect class="halo " x="21" y="959" width="788" height="180" rx="11"/><rect class="edge " x="24" y="962" width="782" height="174" rx="8"/></g>
+</svg>
