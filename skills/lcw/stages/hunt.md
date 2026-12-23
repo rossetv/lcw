@@ -42,6 +42,8 @@ A check the baseline found failing is handled as the charter's PRs line says. Wh
 
 Never guess a decision that should be parked.
 
+Judge whether a finding is worth fixing by what the person would notice. When unsure whether anyone wants it, ask blind (`lcw outside ask`, SKILL.md, "The outside check").
+
 In an early round, a finding in a file a wave still in review has changed is sorted like any other, though that review may fix it first: its wave takes it up only once that file is free (stages/plan.md, step 2), and a worker who cannot make its test fail drops it.
 
 ### Security holes

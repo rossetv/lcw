@@ -62,6 +62,8 @@ When no requirement is failing and every fix of a round is to a code comment, a 
 
 ## Your own check
 
+Where the change is to a product that is running for the person, have each main thing they asked for used for real, the way they would, on things the run itself added, before effort goes into rare cases: it shows what reading code cannot. Never where using it would pay for something or write to somebody; name those to them instead.
+
 Judge the whole against the intent in brainstorm.md. Does it do what the human meant? You do not read the diff or run it yourself. Have a reviewer (Sonnet, high) run the thing as the human would use it, in a throwaway worktree at the round's commit, and report what it does for each thing they asked for; then compare that report with the brainstorm. Launch it with round 1's reviewers, so what it finds is fixed beside their concerns; it holds none of their fixes. When it reports: `lcw ledger "own check at <commit>: <what you found>"`. This is not a second pass for small things. A real issue you find here is fixed like any other, and the next round checks it. Run it again only when fixes made since that commit change what the thing does for the human: with the round that checks them, and only for what they changed.
 
 The review ends when you have made the call on every concern of a round and none needs a change, and your own check finds nothing either. Then:

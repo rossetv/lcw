@@ -81,6 +81,8 @@ If it is the wrong shape and you picked it, tell the human in one line which sha
 
 ## Ending the brainstorm
 
+Before the playback: mark in brainstorm.md which lines are the person's words and which are yours, so that a later you does not read yours as theirs. With other runs open in the repository, say what area this one takes (`lcw scope`, SKILL.md, "Colleagues: other sessions").
+
 When nothing is open and no probe whose answer could change the intent is still running, play the whole intent back in one message. Wait for those probes first: a playback that goes out before the facts are in gets approved on a guess.
 
 Open the message with the question, in bold: is this what they want built? Then, short: what is being built and why (the goals), what it does not attempt (the non-goals), what the human does and never has to do, what must never happen (the anti-goals), what they will see (each example they approved, shown again: a picture by its link or path, a transcript or a table in the message itself), how anyone would know it is finished, and your readings, one line each. A reading buried in a long list gets approved unread, so if the list runs long, you are playing back details they would not notice: move those under "Left to Claude", and say in one line how many such details you will decide yourself, and that the pull request will name any that turns out risky. Show what changes as a picture or a before-and-after table rather than in paragraphs. Tell them this is the one approval the run needs: from here you write the spec, check it, and build to a draft pull request on your own, and you will come back to them only if something they agreed cannot be built as agreed. End with the same question and the three replies they can type:

@@ -82,6 +82,8 @@ If it is the wrong shape and you picked it, tell the human in one line which sha
 
 ## Ending the charter
 
+Before the playback: say in charter.md how long you expect the sweep to take, and mark which of its lines are the person's words and which are yours, so that a later you does not read yours as theirs. With other runs open in the repository, say what area this one takes (`lcw scope`, SKILL.md, "Colleagues: other sessions").
+
 When all ten lines are settled and no probe whose answer could change them is still running, play the whole charter back in one message. Open it with the question, in bold: is this the charter they want? Then the ten lines, one each, and how big the work looks. Tell them this is the one approval the sweep needs: from here you hunt, sort the findings against the charter, and fix them in waves on your own; you come back to them only if something they agreed cannot be done. Parked items wait for them in parked.md and hold up nothing. End with the same question and the three replies they can type:
 
 1. **Go**: start the hunt.
