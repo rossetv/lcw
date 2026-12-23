@@ -25,6 +25,11 @@ import { dollars, ageText } from '../lib/format.mjs'
 import { isOpenWave } from '../lib/banner.mjs'
 import { noteQuotaSession, readSessionQuota, quotaUsage, quotaLine, sessionBilling } from './lib/quota-session.mjs'
 
+import * as outside from './lib/outside.mjs'
+import { scopeChange, scopeEnd, scopeLines, areaSaid } from './lib/scopes.mjs'
+import { look } from './lib/stuck.mjs'
+import { others } from './lib/whip-watch.mjs'
+
 class Fail extends Error {}
 const fail = (msg) => { throw new Fail(msg) }
 // the process refusals --bypass went past in this call, each with its own reason, which change() writes to the ledger
@@ -45,10 +50,11 @@ const COMMAND_FLAGS = {
   start: ['title', 'shape'], task: ['model', 'effort', 'wave'], req: ['wave'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend'],
   approval: ['meaning', 'recommend'], finish: ['pr', 'branch'], stop: ['pr'], worktree: ['in'],
   hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in'], pictures: ['wave'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend'], merge: ['wait', 'pr'],
+  outside: ['shown', 'why'], scope: ['folders', 'with'],
 }
 // flags that take no value
-const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'], tidy: ['check', 'all'] }
-const MUTATING = ['stage', 'set', 'task', 'req', 'ask', 'answer', 'question', 'approval', 'mark', 'pause', 'resume', 'stop', 'finish', 'worktree', 'take', 'abandon', 'hunt', 'wave', 'merge']
+const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'], tidy: ['check', 'all'], outside: ['wait'] }
+const MUTATING = ['stage', 'set', 'task', 'req', 'ask', 'answer', 'question', 'approval', 'mark', 'pause', 'resume', 'stop', 'finish', 'worktree', 'take', 'abandon', 'hunt', 'wave', 'merge', 'scope']
 // commands that name their run by its id, rather than acting on the run this session drives
 const BY_ID = ['take', 'abandon']
 // a run no session has shown for this long is no longer open anywhere
@@ -63,7 +69,7 @@ const HUNT_COUNTS = ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'd
 
 let flags = {}
 let args = []
-const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge whip tidy'
+const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge whip tidy outside scope stuck'
 const USAGE = `lcw commands: ${COMMANDS}
 start <name> --title "<line>" [--shape build|sweep] starts a run, a build by default. A build's stages are Brainstorm Spec Plan Build Review Ship, a sweep's Charter Hunt Plan Build Review Ship; stage takes only the run's own.
 In a build, set pr=<url> records the draft pull request opened before the run is finished, and pr= or pr=null clears it.
@@ -84,6 +90,10 @@ worktree --in <folder> and wave start --in <folder> name another folder, by its 
 --bypass "<why>" goes past a refusal of LCW's process, one that names the flag, and writes "BYPASS, not standard LCW: <why>; went past: <refusal>" to the ledger for the person to review; the usage mark, approval and what cannot work never give way. Each --bypass goes past one refusal: a command that meets two needs two, each with its own reason, and one that meets none says the flag was not needed. A run's main session and orchestrators launch LCW's agents only: the launch hook refuses any other kind unless the launch's prompt starts with --bypass "<why>", and writes the same BYPASS line to the ledger.
 whip start|stop|brief|words|nudge|settle|call|note|clear is the Whip's own: the one session the person set to watch the others (the lcw:whip skill). Its texts come on standard input, in a quoted here-document.
 tidy [<runId>] [--all] [--check] removes from this repository's finished runs (with --all, every repository's) the large files in their artifacts that no record of any run names; with --check it only says what would go. Records are never touched.
+outside check [--why "<why>"] [--wait] starts a reader that is brand new and knows only the person's words and the list of the work; --wait prints what it says, with the points. outside ask "<a bare question and the facts>" and outside judge "<what the two sides say>" put one question to such a reader and print its answer. ask, judge and check --wait can take some minutes: run them in the background, or with a ten-minute limit.
+outside answer <point> acted "<what was done>" | words "<the person's words>" | fact "<what is true>" --shown "<the command, file or page that shows it>" | own "<the reason>" records what you did about a point. outside settle <point> stop|carry|words ["<their words>"] records what the person decided. outside show [<n>] lists the points and their answers, or reading <n> word for word; outside handed <n> is LCW's own. With --session <id> (or its first 8 characters), outside acts on another open session.
+scope "<area>" [--folders a,b] [--with <run>] records the area this run takes, for the other sessions in the repository to see; scope done ends it. An area is an agreement, not a lock. stuck is LCW's own: it looks for work that is landing, staying, going round or very old.
+set hours=<n> records how long the run is expected to take; hours= takes it away.
 help, -h and --help print this and change nothing. Any other argument starting with "-" is refused. Text such as a ledger line must not start with "-".`
 // where the output goes: the terminal when lcw runs as a program, a buffer when main() runs it
 let print = console.log
@@ -94,6 +104,10 @@ const refuse = (msg) => { print(msg); throw new Exit(1) }
 const SEE_HELP = 'Nothing was changed. "lcw help" prints every command.'
 const help = () => { print(USAGE); throw new Exit(0) }
 let spendWords, quotaWords, command, rest, sessionId, cwd
+
+/** A person's or a session's words after `outside ask` and the like may start with "-". */
+const isOutsideText = (a) => args[0] === 'outside' && args.length >= ({ ask: 2, judge: 2, answer: 4, settle: 4 }[args[1]] ?? Infinity)
+  && !/^(--(session|bypass|shown|why|wait)(=|$)|-h$|--help$)/.test(a)
 
 /** Reads the command line into flags, args, command and rest; refuses what it cannot take. */
 function parse(argv) {
@@ -111,7 +125,7 @@ function parse(argv) {
   }
   for (let i = 0; i < (spendWords || quotaWords ? 0 : argv.length); i++) {
     const a = argv[i]
-    if (!a.startsWith('-')) { args.push(a); continue }
+    if (!a.startsWith('-') || isOutsideText(a)) { args.push(a); continue }
     // a flag may come with its value in the same word, as --wave=2, or as "--wave 2" from a shell variable that was not split
     const [, name, joined] = /^--([a-z]+(?:-[a-z]+)*)(?:[=\s]\s*([\s\S]*))?$/.exec(a) ?? []
     if (name && switches.includes(name) && joined === undefined) flags[name] = true
@@ -524,6 +538,8 @@ const commands = {
       ...(quota ? [quotaLine(quota), ...(quota.hold ? ['new work held'] : [])] : []),
       ...(bypasses ? [`bypasses: ${bypasses}`] : []),
       ...(s.pr ? [`pull request: ${prSaid(s.pr)}`] : []),
+      ...(s.scope?.area ? [`your area: ${areaSaid(s.scope)}`] : []),
+      ...[scopeLines(repoKey(s.repoRoot), s.id)].filter(Boolean),
       'tasks:', ...(s.tasks.length ? s.tasks.map((t) => `  ${t.id} [${t.status}] ${t.title}`) : ['  none']),
       'asks:', ...(s.asks.length ? s.asks.map((a) => `  ${a.n}. ${a.text}${a.wave ? ` (wave ${a.wave})` : ''}${a.nowait ? ' (nothing waits on it)' : ''}`) : ['  none']),
       ...((s.questions ?? []).length ? ['questions (lcw question):', ...s.questions.map(questionLine)] : []),
@@ -610,6 +626,10 @@ const commands = {
       if (PROTECTED.includes(top)) fail(`Cannot set ${key} here`)
       // a build's draft pull request, opened before the run is finished, is recorded as finish --pr records one
       const raw = a.slice(i + 1)
+      if (key === 'hours') {
+        if (raw && !(Number(raw) > 0 && Number.isFinite(Number(raw)))) fail(`hours= takes how long the run is expected to take, a number over 0, not "${raw}". Nothing was changed.`)
+        return ['expectHours', raw ? Number(raw) : undefined]
+      }
       const value = key === 'pr' && !isSweep(run.state) ? (raw && raw !== 'null' ? prOf(raw, run.state.repoRoot) : null) : parseValue(raw)
       if (top === 'sweep') checkSweepSetting(run.state, key, value)
       return [key, value]
@@ -1453,7 +1473,12 @@ const commands = {
       if (waitNoted && e instanceof Fail) noteNoMerge(run, waited, e)
       throw e
     }
-    if (w.prs !== 'merged') fail(`The charter's pull request choice is ${PR_CHOICES[w.prs] ?? 'not made yet'}, not merged as it goes, so the sweep merges nothing. Nothing was changed.`)
+    if (w.prs !== 'merged') {
+      // LCW merges nothing in such a sweep, but what was merged on GitHub has landed and is recorded
+      const landed = w.waves.find((x) => x.n === n && !x.empty && !x.merged)
+      if (landed && mergedOnGitHub(run, landed)) return recordLanded(run, w, landed)
+      fail(`The charter's pull request choice is ${PR_CHOICES[w.prs] ?? 'not made yet'}, not merged as it goes, so the sweep merges nothing. Nothing was changed.`)
+    }
     const wave = w.waves.find((x) => x.n === n) || fail(`No wave ${n}. ${wavesOf(w, n)} Nothing was changed.`)
     if (wave.empty) fail(`Wave ${n} shipped with no commits, so it has no pull request to merge. Nothing was changed.`)
     if (wave.merged) fail(`Wave ${n}'s pull request #${wave.pr} is merged already. Nothing was changed.`)
@@ -2195,6 +2220,124 @@ function withLock(dir, fn) {
     lockHeld = null
   }
 }
+
+// The outside check, the areas of open runs, and stuck work
+
+const OUTSIDE_USAGE = `Usage: lcw outside check [--why "<why>"] [--wait]
+  lcw outside ask "<a bare question and the facts>"
+  lcw outside judge "<what the two sides say>"
+  lcw outside answer <point> acted|words|fact|own "<what>" [--shown "<the command, file or page that shows it>"]
+  lcw outside settle <point> stop|carry|words ["<their words>"]
+  lcw outside show [<n>]`
+
+/** The run a session has on record, whatever its status: a paused or finished run's points can still be answered. */
+function boundRun(id) {
+  const dir = id && readJson(sessionFile(home(), id))?.runDir
+  const run = dir ? outside.runAt(dir) : null
+  return run?.state.id && [undefined, null, id].includes(run.state.driver) ? run : null
+}
+
+function wholeSessionId(said, mine) {
+  if (!/^[0-9a-f]{8}$/i.test(said)) return said
+  if (mine?.startsWith(said)) return mine
+  const found = others(mine)?.sessions.filter((s) => s.id.startsWith(said)) ?? []
+  if (found.length === 1) return found[0].id
+  return fail(found.length ? `Several open sessions start with ${said}: give the whole id. Nothing was done.` : `No open session starts with ${said}. Nothing was done.`)
+}
+
+/** Whose records an outside command acts on. Another session's run is never looked for from the folder lcw runs in. */
+function outsideTarget() {
+  const mine = process.env.CLAUDE_CODE_SESSION_ID
+  if (!flags.session || flags.session === mine) return { run: findRun({ sessionId, cwd }) ?? boundRun(sessionId), sessionId }
+  const id = wholeSessionId(flags.session, mine)
+  return { run: boundRun(id), sessionId: id, another: true }
+}
+
+async function checkNow({ another, ...who }) {
+  // a reading this call waited for is not handed to the run's orchestrator, so for another session's run it watches instead
+  const watch = flags.wait && another && who.run
+  const r = await outside.check({ ...who, why: flags.why, wait: !!flags.wait && !watch })
+  if (!r.started) return out(`No check was started: ${r.why}.`)
+  if (!flags.wait) return out(`Check ${r.n} has started and runs by itself: lcw outside show ${r.n} gives it once it has ended.`)
+  if (watch) {
+    const reading = () => readJson(`${outside.placeOf(who)}/outside.json`)?.running
+    for (const end = Date.now() + 8 * 60_000; reading()?.n === r.n && alive(reading().pid) && Date.now() < end;) await new Promise((done) => setTimeout(done, 100))
+  }
+  const said = watch ? outside.show({ ...who, n: r.n }) : r.why ? `Check ${r.n} gave no reading: ${r.why}.` : r.text
+  out(said, '', outside.show(who))
+}
+
+/** Records, as `lcw merge <wave> --pr <pr>` would, a merge the look found on GitHub; only what stops that is said. */
+function recordMerge(run, { wave, pr }) {
+  const say = print
+  print = () => {}
+  try {
+    withLock(run.dir, () => {
+      run.state = loadState(run.paths)
+      held = run
+      rest = [String(wave)]
+      flags.pr = String(pr)
+      commands.merge()
+    })
+  } catch (e) {
+    say(`wave ${wave}: GitHub shows #${pr} merged, and it could not be recorded: ${e.message}`)
+  } finally {
+    print = say
+    held = null
+  }
+}
+
+/** Whether GitHub shows a wave's pull request, or the one --pr names, merged already; false when it cannot be asked. */
+function mergedOnGitHub(run, wave) {
+  const pr = flags.pr === undefined ? wave.pr : prOf(String(flags.pr)).number
+  const root = run.state.repoRoot
+  const repo = pr && githubRepo(root)
+  if (!repo) return false
+  try { return JSON.parse(gh(root, 'pr', 'view', String(pr), '-R', repo, '--json', 'state')).state === 'MERGED' } catch { return false }
+}
+
+Object.assign(commands, {
+  async outside() {
+    const [what, ...words] = rest
+    const text = (from) => words.slice(from).join(' ').trim()
+    const [id, how] = words
+    const complete = {
+      check: true, show: true, handed: !!id, ask: !!text(0), judge: !!text(0),
+      answer: !!(id && how && text(2)), settle: !!(id && how) && (how !== 'words' || !!text(2)),
+    }
+    if (!Object.hasOwn(complete, what ?? '') || !complete[what]) fail(OUTSIDE_USAGE)
+    const who = outsideTarget()
+    if (!who.run && !who.sessionId) fail(NO_RUN)
+    if (what === 'check') return checkNow(who)
+    if (what === 'ask' || what === 'judge') {
+      const r = await outside[what]({ ...who, [what === 'ask' ? 'question' : 'sides']: text(0) })
+      return out(r.ok ? r.text : `No answer: ${r.why}.`)
+    }
+    if (what === 'show') return out(outside.show({ ...who, n: id }))
+    if (what === 'handed') return outside.handed({ ...who, n: id })
+    const r = outside[what]({ ...who, id, how, text: text(2), shown: flags.shown })
+    if (!r.point) fail(r.note)
+    out(r.note)
+  },
+
+  scope() {
+    const run = need()
+    const area = rest.join(' ').trim()
+    if (!area) fail('Usage: lcw scope "<area>" [--folders a,b] [--with <run>] | lcw scope done')
+    const done = area === 'done'
+    const c = done ? scopeEnd() : scopeChange({ area, folders: flags.folders, with: flags.with })
+    change(run, c.note, c.apply)
+    out(...[c.note, !done && scopeLines(repoKey(run.state.repoRoot), run.state.id)].filter(Boolean))
+  },
+
+  stuck() {
+    const run = findRun({ sessionId, cwd })
+    if (!run) return
+    const { marks, merged } = look({ run, now: now() })
+    for (const one of merged) recordMerge(run, one)
+    if (marks.length) out(...marks.map((m) => m.text))
+  },
+})
 
 /** Runs one lcw command line in cwd and gives its exit code; what it prints goes through print. */
 async function exec(argv, dir) {
