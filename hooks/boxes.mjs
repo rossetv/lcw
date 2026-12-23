@@ -465,12 +465,15 @@ const TERMINALS = {
   ],
 }
 
+// It goes inside double quotes on a shell line, so no quote, dollar, backtick, backslash or exclamation mark.
+const TAB_NOTE = 'Tell the person first: this tab opened in their default permission mode, not the mode of the session that opened it. A message from here to a session that skips permission prompts waits there until they approve it.'
+
 /**
  * The command that opens the Whip in a window or tab of its own, in folder; null for a terminal LCW does not know. The
  * shell line goes as an argument, so that only the shell has to be quoted for, not AppleScript too.
  */
 export function openWhipCommand(terminal, folder) {
   if (!Object.hasOwn(TERMINALS, terminal ?? '') || !folder) return null
-  const line = `cd '${String(folder).replaceAll("'", "'\\''")}' && claude "/lcw:whip"`
+  const line = `cd '${String(folder).replaceAll("'", "'\\''")}' && claude "/lcw:whip ${TAB_NOTE}"`
   return ['osascript', ...['on run argv', ...TERMINALS[terminal], 'end run'].flatMap((l) => ['-e', l]), line]
 }
