@@ -33,7 +33,7 @@ The first reply is step 1. After that go where the person leads: if they ask abo
 Build runs in milestones. In each one, workers build their tasks side by side. Then a
 reviewer who never saw the plan checks the code, while the next milestone starts.
 
-  Claude (plans, decides, never codes)
+  Claude (plans, decides, leaves code to agents)
     ├─▶ worker  T1  date filters      ┐  ┌─▶ milestone reviewer ─▶ fixes?
     ├─▶ worker  T2  CSV header order  ├──┤
     └─▶ worker  T3  download button   ┘  └─▶ next milestone
@@ -69,7 +69,7 @@ Sweep  you ─▶ Charter ─▶ Hunt ─▶ Plan ─▶ Build ─▶ Review ─
 ```
 
 ```
-Claude (plans, decides, never codes)
+Claude (plans, decides, leaves code to agents)
   ├─▶ worker  T1  date filters   ┐
   ├─▶ worker  T2  CSV order      ├─▶ milestone reviewer ─▶ fixes? ─▶ next
   └─▶ worker  T3  download       ┘

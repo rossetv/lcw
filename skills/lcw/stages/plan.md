@@ -22,7 +22,7 @@ Each milestone ends with its milestone check, the blind correctness review of it
 
 ## Shape
 
-One orchestrator, you, with its workers, unless there is a stated reason for more: for example workstreams so large and separate that one context cannot hold them. Then each workstream gets the orchestrator agent, with its own workers, under you: a fresh one for each of the workstream's milestones, so that each starts on a clean context, as you do after a checkpoint. Use as many layers as the work needs, no more. No orchestrator writes or reviews code, you included. Agents can be three levels deep below this session by default: orchestrator, workers, their probes.
+One orchestrator, you, with its workers, unless there is a stated reason for more: for example workstreams so large and separate that one context cannot hold them. Then each workstream gets the orchestrator agent, with its own workers, under you: a fresh one for each of the workstream's milestones, so that each starts on a clean context, as you do after a checkpoint. Use as many layers as the work needs, no more. Orchestrators, you included, are strongly advised to leave writing and reviewing code to agents: theirs are the costly models and large contexts. Agents can be three levels deep below this session by default: orchestrator, workers, their probes.
 
 ## Commit convention
 
