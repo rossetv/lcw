@@ -146,7 +146,9 @@ test('an area set by one run is shown to the other run of the repository, and is
   await passes(t.cli, 'scope', 'done')
   assert.doesNotMatch(await theirs(), /the painting/)
   assert.equal(t.state().scope, null)
-  assert.equal((await t.cli('scope')).code, 1)
+  assert.equal(await passes(t.cli, 'scope'), await passes((...a) => cli(a, { ...other, session: 'none', cwd: t.repo }), 'scope').then((all) => all.split('\n').filter((l) => !l.includes('Demo run')).join('\n')))
+  assert.match(await passes(t.cli, 'scope'), /"Glue the kites": has not said its area; no tasks at work, none to come/)
+  assert.match((await cli(['scope'], { home: tmp('home'), cwd: makeRepo(), session: 'none' })).out, /^No other run is open in this repository\./)
   assert.match((await cli(['scope', 'x'], { home: tmp('home'), cwd: makeRepo(), session: 'none' })).out, /No LCW run/)
 })
 

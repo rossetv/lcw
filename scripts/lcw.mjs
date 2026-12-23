@@ -95,7 +95,7 @@ whip start|stop|brief|words|nudge|settle|call|clear is the Whip's own: the one s
 tidy [<runId>] [--all] [--check] removes from this repository's finished runs (with --all, every repository's) the large files in their artifacts that no record of any run names; with --check it only says what would go. Records are never touched.
 outside check [--why "<why>"] [--wait] starts a reader that is brand new and knows only the person's words and the list of the work; --wait prints what it says, with the points. outside ask "<a bare question and the facts>" and outside judge "<what the two sides say>" put one question to such a reader and print its answer. ask, judge and check --wait can take some minutes: run them in the background, or with a ten-minute limit.
 outside answer <point> acted "<what was done>" | words "<the person's words>" | fact "<what is true>" --shown "<the command, file or page that shows it>" | own "<the reason>" records what you did about a point. outside settle <point> stop|carry|words ["<their words>"] records what the person decided; --pressed there is LCW's own, for a press in its box. outside show [<n>] lists the points and their answers, or reading <n> word for word; outside handed <n> is LCW's own. With --session <id> (or its first 8 characters), outside acts on another open session.
-scope "<area>" [--folders a,b] [--with <run>] records the area this run takes, for the other sessions in the repository to see; scope done ends it. An area is an agreement, not a lock. The list of the other runs, here and in status, says how much each has on. After wave add, wave start, task add and req add, a line names at most two open runs with room when this one has at least three waves or tasks open or queued and they at most half as many, once in 30 minutes; nothing waits on it. stuck is LCW's own: it looks for work that is landing, staying, going round or very old. name is LCW's own: it prints the title a run's session is to be renamed to, such as Shop: Luke, or nothing.
+scope "<area>" [--folders a,b] [--with <run>] records the area this run takes, for the other sessions in the repository to see; scope done ends it. An area is an agreement, not a lock. scope alone lists the other open runs of this repository, with their areas and how much each has on, also in a session with no run. The list of the other runs, here and in status, says how much each has on. After wave add, wave start, task add and req add, a line names at most two open runs with room when this one has at least three waves or tasks open or queued and they at most half as many, once in 30 minutes; nothing waits on it. stuck is LCW's own: it looks for work that is landing, staying, going round or very old. name is LCW's own: it prints the title a run's session is to be renamed to, such as Shop: Luke, or nothing.
 In a build, set waits="<why>" records, in a few words the person would understand, what the work waits for, so that it is not raised as stuck; it goes with a stage change, a task set running or waits= with nothing after it.
 set hours=<n> records how long the run is expected to take; hours= takes it away.
 help, -h and --help print this and change nothing. Any other argument starting with "-" is refused. Text such as a ledger line must not start with "-".`
@@ -2385,9 +2385,13 @@ Object.assign(commands, {
   },
 
   scope() {
-    const run = need()
     const area = rest.join(' ').trim()
-    if (!area) fail('Usage: lcw scope "<area>" [--folders a,b] [--with <run>] | lcw scope done')
+    if (!area) {
+      if (flags.folders !== undefined || flags.with !== undefined) fail('Usage: lcw scope "<area>" [--folders a,b] [--with <run>] | lcw scope done | lcw scope')
+      const mine = held || findRun({ sessionId, cwd })
+      return out(scopeLines(repoKey(mainCheckout(mine?.state.repoRoot ?? cwd)), mine?.state.id) || 'No other run is open in this repository.')
+    }
+    const run = need()
     const done = area === 'done'
     const c = done ? scopeEnd() : scopeChange({ area, folders: flags.folders, with: flags.with })
     change(run, c.note, c.apply)
