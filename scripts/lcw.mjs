@@ -1430,6 +1430,10 @@ const commands = {
     if (sub === 'take') {
       const wave = mustRun(waveOf(s) || fail('No wave is open. Nothing was changed.'))
       const wt = wave.worktree && fs.existsSync(wave.worktree) ? wave.worktree : fail(`Wave ${wave.n} has no worktree to merge in. Nothing was changed.`)
+      // the merge --abort below would throw away a resolution nobody has committed yet
+      let merging = true
+      try { git(wt, 'rev-parse', '-q', '--verify', 'MERGE_HEAD') } catch { merging = false }
+      if (merging) fail(`A merge is not finished in ${wt}, wave ${wave.n}'s worktree. Whoever is settling it commits it first, then lcw wave take --wave ${wave.n} again. Nothing was changed.`)
       const running = (wave.tasks ?? []).filter((t) => t.status === 'running')
       // only the wave just before, once it holds everything beneath it, so work reaches each wave through the one before
       followDefault(s)

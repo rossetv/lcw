@@ -153,6 +153,32 @@ test('a take-in that conflicts is undone, and names the worktree and the branch 
   assert.match(fs.readFileSync(`${t.dir}/waves/2/ledger.md`, 'utf8'), /conflicts in b\.txt/, 'the wave\'s ledger keeps that a resolution waits')
 })
 
+test('a take-in run while the conflicted one is still being settled leaves the unfinished merge as it is', async () => {
+  const t = await overlapping()
+  commit(t.wt2, 'b.txt', 'two\n')
+  commit(t.wt1, 'b.txt', 'one, reviewed\n')
+  assert.throws(() => git(t.wt2, 'merge', '--no-ff', '-q', 'lcw/tidy-wave-1'))
+  fs.writeFileSync(`${t.wt2}/b.txt`, 'both\n')
+  git(t.wt2, 'add', 'b.txt')
+  const r = await t.at(2, 'wave', 'take')
+  assert.equal(r.code, 1)
+  assert.equal(fs.readFileSync(`${t.wt2}/b.txt`, 'utf8'), 'both\n')
+  assert.ok(git(t.wt2, 'rev-parse', '--verify', 'MERGE_HEAD'))
+  assert.ok(r.out.includes(t.wt2) && r.out.includes('lcw wave take --wave 2') && !r.out.includes('--bypass'), r.out)
+  git(t.wt2, 'commit', '-q', '--no-edit')
+  assert.equal((await t.at(2, 'wave', 'take')).code, 0)
+})
+
+test('a take-in git refuses over uncommitted changes leaves them in the worktree', async () => {
+  const t = await overlapping()
+  commit(t.wt1, 'b.txt', 'one, reviewed\n')
+  fs.writeFileSync(`${t.wt2}/b.txt`, 'not committed\n')
+  const had = git(t.wt2, 'rev-parse', 'HEAD')
+  assert.equal((await t.at(2, 'wave', 'take')).code, 1)
+  assert.equal(fs.readFileSync(`${t.wt2}/b.txt`, 'utf8'), 'not committed\n')
+  assert.equal(git(t.wt2, 'rev-parse', 'HEAD'), had)
+})
+
 test('an older wave merged straight into a wave in Review leaves the range showing that wave\'s own work only', async () => {
   const t = await three()
   await t.start()
