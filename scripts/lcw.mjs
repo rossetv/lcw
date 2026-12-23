@@ -2029,7 +2029,11 @@ function sinceChecks(s, w) {
 /** The commit lcw wave step "final checks" --at names, which must hold some of the wave's own work. */
 function ranOn(s, w, at) {
   let commit
-  try { commit = git(s.repoRoot, 'rev-parse', '-q', '--verify', `${at}^{commit}`) } catch { fail(`No commit ${at} in this repository. Nothing was changed.`) }
+  // HEAD typed in a worktree means that worktree's head; a folder outside the repository has no say
+  let where = s.repoRoot
+  const gitDir = (d) => git(d, 'rev-parse', '--path-format=absolute', '--git-common-dir')
+  try { if (gitDir(cwd) === gitDir(s.repoRoot)) where = cwd } catch {}
+  try { commit = git(where, 'rev-parse', '-q', '--verify', `${at}^{commit}`) } catch { fail(`No commit ${at} in this repository. Nothing was changed.`) }
   if (isAncestor(s, tipOf(s, w), commit)) return commit
   // the wave's own: past where it was cut, and past what its review range is measured from
   const before = [rangeFrom(s, w).rev, w.base].filter(Boolean).map((b) => `^${b}`)

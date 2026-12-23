@@ -305,6 +305,17 @@ test('--at is turned down for a commit that holds none of the wave\'s commits, o
   assert.deepEqual([t.w(2).step, t.w(2).checked], [null, null])
 })
 
+test('--at HEAD names the head of the worktree it is typed in', async () => {
+  const t = await shipping(1)
+  commit(t.wt, 'b.txt', 'fix\n')
+  const scratch = `${tmp('combined')}/wt`
+  git(t.repo, 'worktree', 'add', '-q', '--detach', scratch, 'lcw/tidy-wave-1')
+  const ran = commit(scratch, 'c.txt', 'only here\n')
+  const r = await cli(['wave', 'step', 'final checks', '--at', '@', '--wave', '1'], { ...t.o, cwd: scratch })
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.state().sweep.waves[0].checked, ran)
+})
+
 test('--at takes the commit a run was on after the wave has moved past it, and names what changed since', async () => {
   const t = await shipping(1)
   const ran = commit(t.wt, 'b.txt', 'fix\n')
