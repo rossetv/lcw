@@ -1984,6 +1984,8 @@ function unrecorded(s, w) {
 /** The wave's own commit that checks run on `commit` covered: where the two part. */
 const coveredBy = (s, w, commit) => git(s.repoRoot, 'merge-base', commit, `refs/heads/${w.branch}`)
 
+const DOCUMENT = /\.(md|mdx|markdown|txt|rst|adoc)$/i
+
 /**
  * The advice where a wave's tip holds changes its final checks did not run on, else null: also where none are on record.
  * A file is named when the tip differs in it both from the wave's commit the checks covered, so that what a combined run
@@ -1994,9 +1996,12 @@ function sinceChecks(s, w) {
   const tip = tipOf(s, w)
   const differ = (from) => git(s.repoRoot, 'diff', '--name-only', '--no-renames', from, tip).split('\n').filter(Boolean)
   const unchecked = new Set(differ(w.checked))
-  const files = differ(w.covered ?? w.checked).filter((f) => unchecked.has(f))
+  const from = w.covered ?? w.checked
+  // code first: five documents named must not hide the one code file behind them
+  const files = differ(from).filter((f) => unchecked.has(f)).sort((a, b) => DOCUMENT.test(a) - DOCUMENT.test(b))
   if (!files.length) return null
-  const named = `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more` : ''}`
+  const short = (c) => git(s.repoRoot, 'rev-parse', '--short', c)
+  const named = `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more (git diff --name-only ${short(from)}..${short(tip)})` : ''}`
   return `Wave ${w.n}'s final checks ran on ${w.checked}, and ${named} changed since. Run them again if code changed; a comment or a merge is no reason.`
 }
 
