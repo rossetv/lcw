@@ -496,6 +496,18 @@ test('session start leaves a live process id in the old session\'s file alone', 
   } finally { claude.kill() }
 })
 
+test('session start takes over a record whose pid a new process has since been given', { skip: process.platform === 'win32' }, async () => {
+  const home = tmp('home')
+  const repo = makeRepo()
+  const claude = fakeClaude()
+  try {
+    fs.mkdirSync(`${home}/sessions`)
+    fs.writeFileSync(`${home}/sessions/a.json`, JSON.stringify({ claudePid: claude.pid, claudeStart: 'an earlier one' }))
+    await hookIn(START_HOOK, { home, cwd: repo, env: { CLAUDE_PID: '4242' }, input: JSON.stringify({ session_id: 'a', cwd: repo }) })
+    assert.equal(readJson(`${home}/sessions/a.json`).claudePid, 4242)
+  } finally { claude.kill() }
+})
+
 test('session start stamps the record with its Claude Code\'s start, and again when the pid was taken over by a new process', { skip: process.platform === 'win32' }, async () => {
   const home = tmp('home')
   const repo = makeRepo()

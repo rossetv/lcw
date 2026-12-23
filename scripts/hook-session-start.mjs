@@ -77,8 +77,11 @@ function noteClaudePid(ids) {
     const session = readJson(file)
     const same = session?.claudePid === claudePid
     if (same && (!claudeStart || session.claudeStart === claudeStart)) continue
-    // a session file whose recorded Claude Code is still running belongs to it (the old id of a resume may be open elsewhere)
-    if (same || !claudeAlive(session?.claudePid)) writeJson(file, { ...session, claudePid, claudeStart })
+    // a session file whose recorded Claude Code is still running belongs to it (the old id of a resume may be open elsewhere);
+    // one whose pid another process has taken since, as the stamp tells, belongs to nobody
+    const alive = !same && claudeAlive(session?.claudePid)
+    const at = alive && session.claudeStart ? processStamp(session.claudePid) : null
+    if (!alive || (at && at !== session.claudeStart)) writeJson(file, { ...session, claudePid, claudeStart })
   }
 }
 
