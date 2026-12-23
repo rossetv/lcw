@@ -701,3 +701,30 @@ test('a wave holding an unlanded wave\'s commits and landed work apart from them
   await land(5)
   assert.deepEqual([await shownBy(t, 2), await shownBy(t, 4)], [['two.txt'], ['four.txt']], 'what wave 5 carried stays shown')
 })
+
+test('a wave started beside an unbuilt one after a later wave landed holds what landed', async () => {
+  const t = await besideThree()
+  commit(t.wts[1], 'b.txt', 'two\n')
+  await t.land(2)
+  await t.cli('wave', 'add', '1')
+  const r = await t.start()
+  assert.equal(r.code, 0, r.out)
+  assert.ok(fs.existsSync(`${/^worktree: (.+)$/m.exec(r.out)[1]}/b.txt`))
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /wave 4 started .*cut from lcw\/tidy, not where wave 1 was cut, at \w+$/m)
+})
+
+test('a wave started after one that lacks landed work is told so, with the take-ins that bring it', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1', '1')
+  await t.start()
+  await t.cli('stage', 'Build')
+  await t.start()
+  const wt2 = t.wt
+  await t.cli('stage', 'Build', '--wave', '2')
+  commit(wt2, 'b.txt', 'two\n')
+  for (const a of [['stage', 'Review'], ['stage', 'Ship'], ['wave', 'step', 'final checks'], ['wave', 'step', 'merging'], ['wave', 'shipped']]) assert.equal((await t.cli(...a, '--wave', '2')).code, 0, a.join(' '))
+  await t.cli('stage', 'Review', '--wave', '1')
+  const r = await t.start()
+  assert.match(r.out, /^Wave 1, the wave before wave 3, has not taken in the latest of wave 2, so wave 3, cut from it, lacks that too\. Run lcw wave take --wave 1 first, then lcw wave take --wave 3\.$/m)
+  assert.ok(!fs.existsSync(`${t.wt}/b.txt`))
+})

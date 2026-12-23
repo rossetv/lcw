@@ -282,11 +282,13 @@ function followDefault(s) {
     git(root, 'branch', '-f', s.branch, ref)
   } catch {}
 }
-/** Where wave start cuts the next wave: from the newest open wave, or beside waves still being planned or built, where the first of them was cut, so half-built work stays out of it until it takes them in. Independent waves are cut from the sweep's branch, which follows the default branch. */
+/** Where wave start cuts the next wave: from the newest open wave, or beside waves still being planned or built, where the first of them was cut, so half-built work stays out of it until it takes them in; from the sweep's branch once that holds something landed since. Independent waves are cut from the sweep's branch, which follows the default branch. */
 function cutFrom(s, open) {
   if (independent(s)) return s.branch
   const beside = unbuiltTail(open)
-  return beside.length ? beside[0].base : takesFrom(s, open.at(-1)?.branch ?? s.branch)
+  if (!beside.length) return takesFrom(s, open.at(-1)?.branch ?? s.branch)
+  const { base } = beside[0]
+  return base && !isAncestor(s, `refs/heads/${s.branch}`, base) ? s.branch : base
 }
 /** What a wave cut after `after` takes in: that open wave's branch, or the sweep's own once that wave has shipped onto it. */
 function takesFrom(s, after) {
@@ -1307,7 +1309,8 @@ const commands = {
       fs.mkdirSync(dir, { recursive: true })
       for (const f of ['plan.md', 'ledger.md']) if (!fs.existsSync(`${dir}/${f}`)) fs.writeFileSync(`${dir}/${f}`, '')
       const besideNames = `wave${beside.length > 1 ? 's' : ''} ${beside.map((x) => x.n).join(', ')}`
-      change(run, `wave ${next.n} started in ${worktree} on ${branch} ${beside.length ? `beside ${besideNames}, still being built, cut from where wave ${beside[0].n} was cut` : `from ${after}`} at ${base}`, (st) => {
+      const cut = from === beside[0]?.base ? `cut from where wave ${beside[0].n} was cut,` : `cut from ${s.branch}, not where wave ${beside[0]?.n} was cut,`
+      change(run, `wave ${next.n} started in ${worktree} on ${branch} ${beside.length ? `beside ${besideNames}, still being built, ${cut}` : `from ${after}`} at ${base}`, (st) => {
         Object.assign(next, {
           status: 'running', branch, stage: 'Plan', stageSince: now(), step: null, round: 0, waiting: false,
           tasks: [], requirements: [], plan: freshPlan(), milestone: null, worktree, after, base, checked: null,
@@ -1323,8 +1326,12 @@ const commands = {
           (st.sweep.early ??= []).push(next.n)
         }
       }, next)
+      // cut from the sweep's branch, it leaves behind what the earlier waves under the unbuilt one have not landed
+      const left = from === s.branch && beside.length ? open.filter((x) => x.status === 'running' && !beside.includes(x) && !isAncestor(s, git(s.repoRoot, 'merge-base', `refs/heads/${x.branch}`, beside[0].base), `refs/heads/${s.branch}`)) : []
       const besideLines = beside.length ? [`beside ${besideNames}, still being built: this wave holds none of ${beside.length > 1 ? 'their' : 'its'} work, and takes it in once ${beside.length > 1 ? 'each is' : 'it is'} built (lcw wave take --wave ${next.n}). The list below shows only what ${beside.length > 1 ? 'they have' : 'it has'} changed so far: ${beside.length > 1 ? 'their plans name' : 'its plan names'} the files ${beside.length > 1 ? 'their' : 'its'} tasks own, which this wave's fixes had better not need either, since a conflict costs time.`] : []
-      out(`wave ${next.n} on ${branch}`, `worktree: ${worktree}`, `plan: ${dir}/plan.md`, ...besideLines, ...changedFiles(s, open), ...unusedAnswers(s))
+      // beside unbuilt waves the lines above say what it holds
+      const behind = independent(s) || beside.length ? null : lagging(s, next)
+      out(`wave ${next.n} on ${branch}`, `worktree: ${worktree}`, `plan: ${dir}/plan.md`, ...besideLines, ...(left.length ? [`nor what ${left.map((x) => `wave ${x.n}`).join(' and ')} ${left.length > 1 ? 'have' : 'has'} not landed, though wave ${beside[0].n} holds it: that comes with wave ${beside[0].n} once it is built.`] : []), ...(behind ? [`${behind.why}, so wave ${next.n}, cut from it, lacks that too. ${behind.how}, then lcw wave take --wave ${next.n}.`] : []), ...changedFiles(s, open), ...unusedAnswers(s))
       return tellPeers(run, 'plan')
     }
     if (sub === 'files') return out(...changedFiles(s, openWaves(s)))
