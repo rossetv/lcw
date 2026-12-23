@@ -15,7 +15,7 @@ import { clearPlace, judgeMachine, leftoverLines, measureLeftovers, readMachine 
 import { holds, privateFile, privateValues } from './leaks.mjs'
 import { findRun } from './runs.mjs'
 import { home, readJson, readText, writeAtomic, writeJson } from './store.mjs'
-import { claudeSaid, eachLine, personSaid } from './transcript.mjs'
+import { claudeSaid, eachLine, eachSaid, matcher, personSaid } from './transcript.mjs'
 import { COMMIT_MS, aboutRuns, alike, bothEnds, heaviest, judgeSession, lookPart, others, quoted, readCommits, readSession, repoOf, standing } from './whip-watch.mjs'
 
 const MIN = 60_000
@@ -362,14 +362,7 @@ function answer({ sessionId, args: [n, how] }) {
 /** The person's own words in a session, newest last, from its whole transcript. */
 export function wordsIn(file, { since = 0, most = 60 } = {}) {
   const out = []
-  const whole = eachLine(file, (line) => {
-    if (!line.includes('"human"') && !line.includes('"bridge"') && !line.includes('LCW: the person') && !line.includes('"answers"')) return
-    try {
-      const row = JSON.parse(line)
-      const at = Date.parse(row.timestamp)
-      if (at >= since) for (const text of personSaid(row)) out.push({ at, text })
-    } catch {}
-  })
+  const whole = eachSaid(file, (s) => { if (s.at >= since) out.push(s) })
   return whole ? out.slice(-most) : null
 }
 
@@ -424,14 +417,14 @@ function words({ sessionId, args: [word, ...find] }) {
   // a session may read what the person told the Whip, so that it need not take the Whip's word for it: that, and not the rest
   if (word === 'whip' && !isWhip(read(), sessionId) && !find.join(' ').trim()) refuse('Give some of the words the Whip passed on, as in: lcw whip words whip "the laptop is theirs". What else the person told it is not for this session.')
   const s = word === 'whip' ? { file: transcript(read().session) ?? refuse('There is no Whip.') } : heard(word ?? '')
-  const about = find.join(' ').toLowerCase()
+  const about = find.join(' ').trim()
   const said = wordsIn(s.file, { most: Infinity })
   if (!said) refuse('Its transcript could not be read to the end, so what the person said there is not known. Say nothing of it.')
-  const all = said.filter((w) => !about || w.text.toLowerCase().includes(about))
+  const all = about ? said.filter(matcher(about, { search: true })) : said
   const earlier = all.length - 60
   return [
     ...(earlier > 0 ? [`(${earlier} earlier ones are left out: give some of the words to find them)`] : []),
-    ...all.slice(-60).map((w) => `${when(w.at)} ${quoted(w.text, Infinity)}`),
+    ...all.slice(-60).map((w) => `${when(w.at)} ${quoted(w.text, Infinity)}${w.pressed ? ', pressed' : ''}${w.question ? ` to the question ${quoted(w.question, Infinity)}` : ''}`),
   ].join('\n') || 'nothing found'
 }
 

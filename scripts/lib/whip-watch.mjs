@@ -11,13 +11,13 @@ import { saidTwice } from '../../lib/outside.mjs'
 import { holding } from '../../lib/stuck.mjs'
 import { newCommits, wrongPublished } from './leaks.mjs'
 import { placeOf } from './outside.mjs'
-import { openPieces, saidIn, scrub, sweepWords } from './outside-file.mjs'
+import { openPieces, scrub, sweepWords } from './outside-file.mjs'
 import { open } from './runs.mjs'
 import { areaSaid } from './scopes.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { claudeStarts, liveSessions, owners, processes, runFolders } from './share.mjs'
 import { home, mainCheckout, readJson, readText } from './store.mjs'
-import { added, bare, commandsOf, resultsOf, waits } from './transcript.mjs'
+import { added, bare, commandsOf, resultsOf, saidIn, waits } from './transcript.mjs'
 
 const MIN = 60_000
 const HOUR = 60 * MIN

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { repoKey, runsDir, sessionFile, runPaths } from '../../lib/key.mjs'
 import { home, readJson, readText, writeJson, mainCheckout } from './store.mjs'
 import { listRuns } from './runs.mjs'
-import { eachLine, personSaid, resultsOf } from './transcript.mjs'
+import { eachLine, eachSaid, matcher, resultsOf, saidOn } from './transcript.mjs'
 
 const ROOM = 600_000 // characters, well under one reader's window
 const LONG = 1500 // a message is never cut shorter than this to make room
@@ -98,60 +98,6 @@ export const scrub = (text) => hideNamed(SECRETS.reduce((t, rx) => t.replace(rx,
   .replace(BEARER, '$1(removed)'))
   .replace(MIXED, (found) => (found.split(/[+=]/).every((part) => WORDS.test(part)) ? found : '(removed)'))
 
-// the boxes' own sentences, each giving the button and the question in the parts that make them up
-const BOXES = [
-  /the person pressed "([\s\S]+)" on (the box for the run [\s\S]+?) \([\w-]+\)(, which was paused at the usage mark)/,
-  /the person pressed (Resume) on (the box for the unfinished run [\s\S]+?) \([\w-]+\)( of this repository)/,
-  /the person pressed (Fix it) on (the box saying their spend check is failing[\s\S]*? times in a row)/,
-  /the person pressed (Discuss it) on (LCW's cleanup box for this repository)/,
-]
-
-/** What a press on LCW's box was, from the prompt LCW made of it: the button and the question it answered. */
-function pressOf(text) {
-  const answered = /answered ask \d+ of the run [\s\S]*?\), "([\s\S]*)", by pressing an option on LCW's box: "([\s\S]*)"\. LCW has recorded/.exec(text)
-  if (answered) return { text: answered[2], question: answered[1] }
-  for (const box of BOXES) {
-    const found = box.exec(text)
-    if (found) return { text: found[1], question: found.slice(2).join('') }
-  }
-  // a label or a question may hold `" on ` itself: with two of them nobody can say where the label ends
-  const quoted = text.split('" on ').length === 2 && /the person pressed "([\s\S]+)" on ([\s\S]+?)\.?$/.exec(text)
-  if (quoted) return { text: quoted[1], question: quoted[2] }
-  return { text, question: '' }
-}
-
-/** The person's words in one transcript row, each as { text, pressed, question }; a dialog's also with what it offered. */
-export function saidIn(row) {
-  const sent = row.type === 'attachment' && row.attachment?.type === 'queued_command' ? row.attachment : null
-  const origin = (sent ?? row).origin
-  const content = sent ? sent.prompt : row.message?.content
-  // a slash command with words after it is the person's own request, though it arrives wrapped in tags
-  if (origin?.kind === 'human' || origin?.kind === 'bridge') {
-    const raw = typeof content === 'string' ? content : (Array.isArray(content) ? content : []).map((b) => b?.text ?? '').join('\n')
-    const name = /<command-name>([^<]*)<\/command-name>/.exec(raw)?.[1]
-    const args = /<command-args>([\s\S]*?)<\/command-args>/.exec(raw)?.[1].trim()
-    if (name && args && raw.trimStart().startsWith('<command-')) return [{ text: `${name} ${args}`, pressed: false }]
-  }
-  const said = personSaid(row)
-  if (!said.length) return []
-  const answers = row.type === 'user' ? row.toolUseResult?.answers : null
-  if (answers && typeof answers === 'object') {
-    const asked = row.toolUseResult.questions ?? []
-    return Object.entries(answers).map(([question, answer]) => {
-      const options = asked.find((q) => q.question === question)?.options ?? []
-      const labels = options.map((o) => o.label)
-      // several picks come joined; words typed instead of a pick match no label
-      const pressed = labels.includes(answer) || String(answer).split(', ').every((a) => labels.includes(a))
-      return { text: String(answer), pressed, question, offered: options.map((o) => `${o.label} ${o.description ?? ''}`).join(' ') }
-    })
-  }
-  if (origin?.kind !== 'plugin') return said.map((text) => ({ text, pressed: false }))
-  if (origin.name === 'lcw' && origin.asUser) return said.map((text) => ({ text, pressed: true, question: '' }))
-  return said.map((text) => ({ ...pressOf(text), pressed: true }))
-}
-
-const worth = (line) => line.includes('"human"') || line.includes('"bridge"') || line.includes('LCW: the person') || line.includes('"answers"') || line.includes('"asUser"')
-
 /** The repository's main checkout, its worktrees, and those its runs used. */
 function rootsOf(root, runs) {
   const roots = new Set([root])
@@ -186,11 +132,8 @@ function readWords(file, session, was, roots) {
       const cwd = parse(line)?.cwd
       if (typeof cwd === 'string') ours = within(cwd, roots)
     }
-    if (ours === false || !worth(line)) return
-    const row = parse(line)
-    const at = Date.parse(row?.timestamp)
-    if (!at) return
-    try { for (const s of saidIn(row)) words.push({ at, session, text: scrub(s.text), pressed: s.pressed, ...(s.question ? { question: scrub(s.question) } : {}) }) } catch {}
+    if (ours === false) return
+    try { for (const s of saidOn(line)) words.push({ at: s.at, session, text: scrub(s.text), pressed: s.pressed, ...(s.question ? { question: scrub(s.question) } : {}) }) } catch {}
   }, next)
   // until a row says where the session ran, nothing is kept and the file is read again
   return ours === undefined ? { words: [], was } : { words: ours ? words : [], was: { next, ours } }
@@ -271,26 +214,11 @@ function gather(repoRoot, mine = new Set()) {
   return { words: all, runs, roots }
 }
 
-const bare = (text) => String(text).toLowerCase().replace(/['’‘`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-
 /** The latest message of the person that holds the quote, or null: { at, text, pressed, question? }. */
 export function findWords(repoRoot, quote) {
-  const parts = String(quote).split(/\.{3,}|…/).map(bare).filter(Boolean)
-  if (!parts.length) return null
-  const short = parts.join(' ').split(' ').length < 3
   let words = []
   try { words = gather(repoRoot).words } catch {}
-  const holds = (w) => {
-    const text = ` ${bare(w.text)} `
-    if (short) return text.trim() === parts.join(' ')
-    let from = 0
-    return parts.every((p) => {
-      const i = text.indexOf(` ${p} `, from)
-      from = i + p.length + 1
-      return i >= 0
-    })
-  }
-  const found = words.findLast(holds)
+  const found = words.findLast(matcher(quote))
   return found ? { at: new Date(found.at).toISOString(), text: found.text, pressed: !!found.pressed, ...(found.question ? { question: found.question } : {}) } : null
 }
 
@@ -307,13 +235,7 @@ function bothEnds(text, room) {
 /** The person's latest messages in one session, oldest first, the newest kept when the room is short. */
 export function latestWords({ transcript, room }) {
   const lines = []
-  eachLine(transcript, (line) => {
-    if (!worth(line)) return
-    const row = parse(line)
-    const at = Date.parse(row?.timestamp)
-    if (!at) return
-    try { for (const s of saidIn(row)) lines.push(`- ${stamp(at)}: ${scrub(said(s))}`) } catch {}
-  })
+  eachSaid(transcript, (s) => lines.push(`- ${stamp(s.at)}: ${scrub(said(s))}`))
   const kept = []
   let used = 0
   for (const line of lines.reverse()) {

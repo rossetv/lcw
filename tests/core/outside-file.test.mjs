@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmp, makeRepo } from './helpers.mjs'
 import { repoKey, runPaths } from '../../lib/key.mjs'
-import { buildFile, findWords, latestWords, openPieces, saidIn, scrub } from '../../scripts/lib/outside-file.mjs'
+import { buildFile, findWords, latestWords, openPieces, scrub } from '../../scripts/lib/outside-file.mjs'
+import { saidIn } from '../../scripts/lib/transcript.mjs'
 
 const NOW = Date.parse('2026-03-10T12:00:00Z')
 const iso = (hoursAgo) => new Date(NOW - hoursAgo * 3600_000).toISOString()

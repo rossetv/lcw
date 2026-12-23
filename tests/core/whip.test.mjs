@@ -363,6 +363,20 @@ test('a session may read what the person told the Whip by giving some of it, how
   assert.doesNotMatch(out, /holiday/)
 })
 
+test('the words of a press, of a slash command and of a paste are found, over a line break too', () => {
+  world()
+  const row = (content, origin, when) => add(log(SHOP), { type: 'user', timestamp: at(when), origin, message: { content } })
+  row('Go (b)', { kind: 'plugin', name: 'lcw', asUser: true }, NOON)
+  row('<command-name>/lcw:lcw</command-name>\n<command-args>fix every item\nof the export backlog</command-args>', { kind: 'human' }, NOON)
+  row('LCW: the person pressed "sell it all" on Which part.', { kind: 'plugin', name: 'other' }, NOON)
+  row('<pasted_content id="1">the old price list</pasted_content id="1">\nuse this one', { kind: 'human' }, NOON)
+  const find = (text) => run('words', { args: ['22222222', text] }).out
+  assert.match(find('go (b)'), /"Go \(b\)", pressed/)
+  assert.match(find('every item of the export'), /\/lcw:lcw fix every item of the export backlog/)
+  assert.equal(find('sell it all'), 'nothing found')
+  assert.match(find('price list'), /\[pasted text: the old price list \[end of pasted text\] use this one/)
+})
+
 test('the brief counts the wakes that led to something, and the lessons for LCW', () => {
   world()
   write(nextFile(home), { wake: { id: 1, kinds: ['waiting'], text: 'x' } })

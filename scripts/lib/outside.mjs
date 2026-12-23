@@ -11,10 +11,10 @@ import { runningFor } from '../../lib/stuck.mjs'
 import { alive } from './awake.mjs'
 import { atMark, gateHolds, readUsage, sessionMark } from './gate.mjs'
 import { readMoney } from './money.mjs'
-import { buildFile, findWords, saidIn, scrub } from './outside-file.mjs'
+import { buildFile, findWords, scrub } from './outside-file.mjs'
 import { readSessionQuota } from './quota-session.mjs'
 import { appendLedger, home, loadState, mainCheckout, readJson, readText, writeAtomic, writeJson } from './store.mjs'
-import { added, eachLine } from './transcript.mjs'
+import { added, around, eachSaid, matcher } from './transcript.mjs'
 
 const HOUR = 36e5
 const DAY = 24 * HOUR
@@ -23,7 +23,6 @@ const SPARE_MS = 2 * 60_000 // for putting the file together, before the reader'
 const MOST_A_DAY = 12
 const LOWEST = [2, 1, 353] // the first Claude Code known to run such a reader
 const POLL_MS = 100
-const LONG_MESSAGE = 2000
 const OLD_FILE = 3 * DAY
 
 const texts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../outside')
@@ -446,50 +445,13 @@ export async function judgePoint({ run, sessionId, id, at, killMs }) {
 
 // The answers
 
-const bare = (text) => String(text).toLowerCase().replace(/['’‘`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-
-/** What the person wrote in one session, the latest that is, or holds, one of these quotes: as findWords gives it. */
+/** What the person wrote in one session, the latest that holds one of these quotes: as findWords gives it. */
 function saidTo(session, quotes) {
-  const wanted = quotes.map((q) => q.split(/\.{3,}|…/).map(bare).filter(Boolean)).filter((parts) => parts.length)
-  const holds = (text) => wanted.some((parts) => (parts.join(' ').split(' ').length < 3 ? text === parts.join(' ')
-    : parts.reduce((from, part) => { const i = from < 0 ? -1 : ` ${text} `.indexOf(` ${part} `, from); return i < 0 ? -1 : i + part.length + 1 }, 0) >= 0))
+  const wanted = quotes.map((q) => matcher(q))
   const file = transcriptOf(session)?.file
   let found = null
-  if (file) eachLine(file, (line) => {
-    if (!line.includes('"origin"') && !line.includes('"answers"')) return
-    try {
-      const row = JSON.parse(line)
-      for (const { text, pressed, question } of saidIn(row)) if (holds(bare(text))) found = { at: iso(Date.parse(row.timestamp)), text: scrub(text), pressed, ...(question && { question: scrub(question) }) }
-    } catch {}
-  })
-  return found
-}
-
-/**
- * A message too long to keep whole: every place a part of the quote stands, with the sentences round it, so that a
- * "do not" just before it is never lost.
- */
-function around(text, quote) {
-  const words = [...text.matchAll(/[\p{L}\p{N}'’‘`]+/gu)].map((m) => ({ word: bare(m[0]), from: m.index, to: m.index + m[0].length })).filter((w) => w.word)
-  const bounds = [0, ...[...text.matchAll(/[.!?]+\s+|\n+/g)].map((m) => m.index + m[0].length), text.length]
-  const spans = []
-  for (const part of quote.split(/\.{3,}|…/).map(bare).filter(Boolean).map((p) => p.split(' '))) {
-    words.forEach((first, i) => {
-      if (!part.every((w, j) => words[i + j]?.word === w)) return
-      const last = words[i + part.length - 1]
-      const before = bounds.findLastIndex((b) => b <= first.from)
-      const after = bounds.findIndex((b) => b >= last.to)
-      // text with no full stops has no sentences to go by
-      spans.push([Math.max(bounds[Math.max(0, before - 1)], first.from - 1500), Math.min(bounds[Math.min(bounds.length - 1, after + 1)], last.to + 500)])
-    })
-  }
-  const joined = []
-  for (const [from, to] of spans.sort((a, b) => a[0] - b[0])) {
-    if (joined.length && from <= joined.at(-1)[1]) joined.at(-1)[1] = Math.max(joined.at(-1)[1], to)
-    else joined.push([from, to])
-  }
-  if (!joined.length) return text
-  return `${joined[0][0] ? '[...] ' : ''}${joined.map(([from, to]) => text.slice(from, to).trim()).join(' [...] ')}${joined.at(-1)[1] < text.length ? ' [...]' : ''}`
+  if (file) eachSaid(file, (s) => { if (wanted.some((held) => held(s))) found = s })
+  return found && { at: iso(found.at), text: scrub(found.text), pressed: found.pressed, ...(found.question && { question: scrub(found.question) }) }
 }
 
 /**
@@ -502,7 +464,7 @@ function personWords(who, ...quotes) {
   try { const root = rootOf(who); found.push(...quotes.map((q) => findWords(root, q))) } catch {}
   if (caller && caller !== who.sessionId) try { found.push(saidTo(caller, quotes)) } catch {}
   const latest = found.filter(Boolean).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0]
-  return latest ? { ...latest, text: latest.text.length > LONG_MESSAGE ? around(latest.text, quotes[0]) : latest.text } : null
+  return latest ? { ...latest, text: around(latest.text, quotes[0]) } : null
 }
 
 const pointOf = (s, id) => s.points.find((p) => p.id === String(id ?? '').trim().toUpperCase())

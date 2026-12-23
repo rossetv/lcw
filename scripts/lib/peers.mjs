@@ -2,15 +2,15 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { isOpenWave } from '../../lib/banner.mjs'
-import { sessionFile } from '../../lib/key.mjs'
+import { repoKey, runsDir, sessionFile } from '../../lib/key.mjs'
 import { whipDir } from '../../lib/whip.mjs'
 import { drivenElsewhere, listRuns } from './runs.mjs'
-import { scrub, saidIn } from './outside-file.mjs'
+import { scrub } from './outside-file.mjs'
 import { areaSaid, howToShare, loadOf, quoted } from './scopes.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { claudeStarts, currentRecord, processes } from './share.mjs'
-import { home, readJson } from './store.mjs'
-import { eachLine } from './transcript.mjs'
+import { home, mainCheckout, readJson, readText } from './store.mjs'
+import { added, eachSaid, matcher, PASTES, PASTE_STARTS } from './transcript.mjs'
 import { others } from './whip-watch.mjs'
 
 const ENDING = {
@@ -96,83 +96,127 @@ export function roomHint({ run, sessionId, now }) {
   }
 }
 
-const plain = (text) => String(text).toLowerCase().replace(/['’‘`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
-
-/** Whether a message holds the words quoted; under three words only the whole message counts. */
-function holds(quote) {
-  const parts = String(quote).split(/\.{3,}|…/).map(plain).filter(Boolean)
-  const short = parts.join(' ').split(' ').length < 3
-  return (message) => {
-    const text = ` ${plain(message)} `
-    if (short) return !!parts.length && text.trim() === parts.join(' ')
-    let from = 0
-    return parts.every((p) => {
-      const i = text.indexOf(` ${p} `, from)
-      from = i + p.length + 1
-      return i >= 0
-    })
+/** Whether a session in this folder works in the repository; a folder that is gone is told by the nearest one above it. */
+function inRepository(root) {
+  const known = new Map()
+  const trees = listRuns(runsDir(home(), repoKey(root))).flatMap(({ state }) => [state.worktree, ...(state.sweep?.waves ?? []).map((w) => w.worktree)]).filter(Boolean)
+  const look = (cwd) => {
+    let dir = cwd
+    while (!fs.existsSync(dir) && dir !== path.dirname(dir)) dir = path.dirname(dir)
+    if (dir !== cwd && trees.some((tree) => cwd === tree || cwd.startsWith(`${tree}/`))) return true
+    return mainCheckout(dir) === root
+  }
+  return (cwd) => {
+    if (typeof cwd !== 'string' || !cwd) return false
+    if (!known.has(cwd)) known.set(cwd, look(cwd))
+    return known.get(cwd)
   }
 }
 
-/** The transcripts of the sessions named by id or name, or by a part of one: an open session first, else an ended one. */
-function sessionsNamed(word) {
-  const want = word.toLowerCase()
-  const open = others('')?.sessions ?? [] // '' is nobody: a session asking finds its own words too
-  const names = readJson(`${whipDir(home())}/names.json`) ?? {}
-  const projects = `${process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`}/projects`
-  const ended = () => {
-    const found = []
-    for (const dir of fs.readdirSync(projects)) {
-      let files = []
-      try { files = fs.readdirSync(`${projects}/${dir}`) } catch {}
-      for (const file of files) if (file.endsWith('.jsonl')) found.push({ id: file.slice(0, -6), name: names[file.slice(0, -6)], file: `${projects}/${dir}/${file}` })
-    }
-    return found
+/** The folder a session last worked in, from the end of its transcript. */
+function folderOf(file) {
+  for (const line of added(file, 0, 1024 * 1024).lines.reverse()) {
+    if (line.includes('"cwd"')) try { const { cwd } = JSON.parse(line); if (cwd) return cwd } catch {}
   }
-  const byId = (s) => s.id === word || (word.length >= 4 && s.id.startsWith(word))
-  const whole = (s) => byId(s) || s.name === word
-  let hits = open.filter(whole)
-  if (hits.length) return hits
-  const all = ended()
-  hits = all.filter(whole)
-  if (hits.length) return hits
-  return [open, all].map((list) => list.filter((s) => String(s.name ?? '').toLowerCase().includes(want))).find((list) => list.length) ?? []
-}
-
-/** The person's own words in a transcript row. A plugin's prompt counts only where it is LCW's report of a press, and then only what was pressed. */
-function ownWords(row) {
-  const origin = (row.type === 'attachment' ? row.attachment : row)?.origin
-  if (row.isSidechain) return []
-  if (origin?.kind !== 'plugin') return saidIn(row)
-  const content = row.message?.content
-  const raw = typeof content === 'string' ? content : (content ?? []).map((b) => b?.text ?? '').join('\n')
-  if (origin.name !== 'lcw' || !(origin.asUser || raw.startsWith('LCW: the person '))) return []
-  // a press LCW's report cannot be taken apart for would bring the report's own words with it
-  return saidIn(row).filter((s) => origin.asUser || !s.text.startsWith('LCW:'))
+  return null
 }
 
 /**
- * The latest message the person typed or pressed in the session named that holds the quote:
- * { found: { at, text, pressed, question?, where, session } }, else { why }.
+ * The transcripts of the sessions named by id or name, or by a part of one: an open session first, else an ended one.
+ * Of several that fit, those of this repository; one of the sessions that ask (`mine`) only when no other fits.
  */
-export function wordsFrom(word, quote) {
+function sessionsNamed(word, mine, here) {
+  const want = word.toLowerCase()
+  const open = others('')?.sessions ?? [] // '' is nobody: the session that asks is told when it names itself
+  const names = readJson(`${whipDir(home())}/names.json`) ?? {}
+  const projects = `${process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`}/projects`
+  const all = []
+  for (const dir of fs.readdirSync(projects)) {
+    let files = []
+    try { files = fs.readdirSync(`${projects}/${dir}`) } catch {}
+    for (const file of files) if (file.endsWith('.jsonl')) all.push({ id: file.slice(0, -6), name: names[file.slice(0, -6)], file: `${projects}/${dir}/${file}` })
+  }
+  const whole = (s) => s.id === word || (word.length >= 4 && s.id.startsWith(word)) || s.name === word
+  const part = (s) => String(s.name ?? '').toLowerCase().includes(want)
+  for (const fits of [whole, part]) {
+    const found = [open, all].map((list) => list.filter(fits))
+    const theirs = found.map((list) => list.filter((s) => !mine.includes(s.id)))
+    const several = new Set(theirs.flat().map((s) => s.id)).size > 1
+    const hits = (several ? theirs.map((list) => list.filter((s) => here(folderOf(s.file)))) : []).concat(theirs, found).find((list) => list.length)
+    if (hits) return hits
+  }
+  return []
+}
+
+// words that agree, or answer, without saying to what
+const BARE = new Set(('yes yeah yep yup y ye no nope nah n ok okay okey k kk sure please go goes ahead do does it its that thats this these those them so all both good fine great perfect '
+  + 'right correct exactly agreed agree approve approved approval lgtm proceed continue carry on start begin thanks thank you now then nice cool sounds looks is are and just very well yours i we im me my to with have '
+  + 'can may let lets the a b c d option number one two three first second third course of absolutely definitely indeed done for ill allow allowed confirm confirmed accept accepted').split(' '))
+const saysNothing = (text) => {
+  const words = String(text).replace(PASTES, ' ').replace(/^\s*\/\S+/, '').toLowerCase().replace(/['’‘`]/g, '').match(/[\p{L}\p{N}]+/gu) ?? []
+  return (words.length < 2 && words.join('').length < 12) || words.every((w) => BARE.has(w) || /^\d+$/.test(w))
+}
+const REFUSED = /^\s*(?:(?:no|nope|nah)(?:\s+thanks?(?:\s+you)?)?|not (?:now|yet)|never|cancel|stop|wait|later|something else|none of (?:these|them|those))\s*[.!]*\s*$/i
+const refused = ({ text, pressed }) => REFUSED.test(text) || (pressed && /^\s*(?:no|nope|nah)\s*[,.:;!(–—-]/i.test(text))
+
+const ASK_OPEN_MS = 24 * 3600_000
+
+/** The run whose approval box held this button when the session pressed it, as { title, asked }, from the runs' ledgers; null when that cannot be told. */
+function approvalBox(root, session, said) {
+  const held = []
+  for (const { dir, state } of listRuns(runsDir(home(), repoKey(root)))) {
+    let asked = null
+    for (const line of (readText(`${dir}/ledger.md`) ?? '').split('\n')) {
+      const [, at, what] = /^- (\S+) (approval asked.*|approved by the person's own words.*|stage: .*)$/.exec(line) ?? []
+      if (!at || Date.parse(at) > said.at) continue
+      asked = what.startsWith('approval asked') ? { at: Date.parse(at), what: what.slice('approval asked'.length).replace(/^: /, '').trim() } : null
+    }
+    // with no labels given the box has one button, Go
+    const offered = asked && said.at - asked.at < ASK_OPEN_MS && (asked.what && !asked.what.startsWith('(') ? asked.what.includes(said.text) : said.text === 'Go')
+    if (offered) held.push({ title: String(state.title ?? state.id), asked: asked.what, own: state.driver === session })
+  }
+  const own = held.filter((one) => one.own)
+  return own.length === 1 ? own[0] : held.length === 1 ? held[0] : null
+}
+
+/** What keeps words of the person from approving work, or null; a press on an approval box gets the question of that box. */
+function against(said, { root, session, here }) {
+  if (!here(said.cwd)) return { why: 'those words are another repository\'s, and are not taken for work in this one', hidden: true }
+  if (said.pressed && said.box === 'reply') {
+    const box = refused(said) ? null : approvalBox(root, session, said)
+    if (!box) return { why: `that is the button ${quoted(said.text)} on a box of LCW's, and no approval box that offered it as a yes can be found, so it approves no work` }
+    said.question = `Is this what you want built? The approval box of the run ${quoted(box.title, 200)}${box.asked ? `, which offered: ${box.asked}` : ''}`
+    return null
+  }
+  if (said.box === 'other') return { why: `that is the button ${quoted(said.text)} on a box of LCW's that approves no work` }
+  if (said.question) return refused(said) ? { why: `they answered ${quoted(said.text)}, which says no, to the question ${quoted(said.question, 300)}` } : null
+  return saysNothing(said.text) ? { why: `${quoted(said.text)} says nothing on its own, and no question or box shows what it answered; give words of theirs that name the work` } : null
+}
+
+/**
+ * The latest message the person typed or pressed in the session named that holds the quote and can approve work of
+ * this run's repository: { found: { at, text, pressed, question?, where } }, else { why }.
+ */
+export function wordsFrom(word, quote, { repoRoot, mine }) {
   try {
-    const sessions = sessionsNamed(word)
+    const root = mainCheckout(repoRoot)
+    const here = inRepository(root)
+    const sessions = sessionsNamed(word, mine, here)
     if (sessions.length !== 1) return { why: sessions.length ? `more than one session is ${quoted(word)}: ${sessions.map((s) => s.id).join(', ')}` : `no session is ${quoted(word)}` }
     const [{ id, file }] = sessions
-    const match = holds(quote)
-    let found = null
-    const read = eachLine(file, (line) => {
-      try {
-        const row = JSON.parse(line)
-        const at = Date.parse(row.timestamp)
-        for (const s of ownWords(row)) {
-          if (at && match(s.text)) found = { at: new Date(at).toISOString(), text: scrub(s.text), pressed: !!s.pressed, ...(s.question ? { question: scrub(s.question) } : {}), where: file, session: id }
-        }
-      } catch {}
-    })
-    if (!read) return { why: 'its transcript could not be read to the end' }
-    return found ? { found } : { why: `nothing the person typed or pressed there holds ${quoted(quote)}` }
+    if (mine.includes(id)) return { why: `${quoted(word)} is this session itself, whose approval is asked with lcw approval` }
+    const [holds, near] = [matcher(quote), matcher(quote, { search: true })]
+    const all = []
+    let pasted = false
+    if (!eachSaid(file, (s) => { if (holds(s)) all.push(s); else pasted ||= s.text.includes(PASTE_STARTS) && here(s.cwd) && near(s) })) return { why: 'its transcript could not be read to the end' }
+    let last = null
+    for (const said of all.reverse()) {
+      const no = against(said, { root, session: id, here })
+      if (!no) return { found: { at: new Date(said.at).toISOString(), text: scrub(said.text), pressed: !!said.pressed, ...(said.question ? { question: scrub(said.question) } : {}), where: file } }
+      last ??= no
+    }
+    if (last) return { why: last.hidden ? last.why : scrub(last.why) }
+    return { why: `${pasted ? 'only text the person pasted there holds' : 'nothing the person typed or pressed there holds'} ${quoted(quote)}` }
   } catch {
     return { why: 'its transcript could not be read' }
   }

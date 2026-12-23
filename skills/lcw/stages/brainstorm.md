@@ -103,9 +103,9 @@ If they choose something else, the run you started is named for the wrong change
 
 A typed reply counts, a number or their own words, because typing it is a deliberate answer. So does a press on LCW's box, which sends Go or Something else as their reply at once; Yes, but waits in their prompt for the change they type. A Something else sent from the box says no more than that: ask what they want instead. Never put the approval in a question dialog, where one key press on a preselected answer would approve the whole run.
 
-A run started only to take a share of work the person already asked for in another session needs no approval of its own: its playback says which share, in their words from there, and `lcw approval --from <session> "<some of their words>"` records it (it finds the words among what they typed or pressed there and prints the whole message). For anything their words do not cover, ask as always.
+A run started only to take a share of work the person already asked for in another session needs no approval of its own: its playback says which share, in their words from there, and `lcw approval --from <session> "<some of their words>"` prints the whole message those words stand in, with the question it answered. If it covers this work, the same command with `--for "<the share, as you understand it>"` records it as the approval, and the run carries on at once, without waiting for an answer. For anything their words do not cover, ask as always; `lcw approval` also takes a mistaken record back.
 
-Send nothing else until they answer. If something you learn meanwhile changes the playback, send the whole playback again with what changed marked, not a note beside the old one.
+Once you have asked, send nothing else until they answer. If something you learn meanwhile changes the playback, send the whole playback again with what changed marked, not a note beside the old one.
 
 If they correct something, fix it, play back what changed, and ask again. When they approve, write their approval into brainstorm.md, then:
 

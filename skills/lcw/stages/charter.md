@@ -102,7 +102,7 @@ It takes Go labels, `--recommend` and `--meaning` as in Brainstorm. Run it again
 
 A typed reply counts, a number or their own words, and so does a press on LCW's box, as in Brainstorm. Never put the approval in a question dialog, where one key press on a preselected answer would approve the whole sweep. Send nothing else until they answer. If something you learn meanwhile changes the playback, send the whole playback again with what changed marked.
 
-A run started only to take a share of work the person already asked for in another session needs no approval of its own: its charter says which share, in their words from there, and `lcw approval --from <session> "<some of their words>"` records it (it finds the words among what they typed or pressed there and prints the whole message). For anything their words do not cover, ask as always.
+A run started only to take a share of work the person already asked for in another session needs no approval of its own: its charter says which share, in their words from there, and `lcw approval --from <session> "<some of their words>"` prints the whole message those words stand in, with the question it answered. If it covers this work, the same command with `--for "<the share, as you understand it>"` records it as the approval, and the run carries on without waiting. For anything their words do not cover, ask as always; `lcw approval` also takes a mistaken record back.
 
 If they correct something, fix it, play back what changed, and ask again. If they choose something else, this run is named for the wrong work: `lcw stop` it, then `lcw start` a new run for what they pick (with `--shape sweep` only if it is a sweep again).
 
