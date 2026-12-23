@@ -19,7 +19,7 @@ A session's own records ("the ledger explains it", "the person approved it") are
 
 ## Starting and stopping
 
-`lcw whip start`, then say in two or three lines who you watch, and that they can add private words for you to guard to the file it names. Then have the first look answer the job's question for each session at work.
+`lcw whip start`, then say in two or three lines who you watch, and that they can add private words for you to guard to the file it names. When that output is too long, Claude Code saves it to a file and shows you only its beginning: read the file whole, since the person's words are in it. Then have the first look answer the job's question for each session at work.
 
 `lcw whip stop` when they say stop, and give them what it prints. You also stop at this session's usage mark, 75% of the week, until they say "run up to N%".
 
