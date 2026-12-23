@@ -6,6 +6,7 @@ import path from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { idName, runPaths } from '../../lib/key.mjs'
+import { untold, wanderingNote } from '../../lib/outside.mjs'
 import { runningFor } from '../../lib/stuck.mjs'
 import { alive } from './awake.mjs'
 import { atMark, gateHolds, readUsage, sessionMark } from './gate.mjs'
@@ -341,7 +342,8 @@ export async function check({ run = null, sessionId, why = '', wait = false, now
     if (!got.n) return { started: false, why: got.why }
     if (!wait) return { started: true, n: got.n }
     const { text, why: failed } = await ended(who, got.n, clockFrom(now), killMs)
-    return { started: true, n: got.n, text, ...(failed && { why: failed }) }
+    const reason = recordOf(placeOf(who)).checks.find((c) => c.n === got.n)?.wandering
+    return { started: true, n: got.n, text: reason == null ? text : `${text}\n\n${wanderingNote(reason)}`, ...(failed && { why: failed }) }
   } catch (e) { return { started: false, why: oneLine(e.message) } }
 }
 
@@ -422,7 +424,12 @@ export async function readNow({ run, sessionId, n, killMs }) {
       id: `P${record.points.length + 1 + i}`, n, text: p.text, again: record.points.some((x) => x.id === p.again) ? p.again : null, raisedAt: iso(at), answer: null, person: null,
     }))
     record.points.push(...raised)
-    if (whole && got.line) record.whole = { at: iso(at), line: `${ran < DAY ? `${Math.floor(ran / HOUR)} hours in` : `Day ${Math.floor(ran / DAY) + 1}`}: ${got.line}`, ran }
+    if (whole && got.line) {
+      // the reason goes to the session, and the card says only what the session was told
+      const reason = /^[\W_]*wandering(?![a-z0-9])[\W_]*(.*?)["”]?$/i.exec(got.line)?.[1]
+      if (reason != null) own.wandering = reason
+      record.whole = { at: iso(at), line: `${ran < DAY ? `${Math.floor(ran / HOUR)} hours in` : `Day ${Math.floor(ran / DAY) + 1}`}: ${reason != null ? 'wandering. I told it to finish what is open and end.' : got.line}`, ran, n, wandering: reason }
+    }
     // a caller that still waits prints it; one that was cut off gets it as any other reading
     if (!alive(own.waiter)) record.ready.push(n)
     note(run, record, entry.kind === 'check'
@@ -596,7 +603,7 @@ export function show({ run = null, sessionId, n } = {}) {
   }
   const lines = []
   if (s.off) lines.push(`No outside checks: ${s.off}.`)
-  if (s.whole) lines.push(s.whole.line)
+  if (s.whole && !untold(s)) lines.push(s.whole.line)
   let open = false
   for (const p of s.points) {
     lines.push(`${p.id} (reading ${p.n}${p.again ? `, ${p.again} again` : ''}): ${p.text}`)

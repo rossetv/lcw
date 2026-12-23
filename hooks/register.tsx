@@ -1765,7 +1765,7 @@ async function tellOutside($: EngineInterface, run: Run, o: Outside, now: number
       if (text === null) continue
       const check = o.record?.checks?.find((c) => c.n === n)
       const points = (o.record?.points ?? []).filter((p) => p.n === n || p.id === check?.point)
-      return say(readingPrompt({ root: $.plugin.root, n, text, points, kind: check?.kind ?? 'check' }), async () => {
+      return say(readingPrompt({ root: $.plugin.root, n, text, points, kind: check?.kind ?? 'check', wandering: check?.wandering }), async () => {
         o.kept.given = [...o.kept.given, n].slice(-50)
         await saveOutside($, o)
         await hand(n)

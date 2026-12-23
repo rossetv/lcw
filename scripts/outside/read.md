@@ -33,5 +33,5 @@ Up to three POINT lines, the worst first, each clear to someone who reads only t
 [whole]
 Then, always:
 
-RUN: <your answer to 6 for the person, under 15 words, such as "good work, two pieces left." or "wandering: most of it goes on a rule you never set.">
+RUN: <your answer to 6 for the person, under 15 words, such as "good work, two pieces left." When it wanders, begin with "wandering:" and give the reason, as in "wandering: most of it goes on a rule you never set.">
 [/whole]

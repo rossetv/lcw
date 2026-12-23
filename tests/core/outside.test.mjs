@@ -5,6 +5,7 @@ import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { HOUR, until, world } from './outside-kit.mjs'
+import { longRunLine, readingPrompt } from '../../lib/outside.mjs'
 import { answer, ask, check, handed, judge, parse, placeOf, runAt, settle, show } from '../../scripts/lib/outside.mjs'
 
 const MODULE = fileURLToPath(new URL('../../scripts/lib/outside.mjs', import.meta.url))
@@ -215,6 +216,40 @@ test('at 5 hours, at 20 and each further 24 a check also answers for the whole r
   assert.equal(await asked(45), true)
   assert.equal(await asked(50), false)
   assert.match(w.record().whole.line, /^Day 2: /)
+})
+
+test('a run found wandering reads as told so on its card, once the session has been handed the reading', async () => {
+  const w = world()
+  const at = async (hours, run, wait) => {
+    w.save({ createdAt: Date.now() - hours * HOUR - 60_000 })
+    w.work('task 1: done')
+    w.says(`Kites, twice over.\n\nRUN: ${run}`)
+    const who = { run: runAt(w.run.dir), sessionId: 's1' }
+    if (wait) return check({ ...who, wait: true })
+    const { n } = await check(who)
+    await until(() => !w.record().running)
+    return { n }
+  }
+  const { n } = await at(50, '**Wandering** - most of it goes on a rule you never set.')
+  assert.equal(w.record().whole.line, 'Day 3: wandering. I told it to finish what is open and end.')
+  assert.equal(longRunLine(w.record()), null)
+  assert.doesNotMatch(show(w.who), /I told it/)
+  const prompt = readingPrompt({ root: '/plug', n, text: 'x', points: [], kind: 'check', wandering: w.record().checks[0].wandering })
+  assert.match(prompt, /wandering: most of it goes on a rule you never set\. Start nothing new/)
+  handed({ ...w.who, n })
+  assert.equal(longRunLine(w.record()), 'Day 3: wandering. I told it to finish what is open and end.')
+  assert.match(show(w.who), /I told it/)
+
+  // a caller that waits is handed the reading by what it prints, so that says it
+  const waited = await at(70, 'WANDERING: glue', true)
+  assert.match(waited.text, /^Kites, twice over\.\n\n[\s\S]*wandering: glue\. Start nothing new/)
+  assert.match(longRunLine(w.record()), /: wandering\. I told it/)
+
+  for (const [hours, run] of [[95, 'good work, no longer wandering.'], [120, 'not wandering: two pieces left.'], [145, 'done']]) {
+    const { text } = await at(hours, run, true)
+    assert.equal(text, 'Kites, twice over.')
+    assert.ok(w.record().whole.line.endsWith(`: ${run}`), run)
+  }
 })
 
 test('a session with no run is read too, its records kept by its id', async () => {
