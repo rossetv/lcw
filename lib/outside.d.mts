@@ -1,0 +1,34 @@
+export interface OutsidePoint {
+  id: string; n: number; text: string; again: string | null; raisedAt?: string
+  answer?: { how: 'acted' | 'words' | 'fact' | 'own'; text: string; shown?: string; found?: unknown; at: string } | null
+  person?: { how: 'stop' | 'carry' | 'words'; text?: string; at: string } | null
+}
+/** outside.json. */
+export interface OutsideState {
+  checks?: { n: number; kind: 'check' | 'ask' | 'judge'; why?: string; startedAt: string; endedAt?: string | null; ok?: boolean; usd?: number; ledgerBytes?: number }[]
+  points?: OutsidePoint[]
+  running?: { pid: number; n: number; at: string } | null
+  ready?: number[]
+  whole?: { at: string; line: string } | null
+  off?: string | null
+}
+export interface DueFacts {
+  now?: number; status?: string; stage?: string; shape?: string; atMark?: boolean
+  /** Time the run was at work since the last check. */
+  workedMs: number
+  ledgerBytes: number
+  complaint?: { at: number } | null
+  failedTwice?: string | null
+}
+export function outsideDue(state: OutsideState | null | undefined, facts: DueFacts): { why: string } | null
+export function isComplaint(text: string | null | undefined): boolean
+export function failedTwice(ledgerText: string | null | undefined, since?: number): string | null
+export function readingPrompt(args: { root: string; n: number; text: string; points?: { id: string; text: string }[]; kind: 'check' | 'judge' }): string
+export function saidTwice(state: OutsideState | null | undefined): OutsidePoint | null
+export interface OfferFacts {
+  whipLive?: boolean; shape?: string; stage?: string; approvedAt?: string | number | null; expectLong?: boolean
+  runningMs?: number; runsAtWork?: number
+  dismissed?: ('run' | 'several')[]
+}
+export function offerDue(facts: OfferFacts): 'long' | 'several' | null
+export function longRunLine(state: OutsideState | null | undefined, now?: number): string | null
