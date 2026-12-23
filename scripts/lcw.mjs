@@ -177,7 +177,7 @@ const offerRoom = (run) => {
 function approvedElsewhere(run) {
   const quote = rest.join(' ').trim()
   if (!quote) fail('Usage: lcw approval --from <session> "<some of the person\'s words>" [--for "<the share of the work, as you understand it>"]')
-  const { found, why } = wordsFrom(flags.from, quote, { repoRoot: run.state.repoRoot, mine: [sessionId, run.state.driver].filter(Boolean) })
+  const { found, why, passed: skipped } = wordsFrom(flags.from, quote, { repoRoot: run.state.repoRoot, mine: [sessionId, run.state.driver].filter(Boolean) })
   if (!found) fail(`approval not taken: ${why}. Nothing was recorded. Ask the person (lcw approval).`)
   const share = String(flags.for ?? '').replace(/\s+/g, ' ').trim()
   const { later, ...words } = found
@@ -186,7 +186,8 @@ function approvedElsewhere(run) {
   const shown = [`${said.at.slice(0, 16).replace('T', ' ')} UTC, ${where}:`,
     ...said.text.split('\n').map((line) => `  > ${line}`),
     ...(said.question ? [`  to the question: ${quoted(said.question, Infinity)}`] : []),
-    ...(later ? [`After it they typed or pressed ${later} more there, not shown here: one of them may take this back or change it, so if in doubt ask them (lcw approval).`] : [])]
+    ...(later ? [`After it they typed or pressed ${later} more there, not shown here: one of them may take this back or change it, so if in doubt ask them (lcw approval).`] : []),
+    ...(skipped ? [`Newer messages of theirs holding these words were passed over (${skipped.count}), so this may be about something else. The newest of them: ${skipped.why}.`] : [])]
   if (!share) {
     return out(`the person's words of ${shown[0]}`, ...shown.slice(1), 'Nothing is recorded yet.',
       `If these words cover this work: lcw approval --from ${shellWord(flags.from)} ${shellWord(quote)} --for "<the share, as you understand it>"`,

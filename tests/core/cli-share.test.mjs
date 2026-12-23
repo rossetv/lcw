@@ -62,6 +62,12 @@ test('says how many messages the person sent after the one shown, as one may tak
   assert.match(await passes(t, 'approval', '--from', 'aaaa1111', 'you have my go'), /they typed or pressed 2 more there/)
 })
 
+test('says that newer messages holding the words were passed over for the older one shown', async () => {
+  const { t, session } = await world()
+  session('aaaa1111-other', [dialog('Shall we mend the export?', 'Yes'), typed('yes')])
+  assert.match(await passes(t, 'approval', '--from', 'aaaa1111', 'yes'), /were passed over \(1\)/)
+})
+
 test('words quoted out of a "do not" come back with it', async () => {
   const { t, session } = await world()
   session('aaaa1111-other', [typed('Do not delete the old thumbnails folder'), typed('I do not say you have my go for this')])

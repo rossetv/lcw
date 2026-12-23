@@ -217,11 +217,12 @@ export function wordsFrom(word, quote, { repoRoot, mine }) {
       if (holds(s)) all.push({ ...s, upTo: total })
       else pasted ||= s.text.includes(PASTE_STARTS) && here(s.cwd) && near(s)
     })) return { why: 'its transcript could not be read to the end' }
-    let last = null
+    let last = null, passed = 0
     for (const said of all.reverse()) {
       const no = against(said, { root, session: id, here })
-      if (!no) return { found: { at: new Date(said.at).toISOString(), text: scrub(said.text), pressed: !!said.pressed, later: total - said.upTo, ...(said.question ? { question: scrub(said.question) } : {}), where: file } }
+      if (!no) return { found: { at: new Date(said.at).toISOString(), text: scrub(said.text), pressed: !!said.pressed, later: total - said.upTo, ...(said.question ? { question: scrub(said.question) } : {}), where: file }, ...(last ? { passed: { count: passed, why: last.hidden ? last.why : scrub(last.why) } } : {}) }
       last ??= no
+      passed++
     }
     if (last) return { why: last.hidden ? last.why : scrub(last.why) }
     return { why: `${pasted ? 'only text the person pasted there holds' : 'nothing the person typed or pressed there holds'} ${quoted(quote)}` }
