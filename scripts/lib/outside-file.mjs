@@ -98,12 +98,25 @@ export const scrub = (text) => hideNamed(SECRETS.reduce((t, rx) => t.replace(rx,
   .replace(BEARER, '$1(removed)'))
   .replace(MIXED, (found) => (found.split(/[+=]/).every((part) => WORDS.test(part)) ? found : '(removed)'))
 
+// the boxes' own sentences, each giving the button and the question in the parts that make them up
+const BOXES = [
+  /the person pressed "([\s\S]+)" on (the box for the run [\s\S]+?) \([\w-]+\)(, which was paused at the usage mark)/,
+  /the person pressed (Resume) on (the box for the unfinished run [\s\S]+?) \([\w-]+\)( of this repository)/,
+  /the person pressed (Fix it) on (the box saying their spend check is failing[\s\S]*? times in a row)/,
+  /the person pressed (Discuss it) on (LCW's cleanup box for this repository)/,
+]
+
 /** What a press on LCW's box was, from the prompt LCW made of it: the button and the question it answered. */
 function pressOf(text) {
   const answered = /answered ask \d+ of the run [\s\S]*?\), "([\s\S]*)", by pressing an option on LCW's box: "([\s\S]*)"\. LCW has recorded/.exec(text)
   if (answered) return { text: answered[2], question: answered[1] }
-  const pressed = /the person pressed "?([^"\n]+?)"? on ([\s\S]+?)(?:\.\s|\.$)/.exec(text)
-  if (pressed) return { text: pressed[1], question: pressed[2].replace(/ \([\w-]+\)/, '') }
+  for (const box of BOXES) {
+    const found = box.exec(text)
+    if (found) return { text: found[1], question: found.slice(2).join('') }
+  }
+  // a label or a question may hold `" on ` itself: with two of them nobody can say where the label ends
+  const quoted = text.split('" on ').length === 2 && /the person pressed "([\s\S]+)" on ([\s\S]+?)\.?$/.exec(text)
+  if (quoted) return { text: quoted[1], question: quoted[2] }
   return { text, question: '' }
 }
 
@@ -394,6 +407,14 @@ export function openPieces(run, now) {
   ].sort((x, y) => x.since - y.since)
 }
 
+/** A ledger answer's question and words; ['', ''] where the line could be parted more than one way. */
+function parted(line, asked) {
+  const known = asked.map((a) => a.q).filter((q) => line.startsWith(`${q} A: `)).sort((a, b) => b.length - a.length)[0]
+  if (known) return [known, line.slice(known.length + 4)]
+  const parts = line.split(' A: ')
+  return parts.length === 2 ? parts : ['', '']
+}
+
 /** The blocks of the work part: [{ name, lines, cut }], the higher `cut` left out first when the room is short. */
 function work(run, now) {
   const ledger = entries(run.paths.ledger, now)
@@ -419,7 +440,10 @@ function work(run, now) {
   const asked = []
   for (const { at, text } of ledger) {
     let m
-    if ((m = /^answered: Q: ([\s\S]*?) A: ([\s\S]*)/.exec(text))) answered.push({ at, q: m[1], line: `- ${stamp(at)}: answered "${m[2]}" to: ${m[1]}` })
+    if ((m = /^answered: (Q: ([\s\S]*))/.exec(text))) {
+      const [q, a] = parted(m[2], asked)
+      answered.push({ at, q, line: `- ${stamp(at)}: answered ${q ? `"${a}" to: ${q}` : m[1]}` })
+    }
     else if ((m = /^ask(?:, nothing waits)?: ([\s\S]*)/.exec(text))) asked.push({ at, q: m[1] })
   }
   for (const q of run.state.questions ?? []) {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmp, makeRepo } from './helpers.mjs'
 import { repoKey, runPaths } from '../../lib/key.mjs'
-import { buildFile, findWords, latestWords, openPieces, scrub } from '../../scripts/lib/outside-file.mjs'
+import { buildFile, findWords, latestWords, openPieces, saidIn, scrub } from '../../scripts/lib/outside-file.mjs'
 
 const NOW = Date.parse('2026-03-10T12:00:00Z')
 const iso = (hoursAgo) => new Date(NOW - hoursAgo * 3600_000).toISOString()
@@ -354,4 +354,40 @@ test('a session with no run is told by its commits and files, never by what it s
   assert.match(text, /- fix: straighten the shelf/)
   assert.match(text, /- shelf\.js/)
   assert.doesNotMatch(text, /splendidly/)
+})
+
+const pressRow = (content) => saidIn({ type: 'user', timestamp: iso(1), origin: { kind: 'plugin', name: 'lcw' }, message: { content } })[0]
+
+test('a press keeps its whole label, though it holds " on " or quotes, and the question is what follows', () => {
+  for (const [label, question] of [['keep the glue on the red ones', 'Which glue stays?'], ['say "go" now', 'Which word. Short or long?']]) {
+    const got = pressRow(`LCW: the person pressed "${label}" on ${question}`)
+    assert.deepEqual([got.text, got.question], [label, question])
+  }
+})
+
+test('a press that could be split two ways is kept whole', () => {
+  for (const line of ['LCW: the person pressed "say "go" on green" on Which word.', 'LCW: the person pressed Keep it on top on Which lid.']) {
+    const got = pressRow(line)
+    assert.deepEqual([got.text, got.question], [line, ''])
+  }
+})
+
+test('a press on a box names the box, though the run\'s title holds " on " and a full stop', () => {
+  const title = 'Kites v2. Glue on paper (draft)'
+  const paused = pressRow(`LCW: the person pressed "Raise on this run" on the box for the run ${title} (r1), which was paused at the usage mark. LCW has set this session's mark.`)
+  assert.deepEqual([paused.text, paused.question], ['Raise on this run', `the box for the run ${title}, which was paused at the usage mark`])
+  const resumed = pressRow(`LCW: the person pressed Resume on the box for the unfinished run ${title} (r1) of this repository. LCW has made this session take it over.`)
+  assert.deepEqual([resumed.text, resumed.question], ['Resume', `the box for the unfinished run ${title} of this repository`])
+  const spend = pressRow('LCW: the person pressed Fix it on the box saying their spend check is failing: the command has failed 3 times in a row. It said: no.')
+  assert.deepEqual([spend.text, spend.question], ['Fix it', 'the box saying their spend check is failing: the command has failed 3 times in a row'])
+})
+
+test('an answer in the ledger is parted from its question only where there is one way to part them', () => {
+  const { repo } = world()
+  const run = makeRun(repo, {}, [entry(3, 'ask: Which plan A: glue or tape?'), entry(2, 'answered: Q: Which plan A: glue or tape? A: tape it'),
+    entry(1, 'answered: Q: Lid A: or B? A: the second')])
+  const { text } = build(repo, run)
+  assert.match(text, /answered "tape it" to: Which plan A: glue or tape\?\n/)
+  assert.match(text, /answered Q: Lid A: or B\? A: the second\n/)
+  assert.match(text, /Still open:\n- none/)
 })
