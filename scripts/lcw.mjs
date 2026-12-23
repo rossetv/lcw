@@ -53,7 +53,7 @@ const COMMAND_FLAGS = {
   outside: ['shown', 'why'], scope: ['folders', 'with'],
 }
 // flags that take no value
-const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'], tidy: ['check', 'all'], outside: ['wait'] }
+const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'], tidy: ['check', 'all'], outside: ['wait', 'pressed'] }
 const MUTATING = ['stage', 'set', 'task', 'req', 'ask', 'answer', 'question', 'approval', 'mark', 'pause', 'resume', 'stop', 'finish', 'worktree', 'take', 'abandon', 'hunt', 'wave', 'merge', 'scope']
 // commands that name their run by its id, rather than acting on the run this session drives
 const BY_ID = ['take', 'abandon']
@@ -91,7 +91,7 @@ worktree --in <folder> and wave start --in <folder> name another folder, by its 
 whip start|stop|brief|words|nudge|settle|call|note|clear is the Whip's own: the one session the person set to watch the others (the lcw:whip skill). Its texts come on standard input, in a quoted here-document.
 tidy [<runId>] [--all] [--check] removes from this repository's finished runs (with --all, every repository's) the large files in their artifacts that no record of any run names; with --check it only says what would go. Records are never touched.
 outside check [--why "<why>"] [--wait] starts a reader that is brand new and knows only the person's words and the list of the work; --wait prints what it says, with the points. outside ask "<a bare question and the facts>" and outside judge "<what the two sides say>" put one question to such a reader and print its answer. ask, judge and check --wait can take some minutes: run them in the background, or with a ten-minute limit.
-outside answer <point> acted "<what was done>" | words "<the person's words>" | fact "<what is true>" --shown "<the command, file or page that shows it>" | own "<the reason>" records what you did about a point. outside settle <point> stop|carry|words ["<their words>"] records what the person decided. outside show [<n>] lists the points and their answers, or reading <n> word for word; outside handed <n> is LCW's own. With --session <id> (or its first 8 characters), outside acts on another open session.
+outside answer <point> acted "<what was done>" | words "<the person's words>" | fact "<what is true>" --shown "<the command, file or page that shows it>" | own "<the reason>" records what you did about a point. outside settle <point> stop|carry|words ["<their words>"] records what the person decided; --pressed there is LCW's own, for a press in its box. outside show [<n>] lists the points and their answers, or reading <n> word for word; outside handed <n> is LCW's own. With --session <id> (or its first 8 characters), outside acts on another open session.
 scope "<area>" [--folders a,b] [--with <run>] records the area this run takes, for the other sessions in the repository to see; scope done ends it. An area is an agreement, not a lock. stuck is LCW's own: it looks for work that is landing, staying, going round or very old.
 set hours=<n> records how long the run is expected to take; hours= takes it away.
 help, -h and --help print this and change nothing. Any other argument starting with "-" is refused. Text such as a ledger line must not start with "-".`
@@ -107,7 +107,7 @@ let spendWords, quotaWords, command, rest, sessionId, cwd
 
 /** A person's or a session's words after `outside ask` and the like may start with "-". */
 const isOutsideText = (a) => args[0] === 'outside' && args.length >= ({ ask: 2, judge: 2, answer: 4, settle: 4 }[args[1]] ?? Infinity)
-  && !/^(--(session|bypass|shown|why|wait)(=|$)|-h$|--help$)/.test(a)
+  && !/^(--(session|bypass|shown|why|wait|pressed)(=|$)|-h$|--help$)/.test(a)
 
 /** Reads the command line into flags, args, command and rest; refuses what it cannot take. */
 function parse(argv) {
@@ -2267,10 +2267,8 @@ async function checkNow({ another, ...who }) {
   out(said, '', outside.show(who))
 }
 
-/** Records, as `lcw merge <wave> --pr <pr>` would, a merge the look found on GitHub; only what stops that is said. */
+/** Records, as `lcw merge <wave> --pr <pr>` would, a merge the look found on GitHub, and says what that says. */
 function recordMerge(run, { wave, pr }) {
-  const say = print
-  print = () => {}
   try {
     withLock(run.dir, () => {
       run.state = loadState(run.paths)
@@ -2280,9 +2278,8 @@ function recordMerge(run, { wave, pr }) {
       commands.merge()
     })
   } catch (e) {
-    say(`wave ${wave}: GitHub shows #${pr} merged, and it could not be recorded: ${e.message}`)
+    out(`wave ${wave}: GitHub shows #${pr} merged, and it could not be recorded: ${e.message}`)
   } finally {
-    print = say
     held = null
   }
 }
@@ -2315,7 +2312,7 @@ Object.assign(commands, {
     }
     if (what === 'show') return out(outside.show({ ...who, n: id }))
     if (what === 'handed') return outside.handed({ ...who, n: id })
-    const r = outside[what]({ ...who, id, how, text: text(2), shown: flags.shown })
+    const r = outside[what]({ ...who, id, how, text: text(2), shown: flags.shown, pressed: !!flags.pressed })
     if (!r.point) fail(r.note)
     out(r.note)
   },

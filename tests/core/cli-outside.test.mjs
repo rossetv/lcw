@@ -157,6 +157,7 @@ test('stuck records a merge made on GitHub in a sweep of either kind, and LCW me
     const r = await cli(['stuck'], { ...t.o, env: gh.env })
     assert.equal(r.code, 0, r.out)
     assert.doesNotMatch(r.out, /landing|could not/, prs)
+    assert.match(r.out, /wave 1[^\n]*#12[\s\S]*nothing is queued/, prs)
     const [wave] = t.state().sweep.waves
     assert.deepEqual([wave.merged, wave.status], [true, 'shipped'], prs)
     assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /wave 1 merged/, prs)
@@ -175,4 +176,12 @@ test('stuck prints a mark for what is still not merged, once, and merge still me
   assert.equal(r.code, 1, r.out)
   assert.match(r.out, /the sweep merges nothing/)
   assert.ok(!gh.calls().some((c) => /^pr (merge|ready)/.test(c)), gh.calls().join('\n'))
+})
+
+test('--pressed, which LCW\'s box gives, is taken by settle', async () => {
+  const env = claude()
+  const t = await begin('kites', { env })
+  await passes(t.cli, 'outside', 'check', '--wait')
+  assert.match(await passes(t.cli, 'outside', 'settle', 'P1', 'carry', '--pressed'), /Recorded: P1/)
+  assert.equal(readJson(`${t.dir}/outside/outside.json`).points[0].person.text, '')
 })
