@@ -21,7 +21,7 @@ const KILL_MS = 4 * 60_000
 const SPARE_MS = 2 * 60_000 // for putting the file together, before the reader's own time starts
 const MOST_A_DAY = 12
 const LOWEST = [2, 1, 353] // the first Claude Code known to run such a reader
-const POLL_MS = 300
+const POLL_MS = 100
 
 const texts = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../outside')
 const PROMPT = 'Do the job the text you were given describes in its first section, on the rest of that text. Reply with the answer only.'
@@ -173,7 +173,7 @@ const tidy = (text) => oneLine(text).replace(/^[*_`]+|[*_`]+$/g, '').trim()
 const empty = (text) => /^[\W_]*(none|nothing|n\/a)?[\W_]*$/i.test(text)
 
 /** Takes the lines meant for this script out of a reading: { text, points: [{ text, again }], line }. The rest stays word for word. */
-function parse(said) {
+export function parse(said) {
   const prose = []
   const found = []
   let open = null // the fixed line whose sentence may go on in the next one
@@ -206,7 +206,8 @@ const partsOf = (text, whole) => text.replace(/^\[whole\]\n([\s\S]*?)^\[\/whole\
 function forReader({ id, raisedAt, text, answer, person }) {
   const given = person?.how === 'words' ? { how: 'words', text: person.text, at: person.at, question: text }
     : answer?.how === 'words' ? { how: 'words', ...answer.found }
-      : answer?.how === 'fact' ? { how: 'fact', text: answer.text, shown: answer.shown, at: answer.at } : null
+      : answer?.how === 'fact' ? { how: 'fact', text: answer.text, shown: answer.shown, at: answer.at }
+        : answer?.how === 'acted' ? { how: 'acted', at: answer.at } : null
   return { id, at: raisedAt, text, answer: given }
 }
 
@@ -430,6 +431,7 @@ export function answer({ run = null, sessionId, id, how, text, shown, now = Date
     if (!pointOf(record, id)) return { point: null, note: noPoint(record, id), second: false }
     let found = null
     if (how === 'words') try { found = findWords(rootOf(who), said) } catch {}
+    if (found?.text.length > 2000) found.text = said // a long paste: the quote itself, which stands in it
     const proof = String(shown ?? '').trim()
     const own = how === 'own' || (how === 'words' && !found) || (how === 'fact' && !proof)
     const given = { how: own ? 'own' : how, text: said, ...(own && how !== 'own' && { as: how }), ...(proof && { shown: proof }), ...(found && { found }), at: iso(now) }
