@@ -1555,7 +1555,7 @@ const mainIdle = () => !S.turnRunning && !S.compacting && !S.carry && !S.owed &&
 // The session driving a run takes the name lcw gives it, only while idle and over no draft: looked at again after the command.
 async function nameSelf($: EngineInterface) {
   const run = S.run
-  if (!run || !['running', 'paused'].includes(run.state.status)) return
+  if (!run || !['running', 'paused', 'with-you'].includes(run.state.status)) return
   const id = await $.session.id()
   if (run.state.driver !== id) return
   const of = `${id} ${run.runDir}`
