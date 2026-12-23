@@ -1,5 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { tmp, makeRepo, git } from './helpers.mjs'
+import { look } from '../../scripts/lib/stuck.mjs'
 import { runningFor, marks } from '../../lib/stuck.mjs'
 
 const T0 = Date.parse('2026-01-05T08:00:00Z')
@@ -97,4 +100,61 @@ test('a build is watched by its own stage', () => {
   const state = { shape: 'build', status: 'running', stage: 'Ship', createdAt: T0, stageSince: T0, asks: [] }
   assert.equal(due(state, 1.5)[0].text, 'This run has been landing for 1 h 30.')
   assert.deepEqual(due({ ...state, asks: [{ n: 1, at: T0 }] }, 1.5), [])
+})
+
+// A run folder and a repository whose origin is a made-up GitHub one, with a sweep's wave branch in it.
+function landingRun({ pr = null, ...more } = {}) {
+  const root = makeRepo()
+  git(root, 'remote', 'add', 'origin', 'git@github.com:made-up/thing.git')
+  git(root, 'branch', 'lcw/made-up-wave-1')
+  const dir = tmp('stuck-run')
+  const state = sweep([wave(1, { branch: 'lcw/made-up-wave-1', pr })], { repoRoot: root, ...more })
+  state.sweep.into = 'main'
+  const run = { dir, state, paths: { ledger: `${dir}/ledger.md` } }
+  return { run, tip: git(root, 'rev-parse', 'HEAD'), file: () => JSON.parse(fs.readFileSync(`${dir}/stuck.json`, 'utf8')) }
+}
+const github = (answer) => {
+  const calls = []
+  const gh = (cwd, ...a) => { calls.push(a.join(' ')); if (answer instanceof Error) throw answer; return JSON.stringify(answer) }
+  return { gh, calls }
+}
+const mergedInto = (base, head) => ({ number: 7, state: 'MERGED', baseRefName: base, headRefOid: head })
+
+test('a wave merged elsewhere is reported as merged, gives no mark, and GitHub is asked once', () => {
+  const { run, tip, file } = landingRun()
+  const { gh, calls } = github([mergedInto('main', tip)])
+  assert.deepEqual(look({ run, now: T0 + 1.5 * H, gh }), { marks: [], merged: [{ wave: 1, pr: 7 }] })
+  assert.deepEqual(file().marks, [])
+  assert.deepEqual(look({ run, now: T0 + 1.7 * H, gh }), { marks: [], merged: [] })
+  assert.equal(calls.length, 1)
+  assert.match(calls[0], /--head lcw\/made-up-wave-1 --state merged/)
+})
+
+test('a merge into another branch, or of less than the wave now holds, leaves the mark', () => {
+  for (const answer of [(tip) => mergedInto('lcw/elsewhere', tip), () => mergedInto('main', '0'.repeat(40)), (tip) => ({ ...mergedInto('main', tip), state: 'OPEN' })]) {
+    const { run, tip } = landingRun({ pr: 7 })
+    const found = look({ run, now: T0 + 1.5 * H, gh: github(answer(tip)).gh })
+    assert.deepEqual([kinds(found.marks), found.merged], [['1 landing'], []])
+  }
+})
+
+test('when GitHub cannot be asked the mark stands and is kept until it no longer holds', () => {
+  const { run, file } = landingRun()
+  const { gh } = github(new Error('no network'))
+  const [mark] = look({ run, now: T0 + 1.5 * H, gh }).marks
+  assert.equal(mark.text, 'Wave 1 has been landing for 1 h 30.')
+  assert.deepEqual(look({ run, now: T0 + 2 * H, gh }).marks, [])
+  assert.deepEqual(file().marks.map((m) => [m.text, m.at]), [['Wave 1 has been landing for 2 h.', at(1.5)]])
+  run.state.sweep.waves[0].status = 'shipped'
+  look({ run, now: T0 + 2.5 * H, gh })
+  assert.deepEqual(file().marks, [])
+})
+
+test('a broken stuck.json is started again', () => {
+  const { run, file } = landingRun()
+  for (const broken of ['{"seen":', '{"seen":null,"marks":{}}', 'null']) {
+    fs.writeFileSync(`${run.dir}/stuck.json`, broken)
+    assert.equal(look({ run, now: T0 + 1.5 * H, gh: github([]).gh }).marks.length, 1)
+    assert.equal(file().marks.length, 1)
+  }
 })
