@@ -2291,13 +2291,16 @@ function listItem(cmd, field, statuses, make) {
     if (!id || !label) fail(`Usage: lcw ${cmd} add <id> "<title>"`)
     if (list.some((x) => x.id === id)) fail(`${id} exists`)
     if (cmd === 'task' && wave?.requirements?.some((r) => r.id === id)) fail(`${id} is one of wave ${wave.n}'s fixes; its tasks are T1, T2 and on, and its fix tasks X1, X2 and on. Nothing was changed.`)
-    const parkedIn = cmd === 'req' && wave ? run.state.sweep.waves.find((w) => w.status === 'shipped' && w.requirements?.some((r) => r.id === id && r.status === 'parked' && !r.takenBy)) : null
+    const parkedIn = cmd === 'req' && wave ? run.state.sweep.waves.find((w) => w !== wave && w.requirements?.some((r) => r.id === id && r.status === 'parked' && !r.takenBy)) : null
     if (parkedIn) goAhead(`${id} was parked for the person in wave ${parkedIn.n}; wave ${wave.n} takes it up, and it no longer counts as parked.`)
     change(run, `${cmd} ${id} added: ${label}`, (s) => {
       list.push(make(id, label))
       if (!parkedIn) return
       unpark(s, id)
-      parkedIn.requirements.find((r) => r.id === id).takenBy = wave.n
+      const old = parkedIn.requirements.find((r) => r.id === id)
+      // a shipped wave's lists stay as they shipped; an open one gives the fix up
+      if (parkedIn.status === 'shipped') old.takenBy = wave.n
+      else parkedIn.requirements.splice(parkedIn.requirements.indexOf(old), 1)
     }, of)
     if (cmd === 'task' && WHOLE_SUITE.test(label)) return out(`${id} added`, WHOLE_SUITE_NOTE)
     return out(`${id} added`)

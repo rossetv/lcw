@@ -559,6 +559,20 @@ test('finish and stop take a pull request as a bare number or a URL', async () =
   assert.equal(readJson(`${dir2}/state.json`).pr.number, 11)
 })
 
+test('a fix parked in a wave still open and added to another says where it was, and is held and counted once', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1')
+  await t.start()
+  await t.cli('req', 'add', 'F1', 'fix one')
+  await t.cli('req', 'F1', 'park')
+  await t.cli('stage', 'Review')
+  await t.start()
+  const r = await t.cli('req', 'add', 'F1', 'fix one', '--wave', '2')
+  assert.match(r.out, /^went ahead: F1 was parked for the person in wave 1; wave 2 takes it up/m)
+  assert.equal(t.state().sweep.parked, 0)
+  assert.deepEqual(t.state().sweep.waves.map((w) => w.requirements.map((x) => x.id)), [[], ['F1']])
+})
+
 test('a parked fix is taken up again, leaving the parked count once, and counts again if parked again', async () => {
   const t = await hunting()
   await t.cli('wave', 'add', '1')
