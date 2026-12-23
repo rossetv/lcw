@@ -412,6 +412,19 @@ test('Start the Whip opens it in the repository, and only at the press', async (
   await band.unmount()
 })
 
+test('a Whip opened by hand while the offer shows is not opened a second time', async ($, on) => {
+  const e = engine(on, { files: OLD })
+  await start($)
+  const band = await $.ui.mount(BAND)
+  await e.clock.advance(20_000)
+  e.put('/lcw/whip.json', WHIP)
+  await band.press({ key: 'banner:whipoffer:start' })
+  await e.clock.advance(5000)
+  expect(e.did.runs.filter((a) => a[0] === 'osascript')).toEqual([])
+  expect(await offered(band)).toBeUndefined()
+  await band.unmount()
+})
+
 test('where the Whip cannot be opened, the box says what to type', async ($, on) => {
   const e = engine(on, { files: OLD, fails: (a) => a[0] === 'osascript' })
   await start($)

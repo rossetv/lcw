@@ -1863,6 +1863,12 @@ async function offerPass($: EngineInterface, now: number) {
 // The press on the offer: opens the Whip, or keeps Not now. False when it could not be opened, and the box then says what to type.
 async function answerOffer($: EngineInterface, { answer, reason }: { answer: 'start' | 'later'; reason: 'long' | 'several' }) {
   if (answer === 'start') {
+    // The box may stay up for a minute after a Whip was opened by hand, and a second one would only be refused.
+    if (await whipOpen($, await $.clock.now())) {
+      S.offer = null
+      $.ui.toast('A Whip is already open.', { timeoutMs: 10000 })
+      return true
+    }
     const argv = openWhipCommand(await $.env.get('TERM_PROGRAM'), S.run?.state.repoRoot)
     // macOS may ask the person's leave the first time, and waits for it.
     const r = argv && await $.process.run(argv, { timeoutMs: 60000 }).catch(() => null)
