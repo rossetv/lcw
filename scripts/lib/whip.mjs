@@ -229,9 +229,10 @@ export function look({ sessionId, now, first = false }) {
       if (text) {
         taken.forEach((c) => { c.told = true })
         const next = readJson(nextFile(home()))?.wake
+        const whole = next ? `${next.whole ?? next.text}\n\n${text}` : text
         whip.wakeN = next ? whip.wakeN : (whip.wakeN ?? 0) + 1
         const kinds = [...new Set([...(next?.kinds ?? []), ...trips.map((t) => t.kind), ...machine.trips.map((t) => t.kind), ...(pairs.length ? ['alike'] : []), ...((!first && parts.length) || due.length ? ['regular look'] : [])])]
-        writeNext({ wake: { id: whip.wakeN, kinds, text: next ? `${next.text}\n\n${text}` : text } })
+        writeNext({ wake: { id: whip.wakeN, kinds, ...(next ? waiting(next.whole ?? next.text, text, whole) : { text }) } })
       }
     }
   })
@@ -240,6 +241,24 @@ export function look({ sessionId, now, first = false }) {
   if (sessions.length) writeJson(namesFile(), Object.fromEntries(Object.entries({ ...readJson(namesFile()), ...Object.fromEntries(sessions.map((s) => [s.id, s.name])) }).slice(-KEPT)))
   measureLater(figures, now)
   return first ? parts.join('\n') : ''
+}
+
+/**
+ * The wake that waits grows with each look, so past TOLD it loses its oldest lines: the newest look stays as it is,
+ * and nothing is lost, since the whole of it is put in a file that the wake names.
+ */
+function waiting(before, text, whole) {
+  if (whole.length <= TOLD) return { text: whole }
+  const file = `${whipDir(home())}/wake.txt`
+  writeAtomic(file, `${whole}\n`)
+  const kept = []
+  let used = text.length
+  for (const line of before.split('\n').reverse()) {
+    if (used + line.length > TOLD) break
+    used += line.length + 1
+    kept.unshift(line)
+  }
+  return { text: [`(This wake grew while it waited, so its oldest lines are left out here. Read all of it, the person's words among them, in ${file})`, ...kept, '', text].join('\n'), whole }
 }
 
 const writeNext = (part) => writeJson(nextFile(home()), { ...readJson(nextFile(home())), ...part })

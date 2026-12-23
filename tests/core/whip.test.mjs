@@ -629,3 +629,17 @@ test('what the first look of a start printed as stuck does not wake it again, un
   lookAt(3)
   assert.match(wake(), /marks it as stuck or old: "This run has been in Build for 4 h\."/)
 })
+
+test('a wake left waiting stops growing, and names a file that still holds all of it', () => {
+  world()
+  lookAt(1)
+  const nudged = (n) => { write(whipFile(home), { ...record(), nudges: [{ n, name: 'Shop', about: 'x', state: 'failed', why: 'gone' }] }); lookAt(1 + n) }
+  write(nextFile(home), { ...readJson(nextFile(home)), wake: { id: 1, kinds: [], text: `first of all\n${'filler line\n'.repeat(5000)}` } })
+  nudged(1)
+  nudged(2)
+  assert.ok(wake().length < 41_000, String(wake().length))
+  assert.doesNotMatch(wake(), /first of all/)
+  assert.match(wake(), /Nudge 1 [\s\S]*Nudge 2 /)
+  const file = /in (\S+wake\.txt)\)/.exec(wake())[1]
+  assert.match(fs.readFileSync(file, 'utf8'), /^first of all[\s\S]*Nudge 1 [\s\S]*Nudge 2 /)
+})
