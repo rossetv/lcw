@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { tmp, fakeClaude } from './helpers.mjs'
-import { peers } from '../../scripts/lib/peers.mjs'
+import { peers, roomHint } from '../../scripts/lib/peers.mjs'
 
 const lcwHome = tmp('home')
 const claudeDir = tmp('claude')
@@ -174,4 +174,43 @@ test('keeps showing the area of an open run no session is at, but not that of a 
   assert.match(out, /"closed", paused, no session at it now\. Its area: "Billing"/)
   assert.doesNotMatch(out, /Mail|quiet|at work here/)
   assert.match(out, /lcw scope "<area>"/)
+})
+
+const tasks = (todo, running = 0) => [...Array(todo).fill('todo'), ...Array(running).fill('running'), 'done'].map((status, i) => ({ id: `T${i}`, status }))
+const waves = (running, queued) => ({ waves: [...Array(running).fill('running'), ...Array(queued).fill('queued'), 'shipped'].map((status, i) => ({ n: i + 1, status, stage: 'Build' })) })
+const NOON = Date.parse('2026-03-04T12:00:00Z')
+const hint = (run, mine, now = NOON) => {
+  run.state = { ...run.state, ...mine }
+  return roomHint({ run, sessionId: 'me', now })
+}
+
+test('says who has room when this run has at least three and another at most half as much, the least busy first, two at most', () => {
+  const { run } = repo(
+    ['half', { driver: 'other', tasks: tasks(2, 1) }],
+    ['idle', { driver: 'third', sweep: waves(1, 0) }],
+  )
+  const said = hint(run, { tasks: tasks(4, 2) })
+  assert.match(said, /^.+ has 1 wave open and none queued; "Quiet otter" has 1 task at work and 2 to come\. Offer what you cannot start soon \(Colleagues, in the skill\); if nobody has room, carry on\.$/)
+  assert.equal(said.split('\n').length, 1)
+})
+
+test('offers no room that is not there: a gone session, a paused or marked run, one nearly as busy, or too little here', () => {
+  const { run } = repo(
+    ['gone', { driver: 'gone' }],
+    ['held', { driver: 'other', status: 'paused' }],
+    ['marked', { driver: 'third', status: 'paused', pausedReason: 'mark' }],
+  )
+  assert.equal(hint(run, { tasks: tasks(6) }), '')
+  const near = repo(['near', { driver: 'other', tasks: tasks(3) }])
+  assert.equal(hint(near.run, { tasks: tasks(5) }), '')
+  const free = repo(['free', { driver: 'other' }])
+  assert.equal(hint(free.run, { tasks: tasks(2) }), '')
+  assert.notEqual(hint(free.run, { tasks: tasks(3) }), '')
+})
+
+test('says it at most once in half an hour', () => {
+  const { run } = repo(['free', { driver: 'other' }])
+  assert.notEqual(hint(run, { sweep: waves(1, 2) }), '')
+  assert.equal(hint(run, {}, NOON + 29 * 60000), '')
+  assert.notEqual(hint(run, {}, NOON + 30 * 60000), '')
 })

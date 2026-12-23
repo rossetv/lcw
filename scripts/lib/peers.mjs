@@ -1,12 +1,17 @@
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { isOpenWave } from '../../lib/banner.mjs'
 import { sessionFile } from '../../lib/key.mjs'
+import { whipDir } from '../../lib/whip.mjs'
 import { drivenElsewhere, listRuns } from './runs.mjs'
-import { areaSaid, howToShare, quoted } from './scopes.mjs'
+import { scrub, saidIn } from './outside-file.mjs'
+import { areaSaid, howToShare, loadOf, quoted } from './scopes.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { claudeStarts, currentRecord, processes } from './share.mjs'
-import { home } from './store.mjs'
+import { home, readJson } from './store.mjs'
+import { eachLine } from './transcript.mjs'
+import { others } from './whip-watch.mjs'
 
 const ENDING = {
   start: 'These runs are at work here: look at them again at planning, when you know what you need.',
@@ -59,5 +64,116 @@ export function peers({ sessionId, run, moment }) {
     return [...lines, ...left, [lines.length && ENDING[moment], share].filter(Boolean).join(' ')].filter(Boolean).join('\n')
   } catch {
     return ''
+  }
+}
+
+const ROOM_EVERY_MS = 30 * 60000
+
+/**
+ * The line that says another open run of this repository has room for some of this one's work, or ''. It notes in
+ * run.state when it was said, which the caller saves.
+ */
+export function roomHint({ run, sessionId, now }) {
+  try {
+    const mine = loadOf(run.state).total
+    if (mine < 3 || now - run.state.roomSaidAt < ROOM_EVERY_MS) return ''
+    const light = listRuns(path.dirname(run.dir))
+      .map((other) => ({ ...other, load: loadOf(other.state) }))
+      .filter(({ dir, state, load }) => path.basename(dir) !== path.basename(run.dir) && !['finished', 'stopped', 'paused'].includes(state.status)
+        && load.total * 2 <= mine && drivenElsewhere(state, sessionId))
+    if (!light.length) return ''
+    const started = claudeStarts(processes())
+    const room = light.sort((a, b) => a.load.total - b.load.total).flatMap(({ state, load }) => {
+      const record = currentRecord(sessionFile(home(), state.driver), started)
+      if (!record) return []
+      return [`${quoted(sessionRecord(record.claudePid).name || state.sessionName || state.title)} has ${load.said.join(' and ')}`]
+    }).slice(0, 2)
+    if (!room.length) return ''
+    run.state.roomSaidAt = now
+    return `${room.join('; ')}. Offer what you cannot start soon (Colleagues, in the skill); if nobody has room, carry on.`
+  } catch {
+    return ''
+  }
+}
+
+const plain = (text) => String(text).toLowerCase().replace(/['’‘`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
+/** Whether a message holds the words quoted; under three words only the whole message counts. */
+function holds(quote) {
+  const parts = String(quote).split(/\.{3,}|…/).map(plain).filter(Boolean)
+  const short = parts.join(' ').split(' ').length < 3
+  return (message) => {
+    const text = ` ${plain(message)} `
+    if (short) return !!parts.length && text.trim() === parts.join(' ')
+    let from = 0
+    return parts.every((p) => {
+      const i = text.indexOf(` ${p} `, from)
+      from = i + p.length + 1
+      return i >= 0
+    })
+  }
+}
+
+/** The transcripts of the sessions named by id or name, or by a part of one: an open session first, else an ended one. */
+function sessionsNamed(word) {
+  const want = word.toLowerCase()
+  const open = others('')?.sessions ?? [] // '' is nobody: a session asking finds its own words too
+  const names = readJson(`${whipDir(home())}/names.json`) ?? {}
+  const projects = `${process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`}/projects`
+  const ended = () => {
+    const found = []
+    for (const dir of fs.readdirSync(projects)) {
+      let files = []
+      try { files = fs.readdirSync(`${projects}/${dir}`) } catch {}
+      for (const file of files) if (file.endsWith('.jsonl')) found.push({ id: file.slice(0, -6), name: names[file.slice(0, -6)], file: `${projects}/${dir}/${file}` })
+    }
+    return found
+  }
+  const byId = (s) => s.id === word || (word.length >= 4 && s.id.startsWith(word))
+  const whole = (s) => byId(s) || s.name === word
+  let hits = open.filter(whole)
+  if (hits.length) return hits
+  const all = ended()
+  hits = all.filter(whole)
+  if (hits.length) return hits
+  return [open, all].map((list) => list.filter((s) => String(s.name ?? '').toLowerCase().includes(want))).find((list) => list.length) ?? []
+}
+
+/** The person's own words in a transcript row. A plugin's prompt counts only where it is LCW's report of a press, and then only what was pressed. */
+function ownWords(row) {
+  const origin = (row.type === 'attachment' ? row.attachment : row)?.origin
+  if (row.isSidechain) return []
+  if (origin?.kind !== 'plugin') return saidIn(row)
+  const content = row.message?.content
+  const raw = typeof content === 'string' ? content : (content ?? []).map((b) => b?.text ?? '').join('\n')
+  if (origin.name !== 'lcw' || !(origin.asUser || raw.startsWith('LCW: the person '))) return []
+  // a press LCW's report cannot be taken apart for would bring the report's own words with it
+  return saidIn(row).filter((s) => origin.asUser || !s.text.startsWith('LCW:'))
+}
+
+/**
+ * The latest message the person typed or pressed in the session named that holds the quote:
+ * { found: { at, text, pressed, question?, where, session } }, else { why }.
+ */
+export function wordsFrom(word, quote) {
+  try {
+    const sessions = sessionsNamed(word)
+    if (sessions.length !== 1) return { why: sessions.length ? `more than one session is ${quoted(word)}: ${sessions.map((s) => s.id).join(', ')}` : `no session is ${quoted(word)}` }
+    const [{ id, file }] = sessions
+    const match = holds(quote)
+    let found = null
+    const read = eachLine(file, (line) => {
+      try {
+        const row = JSON.parse(line)
+        const at = Date.parse(row.timestamp)
+        for (const s of ownWords(row)) {
+          if (at && match(s.text)) found = { at: new Date(at).toISOString(), text: scrub(s.text), pressed: !!s.pressed, ...(s.question ? { question: scrub(s.question) } : {}), where: file, session: id }
+        }
+      } catch {}
+    })
+    if (!read) return { why: 'its transcript could not be read to the end' }
+    return found ? { found } : { why: `nothing the person typed or pressed there holds ${quoted(quote)}` }
+  } catch {
+    return { why: 'its transcript could not be read' }
   }
 }
