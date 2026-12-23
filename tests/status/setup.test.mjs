@@ -277,6 +277,18 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     assert.equal(fs.readdirSync(home + '/backup').length, 1)
   })
 
+  test('statusline under another LCW_HOME leaves a line that runs from a folder still there, and replaces one whose folder is gone', async () => {
+    const first = tmp('my home') + '/.lcw', second = tmp('other') + '/.lcw', settings = tmp('s') + '/settings.json'
+    fs.writeFileSync(settings, '{}')
+    await setup(first, settings, 'statusline')
+    const theirs = fs.readFileSync(settings, 'utf8')
+    assert.equal((await setup(second, settings, 'statusline')).code, 1)
+    assert.equal(fs.readFileSync(settings, 'utf8'), theirs)
+    fs.rmSync(first, { recursive: true })
+    assert.equal((await setup(second, settings, 'statusline')).code, 0)
+    assert.deepEqual(read(settings).statusLine, lcwLine(second))
+  })
+
   test('without --settings the file is the one in CLAUDE_CONFIG_DIR when set, else in HOME/.claude', async () => {
     const home = tmp('home'), config = installedConfig(), fakeHome = tmp('fh')
     fs.cpSync(installedConfig(), fakeHome + '/.claude', { recursive: true })

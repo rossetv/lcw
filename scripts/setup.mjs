@@ -86,6 +86,15 @@ function save(settings) {
 
 const mine = (sl) => isLcwStatusLine(sl?.command, lcw)
 
+/** The bin folder of another LCW home the status line runs from and that still works; null otherwise. */
+function otherWorking(sl) {
+  const command = String(sl?.command ?? '').trim()
+  const m = /^lcw_bin='((?:[^']|'\\'')*)'; /.exec(command) ?? /^node '?(.*?)\/statusline\.mjs'?$/.exec(command)
+  const dir = m?.[1].replaceAll(`'\\''`, "'")
+  const other = dir && path.dirname(dir)
+  return other && other !== lcw && isLcwStatusLine(command, other) && fs.existsSync(`${dir}/statusline.mjs`) ? dir : null
+}
+
 /**
  * Before a command older mods do not know as LCW's goes in the settings: their "replaced" box stays away while any
  * statusline notice is set. They read the notices and the settings together, so the settings wait a moment behind it.
@@ -200,6 +209,9 @@ if (cmd === 'install') {
   save(s)
 } else if (cmd === 'statusline') {
   const s = load()
+  // a second LCW_HOME is often a folder that will be deleted, and the person's line must not go with it
+  const theirs = process.env.LCW_HOME && otherWorking(s.statusLine)
+  if (theirs) fail(`your status line already runs LCW from ${theirs}, so it was left as it is. To move it to ${bin}, say "set up LCW".`)
   setStatusLine(s)
   save(s)
 } else if (cmd === 'limits') {
