@@ -236,10 +236,10 @@ function gather(repoRoot, mine = new Set()) {
 }
 
 /** The latest message of the person that holds the quote, or null: { at, text, pressed, question? }. */
-export function findWords(repoRoot, quote, sessionId) {
+export function findWords(repoRoot, quote, sessionId, { answers = true } = {}) {
   let words = []
   try { words = gather(repoRoot, new Set([sessionId])).words } catch {}
-  const found = words.findLast(matcher(quote, { answers: true }))
+  const found = words.findLast(matcher(quote, { answers }))
   return found ? { at: new Date(found.at).toISOString(), text: found.text, pressed: !!found.pressed, ...(found.question ? { question: found.question } : {}) } : null
 }
 

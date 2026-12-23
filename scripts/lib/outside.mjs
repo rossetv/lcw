@@ -472,8 +472,8 @@ export async function judgePoint({ run, sessionId, id, at, killMs }) {
 // The answers
 
 /** What the person wrote in one session, the latest that holds one of these quotes: as findWords gives it. */
-function saidTo(session, quotes) {
-  const wanted = quotes.map((q) => matcher(q, { answers: true }))
+function saidTo(session, quotes, answers) {
+  const wanted = quotes.map((q) => matcher(q, { answers }))
   const file = transcriptOf(session)?.file
   let found = null
   if (file) eachSaid(file, (s) => { if (wanted.some((held) => held(s))) found = s })
@@ -482,13 +482,14 @@ function saidTo(session, quotes) {
 
 /**
  * The person's message that holds one of these quotes, or null: in this repository, and in the session that calls when
- * it is another, as the Whip passes on what the person told it.
+ * it is another, as the Whip passes on what the person told it. Without `answers`, a numbered answer is not split off
+ * its number: it may be to something else.
  */
-function personWords(who, ...quotes) {
+function personWords(who, quotes, { answers = true } = {}) {
   const caller = process.env.CLAUDE_CODE_SESSION_ID
   const found = []
-  try { const root = rootOf(who); found.push(...quotes.map((q) => findWords(root, q, who.sessionId))) } catch {}
-  if (caller && caller !== who.sessionId) try { found.push(saidTo(caller, quotes)) } catch {}
+  try { const root = rootOf(who); found.push(...quotes.map((q) => findWords(root, q, who.sessionId, { answers }))) } catch {}
+  if (caller && caller !== who.sessionId) try { found.push(saidTo(caller, quotes, answers)) } catch {}
   const latest = found.filter(Boolean).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0]
   return latest ? { ...latest, text: around(latest.text, quotes[0]) } : null
 }
@@ -508,7 +509,7 @@ export function answer({ run = null, sessionId, id, how, text, shown, now = Date
     if (!['acted', 'words', 'fact', 'own'].includes(how) || !said) return { point: null, note: `Nothing was recorded: an answer says how and what.\n${HOW_TO.join('\n')}`, second: false }
     const record = recordOf(folder)
     if (!pointOf(record, id)) return { point: null, note: noPoint(record, id), second: false }
-    const found = how === 'words' ? personWords(who, said) : null
+    const found = how === 'words' ? personWords(who, [said]) : null
     const proof = String(shown ?? '').trim()
     const own = how === 'own' || (how === 'words' && !found) || (how === 'fact' && !proof)
     const given = { how: own ? 'own' : how, text: said, ...(own && how !== 'own' && { as: how }), ...(proof && { shown: proof }), ...(found && { found }), at: iso(now) }
@@ -561,7 +562,8 @@ export function settle({ run = null, sessionId, id, how, text, pressed = false, 
     if (!raised) return { point: null, note: noPoint(record, id) }
     if (!['stop', 'carry', 'words'].includes(how)) return { point: null, note: 'Nothing was recorded: the person\'s decision is stop, carry or words.' }
     const byPress = !!pressed && how !== 'words'
-    let found = how === 'words' && said ? personWords(who, said, `Your call on ${raised.id} of the outside check: ${said}`) : null
+    // a decision puts the point away for good, so only the whole message counts, or what follows this point's own opening
+    let found = how === 'words' && said ? personWords(who, [said, `Your call on ${raised.id} of the outside check: ${said}`], { answers: false }) : null
     if (found && Date.parse(found.at) < Date.parse(raised.raisedAt)) found = null // said before there was a point to decide on
     const line = { stop: 'to stop that work', carry: 'to carry on', words: 'this' }[how]
     return change(folder, (s) => {

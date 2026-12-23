@@ -199,6 +199,17 @@ test('a short answer the person wrote after LCW\'s own opening is found, with it
   assert.deepEqual(settle({ ...w.who, id: 'P1', how: 'words', text: 'keep it' }).point.person, { how: 'words', text: 'Your call on P1 of the outside check: keep it', at, pressed: false })
 })
 
+test('an answer to another numbered question settles no point, in this session or the one passing it on', async () => {
+  const w = world()
+  await w.reading('POINT: Drop the glue.')
+  w.typed('Your call on Q1: drop it', { at: new Date().toISOString() })
+  w.typed('1: drop it', { at: new Date().toISOString(), session: 'watcher', cwd: tmp('elsewhere') })
+  const before = process.env.CLAUDE_CODE_SESSION_ID
+  process.env.CLAUDE_CODE_SESSION_ID = 'watcher'
+  try { assert.equal(settle({ ...w.who, id: 'P1', how: 'words', text: 'drop it' }).point.person, null) } finally { delete process.env.CLAUDE_CODE_SESSION_ID; if (before) process.env.CLAUDE_CODE_SESSION_ID = before }
+  assert.equal(answer({ ...w.who, id: 'P1', how: 'words', text: 'drop it' }).point.answer.how, 'words')
+})
+
 test('words the person wrote in the session that passes them on are found, whatever its folder', async () => {
   const w = world()
   await w.reading('POINT: Drop the glue.\nPOINT: Drop the paint.')
