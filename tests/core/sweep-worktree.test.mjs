@@ -364,6 +364,7 @@ test('wave start --in moves only the worktrees made from then on: the open wave 
   assert.equal((await t.cli('stage', 'Hunt')).code, 0)
   const before = `${t.repo}/.claude/worktrees/tidy-latest`
   assert.ok(fs.existsSync(before))
+  await t.cli('hunt', '--fix', '1')
   await t.cli('wave', 'add', '1')
   const trees = tmp('trees')
   const moved = await t.start('--in', trees, '--bypass', 'git cannot write under .claude here')

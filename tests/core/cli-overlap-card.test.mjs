@@ -27,6 +27,7 @@ async function hunting() {
   await t.cli('approval')
   await t.cli('stage', 'Hunt')
   await t.cli('worktree')
+  await t.cli('hunt', '--fix', '10')
   await t.cli('wave', 'add', '5', '4', '1')
   return t
 }

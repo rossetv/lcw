@@ -208,11 +208,12 @@ test('Hunt is refused while a wave is queued or still being built, and starts an
   assert.equal((await t.cli('hunt', '--areas', '3')).code, 0, 'the hunt round records while the wave is reviewed')
   await t.cli('stage', 'Build')
   assert.deepEqual([t.state().stage, t.state().sweep.waves[0].stage], ['Hunt', 'Build'], 'a wave back in Build for its review fixes leaves the hunt round running')
+  await t.cli('hunt', '--fix', '1')
   await t.cli('wave', 'add', '1')
   const next = await t.start()
   assert.equal(next.code, 0)
   assert.match(next.out, /files the open waves have changed:\n  b\.txt \(wave 1\)/, 'the new wave is told the files the wave still in review has changed')
-  assert.deepEqual([t.state().stage, t.state().sweep.waves[1].after], ['Plan', 'lcw/tidy-wave-1'], 'the next wave ends the hunt round')
+  assert.deepEqual([t.state().stage, t.state().sweep.waves[1].after], ['Plan', 'lcw/tidy-wave-1'], 'the next wave ends the hunt round once it is sorted')
 })
 
 test('a round that starts with every open wave holding in Ship is not an early one', async () => {

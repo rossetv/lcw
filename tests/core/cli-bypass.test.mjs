@@ -17,6 +17,7 @@ async function planning() {
   await run('approval')
   await run('stage', 'Hunt')
   await run('worktree')
+  await run('hunt', '--fix', '1')
   await run('wave', 'add', '1')
   const ledger = () => fs.readFileSync(`${dir}/ledger.md`, 'utf8')
   const waveLedger = () => fs.readFileSync(`${dir}/waves/1/ledger.md`, 'utf8')

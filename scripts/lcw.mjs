@@ -67,9 +67,9 @@ const COMMANDS = 'start status stage set task req ask answer question approval l
 const USAGE = `lcw commands: ${COMMANDS}
 start <name> --title "<line>" [--shape build|sweep] starts a run, a build by default. A build's stages are Brainstorm Spec Plan Build Review Ship, a sweep's Charter Hunt Plan Build Review Ship; stage takes only the run's own.
 In a build, set pr=<url> records the draft pull request opened before the run is finished, and pr= or pr=null clears it.
-In a sweep: set sweep.charter=<0-10> (charter lines settled), sweep.open=<n> (questions open now) and sweep.prs=stacked|merged|end; approval asks for the charter in Charter, and stage Hunt needs that asked, charter.md written, no wave queued and every open wave built (in Review, back in Build from it, or in Ship); a round entered with a wave short of Ship is an early one, which status shows and which cannot end the sweep; with waves open it makes .claude/worktrees/<name>-latest, detached, holding every open wave's work (the newest wave's tip alone if they conflict), which status prints as latest work while the round runs. worktree makes only the branch lcw/<name>, from the branch the main checkout is on, which is where the waves land and status prints as into; the session stays in the main checkout and each wave gets its own worktree.
-hunt [--areas N] [--hunted N] [--running N] [--findings N] [--fix N] [--park N] [--drop N] records this round's hunt and its sorting. wave add <fixes> ... queues one wave for each number, while none is queued. wave start starts the front queued wave in Plan, on lcw/<name>-wave-<n> in its own worktree .claude/worktrees/<name>-wave-<n>, cut from the open wave before it (or lcw/<name>); beside a wave still being planned or built it is cut from where that wave was cut, holds none of its work, and takes it in once it is built; any number of waves may be open at once; it prints the worktree, its plan and the files the open waves have changed, which its fixes must not need. wave files prints those files, each wave's over its review range, listing, for a wave at merging or shipped and held for its merge, only what the point the next wave would be cut from lacks of it; wave defer <k> moves k of the wave's fixes to the next queued wave, queuing one if none is. wave take merges into it, in its worktree, the latest of the sweep's branch and of every earlier open wave that it lacks, oldest first, once the wave before it is built; stage Review, stage Ship and the final checks need all of them, and stage Ship, from any stage, needs every fix of the wave recorded pass, partial, parked or dropped. wave round raises the review round, and wave round <r> sets it. wave step closures (in Review), "final checks" (in Ship, once every earlier open wave is at merging on the head its checks passed on, and no task of the wave is running), merging (on the head its final checks started on, or with none for a wave that sits on the head the wave before it was checked on) or none says where the wave stands; a wave sent back from Ship clears the later waves' final checks. With sweep.prs merged the waves are independent: each is cut from lcw/<name>, which follows the default branch, takes in only that, and is checked, shipped and merged in any order. wave shipped [--pr <number>], at step merging and in wave order, fast-forwards lcw/<name> to it (merged as it goes: in any order, and lcw/<name> stays) (a wave with no commits is recorded empty, with no pull request) and removes the worktrees of the waves shipped before it, unless one holds uncommitted or untracked files; wave pr <n> <number|url> records the pull request of a wave that shipped without one, or one opened again in place of a pull request GitHub closed unmerged. merge <wave> merges a shipped wave's pull request with a merge commit when sweep.prs is merged, and only at the head whose checks passed; a wave whose pull request GitHub already merged into the default branch, at the wave's tip, before the wave shipped, is recorded as landed (--pr <number> names the pull request when none is recorded), and the ledger notes it if its final checks had not passed on that head; merge <wave> --wait <minutes> first waits, up to that many minutes (at most 60), for the pull request's GitHub checks, and merges only once every one has passed or been skipped, with at least one passed; it ends, merging nothing, at the first failed check, and when the run is paused, stopped or finished. task <id> dropped drops a task; stop --pr <number|url> records the pull request a stopped sweep opened.
---wave <n> names the wave that stage Plan|Build|Review|Ship, task, req, set plan.*, milestone or waits, ledger, ask, pictures and wave round|step|take|defer|shipped act on. Without it they act on the open wave whose worktree lcw runs in, else the only open wave; with several open they refuse, but ledger writes the run's ledger only and ask is the run's own, as they are during a hunt. ask --wave marks the wave waiting until its asks are answered. ledger --wave may name a shipped wave, and set takes --wave with any key. set waits="<why>" --wave <n> records, in a few words the person would understand, why an open wave has no agent at work: the card shows it under the wave, the wave's ledger keeps it, and it goes when the wave moves or one of its tasks starts; waits= with nothing after it takes it away. A flag and its value may be one word, --wave=<n>.
+In a sweep: set sweep.charter=<0-10> (charter lines settled), sweep.open=<n> (questions open now) and sweep.prs=stacked|merged|end; approval asks for the charter in Charter, and stage Hunt needs that asked, charter.md written, no wave queued and every open wave built (in Review, back in Build from it, or in Ship); a round entered with a wave short of Ship is an early one, which status shows and which cannot end the sweep; with waves open, or with sweep.prs merged once a wave has started, it makes .claude/worktrees/<name>-latest, detached, holding every open wave's work (the newest wave's tip alone if they conflict; with sweep.prs merged, lcw/<name> too, less any wave that conflicts), which status prints as latest work while the round runs. worktree makes only the branch lcw/<name>, from the branch the main checkout is on, which is where the waves land and status prints as into; the session stays in the main checkout and each wave gets its own worktree.
+hunt [--areas N] [--hunted N] [--running N] [--findings N] [--fix N] [--park N] [--drop N] records this round's hunt and its sorting. wave add <fixes> ... queues one wave for each number, behind any already queued. wave size <fixes> --wave <n> changes how many fixes a queued wave holds, and 0 takes it off the queue. wave start starts the front queued wave in Plan, or with sweep.prs merged the queued wave --wave <n> names, on lcw/<name>-wave-<n> in its own worktree .claude/worktrees/<name>-wave-<n>, cut from the open wave before it (or lcw/<name>); beside a wave still being planned or built it is cut from where that wave was cut, holds none of its work, and takes it in once it is built; any number of waves may be open at once; it prints the worktree, its plan and the files the open waves have changed, which its fixes must not need. wave files prints those files, each wave's over its review range, listing, for a wave at merging or shipped and held for its merge, only what the point the next wave would be cut from lacks of it; wave defer <k> moves k of the wave's fixes to the next queued wave, queuing one if none is. wave take merges into it, in its worktree, the latest of the sweep's branch and of every earlier open wave that it lacks, oldest first, once the wave before it is built; stage Review, stage Ship and the final checks need all of them, and stage Ship, from any stage, needs every fix of the wave recorded pass, partial, parked or dropped. wave round raises the review round, and wave round <r> sets it. wave step closures (in Review), "final checks" (in Ship, once every earlier open wave is at merging on the head its checks passed on, and no task of the wave is running), merging (on the head its final checks started on, or with none for a wave that sits on the head the wave before it was checked on) or none says where the wave stands; a wave sent back from Ship clears the later waves' final checks. With sweep.prs merged the waves are independent: each is cut from lcw/<name>, which follows the default branch, takes in only that, and is checked, shipped and merged in any order. wave shipped [--pr <number>], at step merging and in wave order, fast-forwards lcw/<name> to it (merged as it goes: in any order, and lcw/<name> stays) (a wave with no commits is recorded empty, with no pull request) and removes the worktrees of the waves shipped before it, unless one holds uncommitted or untracked files; wave pr <n> <number|url> records the pull request of a wave that shipped without one, or one opened again in place of a pull request GitHub closed unmerged. merge <wave> merges a shipped wave's pull request with a merge commit when sweep.prs is merged, and only at the head whose checks passed; a wave whose pull request GitHub already merged into the default branch, at the wave's tip, before the wave shipped, is recorded as landed (--pr <number> names the pull request when none is recorded), and the ledger notes it if its final checks had not passed on that head; merge <wave> --wait <minutes> first waits, up to that many minutes (at most 60), for the pull request's GitHub checks, and merges only once every one has passed or been skipped, with at least one passed; it ends, merging nothing, at the first failed check, and when the run is paused, stopped or finished. task <id> dropped drops a task; stop --pr <number|url> records the pull request a stopped sweep opened.
+--wave <n> names the wave that stage Plan|Build|Review|Ship, task, req, set plan.*, milestone or waits, ledger, ask, pictures and wave start|size|round|step|take|defer|shipped act on. Without it they act on the open wave whose worktree lcw runs in, else the only open wave; with several open they refuse, but ledger writes the run's ledger only and ask is the run's own, as they are during a hunt. ask --wave marks the wave waiting until its asks are answered. ledger --wave may name a shipped wave, and set takes --wave with any key. set waits="<why>" --wave <n> records, in a few words the person would understand, why an open wave has no agent at work: the card shows it under the wave, the wave's ledger keeps it, and it goes when the wave moves or one of its tasks starts; waits= with nothing after it takes it away. A flag and its value may be one word, --wave=<n>.
 req <id> rename "<name>" and req <id> drop change a requirement when what is built changes; in a sweep's running wave req <id> park takes a fix out of the wave for the person, and req <id> partial marks a fix that was built but leaves the charter's done line unmet: it is not counted as fixed. req <id> drop --wave <n> drops a fix a shipped wave parked.
 approval ["<Go label>" ...] [--meaning "<what Go builds>"] [--recommend <n>] puts the Brainstorm's question, Is this what you want built?, in LCW's box above the prompt, with Go (or each label given, at most 3 of up to 20 characters), Yes, but … and Something else; its buttons only fill the prompt. With several Go labels, --recommend <n> is needed: the one Claude recommends, which the box draws in pink. Asked again, it replaces the last; a new stage clears it.
 take <runId> makes this session take over a run of this repository that no session has shown for 15 minutes; abandon <runId> stops such a run for good and removes its worktree when nothing in it is uncommitted, keeping its branch.
@@ -244,6 +244,8 @@ function unbuiltTail(open) {
 const STEPS = { closures: ['Review'], 'final checks': ['Review', 'Ship'], merging: ['Ship'], none: true }
 /** Merged as it goes: each wave is its own pull request to the sweep's target branch, so the waves do not stack and land in no fixed order. */
 const independent = (s) => s.sweep?.prs === 'merged'
+/** The number a new wave takes: after the last one there is, since a wave taken off the queue leaves a gap. */
+const nextWave = (w) => (w.waves.at(-1)?.n ?? 0) + 1
 /**
  * The branch a sweep's work lands on: the one the main checkout was on when the sweep branched from it. A sweep from
  * before that was recorded takes the one the main checkout is on now; null when it is detached, for the default branch.
@@ -550,8 +552,11 @@ const commands = {
       // open wave holds in Ship, the round that follows it starts
       const sw = run.state.sweep
       // each repeat that starts nothing says so, so it is never taken for a new round to hunt and record
-      if (run.state.stage === 'Hunt') {
+      // a wave that started during the round left the run in Hunt, so once every fix sorted is in such a wave the round is over like any other
+      const during = sw.waves.filter((x) => sw.during?.includes(x.n)).reduce((n, x) => n + fixesIn(x), 0)
+      if (run.state.stage === 'Hunt' && !(sw.sorted && sw.hunt.fix && sw.hunt.fix <= during)) {
         const stands = `stage Hunt: round ${sw.round} stands`
+        if (sw.during && !sw.sorted) return out(`${stands}; no new round was started. A wave started during it: sort its findings and record its counts, that wave's fixes included (lcw hunt --fix <n> --park <n> --drop <n>).`)
         const fix = sw.hunt.fix
         if (fix) return out(`${stands}; no new round was started. It found ${fix} to fix, ${fix > 1 ? 'which go to waves; the next round starts once they are built' : 'which goes to a wave; the next round starts once it is built'}.`)
         if (!sw.early?.length) return out(`${stands}; no new round was started. It is not an early round, so if it finds nothing to fix the sweep ends as the stop line says.`)
@@ -576,6 +581,7 @@ const commands = {
         s.sweep.latest = latest?.dir ?? null
         s.sweep.early = short.map((x) => x.n)
         s.sweep.sorted = false
+        delete s.sweep.during
         s.sweep.round++
         s.sweep.hunt = Object.fromEntries(HUNT_COUNTS.map((k) => [k, 0]))
       }
@@ -1180,8 +1186,7 @@ const commands = {
       const sizes = words.map((x) => wholeNumber(x, 'A wave'))
       if (sizes.includes(0)) fail('A wave holds at least one fix. Nothing was changed.')
       const queued = w.waves.filter((x) => x.status === 'queued')
-      if (queued.length) block(`${queued.length > 1 ? `Waves ${queued.map((x) => x.n).join(', ')} are` : `Wave ${queued[0].n} is`} already queued, and waves are added once none is. A fix found since whose files are free joins wave ${queued[0].n} in findings.md, so that it can start (lcw wave start); once it has started, lcw wave add queues the rest. Nothing was changed.`)
-      const first = w.waves.length + 1
+      const first = nextWave(w)
       // the number of the wave it would make, given where its size goes, is a wave number, not a count of fixes
       const numbered = sizes.length === 1 && first >= 10 && sizes[0] === first
       if (numbered) sizes[0] = 1
@@ -1189,13 +1194,30 @@ const commands = {
         sizes.forEach((fixes, i) => st.sweep.waves.push({ n: first + i, fixes, status: 'queued', branch: null, pr: null, merged: false, dropped: 0 }))
       })
       const note = numbered ? [`lcw wave add takes how many fixes each wave holds, not its number, so wave ${first} is queued with 1 fix; its count grows with the fixes recorded in it (lcw req add).`] : []
+      // after a compaction the same waves may be queued twice, so what was there already is said
+      if (queued.length) note.push(`queued before ${sizes.length > 1 ? 'them' : 'it'}: ${queued.map((x) => `wave ${x.n} (${x.fixes} fixes)`).join(', ')}. ${independent(s) ? 'lcw wave start --wave <n> starts any of them' : 'They start in order'}; lcw wave size 0 --wave <n> takes one queued by mistake off.`)
       return out(`queued waves ${first}${sizes.length > 1 ? `-${first + sizes.length - 1}` : ''}`, ...note)
+    }
+    if (sub === 'size') {
+      if (flags.wave === undefined || words.length !== 1) fail('Usage: lcw wave size <fixes> --wave <n>, for a queued wave; 0 takes it off the queue. Nothing was changed.')
+      const wave = waveOf(s, { queued: true, shipped: true })
+      if (wave.status !== 'queued') fail(`Wave ${wave.n} has started, so its fixes are its requirements: lcw req add adds one and lcw wave defer moves some to a later wave. Nothing was changed.`)
+      const k = wholeNumber(words[0], 'lcw wave size')
+      const note = k ? `wave ${wave.n}: ${k} fixes, was ${wave.fixes}` : `wave ${wave.n} taken off the queue`
+      change(run, note, (st) => {
+        if (k) wave.fixes = k
+        else st.sweep.waves = st.sweep.waves.filter((x) => x.n !== wave.n)
+      })
+      return out(note)
     }
     if (sub === 'start') {
       if (!s.branch) fail('The sweep has no branch yet: run lcw worktree first. Nothing was changed.')
       const open = openWaves(s)
       const newest = open.at(-1)
-      const next = w.waves.find((x) => x.status === 'queued') || fail('No wave is queued: queue one with lcw wave add. Nothing was changed.')
+      const front = w.waves.find((x) => x.status === 'queued') || fail('No wave is queued: queue one with lcw wave add. Nothing was changed.')
+      const next = flags.wave === undefined ? front : waveOf(s, { queued: true, shipped: true })
+      if (next.status !== 'queued') fail(`Wave ${next.n} has started already. Nothing was changed.`)
+      if (next !== front && !independent(s)) fail(`Wave ${front.n} is queued before wave ${next.n}, and with this pull request choice each wave is cut from the one before it, so they start in order. Nothing was changed.`)
       const trees = treesFor(s)
       followDefault(s)
       const after = independent(s) ? s.branch : newest?.branch ?? s.branch
@@ -1219,7 +1241,12 @@ const commands = {
         delete next.waits // why it had not started no longer holds
         Object.assign(st, { tasks: [], requirements: [], plan: freshPlan(), milestone: null })
         keepTrees(st, trees)
-        enterStage(st, 'Plan')
+        // a wave that starts before the round is sorted leaves the run in its hunt, whose probes still read its worktree
+        // that round never read its work, so it is an early one
+        if (st.stage === 'Hunt' && !st.sweep.sorted) {
+          (st.sweep.during ??= []).push(next.n);
+          (st.sweep.early ??= []).push(next.n)
+        } else enterStage(st, 'Plan')
       }, next)
       const besideLines = beside.length ? [`beside ${besideNames}, still being built: this wave holds none of ${beside.length > 1 ? 'their' : 'its'} work, and takes it in once ${beside.length > 1 ? 'each is' : 'it is'} built (lcw wave take --wave ${next.n}). The list below shows only what ${beside.length > 1 ? 'they have' : 'it has'} changed so far: ${beside.length > 1 ? 'their plans name' : 'its plan names'} the files ${beside.length > 1 ? 'their' : 'its'} tasks own, which this wave's fixes must not need either.`] : []
       out(`wave ${next.n} on ${branch}`, `worktree: ${worktree}`, `plan: ${dir}/plan.md`, ...besideLines, ...changedFiles(s, open), ...unusedAnswers(s))
@@ -1327,7 +1354,7 @@ const commands = {
       const k = wholeNumber(words[0], 'lcw wave defer')
       if (k < 1 || k > wave.fixes) fail(`Wave ${wave.n} holds ${wave.fixes} fixes, so it defers 1 to ${wave.fixes} of them. Nothing was changed.`)
       const later = w.waves.find((x) => x.status === 'queued')
-      const n = later?.n ?? w.waves.length + 1
+      const n = later?.n ?? nextWave(w)
       change(run, `wave ${wave.n}: ${k} fixes deferred to wave ${n}`, (st) => {
         wave.fixes -= k
         if (later) later.fixes += k
@@ -1413,7 +1440,7 @@ const commands = {
       out(note)
       return tellPeers(run, 'landed')
     }
-    fail('Usage: lcw wave add <fixes> ... | wave start | wave files | wave defer <k> | wave take | wave round | wave step <closures|final checks|merging|none> | wave shipped [--pr <number>] | wave pr <n> <number|url>, each acting on one wave taking [--wave <n>]')
+    fail('Usage: lcw wave add <fixes> ... | wave size <fixes> --wave <n> | wave start | wave files | wave defer <k> | wave take | wave round | wave step <closures|final checks|merging|none> | wave shipped [--pr <number>] | wave pr <n> <number|url>, each acting on one wave taking [--wave <n>]')
   },
 
   merge() {
@@ -1800,7 +1827,7 @@ const notTakenIn = (s, w, what) => `Wave ${w.n} has not taken in the latest of $
 function queuedLine(s, n) {
   const queued = (s.sweep?.waves ?? []).filter((x) => x.status === 'queued')
   if (!queued.length) return `nothing is queued: a fix held for wave ${n}'s files can be queued and started now (lcw wave add, lcw wave start)`
-  return `queued: ${queued.map((x) => `wave ${x.n}${x.waits ? ` (waits: ${x.waits})` : ''}`).join(', ')}. Wave ${n} has landed: see whether wave ${queued[0].n} can start now (lcw wave start)`
+  return `queued: ${queued.map((x) => `wave ${x.n}${x.waits ? ` (waits: ${x.waits})` : ''}`).join(', ')}. Wave ${n} has landed: see whether ${independent(s) && queued.length > 1 ? 'any of them can start now (lcw wave start --wave <n>)' : `wave ${queued[0].n} can start now (lcw wave start)`}`
 }
 
 /** The later open waves' final checks ran on top of this wave as it was, so they no longer count. */
@@ -1880,8 +1907,9 @@ function endHunts(s) {
 /**
  * A fresh detached worktree for hunt round `round` while waves are open: the newest open wave's tip with each earlier open
  * wave's merged in, committed only there, so probes read every wave's latest fixes and closures. On a conflict it
- * holds the newest wave's tip alone. Its head is kept under refs/lcw/<name>/hunt-<round>, since the next round diffs
- * against it after this worktree is gone; the round before's ref stays too, for this round's own diff. Returns { dir, note }, or null when no wave is open.
+ * holds the newest wave's tip alone. Independent waves hold none of each other's work, so there it starts from the sweep's
+ * branch, where the merged ones are, with no wave open too, and leaves out only a wave that conflicts. Its head is kept under refs/lcw/<name>/hunt-<round>, since the next round diffs
+ * against it after this worktree is gone; the round before's ref stays too, for this round's own diff. Returns { dir, note }, or null when there is no such work yet.
  */
 function freshLatest(s, round) {
   const was = dropLatest(s)
@@ -1891,11 +1919,13 @@ function freshLatest(s, round) {
     fail(`The hunt's worktree from the last round could not be refreshed: ${was}. Nothing was changed.`)
   }
   const open = openWaves(s)
-  if (!open.length) return null
+  const landed = independent(s) && s.sweep.waves.some((x) => x.branch)
+  if (!open.length && !landed) return null
   const newest = open.at(-1)
+  if (landed) followDefault(s)
   const dir = latestDir(s)
   forgetMissing(s.repoRoot, dir)
-  try { git(s.repoRoot, 'worktree', 'add', '-q', '--detach', dir, `refs/heads/${newest.branch}`) } catch (e) { fail(`git could not make the worktree ${dir}: ${firstLine(e)}. Nothing was changed.`) }
+  try { git(s.repoRoot, 'worktree', 'add', '-q', '--detach', dir, `refs/heads/${landed ? s.branch : newest.branch}`) } catch (e) { fail(`git could not make the worktree ${dir}: ${firstLine(e)}. Nothing was changed.`) }
   const real = fs.realpathSync(dir)
   excludeTree(s.repoRoot, real)
   const tip = git(real, 'rev-parse', 'HEAD')
@@ -1907,7 +1937,8 @@ function freshLatest(s, round) {
     for (const old of huntRefs(s)) if (old !== ref && old !== `refs/lcw/${s.name}/hunt-${round - 1}`) git(s.repoRoot, 'update-ref', '-d', old)
     return head
   }
-  for (const x of open.slice(0, -1)) {
+  const lacks = []
+  for (const x of landed ? open : open.slice(0, -1)) {
     try { git(real, 'merge-base', '--is-ancestor', `refs/heads/${x.branch}`, 'HEAD'); continue } catch {}
     try { git(real, '-c', 'user.name=LCW', '-c', 'user.email=lcw@localhost', 'merge', '--no-ff', '--no-edit', '--no-verify', '-q', `refs/heads/${x.branch}`) } catch (e) {
       let conflicted = ''
@@ -1919,12 +1950,13 @@ function freshLatest(s, round) {
         const gone = dropLatest(s, head) ?? `worktree ${real} was already gone`
         fail(`git could not merge ${x.branch} into the hunt's worktree: ${firstLine(e)}. The stage was not changed; ${gone}.`)
       }
+      if (landed) { lacks.push(x.n); continue }
       git(real, 'reset', '-q', '--hard', tip)
       kept()
       return { dir: real, note: `latest work: ${real}, with only wave ${newest.n}'s tip ${tip}, because merging wave ${x.n} into it conflicts; it lacks wave ${x.n}'s later work` }
     }
   }
-  return { dir: real, note: `latest work: ${real}, at ${kept()}, holding every open wave's work` }
+  return { dir: real, note: `latest work: ${real}, at ${kept()}, holding ${landed ? `${s.branch} and ` : ''}every open wave's work${lacks.length ? ` but wave ${lacks.join(' and ')}'s, which conflicts` : ''}` }
 }
 
 /** A run's worktrees: a build's own, and in a sweep each wave's that is still there to remove. */
