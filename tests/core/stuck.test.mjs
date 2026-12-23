@@ -83,7 +83,7 @@ test('work that has said what it waits for is held until another wave moves', ()
   assert.deepEqual(kinds(due(state, 4, { ledger: said + line(3, 'wave 2 stage: Build') })), ['1 landing'])
   const asked = sweep([wave(1), wave(2, { stage: 'Plan' })], { asks: [{ n: 1, wave: 1, at: T0 + 2 * H }] })
   assert.deepEqual(due(asked, 4), [])
-  assert.deepEqual(kinds(due(asked, 4, { ledger: line(3, 'wave 2 shipped: done') })), ['1 landing'])
+  assert.deepEqual(due(asked, 4, { ledger: line(3, 'wave 2 shipped: done') }), [], 'an open question holds, whatever else moves')
   asked.asks[0].nowait = true
   assert.deepEqual(kinds(due(asked, 4)), ['1 landing'], 'an ask that nothing waits on holds nothing')
 })
@@ -190,4 +190,14 @@ test('a Build that has said what it waits for is held, and is raised again once 
   const said = line(1, 'waits: the made-up supplier')
   assert.deepEqual(due({ ...build, waits: 'the made-up supplier' }, 4, { ledger: said }), [])
   assert.deepEqual(kinds(due(build, 4, { ledger: said })), ['run staying'])
+})
+
+test('the age of a run is counted from its approval, not from the night before it', () => {
+  const state = { shape: 'build', status: 'running', stage: 'Build', createdAt: T0 }
+  const ledger = line(0, 'run started: Made-up work') + line(14, 'stage: Spec') + line(15, 'stage: Build')
+  assert.equal(runningFor(state, ledger, T0 + 16 * H), 2 * H)
+  assert.equal(runningFor({ ...state, approved: { at: at(13) } }, ledger, T0 + 16 * H), 3 * H)
+  assert.equal(runningFor({ ...state, stage: 'Brainstorm' }, line(0, 'run started: Made-up work'), T0 + 16 * H), 0, 'not approved yet')
+  const swept = line(0, 'stage: Charter') + line(10, 'stage: Hunt; round 1') + line(11, 'wave 1 stage: Build')
+  assert.equal(runningFor({ ...state, stage: 'Hunt' }, swept, T0 + 12 * H), 2 * H)
 })
