@@ -46,6 +46,9 @@ export function bothEnds(text, most) {
   return `${all.slice(0, head).join('')} [... ${all.length - most} characters left out ...] ${all.slice(head - most).join('')}`
 }
 
+const SAID = 1500 // characters of one message in the look
+const theirs = (text) => quoted(bothEnds(text, SAID), Infinity)
+
 function transcriptOf(ids) {
   let best = null
   let dirs = []
@@ -269,8 +272,12 @@ export function readLedger(was, line) {
   const round = /\bround (\d+)\b/.exec(text)
   if (round) was.round = Number(round[1])
   if (/^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(text)) { was.fresh.landed++; landed() }
-  const answered = /^answered: Q: ([\s\S]*?) A: ([\s\S]*)/.exec(text)
-  if (answered) was.answers = [...(was.answers ?? []), { at, question: scrub(answered[1]), text: scrub(answered[2]) }].slice(-6)
+  const answered = /^answered: (Q: ([\s\S]*))/.exec(text)
+  if (!answered) return
+  // with " A: " in the line twice, nobody can say where the question ends, so it stays whole
+  const parts = answered[2].split(' A: ')
+  const [question, words] = parts.length === 2 ? parts : ['', answered[1]]
+  was.answers = [...(was.answers ?? []), { at, question: scrub(question), text: scrub(words) }].slice(-6)
 }
 
 /** The repository a session works in: { root, open, face }. open: GitHub says public, or nobody knows; face says it in words. */
@@ -411,7 +418,7 @@ const outsideOf = (s) => {
 }
 
 const HOW = { acted: 'it says it acted', words: 'with the person\'s words', fact: 'with a fact', own: 'with a reason of its own' }
-const answered = (a) => (a ? `It answered ${HOW[a.how] ?? ''}: ${quoted(a.text, 300)}` : 'It has not answered')
+const answered = (a) => (a ? `It answered ${HOW[a.how] ?? ''}: ${a.how === 'words' ? theirs(a.text) : quoted(a.text, 300)}` : 'It has not answered')
 
 /** A point an outside reader made again that the person never settled, in words for the Whip: { id, text }, or null. */
 function twiceSaid(s) {
@@ -420,7 +427,7 @@ function twiceSaid(s) {
     const point = saidTwice(record)
     if (!point) return null
     const a = point.answer ?? list(record.points).find((p) => p?.id === point.again)?.answer
-    const shown = a?.found ? `the person's words of ${a.found.at.slice(0, 10)}, ${quoted(a.found.text, 300)}` : a?.shown ? quoted(a.shown, 200) : 'nothing'
+    const shown = a?.found ? `the person's words of ${a.found.at.slice(0, 10)}, ${theirs(a.found.text)}` : a?.shown ? quoted(a.shown, 200) : 'nothing'
     return { id: point.id, text: `an outside reader made a point again (${point.id}, after ${point.again}), and the person has not settled it: ${quoted(point.text, 500)}. ${answered(a)}. Shown by: ${shown}. The readings: lcw outside show --session ${s.id.slice(0, 8)}` }
   } catch { return null }
 }
@@ -452,15 +459,13 @@ function outsideLines(was, s, pieces, now) {
   return lines
 }
 
-const SAID = 1500 // characters of one message in the look
-
 // whether a question, with its choices, put a time or a cost before the person
 const PRICE = /\b\d+(?:[.,]\d+)?\s*(?:s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?)\b|\b(?:an?|half an|a few)\s+(?:minute|hour|day|week)s?\b|[$£€]\s?\d|\b\d+\s?(?:dollars|euros|USD)\b|\bcosts? (?:nothing|about)\b|\bfree of charge\b/i
 
 /** The person's last messages, and their answers to questions that these do not already show. */
 function personLines(was, s, now) {
   const state = s.run?.state
-  const short = (text) => `${quoted(bothEnds(text, SAID), Infinity)}${[...text].length > SAID ? ` (whole: lcw whip words ${s.id.slice(0, 8)})` : ''}`
+  const short = (text) => `${theirs(text)}${[...text].length > SAID ? ` (whole: lcw whip words ${s.id.slice(0, 8)})` : ''}`
   const shown = new Set()
   const lines = list(was.said).map((m) => {
     // the approval box's press says only the button
@@ -473,9 +478,9 @@ function personLines(was, s, now) {
   let swept = []
   try { swept = state ? sweepWords([{ state }]) : [] } catch {}
   const answers = new Map()
-  for (const a of [...list(was.answers), ...swept].sort((x, y) => x.at - y.at)) answers.set(squash(a.question), a)
+  for (const a of [...list(was.answers), ...swept].sort((x, y) => x.at - y.at)) answers.set(squash(a.question || a.text), a)
   const rest = [...answers].filter(([q]) => !shown.has(q)).map(([, a]) => a).slice(-6)
-  return [...lines, ...rest.map((a) => `They answered ${short(a.text)} to ${quoted(bothEnds(a.question, 600), Infinity)}`)]
+  return [...lines, ...rest.map((a) => `They answered ${short(a.text)}${a.question ? ` to ${quoted(bothEnds(a.question, 600), Infinity)}` : ''}`)]
 }
 
 /**

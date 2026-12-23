@@ -274,3 +274,27 @@ test('a long message is shown as its beginning and its end, naming where the who
   assert.ok(out.length < 2500, String(out.length))
   assert.match(out, /starts here[\s\S]*\d+ characters left out[\s\S]*ends here".*lcw whip words s1234567/)
 })
+
+test('the person\'s words that answered a point are shown with their end, in the wake and in the look', () => {
+  const w = world()
+  const words = `keep every kite ${'and more '.repeat(60)}but bin the torn ones`
+  const long = `starts here ${'noise '.repeat(1000)}ends here`
+  const points = [{ id: 'P1', n: 1, text: 'The glue rule is still pointless', answer: { how: 'words', text: words, at: at(NOON), found: { at: at(NOON), text: long } } },
+    { id: 'P2', n: 2, text: 'The glue rule is still pointless', again: 'P1', answer: null }]
+  json(`${w.dir}/outside/outside.json`, { checks: [{ n: 1, kind: 'check', ok: true, startedAt: at(NOON - HOUR) }], points })
+  const [trip] = judge(w.was, w.s, NOON).trips
+  assert.ok(trip.text.includes(words), trip.text)
+  assert.match(trip.text, /starts here[^"]*\d+ characters left out[^"]*ends here"/)
+  w.was.workedAt = NOON
+  assert.ok(w.part(NOON).includes(words))
+})
+
+test('an answer in the ledger that could be parted two ways is shown whole', () => {
+  const w = world()
+  fs.appendFileSync(w.run.paths.ledger, `- ${at(NOON)} answered: Q: Lid A: or B? A: the second\n- ${at(NOON)} answered: Q: Which shop? A: the small one\n`)
+  w.say(reply('Fine.'))
+  w.read()
+  const out = w.part()
+  assert.match(out, /They answered "Q: Lid A: or B\? A: the second"\n/)
+  assert.match(out, /They answered "the small one" to "Which shop\?"/)
+})
