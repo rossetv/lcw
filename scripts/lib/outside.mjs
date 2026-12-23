@@ -6,7 +6,7 @@ import path from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { idName, runPaths } from '../../lib/key.mjs'
-import { untold, wanderingNote } from '../../lib/outside.mjs'
+import { chainOf, untold, wanderingNote } from '../../lib/outside.mjs'
 import { runningFor } from '../../lib/stuck.mjs'
 import { alive } from './awake.mjs'
 import { atMark, gateHolds, readUsage, sessionMark } from './gate.mjs'
@@ -14,7 +14,7 @@ import { readMoney } from './money.mjs'
 import { buildFile, findWords, scrub } from './outside-file.mjs'
 import { readSessionQuota } from './quota-session.mjs'
 import { appendLedger, home, loadState, mainCheckout, readJson, readText, writeAtomic, writeJson } from './store.mjs'
-import { added, around, eachSaid, matcher } from './transcript.mjs'
+import { added, around, eachSaid, matcher, saidIn } from './transcript.mjs'
 
 const HOUR = 36e5
 const DAY = 24 * HOUR
@@ -244,6 +244,12 @@ function question(folder, s, entry, whole) {
 
 // Starting one, and its end
 
+/** Why this point is not for a second reader, or null. */
+function noJudge(s, point) {
+  if (chainOf(s.points, point).same.some((p) => p.person)) return 'the person has settled it'
+  return point.answer?.how === 'own' ? null : 'the point has another answer now'
+}
+
 const alone = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
 /** Ends the entry of a reading that failed; the ledger hears of the first failure only, until a reading works again. */
@@ -304,7 +310,7 @@ function heard(sessionId, since) {
 }
 
 /** Takes the one place there is and starts a reader in it: { n }, { busy } while another runs, or { why }. */
-function start(who, { kind, why = '', asked, point, answeredAt, waiter }, now, killMs) {
+function start(who, { kind, why = '', asked, point, waiter }, now, killMs) {
   const { run, sessionId } = who
   const folder = placeOf(who)
   return change(folder, (s) => {
@@ -315,7 +321,7 @@ function start(who, { kind, why = '', asked, point, answeredAt, waiter }, now, k
     const size = sizeNow(who)
     const not = dayFull(s, now)
       ?? (kind === 'check' && read && size <= read.ledgerBytes && !heard(sessionId, Date.parse(read.startedAt)) ? 'nothing is new since the last one' : null)
-      ?? (point && s.points.find((p) => p.id === point)?.answer?.at !== answeredAt ? 'the point was answered again' : null)
+      ?? (point ? noJudge(s, pointOf(s, point)) : null)
     if (not) return { why: not }
     const n = Math.max(0, ...s.checks.map((c) => c.n)) + 1
     s.checks.push({ n, kind, why: oneLine(why), asked, point, waiter, startedAt: iso(now), endedAt: null, ok: null, usd: null, ledgerBytes: kind === 'check' ? size : last?.ledgerBytes ?? 0 })
@@ -361,12 +367,19 @@ export async function check({ run = null, sessionId, why = '', wait = false, now
 async function consult(who, what, now, killMs) {
   try {
     const clock = clockFrom(now)
-    const not = cannot(who, now)
-    if (not) return { ok: false, text: '', why: not }
-    for (;;) {
-      const got = start(who, what, clock(), killMs)
+    const folder = placeOf(who)
+    for (let waited = false; ; waited = true) {
+      const held = recordOf(folder).running
+      if (held && alive(held.pid) && clock() - Date.parse(held.at) <= killMs + SPARE_MS) { await sleep(POLL_MS); continue }
+      // asked before each start: the run may have been paused or finished while this one waited
+      const not = cannot(who, clock())
+      const got = not ? { why: not } : start(who, what, clock(), killMs)
       if (got.n) return { n: got.n, ...await ended(who, got.n, clock, killMs) }
-      if (!got.busy) return { ok: false, text: '', why: got.why }
+      if (!got.busy) {
+        const which = what.kind === 'ask' ? 'question' : `judgement${what.point ? ` on ${what.point}` : ''}`
+        if (waited || what.point) change(folder, (s) => note(who.run, s, `outside ${which} not started: ${got.why}`))
+        return { ok: false, text: '', why: got.why }
+      }
       await sleep(POLL_MS)
     }
   } catch (e) { return { ok: false, text: '', why: oneLine(e.message) } }
@@ -450,8 +463,7 @@ export async function readNow({ run, sessionId, n, killMs }) {
 
 /** The second reader's own process, on a point that was turned down: it waits for its turn, and its answer goes to `ready`. */
 export async function judgePoint({ run, sessionId, id, at, killMs }) {
-  const got = await consult({ run, sessionId }, { kind: 'judge', point: id, answeredAt: at, why: `${id} was turned down` }, Date.parse(at), killMs)
-  if (!got.n && got.why !== 'the point was answered again') change(placeOf({ run, sessionId }), (s) => note(run, s, `outside judgement on ${id} not started: ${got.why}`))
+  await consult({ run, sessionId }, { kind: 'judge', point: id, why: `${id} was turned down` }, Date.parse(at), killMs)
 }
 
 // The answers
@@ -514,7 +526,13 @@ export function answer({ run = null, sessionId, id, how, text, shown, now = Date
       let not = null
       try {
         not = cannot(who, now)
-        if (!not) { startProcess(folder, 'judge', run?.paths.dir ?? '', sessionId ?? '', point.id, given.at, killMs); second = true }
+        not ??= change(folder, (s) => {
+          const p = pointOf(s, id)
+          const why = s.checks.some((c) => c.kind === 'judge' && c.point === p.id) || alive(p.reader) ? 'one was already started for this point' : noJudge(s, p)
+          if (!why) p.reader = startProcess(folder, 'judge', run?.paths.dir ?? '', sessionId ?? '', p.id, given.at, killMs)
+          return why
+        })
+        second = !not
       } catch (e) { not = oneLine(e.message) }
       notes.push(second ? 'A second reader now judges it, and what it says comes to you as a prompt. Carry on meanwhile.' : `No second reader was started: ${not}.`)
     }

@@ -602,6 +602,13 @@ test('a point made twice is put to the person in the words approved, with stoppi
   assert.equal(bannerFor({ ...S.Q, dismissed: new Set(['saidtwice:' + b.key]) }), null)
 })
 
+test('a point made yet again is the same box, also where it was dismissed under the id of a repeat', () => {
+  const saidTwice = { ...S.Q.saidTwice, first: 'P1', ids: ['P1', 'P2', 'P4'] }
+  const b = bannerFor({ ...S.Q, saidTwice })
+  assert.deepEqual([b.key, b.pointId], ['20241120-export-csv:P1', 'P4'])
+  assert.equal(bannerFor({ ...S.Q, saidTwice, dismissed: new Set(['saidtwice:20241120-export-csv:P2']) }), null)
+})
+
 test('the offer of a Whip says the approved words, for a long run or for several at work', () => {
   const long = bannerFor(S.R)
   assert.deepEqual([long.kind, long.key], ['whipoffer', 'long:20241120-export-csv'])

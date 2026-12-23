@@ -109,23 +109,50 @@ test('the reading reaches the orchestrator word for word, with its points and ho
   assert.match(judged, /second fresh reader/)
   assert.ok(judged.includes(text))
   assert.doesNotMatch(judged, /outside answer/)
+  const weighed = readingPrompt({ root: '/plug', n: 4, text, points: [{ id: 'P3', text: 'Stop it.' }], kind: 'judge' })
+  assert.ok(weighed.includes('outside answer P3 acted "'))
+  assert.doesNotMatch(weighed, /outside answer P3 own|record what you did/)
+  assert.match(weighed, /no new answer unless/)
   assert.match(readingPrompt({ root: '/plug', n: 5, text, points: [], kind: 'ask' }), /the question you put to it/)
 })
 
 const point = (id, extra) => ({ id, n: Number(id.slice(1)), text: id, again: null, person: null, ...extra })
+const read = (n, kind = 'check', ok = true) => ({ n, kind, ok })
+/** What is put to the person, each point raised by the check of its own number unless the checks are named. */
+const put = (points, checks = points.map((p) => read(p.n))) => {
+  const found = saidTwice({ checks, points })
+  return found && [found.id, found.first]
+}
 
-test('a point made twice goes to the person once, the latest first, and never once they have settled it', () => {
-  const ask = (...points) => saidTwice({ points })?.id ?? null
-  assert.equal(ask(point('P1')), null, 'made once')
-  assert.equal(ask(point('P1'), point('P2', { again: 'P1' })), 'P2')
-  assert.equal(ask(point('P1'), point('P2', { again: 'P1' }), point('P3'), point('P4', { again: 'P3' })), 'P4')
+test('a point made twice goes to the person once, under its first id, and never once they have settled it', () => {
+  assert.equal(put([point('P1')]), null, 'made once')
+  assert.deepEqual(put([point('P1'), point('P2', { again: 'P1' })]), ['P2', 'P1'])
+  assert.deepEqual(put([point('P1'), point('P2', { again: 'P1' }), point('P3', { again: 'P2' })]), ['P3', 'P1'])
+  assert.deepEqual(put([point('P1'), point('P2', { again: 'P1' }), point('P3', { again: 'P1' })]), ['P3', 'P1'])
   const carry = { how: 'carry' }
-  assert.equal(ask(point('P1'), point('P2', { again: 'P1', person: carry })), null)
-  assert.equal(ask(point('P1', { person: carry }), point('P2', { again: 'P1' })), null)
-  assert.equal(ask(point('P1'), point('P2', { again: 'P1', person: carry }), point('P3', { again: 'P2' })), null)
-  // the earlier repeat of the same point is not a second question
-  assert.equal(ask(point('P1'), point('P2', { again: 'P1' }), point('P3', { again: 'P1', person: carry })), null)
+  assert.equal(put([point('P1'), point('P2', { again: 'P1', person: carry })]), null)
+  assert.equal(put([point('P1', { person: carry }), point('P2', { again: 'P1' })]), null)
+  assert.equal(put([point('P1'), point('P2', { again: 'P1', person: carry }), point('P3', { again: 'P2' })]), null)
   assert.equal(saidTwice(null), null)
+})
+
+test('a point counts as made twice only when two checks running made it', () => {
+  const two = [point('P1'), point('P2', { n: 3, again: 'P1' })]
+  assert.equal(put(two, [read(1), read(2), read(3)]), null)
+  assert.deepEqual(put(two, [read(1), read(2, 'ask'), read(3)]), ['P2', 'P1'])
+  assert.deepEqual(put(two, [read(1), read(2, 'judge'), read(3)]), ['P2', 'P1'])
+  assert.deepEqual(put(two, [read(1), read(2, 'check', false), read(3)]), ['P2', 'P1'], 'a check with no reading said nothing')
+  assert.deepEqual(put([...two, point('P3', { n: 4, again: 'P2' })], [read(1), read(2), read(3), read(4)]), ['P3', 'P1'])
+})
+
+test('a point the builder acted on, or the latest check left out, is not put to the person', () => {
+  const acted = (at) => ({ how: 'acted', at })
+  const made = (first, again) => [point('P1', { answer: first }), point('P2', { again: 'P1', raisedAt: iso(HOUR), answer: again })]
+  assert.equal(put(made(null, acted(iso(MIN)))), null)
+  assert.equal(put(made(acted(iso(MIN)), null)), null, 'recorded on the earlier id, after the repeat')
+  assert.deepEqual(put(made(acted(iso(2 * HOUR)), null)), ['P2', 'P1'], 'made again after that work was said to be stopped')
+  assert.equal(put(made(null, null), [read(1), read(2), read(3)]), null)
+  assert.deepEqual(put(made(null, null), [read(1), read(2), read(3, 'check', null)]), ['P2', 'P1'], 'a check still running')
 })
 
 test('a Whip is offered for a long run or for several at work, and never with one open', () => {
@@ -144,8 +171,9 @@ test('a Whip is offered for a long run or for several at work, and never with on
 test('Not now holds for the run, and for several runs at work until they are fewer', () => {
   const long = { runningMs: 6 * HOUR, runsAtWork: 4 }
   assert.equal(offerDue({ ...long, dismissed: ['run'] }), null)
-  assert.equal(offerDue({ ...long, dismissed: ['several'] }), 'long', 'the long run is its own reason')
+  assert.equal(offerDue({ ...long, dismissed: ['several'] }), null, 'every session and every reason')
   assert.equal(offerDue({ runsAtWork: 4, dismissed: ['several'] }), null)
+  assert.equal(offerDue({ ...long, runsAtWork: 2, dismissed: ['several'] }), 'long')
 })
 
 test('the line for a long run lasts a day', () => {

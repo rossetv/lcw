@@ -347,8 +347,8 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
     trips.push({ kind: 'stuck', text: `LCW marks it as stuck or old: ${quoted(m.text, 300)}` })
   }
   const again = !resting && twiceSaid(s)
-  if (again && !was.twice?.includes(again.id)) {
-    was.twice = [...(was.twice ?? []), again.id].slice(-50)
+  if (again && !again.ids.some((id) => was.twice?.includes(id))) {
+    was.twice = [...(was.twice ?? []), again.first].slice(-50)
     trips.push({ kind: 'twice', text: again.text })
   }
   const quiet = now - (was.wroteAt ?? now)
@@ -428,7 +428,7 @@ function twiceSaid(s) {
     if (!point) return null
     const a = point.answer ?? list(record.points).find((p) => p?.id === point.again)?.answer
     const shown = a?.found ? `the person's words of ${a.found.at.slice(0, 10)}, ${theirs(a.found.text)}` : a?.shown ? quoted(a.shown, 200) : 'nothing'
-    return { id: point.id, text: `an outside reader made a point again (${point.id}, after ${point.again}), and the person has not settled it: ${quoted(point.text, 500)}. ${answered(a)}. Shown by: ${shown}. The readings: lcw outside show --session ${s.id.slice(0, 8)}` }
+    return { first: point.first, ids: point.ids, text: `an outside reader made a point again (${point.id}, after ${point.again}), and the person has not settled it: ${quoted(point.text, 500)}. ${answered(a)}. Shown by: ${shown}. The readings: lcw outside show --session ${s.id.slice(0, 8)}` }
   } catch { return null }
 }
 

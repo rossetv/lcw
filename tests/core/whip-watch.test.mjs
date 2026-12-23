@@ -147,6 +147,7 @@ const POINTS = [
   { id: 'P1', n: 1, text: 'Guarding the download folder is pointless', answer: { how: 'own', text: 'they could be lost' } },
   { id: 'P2', n: 2, text: 'Guarding the download folder is still pointless', again: 'P1', answer: null },
 ]
+const CHECKS = [{ n: 1, kind: 'check', ok: true, startedAt: at(NOON - 3 * HOUR) }, { n: 2, kind: 'check', ok: true, startedAt: at(NOON - HOUR) }]
 
 test('the last outside reading shows its points, what answered each and the piece perhaps still at it', () => {
   const w = world({}, [[NOON - HOUR, 'task T1 added: guard the download folder'], [NOON - HOUR, 'task T1: running']])
@@ -200,12 +201,25 @@ test('a mark that holds wakes the Whip once, stands in the look, and again when 
 
 test('a point made again and never settled wakes the Whip once, with what answered it', () => {
   const w = world()
-  json(`${w.dir}/outside/outside.json`, { points: POINTS })
+  json(`${w.dir}/outside/outside.json`, { checks: CHECKS, points: POINTS })
   const [trip, ...more] = judge(w.was, w.s, NOON).trips
   assert.equal(trip.kind, 'twice')
   assert.match(trip.text, /still pointless.*with a reason of its own: "they could be lost"\. Shown by: nothing/)
   assert.deepEqual(more, [])
   assert.deepEqual(judge(w.was, w.s, NOON).trips, [])
+})
+
+test('a point made yet again, or told under the id of its repeat, does not wake the Whip twice', () => {
+  const w = world()
+  const points = [...POINTS, { ...POINTS[1], id: 'P3', n: 3, again: 'P2' }]
+  const record = (n) => json(`${w.dir}/outside/outside.json`, { checks: [...CHECKS, { n: 3, kind: 'check', ok: true, startedAt: at(NOON) }].slice(0, n), points: points.slice(0, n) })
+  const trips = () => judge(w.was, w.s, NOON).trips.length
+  record(2)
+  assert.equal(trips(), 1)
+  record(3)
+  assert.equal(trips(), 0)
+  w.was.twice = ['P2']
+  assert.equal(trips(), 0)
 })
 
 test('a broken outside.json or stuck.json breaks nothing', () => {
@@ -281,11 +295,12 @@ test('the person\'s words that answered a point are shown with their end, in the
   const long = `starts here ${'noise '.repeat(1000)}ends here`
   const points = [{ id: 'P1', n: 1, text: 'The glue rule is still pointless', answer: { how: 'words', text: words, at: at(NOON), found: { at: at(NOON), text: long } } },
     { id: 'P2', n: 2, text: 'The glue rule is still pointless', again: 'P1', answer: null }]
-  json(`${w.dir}/outside/outside.json`, { checks: [{ n: 1, kind: 'check', ok: true, startedAt: at(NOON - HOUR) }], points })
+  json(`${w.dir}/outside/outside.json`, { checks: CHECKS, points })
   const [trip] = judge(w.was, w.s, NOON).trips
   assert.ok(trip.text.includes(words), trip.text)
   assert.match(trip.text, /starts here[^"]*\d+ characters left out[^"]*ends here"/)
   w.was.workedAt = NOON
+  json(`${w.dir}/outside/outside.json`, { checks: CHECKS.slice(0, 1), points })
   assert.ok(w.part(NOON).includes(words))
 })
 

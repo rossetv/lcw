@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tmp } from './helpers.mjs'
 import { until, world } from './outside-kit.mjs'
-import { answer, settle, show } from '../../scripts/lib/outside.mjs'
+import { answer, ask, check, settle, show } from '../../scripts/lib/outside.mjs'
 
 test('an answer in the person\'s words is looked up, and one they never said counts as the builder\'s own', async () => {
   const w = world()
@@ -40,6 +40,52 @@ test('a point turned down for an own reason goes to a second reader, with the fi
   assert.equal(show({ ...w.who, n: 2 }), 'The builder is wrong.')
   assert.ok(w.file(2).includes('The tails are your rule.') && w.file(2).includes(reason))
   assert.ok(w.ledger().some((l) => l.endsWith('the end')))
+})
+
+const judges = (w) => w.record().checks.filter((c) => c.kind === 'judge')
+
+test('one second reader per point, and none once the person has settled it', async () => {
+  const w = world()
+  await w.reading('POINT: Drop the tails.\nPOINT: Drop the glue.')
+  w.says('No.')
+  assert.equal(answer({ ...w.who, id: 'P1', how: 'own', text: 'they fly' }).second, true)
+  const again = answer({ ...w.who, id: 'P1', how: 'own', text: 'they fly well' })
+  assert.deepEqual([again.second, again.point.answer.text], [false, 'they fly well'])
+  assert.match(again.note, /already/)
+  await until(() => w.record().ready.length)
+  assert.equal(answer({ ...w.who, id: 'P1', how: 'own', text: 'they really fly' }).second, false)
+  settle({ ...w.who, id: 'P2', how: 'carry', pressed: true })
+  const settled = answer({ ...w.who, id: 'P2', how: 'own', text: 'glue holds' })
+  assert.deepEqual([settled.second, /settled/.test(settled.note)], [false, true])
+  assert.equal(judges(w).length, 1)
+})
+
+test('a second reader that waits its turn judges the latest reason', async () => {
+  const w = world()
+  await w.reading('POINT: Drop the tails.')
+  w.work('task 2: done')
+  w.says({ text: 'Fine.', ms: 600 })
+  await check(w.who)
+  answer({ ...w.who, id: 'P1', how: 'own', text: 'the first reason' })
+  answer({ ...w.who, id: 'P1', how: 'own', text: 'the second reason' })
+  await until(() => w.record().ready.length === 2)
+  assert.equal(judges(w).length, 1)
+  assert.match(w.file(3), /the second reason/)
+})
+
+test('a reader waiting its turn does not start once the run is paused, and the records say so', async () => {
+  const w = world()
+  await w.reading('POINT: Drop the tails.')
+  w.work('task 2: done')
+  w.says({ text: 'Fine.', ms: 600 })
+  await check(w.who)
+  answer({ ...w.who, id: 'P1', how: 'own', text: 'they fly' })
+  const asked = ask({ ...w.who, question: 'Repair or buy?' })
+  w.save({ status: 'paused' })
+  assert.deepEqual(await asked, { ok: false, text: '', why: 'the run is paused' })
+  await until(() => w.ledger().some((l) => /judgement on P1 not started: the run is paused/.test(l)))
+  assert.ok(w.ledger().some((l) => /question not started: the run is paused/.test(l)))
+  assert.deepEqual(w.record().checks.map((c) => c.kind), ['check', 'check'])
 })
 
 test('the next reader is given earlier points with the words or fact that answered them, never the builder\'s sentences', async () => {
