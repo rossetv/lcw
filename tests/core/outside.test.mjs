@@ -4,75 +4,24 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { tmp, makeRepo } from './helpers.mjs'
+import { HOUR, until, world } from './outside-kit.mjs'
 import { answer, ask, check, handed, judge, parse, placeOf, runAt, settle, show } from '../../scripts/lib/outside.mjs'
 
 const MODULE = fileURLToPath(new URL('../../scripts/lib/outside.mjs', import.meta.url))
-const HOUR = 3600_000
-const read = (file) => fs.readFileSync(file, 'utf8')
-const until = async (what) => {
-  for (let i = 0; i < 500; i++) { if (what()) return; await new Promise((done) => setTimeout(done, 20)) }
-  assert.fail('it did not happen in time')
-}
 
-// Stands in for claude: keeps what it was given, and prints what reply.json says.
-const CLAUDE = `#!${process.execPath}
-const fs = require('node:fs')
-const dir = __dirname
-const reply = JSON.parse(fs.readFileSync(dir + '/reply.json', 'utf8'))
-if (process.argv.includes('--version')) { console.log((reply.version ?? '2.1.353') + ' (Claude Code)'); process.exit() }
-const got = { args: process.argv.slice(2), env: process.env, files: fs.readdirSync('.'), input: fs.readFileSync(0, 'utf8') }
-fs.appendFileSync(dir + '/got.jsonl', JSON.stringify(got) + '\\n')
-setTimeout(() => {
-  process.stdout.write(reply.raw ?? JSON.stringify({ type: 'result', subtype: 'success', is_error: !!reply.error, result: reply.text, total_cost_usd: 0.25 }))
-  process.exitCode = reply.code ?? 0
-}, reply.ms ?? 0)
-`
-
-/** A run at work with an LCW home, a Claude folder and a stand-in for claude of its own; the tests of one file run one after another. */
-function world(state = {}) {
-  const repo = makeRepo()
-  const home = `${tmp('lcw')}/.lcw`
-  const bin = tmp('claude-bin')
-  fs.writeFileSync(`${bin}/claude`, CLAUDE, { mode: 0o755 })
-  Object.assign(process.env, { LCW_HOME: home, CLAUDE_CONFIG_DIR: tmp('claude'), CLAUDE_CODE_EXECPATH: `${bin}/claude` })
-  const dir = `${home}/repos/kites/runs/r1`
-  fs.mkdirSync(dir, { recursive: true })
-  const save = (more) => fs.writeFileSync(`${dir}/state.json`, JSON.stringify({ id: 'r1', status: 'running', repoRoot: repo, driver: 's1', createdAt: Date.now() - HOUR, ...state, ...more }))
-  save()
-  const work = (text) => fs.appendFileSync(`${dir}/ledger.md`, `- ${new Date().toISOString()} ${text}\n`)
-  work('run started: Kites')
-  const run = runAt(dir)
-  const place = placeOf({ run })
-  const says = (reply) => fs.writeFileSync(`${bin}/reply.json`, JSON.stringify(typeof reply === 'string' ? { text: reply } : reply))
-  says('It all makes sense.')
-  return {
-    run, repo, home, save, work, says, who: { run, sessionId: 's1' },
-    got: () => (fs.existsSync(`${bin}/got.jsonl`) ? read(`${bin}/got.jsonl`).trim().split('\n').map((l) => JSON.parse(l)) : []),
-    record: () => JSON.parse(read(`${place}/outside.json`)),
-    keep: (record) => { fs.mkdirSync(place, { recursive: true }); fs.writeFileSync(`${place}/outside.json`, JSON.stringify(record)) },
-    ledger: () => read(`${dir}/ledger.md`).split('\n').filter((l) => /^- \S+ (outside|no outside)/.test(l)),
-    file: (n) => read(`${place}/${n}.file.md`),
-    /** A check that ends with these words, after some new work. */
-    reading: async (text) => { work('task 1: done'); says(text); return check({ run, sessionId: 's1', wait: true }) },
-    typed: (text) => {
-      const project = `${process.env.CLAUDE_CONFIG_DIR}/projects/${repo.replace(/[^A-Za-z0-9]/g, '-')}`
-      fs.mkdirSync(project, { recursive: true })
-      fs.appendFileSync(`${project}/s1.jsonl`, `${JSON.stringify({ type: 'user', cwd: repo, timestamp: '2026-03-01T10:00:00Z', origin: { kind: 'human' }, message: { content: text } })}\n`)
-    },
-  }
-}
-
-test('the reader is a Claude with no tools, no ties to a session and an empty folder, given the question and then the facts', async () => {
+test('the reader is a Claude with the person\'s sign-in, no tools, no ties to a session and an empty folder, given the question and then the facts', async () => {
   const w = world()
   w.typed('the kites can be bought again in minutes')
-  Object.assign(process.env, { CLAUDECODE: '1', CLAUDE_PID: '9', CLAUDE_EFFORT: 'max', AI_AGENT: 'x', CLAUDE_CODE_SESSION_ID: 's1' })
-  try { await w.reading('Fine.') } finally { for (const k of ['CLAUDECODE', 'CLAUDE_PID', 'CLAUDE_EFFORT', 'AI_AGENT', 'CLAUDE_CODE_SESSION_ID']) delete process.env[k] }
+  const ties = ['CLAUDECODE', 'CLAUDE_PID', 'CLAUDE_EFFORT', 'AI_AGENT', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_CHILD_SESSION', 'CLAUDE_CODE_BRIDGE_SESSION_ID', 'CLAUDE_CODE_MESSAGING_SOCKET', 'CLAUDE_CODE_ENTRYPOINT', 'CLAUDE_CODE_EFFORT_LEVEL']
+  const signIn = ['CLAUDE_CODE_USE_BEDROCK', 'CLAUDE_CODE_SKIP_BEDROCK_AUTH', 'CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_BASE_URL']
+  const before = { ...process.env }
+  for (const k of [...ties, ...signIn]) process.env[k] = '1'
+  try { await w.reading('Fine.') } finally { for (const k of [...ties, ...signIn]) { delete process.env[k]; if (k in before) process.env[k] = before[k] } }
   const [{ args, env, files, input }] = w.got()
   assert.deepEqual(args.slice(0, -1), ['-p', '--safe-mode', '--tools', '', '--model', 'opus', '--effort', 'medium', '--no-session-persistence', '--output-format', 'json'])
-  assert.deepEqual(Object.keys(env).filter((k) => /^(CLAUDE|AI_AGENT)/.test(k)).sort(), ['CLAUDE_CODE_MAX_RETRIES', 'CLAUDE_CONFIG_DIR'])
-  assert.equal(env.CLAUDE_CODE_MAX_RETRIES, '0')
-  assert.deepEqual(files, [])
+  assert.deepEqual(ties.filter((k) => env.includes(k)), [])
+  assert.deepEqual([...signIn, 'CLAUDE_CONFIG_DIR', 'CLAUDE_CODE_MAX_RETRIES'].filter((k) => !env.includes(k)), [])
+  assert.equal(files, '')
   assert.match(input, /^# Your job[\s\S]*the kites can be bought again in minutes/)
   assert.doesNotMatch(input, /\[\/?whole\]|RUN:/)
   assert.equal(input, w.file(1))
@@ -219,93 +168,17 @@ test('a question waits for the check that is running, and is read with the perso
   assert.deepEqual(w.record().ready, [2])
 })
 
+test('only the last two files with the person\'s words are kept, and every reading', async () => {
+  const w = world()
+  for (const text of ['One.', { text: 'no', error: true }, 'Three.', 'Four.']) await w.reading(text)
+  assert.deepEqual(fs.readdirSync(placeOf(w.who)).filter((f) => f.endsWith('.md')).sort(), ['1.reading.md', '3.file.md', '3.reading.md', '4.file.md', '4.reading.md'])
+})
+
 test('a judge of two sides is given what each says', async () => {
   const w = world()
   w.says('The first is right.')
   assert.equal((await judge({ ...w.who, sides: 'A: glue. B: string.' })).text, 'The first is right.')
   assert.match(w.file(1), /two sides say\s+A: glue\. B: string\./)
-})
-
-test('an answer in the person\'s words is looked up, and one they never said counts as the builder\'s own', async () => {
-  const w = world()
-  w.typed('please keep the long tails, they fly better')
-  await w.reading('POINT: Drop the long tails.')
-  const kept = answer({ ...w.who, id: 'p1', how: 'words', text: 'Keep the long tails' })
-  assert.deepEqual([kept.second, kept.point.answer.how, kept.point.answer.found.text], [false, 'words', 'please keep the long tails, they fly better'])
-  w.says('The reader is right.')
-  const not = answer({ ...w.who, id: 'P1', how: 'words', text: 'tails are sacred to me' })
-  assert.deepEqual([not.second, not.point.answer.how, not.point.answer.text], [true, 'own', 'tails are sacred to me'])
-  assert.match(not.note, /did not find[\s\S]*outside answer P1 words/)
-  await until(() => w.record().ready.length)
-})
-
-test('a fact counts with what shows it, and without that as the builder\'s own', async () => {
-  const w = world()
-  await w.reading('POINT: Drop the long tails.')
-  const fact = answer({ ...w.who, id: 'P1', how: 'fact', text: 'short tails fall', shown: 'wind.log' })
-  assert.deepEqual([fact.second, fact.point.answer.how, fact.point.answer.shown], [false, 'fact', 'wind.log'])
-  const bare = answer({ ...w.who, id: 'P1', how: 'fact', text: 'short tails fall' })
-  assert.deepEqual([bare.second, bare.point.answer.how], [true, 'own'])
-  assert.match(bare.note, /--shown/)
-  await until(() => w.record().ready.length)
-})
-
-test('a point turned down for an own reason goes to a second reader, with the first reading and that reason whole', async () => {
-  const w = world()
-  await w.reading('The tails are your rule.\n\nPOINT: Drop the long tails.')
-  w.says('The builder is wrong.')
-  const reason = `we settled on tails: ${'a long reason. '.repeat(60)}the end`
-  assert.equal(answer({ ...w.who, id: 'P1', how: 'own', text: reason }).second, true)
-  await until(() => w.record().ready.length)
-  const { checks, ready, points } = w.record()
-  assert.deepEqual([checks[1].kind, checks[1].point, ready, points.length], ['judge', 'P1', [2], 1])
-  assert.equal(show({ ...w.who, n: 2 }), 'The builder is wrong.')
-  assert.ok(w.file(2).includes('The tails are your rule.') && w.file(2).includes(reason))
-  assert.ok(w.ledger().some((l) => l.endsWith('the end')))
-})
-
-test('the next reader is given earlier points with the words or fact that answered them, never the builder\'s sentences', async () => {
-  const w = world()
-  w.typed('please keep the long tails, they fly better')
-  await w.reading('POINT: Drop the tails.\nPOINT: Drop the glue.\nPOINT: Drop the paint.')
-  answer({ ...w.who, id: 'P1', how: 'words', text: 'keep the long tails' })
-  answer({ ...w.who, id: 'P2', how: 'acted', text: 'BUILDER SAYS glue is gone' })
-  await w.reading('POINT: Drop the string.')
-  w.says('No.')
-  answer({ ...w.who, id: 'P3', how: 'own', text: 'BUILDER SAYS paint is needed' })
-  await until(() => w.record().ready.length)
-  answer({ ...w.who, id: 'P4', how: 'fact', text: 'string holds the kite', shown: 'knot.txt' })
-  await w.reading('Fine.')
-  const { n } = w.record().checks.at(-1)
-  const earlier = w.file(n).slice(w.file(n).indexOf('- P1 ('))
-  assert.match(earlier, /P1 .*Drop the tails\.\n.*they fly better/)
-  assert.match(earlier, /P4 .*Drop the string\.\n.*string holds the kite.*knot\.txt/)
-  assert.doesNotMatch(w.file(n), /BUILDER SAYS/)
-})
-
-test('a point made again says of which one, and one the person let carry on is not raised again', async () => {
-  const w = world()
-  await w.reading('POINT: Drop the glue.')
-  await w.reading('POINT: The glue is still there.\nAGAIN: P1\nPOINT: Drop the paint.\nAGAIN: P77')
-  assert.deepEqual(w.record().points.map((p) => [p.id, p.again]), [['P1', null], ['P2', 'P1'], ['P3', null]])
-  settle({ ...w.who, id: 'P2', how: 'carry' })
-  await w.reading('POINT: Glue!\nAGAIN: P1\nPOINT: Drop the string.')
-  assert.deepEqual(w.record().points.map((p) => p.text).slice(3), ['Drop the string.'])
-  assert.match(w.file(3), /do not make them again: P2, P1/)
-})
-
-test('what the person decided is kept in their words and shown, and an unknown point changes nothing', async () => {
-  const w = world()
-  await w.reading('POINT: Drop the glue.')
-  assert.match(show(w.who), /P1 .*Drop the glue\.\n +open[\s\S]*outside answer/)
-  settle({ ...w.who, id: 'P1', how: 'words', text: 'glue only the red ones' })
-  assert.match(show(w.who), /the person: answered: glue only the red ones/)
-  const before = w.record()
-  assert.equal(answer({ ...w.who, id: 'P9', how: 'acted', text: 'x' }).point, null)
-  assert.equal(settle({ ...w.who, id: 'P9', how: 'stop' }).point, null)
-  assert.deepEqual(w.record(), before)
-  await w.reading('Fine.')
-  assert.match(w.file(2), /glue only the red ones/)
 })
 
 test('at 5 hours, at 20 and each further 24 a check also answers for the whole run, once for each', async () => {

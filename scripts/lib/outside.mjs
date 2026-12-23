@@ -117,10 +117,13 @@ function claudePath() {
   return [process.env.CLAUDE_CODE_EXECPATH, local].find((file) => file && fs.existsSync(file)) ?? 'claude'
 }
 
-/** The environment without what ties a process to the session that started it. */
+// What ties a process to the session that started it, and an effort that would stand over the one asked for. The rest
+// stays: how the person signs in is in there.
+const TIES = /^(CLAUDECODE|CLAUDE_PID|CLAUDE_EFFORT|AI_AGENT|CLAUDE_CODE_(SESSION|CHILD|PARENT|BRIDGE|MESSAGING|STARTER|AGENT|TEAM|TASK|SSE|ENTRYPOINT|EXECPATH|EFFORT)(_.*)?)$/
+
 function cleanEnv() {
   const env = { ...process.env }
-  for (const name of Object.keys(env)) if (/^(CLAUDECODE|CLAUDE_PID|CLAUDE_EFFORT|AI_AGENT|CLAUDE_CODE_.*)$/.test(name)) delete env[name]
+  for (const name of Object.keys(env)) if (TIES.test(name)) delete env[name]
   return { ...env, CLAUDE_CODE_MAX_RETRIES: '0' }
 }
 
@@ -363,6 +366,12 @@ export const ask = ({ run = null, sessionId, question, now = Date.now(), killMs 
 export const judge = ({ run = null, sessionId, sides, now = Date.now(), killMs = KILL_MS }) =>
   consult({ run, sessionId }, { kind: 'judge', asked: String(sides ?? ''), waiter: process.pid }, now, killMs)
 
+/** Keeps the last two files a reader was given, which hold everything the person wrote; the readings all stay. */
+function dropOldFiles(folder) {
+  const given = fs.readdirSync(folder).flatMap((f) => /^(\d+)\.file\.md$/.exec(f)?.[1] ?? []).map(Number).sort((a, b) => b - a)
+  for (const n of given.slice(2)) fs.rmSync(`${folder}/${n}.file.md`, { force: true })
+}
+
 /** The reader's own process: puts the file together, has it read, and records what came back. */
 export async function readNow({ run, sessionId, n, killMs }) {
   const who = { run, sessionId }
@@ -385,6 +394,7 @@ export async function readNow({ run, sessionId, n, killMs }) {
     got = { ...(entry.kind === 'check' ? parse(text) : { text, points: [], line: null }), usd }
     writeAtomic(readingFile(folder, n), got.text)
   } catch (e) { why = oneLine(e.message) || 'it could not be run'; got = null }
+  try { dropOldFiles(folder) } catch {}
   change(folder, (record) => {
     if (!mine(record)) return // it took too long, and its place was given to another
     const own = record.checks.find((c) => c.n === n)
