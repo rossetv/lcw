@@ -37,7 +37,7 @@ const BEARER = /(\bAuthorization["']?\s{0,20}[:=]\s{0,20}["']?(?:Bearer|Basic|to
 const LINK_PASSWORD = /(\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s/:@]{0,200}:)[^\s/]{1,500}(?=@)/gi
 
 // a setting's name, then what follows it: the rest of the name, a closing quote, the separator and the value
-const NAME = /password|passwd|passphrase|secrets?|tokens?|api[_ -]?keys?|access[_ -]?keys?|private[_ -]?keys?|_(?:pass|pwd)(?![a-z])/gi
+const NAME = /password|passwd|passphrase|secrets?|token|api[_ -]?keys?|access[_ -]?keys?|private[_ -]?keys?|_(?:pass|pwd)(?![a-z])/gi
 const AFTER = /([\w-]{0,80})(\\?["'])?(\s{0,20})(=>|=|:|(?<=\s)is\b)(\s{0,20})("(?:[^"\\\n]|\\.){0,2000}"|'[^'\n]{0,2000}'|\S{1,200})/iy
 const REST = /\S*/y
 
@@ -66,13 +66,13 @@ function hideNamed(text) {
     const quoted = value[0] === '"' || value[0] === "'"
     // a quoted key with a quoted value, or a NAME=value line, is a setting whatever it holds
     const setting = quote
-      ? quoted && (separator === ':' || separator === '=')
+      ? quoted && [':', '=', '=>'].includes(separator)
       : separator === '=' && name === name.toUpperCase() && (quoted || !(before || behind))
     const open = quoted ? value[0] : ''
     const inner = trimmed(value.slice(open.length), '"\',;.)]}')
     if (!inner || /^(?:[{[]|(?:\(removed|null|true|false|none|undefined)$)/i.test(inner)) continue
-    // a count of tokens is not a token
-    if (/token/i.test(name) && /^\d[\d_,.]*[km]?$/i.test(inner)) continue
+    // a count of tokens is not a token; a bot's token also starts with digits, but goes on after a colon
+    if (/token/i.test(name) && /^~?\d[\d_.,]*[km]?(?:$|[+,;/|()\[\]{}"'<>=])/i.test(inner)) continue
     if (!setting) {
       const word = trimmed(inner, '!?:')
       if (!(word.length >= 6 && !/\s/.test(word) && /[\d!@#$%^&*]/.test(word))) continue

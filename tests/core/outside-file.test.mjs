@@ -119,6 +119,8 @@ const SHAPES = [
   ['plural keys', 'API_KEYS=correcthorse', 'correcthorse', 'API_KEYS='],
   ['a plural quoted key', '{"apiKeys": "correcthorse"}', 'correcthorse', '"apiKeys"'],
   ['a setting with spaces', 'DB_PASSWORD = "correcthorse"', 'correcthorse', 'DB_PASSWORD = "'],
+  ['a hash rocket', "'password' => 'correcthorse'", 'correcthorse', "'password' => '"],
+  ['a bot token', `BOT_TOKEN=123456789:${'AAH' + 'x1'.repeat(8)}`, 'x1x1', 'BOT_TOKEN='],
   ['a quoted key', '{"password": "correct horse staple"}', 'horse', '"password"'],
   ['a quoted key in camel case', `{'clientSecret': '${made}'}`, made, 'clientSecret'],
   ['a password inside a link', `postgres://kite:${made}@db.example.com/shop`, made, 'postgres://kite:(removed)@db.example.com/shop'],
@@ -150,7 +152,10 @@ test('ordinary words, names and numbers stay as they are', () => {
     'open https://example.com:8080/kites@2x.png',
     'PWD=/srv/kites', 'OLDPWD=/srv/shop', 'tokens: 200000', 'BOARDING_PASS: gate 4',
     'the "password" is not required', "the 'token' is never refreshed", 'the "api key" is optional',
-    'labelled "password": keep it', "case 'token': return x", 'the password is wrong!', 'the "secret" is out', 'Bearer authentication is what it uses', 'tokenizer: cl100k_base',
+    'labelled "password": keep it', "case 'token': return x", 'the password is wrong!', 'the "secret" is out',
+    '{"max_tokens":1024,"messages":[{"role":"user"}]}', '"usage":{"input_tokens":1234,"output_tokens":567}',
+    'Context tokens: 45k/200k (22%)', 'tokens: ~45000', 'tokens: 200,000+', 'tokens: 1.2M/day',
+    '{"token":1024,"messages":[]}', 'token: 45k/200k', 'token: ~45000', 'token: 200,000+', 'token: 1.2M/day', 'Bearer authentication is what it uses', 'tokenizer: cl100k_base',
   ]) assert.equal(scrub(text), text)
 })
 
