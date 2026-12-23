@@ -233,12 +233,13 @@ test('a run found wandering reads as told so on its card, once the session has b
   const { n } = await at(50, '**Wandering** - most of it goes on a rule you never set.')
   assert.equal(w.record().whole.line, 'Day 3: wandering. I told it to finish what is open and end.')
   assert.equal(longRunLine(w.record()), null)
+  assert.match(show(w.who), /Day 3: wandering, not handed over yet\.\n +why: most of it goes on a rule you never set\./)
   assert.doesNotMatch(show(w.who), /I told it/)
   const prompt = readingPrompt({ root: '/plug', n, text: 'x', points: [], kind: 'check', wandering: w.record().checks[0].wandering })
   assert.match(prompt, /wandering: most of it goes on a rule you never set\. Start nothing new/)
   handed({ ...w.who, n })
   assert.equal(longRunLine(w.record()), 'Day 3: wandering. I told it to finish what is open and end.')
-  assert.match(show(w.who), /I told it/)
+  assert.match(show(w.who), /I told it.*\n +why: most of it goes on a rule you never set\./)
 
   // a caller that waits is handed the reading by what it prints, so that says it
   const waited = await at(70, 'WANDERING: glue', true)

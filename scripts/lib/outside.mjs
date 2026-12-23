@@ -603,7 +603,8 @@ export function show({ run = null, sessionId, n } = {}) {
   }
   const lines = []
   if (s.off) lines.push(`No outside checks: ${s.off}.`)
-  if (s.whole && !untold(s)) lines.push(s.whole.line)
+  if (s.whole) lines.push(untold(s) ? `${s.whole.line.split(':')[0]}: wandering, not handed over yet.` : s.whole.line)
+  if (s.whole?.wandering) lines.push(`  why: ${s.whole.wandering}`)
   let open = false
   for (const p of s.points) {
     lines.push(`${p.id} (reading ${p.n}${p.again ? `, ${p.again} again` : ''}): ${p.text}`)
