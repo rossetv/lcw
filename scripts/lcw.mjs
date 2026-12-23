@@ -2346,6 +2346,8 @@ function listItem(cmd, field, statuses, make) {
     return out(`${id} dropped`)
   }
   if (!statuses.includes(status)) fail(`Usage: lcw ${cmd} <id> <${statuses.join('|')}>`)
+  const leftIn = cmd === 'req' && flags.wave === undefined && !list.some((x) => x.id === id) ? (run.state.sweep?.waves ?? []).find((w) => w.status === 'shipped' && w.requirements?.some((r) => r.id === id && r.status === 'parked' && !r.takenBy)) : null
+  if (leftIn) fail(`${id} is parked in wave ${leftIn.n}, which has shipped: lcw req add ${id} "<name>" --wave <a later wave> takes it up. Nothing was changed.`)
   const item = find(list, 'id', id)
   const takenUp = cmd === 'req' && item.status === 'parked' && status !== 'parked'
   if (takenUp) goAhead(`${id} was parked for the person; it is taken up again, and no longer counts as parked.`)

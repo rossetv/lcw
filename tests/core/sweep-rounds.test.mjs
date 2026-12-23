@@ -333,6 +333,7 @@ test('a fix parked in a shipped wave is refused a status with the way to take it
   const r = await t.cli('req', 'F1', 'pass', '--wave', '1')
   assert.equal(r.code, 1, r.out)
   assert.match(r.out, /lcw req add F1 "<name>" --wave/)
+  assert.match((await t.cli('req', 'F1', 'pass')).out, /parked in wave 1, which has shipped: lcw req add F1 "<name>" --wave/)
 })
 
 test('a round that found nothing does not say the sweep ends while a wave is still to be built, and names it', async () => {
