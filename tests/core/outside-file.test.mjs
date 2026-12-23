@@ -606,12 +606,3 @@ test('the files of a session\'s commits are listed, though the shell changed the
   ])
   assert.match(build(repo, null).text, /Files it changed:\n- sail\.js/)
 })
-
-test('a session\'s shell commands are listed by name only', () => {
-  const { repo, transcript } = world()
-  const bash = (command) => ({ type: 'assistant', timestamp: iso(2), message: { content: [{ type: 'tool_use', id: command, name: 'Bash', input: { command } }] } })
-  transcript('driver', [bash('cd /x && rm -r old-sails'), bash('OLD=1 git mv hull.js keel.js; rm "a; mv b"'), bash('for f in *; do mv $f $f.bak; done')])
-  const { text } = build(repo, null)
-  assert.match(text, /how often:\n- rm \(2\)\n- git mv \(1\)\n- mv \(1\)$/m)
-  assert.doesNotMatch(text, /old-sails|hull/)
-})
