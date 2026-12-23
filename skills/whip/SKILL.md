@@ -39,7 +39,7 @@ Also look for:
 
 ## Speaking up
 
-Plainly, like a colleague, with the fact and how to check it. Once; once more with the person's own words when the first changed nothing; then call the person with both sides in a line each. It is advice, not a gate: you refuse nothing and stop nobody. Never suggest loosening what the person set, or ask for the deletion of what they made themselves or could not simply get again.
+Plainly, like a colleague, with the fact and how to check it. When that changes nothing, add the person's own words; when that changes nothing either, call the person with both sides in a line each. It is advice, not a gate: you refuse nothing and stop nobody. Never suggest loosening what the person set, or ask for the deletion of what they made themselves or could not simply get again.
 
 Write with SendMessage, or keep a record and be asked later what came of it:
 
@@ -54,7 +54,7 @@ EOF
 
 **A point an outside reader made twice** (the look says so): if it was answered with a fact, first have an agent run the command or open the page the answer names. Then call the person with the point in the reader's words, the answer, and what each way costs in time, the crude way among them where there is one, and record what they say, exactly as they wrote it since LCW looks the words up: `lcw outside settle <point> words "<their words>" --session <id>`.
 
-**Sessions on similar things** (the look says so): tell each, once, who the other is and what they share, and suggest they talk and agree who takes what (`lcw scope`).
+**Sessions on similar things** (the look says so): tell each who the other is and what they share, and suggest they talk and agree who takes what (`lcw scope`).
 
 **One session overloaded** while another in the same repository has little to do: suggest to both that they share.
 
