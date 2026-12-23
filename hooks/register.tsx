@@ -802,7 +802,7 @@ async function pollAgents($: EngineInterface) {
       const before = S.sat
       const sit = sittingWaves(run.state, [...S.agents, ...cloud], before, now)
       S.sat = { ...sit.sat, idle: idleWas }
-      if (sit.due.length) void submitSoon($, sittingPrompt(sit.due, working.filter((a) => a.wave == null).length)).then((sent) => sent || retryLater($, () => unsit($, sit, before)))
+      if (sit.due.length) void submitSoon($, sittingPrompt(sit.due, working.filter((a) => a.wave == null).length + cloud.filter((a) => a.wave == null && !a.hunt).length)).then((sent) => sent || retryLater($, () => unsit($, sit, before)))
     }
     // A sweep with no wave to name gets no sitting notice: with nothing open, nothing queued and nothing at work, it is
     // told so, or it would stay as it is until the person asks why.
@@ -1071,6 +1071,7 @@ async function assessCompletion($: EngineInterface) {
     const s = run.state
     if (s.status !== 'running' || s.stage !== 'Ship' || s.shape === 'sweep' || s.driver !== await $.session.id()) return
     if (s.asks?.length || s.questions?.some((q: any) => !q.used) || !s.tasks?.length || s.tasks.some((t: any) => !['done', 'dropped'].includes(t.status))) return
+    if (cloudAgents(s, now).some((a) => !a.late)) return
     const last = S.completion[run.runDir]
     if (last && (last.sent || last.tries >= 3 || now - last.at < RETRY_MS)) return
     if (run.gate || run.quota?.hold || run.quota?.blocked) return

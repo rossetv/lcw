@@ -1210,7 +1210,7 @@ const commands = {
     const run = need()
     const s = run.state
     const latest = isSweep(s) ? endHunts(s) : null
-    change(run, 'abandoned', (st) => { st.status = 'stopped'; if (st.sweep) st.sweep.latest = null })
+    change(run, 'abandoned', (st) => { st.status = 'stopped'; delete st.cloud; if (st.sweep) st.sweep.latest = null })
     const wts = worktreesOf(s)
     const lines = [`abandoned ${s.id}: stopped for good`]
     if (!wts.length && !latest) lines.push('no worktree to remove')
@@ -1252,7 +1252,7 @@ const commands = {
     const [id, ...words] = rest
     const what = words.join(' ').trim()
     if (!id) return out(...(jobs.length ? jobs.map(cloudLine) : ['no cloud job is open']))
-    if (!what) fail('Usage: lcw cloud <session id> "<what it does>" [--model <model>] [--wave <n>], then lcw cloud <session id> done')
+    if (!what || id === 'done' || /\s/.test(id)) fail('Usage: lcw cloud <session id> "<what it does>" [--model <model>] [--wave <n>], then lcw cloud <session id> done')
     const job = jobs.find((j) => j.id === id)
     if (what === 'done') {
       if (!job) fail(`No cloud job ${id} is open${jobs.length ? `: ${jobs.map((j) => j.id).join(', ')}` : ''}. Nothing was changed.`)
