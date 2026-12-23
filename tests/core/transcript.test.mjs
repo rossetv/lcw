@@ -100,6 +100,15 @@ test('a quote is found over line breaks, case and "...", and a short one only as
   assert.equal(matcher('go')({ text: 'Go!' }), true)
 })
 
+test('the numbers LCW puts before an answer are not part of it, and several numbered answers are each found', () => {
+  for (const [text, quotes] of [['1: yes', ['yes']], ['Your call on Q2: drop it', ['drop it', 'Your call on Q2: drop it']], ['1: yes 2: the fork\n3: no', ['yes', 'the fork', 'no']]]) {
+    for (const quote of quotes) assert.equal(matcher(quote)({ text }), true, `${quote} in ${text}`)
+  }
+  assert.equal(matcher('yes')({ text: 'say 1: yes' }), false)
+  assert.equal(matcher('the fork')({ text: '1: yes 2: not the fork' }), false)
+  assert.equal(matcher('kites go')({ text: '1: see [pasted text: 2: kites go [end of pasted text]' }), false)
+})
+
 test('the label of a press is the whole of it for a short quote, though its meaning follows; a typed colon is not one', () => {
   const text = 'Sell copies: I sell the red kite, and the blue one'
   assert.equal(matcher('sell copies')({ text, pressed: true }), true)

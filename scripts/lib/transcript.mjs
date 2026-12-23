@@ -172,6 +172,9 @@ const plain = (text) => String(text).toLowerCase().replace(/['’‘`]/g, '').re
 /** The same length as the text, with each paste one long word that no quote holds. */
 const typedOnly = (text) => text.replace(PASTES, (paste) => ` ${'x'.repeat(paste.length - 2)} `)
 const partsOf = (quote) => String(quote).split(/\.{3,}|…/).map(plain).filter(Boolean)
+// LCW's box starts an answer with the ask's number, and a sweep asks for one behind its question's: neither is a word of it
+const NUMBERED = /^\s*(?:your call on q\d+|\d+):\s+/i
+const answersIn = (text) => (NUMBERED.test(text) ? text.split(/\s+(?=\d+:\s)/).map((part) => part.replace(NUMBERED, '')) : [])
 
 /**
  * A test of what the person said (as saidIn gives it) for a quote, whatever its case, spaces, line breaks and
@@ -198,7 +201,10 @@ export function matcher(quote, { search = false } = {}) {
     // a report of a press that could not be taken apart holds LCW's words beside the button
     if (!parts.length || (pressed && text.startsWith('LCW: the person '))) return false
     // a press is its label, with what it means after a colon
-    if (short) return [text.replace(PASTES, ' '), ...(pressed ? [text.split(': ')[0]] : [])].some((t) => plain(t) === parts.join(' '))
+    if (short) {
+      const typed = text.replace(PASTES, ' ')
+      return [typed, ...answersIn(typed), ...(pressed ? [text.split(': ')[0]] : [])].some((t) => plain(t) === parts.join(' '))
+    }
     return inOrder(` ${plain(typedOnly(text))} `, ' ')
   }
 }
