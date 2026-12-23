@@ -113,6 +113,12 @@ const SHAPES = [
   ['a setting in capitals', `OPENAI_API_KEY=${made}`, made, 'OPENAI_API_KEY='],
   ['a name after an underscore', `DB_PASSWORD=${made}`, made, 'DB_PASSWORD='],
   ['a setting of letters only', 'export DB_PASSWORD=correcthorse', 'correcthorse', 'export DB_PASSWORD='],
+  ['a short password setting', `DB_PASS=${made} is set`, made, 'DB_PASS='],
+  ['a MySQL password setting', `MYSQL_PWD=${made}`, made, 'MYSQL_PWD='],
+  ['a plural setting', 'SECRETS=correcthorse', 'correcthorse', 'SECRETS='],
+  ['plural keys', 'API_KEYS=correcthorse', 'correcthorse', 'API_KEYS='],
+  ['a plural quoted key', '{"apiKeys": "correcthorse"}', 'correcthorse', '"apiKeys"'],
+  ['a setting with spaces', 'DB_PASSWORD = "correcthorse"', 'correcthorse', 'DB_PASSWORD = "'],
   ['a quoted key', '{"password": "correct horse staple"}', 'horse', '"password"'],
   ['a quoted key in camel case', `{'clientSecret': '${made}'}`, made, 'clientSecret'],
   ['a password inside a link', `postgres://kite:${made}@db.example.com/shop`, made, 'postgres://kite:(removed)@db.example.com/shop'],
@@ -141,8 +147,34 @@ test('ordinary words, names and numbers stay as they are', () => {
   for (const text of [
     'call renderHtml5VideoPlayerComponent2 first', 'token: 200000', 'max_token: 200,000', '"token": 4096', 'TOKEN_LIMIT=200000',
     'the token limit is 200000', 'the password is required', 'fixed in ' + 'a1b2c3d4'.repeat(5), 'see ReportFinalVersion2026Summary12.md',
-    'open https://example.com:8080/kites@2x.png', 'Bearer authentication is what it uses', 'tokenizer: cl100k_base',
+    'open https://example.com:8080/kites@2x.png',
+    'PWD=/srv/kites', 'OLDPWD=/srv/shop', 'tokens: 200000', 'BOARDING_PASS: gate 4',
+    'the "password" is not required', "the 'token' is never refreshed", 'the "api key" is optional',
+    'labelled "password": keep it', "case 'token': return x", 'the password is wrong!', 'the "secret" is out', 'Bearer authentication is what it uses', 'tokenizer: cl100k_base',
   ]) assert.equal(scrub(text), text)
+})
+
+test('a long password is taken out to its end', () => {
+  const long = 'correct horse '.repeat(30)
+  assert.equal(scrub(`{"password": "${long}"} end`), '{"password": "(removed)"} end')
+  assert.equal(scrub(`DB_PASSWORD=${'Zq7mb4'.repeat(90)} end`), 'DB_PASSWORD=(removed) end')
+})
+
+test('a name followed by many groups of digits is read at once', () => {
+  const started = Date.now()
+  scrub(`token${'_1234567890'.repeat(8)} x`)
+  assert.ok(Date.now() - started < 1000)
+})
+
+test('a long paste of one repeated shape does not stall', () => {
+  // the shapes that are slow in the square of their length come before the one that doubles with every repeat
+  const shapes = ['eyJ-', 'a+', 'a.', 'Aa1+', 'password:', 'password=a', 'token_', 'secret', '"password": "', '-----BEGIN ', 'a://:',
+    'Bearer ', ')', ' ', 'AA1', '_1234567890']
+  const started = Date.now()
+  for (const shape of shapes) {
+    scrub(`token${shape.repeat(Math.ceil(200_000 / shape.length))} x`)
+    assert.ok(Date.now() - started < 2000, `${JSON.stringify(shape)}: ${Date.now() - started} ms`)
+  }
 })
 
 test('a secret is taken out of a title, a prompt to the agents and a found quote before anything is cut', () => {

@@ -18,9 +18,11 @@ const squash = (text) => String(text).replace(/\s+/g, ' ').trim()
 const parse = (line) => { try { return JSON.parse(line) } catch { return null } }
 const within = (dir, roots) => roots.some((r) => dir === r || dir.startsWith(`${r}/`))
 
+// every expression here must take time in proportion to the text, since a paste may be any repeated shape: one that
+// can fail after a long run starts only where the run starts, or is bounded
 const SECRETS = [
-  /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z]+ )*PRIVATE KEY-----|$)/g,
-  /\beyJ[\w-]+(?:\.[\w-]*){2,4}/g,
+  /-----BEGIN (?:[A-Z]{1,20} ){0,4}PRIVATE KEY-----[\s\S]*?(?:-----END (?:[A-Z]{1,20} ){0,4}PRIVATE KEY-----|$)/g,
+  /(?<![\w-])eyJ[\w-]+(?:\.[\w-]*){2,4}/g,
   /\bgh[pousr]_[A-Za-z0-9]{16,}/g, /\bgithub_pat_\w{20,}/g, /\bsk-[\w-]{16,}/g, /\bxox[abeoprs]-[\w-]{10,}/g, /\bAKIA[A-Z0-9]{16}\b/g,
   /\b[sr]k_(?:live|test)_[A-Za-z0-9]{16,}/g, /\bglpat-[\w-]{16,}/g, /\bnpm_[A-Za-z0-9]{30,}/g, /\bAIza[\w-]{30,}/g,
   /\b[0-9a-f]{48,}\b/g,
@@ -28,30 +30,72 @@ const SECRETS = [
   /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{14,}\b/g,
 ]
 // long random strings of mixed case with digits; a long camelCase name has the same letters, but is made of words
-const MIXED = /\b(?=[A-Za-z0-9+=]*[a-z])(?=[A-Za-z0-9+=]*[A-Z])(?=(?:[A-Za-z+=]*\d){2})[A-Za-z0-9+=]{24,}/g
+const MIXED = /(?<![A-Za-z0-9+=_])(?=[A-Za-z0-9+=]*[a-z])(?=[A-Za-z0-9+=]*[A-Z])(?=(?:[A-Za-z+=]*\d){2})[A-Za-z0-9+=]{24,}/g
 // each branch can end in one place only, or a long name that fails would be tried every way there is to split it
 const WORDS = /^(?:[A-Z]?[a-z]{2,}(?![a-z])|[A-Z]+(?=[A-Z][a-z]{2}|\d|$)|\d+(?!\d))*$/
-const BEARER = /(\bAuthorization["']?\s*[:=]\s*["']?(?:Bearer|Basic|token)\s+|\bBearer\s+(?=[\w.~+/=-]*\d))[\w.~+/=-]{8,}/gi
-const LINK_PASSWORD = /(\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@]*:)[^\s/]+(?=@)/gi
-// a setting's name, which may carry on (SECRET_KEY, passwordHash), a closing quote, the separator and the value
-const NAMED = /(password|passwd|passphrase|secret|token|api[_ -]?key|access[_ -]?key|private[_ -]?key)((?:[_-][a-z0-9]+|key|value|hash|\d)*)(\\?["'])?(\s*(?:\bis\b|=>|=|:)\s*)("(?:[^"\\\n]|\\.)*"|'[^'\n]*'|\S+)/gi
+const BEARER = /(\bAuthorization["']?\s{0,20}[:=]\s{0,20}["']?(?:Bearer|Basic|token)\s{1,20}|\bBearer\s{1,20}(?=[\w.~+/=-]{0,500}\d))[\w.~+/=-]{8,}/gi
+const LINK_PASSWORD = /(\b[a-z][a-z0-9+.-]{0,30}:\/\/[^\s/:@]{0,200}:)[^\s/]{1,500}(?=@)/gi
 
-function hideNamed(found, name, more, quote = '', between, value) {
-  const [, open, inner, shut] = /^(["']?)([\s\S]*?)(["',;.)\]}]*)$/.exec(value)
-  if (/^(?:$|[{[]|(?:\(removed|null|true|false|none|undefined)$)/i.test(inner)) return found
-  // a count of tokens is not a token
-  if (/token/i.test(name) && /^\d[\d_,.]*[km]?$/i.test(inner)) return found
-  // a quoted key or a NAME=value line is a setting, whatever its value; in prose only a value that looks made counts
-  const setting = quote || (between === '=' && name === name.toUpperCase())
-  if (!setting && !(inner.length >= 6 && /[\d!@#$%^&*]/.test(inner))) return found
-  return `${name}${more}${quote}${between}${open}(removed)${shut}`
+// a setting's name, then what follows it: the rest of the name, a closing quote, the separator and the value
+const NAME = /password|passwd|passphrase|secrets?|tokens?|api[_ -]?keys?|access[_ -]?keys?|private[_ -]?keys?|_(?:pass|pwd)(?![a-z])/gi
+const AFTER = /([\w-]{0,80})(\\?["'])?(\s{0,20})(=>|=|:|(?<=\s)is\b)(\s{0,20})("(?:[^"\\\n]|\\.){0,2000}"|'[^'\n]{0,2000}'|\S{1,200})/iy
+const REST = /\S*/y
+
+/** The end of a value without the punctuation that closes the sentence or the structure round it. */
+function trimmed(value, marks) {
+  let end = value.length
+  while (end && marks.includes(value[end - 1])) end--
+  return value.slice(0, end)
+}
+
+/** The values of settings named for a secret taken out. Where in doubt the words stay: they are the person's. */
+function hideNamed(text) {
+  let out = ''
+  let done = 0
+  for (const found of text.matchAll(NAME)) {
+    if (found.index < done) continue
+    AFTER.lastIndex = found.index + found[0].length
+    const after = AFTER.exec(text)
+    if (!after) continue
+    const [, more, quote, before, separator, behind, value] = after
+    const name = found[0]
+    // the name may carry on (SECRET_KEY, passwordHash), but not into another word (tokenizer)
+    if (!/^(?:$|[_\-\d]|key|value|hash)/i.test(more)) continue
+    // PASS and PWD mean a password only at the end of a name in capitals: PWD alone is a folder
+    if (/^_(?:pass|pwd)$/i.test(name) && !(name === name.toUpperCase() && !more && separator === '=')) continue
+    const quoted = value[0] === '"' || value[0] === "'"
+    // a quoted key with a quoted value, or a NAME=value line, is a setting whatever it holds
+    const setting = quote
+      ? quoted && (separator === ':' || separator === '=')
+      : separator === '=' && name === name.toUpperCase() && (quoted || !(before || behind))
+    const open = quoted ? value[0] : ''
+    const inner = trimmed(value.slice(open.length), '"\',;.)]}')
+    if (!inner || /^(?:[{[]|(?:\(removed|null|true|false|none|undefined)$)/i.test(inner)) continue
+    // a count of tokens is not a token
+    if (/token/i.test(name) && /^\d[\d_,.]*[km]?$/i.test(inner)) continue
+    if (!setting) {
+      const word = trimmed(inner, '!?:')
+      if (!(word.length >= 6 && !/\s/.test(word) && /[\d!@#$%^&*]/.test(word))) continue
+    }
+    const at = AFTER.lastIndex - value.length
+    let end = AFTER.lastIndex
+    let shut = value.slice(open.length + inner.length)
+    // an unquoted value longer than was read goes whole
+    if (value.length === 200 && !(quoted && value.endsWith(open))) {
+      REST.lastIndex = end
+      end += REST.exec(text)[0].length
+      shut = ''
+    }
+    out += `${text.slice(done, at)}${open}(removed)${shut}`
+    done = end
+  }
+  return out + text.slice(done)
 }
 
 /** A text with the tokens, keys and passwords of the usual shapes taken out. */
-export const scrub = (text) => SECRETS.reduce((t, rx) => t.replace(rx, '(removed)'), String(text))
+export const scrub = (text) => hideNamed(SECRETS.reduce((t, rx) => t.replace(rx, '(removed)'), String(text))
   .replace(LINK_PASSWORD, '$1(removed)')
-  .replace(BEARER, '$1(removed)')
-  .replace(NAMED, hideNamed)
+  .replace(BEARER, '$1(removed)'))
   .replace(MIXED, (found) => (found.split(/[+=]/).every((part) => WORDS.test(part)) ? found : '(removed)'))
 
 /** What a press on LCW's box was, from the prompt LCW made of it: the button and the question it answered. */
@@ -145,7 +189,7 @@ function historyWords(roots) {
   eachLine(`${claudeDir()}/history.jsonl`, (line) => {
     const row = parse(line)
     if (!row || typeof row.display !== 'string' || typeof row.project !== 'string' || !within(row.project, roots)) return
-    const text = row.display.replace(/\[Pasted text #(\d+)[^\]]*\]/g, (mark, id) => row.pastedContents?.[id]?.content ?? mark).trim()
+    const text = row.display.replace(/\[Pasted text #(\d+)[^\][]{0,200}\]/g, (mark, id) => row.pastedContents?.[id]?.content ?? mark).trim()
     if (!text || /^\/\S+$/.test(text) || !Number(row.timestamp)) return
     words.push({ at: Number(row.timestamp), session: row.sessionId ?? '', text: scrub(text), pressed: false })
   })
@@ -283,7 +327,7 @@ function entries(file, now) {
   return list.filter((e) => e.at <= now).map((e) => ({ at: e.at, text: scrub(e.text) }))
 }
 
-const reasonless = (text) => text.split(/\b(?:because|since|so that)\b|;/i)[0].replace(/[\s,:(–—-]+$/, '').trim()
+const reasonless = (text) => text.split(/\b(?:because|since|so that)\b|;/i)[0].replace(/(?<![\s,:(–—-])[\s,:(–—-]+$/, '').trim()
 
 /** A sweep's waves by their ledgers: the open ones, oldest first, and the titles of what landed in two days. */
 function sweepPieces(run, now) {
