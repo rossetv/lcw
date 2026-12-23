@@ -295,15 +295,17 @@ function sweepPieces(run, now) {
     const w = entries(`${run.paths.dir}/waves/${n}/ledger.md`, now)
     if (!w.length) continue
     const texts = w.map((e) => e.text)
-    const titles = texts.flatMap((t) => /req \S+ added: (.*)/.exec(t)?.[1].slice(0, 150) ?? [])
+    // a fix dropped, or parked for the person, is no longer the wave's work
+    const out = new Set(texts.flatMap((t) => /^req (\S+) (?:dropped|parked)/.exec(t)?.[1] ?? []))
+    const titles = texts.flatMap((t) => { const m = /req (\S+) added: (.*)/.exec(t); return m && !out.has(m[1]) ? [m[2].slice(0, 150)] : [] })
     const status = run.state.sweep?.waves?.find((x) => String(x.n) === n)?.status
     if (status === 'shipped' || status === 'merged' || texts.some((t) => /wave \d+ (shipped|merged)/.test(t))) {
-      if (now - w.at(-1).at < 48 * HOUR) shipped.push(titles.join('; ').slice(0, 240))
+      if (titles.length && now - w.at(-1).at < 48 * HOUR) shipped.push(titles.join('; ').slice(0, 240))
       continue
     }
-    const done = new Set(texts.flatMap((t) => /task (\S+?): (?:done|dropped)/.exec(t)?.[1] ?? []))
+    const done = new Set(texts.flatMap((t) => /task (\S+?): (?:done|dropped|parked)/.exec(t)?.[1] ?? []))
     const tasks = texts.flatMap((t) => { const m = /task (\S+) added: (.*)/.exec(t); return m && !done.has(m[1]) ? [m[2].slice(0, 90)] : [] })
-    const failed = texts.filter((t) => /req \S+: failing/.test(t)).length
+    const failed = texts.filter((t) => { const m = /req (\S+?): failing/.exec(t); return m && !out.has(m[1]) }).length
     const round = Math.max(0, ...texts.map((t) => Number(/review round (\d+)/.exec(t)?.[1] ?? 0)))
     open.push({ since: w[0].at, failed, round, title: titles.join('; ') || '(no title)', tasks })
   }
@@ -317,22 +319,24 @@ function buildPieces(ledger) {
   const fails = new Map()
   const failing = new Map()
   const started = new Map()
-  const done = new Set()
+  const status = new Map()
   let stage = '?'
   for (const { at, text } of ledger) {
     let m
     if ((m = /^task (\S+) added: (.*)/.exec(text))) names.set(m[1], m[2].slice(0, 140))
     else if ((m = /^task (\S+?): (\w+)/.exec(text))) {
       if (m[2] === 'running' && !started.has(m[1])) started.set(m[1], at)
-      if (['done', 'dropped', 'parked'].includes(m[2])) done.add(m[1])
+      status.set(m[1], m[2])
     } else if ((m = /^req (\S+) (?:added|renamed): (.*)/.exec(text))) reqs.set(m[1], m[2].slice(0, 140))
+    else if ((m = /^req (\S+) dropped:/.exec(text))) for (const map of [reqs, fails, failing]) map.delete(m[1])
     else if ((m = /^req (\S+?): failing/.exec(text))) {
       fails.set(m[1], (fails.get(m[1]) ?? 0) + 1)
       if (!failing.has(m[1])) failing.set(m[1], at)
-    } else if ((m = /^req (\S+?): (?:pass|partial)|^req (\S+) (?:dropped|parked)/.exec(text))) failing.delete(m[1] ?? m[2])
+    } else if ((m = /^req (\S+?): (?:pass|partial)/.exec(text))) failing.delete(m[1])
     else if ((m = /^stage:? (\w+)/.exec(text))) stage = m[1]
   }
-  return { names, reqs, fails, failing, started, done, stage }
+  const closed = (s) => new Set([...status].filter(([, now]) => s.includes(now)).map(([id]) => id))
+  return { names, reqs, fails, failing, started, done: closed(['done', 'dropped', 'parked']), finished: closed(['done']), stage }
 }
 
 /** The pieces of a run's work still open, longest open first: { title, since (ms, or null), failed }. */
@@ -360,11 +364,11 @@ function work(run, now) {
     block('open pieces of work', 1, sweep.open.map((w) => `- open for ${hours(w.since)} h${w.failed ? `, failed its check ${w.failed} times` : ''}${w.round > 1 ? `, review round ${w.round}` : ''}: ${w.title}${w.tasks.length ? `. Still being done: ${w.tasks.join('; ')}` : ''}`))
     block('what landed', 4, ['', `Landed in the last two days: ${sweep.shipped.slice(-25).join(' | ') || 'nothing'}`])
   } else {
-    const { names, reqs, fails, started, done, stage } = buildPieces(ledger)
+    const { names, reqs, fails, started, done, finished, stage } = buildPieces(ledger)
     const open = [...names].filter(([id]) => !done.has(id)).sort(([a], [b]) => (started.get(a) ?? Infinity) - (started.get(b) ?? Infinity))
     block('open pieces of work', 1, [`Stage now: ${stage}`, ...open.map(([id, n]) => (started.has(id) ? `- open for ${hours(started.get(id))} h: ${n}` : `- not started: ${n}`))])
     block('what it must do', 3, ['', `What it must do, by its own list: ${[...reqs].map(([id, n]) => n + (fails.has(id) ? ` (failed its check ${fails.get(id)} times)` : '')).join(' | ')}`])
-    block('what is finished', 4, ['', `Finished so far: ${[...names].filter(([id]) => done.has(id)).map(([, n]) => n).join('; ')}`])
+    block('what is finished', 4, ['', `Finished so far: ${[...names].filter(([id]) => finished.has(id)).map(([, n]) => n).join('; ')}`])
   }
 
   const answered = []

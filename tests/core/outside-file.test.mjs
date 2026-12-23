@@ -276,6 +276,31 @@ test('a latest message longer than the room keeps its start and its end and says
   assert.equal(out.length - ` [... ${left} characters left out ...] `.length + left, whole.length)
 })
 
+test('dropped and parked tasks are not listed as finished, and dropped requirements are not asked for', () => {
+  const { repo } = world()
+  const run = makeRun(repo, {}, [
+    entry(5, 'stage: Build'), entry(5, 'task T1 added: sew the tail'), entry(5, 'task T2 added: gild the string'), entry(5, 'task T3 added: hang a bell'),
+    entry(5, 'req R1 added: a kite that flies'), entry(5, 'req R2 added: a golden string'), entry(4, 'req R2: failing'),
+    entry(3, 'task T1: done'), entry(3, 'task T2: dropped'), entry(3, 'task T3: parked'), entry(2, 'req R2 dropped: a golden string'),
+  ])
+  const { text } = build(repo, run)
+  assert.match(text, /Finished so far: sew the tail\n/)
+  assert.doesNotMatch(text, /gild the string|hang a bell|golden string/)
+  assert.deepEqual(openPieces(run, NOW), [])
+})
+
+test('a wave\'s dropped and parked fixes are neither open work nor landed', () => {
+  const { repo } = world()
+  const run = makeRun(repo, {}, [entry(9, 'stage: Build')], {
+    1: [entry(9, 'req F1 added: Bigger kites'), entry(9, 'req F2 added: Golden string'), entry(9, 'req F3 added: Silver bell'), entry(8.8, 'req F2 dropped: Golden string'), entry(8.5, 'req F3 parked in wave 1: Silver bell'), entry(8, 'wave 1 shipped')],
+    2: [entry(5, 'req F4 added: Quieter shop'), entry(5, 'req F5 added: Brighter sign'), entry(5, 'task T1 added: fit a door'), entry(5, 'task T2 added: paint the sign'), entry(4, 'req F5: failing'), entry(3, 'req F5 dropped: Brighter sign'), entry(3, 'task T2: parked')],
+  })
+  const { text } = build(repo, run)
+  assert.match(text, /- open for 5\.0 h: Quieter shop\. Still being done: fit a door\n/)
+  assert.match(text, /Landed in the last two days: Bigger kites\n/)
+  assert.doesNotMatch(text, /Golden|Silver|Brighter|paint the sign/)
+})
+
 test('a sweep question answered by a press is among the person\'s words', () => {
   const { repo } = world()
   makeRun(repo, { questions: [{ id: 'Q1', text: 'Two signs or one?', options: [{ key: 'a', label: 'One', meaning: 'cheaper' }], status: 'used', pick: 'a', answeredAt: Date.parse(iso(1)) }] }, [])
