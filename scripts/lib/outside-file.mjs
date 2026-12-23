@@ -262,7 +262,14 @@ function entries(file, now) {
   return list.filter((e) => e.at <= now).map((e) => ({ at: e.at, text: scrub(e.text) }))
 }
 
-const reasonless = (text) => text.split(/\b(?:because|since|so that)\b|;/i)[0].replace(/(?<![\s,:(–—-])[\s,:(–—-]+$/, '').trim()
+// "in case" and "as" open a reason only in these forms: "in case-insensitive order" and "as one list" are the decision
+const REASON = new RegExp([
+  String.raw`\b(?:because|since|so that)\b|;`,
+  String.raw`(?<=\s)(?:for safety|to be safe(?! (?:to|rather|than)\b))\b`,
+  String.raw`(?<=\s)(?:just in case\b|in case (?=(?:the|a|an|it|they|we|you|someone|something|anyone)\b))`,
+  String.raw`(?<=, )(?:in case\b(?!-| of\b)|to avoid\b|as (?=(?:the|a|an|it|its|they|this|that|these|those|there|we|nobody|otherwise|each|every|both|neither)\b))`,
+].join('|'), 'i')
+const reasonless = (text) => text.split(REASON)[0].replace(/(?<![\s,:(–—-])[\s,:(–—-]+$/, '').trim()
 
 /** A sweep's waves by their ledgers: the open ones, oldest first, and the titles of what landed in two days. */
 function sweepPieces(run, now) {
@@ -353,7 +360,10 @@ function work(run, now) {
   } else {
     const { names, reqs, fails, started, done, finished, stage } = buildPieces(ledger)
     const open = [...names].filter(([id]) => !done.has(id)).sort(([a], [b]) => (started.get(a) ?? Infinity) - (started.get(b) ?? Infinity))
-    block('open pieces of work', 1, [`Stage now: ${stage}`, ...open.map(([id, n]) => (started.has(id) ? `- open for ${hours(started.get(id))} h: ${n}` : `- not started: ${n}`))])
+    const failing = openPieces(run, now).filter((p) => p.failed).map((p) => `- open for ${hours(p.since)} h, failed its check ${p.failed} times: ${p.title}`)
+    const round = Math.max(stage === 'Review' ? 1 : 0, ...ledger.map((e) => Number(/^(?:review (?:passed on )?)?round (\d+)/.exec(e.text)?.[1] ?? 0)))
+    block('open pieces of work', 1, [`Stage now: ${stage}`, ...(round ? [`Round of review: ${round}`] : []), ...failing,
+      ...open.map(([id, n]) => (started.has(id) ? `- open for ${hours(started.get(id))} h: ${n}` : `- not started: ${n}`))])
     block('what it must do', 3, ['', `What it must do, by its own list: ${[...reqs].map(([id, n]) => n + (fails.has(id) ? ` (failed its check ${fails.get(id)} times)` : '')).join(' | ')}`])
     block('what is finished', 4, ['', `Finished so far: ${[...names].filter(([id]) => finished.has(id)).map(([, n]) => n).join('; ')}`])
   }
@@ -379,10 +389,12 @@ function work(run, now) {
     ...answered.sort((a, b) => a.at - b.at).slice(-10).map((a) => a.line),
     'Still open:', ...(still.length ? still.map((a) => `- since ${stamp(a.at)}: ${a.q}`) : ['- none'])])
 
+  // a marker stands at the start or after the sentence before it; "milestone 2 check:" reports a review, no decision
   const decided = ledger.flatMap((e) => {
-    const m = /^check: ([\s\S]*)/.exec(e.text)
-    if (!m || now - e.at >= 24 * HOUR || /^(went ahead:|BYPASS|another session says)/.test(m[1])) return []
-    return [`- ${reasonless(m[1]).slice(0, 200)}`]
+    if (now - e.at >= 24 * HOUR || /^(answered|ask|BYPASS)\b/.test(e.text)) return []
+    return e.text.split(/(?:^|(?<=[.;!?)])\s+)check: /).slice(1)
+      .filter((d) => !/^(went ahead:|BYPASS|another session says)/.test(d))
+      .map((d) => `- ${reasonless(d).slice(0, 200)}`)
   })
   block('what it decided by itself', 2, ['', 'What it decided by itself in the last day, without its reasons:', ...(decided.length ? decided.slice(-25) : ['- nothing on record'])])
   return blocks
@@ -417,13 +429,13 @@ const filesUnder = (dir) => {
 /** The sentences of command that recur in what the run told its agents in the last two days. */
 function commands(files, since) {
   const found = new Map()
-  const shared = new Set()
+  const named = new Map() // a file's path, to the number of briefs that name it
   let briefs = 0
   for (const file of files.flatMap((f) => filesUnder(`${f.slice(0, -6)}/subagents`))) {
     const brief = briefOf(file)
     if (!brief || !(brief.at >= since)) continue
     briefs++
-    for (const [p] of brief.text.matchAll(/\/[\w./-]+\.md/g)) if (p.includes('scratchpad')) shared.add(p)
+    for (const p of new Set(brief.text.match(/\/[\w./-]+\.md/g))) if (p.includes('scratchpad')) named.set(p, (named.get(p) ?? 0) + 1)
     const seen = new Set()
     for (const s of sentences(scrub(brief.text))) {
       if (!COMMANDING.test(s)) continue
@@ -436,8 +448,8 @@ function commands(files, since) {
       found.set(key, rule)
     }
   }
+  for (const [p, count] of [...named].sort()) for (const s of sentences(scrub(readText(p) ?? ''))) if (COMMANDING.test(s)) found.set(`${p}\0${s}`, { count, text: `[in a file the briefs name] ${s}` })
   const rules = [...found.values()].filter((r) => r.count >= 6)
-  for (const p of [...shared].sort()) for (const s of sentences(scrub(readText(p) ?? ''))) if (COMMANDING.test(s)) rules.push({ count: briefs, text: `[shared file every agent reads] ${s}` })
   const seen = new Set()
   return rules.sort((a, b) => b.count - a.count).flatMap((r) => {
     const text = reasonless(r.text)

@@ -234,6 +234,54 @@ test('the commands that recur in the agents\' prompts are listed, without their 
   assert.doesNotMatch(text, /precious/)
 })
 
+test('a Build in review shows what still fails, since when and how often, and the round it is in', () => {
+  const { repo } = world()
+  const run = makeRun(repo, {}, [
+    entry(9, 'req R1 added: The kites fly'), entry(9, 'req R2 added: The sign glows'), entry(9, 'task T1 added: sew'), entry(8, 'task T1: running'), entry(7, 'task T1: done'),
+    entry(6, 'stage: Review'), entry(5, 'req R1: failing'), entry(4, 'req R2: failing'), entry(3, 'req R2: pass'),
+    entry(3, 'round 2 at abc1234: sent back'), entry(1, 'req R1: failing'),
+  ])
+  const { text } = build(repo, run)
+  assert.match(text, /Stage now: Review\nRound of review: 2\n- open for 5\.0 h, failed its check 2 times: The kites fly/)
+  assert.doesNotMatch(text, /h, failed[^\n]*The sign glows/)
+})
+
+test('a decision written after other text is read too, without the reason in its plain forms', () => {
+  const { repo } = world()
+  const run = makeRun(repo, {}, [
+    entry(3, 'T1 done: abc1234. check: keep two copies, to be safe. check: ship the small icons, in case the large ones are slow'),
+    entry(3, 'T2 done; check: poll every minute, as the server may sleep'),
+    entry(3, 'check: lock the sign for safety'),
+    entry(3, 'check: batch the writes, to avoid a full disk'),
+    entry(3, 'check: match names in case-insensitive order, as one list, as well as by date'),
+    entry(3, 'check: cache the page just in case it is asked twice'),
+    entry(2, 'milestone 2 check: 4 problems, all accepted'),
+    entry(2, 'T3 done. check: went ahead: rewrote the shop'),
+  ])
+  const { text } = build(repo, run)
+  const decided = text.slice(text.indexOf('without its reasons:')).split('\n').slice(1).filter((l) => l.startsWith('- '))
+  assert.deepEqual(decided, [
+    '- keep two copies', '- ship the small icons', '- poll every minute', '- lock the sign', '- batch the writes',
+    '- match names in case-insensitive order, as one list, as well as by date', '- cache the page',
+  ])
+})
+
+test('a file the agents are pointed at counts only the briefs that name it, and needs six like any line', () => {
+  const { repo, project, transcript } = world()
+  transcript('driver', [typed(5, 'go')])
+  const scratch = `${tmp('lcw')}/scratchpad`
+  fs.mkdirSync(scratch, { recursive: true })
+  fs.writeFileSync(`${scratch}/rare.md`, 'You must never repaint the big kite on a Friday.\n')
+  fs.writeFileSync(`${scratch}/common.md`, 'You must never sell a kite without its string.\n')
+  for (let i = 0; i < 8; i++) {
+    const named = `${i < 6 ? ` Read ${scratch}/common.md, and again ${scratch}/common.md.` : ''}${i === 0 ? ` Read ${scratch}/rare.md.` : ''}`
+    transcript(`agent-${i}`, [{ type: 'user', timestamp: iso(1), message: { content: `Do your part.${named}` } }], `${project}/driver/subagents`)
+  }
+  const { text } = build(repo, makeRun(repo, {}, []))
+  assert.match(text, /\(in 6 of 8 briefs\) \[in a file the briefs name\] You must never sell a kite without its string/)
+  assert.doesNotMatch(text, /repaint the big kite/)
+})
+
 test('an earlier point shows only the person\'s words or a shown fact, never the builder\'s own reason', () => {
   const { repo } = world()
   const at = iso(2)
