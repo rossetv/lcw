@@ -310,6 +310,20 @@ test('a round\'s fixes recorded in a wave queued before it and started before th
   assert.doesNotMatch(r.out, /found 2/)
 })
 
+test('dropping the old entry of a fix a later wave took up and parked again leaves it counted as parked', async () => {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F1', 'fix one')
+  await t.cli('req', 'F1', 'park')
+  commit(t.wt, 'b.txt', 'fix\n')
+  await t.ship()
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  await t.cli('req', 'add', 'F1', 'fix one')
+  await t.cli('req', 'F1', 'park')
+  await t.cli('req', 'F1', 'drop', '--wave', '1')
+  assert.deepEqual([t.state().sweep.parked, t.state().sweep.dropped], [1, 0])
+})
+
 test('a fix parked in a shipped wave is refused a status with the way to take it up', async () => {
   const t = await shipping(1)
   await t.cli('req', 'add', 'F1', 'a fix')

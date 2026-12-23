@@ -2306,7 +2306,8 @@ function listItem(cmd, field, statuses, make) {
     if (wave && !running && item.status !== 'parked') fail(`${id} is ${item.status} in wave ${wave.n}, which has shipped; a shipped wave drops only its parked fixes. Nothing was changed.`)
     change(run, `req ${id} dropped: ${item.name}`, (s) => {
       if (item.status === 'parked') {
-        unpark(s, id)
+        // one a later wave took up may be parked again there, under the same id
+        if (!item.takenBy) unpark(s, id)
         // one a later wave took up is that wave's now, not dropped
         if (!running && !item.takenBy) s.sweep.dropped++
       }
