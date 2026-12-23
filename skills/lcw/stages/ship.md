@@ -16,6 +16,8 @@ lcw set closing.decisionsToCheck=<n> closing.parked=<n>
 
 `decisionsToCheck` counts the lines in Check that are choices made during the run, not every decision in the ledger.
 
+When left.md in the run folder holds anything still to fix, add one line under Scope: `<n> rare cases the review found are fixed in a follow-up.` Name one in Check only where the human might not want to merge before it is fixed.
+
 ## With a GitHub remote
 
 ```
@@ -24,17 +26,32 @@ gh pr create --draft --head lcw/<name> --base <default branch> --title "<title>"
 lcw finish --pr <url>
 ```
 
-Where the draft was opened during Review (stages/review.md), do not create another: push if the branch has moved, write the final title and text over the early ones with `gh pr edit <n> --title "<title>" --body-file <file>`, then `lcw finish --pr <url>`.
+Where left.md holds anything still to fix, `lcw finish` waits: `lcw set pr=<url>` in its place, and do The follow-up, below, first.
+
+Where the draft was opened during Review (stages/review.md), do not create another: push if the branch has moved, write the final title and text over the early ones with `gh pr edit <n> --title "<title>" --body-file <file>`, then `lcw finish --pr <url>`, or, where left.md holds anything still to fix, The follow-up first.
 
 Push from the worktree, as above: a pre-push hook of the repository's checks the files of the folder git runs in, and the main checkout holds another branch's.
 
 Write the title in the run's commit convention too: a repository that squashes its pull requests makes the title the commit message.
 
-The run is finished when the draft pull request holds its final text and `lcw finish` has run, not when an early draft first opens. Tell the human in the conversation: the link, and the lines of Check in a sentence or two.
+The run is finished when the draft pull request holds its final text, the follow-up is done and `lcw finish` has run, not when an early draft first opens. Tell the human in the conversation: the link, and the lines of Check in a sentence or two.
+
+## The follow-up
+
+The review fixed what matters now and left the rest in left.md: rare cases, small tests, polish. They are fixed here, together, once the human has their pull request, so that none of them held it up.
+
+1. Tell the human the pull request is ready to review and merge now, and that the rare cases follow in a second one. `lcw set health="Your pull request is ready. The rare cases the review found are being fixed in a second one."`
+2. Go through left.md once. Drop what the work has since settled, what two reviewers both wrote down and what was moved up and fixed. Leave alone a case whose fix is riskier than the problem, `lcw ledger "left alone: <the case>, because <why>"`: the human hears of each, and decides. With nothing left to fix, go straight to step 6.
+3. In the run's worktree, `git -C <worktree> switch -c lcw/<name>-follow-up`, then one task for each area, `lcw task add L1 "<area: its cases>" --model sonnet --effort medium`, areas that touch different files side by side, one worker each, which takes its cases in turn, a commit for each case and nothing else in it, so that one can be taken out alone. The run stays in Ship. `lcw checkpoint "Ship: the follow-up, stages/ship.md; the first pull request is open; <its tasks, its agents' ids and what is left>"`.
+4. One fresh code reviewer (milestone-reviewer; Sonnet, high) reads the commits, given their ids, each with its case: does it do its job, and what did it break? One for each area where there are many. Cases whose fix changes how an amount is worked out, what is saved or deleted, or who may see or do what go to one of their own, on Opus. A case that changes what a person sees goes to a reviewer (Sonnet, high) who uses the product in the states it touches, since reading the code misses most of what goes wrong there.
+5. **A fix that broke something is taken out, not fixed again** (once every worker has reported, one runs `git revert <its commit>`), and its case is left alone, as in step 2. That is what keeps this from becoming a second review: there is no further round and no second list.
+6. Push the branch and open a second draft pull request, based on `lcw/<name>`, or on the default branch where the first is merged already (after a squash or rebase merge, a worker first moves the follow-up's own commits onto it, `git fetch origin`, then `git rebase --onto origin/<default branch> <the first pull request's head>`). Its text is a sentence and a line for each case, with no pictures; where it is based on `lcw/<name>`, it opens with "Merge #<the first> first, with a merge commit, then point this one at <default branch>. After a squash, ask Claude to move this one over.", since merged before that it lands on the first one's branch alone. Put the count in the first pull request's text right, with `gh pr edit`. The suites run once: GitHub's where they run on this pull request, else one reviewer (Sonnet, medium) as stages/review.md says; a test a case broke takes that case out. Then `lcw finish --pr <the first pull request's url>`, and tell the human the second link and each case left alone, with your pick. With no case fixed there is no second pull request: `git -C <worktree> switch lcw/<name>`, delete the follow-up's branch, and take its line out of the first one's text.
+
+With no remote, the follow-up stays on its branch, named to the human beside the first.
 
 ## With no remote, or no way to push
 
-Leave the branch, `lcw finish --branch lcw/<name>`, and tell the human the branch and that you could not open a pull request and why. Put the pull request text in the conversation so they have it, and show its pictures as the `lcw:visuals` skill says, since there is no pull request to hold them.
+Leave the branch, do The follow-up, above, where left.md calls for it, then `lcw finish --branch lcw/<name>`, and tell the human the branch and that you could not open a pull request and why. Put the pull request text in the conversation so they have it, and show its pictures as the `lcw:visuals` skill says, since there is no pull request to hold them.
 
 ## Afterwards: clean up
 
@@ -43,15 +60,15 @@ Once the pull request is open, this machine holds nothing it needs: the branch i
 In a sweep this part runs once, when the sweep ends, never after a wave. The session stayed in the main checkout, so step 1 is not needed, and steps 2 and 3 run for each wave's worktree still there (the `lcw status` you kept before `lcw finish` names them, since the lcw commands on the run fail once it is finished). A wave's worktree is the sweep's own, where only its agents wrote, so step 2 leaves out its check for ignored files there: an environment or a cache made in it can be made again. Step 2 compares its HEAD with the remote branch it was pushed to: `lcw/<name>` only in one at the end, and in stacked or merged as it goes, where `lcw/<name>` is never pushed, the branch of the last wave that was pushed, `lcw/<name>-wave-<n>`, and its remote, since an empty wave has no remote branch. Where no wave was pushed, since none had commits (in every pull request choice), `git -C <worktree> rev-list --count <default branch>..HEAD` must print 0 instead. Step 3 removes every local wave branch too, and where waves were merged it ends with `git fetch --prune origin`: GitHub has deleted their branches, and this drops the local record of each, which step 2 needed until now.
 
 1. If this session is working in the worktree (a run carried on from a version of LCW that entered it), leave it: call ExitWorktree with action "keep".
-2. Check that nothing would be lost. `git -C <worktree> status --porcelain --untracked-files=all` must print nothing, `git -C <worktree> ls-files --others --ignored --exclude-standard --directory` must print nothing (`git worktree remove` deletes ignored files, such as a `.env`, without asking), and `git -C <worktree> rev-parse HEAD` must equal `git rev-parse origin/lcw/<name>`. If any check fails, remove nothing, and tell the human what is left in the worktree.
-3. Remove the worktree with `git worktree remove <worktree>`, then the local branch with `git branch -D lcw/<name>` (in a sweep, and each `lcw/<name>-wave-<n>`). The `-D` is needed because the branch is not in the local default branch yet; the pushed copy is the one that counts.
+2. Check that nothing would be lost. `git -C <worktree> status --porcelain --untracked-files=all` must print nothing, `git -C <worktree> ls-files --others --ignored --exclude-standard --directory` must print nothing (`git worktree remove` deletes ignored files, such as a `.env`, without asking), and `git -C <worktree> rev-parse HEAD` must equal `git rev-parse origin/lcw/<name>` (after a follow-up, `origin/lcw/<name>-follow-up`; and `git rev-parse lcw/<name>` must equal `git rev-parse origin/lcw/<name>`, unless the first pull request has merged). If any check fails, remove nothing, and tell the human what is left in the worktree.
+3. Remove the worktree with `git worktree remove <worktree>`, then the local branch with `git branch -D lcw/<name>` (after a follow-up, `lcw/<name>-follow-up` too; in a sweep, and each `lcw/<name>-wave-<n>`). The `-D` is needed because the branch is not in the local default branch yet; the pushed copy is the one that counts.
 4. Delete the temporary files the run made outside the repository, such as its scratchpad files and the pull request's body file.
 
 Tell the human it is cleaned up, and that `gh pr checkout <number>` brings the branch back if they want to look at it locally.
 
 With no remote, the branch is the only copy of the change. Check only that the worktree has nothing uncommitted, then remove the worktree and the temporary files, and keep the branch.
 
-If the human then has you merge the pull request, delete its branch on GitHub as well (`gh pr merge --delete-branch`), then run `git fetch --prune` and bring the main checkout up to date: when it is on the default branch and `git status --porcelain --untracked-files=no` prints nothing, `git pull --ff-only`. If it is on another branch, has uncommitted changes or cannot fast-forward, leave it as it is and tell the human why. Where you also deploy it, have an agent use the change once on the live product, as the person would, and each outside service it touches: a health check or a login misses what they would see. A merge the human makes on GitHub needs nothing here: `lcw worktree` brings the main checkout up to date when the next run starts.
+If the human then has you merge the pull request, first point an open follow-up at the default branch (`gh pr edit <second> --base <default branch>`), then delete its branch on GitHub as well (`gh pr merge --delete-branch`), then run `git fetch --prune` and bring the main checkout up to date: when it is on the default branch and `git status --porcelain --untracked-files=no` prints nothing, `git pull --ff-only`. If it is on another branch, has uncommitted changes or cannot fast-forward, leave it as it is and tell the human why. Where you also deploy it, have an agent use the change once on the live product, as the person would, and each outside service it touches: a health check or a login misses what they would see. A merge the human makes on GitHub needs nothing here: `lcw worktree` brings the main checkout up to date when the next run starts.
 
 What the human asks for next is a new request: a large one is a new run, and a small one is made only on their go-ahead, as SKILL.md says.
 
@@ -67,7 +84,7 @@ A wave in Ship holds: its review has passed and its closures are checked (in a l
 4. Whole suites running side by side slow each other and the whole machine, so prefer to start this when no other wave's final checks are running, and hold it while `lcw` says this session is over its share, or gives its general busy note, for an hour at most. Launch one reviewer agent (Sonnet, medium) with that commit, briefed as the reviewer who runs the suites in stages/review.md: the test suites and the repository's own checks, the checks tied to a shared service included, in a throwaway worktree at that commit, against charter.md's baseline. Where the charter counts the pull requests' checks, or a batch's one run, as the whole-suite run, it runs only what the charter left for this machine. Where the wave opens a pull request that will have pictures (`lcw:pull-request`, In a sweep), launch their worker in the same go, or once the round is in where one is still out, unless the wave's ledger names one already: `lcw ledger --wave <n> "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. If a later fix changes what a picture shows, tell that worker once the fix has passed, and write the "being drawn" line again.
 5. When they pass, `lcw wave step merging --wave <n>`. If it refuses because the head moved, that run does not count: wait until the head settles, and run them again from step 2. Only where the suites in fact ran on the new head and passed there, as when the base branch was merged in after the head was recorded, is the new head recorded as it stands: `lcw wave step "final checks" --wave <n>`, a ledger line that says why, then `lcw wave step merging --wave <n>`. A commit made after the suites ran, a closure's or a formatter's included, never counts: run them again.
 
-**When they fail**, the wave goes back: `lcw ledger --wave <n> "final checks failed: <what>"`, then `lcw stage Build --wave <n>` and fix tasks as stages/review.md says under Judging, or `lcw stage Review --wave <n>` when a reviewer must find the cause first. It is fixed and reviewed again, and when that review passes, the closures reviewer checks its closures again, after a worker corrects any the fixes made wrong.
+**When they fail**, the wave goes back: `lcw ledger --wave <n> "final checks failed: <what>"`, then `lcw stage Review --wave <n>` and fix tasks as stages/review.md says under Judging, once a reviewer has found the cause where it is not plain. It is fixed and reviewed again, and when that review passes, the closures reviewer checks its closures again, after a worker corrects any the fixes made wrong.
 
 Sending a wave back, or running its final checks again, clears the final checks of every later wave. Stop any later wave's final-check agent still running (TaskStop with its id), and start that wave's checks again from step 1 once it is its turn.
 

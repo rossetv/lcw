@@ -1371,7 +1371,7 @@ const commands = {
       if (before) fail(`Wave ${before.n} has not shipped yet, and waves land in order. Nothing was changed.`)
       // a verdict changed after the wave entered Ship would ship uncounted
       const unsettled = (wave.requirements ?? []).filter((r) => r.status === 'todo' || r.status === 'failing')
-      if (unsettled.length) fail(`Wave ${wave.n} cannot ship with ${unsettled.map((r) => `${r.id} ${r.status}`).join(', ')}: send it back, lcw stage Build --wave ${wave.n}, or record each fix as it stands. Nothing was changed.`)
+      if (unsettled.length) fail(`Wave ${wave.n} cannot ship with ${unsettled.map((r) => `${r.id} ${r.status}`).join(', ')}: send it back, lcw stage Review --wave ${wave.n}, or record each fix as it stands. Nothing was changed.`)
       if (flags.pr !== undefined && s.sweep.prs === 'end') fail('The charter chose one pull request at the end, so a wave has no pull request of its own. Nothing was changed.')
       const pr = flags.pr === undefined ? null : prOf(flags.pr).number || fail(`--pr takes the pull request's number, not ${flags.pr}. Nothing was changed.`)
       const root = s.repoRoot
