@@ -14,7 +14,8 @@ import { alive, claudeAlive } from './awake.mjs'
 import { clearPlace, judgeMachine, leftoverLines, measureLeftovers, readMachine } from './machine.mjs'
 import { holds, privateFile, privateValues } from './leaks.mjs'
 import { findRun } from './runs.mjs'
-import { home, readJson, readText, writeAtomic, writeJson } from './store.mjs'
+import { home, mainCheckout, readJson, readText, writeAtomic, writeJson } from './store.mjs'
+import { scrub } from './outside-file.mjs'
 import { claudeSaid, eachLine, eachSaid, matcher, personSaid } from './transcript.mjs'
 import { COMMIT_MS, aboutRuns, alike, bothEnds, heaviest, judgeSession, lookPart, others, quoted, readCommits, readSession, repoOf, standing } from './whip-watch.mjs'
 
@@ -447,14 +448,23 @@ function heard(word) {
   return target(word)
 }
 
-function words({ sessionId, args: [word, ...find] }) {
+/** Whether all of these messages were typed or pressed in the repository the caller is in. */
+function ownRepository(said, cwd) {
+  const root = mainCheckout(cwd)
+  return fs.existsSync(`${root}/.git`) && [...new Set(said.map((w) => w.cwd))].every((c) => c && mainCheckout(c) === root)
+}
+
+function words({ sessionId, cwd, args: [word, ...find] }) {
   // a session may read what the person told the Whip, so that it need not take the Whip's word for it: that, and not the rest
   if (word === 'whip' && !isWhip(read(), sessionId) && !find.join(' ').trim()) refuse('Give some of the words the Whip passed on, as in: lcw whip words whip "the laptop is theirs". What else the person told it is not for this session.')
   const s = word === 'whip' ? { file: transcript(read().session) ?? refuse('There is no Whip.') } : heard(word ?? '')
   const about = find.join(' ').trim()
   const said = wordsIn(s.file, { most: Infinity })
   if (!said) refuse('Its transcript could not be read to the end, so what the person said there is not known. Say nothing of it.')
-  const all = about ? said.filter(matcher(about, { search: true })) : said
+  if (!about && !isWhip(read(), sessionId) && !ownRepository(said, cwd)) refuse('Give some of the words you are looking for: what else the person said in another repository is not for this session.')
+  // scrubbed before the search, so that a quote of what LCW showed is found and no search can try a secret out
+  const safe = said.map((w) => ({ ...w, text: scrub(w.text), ...(w.question ? { question: scrub(w.question) } : {}) }))
+  const all = about ? safe.filter(matcher(about, { search: true })) : safe
   const earlier = all.length - 60
   return [
     ...(earlier > 0 ? [`(${earlier} earlier ones are left out: give some of the words to find them)`] : []),
@@ -721,9 +731,9 @@ const COMMANDS = { named, start, stop, look, nudge, mark, settle, call, answer, 
 export const WHIP_COMMANDS = 'start stop brief words nudge settle call clear'
 
 /** Runs one `lcw whip` command: { code, out }. input is what its here-document held. */
-export function whip(command, { sessionId, args = [], input = '', now = Date.now() }) {
+export function whip(command, { sessionId, args = [], input = '', now = Date.now(), cwd = process.cwd() }) {
   if (!Object.hasOwn(COMMANDS, command ?? '')) return { code: 1, out: `lcw whip takes: ${WHIP_COMMANDS}. Nothing was changed.` }
-  try { return { code: 0, out: COMMANDS[command]({ sessionId, args, input, now }) ?? '' } } catch (e) {
+  try { return { code: 0, out: COMMANDS[command]({ sessionId, args, input, now, cwd }) ?? '' } } catch (e) {
     if (e instanceof Refused) return { code: 1, out: e.message }
     throw e
   }

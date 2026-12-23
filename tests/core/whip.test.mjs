@@ -43,7 +43,7 @@ function world({ shop = {}, notes = {} } = {}) {
   write(whipFile(home), { ...record(), wakeN: 0 })
   return repo
 }
-const run = (command, { args = [], input = '', now = NOON, as = WHIP } = {}) => whip(command, { sessionId: as, args, input, now })
+const run = (command, { args = [], input = '', now = NOON, as = WHIP, cwd } = {}) => whip(command, { sessionId: as, args, input, now, cwd })
 const nudge = (over = {}) => run('nudge', { args: [over.to ?? '22222222', ...(over.harm ? ['harm'] : [])], now: over.now ?? NOON + 20 * MIN, input: over.input ?? `about: ${over.about ?? 'the test lock'}\nexpect: fewer agents in line\n29 of 40 agents wait on one lock.` })
 const says = (to, message, when, summary) => add(log(WHIP), { type: 'assistant', timestamp: at(when), message: { content: [{ type: 'tool_use', id: `s${when}`, name: 'SendMessage', input: { to, message, ...(summary ? { summary } : {}) } }] } })
 const hears = (name, body, when, more = {}) => add(log(WHIP), { type: 'user', timestamp: at(when), origin: { kind: 'peer', from: 'uds:/tmp/cc/1.sock', name, ...more }, message: { content: `Another session sent a message:\n<cross-session-message from="uds:/tmp/cc/1.sock">\n${body}\n</cross-session-message>` } })
@@ -652,4 +652,15 @@ test('a stuck line in a first look too long to be shown whole wakes it all the s
   run('stop')
   assert.ok(run('start').out.length > 30_000)
   assert.match(wake(), /marks it as stuck or old: "This run has been in Build for 4 h\."/)
+})
+
+test('the words of a session are shown with no password, and all of them only inside one\'s own repository', () => {
+  const repo = world()
+  add(log(SHOP), { type: 'user', origin: { kind: 'human' }, cwd: repo, message: { content: 'the login is DB_PASSWORD=made-up-kite-7 for the shed' }, timestamp: at(NOON) })
+  for (const args of [['22222222'], ['22222222', 'the login is']]) {
+    const out = run('words', { args, as: NOTES, cwd: repo }).out
+    assert.match(out, /DB_PASSWORD=\(removed\) for the shed/)
+  }
+  assert.equal(run('words', { args: ['22222222'], as: NOTES, cwd: tmp('elsewhere') }).code, 1)
+  assert.match(run('words', { args: ['22222222', 'for the shed'], as: NOTES, cwd: tmp('elsewhere') }).out, /for the shed/)
 })
