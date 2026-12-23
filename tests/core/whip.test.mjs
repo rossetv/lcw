@@ -664,3 +664,12 @@ test('the words of a session are shown with no password, and all of them only in
   assert.equal(run('words', { args: ['22222222'], as: NOTES, cwd: tmp('elsewhere') }).code, 1)
   assert.match(run('words', { args: ['22222222', 'for the shed'], as: NOTES, cwd: tmp('elsewhere') }).out, /for the shed/)
 })
+
+test('a quote of a letter or two does not print what the person told the Whip, though a whole short message is found', () => {
+  world()
+  person(WHIP, 'Yes', NOON + MIN)
+  person(WHIP, 'And my holiday is in May, yes', NOON + 2 * MIN)
+  for (const quote of ['e', 'y...y']) assert.equal(run('words', { args: ['whip', quote], as: SHOP }).code, 1, quote)
+  assert.doesNotMatch(run('words', { args: ['whip', 'yes'], as: SHOP }).out, /holiday/)
+  assert.match(run('words', { args: ['whip', 'holiday is'], as: SHOP }).out, /holiday/)
+})

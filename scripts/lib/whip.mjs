@@ -448,6 +448,10 @@ function heard(word) {
   return target(word)
 }
 
+// the letters and figures a quote needs before it is looked for inside a message
+const FEW = 5
+const letters = (text) => String(text).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
 /** Whether all of these messages were typed or pressed in the repository the caller is in. */
 function ownRepository(said, cwd) {
   const root = mainCheckout(cwd)
@@ -456,15 +460,21 @@ function ownRepository(said, cwd) {
 
 function words({ sessionId, cwd, args: [word, ...find] }) {
   // a session may read what the person told the Whip, so that it need not take the Whip's word for it: that, and not the rest
-  if (word === 'whip' && !isWhip(read(), sessionId) && !find.join(' ').trim()) refuse('Give some of the words the Whip passed on, as in: lcw whip words whip "the laptop is theirs". What else the person told it is not for this session.')
-  const s = word === 'whip' ? { file: transcript(read().session) ?? refuse('There is no Whip.') } : heard(word ?? '')
   const about = find.join(' ').trim()
+  const mine = isWhip(read(), sessionId)
+  if (word === 'whip' && !mine && !about) refuse('Give some of the words the Whip passed on, as in: lcw whip words whip "the laptop is theirs". What else the person told it is not for this session.')
+  const s = word === 'whip' ? { file: transcript(read().session) ?? refuse('There is no Whip.') } : heard(word ?? '')
   const said = wordsIn(s.file, { most: Infinity })
   if (!said) refuse('Its transcript could not be read to the end, so what the person said there is not known. Say nothing of it.')
-  if (!about && !isWhip(read(), sessionId) && !ownRepository(said, cwd)) refuse('Give some of the words you are looking for: what else the person said in another repository is not for this session.')
+  // the Whip reads everything, and a session its own repository's; elsewhere a search has to say what it is after
+  const narrow = !mine && (word === 'whip' || !ownRepository(said, cwd))
+  if (narrow && !about) refuse('Give some of the words you are looking for: what else the person said in another repository is not for this session.')
   // scrubbed before the search, so that a quote of what LCW showed is found and no search can try a secret out
   const safe = said.map((w) => ({ ...w, text: scrub(w.text), ...(w.question ? { question: scrub(w.question) } : {}) }))
-  const all = about ? safe.filter(matcher(about, { search: true })) : safe
+  // a letter or two stand in nearly everything, so so short a quote finds only a message that is just that
+  const short = narrow && !about.split(/\.{3,}|…/).some((part) => letters(part).length >= FEW)
+  const all = short ? safe.filter((w) => letters(w.text) === letters(about)) : about ? safe.filter(matcher(about, { search: true })) : safe
+  if (short && !all.length) refuse(`No message is only "${about}". Give a few more of the words.`)
   const earlier = all.length - 60
   return [
     ...(earlier > 0 ? [`(${earlier} earlier ones are left out: give some of the words to find them)`] : []),
