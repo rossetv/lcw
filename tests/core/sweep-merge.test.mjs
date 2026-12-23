@@ -288,6 +288,16 @@ test('a wave that never shipped is recorded from the pull request --pr names, an
   assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /PR #15 recorded as landed.*final checks had not passed.*Ship, merging/)
 })
 
+test('final checks run on a commit holding the merged head count as passed on it', async () => {
+  const { t, merge } = await landedOutOfOrder()
+  git(t.repo, 'commit', '-q', '--allow-empty', '-m', 'holds the wave')
+  const checked = git(t.repo, 'rev-parse', 'HEAD')
+  t.edit((s) => { Object.assign(s.sweep.waves[1], { status: 'running', stage: 'Ship', step: 'merging', checked, requirements: [] }) })
+  const r = await merge('2', '--pr', '13')
+  assert.equal(r.code, 0, r.out)
+  assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /had not passed/)
+})
+
 test('a merged pull request is recorded for a wave whose branch was deleted after the merge', async () => {
   const t = await shippedWaves()
   t.edit((s) => { s.sweep.waves[0].merged = true; s.sweep.waves[1].pr = null })

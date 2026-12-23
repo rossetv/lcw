@@ -1761,7 +1761,7 @@ test('the bar of a progress row never grows as the card gets narrower', () => {
   }
 });
 
-test('a merging wave names its pull request, or the earlier wave it lands after where waves land in order', () => {
+test('a merging wave names its pull request, and no earlier wave to wait for, since waves land in any order', () => {
   const i = inputsOf('25-lanes-review-and-build');
   const [w1, w2, w3] = i.state.sweep.waves;
   i.state.sweep.waves = [{ ...w1, status: 'shipped', merged: false, pr: 41 }, { ...w2, stage: 'Ship', step: 'merging' }, w3];
@@ -1771,10 +1771,7 @@ test('a merging wave names its pull request, or the earlier wave it lands after 
   const stacked = structuredClone(i);
   stacked.state.sweep.prs = 'stacked';
   Object.assign(stacked.state.sweep.waves[0], { status: 'running', stage: 'Ship', step: 'merging' });
-  assert.match(laneOf(laneRows(stacked), 2), /▰{6} {4}merging after wave 1 +22m$/);
-  // With wave 1 merged, wave 2 is next to land, and has no pull request yet.
-  i.state.sweep.waves[0].merged = true;
-  assert.match(laneOf(laneRows(i), 2), /▰{6} {4}merging +22m$/);
+  assert.match(laneOf(laneRows(stacked), 2), /▰{6} {4}merging +22m$/);
 });
 
 test("an early hunt round says so beside its name at every width the lanes are drawn, and why where there is room", () => {
