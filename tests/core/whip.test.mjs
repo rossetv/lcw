@@ -489,7 +489,7 @@ const rested = () => fs.rmSync(`${home}/usage.json`)
 
 test('a point made twice and a silent run seen while the Whip rests are told once the rest is over', () => {
   world()
-  write(`${runDir(SHOP)}/outside/outside.json`, { points: [
+  write(`${runDir(SHOP)}/outside/outside.json`, { checks: [1, 2].map((n) => ({ n, kind: 'check', ok: true })), points: [
     { id: 'P1', n: 1, text: 'The cache is never read', answer: { how: 'own', text: 'it may be' } },
     { id: 'P2', n: 2, text: 'The cache is still never read', again: 'P1', answer: null },
   ] })
