@@ -194,7 +194,7 @@ test('a wave that starts while a round is still being hunted leaves the round an
   assert.equal(t.state().sweep.round, round + 1, 'its only fix was the one that had started, so the next round starts')
 })
 
-test('after a wave started during a round, the round stands while a fix it sorted is in no wave, and finding nothing more does not end the sweep', async () => {
+test('after a wave started during a round, the sorted round gives way to the next, with fixes in no wave said', async () => {
   for (const fix of ['6', '0']) {
     const t = await hunting()
     t.edit((s) => { s.sweep.sorted = false })
@@ -205,6 +205,7 @@ test('after a wave started during a round, the round stands while a fix it sorte
     await t.cli('hunt', '--fix', fix)
     const r = await t.cli('stage', 'Hunt')
     assert.equal(r.code, 0, r.out)
-    assert.equal(t.state().sweep.round, fix === '6' ? 1 : 2, r.out)
+    assert.equal(t.state().sweep.round, 2, r.out)
+    assert.equal(/other 5 are in a wave/.test(r.out), fix === '6', r.out)
   }
 })

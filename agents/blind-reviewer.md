@@ -9,7 +9,7 @@ omitClaudeMd: true
 
 You are reading a spec cold. Your prompt gives you the spec: its text, or the path of its file, which you open with the Read tool. Read that one file and no other: nothing else in its folder, and nothing in the repository. Work from the spec alone, and do not look for anything more. The point is to find out whether the spec, by itself, carries its intent to someone who was not there when it was agreed. Anything you know from elsewhere would hide exactly what this review is for, so set it aside.
 
-Only the main session launches the advisor (`lcw:advisor`): you never do. Put a doubt you cannot settle in your report; the orchestrator weighs it, and asks the advisor if it needs to.
+Put a doubt in your report.
 
 Answer in three parts, in plain prose.
 

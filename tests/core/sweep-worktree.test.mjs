@@ -4,18 +4,17 @@ import fs from 'node:fs'
 import { tmp, makeRepo, git, cli } from './helpers.mjs'
 import { sweep, hunting, shipping, commit, overlapping, bothShipping, twoOpen, three } from './sweep-kit.mjs'
 
-test('a take-in is refused while a task of the wave is running, and nothing moves', async () => {
+test('a take-in goes ahead with a task of the wave still marked running, and says so only when it merges', async () => {
   const t = await overlapping()
-  commit(t.wt1, 'c.txt', 'review fix\n')
   await t.at(2, 'task', 'add', 'T1', 'fix it')
   await t.at(2, 'task', 'T1', 'running')
-  const had = git(t.wt2, 'rev-parse', 'HEAD')
+  assert.doesNotMatch((await t.at(2, 'wave', 'take')).out, /went ahead/, 'nothing to take, nothing gone past')
+  const fix = commit(t.wt1, 'c.txt', 'review fix\n')
   const r = await t.at(2, 'wave', 'take')
-  assert.equal(r.code, 1)
-  assert.match(r.out, /T1.*still running.*wait/s)
-  assert.equal(git(t.wt2, 'rev-parse', 'HEAD'), had)
-  await t.at(2, 'task', 'T1', 'done')
-  assert.equal((await t.at(2, 'wave', 'take')).code, 0)
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /went ahead: Wave 2's task T1 is still marked running; lcw\/tidy-wave-1 is merged into the worktree its agent works in/)
+  assert.doesNotMatch(r.out, /not included/, 'what the agent commits later lands on the merge, inside the wave')
+  git(t.wt2, 'merge-base', '--is-ancestor', fix, 'HEAD')
 })
 
 /** await three(), with waves 1 and 2 in Ship and wave 3 started: wave 3 has merged wave 2's tip and wave 1's later fix, but wave 2 lacks that fix. */
@@ -38,24 +37,40 @@ async function mergedPastTheWaveBefore() {
   return { ...t, wt2, wt3, fix }
 }
 
-test('a wave that merged an older wave straight in cannot enter Review until the wave before it has taken that wave in', async () => {
+test('a wave that merged an older wave straight in shows only its own work, before and after the wave before takes that wave in', async () => {
   const t = await mergedPastTheWaveBefore()
-  const r = await t.cli('stage', 'Review', '--wave', '3')
-  assert.equal(r.code, 1)
-  assert.match(r.out, /Wave 2, the wave before wave 3/)
-  assert.match(r.out, /lcw wave take --wave 2\b/)
-  assert.equal(t.w(3).stage, 'Build')
+  const shown = async () => git(t.repo, 'diff', '--name-only', /^wave 3: .*\n {2}review range: git diff (\S+)$/m.exec((await t.cli('status')).out)[1])
+  await t.ok('stage', 'Review', '--wave', '3')
+  assert.equal(await shown(), 'g.txt')
   await t.ok('wave', 'take', '--wave', '2')
   assert.equal(git(t.wt2, 'rev-parse', 'HEAD^2'), t.fix)
   await t.ok('wave', 'take', '--wave', '3')
-  await t.ok('stage', 'Review', '--wave', '3')
+  assert.equal(await shown(), 'g.txt')
 })
 
+test('a take-in refuses a worktree git no longer finds on the wave\'s branch, and merges nowhere', async () => {
+  const t = await overlapping()
+  commit(t.wt1, 'c.txt', 'review fix\n')
+  fs.rmSync(`${t.wt2}/.git`)
+  const main = git(t.repo, 'rev-parse', 'HEAD')
+  const r = await t.at(2, 'wave', 'take')
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /is not on lcw\/tidy-wave-2.*Nothing was changed/)
+  assert.equal(git(t.repo, 'rev-parse', 'HEAD'), main)
+})
 
 test('status names the wave an ask is about', async () => {
   const t = await twoOpen()
   await t.cli('ask', 'push needs your token', '--wave', '2')
   assert.match((await t.cli('status')).out, /^ {2}1\. push needs your token \(wave 2\)$/m)
+})
+
+test('a take-in beside a wave sent back to Plan says its later work comes once it is built, when this wave holds its earlier work', async () => {
+  const t = await overlapping()
+  await t.at(1, 'stage', 'Plan')
+  const r = await t.at(2, 'wave', 'take')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /wave 1 is still being planned, and its later work comes once it is built/)
 })
 
 test('wave files leaves out the newest open wave once it is at merging, as the next wave is cut from it', async () => {
@@ -133,7 +148,7 @@ test('a wave leaves Review only once every fix has its verdict', async () => {
   assert.equal((await t.at(1, 'stage', 'Ship')).code, 0)
 })
 
-test('a wave enters Ship from any stage only with every fix given its verdict and every take-in held, and an emptied wave still does', async () => {
+test('a wave enters Ship from any stage only with every fix given its verdict, is told of a take-in it lacks, and an emptied wave still does', async () => {
   const t = await overlapping()
   for (const id of ['F1', 'F2']) await t.at(1, 'req', 'add', id, `fix ${id}`)
   await t.at(1, 'req', 'F1', 'pass')
@@ -145,14 +160,11 @@ test('a wave enters Ship from any stage only with every fix given its verdict an
   assert.equal(r.code, 1, 'from Build too')
   assert.match(r.out, /F2 failing/)
   assert.equal(t.w(1).stage, 'Build')
-  const w2 = await t.at(2, 'stage', 'Ship')
-  assert.equal(w2.code, 1, 'wave 2 lacks wave 1\'s review fix')
-  assert.match(w2.out, /has not taken in the latest of lcw\/tidy-wave-1/)
-  assert.equal(t.w(2).stage, 'Build')
   await t.at(2, 'req', 'add', 'F3', 'fix F3')
   await t.at(2, 'req', 'F3', 'park')
-  await t.at(2, 'wave', 'take')
-  assert.equal((await t.at(2, 'stage', 'Ship')).code, 0, 'every fix parked or dropped')
+  const w2 = await t.at(2, 'stage', 'Ship')
+  assert.equal(w2.code, 0, 'every fix parked or dropped')
+  assert.match(w2.out, /not taken in the latest of wave 1,/, 'wave 2 lacks wave 1\'s review fix')
   await t.at(1, 'req', 'F2', 'pass')
   assert.equal((await t.at(1, 'stage', 'Ship')).code, 0)
 })

@@ -10,18 +10,18 @@ This table is guidance, not a rule.
 
 | Job | Model | Effort |
 |---|---|---|
-| Brainstorm and the pictures it shows, spec, plan, top orchestrator (which never writes or reviews code), final judgment against the intent, the pull request's text | the human's own session (Fable recommended) | the human's (high recommended) |
+| Brainstorm and the pictures it shows, spec, plan, top orchestrator (which leaves code to agents), final judgment against the intent, the pull request's text | the human's own session (Fable recommended) | the human's (high recommended) |
 | Worker: any task whose approach is settled, screens, risky code, review fixes and documents included | Sonnet | medium |
 | Worker on a task that is still open after a better brief | Opus | medium |
 | Designer (`lcw:designer`), and the worker that draws pictures | Opus | medium |
 | Review against the spec | Sonnet | high |
 | Review against the spec, for a group whose requirements are rules about who may do or see what | Opus | high |
 | The milestone check | Sonnet | high |
-| The milestone check where a miss costs money, data or security | Opus | high |
+| The milestone check where a miss costs money, security or data that cannot simply be got again | Opus | high |
 | Comparing the built thing with the approved examples | Sonnet | high |
 | Running the suites, checking closures, resolving a merge and checking it | Sonnet | medium |
 | Probe that needs a judgment, hunts an open area, or runs a small real test | Sonnet | medium |
-| Probe that hunts where a miss costs money, data or security | Opus | high |
+| Probe that hunts where a miss costs money, security or data that cannot simply be got again | Opus | high |
 | Probe that finds, lists and reports; a version raise, ledger entries, routine git work | Haiku | medium |
 | Blind reviewer, feasibility review | Opus | high |
 | Extra orchestrators | Opus | medium |
@@ -29,7 +29,7 @@ This table is guidance, not a rule.
 
 - **Opus on a worker says why.** Put a line in its brief, `Why Opus: <what is still open>`, and the same few words beside the task in plan.md. "It is complex" is no reason; what nobody has settled yet is. Without the line the launch still goes ahead, and a note asks you for it.
 - **One Opus pass over risky code, not two.** Review against the spec checks given requirements one by one, the well-scoped work Sonnet does well. The milestone check is the open-ended hunt for what goes wrong, where Opus earns its cost, and it reads the same code, a milestone at a time. Only the spec reviewer knows who was meant to be allowed what, so a group of such rules keeps Opus.
-- **Fable never implements.** It advises, as the advisor (`lcw:advisor`, which only the main session launches).
+- **Fable never implements.** It advises, as the advisor (`lcw:advisor`).
 - **A task that failed twice** goes to a fresh Opus agent at medium effort with what was learned, to find the cause and finish it. If that fails, Opus at high effort, with a fresh diagnosis (escalate to the advisor too, with the two failures and the attempt's approach). If that fails as well, park it with what was learned. It is never simply retried.
 - **An agent that stalled on a tool or an error** has not failed at the task: give the work to a fresh agent on the same model.
 - Tell every Opus agent you launch that it may hand reading, searching and similar simple work to probes (the probe agent, Haiku at medium effort). The LCW agents' own files already say this.
