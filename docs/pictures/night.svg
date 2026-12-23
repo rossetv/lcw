@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 826" width="830" height="826" role="img"><title>A night with the Whip</title><desc>One night with the Whip. 23:10, you type /whip in a spare tab and go to bed. All night it looks at every session each minute with no tokens, and says nothing when all is well. 00:38, checkout waits for no reason: the Whip says the merge it waits on landed at 23:52, and it goes back to work. 03:15, bug-sweep has a queue of agents behind one test lock: it answers that the user asked for that lock, and the Whip drops it. 08:05, shared-lists goes in circles and says no twice. 08:06, the Whip calls you, in a box in its tab and on your phone, and you settle it.</desc><style>
+  .bg{fill:#fbf9f6;stroke:#e6dfd5}
+  .card{fill:#ffffff;stroke:#e1d9ce}
+  .card2{fill:#f6f2ec;stroke:#e1d9ce}
+  .you{fill:#fdeceb;stroke:#efb3ae}
+  .ink{fill:#24211e}
+  .mut{fill:#6b645c}
+  .yt{fill:#b8423b}
+  .pt{fill:#24211e}
+  .ok{fill:#2f7a55}
+  .okl{stroke:#2f7a55;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .okc{fill:#e5f3ea;stroke:#9fcfb3}
+  .yc{fill:#d9534c}
+  .tick{stroke:#ffffff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .num{fill:#ffffff;stroke:#b9b0a4}
+  .nt{fill:#6b645c;font-size:12.5px;font-weight:600}
+  .nw{fill:#ffffff;font-size:12.5px;font-weight:600}
+  .l{stroke:#a69d91;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .yl{stroke:#d9534c;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .gl{stroke:#2f7a55;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .rail{stroke:#d8cfc3;stroke-width:2;fill:none;stroke-linecap:round}
+  .dv{stroke:#ebe4da;stroke-width:1;fill:none}
+  .dd{stroke:#d8cfc3;stroke-width:1;fill:none;stroke-dasharray:4 4}
+  .fi{stroke:#8a6a2c;stroke-width:1.2;fill:none;stroke-linejoin:round}
+  .chip{fill:#fbf4e6;stroke:#e2cf9f}
+  .ct{fill:#7a5a1c}
+  .mF{fill:#a8388c}.mO{fill:#6a48c0}.mS{fill:#2f5fb8}.mH{fill:#0f6f82}
+  .glow{fill:none;stroke:#d9534c;stroke-width:2}
+  .lab{fill:#fbf9f6}
+  .ag{fill:#ffffff;stroke:#cfc6ba}
+  .agd{fill:#ffffff;stroke:#cfc6ba;stroke-dasharray:4 3}
+  .h1{font-size:26px;font-weight:700;letter-spacing:-0.01em}
+  .h2{font-size:19px;font-weight:700}
+  .h3{font-size:16px;font-weight:650}
+  .b{font-size:13.5px}
+  .s{font-size:12.5px}
+  .bold{font-weight:650}
+  .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+  .cap{fill:#f0807a}.spot{fill:#f2efe8}.stem{fill:#ead9b8}.face{fill:#141312}.facel{stroke:#141312;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .g0{opacity:0;animation:g0 20s linear infinite}@keyframes g0{0%,1.95%{opacity:0}3.5%,10%{opacity:1}12%,to{opacity:0}}.d1{opacity:0;animation:d1 20s linear infinite}@keyframes d1{0%,9.9%{transform:translate(112px,140px);opacity:0}10%{transform:translate(112px,140px);opacity:1}14%{transform:translate(112px,206px);opacity:1}14.1%,to{transform:translate(112px,206px);opacity:0}}.g2{opacity:0;animation:g2 20s linear infinite}@keyframes g2{0%,13.95%{opacity:0}15.5%,22%{opacity:1}24%,to{opacity:0}}.d3{opacity:0;animation:d3 20s linear infinite}@keyframes d3{0%,21.9%{transform:translate(112px,206px);opacity:0}22%{transform:translate(112px,206px);opacity:1}26.5%{transform:translate(112px,276px);opacity:1}26.6%,to{transform:translate(112px,276px);opacity:0}}.g4{opacity:0;animation:g4 20s linear infinite}@keyframes g4{0%,26.45%{opacity:0}28%,33.5%{opacity:1}35.5%,to{opacity:0}}.g5{opacity:0;animation:g5 20s linear infinite}@keyframes g5{0%,34.45%{opacity:0}36%,41.5%{opacity:1}43.5%,to{opacity:0}}.d6{opacity:0;animation:d6 20s linear infinite}@keyframes d6{0%,43.4%{transform:translate(112px,276px);opacity:0}43.5%{transform:translate(112px,276px);opacity:1}48%{transform:translate(112px,440px);opacity:1}48.1%,to{transform:translate(112px,440px);opacity:0}}.g7{opacity:0;animation:g7 20s linear infinite}@keyframes g7{0%,47.95%{opacity:0}49.5%,55%{opacity:1}57%,to{opacity:0}}.g8{opacity:0;animation:g8 20s linear infinite}@keyframes g8{0%,55.95%{opacity:0}57.5%,63%{opacity:1}65%,to{opacity:0}}.d9{opacity:0;animation:d9 20s linear infinite}@keyframes d9{0%,64.9%{transform:translate(112px,440px);opacity:0}65%{transform:translate(112px,440px);opacity:1}69.5%{transform:translate(112px,604px);opacity:1}69.6%,to{transform:translate(112px,604px);opacity:0}}.g10{opacity:0;animation:g10 20s linear infinite}@keyframes g10{0%,69.45%{opacity:0}71%,76.5%{opacity:1}78.5%,to{opacity:0}}.g11{opacity:0;animation:g11 20s linear infinite}@keyframes g11{0%,77.45%{opacity:0}79%,84.5%{opacity:1}86.5%,to{opacity:0}}.d12{opacity:0;animation:d12 20s linear infinite}@keyframes d12{0%,86.4%{transform:translate(112px,604px);opacity:0}86.5%{transform:translate(112px,604px);opacity:1}89.5%{transform:translate(112px,770px);opacity:1}89.6%,to{transform:translate(112px,770px);opacity:0}}.g13{opacity:0;animation:g13 20s linear infinite}@keyframes g13{0%,89.45%{opacity:0}91%,97%{opacity:1}99%,to{opacity:0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#1b1a18;stroke:#3a3631}
+    .card{fill:#23211f;stroke:#3d3934}
+    .card2{fill:#1f1d1b;stroke:#3d3934}
+    .you{fill:#3a2422;stroke:#8a4a45}
+    .ink,.pt{fill:#ede8e1}
+    .mut{fill:#aaa197}
+    .yt{fill:#f39a94}
+    .ok{fill:#7fcf9f}
+    .okl,.gl{stroke:#7fcf9f}
+    .okc{fill:#1f3a2b;stroke:#3f7a59}
+    .yc{fill:#e0665f}
+    .tick{stroke:#1b1a18}
+    .num{fill:#23211f;stroke:#6b645c}
+    .nt{fill:#c9c1b6}
+    .l{stroke:#8a8278}
+    .yl{stroke:#f0807a}
+    .rail{stroke:#4a453f}
+    .dv{stroke:#36322e}
+    .dd{stroke:#4a453f}
+    .fi{stroke:#e0c27a}
+    .chip{fill:#2e2817;stroke:#6e5b2c}
+    .ct{fill:#ecd193}
+    .mF{fill:#ef8fd3}.mO{fill:#b9a2ff}.mS{fill:#8fb4ff}.mH{fill:#6fd0e2}
+    .glow{stroke:#f0807a}
+    .lab{fill:#1b1a18}
+    .ag,.agd{fill:#23211f;stroke:#57514a}
+  }
+</style><rect class="bg" x="0.5" y="0.5" width="829" height="825" rx="14"/><g transform="translate(40 30)"><rect class="cap" x="6" y="0" width="48" height="12" rx="0"/><rect class="cap" x="0" y="12" width="60" height="12" rx="0"/><rect class="stem" x="12" y="24" width="36" height="24" rx="0"/><circle class="spot" cx="18" cy="12" r="2.4000000000000004"/><circle class="spot" cx="42" cy="12" r="2.4000000000000004"/><circle class="face" cx="18" cy="36" r="2.4000000000000004"/><circle class="face" cx="42" cy="36" r="2.4000000000000004"/><path class="facel" stroke-width="1.4" d="M24.900000000000002 34.8q0 3 2.52 3q2.58 0 2.58 -2.4000000000000004q0 2.4000000000000004 2.58 2.4000000000000004q2.52 0 2.52 -3"/></g><text class="ink h1" x="118" y="58" textLength="253.3">A night with the Whip</text><text class="mut b" x="118" y="84" textLength="490.6">You sleep. It keeps the runs moving, and calls you for what only you can settle.</text><path class="rail" d="M112 140V770"/><text class="mut s bold" x="92" y="144.5" text-anchor="end" textLength="35.0">23:10</text><circle class="yc" cx="112" cy="140" r="6"/><rect class="you" x="144" y="118" width="650" height="44" rx="22"/><text class="yt b bold" x="166" y="145" textLength="287.2">You type /whip in a spare tab, and go to bed</text><text class="mut s bold" x="92" y="210.5" text-anchor="end" textLength="49.6">all night</text><circle class="num" cx="112" cy="206" r="6"/><rect class="agd" x="144" y="184" width="650" height="44" rx="12"/><text class="mut b" x="164" y="211" textLength="479.0">A look at every session each minute, with no tokens. All well? It says nothing.</text><text class="mut s bold" x="92" y="280.5" text-anchor="end" textLength="37.7">00:38</text><circle class="num" cx="112" cy="276" r="6"/><rect class="card" x="144" y="250" width="650" height="142" rx="12"/><text class="ink h3" x="164" y="281" textLength="70.9">checkout</text><text class="mut s" x="774" y="281" text-anchor="end" textLength="111.2">waits for no reason</text><rect class="card2" x="164" y="296" width="390" height="34" rx="10"/><text class="b" x="178" y="318" textLength="321.9"><tspan class="mut">The Whip</tspan>  <tspan class="ink">“The merge you wait on landed at 23:52.”</tspan></text><rect class="ag" x="204" y="338" width="390" height="34" rx="10"/><text class="b" x="218" y="360" textLength="267.8"><tspan class="mut">checkout</tspan>  <tspan class="ink">“So it did. Starting the next part.”</tspan></text><circle class="okc" cx="622" cy="355" r="8"/><path class="okl" d="M618.5 355.2L621 357.8L625.8 352.4"/><text class="ink b bold" x="638" y="359.5" textLength="84.5">back at work</text><text class="mut s bold" x="92" y="444.5" text-anchor="end" textLength="35.2">03:15</text><circle class="num" cx="112" cy="440" r="6"/><rect class="card" x="144" y="414" width="650" height="142" rx="12"/><text class="ink h3" x="164" y="445" textLength="86.4">bug-sweep</text><text class="mut s" x="774" y="445" text-anchor="end" textLength="105.1">a queue of agents</text><rect class="card2" x="164" y="460" width="390" height="34" rx="10"/><text class="b" x="178" y="482" textLength="297.7"><tspan class="mut">The Whip</tspan>  <tspan class="ink">“12 agents wait behind one test lock.”</tspan></text><rect class="ag" x="204" y="502" width="390" height="34" rx="10"/><text class="b" x="218" y="524" textLength="263.0"><tspan class="mut">bug-sweep</tspan>  <tspan class="ink">“The user asked for that lock.”</tspan></text><circle class="okc" cx="622" cy="519" r="8"/><path class="okl" d="M618.5 519.2L621 521.8L625.8 516.4"/><text class="ink b bold" x="638" y="523.5" textLength="113.1">the Whip drops it</text><text class="mut s bold" x="92" y="608.5" text-anchor="end" textLength="37.6">08:05</text><circle class="num" cx="112" cy="604" r="6"/><rect class="card" x="144" y="578" width="650" height="142" rx="12"/><text class="ink h3" x="164" y="609" textLength="92.0">shared-lists</text><text class="mut s" x="774" y="609" text-anchor="end" textLength="84.1">goes in circles</text><rect class="card2" x="164" y="624" width="390" height="34" rx="10"/><text class="b" x="178" y="646" textLength="330.6"><tspan class="mut">The Whip</tspan>  <tspan class="ink">“Round 6 only mends what round 5 broke.”</tspan></text><rect class="ag" x="204" y="666" width="390" height="34" rx="10"/><text class="b" x="218" y="688" textLength="309.2"><tspan class="mut">shared-lists</tspan>  <tspan class="ink">“No, one more round.” And again, no.</tspan></text><circle class="yc" cx="622" cy="683" r="8"/><path class="tick" d="M618.5 683H625.5"/><text class="yt b bold" x="638" y="687.5" textLength="91.4">no agreement</text><text class="mut s bold" x="92" y="774.5" text-anchor="end" textLength="37.9">08:06</text><circle class="yc" cx="112" cy="770" r="6"/><rect class="you" x="144" y="748" width="650" height="44" rx="22"/><text class="yt b bold" x="166" y="775" textLength="374.7">It calls you: a box in its tab, and your phone. You settle it.</text><path class="glow g0" d="M166 118h606a22 22 0 0 1 22 22v0a22 22 0 0 1 -22 22h-606a22 22 0 0 1 -22 -22v-0a22 22 0 0 1 22 -22z"/><circle class="yc d1" r="4.5"/><path class="glow g2" d="M156 184h626a12 12 0 0 1 12 12v20a12 12 0 0 1 -12 12h-626a12 12 0 0 1 -12 -12v-20a12 12 0 0 1 12 -12z"/><circle class="yc d3" r="4.5"/><path class="glow g4" d="M174 296h370a10 10 0 0 1 10 10v14a10 10 0 0 1 -10 10h-370a10 10 0 0 1 -10 -10v-14a10 10 0 0 1 10 -10z"/><path class="glow g5" d="M214 338h370a10 10 0 0 1 10 10v14a10 10 0 0 1 -10 10h-370a10 10 0 0 1 -10 -10v-14a10 10 0 0 1 10 -10z"/><circle class="yc d6" r="4.5"/><path class="glow g7" d="M174 460h370a10 10 0 0 1 10 10v14a10 10 0 0 1 -10 10h-370a10 10 0 0 1 -10 -10v-14a10 10 0 0 1 10 -10z"/><path class="glow g8" d="M214 502h370a10 10 0 0 1 10 10v14a10 10 0 0 1 -10 10h-370a10 10 0 0 1 -10 -10v-14a10 10 0 0 1 10 -10z"/><circle class="yc d9" r="4.5"/><path class="glow g10" d="M174 624h370a10 10 0 0 1 10 10v14a10 10 0 0 1 -10 10h-370a10 10 0 0 1 -10 -10v-14a10 10 0 0 1 10 -10z"/><path class="glow g11" d="M214 666h370a10 10 0 0 1 10 10v14a10 10 0 0 1 -10 10h-370a10 10 0 0 1 -10 -10v-14a10 10 0 0 1 10 -10z"/><circle class="yc d12" r="4.5"/><path class="glow g13" d="M166 748h606a22 22 0 0 1 22 22v0a22 22 0 0 1 -22 22h-606a22 22 0 0 1 -22 -22v-0a22 22 0 0 1 22 -22z"/></svg>

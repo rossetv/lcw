@@ -57,7 +57,7 @@ What the human asks for next is a new request: a large one is a new run, and a s
 
 ## In a sweep
 
-A wave in Ship holds: its review has passed and its closures are checked, and it waits only on its final checks, its merge or the person's answer. While it holds or waits, the other open waves carry on with everything that does not depend on it; health stays a sentence or two on the whole sweep (SKILL.md). While several waves are open, or a hunt round runs beside the wave, name the wave in every wave command and in every ledger line and ask about it: `--wave <n>`. A wave does none of "Afterwards: clean up" and records no closing counts: `lcw wave shipped` keeps the sweep's totals, and every branch stays until the sweep ends.
+A wave in Ship holds: its review has passed and its closures are checked (in a light wave, by that review), and it waits only on its final checks, its merge or the person's answer. While it holds or waits, the other open waves carry on with everything that does not depend on it; health stays a sentence or two on the whole sweep (SKILL.md). While several waves are open, or a hunt round runs beside the wave, name the wave in every wave command and in every ledger line and ask about it: `--wave <n>`. A wave does none of "Afterwards: clean up" and records no closing counts: `lcw wave shipped` keeps the sweep's totals, and every branch stays until the sweep ends.
 
 **Final checks.** They run for one wave at a time, in wave order, on everything beneath the wave:
 

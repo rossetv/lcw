@@ -212,6 +212,8 @@ export function sittingWaves(state, agents, sat, now, sitMs = TH.waveSitsAfterMi
   const land = landMark(state)
   const busy = new Set((agents ?? []).filter((a) => !a.held && a.wave != null).map((a) => a.wave))
   const front = waves.find((w) => w.status === 'queued')
+  // independent waves start in any order, so one behind the front may be free while the front is held
+  const behind = state?.sweep?.prs === 'merged' ? waves.filter((w) => w.status === 'queued' && w !== front).map((w) => w.n) : []
   const next = {}
   const sitting = []
   for (const w of waves) {
@@ -220,7 +222,7 @@ export function sittingWaves(state, agents, sat, now, sitMs = TH.waveSitsAfterMi
     const was = before.waves?.[w.n]
     const rec = was && !!was.queued === queued ? was : { since: now, queued }
     next[w.n] = rec
-    if (now - rec.since >= sitMs) sitting.push({ n: w.n, queued, stage: w.stage ?? '', waits: typeof w.waits === 'string' ? w.waits : '', ms: now - rec.since, rec })
+    if (now - rec.since >= sitMs) sitting.push({ n: w.n, queued, stage: w.stage ?? '', waits: typeof w.waits === 'string' ? w.waits : '', ms: now - rec.since, ...(queued && behind.length ? { behind } : {}), rec })
   }
   const first = sitting.filter((x) => x.rec.told == null)
   const again = now - (before.again ?? -Infinity) >= againMs ? sitting.filter((x) => x.rec.told != null && (x.waits ? x.rec.land !== land : x.rec.mark !== mark) && now - x.rec.told >= againMs) : []
@@ -244,7 +246,7 @@ export function sittingPrompt(due, unplaced = 0) {
   return [
     'LCW: work is sitting in this sweep.',
     open.length && `No agent is at work for ${list(open.map(one))}. Look at what each is waiting for and whether that has happened, and start now whatever can run, beside the work already running: the person should never have to ask why a wave has no agent. Where a wave cannot move yet, record why in a few words the person would understand, lcw set waits="<why>" --wave <n>: the card shows it under that wave, and you are asked about that wave again only once a wave has changed stage, started, reached merging, shipped or merged; a wave with no reason recorded is asked about again once a task has ended or a wave has moved.`,
-    ...queued.map((x) => `Wave ${x.n} has been queued for ${mins(x.ms)} minutes${x.waits ? `; you recorded "${x.waits}", so see whether that still holds` : ''}: see whether it can start now, as stages/plan.md says under "In a sweep". Where it cannot yet, record why, lcw set waits="<why>" --wave ${x.n}, and it is asked about again only once a wave has changed stage, started, reached merging, shipped or merged.`),
+    ...queued.map((x) => `Wave ${x.n} has been queued for ${mins(x.ms)} minutes${x.waits ? `; you recorded "${x.waits}", so see whether that still holds` : ''}: see whether it can start now, as stages/plan.md says under "In a sweep"${x.behind ? `, or one queued behind it (wave ${list(x.behind.map(String))}: lcw wave start --wave <n>)` : ''}. Where it cannot yet, record why, lcw set waits="<why>" --wave ${x.n}, and it is asked about again only once a wave has changed stage, started, reached merging, shipped or merged.`),
     unplaced > 0 && `${unplaced === 1 ? 'One agent is' : unplaced + ' agents are'} at work whose wave LCW could not read; ${unplaced === 1 ? 'it' : 'one of them'} may be working for a wave named here.`,
   ].filter(Boolean).join(' ')
 }

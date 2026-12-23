@@ -90,7 +90,7 @@ and do as it says (SKILL.md, Compaction). Back in Review after a round's fixes, 
 
 When a worker reports other places it put right for a fix, write them under that fix's id, `lcw ledger --wave <n> "<F id> also fixed at <places>"`, so its closure and the pull request name them.
 
-When a worker reports a fix as partly fixed, record it at once, `lcw req <F id> partial` and `lcw ledger "<F id> partly fixed: <what is left>"`, and write what is left into findings.md as a new finding under its own id, not yet sorted: the next round of Hunt sorts it with the rest.
+When a worker reports a fix as partly fixed, record it at once, `lcw req <F id> partial` and `lcw ledger "<F id> partly fixed: <what is left>"`, and write what is left into findings.md as a new finding under its own id, not yet sorted: the next round of Hunt sorts it with the rest, or you sort it now where a light wave suits it (stages/hunt.md, Waves).
 
 When a worker reports a dropped fix, it has recorded the drop itself: run none of those commands again. Move the finding to Drop in findings.md with the worker's reason. It is never passed to a more capable model to try again.
 
@@ -100,6 +100,6 @@ The task for files every area shares is dropped (`lcw task <id> dropped`) when n
 
 Name each fix findings.md marks "no proof in the repository" in the brief of every milestone check and of any X task, and say it has no test by design.
 
-Every milestone of a wave gets the same check as a Build's, but the fix tasks it adds are named X1, X2 and on, since F ids belong to the wave's fixes.
+Every milestone of a wave gets the same check as a Build's (a light wave's is part of its one review: stages/review.md, "A light wave"), but the fix tasks it adds are named X1, X2 and on, since F ids belong to the wave's fixes.
 
 When the wave is done, as Done says (its last milestone's check runs with its review), take in the wave before, `lcw wave take --wave <n>`, as stages/review.md says (when it refuses, run the take-in it names first, once every worker of that wave has reported; when it says the wave before is still being built, there is nothing to take in yet), since `lcw stage Review` refuses while a built wave beneath this one is not taken in; then `lcw stage Review --wave <n>`. The wave is now built: see whether a queued wave can start (stages/plan.md, step 1) and start it if so. With none queued, every open wave built, and the last round's fixes all in waves, the next round's hunt starts now, alongside this wave's review (stages/hunt.md). No round starts while one is still being hunted or sorted, nor after one that sorted nothing to fix, an early one's follow-up aside. Then checkpoint as Done says, naming each open wave: `lcw checkpoint "wave <n>: Review, read stages/review.md and launch its reviewers, ...; wave <n+1>: Plan, read stages/plan.md and plan it"`.

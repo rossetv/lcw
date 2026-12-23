@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { tmp, git, cli } from './helpers.mjs'
 import { isOpenWave } from '../../lib/banner.mjs'
-import { hunting, shipping, holdingWithClosure, commit } from './sweep-kit.mjs'
+import { hunting, shipping, holdingWithClosure, commit, overlapping } from './sweep-kit.mjs'
 
 // a git on PATH ahead of the real one: sh runs the shim's lines, then falls through to the real git
 const realGit = process.env.PATH.split(path.delimiter).map((d) => `${d}/git`).find((p) => fs.existsSync(p))
@@ -143,4 +143,68 @@ test('during a hunt, a shipped wave held for its merge is reached with --wave an
   assert.match(wl, /from the wave/)
   assert.equal(t.state().sweep.waves[0].status, 'shipped')
   assert.equal(t.state().sweep.waves[0].waiting, false)
+})
+
+test('merged as it goes, a hunt reads what has merged, whichever wave landed last, and every open wave but one that conflicts, which it names', async () => {
+  const t = await overlapping('merged')
+  const wt1 = t.wt1
+  commit(t.wt2, 'e.txt', 'two\n')
+  const main = git(t.repo, 'rev-parse', '--abbrev-ref', 'HEAD')
+  const land = (n) => {
+    git(t.repo, 'merge', '-q', '--no-ff', '--no-edit', `lcw/tidy-wave-${n}`)
+    git(t.repo, 'update-ref', `refs/remotes/origin/${main}`, 'HEAD')
+    t.edit((s) => { Object.assign(s.sweep.waves[n - 1], { status: 'shipped', stage: 'Ship', merged: true, pr: n }); s.stage = 'Ship' })
+  }
+  const latest = `${t.repo}/.claude/worktrees/tidy-latest`
+  // wave 2 lands before wave 1, whose work its worktree never held
+  land(2)
+  land(1)
+  assert.equal((await t.cli('stage', 'Hunt')).code, 0)
+  assert.deepEqual(['b.txt', 'e.txt'].map((f) => fs.existsSync(`${latest}/${f}`)), [true, true])
+  assert.match((await t.cli('status')).out, /^latest work: .*tidy-latest$/m)
+  // two open waves, one of which changes what has since landed another way
+  t.edit((s) => { for (const w of s.sweep.waves) Object.assign(w, { status: 'running', merged: false, pr: null }); s.stage = 'Ship' })
+  commit(wt1, 'b.txt', 'one, reworked\n')
+  commit(t.wt2, 'f.txt', 'more\n')
+  commit(t.repo, 'b.txt', 'landed another way\n')
+  git(t.repo, 'update-ref', `refs/remotes/origin/${main}`, 'HEAD')
+  const r = await t.cli('stage', 'Hunt')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /but wave 1's, which conflicts/)
+  assert.equal(fs.readFileSync(`${latest}/b.txt`, 'utf8'), 'landed another way\n')
+  assert.ok(fs.existsSync(`${latest}/f.txt`), 'wave 2 is there all the same')
+})
+
+test('a wave that starts while a round is still being hunted leaves the round and its worktree standing, and the next round waits for this one to be sorted', async () => {
+  const t = await overlapping('merged')
+  await t.at(2, 'stage', 'Review')
+  assert.equal((await t.cli('stage', 'Hunt')).code, 0)
+  const round = t.state().sweep.round
+  await t.cli('wave', 'add', '1')
+  assert.equal((await t.start()).code, 0)
+  assert.equal(t.state().stage, 'Hunt')
+  const status = (await t.cli('status')).out
+  assert.match(status, /^latest work: .*tidy-latest$/m)
+  assert.match(status, /early: wave 1, 2/)
+  for (const stage of ['Build', 'Review']) assert.equal((await t.at(3, 'stage', stage)).code, 0)
+  assert.match((await t.cli('stage', 'Hunt')).out, /stands.*sort its findings/)
+  assert.equal(t.state().sweep.round, round)
+  await t.cli('hunt', '--fix', '1')
+  assert.equal((await t.cli('stage', 'Hunt')).code, 0)
+  assert.equal(t.state().sweep.round, round + 1, 'its only fix was the one that had started, so the next round starts')
+})
+
+test('after a wave started during a round, the round stands while a fix it sorted is in no wave, and finding nothing more does not end the sweep', async () => {
+  for (const fix of ['6', '0']) {
+    const t = await hunting()
+    t.edit((s) => { s.sweep.sorted = false })
+    await t.cli('wave', 'add', '1')
+    assert.equal((await t.start()).code, 0)
+    await t.cli('stage', 'Build')
+    await t.cli('stage', 'Ship')
+    await t.cli('hunt', '--fix', fix)
+    const r = await t.cli('stage', 'Hunt')
+    assert.equal(r.code, 0, r.out)
+    assert.equal(t.state().sweep.round, fix === '6' ? 1 : 2, r.out)
+  }
 })

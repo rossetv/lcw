@@ -11,6 +11,8 @@
 | "pause", "carry on" | Running agents finish and nothing new starts, until you say so |
 | "stop the run" | It ends for good; its records stay |
 | "run up to 90%" | This session's usage mark moves from 75% of the week |
+| `/whip` | This session watches your others: [the Whip](the-whip.md) |
+| "what would lcw tidy clear?" | Claude lists the large files finished runs left; say "clear them" to do it |
 | "how does LCW work?" | Claude teaches you, a step at a time |
 | "set up LCW" | The status rows come back |
 | "uninstall LCW" | Your settings go back; then run `/plugin uninstall lcw@lcw` |

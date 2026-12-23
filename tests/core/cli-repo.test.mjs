@@ -309,6 +309,7 @@ test('stopping a sweep leaves another worktree that sits at its -latest path', a
 /** A hunt beside three open waves, where wave 1 has a later commit that merges cleanly and wave 2's branch has an unrelated history. */
 async function threeWavesOneUnmergeable() {
   const t = await hunting()
+  await t.cli('hunt', '--fix', '3')
   await t.cli('wave', 'add', '1', '1', '1')
   await t.start()
   const wt1 = t.wt

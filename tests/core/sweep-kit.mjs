@@ -15,13 +15,14 @@ export async function sweep(name = 'tidy') {
   return { home, repo, o, dir, started, state, edit, cli: (...a) => cli(a, o) }
 }
 
-/** A sweep past its charter, in Hunt, with its branch; start() starts the front queued wave and sets wt to its worktree. */
+/** A sweep past its charter, in Hunt with its round sorted, with its branch; start() starts the front queued wave and sets wt to its worktree. */
 export async function hunting(name) {
   const t = await sweep(name)
   fs.writeFileSync(`${t.dir}/charter.md`, 'goals: fix the backlog\n')
   await t.cli('approval')
   await t.cli('stage', 'Hunt')
   await t.cli('worktree')
+  t.edit((s) => { s.sweep.sorted = true })
   t.start = async (...a) => {
     const r = await t.cli('wave', 'start', ...a)
     if (r.code === 0) t.wt = /^worktree: (.+)$/m.exec(r.out)[1]

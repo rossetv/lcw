@@ -41,7 +41,7 @@ Take the lines in this order, one at a time. While you ask a line, `lcw set heal
 | proof | what a finding needs before it counts; every finding needs a recipe (where it is, what input or situation shows it, what goes wrong, who it hurts), and the human may ask for more; where the goals are about what a person sees, how the product is run for the hunt (the repository's own stand-in with sample data, or the live site), in which browsers and at which sizes |
 | park | what is left for the human instead of being done; a decision only they can make is always parked |
 | stop | when the sweep ends; by default when a round's hunt finds nothing to fix; it may also name an earlier end, such as a number of waves or a share of the week |
-| waves | about how many fixes go in one wave; propose it from the count |
+| waves | about how many fixes go in a full wave; propose it from the count, and say you size each wave as you go, down to a single small fix |
 | PRs | how the sweep's work reaches the default branch, whether Claude may merge, and what a check already failing on the default branch means |
 
 For the PRs line, always ask: may Claude ever merge a pull request on its own, and if so, on what criteria? Then settle one of three:

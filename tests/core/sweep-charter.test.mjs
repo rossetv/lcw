@@ -134,23 +134,33 @@ test('sweep-only commands are refused in a build', async () => {
   assert.equal(fs.readFileSync(state, 'utf8'), before, 'the refusals changed nothing')
 })
 
-test('wave add queues a wave for each number, and a repeat while they wait is refused', async () => {
+test('wave add queues a wave for each number, behind those already queued, which it names', async () => {
   const t = await hunting()
   assert.equal((await t.cli('wave', 'add', '3', '2')).code, 0)
-  assert.equal((await t.cli('wave', 'add', '3', '2')).code, 1)
+  const more = await t.cli('wave', 'add', '1')
+  assert.equal(more.code, 0, more.out)
+  assert.match(more.out, /queued before it: wave 1 \(3 fixes\), wave 2 \(2 fixes\)/)
   assert.equal((await t.cli('wave', 'add', '0')).code, 1)
-  assert.deepEqual(t.state().sweep.waves, [
-    { n: 1, fixes: 3, status: 'queued', branch: null, pr: null, merged: false, dropped: 0 },
-    { n: 2, fixes: 2, status: 'queued', branch: null, pr: null, merged: false, dropped: 0 },
-  ])
+  assert.deepEqual(t.state().sweep.waves.map((w) => [w.n, w.fixes, w.status]), [[1, 3, 'queued'], [2, 2, 'queued'], [3, 1, 'queued']])
 })
 
-test('a fix found while a wave is queued joins it: more waves are refused, and once the wave has started the rest are queued and its own fix that waits joins them', async () => {
+test('wave size changes a queued wave or takes it off the queue, leaving the later numbers as they are, and refuses one that has started', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '3', '2', '4')
+  assert.equal((await t.cli('wave', 'size', '1', '--wave', '1')).code, 0)
+  assert.equal((await t.cli('wave', 'size', '0', '--wave', '2')).code, 0)
+  await t.cli('wave', 'add', '5')
+  const waves = () => t.state().sweep.waves.map((w) => [w.n, w.fixes])
+  assert.deepEqual(waves(), [[1, 1], [3, 4], [4, 5]])
+  assert.equal((await t.cli('wave', 'size', '2')).code, 1, 'it needs --wave')
+  await t.start()
+  assert.equal((await t.cli('wave', 'size', '0', '--wave', '1')).code, 1)
+  assert.deepEqual(waves(), [[1, 1], [3, 4], [4, 5]])
+})
+
+test('a wave\'s own fix that waits joins the wave queued next', async () => {
   const t = await hunting()
   await t.cli('wave', 'add', '1')
-  const refused = await t.cli('wave', 'add', '2')
-  assert.equal(refused.code, 1)
-  assert.equal(t.state().sweep.waves.length, 1)
   await t.start()
   for (const id of ['F2', 'F3']) await t.cli('req', 'add', id, `fix ${id}`)
   assert.equal((await t.cli('wave', 'add', '4')).code, 0)
