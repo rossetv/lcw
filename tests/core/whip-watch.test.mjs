@@ -377,3 +377,16 @@ test('a session first seen with no run and no folder does not break the look onc
   w.was.workedAt = NOON
   assert.match(lookPart(w.was, w.s, standing(w.run, w.was, NOON), { agents: 0, active: 0, waiting: 0 }, { root: null, open: true, face: '' }, NOON), /^## "Shop importer" \(s1234567\), no repository: build/)
 })
+
+test('a message is whole in the first look that shows it and shortened after, saying where the whole one is', () => {
+  const w = world()
+  const long = (mark) => `${mark} starts ${'a kite '.repeat(500)}${mark} ends`
+  w.say(typed(long('first')), reply('On it.'))
+  w.read()
+  assert.ok(w.part().includes(long('first')))
+  w.say(typed(long('second'), NOON + MIN), reply('Yes.', NOON + 3 * MIN))
+  w.read()
+  const out = w.part()
+  assert.ok(out.includes(long('second')))
+  assert.match(out, /first starts [a-z ]+ \[\.\.\. \d+ characters left out \.\.\.\] [a-z ]+ first ends".*lcw whip words s1234567/)
+})

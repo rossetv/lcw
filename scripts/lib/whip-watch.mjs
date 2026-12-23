@@ -50,6 +50,9 @@ export function bothEnds(text, most) {
 // characters of one message in the look: the person's latest to a session, and any other of theirs
 const LATEST = 10_000
 const SAID = 4000
+// once a look has shown them: the Whip starts clean, so enough stays to judge the work by
+const LATEST_SHOWN = 2000
+const SAID_SHOWN = 1000
 const theirs = (text, most = SAID) => quoted(bothEnds(text, most), Infinity)
 
 function transcriptOf(ids) {
@@ -514,9 +517,12 @@ function personLines(was, s, now) {
     // the approval box's press says only the button
     const question = m.question || (m.pressed && list(state?.approval?.go ? [state.approval] : []).some((a) => a.go.includes(m.text)) ? `Is this what you want built? ${state.approval.meaning ?? ''}`.trim() : '')
     if (question) shown.add(squash(question))
+    const latest = i === was.said.length - 1
+    const most = m.shown ? (latest ? LATEST_SHOWN : SAID_SHOWN) : (latest ? LATEST : SAID)
+    m.shown = true
     const offered = [question, m.offered, m.text, was.offered?.[squash(question)], ...list(state?.questions).filter((q) => squash(q.text) === squash(question)).flatMap((q) => list(q.options).map((o) => `${o.label} ${o.meaning}`))].join(' ')
     const on = question && `, ${m.pressed ? 'on' : 'to'} the question ${quoted(bothEnds(question, 600), Infinity)}`
-    return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${short(m.text, i === was.said.length - 1 ? LATEST : SAID)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
+    return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${short(m.text, most)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
   })
   let swept = []
   try { swept = list(state?.questions).flatMap((q) => sweepWords([{ state: { questions: [q] } }]).map((a) => ({ ...a, since: q.at }))) } catch {}
