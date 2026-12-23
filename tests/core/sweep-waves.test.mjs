@@ -506,6 +506,23 @@ test('a wave lands ahead of an earlier one, says what goes along, and every open
   assert.deepEqual(await t.shown(3), ['c.txt'])
 })
 
+test('status names the wave that landed last once a lower one lands after a higher', async () => {
+  const t = await bothShipping()
+  await t.cli('set', 'sweep.prs=stacked')
+  await t.at(1, 'wave', 'step', 'final checks')
+  await t.at(2, 'wave', 'take')
+  await t.at(2, 'wave', 'step', 'final checks')
+  await t.at(2, 'wave', 'step', 'merging')
+  await t.at(2, 'wave', 'shipped')
+  assert.doesNotMatch((await t.cli('status')).out, /landed last/, 'the highest shipped wave is the base as it stands')
+  commit(t.wt1, 'f.txt', 'a second closure\n')
+  await t.at(1, 'wave', 'take')
+  await t.at(1, 'wave', 'step', 'final checks')
+  await t.at(1, 'wave', 'step', 'merging')
+  await t.at(1, 'wave', 'shipped')
+  assert.match((await t.cli('status')).out, /^landed last: wave 1 \(lcw\/tidy-wave-1\), the base of a stacked pull request$/m)
+})
+
 test('after the lower wave lands last, its worktree is the latest work and the next wave at merging builds on its checks', async () => {
   const t = await bothShipping()
   await t.at(1, 'wave', 'step', 'final checks')

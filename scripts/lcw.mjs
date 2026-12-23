@@ -2078,12 +2078,20 @@ function sweepStatus(run) {
   return [
     `pull requests: ${PR_CHOICES[w.prs] ?? 'not chosen yet'}${s.branch ? `  into: ${sweepTarget(s) ?? 'the default branch'}` : ''}  round: ${w.round}${s.stage === 'Hunt' && w.early?.length ? ` (early: wave ${w.early.join(', ')} was short of Ship during it, so it cannot end the sweep)` : ''}  fixed: ${w.fixed}  ${w.partial ? `partly fixed: ${w.partial}  ` : ''}parked: ${w.parked}  dropped: ${w.dropped}`,
     'waves:', ...(w.waves.length ? w.waves.map((x) => `  ${x.n} [${x.status}] ${fixesIn(x)} fixes  branch: ${x.branch ?? 'none yet'}  ${x.pr ? `PR #${x.pr} ${x.merged ? 'merged' : 'not merged'}` : x.empty ? 'empty, no PR' : x.landedWith ? `landed with wave ${x.landedWith}, no PR` : 'no PR'}${x.status === 'queued' && x.waits ? `  waits: ${x.waits}` : ''}`) : ['  none queued']),
+    ...landedLast(w),
     ...openWaves(s).flatMap((x) => waveStatus(run, x)),
     // a hunt round reads its own worktree of every open wave's work; otherwise see latestWave
     ...(s.worktreesIn ? [`worktrees in: ${s.worktreesIn}`] : []),
     `latest work: ${s.stage === 'Hunt' && w.latest && fs.existsSync(w.latest) ? w.latest : latestWave(w)?.worktree ?? s.repoRoot}`,
     `folder: ${run.dir}`, `charter: ${run.dir}/charter.md`, `findings: ${run.dir}/findings.md`, `parked: ${run.dir}/parked.md`, `ledger: ${run.paths.ledger}`,
   ]
+}
+
+/** Stacked, the next pull request is based on the branch of the wave that landed last: said only where that is not the highest shipped. */
+function landedLast(w) {
+  const last = w.waves.find((x) => x.n === w.lastLanded)
+  if (w.prs !== 'stacked' || !last || last.empty || !w.waves.some((x) => x.status === 'shipped' && x.n > last.n)) return []
+  return [`landed last: wave ${last.n} (${last.branch}), the base of a stacked pull request`]
 }
 
 /** The wave whose worktree holds the latest work: the newest while it is open, else the one that landed last. */
