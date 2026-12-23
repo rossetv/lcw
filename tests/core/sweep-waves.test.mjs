@@ -546,6 +546,16 @@ for (const prs of ['stacked', 'end']) {
   })
 }
 
+test('a wave whose work all landed with a later one goes to merging from Review with no word of a take-in', async () => {
+  const t = await chain('stacked')
+  git(t.wt1, 'reset', '-q', '--hard', 'HEAD~1')
+  await t.land(2)
+  const r = await t.at(1, 'wave', 'step', 'merging')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /^wave 1 stage Ship$/m)
+  assert.doesNotMatch(r.out, /taken in|wave take/)
+})
+
 test('a wave going to merging says which unlanded commits of an earlier wave pushing its branch publishes', async () => {
   const t = await chain()
   await t.ok(2, 'stage', 'Ship')

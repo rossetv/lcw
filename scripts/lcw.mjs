@@ -1366,7 +1366,7 @@ const commands = {
       let checked = null, covered = null
       const earlier = independent(s) ? [] : openWaves(s).filter((x) => x.n < wave.n && x.status === 'running')
       // a wave whose work a later one landed, all of it: nothing is left to check or to land
-      const gone = !independent(s) && wave.landed?.length && isAncestor(s, `refs/heads/${wave.branch}`, `refs/heads/${s.branch}`)
+      const gone = nothingLeft(s, wave)
       // an empty wave on one at merging is never pushed: that one lands the commits itself
       const onPassed = (parts) => !independent(s) && parts.every((p) => p.x.step === 'merging') && parts.some((p) => tipOf(s, p.x) === tipOf(s, wave))
       const published = () => (gone ? [] : carriedBy(s, wave, tipOf(s, wave))).filter((p, i, parts) => !onPassed(parts)).map(({ x, count }) => `Wave ${wave.n} carries ${count} commit${count > 1 ? 's' : ''} of wave ${x.n}, which ${reviewSaid(x)}: pushing its branch publishes ${count > 1 ? 'them' : 'it'}, and landing wave ${wave.n} lands ${count > 1 ? 'them' : 'it'}.`)
@@ -1982,8 +1982,11 @@ function lackedBy(s, w) {
   })
   return [...new Set(names)].join(' and ')
 }
+/** Whether a later wave has landed all of w's work, so nothing of it is left to check or to land. */
+const nothingLeft = (s, w) => !independent(s) && Boolean(w.landed?.length) && contains(s, w.branch, s.branch)
 /** Says where w lacks work it takes in. on: the commit its final checks ran on, which may hold what w lacks. */
 function adviseRange(s, w, on = w.checked) {
+  if (nothingLeft(s, w)) return
   const missing = missingFrom(s, w)
   if (missing.length) {
     const said = on && missing.every((b) => isAncestor(s, `refs/heads/${b}`, on)) ? 'reviewed' : 'reviewed or checked'
