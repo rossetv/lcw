@@ -104,6 +104,14 @@ test('a bare yes, an answer that says no and a press that approves no work are n
   }
 })
 
+test('an answer to a numbered question approves no work, though LCW would find it as that answer', async () => {
+  const { t, session } = await world()
+  for (const said of ['Your call on Q1: go', '1: the blue one 2: go', '1: go']) {
+    session('cccc3333-other', [typed(said)])
+    await refuses(t, 'cccc3333', 'go')
+  }
+})
+
 test('an answer counts with its question, and a Go with the run whose approval box it was pressed on', async () => {
   const { t, session, otherRun, ledger } = await world()
   session('dddd4444-other', [dialog('Shall we mend the export?', 'Yes'), button('Go')])

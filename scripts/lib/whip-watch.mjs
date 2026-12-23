@@ -500,7 +500,7 @@ function typedByThem(was, s, records) {
   eachSaid(s.file, (w) => {
     if (w.pressed) return
     const said = { text: scrub(w.text), pressed: false }
-    for (const a of open) if (w.at >= (a.since ?? was.asked?.[squash(a.question)] ?? 0) && w.at <= a.at && matcher(a.text)(said)) found.add(a)
+    for (const a of open) if (w.at >= (a.since ?? was.asked?.[squash(a.question)] ?? 0) && w.at <= a.at && matcher(a.text, { answers: true })(said)) found.add(a)
   })
   return found
 }

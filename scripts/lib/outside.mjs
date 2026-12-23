@@ -473,7 +473,7 @@ export async function judgePoint({ run, sessionId, id, at, killMs }) {
 
 /** What the person wrote in one session, the latest that holds one of these quotes: as findWords gives it. */
 function saidTo(session, quotes) {
-  const wanted = quotes.map((q) => matcher(q))
+  const wanted = quotes.map((q) => matcher(q, { answers: true }))
   const file = transcriptOf(session)?.file
   let found = null
   if (file) eachSaid(file, (s) => { if (wanted.some((held) => held(s))) found = s })

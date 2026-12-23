@@ -179,9 +179,10 @@ const answersIn = (text) => (NUMBERED.test(text) ? text.split(/\s+(?=\d+:\s)/).m
 /**
  * A test of what the person said (as saidIn gives it) for a quote, whatever its case, spaces, line breaks and
  * punctuation, with "..." for words left out. Under three words only the whole message, or the label of a press, counts, since a "yes" or "go"
- * stands in many, and never words the person only pasted. To `search`, any part of the message or its question will do.
+ * stands in many, and never words the person only pasted. With `answers`, to look up an answer and never an approval,
+ * an answer behind its number counts as a whole message. To `search`, any part of the message or its question will do.
  */
-export function matcher(quote, { search = false } = {}) {
+export function matcher(quote, { search = false, answers = false } = {}) {
   const parts = partsOf(quote)
   const short = parts.join(' ').split(' ').length < 3
   const inOrder = (text, edge) => {
@@ -203,7 +204,7 @@ export function matcher(quote, { search = false } = {}) {
     // a press is its label, with what it means after a colon
     if (short) {
       const typed = text.replace(PASTES, ' ')
-      return [typed, ...answersIn(typed), ...(pressed ? [text.split(': ')[0]] : [])].some((t) => plain(t) === parts.join(' '))
+      return [typed, ...(answers ? answersIn(typed) : []), ...(pressed ? [text.split(': ')[0]] : [])].some((t) => plain(t) === parts.join(' '))
     }
     return inOrder(` ${plain(typedOnly(text))} `, ' ')
   }

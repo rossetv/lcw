@@ -239,7 +239,7 @@ function gather(repoRoot, mine = new Set()) {
 export function findWords(repoRoot, quote, sessionId) {
   let words = []
   try { words = gather(repoRoot, new Set([sessionId])).words } catch {}
-  const found = words.findLast(matcher(quote))
+  const found = words.findLast(matcher(quote, { answers: true }))
   return found ? { at: new Date(found.at).toISOString(), text: found.text, pressed: !!found.pressed, ...(found.question ? { question: found.question } : {}) } : null
 }
 
@@ -410,7 +410,7 @@ function work(run, now, told) {
   const answered = []
   const asked = []
   // a record that is no press is the person's only where they typed those words, after being asked
-  const theirs = (words, from, to) => told.filter((w) => !w.pressed && w.at >= from && w.at <= to).some(matcher(words))
+  const theirs = (words, from, to) => told.filter((w) => !w.pressed && w.at >= from && w.at <= to).some(matcher(words, { answers: true }))
   const how = (pressed, typed) => (pressed ? 'answered (pressed) ' : typed() ? 'answered ' : "the builder's record of an answer: ")
   for (const { at, text } of ledger) {
     let m
