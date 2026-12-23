@@ -182,6 +182,8 @@ export function look({ sessionId, now, first = false }) {
     })
   }
   if (found) for (const id of Object.keys(seen.sessions)) if (!sessions.some((s) => s.id === id)) delete seen.sessions[id]
+  // a start has just printed these beside their sessions; judgeSession has noted them as raised
+  if (first) trips.splice(0, trips.length, ...trips.filter((t) => !(t.kind === 'stuck' && shown.has(t.s.id))))
 
   const figures = readMachine()
   const machine = judgeMachine(figures, seen.machine, now, !found || sessions.some((s) => s.run?.state.status === 'running'))

@@ -614,3 +614,18 @@ test('start ends with a first look: what the person said to each session and wha
   lookAt(1)
   assert.doesNotMatch(wake(), /film files/, 'and it is not woken with the same again')
 })
+
+test('what the first look of a start printed as stuck does not wake it again, until it is marked anew', () => {
+  const since = NOON - 4 * 60 * MIN
+  world({ shop: { createdAt: since, stageSince: since } })
+  const mark = (when) => write(`${runDir(SHOP)}/stuck.json`, { marks: [{ key: `run:staying:Build:${since}`, kind: 'staying', at: at(when), text: 'This run has been in Build for 4 h.' }] })
+  mark(NOON)
+  run('stop')
+  assert.match(run('start').out, /Stuck or old: "This run has been in Build for 4 h\."/)
+  assert.doesNotMatch(wake(), /in Build for 4 h/)
+  lookAt(1)
+  assert.doesNotMatch(wake(), /in Build for 4 h/)
+  mark(NOON + 2 * MIN)
+  lookAt(3)
+  assert.match(wake(), /marks it as stuck or old: "This run has been in Build for 4 h\."/)
+})
