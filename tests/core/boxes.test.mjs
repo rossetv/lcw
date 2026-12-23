@@ -589,7 +589,7 @@ test('the Whip opens in the repository whatever its folder is called, and only i
       const argv = openWhipCommand(terminal, folder)
       assert.equal(argv[0], 'osascript')
       const said = execFileSync('sh', ['-c', `claude() { pwd -P; echo "$1"; }\n${argv.at(-1)}`], { encoding: 'utf8' })
-      assert.ok(said.startsWith(`${fs.realpathSync(folder)}\n/lcw:whip `), said)
+      assert.equal(said, `${fs.realpathSync(folder)}\n/lcw:whip\n`)
     }
   } finally { fs.rmSync(folder, { recursive: true }) }
   assert.equal(openWhipCommand('vscode', folder), null)
