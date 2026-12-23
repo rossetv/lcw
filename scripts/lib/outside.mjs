@@ -451,7 +451,7 @@ export async function readNow({ run, sessionId, n, killMs }) {
     record.points.push(...raised)
     if (whole && got.line) {
       // the reason goes to the session, and the card says only what the session was told
-      const reason = /^[\W_]*wandering(?![a-z0-9])[\W_]*(.*?)["”]?$/i.exec(got.line)?.[1]
+      const reason = /^[\W_]*wandering[*_`"”]*(?=\s*(?:$|[:.–—]|-(?![a-z0-9])))[\W_]*(.*?)["”]?$/i.exec(got.line)?.[1]
       if (reason != null) own.wandering = reason
       record.whole = { at: iso(at), line: `${ran < DAY ? `${Math.floor(ran / HOUR)} hours in` : `Day ${Math.floor(ran / DAY) + 1}`}: ${reason != null ? 'wandering. I told it to finish what is open and end.' : got.line}`, ran, n, wandering: reason }
     }

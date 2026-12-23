@@ -245,7 +245,7 @@ test('a run found wandering reads as told so on its card, once the session has b
   assert.match(waited.text, /^Kites, twice over\.\n\n[\s\S]*wandering: glue\. Start nothing new/)
   assert.match(longRunLine(w.record()), /: wandering\. I told it/)
 
-  for (const [hours, run] of [[95, 'good work, no longer wandering.'], [120, 'not wandering: two pieces left.'], [145, 'done']]) {
+  for (const [hours, run] of [[95, 'good work, no longer wandering.'], [120, 'not wandering: two pieces left.'], [145, 'done'], [170, 'wandering at the edges, but good work.'], [195, 'Wandering? No, still good work.'], [220, 'wandering-free, two pieces left.']]) {
     const { text } = await at(hours, run, true)
     assert.equal(text, 'Kites, twice over.')
     assert.ok(w.record().whole.line.endsWith(`: ${run}`), run)
