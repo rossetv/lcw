@@ -2029,6 +2029,8 @@ const hasCommit = (s, commit) => { try { git(s.repoRoot, 'rev-parse', '-q', '--v
 const coveredBy = (s, w, commit) => git(s.repoRoot, 'merge-base', commit, `refs/heads/${w.branch}`)
 
 const DOCUMENT = /\.(md|mdx|markdown|txt|rst|adoc)$/i
+// dependencies and builds, for all their extension
+const isDocument = (file) => DOCUMENT.test(file) && !/(^|\/)(requirements|CMakeLists)\.txt$/.test(file)
 
 /**
  * The advice where a wave's tip holds changes its final checks did not run on, else null: also where none are on record.
@@ -2044,7 +2046,7 @@ function sinceChecks(s, w) {
   const unchecked = new Set(differ(w.checked))
   const from = w.covered ?? w.checked
   // code first: five documents named must not hide the one code file behind them
-  const files = differ(from).filter((f) => unchecked.has(f)).sort((a, b) => DOCUMENT.test(a) - DOCUMENT.test(b))
+  const files = differ(from).filter((f) => unchecked.has(f)).sort((a, b) => isDocument(a) - isDocument(b))
   if (!files.length) return null
   const short = (c) => git(s.repoRoot, 'rev-parse', '--short', c)
   const named = `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more (git diff --name-only ${short(from)}..${short(tip)})` : ''}`

@@ -864,6 +864,17 @@ test('a wave started after one that lacks landed work is told so, with the take-
   assert.ok(!fs.existsSync(`${t.wt}/b.txt`))
 })
 
+test('requirements.txt and CMakeLists.txt are named with the code, not left behind five documents', async () => {
+  const t = await shipping(1)
+  commit(t.wt, 'x.txt', 'fix\n')
+  await t.cli('wave', 'step', 'final checks')
+  fs.mkdirSync(`${t.wt}/src`)
+  for (const f of ['a.md', 'b.md', 'c.md', 'd.md', 'e.md', 'requirements.txt', 'src/CMakeLists.txt']) fs.writeFileSync(`${t.wt}/${f}`, 'late\n')
+  git(t.wt, 'add', '.')
+  git(t.wt, 'commit', '-q', '-m', 'late')
+  assert.match((await t.cli('wave', 'step', 'merging')).out, /, and requirements\.txt, src\/CMakeLists\.txt, a\.md/)
+})
+
 test('files changed after the final checks are named code first, with the command that lists them all', async () => {
   const t = await hunting()
   await t.cli('wave', 'add', '1')
