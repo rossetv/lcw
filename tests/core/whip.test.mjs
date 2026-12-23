@@ -47,6 +47,7 @@ const run = (command, { args = [], input = '', now = NOON, as = WHIP } = {}) => 
 const nudge = (over = {}) => run('nudge', { args: [over.to ?? '22222222', ...(over.harm ? ['harm'] : [])], now: over.now ?? NOON + 20 * MIN, input: over.input ?? `about: ${over.about ?? 'the test lock'}\nexpect: fewer agents in line\n29 of 40 agents wait on one lock.` })
 const says = (to, message, when, summary) => add(log(WHIP), { type: 'assistant', timestamp: at(when), message: { content: [{ type: 'tool_use', id: `s${when}`, name: 'SendMessage', input: { to, message, ...(summary ? { summary } : {}) } }] } })
 const hears = (name, body, when, more = {}) => add(log(WHIP), { type: 'user', timestamp: at(when), origin: { kind: 'peer', from: 'uds:/tmp/cc/1.sock', name, ...more }, message: { content: `Another session sent a message:\n<cross-session-message from="uds:/tmp/cc/1.sock">\n${body}\n</cross-session-message>` } })
+const wrote = (id, when) => fs.utimesSync(log(id), new Date(when), new Date(when))
 const wake = () => readJson(nextFile(home)).wake?.text ?? ''
 const record = () => readJson(whipFile(home))
 const calls = () => (record().calls ?? []).filter((c) => c.state === 'open').map((c) => c.text)
@@ -112,6 +113,24 @@ test('harm calls the person beside the nudge, and what it says stays off the pho
   assert.doesNotMatch(phoneText(record().calls[0]), /29 of 40/)
   run('settle', { args: ['1', 'wrong'], input: 'It was made up.' })
   assert.deepEqual(calls(), [])
+})
+
+test('harm with no subject given puts none of its words on the phone', () => {
+  world()
+  assert.equal(nudge({ harm: true, input: 'The key sk-made-up-123456 is in the README of the public repository, take it out.' }).code, 0)
+  const phone = phoneText(record().calls[0])
+  assert.match(phone, /^Shop importer: .*possible harm/i)
+  assert.doesNotMatch(phone, /sk-made|README/)
+})
+
+test('a call keeps a long text whole, and marks a cut and where the rest stands', () => {
+  world()
+  const long = `${'The reader said it twice. '.repeat(40)}Stop it, or carry on?`
+  run('call', { args: ['22222222'], input: long })
+  assert.equal(calls()[0], long)
+  run('call', { args: ['22222222'], input: 'word '.repeat(500), now: NOON + MIN })
+  assert.ok(calls()[1].length <= 1200)
+  assert.match(calls()[1], /… .*Whip's tab/)
 })
 
 test('a private value never reaches the phone, in a subject, in a text that stands for one, or in a session\'s name', () => {
@@ -185,11 +204,38 @@ test('while nothing is new the Whip is not woken, and what is new waits for the 
 test('sessions on similar things are told to the Whip once', () => {
   world()
   fs.rmSync(`${home}/whip/seen.json`)
+  wrote(SHOP, NOON)
+  wrote(NOTES, NOON)
   lookAt(1)
   assert.match(wake(), /"Shop importer".*"Notes app".*same repository/)
   run('woke', { args: ['1'] })
   lookAt(2)
   assert.equal(wake(), '')
+})
+
+test('a session idle for days is paired with nobody until it is at work again', () => {
+  world()
+  fs.rmSync(`${home}/whip/seen.json`)
+  wrote(SHOP, NOON - 48 * 60 * MIN)
+  wrote(NOTES, NOON)
+  lookAt(1)
+  assert.doesNotMatch(wake(), /same repository/)
+  wrote(SHOP, NOON + 2 * MIN)
+  lookAt(3)
+  assert.match(wake(), /same repository/)
+})
+
+test('two sessions in a folder that is no git checkout are in no repository', () => {
+  world()
+  fs.rmSync(`${home}/whip/seen.json`)
+  const plain = tmp('plain')
+  for (const [i, id] of [[1, SHOP], [2, NOTES]]) {
+    write(`${claudeDir}/sessions/${processes[i].pid}.json`, { pid: processes[i].pid, sessionId: id, name: `Loose ${i}`, cwd: plain })
+    write(`${home}/sessions/${id}.json`, { claudePid: processes[i].pid, billing: 'subscription' })
+    wrote(id, NOON)
+  }
+  lookAt(1)
+  assert.doesNotMatch(wake(), /same repository/)
 })
 
 test('a private value committed in a public repository wakes the Whip within the minute, once', () => {

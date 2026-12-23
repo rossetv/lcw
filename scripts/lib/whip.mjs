@@ -303,8 +303,8 @@ function nudge({ sessionId, now, args: [word, flag], input }) {
       'Check it. Act on it, or tell me why not, with our user\'s own words or a fact: we can argue it out. What our user set themselves is theirs to change.'].join('\n\n')
     whip.nudges.push({ n, session: s.id, name: s.name, about, ...(expect ? { expect } : {}), said: text, text: whole, harm, at: now, state: 'queued' })
     noteUseful(whip)
-    // the box shows what was said; the phone only what it is about, and nothing of a private text whose first words stand in for that
-    if (harm) raise(whip, { key: `harm:${n}`, name: s.name, text: `${about}: ${quoted(text, 260)} The Whip has told it.`, phone: !given && isPrivate(text) ? 'something needs you; it is in the Whip\'s box.' : `${about}. The Whip has told it.`, urgent: true }, now)
+    // the text may hold a key or a token that no list of private values knows, so none of it stands in for a subject on the phone
+    if (harm) raise(whip, { key: `harm:${n}`, name: s.name, text: `${about}: ${quoted(text, 260)} The Whip has told it.`, phone: given ? `${about}. The Whip has told it.` : 'A possible harm is waiting; the Whip has told it.', urgent: true }, now)
     return [`nudge ${n} goes to ${quoted(s.name, 60)} within seconds${harm ? ', and the person is called beside it' : ''}. Its result is asked for at a later look.`, ...facts].join(' ')
   })
 }
@@ -337,6 +337,11 @@ function settle({ sessionId, now, args: [n, outcome], input }) {
   })
 }
 
+// a call's room in the box; the phone shows its own short line of it
+const CALL = 1200
+const REST = '… The rest is in the Whip\'s tab, where it wrote this call.'
+const cut = (text) => (text.length <= CALL ? text : `${text.slice(0, CALL - REST.length).trimEnd()}${REST}`)
+
 function call({ sessionId, now, args: [word], input }) {
   mustBe(sessionId)
   const { text } = readParts(input, [])
@@ -344,7 +349,7 @@ function call({ sessionId, now, args: [word], input }) {
   const s = word === 'machine' ? null : target(word)
   if (isPrivate(text)) refuse('That text holds a value listed as private, and a call goes to their phone. Say it without the value.')
   return change((whip) => {
-    const n = raise(whip, { key: `call:${now}`, name: s?.name ?? '', text: text.slice(0, 400), urgent: true }, now)
+    const n = raise(whip, { key: `call:${now}`, name: s?.name ?? '', text: cut(text), urgent: true }, now)
     noteUseful(whip)
     return `call ${n}: it shows in LCW's box here and goes to their phone.`
   })

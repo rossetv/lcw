@@ -27,7 +27,7 @@ const STANDS_MS = 15 * MIN // a failed session, or one at a permission prompt
 const ASKED_MS = 30 * MIN
 const BUCKET_MS = 10 * MIN
 const UNREAD_MS = 2 * HOUR // of work with no outside reading
-const SHARED_MS = 4 * HOUR // how long a changed file counts as being worked on
+const SHARED_MS = 4 * HOUR // how long a changed file counts as being worked on, and a session as at work
 const TAIL = 4 * 1024 * 1024 // of a transcript, read once for what was said and changed before the Whip saw it
 
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
@@ -183,7 +183,7 @@ function keep(was, s, row, main) {
   if (!Number.isFinite(at)) return
   for (const b of row.type === 'assistant' && Array.isArray(row.message?.content) ? row.message.content : []) {
     const file = ['Edit', 'Write', 'NotebookEdit'].includes(b?.name) && (b.input?.file_path ?? b.input?.notebook_path)
-    if (file) (was.changed ??= {})[placed(file, s.run, s.run?.state.repoRoot ?? was.repo?.root)] = at
+    if (file) (was.changed ??= {})[placed(file, s.run, rootOf(was, s))] = at
   }
   if (!main) return
   let said = []
@@ -194,6 +194,10 @@ function keep(was, s, row, main) {
   }
   if (was.said?.length > 6) was.said = was.said.slice(-6)
 }
+
+// a session in a folder that is no checkout, such as the home folder, is in no repository
+const checkout = (dir) => (dir && fs.existsSync(`${dir}/.git`) ? dir : null)
+const rootOf = (was, s) => s.run?.state.repoRoot ?? checkout(was.repo?.root)
 
 const parsed = (line) => { try { return JSON.parse(line) } catch { return null } }
 
@@ -245,7 +249,8 @@ export function readSession(was, s, now, { open: isOpen, values }) {
     was.workedAt = workedAt
   }
   s.changed = was.changed ?? {}
-  s.root = s.run?.state.repoRoot ?? was.repo?.root ?? null
+  s.root = rootOf(was, s)
+  s.wroteAt = was.wroteAt
   return trips
 }
 
@@ -498,7 +503,7 @@ export function lookPart(was, s, at, hour, repo, now) {
   const stuck = marksNow(s, now).map((m) => quoted(m.text, 300))
   const share = hour.active ? hour.waiting / hour.active : 0
   return [
-    `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)}), ${repo.root ? `${path.basename(repo.root)}, ${repo.face}` : 'no repository'}: ${run}`,
+    `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)}), ${s.run || checkout(repo.root) ? `${path.basename(repo.root)}, ${repo.face}` : 'no repository'}: ${run}`,
     ...personLines(was, s, now),
     ...pieces.slice(0, 4).map((p) => `Open for ${((now - p.since) / HOUR).toFixed(1)} h: ${quoted(p.title, 160)}${p.failed ? `, failed its check ${p.failed} time${p.failed > 1 ? 's' : ''}` : ''}`),
     ...outsideLines(was, s, pieces, now),
@@ -519,7 +524,8 @@ export function alike(sessions, known, now) {
   const titleOf = (s) => s.run?.state.title ?? s.name
   const who = (s) => `${quoted(s.name, 60)} (${s.id.slice(0, 8)})`
   const recent = (s) => Object.entries(s.changed ?? {}).filter(([, at]) => now - at <= SHARED_MS).map(([file]) => file)
-  const all = [...sessions].sort((a, b) => a.id.localeCompare(b.id))
+  // writing to an idle session wakes it to read its whole conversation again
+  const all = sessions.filter((s) => now - s.wroteAt <= SHARED_MS).sort((a, b) => a.id.localeCompare(b.id))
   for (const [i, a] of all.entries()) {
     for (const b of all.slice(i + 1)) {
       const repo = !!a.root && a.root === b.root

@@ -241,7 +241,7 @@ test('a run\'s ledger gives what landed and what the person answered, not its de
   assert.equal(was.round, 5)
 })
 
-const open = (id, root, title, changed = {}, scope) => ({ id, name: title, root, changed, run: { dir: '/r', state: { title, scope } } })
+const open = (id, root, title, changed = {}, scope) => ({ id, name: title, root, changed, wroteAt: NOON, run: { dir: '/r', state: { title, scope } } })
 
 test('sessions on similar things are told once a pair, and again only when they also share files', () => {
   const a = open('aaaaaaaa', '/shop', 'Retry failed uploads', {}, { area: 'uploads' })
@@ -254,6 +254,7 @@ test('sessions on similar things are told once a pair, and again only when they 
   const [files] = alike([a, b], [first.key], NOON)
   assert.match(files.text, /both changed "src\/price\.js"/)
   assert.deepEqual(alike([a, b], [first.key, files.key], NOON), [])
+  a.wroteAt = b.wroteAt = NOON + 9 * HOUR
   assert.deepEqual(alike([a, b], [files.key], NOON + 9 * HOUR), [], 'the files falling out of the window is nothing new')
 })
 
