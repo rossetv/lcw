@@ -859,3 +859,15 @@ test('a second press while the first is still running is refused', async ($, on)
   expect(lcwCalls(w.runs, 'abandon').length).toBe(1)
   await band.unmount()
 })
+
+test("Other on a sweep's question goes before what is typed, sends nothing and leaves the box", async ($, on) => {
+  const question = { id: 'Q1', text: 'Keep the 409?', why: 'w', status: 'open', recommend: 'a', options: [{ key: 'a', label: 'Keep', meaning: 'm' }, { key: 'b', label: 'Change', meaning: 'n' }] }
+  const w = engine(on, bound({ shape: 'sweep', questions: [question] }), { draft: 'only for admins' })
+  await start($)
+  const band = await $.ui.mount(BAND)
+  await band.press({ key: 'banner:question:other' })
+  expect(w.filled).toEqual(['Your call on Q1: only for admins'])
+  expect(w.prompts).toEqual([])
+  expect(await band.find({ type: 'Button', key: 'banner:question:other' })).toBeDefined()
+  await band.unmount()
+})

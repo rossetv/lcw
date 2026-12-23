@@ -1,8 +1,8 @@
 import { expect, mock } from 'claude-code/testing'
 import { test } from './kit'
 
-// The approval box at the end of the Brainstorm, as the mod wires it: drawn above the run's card, a reply only fills
-// the prompt (nothing is sent), never over a draft, and a prompt the person sends ends the box.
+// The approval box at the end of the Brainstorm, as the mod wires it: drawn above the run's card, a press sends
+// the reply and leaves a draft alone, Yes, but waits in the prompt, and a prompt the person sends ends the box.
 
 const NOW = Date.parse('2026-11-20T12:00:00Z')
 const RUN = '/lcw/repos/repo-1/runs/r1'
@@ -16,7 +16,7 @@ const approving = (approval: object = { go: ['Go (a)', 'Go (b)'], meaning: 'buil
   [RUN + '/state.json']: JSON.stringify({ id: 'r1', name: 'phone-rows', status: 'with-you', stage: 'Brainstorm', stageSince: NOW - 60000, tasks: [], asks: [], approval, ...over }),
 })
 
-function engine(on: any, files: Record<string, string>, opts: { draft?: string; fills?: boolean; kept?: Record<string, any>; notify?: object[] } = {}) {
+function engine(on: any, files: Record<string, string>, opts: { draft?: string; fills?: boolean; drops?: boolean; kept?: Record<string, any>; notify?: object[] } = {}) {
   const kept = opts.kept ?? {}
   const clock = mock.clock(on, { now: NOW })
   const prompts: string[] = []
@@ -39,8 +39,8 @@ function engine(on: any, files: Record<string, string>, opts: { draft?: string; 
     const out = e.argv.includes('where') ? JSON.stringify({ main: '/repo', key: 'repo-1', run: RUN }) : ''
     return { value: { exitCode: 0, stdout: out, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
-  on('prompt.submit', (_: any, e: any) => { prompts.push(String(e.text)); return { text: e.text } })
-  on('prompt.read', () => ({ value: { text: opts.draft ?? '', cursor: 0 } }))
+  on('prompt.submit', (_: any, e: any) => { if (opts.drops) return { drop: 'a Stop stands' }; prompts.push(String(e.text)); return { text: e.text } })
+  on('prompt.read', () => { if (opts.draft === 'unreadable') throw new Error('unreadable'); return { value: { text: opts.draft ?? '', cursor: 0 } } })
   on('prompt.fill', (_: any, e: any) => { if (opts.fills === false) return { isFilled: false }; filled.push(e.text); return { isFilled: true } })
   on('ui.toast', (_: any, e: any) => { toasts.push(e.text); return { value: undefined } })
   on('ui.notify', (_: any, e: any) => { notified.push(e.text); return { value: opts.notify?.shift() ?? { isSent: true, channel: 'terminal_bell' } } })
@@ -54,39 +54,53 @@ function engine(on: any, files: Record<string, string>, opts: { draft?: string; 
 
 const start = ($: any) => $.session.start({ cwd: '/repo', surface: 'terminal', isInteractive: true })
 
-test('the approval box sits above the Brainstorm card, and Go (b) fills the prompt without sending it', async ($, on) => {
-  const w = engine(on, approving())
+test('the approval box sits above the Brainstorm card, and Go (b) is sent at once, leaving what is typed alone', async ($, on) => {
+  const w = engine(on, approving(), { draft: 'half a thought' })
   await start($)
   const band = await $.ui.mount(BAND)
   expect(await band.find({ type: 'Text', text: /Is this what you want built\?/ })).toBeDefined()
   expect(await band.find({ type: 'Text', text: /^LCW Build · $/ })).toBeDefined()
   await band.press({ key: 'banner:approve:go2' })
-  expect(w.filled).toEqual(['Go (b)'])
-  expect(w.prompts).toEqual([])
+  expect(w.prompts).toEqual(['Go (b)'])
+  expect(w.filled).toEqual([])
+  expect(w.toasts).toEqual([])
   await w.clock.advance(2000)
   expect(await band.find({ type: 'Text', text: /Is this what you want built\?/ })).toBeUndefined()
   await band.unmount()
 })
 
-test('a reply is never put over what the person has typed: the box stays and says so', async ($, on) => {
-  const w = engine(on, approving(), { draft: 'hmm' })
+for (const [draft, filled] of [['', 'Yes, but '], ['make it blue', 'Yes, but make it blue'], ['Yes, but blue', 'Yes, but blue']] as const) {
+  test(`Yes, but waits in the prompt for the person's words, with "${draft}" typed`, async ($, on) => {
+    const w = engine(on, approving(), { draft })
+    await start($)
+    const band = await $.ui.mount(BAND)
+    await band.press({ key: 'banner:approve:but' })
+    expect(w.filled).toEqual([filled])
+    expect(w.prompts).toEqual([])
+    expect(w.toasts).toEqual([])
+    await band.unmount()
+  })
+}
+
+test('a prompt that cannot be read is not filled over, and the box stays', async ($, on) => {
+  const w = engine(on, approving(), { draft: 'unreadable' })
   await start($)
   const band = await $.ui.mount(BAND)
   await band.press({ key: 'banner:approve:but' })
   expect(w.filled).toEqual([])
-  expect(w.prompts).toEqual([])
-  expect(w.toasts.join()).toMatch(/Your prompt has text in it/)
+  expect(w.toasts.join()).toMatch(/Type "Yes, but" there/)
   expect(await band.find({ type: 'Text', text: /Is this what you want built\?/ })).toBeDefined()
   await band.unmount()
 })
 
-test('where the prompt cannot be filled, the person is told to type the reply', async ($, on) => {
-  const w = engine(on, approving(), { fills: false })
+test('a reply that cannot be sent keeps the box and tells the person to type it', async ($, on) => {
+  const w = engine(on, approving(), { drops: true })
   await start($)
   const band = await $.ui.mount(BAND)
   await band.press({ key: 'banner:approve:go1' })
   expect(w.prompts).toEqual([])
-  expect(w.toasts.join()).toMatch(/Type "Go \(a\)" there/)
+  expect(w.toasts.join()).toMatch(/Type "Go \(a\)" and press Enter/)
+  expect(await band.find({ type: 'Text', text: /Is this what you want built\?/ })).toBeDefined()
   await band.unmount()
 })
 
@@ -150,15 +164,15 @@ test('a prompt the person sends ends the box', async ($, on) => {
   expect(await band.find({ type: 'Text', text: /Is this what you want built\?/ })).toBeUndefined()
   await band.unmount()
 })
-test("a sweep's charter box asks for the charter, and its Go only fills the prompt", async ($, on) => {
+test("a sweep's charter box asks for the charter, and its Go is sent", async ($, on) => {
   const w = engine(on, approving({ go: [], at: NOW - 1000 }, { shape: 'sweep', stage: 'Charter', name: 'backlog-sweep' }))
   await start($)
   const band = await $.ui.mount(BAND)
   expect(await band.find({ type: 'Text', text: /Is this the charter you want\?/ })).toBeDefined()
   expect(await band.find({ type: 'Text', text: /LCW Sweep · Charter ready/ })).toBeDefined()
   await band.press({ key: 'banner:approve:go1' })
-  expect(w.filled).toEqual(['Go'])
-  expect(w.prompts).toEqual([])
+  expect(w.prompts).toEqual(['Go'])
+  expect(w.filled).toEqual([])
   expect(w.toasts).toEqual([])
   await band.unmount()
 })

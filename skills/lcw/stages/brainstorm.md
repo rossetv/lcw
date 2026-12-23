@@ -99,7 +99,7 @@ If Go comes in variants, as when the playback leaves them one choice to make, na
 
 If they choose something else, the run you started is named for the wrong change: `lcw stop` it, then `lcw start` a new run named for what they pick, and carry on the brainstorm there.
 
-A typed reply counts, a number or their own words, because typing it is a deliberate answer. So does one the box put in their prompt and they sent with Enter: its buttons only fill the prompt. Never put the approval in a question dialog, where one key press on a preselected answer would approve the whole run.
+A typed reply counts, a number or their own words, because typing it is a deliberate answer. So does a press on LCW's box, which sends Go or Something else as their reply at once; Yes, but waits in their prompt for the change they type. A Something else sent from the box says no more than that: ask what they want instead. Never put the approval in a question dialog, where one key press on a preselected answer would approve the whole run.
 
 Send nothing else until they answer. If something you learn meanwhile changes the playback, send the whole playback again with what changed marked, not a note beside the old one.
 

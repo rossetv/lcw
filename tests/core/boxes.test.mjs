@@ -37,23 +37,24 @@ test('a proxy is known by its host name, whatever its port or path, and each hos
   assert.notEqual(await keys.proxyQuotaNoticeFile('/lcw', 'proxy.example'), await keys.proxyQuotaNoticeFile('/lcw', 'other.example'))
 })
 
-test('proxy choices only acknowledge, and setup fills a generic conversation with no configuration command', () => {
+test('proxy choices only acknowledge, and setup sends a generic conversation with no configuration command', () => {
   const facts = { proxyQuota: { host: 'proxy.example', key: 'connection', canSetup: true } }
   for (const choice of ['setup', 'keep', 'dismiss']) {
     const plan = press(facts, choice)
     assert.ok(plan)
     assert.deepEqual(argvs(plan), [])
-    assert.equal(plan.prompt, undefined)
+    assert.equal(plan.fillText, undefined)
     assert.equal(plan.notices, undefined)
     assert.deepEqual(plan.proxyQuotaChoice, { host: facts.proxyQuota.host, choice })
     assert.equal(plan.dismiss, true)
     if (choice === 'setup') {
-      assert.match(plan.fillText, /subscription/)
-      assert.match(plan.fillText, /authorization/i)
-      assert.doesNotMatch(plan.fillText, /proxy\.example|private|team/)
-    } else assert.equal(plan.fillText, undefined)
+      assert.equal(plan.prompt.asUser, true)
+      assert.match(plan.prompt.text, /subscription/)
+      assert.match(plan.prompt.text, /authorization/i)
+      assert.doesNotMatch(plan.prompt.text, /proxy\.example|private|team/)
+    } else assert.equal(plan.prompt, undefined)
   }
-  assert.equal(press({ ...facts, proxyQuota: { ...facts.proxyQuota, canSetup: false } }, 'setup').fillText, undefined)
+  assert.equal(press({ ...facts, proxyQuota: { ...facts.proxyQuota, canSetup: false } }, 'setup').prompt, undefined)
 })
 
 const NOW = Date.parse('2026-11-20T12:00:00Z')
@@ -398,15 +399,16 @@ test('the approval reaches the boxes only while the run is with the person in it
   assert.equal(runFact(state({ approval: { go: [] } })).approval, undefined, 'no time, no box')
 })
 
-test('a reply on the approval box only fills the prompt: no command, no prompt sent', () => {
+test('a reply on the approval box is sent as the person\'s own, but Yes, but waits in the prompt for their words', () => {
   const facts = { now: NOW, run: runFact({ id: 'r1', stage: 'Brainstorm', status: 'with-you', approval: { go: ['Go (a)', 'Go (b)'], at: 5 } }) }
-  assert.deepEqual(press(facts, 'go2'), { fillText: 'Go (b)', dismiss: true })
+  const sent = (option) => { const { prompt, fillText, dismiss } = press(facts, option); return [prompt?.text, prompt?.asUser, !!prompt?.consent, fillText, dismiss] }
+  assert.deepEqual(sent('go2'), ['Go (b)', true, true, undefined, true])
+  assert.deepEqual(sent('else'), ['Something else', true, true, undefined, true])
   assert.deepEqual(press(facts, 'but'), { fillText: 'Yes, but ', dismiss: true })
-  assert.deepEqual(press(facts, 'else'), { fillText: 'Something else: ', dismiss: true })
   assert.equal(press(facts, 'go3'), null)
 })
 
-test("a sweep's approval is read in its Charter, with its own Go meaning, and a reply only fills the prompt", () => {
+test("a sweep's approval is read in its Charter, with its own Go meaning, and Go is sent", () => {
   const state = (over) => ({ id: 's1', shape: 'sweep', stage: 'Charter', status: 'with-you', approval: { go: [], at: 5 }, ...over })
   const fact = runFact(state())
   assert.equal(fact.shape, 'sweep')
@@ -416,9 +418,7 @@ test("a sweep's approval is read in its Charter, with its own Go meaning, and a 
   assert.equal(runFact({ ...state(), shape: undefined }).approval, undefined, 'a build is not approved in a Charter')
   assert.equal(runFact({ id: 'r1', stage: 'Brainstorm', status: 'with-you', approval: { at: 5 } }).shape, 'build')
   const facts = { now: NOW, run: fact }
-  assert.deepEqual(press(facts, 'go1'), { fillText: 'Go', dismiss: true })
-  assert.deepEqual(press(facts, 'but'), { fillText: 'Yes, but ', dismiss: true })
-  assert.deepEqual(press(facts, 'else'), { fillText: 'Something else: ', dismiss: true })
+  assert.equal(press(facts, 'go1').prompt.text, 'Go')
 })
 
 test("the keep-awake check does not apply in a sweep's Charter", () => {

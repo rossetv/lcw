@@ -28,7 +28,6 @@ export function weeklyDue(args: Idle & { askedAt?: number }): boolean
 export function awakeCheckWanted(state: any, notices: Record<string, unknown> | null | undefined, dismissed: Set<string> | undefined): boolean
 export function dismissKeys(banner: Banner): string[]
 export function ringKey(banner: Banner | null | undefined): string | null
-export function approveText(banner: Banner, option: string): string | undefined
 export function sameBox(drawn: Banner | null | undefined, fresh: Banner | null | undefined, option: string): boolean
 
 export function raisePrompt(root: string, sessionId: string, run: BannerRun, label: string): string
@@ -42,7 +41,7 @@ export type Plan = {
   working?: string
   fail?: string
   notices?: Record<string, string>
-  prompt?: { text: string; asUser?: true }
+  prompt?: { text: string; asUser?: true; consent?: string }
   promptFailed?: string
   owe?: string
   fill?: number
