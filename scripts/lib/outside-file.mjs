@@ -523,6 +523,13 @@ function commands(files, since) {
   }).slice(0, 40).map((r, i) => `${i + 1}. (in ${r.count} of ${briefs} briefs) ${r.text}`)
 }
 
+/** The files a commit changed; none where it is not this repository's. */
+function filesOf(root, hash) {
+  try {
+    return execFileSync('git', ['-C', root, '-c', 'core.quotepath=false', 'show', '--name-only', '--format=', hash, '--'], { encoding: 'utf8', timeout: 10_000, stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean)
+  } catch { return [] }
+}
+
 /** What a session with no run did, from its transcript and its agents': time, commits and files. */
 function deeds(files, roots, now) {
   let first = 0
@@ -545,7 +552,10 @@ function deeds(files, roots, now) {
         if (root) changed.add(target.slice(root.length + 1))
       }
       for (const r of resultsOf(row)) {
-        if (committing.has(r.id)) for (const m of r.text.matchAll(/^\[[^\]\n]* [0-9a-f]{7,}\] (.+)$/gm)) commits.add(m[1])
+        if (committing.has(r.id)) for (const m of r.text.matchAll(/^\[[^\]\n]* ([0-9a-f]{7,})\] (.+)$/gm)) {
+          commits.add(m[2])
+          for (const f of filesOf(roots[0], m[1])) changed.add(f)
+        }
       }
     })
   }

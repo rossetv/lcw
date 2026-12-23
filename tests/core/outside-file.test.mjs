@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { tmp, makeRepo } from './helpers.mjs'
 import { repoKey, runPaths } from '../../lib/key.mjs'
 import { buildFile, findWords, latestWords, openPieces, scrub } from '../../scripts/lib/outside-file.mjs'
@@ -591,4 +592,17 @@ test('a dialog pick the builder recorded is marked pressed, and a like word pres
   const { text } = build(repo, run)
   assert.match(text, /answered \(pressed\) "Red" to: Which glue\?/)
   assert.match(text, /the builder's record of an answer: "Blue" to: Which paint\?/)
+})
+
+test('the files of a session\'s commits are listed, though the shell changed them', () => {
+  const { repo, transcript } = world()
+  const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' })
+  fs.writeFileSync(`${repo}/sail.js`, 'one')
+  git('add', 'sail.js')
+  const printed = git('commit', '-m', 'add a sail')
+  transcript('driver', [
+    { type: 'assistant', timestamp: iso(2), message: { content: [{ type: 'tool_use', id: 'c1', name: 'Bash', input: { command: 'git commit -m "add a sail"' } }] } },
+    { type: 'user', timestamp: iso(1), message: { content: [{ type: 'tool_result', tool_use_id: 'c1', content: printed }] } },
+  ])
+  assert.match(build(repo, null).text, /Files it changed:\n- sail\.js/)
 })
