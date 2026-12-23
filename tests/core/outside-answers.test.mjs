@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { tmp } from './helpers.mjs'
 import { until, world } from './outside-kit.mjs'
 import { answer, settle, show } from '../../scripts/lib/outside.mjs'
 
@@ -65,7 +66,7 @@ test('a point made again says of which one, and one the person let carry on is n
   await w.reading('POINT: Drop the glue.')
   await w.reading('POINT: The glue is still there.\nAGAIN: P1\nPOINT: Drop the paint.\nAGAIN: P77')
   assert.deepEqual(w.record().points.map((p) => [p.id, p.again]), [['P1', null], ['P2', 'P1'], ['P3', null]])
-  settle({ ...w.who, id: 'P2', how: 'carry' })
+  settle({ ...w.who, id: 'P2', how: 'carry', pressed: true })
   await w.reading('POINT: Glue!\nAGAIN: P1\nPOINT: Drop the string.')
   assert.deepEqual(w.record().points.map((p) => p.text).slice(3), ['Drop the string.'])
   assert.match(w.file(3), /do not make them again: P2, P1/)
@@ -75,6 +76,7 @@ test('what the person decided is kept in their words and shown, and an unknown p
   const w = world()
   await w.reading('POINT: Drop the glue.')
   assert.match(show(w.who), /P1 .*Drop the glue\.\n +open[\s\S]*outside answer/)
+  w.typed('glue only the red ones, please', { at: new Date().toISOString() })
   settle({ ...w.who, id: 'P1', how: 'words', text: 'glue only the red ones' })
   assert.match(show(w.who), /the person: answered: glue only the red ones/)
   const before = w.record()
@@ -83,4 +85,38 @@ test('what the person decided is kept in their words and shown, and an unknown p
   assert.deepEqual(w.record(), before)
   await w.reading('Fine.')
   assert.match(w.file(2), /glue only the red ones/)
+})
+
+test('a decision counts as the person\'s only by their press or their words, and else the point stays open', async () => {
+  const w = world()
+  w.typed('yes')
+  await w.reading('POINT: Drop the glue.')
+  const told = [['carry'], ['stop', 'stop the glue'], ['words', 'MADE UP: glue is lovely'], ['words', 'yes']]
+  for (const [how, text] of told) {
+    const { point, note } = settle({ ...w.who, id: 'P1', how, text })
+    assert.equal(point.person, null, how)
+    assert.match(note, /settle P1 words/)
+  }
+  assert.match(show(w.who), /\n +open/)
+  await w.reading('POINT: Glue again.\nAGAIN: P1')
+  assert.equal(w.record().points.length, 2)
+  assert.doesNotMatch(w.file(2), /MADE UP|The person was shown/)
+})
+
+test('a short answer the person wrote after LCW\'s own opening is found, with its date', async () => {
+  const w = world()
+  await w.reading('POINT: Drop the glue.')
+  const at = new Date().toISOString()
+  w.typed('Your call on P1 of the outside check: keep it', { at })
+  assert.deepEqual(settle({ ...w.who, id: 'P1', how: 'words', text: 'keep it' }).point.person, { how: 'words', text: 'keep it', at })
+})
+
+test('words the person wrote in the session that passes them on are found, whatever its folder', async () => {
+  const w = world()
+  await w.reading('POINT: Drop the glue.\nPOINT: Drop the paint.')
+  w.typed('tell them the glue must stay on', { at: new Date().toISOString(), session: 'watcher', cwd: tmp('elsewhere') })
+  const pass = () => [settle({ ...w.who, id: 'P1', how: 'words', text: 'the glue must stay' }).point.person?.how, answer({ ...w.who, id: 'P2', how: 'words', text: 'The glue ... stay on' }).point.answer.how]
+  const before = process.env.CLAUDE_CODE_SESSION_ID
+  process.env.CLAUDE_CODE_SESSION_ID = 'watcher'
+  try { assert.deepEqual(pass(), ['words', 'words']) } finally { delete process.env.CLAUDE_CODE_SESSION_ID; if (before) process.env.CLAUDE_CODE_SESSION_ID = before }
 })

@@ -89,7 +89,7 @@ test('no check starts while nothing is new, and the lines LCW writes about its o
   const w = world()
   await w.reading('POINT: Drop the glue rule.')
   answer({ ...w.who, id: 'P1', how: 'acted', text: 'dropped it – für immer' })
-  settle({ ...w.who, id: 'P1', how: 'carry' })
+  settle({ ...w.who, id: 'P1', how: 'carry', pressed: true })
   assert.match((await check(w.who)).why, /nothing is new/)
   assert.equal(fs.statSync(w.run.paths.ledger).size, w.record().checks[0].ledgerBytes)
   w.work('task 2: done')

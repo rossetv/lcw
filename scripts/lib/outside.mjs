@@ -10,10 +10,10 @@ import { runningFor } from '../../lib/stuck.mjs'
 import { alive } from './awake.mjs'
 import { atMark, gateHolds, readUsage, sessionMark } from './gate.mjs'
 import { readMoney } from './money.mjs'
-import { buildFile, findWords } from './outside-file.mjs'
+import { buildFile, findWords, saidIn } from './outside-file.mjs'
 import { readSessionQuota } from './quota-session.mjs'
 import { appendLedger, home, loadState, mainCheckout, readJson, readText, writeAtomic, writeJson } from './store.mjs'
-import { added } from './transcript.mjs'
+import { added, eachLine } from './transcript.mjs'
 
 const HOUR = 36e5
 const DAY = 24 * HOUR
@@ -383,7 +383,7 @@ export async function readNow({ run, sessionId, n, killMs }) {
   const entry = s.checks.find((c) => c.n === n)
   let got = null
   let why = null
-  const now = Date.now()
+  const now = Date.parse(entry.startedAt)
   const ran = run && entry.kind === 'check' ? runningFor(run.state, readText(run.paths.ledger) ?? '', now) : 0
   const whole = wholeMark(ran) > wholeMark(s.whole?.ran ?? 0)
   try {
@@ -418,11 +418,42 @@ export async function readNow({ run, sessionId, n, killMs }) {
 
 /** The second reader's own process, on a point that was turned down: it waits for its turn, and its answer goes to `ready`. */
 export async function judgePoint({ run, sessionId, id, at, killMs }) {
-  const got = await consult({ run, sessionId }, { kind: 'judge', point: id, answeredAt: at, why: `${id} was turned down` }, Date.now(), killMs)
+  const got = await consult({ run, sessionId }, { kind: 'judge', point: id, answeredAt: at, why: `${id} was turned down` }, Date.parse(at), killMs)
   if (!got.n && got.why !== 'the point was answered again') change(placeOf({ run, sessionId }), (s) => note(run, s, `outside judgement on ${id} not started: ${got.why}`))
 }
 
 // The answers
+
+const bare = (text) => String(text).toLowerCase().replace(/['’‘`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
+/** What the person wrote in one session, the latest that is, or holds, one of these quotes: as findWords gives it. */
+function saidTo(session, quotes) {
+  const wanted = quotes.map((q) => q.split(/\.{3,}|…/).map(bare).filter(Boolean)).filter((parts) => parts.length)
+  const holds = (text) => wanted.some((parts) => (parts.join(' ').split(' ').length < 3 ? text === parts.join(' ')
+    : parts.reduce((from, part) => { const i = from < 0 ? -1 : ` ${text} `.indexOf(` ${part} `, from); return i < 0 ? -1 : i + part.length + 1 }, 0) >= 0))
+  const file = transcriptOf(session)?.file
+  let found = null
+  if (file) eachLine(file, (line) => {
+    if (!line.includes('"origin"') && !line.includes('"answers"')) return
+    try {
+      const row = JSON.parse(line)
+      for (const { text, pressed, question } of saidIn(row)) if (holds(bare(text))) found = { at: iso(Date.parse(row.timestamp)), text, pressed, ...(question && { question }) }
+    } catch {}
+  })
+  return found
+}
+
+/**
+ * The person's message that holds one of these quotes, or null: in this repository, and in the session that calls when
+ * it is another, as the Whip passes on what the person told it.
+ */
+function personWords(who, ...quotes) {
+  const caller = process.env.CLAUDE_CODE_SESSION_ID
+  const found = []
+  try { const root = rootOf(who); found.push(...quotes.map((q) => findWords(root, q))) } catch {}
+  if (caller && caller !== who.sessionId) try { found.push(saidTo(caller, quotes)) } catch {}
+  return found.filter(Boolean).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0] ?? null
+}
 
 const pointOf = (s, id) => s.points.find((p) => p.id === String(id ?? '').trim().toUpperCase())
 const noPoint = (s, id) => `There is no point ${id}${s.points.length ? `; the last is ${s.points.at(-1).id}` : ''}. Nothing was recorded. lcw outside show lists them.`
@@ -439,8 +470,7 @@ export function answer({ run = null, sessionId, id, how, text, shown, now = Date
     if (!['acted', 'words', 'fact', 'own'].includes(how) || !said) return { point: null, note: `Nothing was recorded: an answer says how and what.\n${HOW_TO.join('\n')}`, second: false }
     const record = recordOf(folder)
     if (!pointOf(record, id)) return { point: null, note: noPoint(record, id), second: false }
-    let found = null
-    if (how === 'words') try { found = findWords(rootOf(who), said) } catch {}
+    const found = how === 'words' ? personWords(who, said) : null
     if (found?.text.length > 2000) found.text = said // a long paste: the quote itself, which stands in it
     const proof = String(shown ?? '').trim()
     const own = how === 'own' || (how === 'words' && !found) || (how === 'fact' && !proof)
@@ -470,18 +500,30 @@ export function answer({ run = null, sessionId, id, how, text, shown, now = Date
   } catch (e) { return { point: null, note: `The answer could not be recorded: ${oneLine(e.message)}.`, second: false } }
 }
 
-/** Records what the person decided about a point that was put to them. */
-export function settle({ run = null, sessionId, id, how, text, now = Date.now() }) {
+/**
+ * Records what the person decided about a point that was put to them. It is theirs when they pressed it on LCW's box, or
+ * when they wrote these words since the point was raised; anything else is kept as the builder's account, and settles nothing.
+ */
+export function settle({ run = null, sessionId, id, how, text, pressed = false, now = Date.now() }) {
   try {
-    return change(placeOf({ run, sessionId }), (s) => {
+    const who = { run, sessionId }
+    const folder = placeOf(who)
+    const said = String(text ?? '').trim()
+    const record = recordOf(folder)
+    const raised = pointOf(record, id)
+    if (!raised) return { point: null, note: noPoint(record, id) }
+    if (!['stop', 'carry', 'words'].includes(how)) return { point: null, note: 'Nothing was recorded: the person\'s decision is stop, carry or words.' }
+    const byPress = !!pressed && how !== 'words'
+    let found = how === 'words' && said ? personWords(who, said, `Your call on ${raised.id} of the outside check: ${said}`) : null
+    if (found && Date.parse(found.at) < Date.parse(raised.raisedAt)) found = null // said before there was a point to decide on
+    const line = { stop: 'to stop that work', carry: 'to carry on', words: 'this' }[how]
+    return change(folder, (s) => {
       const point = pointOf(s, id)
-      if (!point) return { point: null, note: noPoint(s, id) }
-      if (!['stop', 'carry', 'words'].includes(how)) return { point: null, note: 'Nothing was recorded: the person\'s decision is stop, carry or words.' }
-      const said = String(text ?? '').trim()
-      point.person = { how, text: said, at: iso(now) }
-      const line = { stop: 'the person said to stop that work', carry: 'the person said to carry on', words: 'the person answered' }[how]
-      note(run, s, `outside point ${point.id}: ${line}${said ? `: ${said}` : ''}`)
-      return { point, note: `Recorded: ${point.id}, ${line}.` }
+      if (byPress || found) point.person = { how, text: said, at: found?.at ?? iso(now) }
+      else point.told = { how, text: said, at: iso(now) }
+      note(run, s, `outside point ${point.id}: the person ${byPress ? 'pressed' : found ? 'said' : 'is said to have said'} ${line}${said ? `: ${said}` : ''}`)
+      return { point, note: byPress || found ? `Recorded: on ${point.id} the person ${byPress ? 'pressed' : 'said'} ${line}.`
+        : `LCW found no words of the person on ${point.id} since it was raised, so this is kept as your account, and the point stays open for them. Once they have answered, give their exact words: lcw outside settle ${point.id} words "<their words>". Words from before count as an answer: lcw outside answer ${point.id} words "<their words>"` }
     })
   } catch (e) { return { point: null, note: `It could not be recorded: ${oneLine(e.message)}.` } }
 }
@@ -507,6 +549,7 @@ export function show({ run = null, sessionId, n } = {}) {
     if (a) lines.push(`  ${{ acted: 'acted on', words: 'answered with the person\'s words', fact: 'answered with a fact', own: 'your own reason' }[a.how]}${a.as ? `, offered as ${a.as === 'words' ? 'the person\'s words but not found' : 'a fact but nothing shows it'}` : ''}: ${a.text}${a.shown ? ` (shown by: ${a.shown})` : ''}`)
     if (second) lines.push(`  a second reader judged it: lcw outside show ${second.n}`)
     if (p.person) lines.push(`  the person: ${{ stop: 'stop that work', carry: 'carry on', words: 'answered' }[p.person.how]}${p.person.text ? `: ${p.person.text}` : ''}`)
+    if (p.told && !p.person) lines.push(`  you said the person said ${{ stop: 'to stop that work', carry: 'to carry on', words: 'this' }[p.told.how]}, and LCW did not find it${p.told.text ? `: ${p.told.text}` : ''}`)
     if (!a && !p.person) { lines.push('  open'); open = true }
   }
   if (!s.points.length) lines.push(s.checks.some((c) => c.ok) ? 'No points so far.' : 'No outside reading yet.')
