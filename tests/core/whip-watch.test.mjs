@@ -90,12 +90,13 @@ function world(state = {}, ledger = []) {
 test('the person\'s words are shown whole, and a press is marked, saying so when the question named no price', () => {
   const w = world()
   const long = `Keep it small. ${'and simple '.repeat(100)}end`
-  w.say(typed(long), asked('Rebuild the index?'), asked('Rebuild the cache?', 'about 10 minutes'), reply('I will add a migration first.'))
+  w.say(typed(long), asked('Rebuild the index?'), asked('Rebuild the cache?', 'about 10 minutes'), asked('Rebuild the log?', 'about two hours'), reply('I will add a migration first.'))
   w.read()
   const out = w.part()
   assert.ok(out.includes(`The person said, 12:00: "${long}"`))
   assert.match(out, /The person pressed, 12:00: "Rebuild", on the question "Rebuild the index\?" \(the question showed no price\)/)
   assert.match(out, /on the question "Rebuild the cache\?"\n/)
+  assert.match(out, /on the question "Rebuild the log\?"(\n|$)/)
   assert.doesNotMatch(out, /migration/, 'its own account is left out')
 })
 

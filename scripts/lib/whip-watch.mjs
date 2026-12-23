@@ -493,7 +493,7 @@ function outsideLines(was, s, pieces, now) {
 }
 
 // whether a question, with its choices, put a time or a cost before the person
-const PRICE = /\b\d+(?:[.,]\d+)?\s*(?:s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?)\b|\b(?:an?|half an|a few)\s+(?:minute|hour|day|week)s?\b|[$£€]\s?\d|\b\d+\s?(?:dollars|euros|USD)\b|\bcosts? (?:nothing|about)\b|\bfree of charge\b/i
+const PRICE = /\b(?:\d+(?:[.,]\d+)?\s*|(?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|a couple of)[ -])(?:s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?)\b|\b(?:an?|half an|a few)\s+(?:minute|hour|day|week)s?\b|[$£€]\s?\d|\b\d+\s?(?:dollars|euros|USD)\b|\bcosts? (?:nothing|about)\b|\bfree of charge\b/i
 
 /** Which of these recorded answers the person typed into the session themselves after being asked, and when: a record alone is the builder's. */
 function typedByThem(was, s, records) {
