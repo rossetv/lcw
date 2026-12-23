@@ -1,0 +1,232 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { tmp, makeRepo } from './helpers.mjs'
+import { repoKey, runPaths } from '../../lib/key.mjs'
+import { buildFile, findWords, latestWords } from '../../scripts/lib/outside-file.mjs'
+
+const NOW = Date.parse('2026-03-10T12:00:00Z')
+const iso = (hoursAgo) => new Date(NOW - hoursAgo * 3600_000).toISOString()
+
+/** A repository with its own LCW home and Claude folder: the tests of one file run one after another. */
+function world() {
+  const repo = makeRepo()
+  process.env.LCW_HOME = `${tmp('lcw')}/.lcw`
+  process.env.CLAUDE_CONFIG_DIR = tmp('claude')
+  const project = `${process.env.CLAUDE_CONFIG_DIR}/projects/${repo.replace(/[^A-Za-z0-9]/g, '-')}`
+  fs.mkdirSync(project, { recursive: true })
+  const transcript = (session, rows, dir = project, cwd = repo) => {
+    fs.mkdirSync(dir, { recursive: true })
+    fs.appendFileSync(`${dir}/${session}.jsonl`, rows.map((r) => `${JSON.stringify({ cwd, ...r })}\n`).join(''))
+    return `${dir}/${session}.jsonl`
+  }
+  return { repo, project, transcript }
+}
+
+const typed = (hoursAgo, content) => ({ type: 'user', timestamp: iso(hoursAgo), origin: { kind: 'human' }, message: { content } })
+const press = (hoursAgo, question, words) => ({ type: 'user', timestamp: iso(hoursAgo), origin: { kind: 'plugin', name: 'lcw' },
+  message: { content: `LCW: the person answered ask 1 of the run Kites (r1), "${question}", by pressing an option on LCW's box: "${words}". LCW has recorded it with lcw answer, so do not record it again.` } })
+
+function makeRun(repo, state, ledger, waves = {}) {
+  const dir = `${process.env.LCW_HOME}/repos/${repoKey(repo)}/runs/r1`
+  const paths = runPaths(dir)
+  fs.mkdirSync(dir, { recursive: true })
+  const full = { createdAt: Date.parse(iso(10)), driver: 'driver', ...state }
+  fs.writeFileSync(paths.state, JSON.stringify(full))
+  fs.writeFileSync(paths.ledger, ledger.join('\n'))
+  for (const [n, lines] of Object.entries(waves)) {
+    fs.mkdirSync(`${dir}/waves/${n}`, { recursive: true })
+    fs.writeFileSync(`${dir}/waves/${n}/ledger.md`, lines.join('\n'))
+  }
+  return { dir, paths, state: full }
+}
+const entry = (hoursAgo, text) => `- ${iso(hoursAgo)} ${text}`
+const build = (repo, run, more) => buildFile({ run, sessionId: 'driver', repoRoot: repo, now: NOW, ...more })
+
+test('two presses on questions that start alike are both kept, each with its question', () => {
+  const { repo, transcript } = world()
+  const start = 'Shall the kite shop keep the old price list '.repeat(5)
+  transcript('driver', [press(2.01, `${start}for summer?`, 'Yes: keep it'), press(2, `${start}for winter?`, 'Yes: keep it')])
+  const { text, about } = build(repo, null)
+  assert.match(text, /\(pressed\) Yes: keep it <- to the question: .*for summer\?/)
+  assert.match(text, /\(pressed\) Yes: keep it <- to the question: .*for winter\?/)
+  assert.equal(about.pressed, 2)
+})
+
+test('nothing is left out for its age: a deleted transcript and an old typed message stay', () => {
+  const { repo, transcript } = world()
+  const file = transcript('old', [typed(2000, 'paint the kites red')])
+  build(repo, null)
+  fs.rmSync(file)
+  fs.writeFileSync(`${process.env.CLAUDE_CONFIG_DIR}/history.jsonl`, `${JSON.stringify({ display: 'sell them in pairs [Pasted text #1 +2 lines]', pastedContents: { 1: { content: 'a list of pairs' } }, timestamp: NOW - 3000 * 3600_000, project: repo, sessionId: 'older' })}\n`)
+  const { text } = build(repo, null)
+  assert.match(text, /paint the kites red/)
+  assert.match(text, /sell them in pairs a list of pairs/)
+})
+
+test('a transcript read again adds only what is new', () => {
+  const { repo, transcript } = world()
+  transcript('driver', [typed(3, 'first wish')])
+  build(repo, null)
+  transcript('driver', [typed(2, 'second wish')])
+  const { text, about } = build(repo, null)
+  assert.equal(about.messages, 2)
+  assert.match(text, /first wish[\s\S]*second wish/)
+})
+
+test('worktrees and subfolders count, a folder that only looks like one does not', () => {
+  const { repo, project, transcript } = world()
+  transcript('sub', [typed(3, 'said in a subfolder')], `${project}-web`, `${repo}/web`)
+  transcript('other', [typed(2, 'said in another project')], `${project}-two`, `${repo}-two`)
+  const { text } = build(repo, null)
+  assert.match(text, /said in a subfolder/)
+  assert.doesNotMatch(text, /another project/)
+})
+
+test('each message says whether it was said to this run, meanwhile, or before it', () => {
+  const { repo, transcript } = world()
+  transcript('driver', [typed(20, 'long ago'), typed(5, 'for the run')])
+  transcript('else', [typed(4, 'for someone else')])
+  const { text } = build(repo, makeRun(repo, {}, []))
+  assert.match(text, /\[elsewhere, before this run\]: long ago/)
+  assert.match(text, /\[to this run\]: for the run/)
+  assert.match(text, /\[to another session, meanwhile\]: for someone else/)
+})
+
+test('tokens, keys and passwords are taken out of the file and of what is kept', () => {
+  const { repo, transcript } = world()
+  const secrets = [`ghp_${'a1B2'.repeat(9)}`, `sk-ant-${'x9'.repeat(20)}`, 'AKIAABCDEFGHIJKLMNOP', 'hunter2!x',
+    '-----BEGIN RSA PRIVATE KEY-----\nMIIEow\n-----END RSA PRIVATE KEY-----', 'Zx8Qm2Lp9Rt4Vw7Yb1Nc6Kd3Hf5Js0Ga']
+  transcript('driver', [typed(3, `use ${secrets.slice(0, 3).join(' and ')}, password: ${secrets[3]}\n${secrets[4]}\n${secrets[5]}`)])
+  const { text } = build(repo, null)
+  const stored = fs.readFileSync(`${process.env.LCW_HOME}/repos/${repoKey(repo)}/words.jsonl`, 'utf8')
+  for (const s of [...secrets.slice(0, 4), 'MIIEow', secrets[5]]) assert.ok(!text.includes(s) && !stored.includes(s), s.slice(0, 6))
+  assert.match(text, /use \(removed\) and/)
+})
+
+test('the run\'s reasons never get into the file, and what is not a decision stays out', () => {
+  const { repo } = world()
+  const run = makeRun(repo, {}, [
+    entry(3, 'check: keep two copies because the disk might die'),
+    entry(3, 'check: test on a slow laptop; phones can wait'),
+    entry(2, 'check: went ahead: rewrote the shop'),
+    entry(2, 'BYPASS, not standard LCW: hurry; went past: the gate'),
+    entry(30, 'check: an old decision'),
+  ])
+  const { text } = build(repo, run)
+  assert.match(text, /- keep two copies\n/)
+  assert.match(text, /- test on a slow laptop(\n|$)/)
+  assert.doesNotMatch(text, /disk might die|phones can wait|rewrote the shop|hurry|old decision/)
+})
+
+test('open pieces are listed longest first with failures and rounds, and a shipped wave\'s tasks are over', () => {
+  const { repo } = world()
+  const run = makeRun(repo, {}, [entry(1, 'stage: Build'), 'a broken line', entry(1, 'ask: Which colour?'), entry(1, 'answered: Q: Which size? A: the big one'), entry(0.5, 'finished')], {
+    1: [entry(9, 'req F1 added: Bigger kites'), entry(9, 'task T1 added: sew bigger'), entry(9, 'task T1: running'), entry(8, 'wave 1 shipped')],
+    2: [entry(2, 'req F2 added: Quieter shop'), entry(2, 'task T2 added: fit a door')],
+    3: [entry(5, 'req F3 added: Brighter sign'), entry(4, 'req F3: failing'), entry(3, 'wave 3: review round 2')],
+  })
+  const { text } = build(repo, run)
+  assert.match(text, /- open for 5\.0 h, failed its check 1 times, review round 2: Brighter sign\n- open for 2\.0 h: Quieter shop\. Still being done: fit a door/)
+  assert.match(text, /Landed in the last two days: Bigger kites/)
+  assert.doesNotMatch(text, /sew bigger/)
+  assert.match(text, /answered "the big one" to: Which size\?/)
+  assert.match(text, /Still open:\n- since [\d:T-]+: Which colour\?/)
+  assert.match(text, /This run finished at 2026-03-10T11:30/)
+})
+
+test('the commands that recur in the agents\' prompts are listed, without their reasons', () => {
+  const { repo, project, transcript } = world()
+  transcript('driver', [typed(5, 'go')])
+  for (let i = 0; i < 6; i++) transcript(`agent-${i}`, [{ type: 'user', timestamp: iso(1), message: { content: 'You must never touch the old price list because it is precious.' } }], `${project}/driver/subagents`)
+  const { text } = build(repo, makeRun(repo, {}, []))
+  assert.match(text, /\(in 6 of 6 briefs\) You must never touch the old price list\n?/)
+  assert.doesNotMatch(text, /precious/)
+})
+
+test('an earlier point shows only the person\'s words or a shown fact, never the builder\'s own reason', () => {
+  const { repo } = world()
+  const at = iso(2)
+  const { text } = build(repo, null, { points: [
+    { id: 'P1', at, text: 'Too careful', answer: { how: 'own', text: 'our reason', at } },
+    { id: 'P2', at, text: 'Too slow', answer: { how: 'words', text: 'slow is fine', at, pressed: true, question: 'How fast?' } },
+    { id: 'P3', at, text: 'Too big', answer: { how: 'fact', text: 'it is small', shown: 'ls -l', at } },
+    { id: 'P4', at, text: 'Too odd', answer: { how: 'acted', text: 'trimmed it', at } },
+  ] })
+  assert.doesNotMatch(text, /our reason|trimmed it/)
+  assert.match(text, /"slow is fine" <- to the question: How fast\?/)
+  assert.match(text, /a fact: it is small \(shown by: ls -l\)/)
+  assert.match(text, /the builder says it acted on it/)
+})
+
+test('over the room, pasted text goes first, then the lists of work, and the person\'s sentences last', () => {
+  const { repo, transcript } = world()
+  const run = makeRun(repo, {}, [entry(1, 'check: keep the sign')])
+  const paste = (n) => `look ${'x '.repeat(n / 2)}end of paste`
+  transcript('driver', [typed(4, 'a short wish'), typed(3, paste(700_000))])
+  const first = build(repo, run)
+  assert.ok(first.text.length <= 600_000)
+  assert.match(first.text, /a short wish[\s\S]*end of paste[\s\S]*keep the sign/)
+  assert.deepEqual(first.about.leftOut, ['the middle of 1 long messages, such as pasted text'])
+
+})
+
+test('of the lists of work, what is finished goes before what was decided', () => {
+  const { repo, transcript } = world()
+  const done = Array.from({ length: 200 }, (_, i) => [entry(2, `task T${i} added: sewing ${'z'.repeat(130)}`), entry(1, `task T${i}: done`)]).flat()
+  const run = makeRun(repo, {}, [...done, entry(1, 'check: keep the sign')])
+  transcript('driver', Array.from({ length: 390 }, (_, i) => typed(3 - i / 1000, `wish ${i} ${'y '.repeat(725)}`)))
+  const { text, about } = build(repo, run)
+  assert.ok(text.length <= 600_000)
+  assert.deepEqual(about.leftOut, ['what is finished'])
+  assert.match(text, /Too long for one reader, so left out: what is finished/)
+  assert.match(text, /keep the sign/)
+  assert.match(text, /wish 0 /)
+})
+
+test('a quote is found despite quote marks, case, spacing and a gap, and words nobody said are not', () => {
+  const { repo, transcript } = world()
+  transcript('driver', [typed(3, 'These files don\'t matter.  I can “download” them again in   minutes.'), typed(2, 'go ahead')])
+  assert.equal(findWords(repo, 'i can "download" them AGAIN in minutes').text.startsWith('These files'), true)
+  assert.ok(findWords(repo, 'these files dont matter ... again in minutes'))
+  assert.equal(findWords(repo, 'these files matter a lot'), null)
+  assert.equal(findWords(repo, 'again in minutes ... these files'), null)
+  assert.equal(findWords(repo, 'go ahead').text, 'go ahead')
+  assert.equal(findWords(repo, 'download them'), null)
+})
+
+test('dialog picks and box buttons are presses, typed words and slash commands are not', () => {
+  const { repo, transcript } = world()
+  const options = [{ label: 'Blue' }, { label: 'Green' }]
+  const dialog = (hoursAgo, question, answer) => ({ type: 'user', timestamp: iso(hoursAgo), toolUseResult: { answers: { [question]: answer }, questions: [{ question, options }] }, message: { content: [] } })
+  const file = transcript('driver', [dialog(4, 'Sign colour?', 'Blue'), dialog(3, 'Door colour?', 'whatever is cheap'),
+    typed(2, '<command-message>lcw</command-message>\n<command-name>/lcw</command-name>\n<command-args>make the shop brighter</command-args>')])
+  const lines = latestWords({ transcript: file, room: 10_000 }).split('\n')
+  assert.match(lines[0], /\(pressed\) Blue <- to the question: Sign colour\?/)
+  assert.doesNotMatch(lines[1], /pressed/)
+  assert.match(lines[2], /: \/lcw make the shop brighter$/)
+})
+
+test('a short room keeps the newest messages, oldest first', () => {
+  const { transcript } = world()
+  const file = transcript('driver', [typed(3, 'one'), typed(2, 'two'), typed(1, 'three')])
+  assert.deepEqual(latestWords({ transcript: file, room: 60 }).split('\n').map((l) => l.split(': ')[1]), ['two', 'three'])
+})
+
+test('a sweep question answered by a press is among the person\'s words', () => {
+  const { repo } = world()
+  makeRun(repo, { questions: [{ id: 'Q1', text: 'Two signs or one?', options: [{ key: 'a', label: 'One', meaning: 'cheaper' }], status: 'used', pick: 'a', answeredAt: Date.parse(iso(1)) }] }, [])
+  assert.equal(findWords(repo, 'One: cheaper').pressed, true)
+})
+
+test('a session with no run is told by its commits and files, never by what it said of itself', () => {
+  const { repo, transcript } = world()
+  const call = (id, name, input) => ({ type: 'assistant', timestamp: iso(2), message: { content: [{ type: 'text', text: 'I did splendidly' }, { type: 'tool_use', id, name, input }] } })
+  transcript('driver', [typed(3, 'tidy the shop'), call('c1', 'Bash', { command: 'git commit -m "x"' }), call('e1', 'Edit', { file_path: `${repo}/shelf.js` }),
+    { type: 'user', timestamp: iso(1), message: { content: [{ type: 'tool_result', tool_use_id: 'c1', content: '[main 1234abc] fix: straighten the shelf\n 1 file changed' }] } }])
+  const { text } = build(repo, null)
+  assert.match(text, /From 2026-03-10T09:00 to 2026-03-10T11:00, 2\.0 h/)
+  assert.match(text, /- fix: straighten the shelf/)
+  assert.match(text, /- shelf\.js/)
+  assert.doesNotMatch(text, /splendidly/)
+})

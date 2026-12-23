@@ -26,20 +26,22 @@ export function added(file, from, most = MOST_BYTES) {
 }
 
 /**
- * Gives every whole line of a file to `each`, a few megabytes at a time: a transcript can be longer than the longest
- * string there is. False when the file could not be read to its end.
+ * Gives every whole line of a file, from byte `from` on, to `each` with the byte after it, a few megabytes at a time:
+ * a transcript can be longer than the longest string there is. False when the file could not be read to its end.
  */
-export function eachLine(file, each) {
+export function eachLine(file, each, from = 0) {
   let fd
   try {
     fd = fs.openSync(file, 'r')
     const chunk = Buffer.alloc(4 * 1024 * 1024)
     let rest = Buffer.alloc(0)
-    for (let got; (got = fs.readSync(fd, chunk, 0, chunk.length, null)) > 0;) {
+    let base = from // the file's byte at the start of `rest`
+    for (let got, at = from; (got = fs.readSync(fd, chunk, 0, chunk.length, at)) > 0; at += got) {
       const bytes = Buffer.concat([rest, chunk.subarray(0, got)])
-      let from = 0
-      for (let end; (end = bytes.indexOf(10, from)) >= 0; from = end + 1) if (end > from) each(bytes.toString('utf8', from, end))
-      rest = Buffer.from(bytes.subarray(from))
+      let start = 0
+      for (let end; (end = bytes.indexOf(10, start)) >= 0; start = end + 1) if (end > start) each(bytes.toString('utf8', start, end), base + end + 1)
+      rest = Buffer.from(bytes.subarray(start))
+      base += start
     }
     return true
   } catch {
