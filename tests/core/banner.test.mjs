@@ -365,7 +365,7 @@ const APPROVED_CHARTER_BOX = `
 │  A press sends; Yes, but waits for you.                                                click · or ctrl+x, Tab, Enter  │
 ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯`.slice(1)
 
-test("a sweep's Charter asks for the charter in the approved words, and only a reply typed by hand approves", () => {
+test("a sweep's Charter asks for the charter in the approved words", () => {
   const b = bannerFor(S.P)
   assert.equal(b.kind, 'approve')
   assert.equal(bannerRows(b, 121, true).map((r) => r.map((s) => s.t).join('')).join('\n'), APPROVED_CHARTER_BOX)
