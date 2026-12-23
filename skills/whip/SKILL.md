@@ -52,7 +52,7 @@ EOF
 
 `about:` and `expect:` lines are optional. Add `harm` after the session only where waiting does damage the person cannot take back, such as private data going public: they are then called at once too. When asked what came of a nudge, look, then `lcw whip settle <n> worked|ignored|wrong`, with a first line `lesson: <what in LCW would have prevented it>` where there is one.
 
-**A point an outside reader made twice** (the look says so): if it was answered with a fact, first have an agent run the command or open the page the answer names. Then call the person with the point in the reader's words and the answer, and record what they say: `lcw outside settle <point> stop|carry|words "<their words>" --session <id>`.
+**A point an outside reader made twice** (the look says so): if it was answered with a fact, first have an agent run the command or open the page the answer names. Then call the person with the point in the reader's words and the answer, and record what they say, exactly as they wrote it since LCW looks the words up: `lcw outside settle <point> words "<their words>" --session <id>`.
 
 **Sessions on similar things** (the look says so): tell each, once, who the other is and what they share, and suggest they talk and agree who takes what (`lcw scope`).
 
