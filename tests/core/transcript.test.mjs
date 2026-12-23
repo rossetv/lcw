@@ -41,9 +41,11 @@ test('the person\'s words are told from what LCW, another session or a command p
     user([{ type: 'text', text: '<system-reminder>be brief</system-reminder>ship it' }], 'human'),
     user('x', undefined, { origin: undefined, toolUseResult: { answers: { 'Which one?': 'The blue one' } } }),
     user('The lcw plugin sent a message:\nLCW: the person answered ask 1 of the run x, "Go?", by pressing', 'plugin'),
+    user('Go (b)', 'plugin', { origin: { kind: 'plugin', name: 'lcw', asUser: true } }),
   ].flatMap(personSaid)
-  assert.deepEqual(said, ['no more than two browsers', 'and keep it quiet', 'ship it', '(asked "Which one?") The blue one', 'LCW: the person answered ask 1 of the run x, "Go?", by pressing'])
+  assert.deepEqual(said, ['no more than two browsers', 'and keep it quiet', 'ship it', '(asked "Which one?") The blue one', 'LCW: the person answered ask 1 of the run x, "Go?", by pressing', 'Go (b)'])
   const others = [
+    user('Tidy up', 'plugin', { origin: { kind: 'plugin', name: 'other', asUser: true } }),
     user('The lcw plugin sent a message:\nLCW: an agent has stalled', 'plugin'),
     user('Another Claude session sent a message: our user wants it faster', 'peer'),
     user('<command-name>/effort</command-name>', 'human'),

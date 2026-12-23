@@ -86,13 +86,6 @@ function approvalOf(state) {
   return { go: go.length ? go : ['Go'], meaning: meaning || (sweep ? 'starts the hunt' : 'build it as played back'), at: a.at, ...(Number(a.recommend) ? { recommend: Number(a.recommend) } : {}) }
 }
 
-/** What a reply on the approval box puts in the prompt: Go's label as it is, the other two ready for the person's words. */
-export function approveText(banner, option) {
-  if (option === 'but') return 'Yes, but '
-  if (option === 'else') return 'Something else: '
-  return banner.options.find(([id]) => id === option)?.[1]
-}
-
 /** Whether the keep-awake box can apply: the run runs on its own, past the Brainstorm (a sweep's Charter). */
 export const awakeApplies = (state) => state?.status === 'running' && !!state.stage && state.stage !== 'Brainstorm' && state.stage !== 'Charter'
 
@@ -289,12 +282,12 @@ export function discussPrompt(root, cleanup, cleanupPath) {
  * - steps: commands run one after another; the first that fails (or whose output matches its halt) ends the plan,
  *   its output said in a toast, and the box stays;
  * - working: said at once, for steps that can take minutes: they run after the press has returned, since a press is given ten seconds;
- * - prompt: submitted ({ text, asUser }); when it cannot be, the box stays and the person is told;
+ * - prompt: submitted ({ text, asUser, consent }), whatever is typed in the prompt, which stays there; when it cannot be, the box stays and the person is told; consent marks the person's own reply;
  * - owe: a prompt that carries the run on, sent until it goes through (the steps have already changed the run);
  * - notices: written into notices.json (the machine's "never again" choices);
  * - fill: the ask number Answer now (an ask's Other) puts in the prompt;
- * - fillText: the reply put in an empty prompt, never sent (the person presses Enter);
- * - proxyQuotaChoice: saved in its host's notice file, only after a requested fill succeeds;
+ * - fillText: the start of a reply that needs the person's words, put in the prompt before what is typed there, never sent;
+ * - proxyQuotaChoice: saved in its host's notice file, only after its prompt was sent;
  * - dismiss: the box's occurrence is hidden for this session;
  * - toast: said at the end; 'output' says the last command's output, and a function what it makes of that output.
  * null when the box does not offer option. facts are those the box was chosen from; ctx: { root, sessionId, repoKey, cleanupPath }.
@@ -310,9 +303,16 @@ export function pressPlan(banner, option, facts, ctx) {
   switch (banner.kind) {
     case 'proxyquota':
       if (option === 'setup' && !facts?.proxyQuota?.canSetup) return { toast: 'Wait until this session is idle, below its mark and no run is active, then press setup again.' }
-      return { ...(option === 'setup' ? { fillText: PROXY_QUOTA_TEXT } : {}), proxyQuotaChoice: { host: facts.proxyQuota.host, choice: option }, dismiss: true }
-    case 'approve':
-      return { fillText: approveText(banner, option), dismiss: true }
+      return { ...(option === 'setup' ? { prompt: { text: PROXY_QUOTA_TEXT, asUser: true, consent: 'Pressed Set up quota check' } } : {}), proxyQuotaChoice: { host: facts.proxyQuota.host, choice: option }, dismiss: true }
+    case 'approve': {
+      // It means nothing without the person's change, so it waits in the prompt for them to type it.
+      if (option === 'but') return { fillText: 'Yes, but ', dismiss: true }
+      const text = banner.options.find(([id]) => id === option)[1]
+      return {
+        prompt: { text, asUser: true, consent: `Pressed "${text}" on LCW's approval box` },
+        promptFailed: `LCW could not send your reply. Type "${text}" and press Enter.`, dismiss: true,
+      }
+    }
     case 'answer': {
       // the box holds the asks of one kind: those that hold the run, or those that hold nothing
       const a = run?.asks?.find((x) => !!x.nowait === !!banner.forYou)

@@ -98,7 +98,7 @@ Once the box is shown, `lcw set health="waiting for your yes on the charter"`. A
 
 It takes Go labels, `--recommend` and `--meaning` as in Brainstorm. Run it again whenever you send the playback again. The box can be hidden, so the message still ends with the question and the three replies.
 
-A typed reply counts, a number or their own words, and so does one the box put in their prompt and they sent with Enter. A button never approves: never put the approval in a question dialog. Send nothing else until they answer. If something you learn meanwhile changes the playback, send the whole playback again with what changed marked.
+A typed reply counts, a number or their own words, and so does a press on LCW's box, as in Brainstorm. Never put the approval in a question dialog, where one key press on a preselected answer would approve the whole sweep. Send nothing else until they answer. If something you learn meanwhile changes the playback, send the whole playback again with what changed marked.
 
 If they correct something, fix it, play back what changed, and ask again. If they choose something else, this run is named for the wrong work: `lcw stop` it, then `lcw start` a new run for what they pick (with `--shape sweep` only if it is a sweep again).
 

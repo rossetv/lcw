@@ -157,7 +157,6 @@ const S = {
   pressing: false,
   // The agent limits this session runs with: undefined until read, null when they could not be.
   limits: undefined as { concurrent: number; depth: number } | null | undefined,
-  setupDraft: null as { changed: boolean } | null,
   // The box last drawn ('kind:key', '' for none), and until when the band is drawn without buttons since it changed.
   drawnBox: '',
   unfocusUntil: 0,
@@ -555,7 +554,7 @@ async function markFacts($: EngineInterface) {
 }
 
 // Whether a prompt was sent: one the engine or a hook drops (a Stop stands, a host limit reached) was not.
-const submit = ($: EngineInterface, prompt: { text: string }) =>
+const submit = ($: EngineInterface, prompt: { text: string; asUser?: true; consent?: string }) =>
   $.prompt.submit(prompt).then((r) => !r?.drop).catch(() => false)
 
 // Deferred: a prompt submitted from inside session.start may not land.
@@ -1186,37 +1185,23 @@ async function fillAnswer($: EngineInterface, n: number | undefined) {
   return !!filled?.isFilled
 }
 
-// A button's reply put in the prompt, never sent. Only into an empty prompt: a draft the person typed is
-// neither replaced nor added to, and they are told to type the reply themselves.
-async function fillReply($: EngineInterface, text: string, setup?: Banner) {
-  const watch = setup ? { changed: false } : null
-  if (watch) S.setupDraft = watch
-  try {
-    let typed = await draft($)
-    if (typed === '' && setup) {
-      // The final draft read can outlast a control change; take a bounded snapshot after each read.
-      for (let pass = 0; pass < 2; pass++) {
-        forget()
-        await refresh($).catch(() => {})
-        const facts = await gather($, await $.clock.now())
-        if (!sameBox(setup, S.interactive ? bannerFor(facts) : null, 'setup') || !facts.proxyQuota?.canSetup || watch?.changed || S.turnRunning || S.compacting || S.carry || S.owed) {
-          $.ui.toast('The draft, connection or session controls changed. Nothing was filled; try setup again when this session is idle.', { timeoutMs: 10000 })
-          return false
-        }
-        if (pass === 0) typed = await draft($)
-        if (typed !== '') break
-      }
-    }
-    if (typed !== '') {
-      $.ui.toast(`Your prompt has text in it. Clear it and press the button again, or type "${text.trim()}" yourself.`, { timeoutMs: 10000 })
-      return false
-    }
-    const filled = await $.prompt.fill({ text }).catch(() => null)
-    if (!filled?.isFilled) $.ui.toast(`LCW could not fill your prompt. Type "${text.trim()}" there and press Enter.`, { timeoutMs: 10000 })
-    return !!filled?.isFilled
-  } finally {
-    if (watch && S.setupDraft === watch) S.setupDraft = null
-  }
+// The start of a reply that needs the person's words, put before what they have typed, never sent. A prompt that
+// cannot be read is left alone, since filling it could lose a draft.
+async function fillReply($: EngineInterface, head: string) {
+  const typed = await $.prompt.read().then((b) => String(b?.text ?? '')).catch(() => null)
+  const text = typed?.startsWith(head.trimEnd()) ? typed : head + (typed ?? '')
+  const filled = typed === null ? null : await $.prompt.fill({ text }).catch(() => null)
+  if (!filled?.isFilled) $.ui.toast(`LCW could not fill your prompt. Type "${head.trim()}" there, then your words, and press Enter.`, { timeoutMs: 10000 })
+  return !!filled?.isFilled
+}
+
+// What the person sends, typed or by a press, takes over from any carry-on.
+function tookOver($: EngineInterface) {
+  if (S.carry) setCarry($, null)
+  S.seek = null
+  S.owed = null
+  keepOwed($)
+  S.completionReadyAt = 0
 }
 
 // A press's plan carried out: its commands in order (the first that fails says why and the box stays), then the
@@ -1235,20 +1220,33 @@ async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
   // A prompt still owed to the run (a reopen, a resume) is sent with it, not dropped for it.
   if (plan.owe && S.run) owe($, S.run.runDir, S.owed?.runDir === S.run.runDir ? S.owed.text + '\n\n' + plan.owe : plan.owe, 0)
   if (plan.prompt) {
-    if (!(await submit($, plan.prompt))) return $.ui.toast(plan.promptFailed ?? 'Clear the prompt or wait for the turn to end, then press it again.', { timeoutMs: 10000 })
+    const notSent = () => $.ui.toast(plan.promptFailed ?? 'LCW could not send that. Press it again.', { timeoutMs: 10000 })
+    const sending = submit($, plan.prompt).then((sent) => { if (sent && plan.prompt?.consent) tookOver($); return sent })
+    // One sent during a turn resolves only when that turn ends, longer than a press may take: the box goes now, and comes back if it was dropped.
+    if (S.turnRunning) {
+      void sending.then((sent) => {
+        if (sent) return
+        for (const k of dismissKeys(banner)) S.banner.dismissed.delete(k)
+        keepDismissed($)
+        notSent()
+        return readBanner($)
+      }).catch(() => {})
+    } else if (!(await sending)) return notSent()
   }
   if (plan.notices) {
     const file = noticesFile(await lcwHome($))
     await write($, file, JSON.stringify({ ...((await readJson($, file)) || {}), ...plan.notices }))
   }
-  if (plan.fillText !== undefined && !(await fillReply($, plan.fillText, plan.proxyQuotaChoice?.choice === 'setup' ? banner : undefined))) return
+  if (plan.fillText !== undefined && !(await fillReply($, plan.fillText))) return
   if (plan.proxyQuotaChoice) {
     try {
       const { host, choice } = plan.proxyQuotaChoice
       const file = S.proxyNotice.host === host ? S.proxyNotice.file : await proxyQuotaNoticeFile(await lcwHome($), host)
       await write($, file, JSON.stringify({ host, choice }))
     } catch {
-      return $.ui.toast('LCW could not remember this choice. The setup offer stays available; try again.', { timeoutMs: 10000 })
+      $.ui.toast('LCW could not remember this choice, so it may ask again in another session.', { timeoutMs: 10000 })
+      // Its prompt is already sent: the box left up would send it twice.
+      if (!plan.prompt) return
     }
   }
   if ('fill' in plan && !(await fillAnswer($, plan.fill))) {
@@ -1676,21 +1674,6 @@ export const register: Register = (on) => {
     return result
   })
 
-  on('prompt.edit', ($, e, next) => {
-    if (S.setupDraft) S.setupDraft.changed = true
-    return next(e)
-  })
-
-  on('prompt.change', ($, e, next) => {
-    if (S.setupDraft) S.setupDraft.changed = true
-    return next(e)
-  })
-
-  on('prompt.fill', ($, e, next) => {
-    if (S.setupDraft) S.setupDraft.changed = true
-    return next(e)
-  })
-
   // A prompt or slash command the person sent (not one the engine or a plugin sent for them) is their reply to the approval box, if it shows.
   on('prompt.submit', async ($, e, next) => {
     const result = await next(e)
@@ -1698,12 +1681,7 @@ export const register: Register = (on) => {
     if (!e.isMeta && (!kind || PERSON.includes(kind)) && !(result as any)?.drop) {
       // A slash command is no answer to the approval box; only a prompt is.
       if (!e.command) { S.repliedAt = await $.clock.now().catch(() => S.repliedAt); keepReplied($) }
-      // What the person sends takes over from any carry-on.
-      if (S.carry) setCarry($, null)
-      S.seek = null
-      S.owed = null
-      keepOwed($)
-      S.completionReadyAt = 0
+      tookOver($)
       void readBanner($).catch(() => {})
     }
     return result

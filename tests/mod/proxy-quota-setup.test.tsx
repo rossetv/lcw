@@ -1,6 +1,5 @@
 import { expect, mock } from 'claude-code/testing'
 import { test } from './kit'
-import type { PromptChangeInput, PromptChangeResult, PromptEditInput, PromptEditResult } from 'claude-code'
 import { proxyQuotaNoticeFile } from '../../lib/key.mjs'
 
 const NOW = Date.parse('2026-11-20T12:00:00Z')
@@ -19,7 +18,7 @@ const initial = () => ({ '/lcw/sessions/s1.json': JSON.stringify({ billing: 'pay
 // With no run the mod looks at its files, and at the address, every five seconds: each step below waits for one look.
 function engine(on: any, files: Record<string, string> = initial()) {
   const clock = mock.clock(on, { now: NOW })
-  const control = { endpoint: ENDPOINT as string | undefined, id: 's1', draft: '', fill: 'ok', writeFails: false, beforeDraft: undefined as undefined | (() => Promise<void>), beforeFile: undefined as undefined | (() => Promise<void>) }
+  const control = { endpoint: ENDPOINT as string | undefined, id: 's1', draft: '', submit: 'ok', writeFails: false }
   const fills: string[] = [], prompts: string[] = [], toasts: string[] = [], reads: string[] = [], runs: string[][] = []
   const kept: Record<string, any> = {}
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
@@ -30,10 +29,8 @@ function engine(on: any, files: Record<string, string> = initial()) {
     return { value: e.name === 'LCW_HOME' ? '/lcw' : e.name === 'ANTHROPIC_BASE_URL' ? control.endpoint : undefined }
   })
   on('settings.read', () => ({ value: {} }))
-  on('fs.read', async (_: any, e: any) => {
+  on('fs.read', (_: any, e: any) => {
     reads.push(e.path)
-    const before = control.beforeFile; control.beforeFile = undefined
-    await before?.()
     if (e.path in files) return { value: files[e.path] }
     throw new Error('ENOENT')
   })
@@ -52,28 +49,14 @@ function engine(on: any, files: Record<string, string> = initial()) {
     runs.push(e.argv)
     return { value: { exitCode: 0, stdout: e.argv.includes('where') ? '{"key":"repo-1"}' : '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
-  on('prompt.read', async () => {
-    const before = control.beforeDraft; control.beforeDraft = undefined
-    await before?.()
-    if (control.draft === 'unreadable') throw new Error('unreadable')
-    return { value: { text: control.draft, cursor: 0 } }
-  })
-  on('prompt.edit', (_: any, e: PromptEditInput) => {
-    control.draft = e.text.slice(0, e.start) + e.inputText + e.text.slice(e.end)
-    return { text: control.draft, cursor: e.start + e.inputText.length }
-  })
-  on('prompt.change', (_: any, e: PromptChangeInput) => {
-    control.draft = e.text
+  on('prompt.read', () => ({ value: { text: control.draft, cursor: 0 } }))
+  on('prompt.fill', (_: any, e: any) => { fills.push(e.text); return { isFilled: true } })
+  on('prompt.submit', (_: any, e: any) => {
+    if (control.submit === 'throw') throw new Error('unavailable')
+    if (control.submit === 'drop') return { drop: 'a Stop stands' }
+    prompts.push(e.text)
     return { text: e.text }
   })
-  on('prompt.fill', (_: any, e: any) => {
-    if (control.fill === 'throw') throw new Error('unavailable')
-    if (control.fill === 'refuse') return { isFilled: false }
-    fills.push(e.text)
-    control.draft = e.text
-    return { isFilled: true }
-  })
-  on('prompt.submit', (_: any, e: any) => { prompts.push(e.text); return { text: e.text } })
   on('ui.toast', (_: any, e: any) => { toasts.push(e.text); return { value: undefined } })
   on('agent.list', () => ({ value: [] }))
   on('config.list', () => ({ value: [] }))
@@ -83,7 +66,7 @@ function engine(on: any, files: Record<string, string> = initial()) {
 }
 
 for (const choice of ['setup', 'keep', 'dismiss']) {
-  test(`${choice} is remembered for this host, whatever its port or path, and never changes accounting or launches work`, async ($, on) => {
+  test(`${choice} is remembered for this host, whatever its port or path, and never changes accounting`, async ($, on) => {
     const w = engine(on)
     const before = JSON.stringify(w.files)
     await start($)
@@ -93,11 +76,11 @@ for (const choice of ['setup', 'keep', 'dismiss']) {
     for (const label of ['Set up quota check', 'Keep dollar tracking', 'Dismiss']) expect(await band.find({ type: 'Text', text: label })).toBeDefined()
     expect(await band.find({ type: 'Text', text: /proxy\.example|private|team/ })).toBeUndefined()
     await band.press({ key: 'banner:proxyquota:' + choice })
-    expect(w.prompts).toEqual([])
-    expect(w.fills.length).toBe(choice === 'setup' ? 1 : 0)
+    expect(w.fills).toEqual([])
+    expect(w.prompts.length).toBe(choice === 'setup' ? 1 : 0)
     if (choice === 'setup') {
-      expect(w.fills[0]).toMatch(/authorization/i)
-      expect(w.fills[0]).not.toMatch(/proxy\.example|private|team/)
+      expect(w.prompts[0]).toMatch(/authorization/i)
+      expect(w.prompts[0]).not.toMatch(/proxy\.example|private|team/)
     }
     const file = await proxyQuotaNoticeFile('/lcw', HOST)
     const saved = w.files[file]
@@ -174,25 +157,46 @@ test('a long endpoint persists under one bounded filename without appearing in t
   const saved = w.files[file]
   if (saved === undefined) throw new Error('The quota setup notice is missing')
   expect(JSON.parse(saved)).toEqual({ host: HOST, choice: 'setup' })
-  expect(w.fills[0]).not.toMatch(/proxy\.example|private|team|xxx/)
+  expect(w.prompts[0]).not.toMatch(/proxy\.example|private|team|xxx/)
   await band.unmount()
 })
 
-for (const failure of ['draft', 'whitespace', 'unreadable', 'refuse', 'throw', 'write']) {
+test('setup is sent whatever is typed, which stays as it was', async ($, on) => {
+  const w = engine(on)
+  w.control.draft = 'my unfinished question'
+  await start($)
+  const band = await $.ui.mount(BAND)
+  await band.press({ key: 'banner:proxyquota:setup' })
+  expect(w.prompts.length).toBe(1)
+  expect(w.fills).toEqual([])
+  expect(w.control.draft).toBe('my unfinished question')
+  await band.unmount()
+})
+
+test('setup whose choice cannot be saved is still sent only once', async ($, on) => {
+  const w = engine(on)
+  w.control.writeFails = true
+  await start($)
+  const band = await $.ui.mount(BAND)
+  await band.press({ key: 'banner:proxyquota:setup' })
+  await w.clock.advance(5000)
+  expect(w.prompts.length).toBe(1)
+  expect(w.toasts.join()).toMatch(/could not remember/)
+  expect(await band.find({ type: 'Text', text: TITLE })).toBeUndefined()
+  await band.unmount()
+})
+
+for (const failure of ['drop', 'throw']) {
   test(`setup remains retryable after ${failure} without consuming the offer`, async ($, on) => {
     const w = engine(on)
     await start($)
     const band = await $.ui.mount(BAND)
-    w.control.draft = failure === 'draft' ? 'my unfinished question' : failure === 'whitespace' ? '  ' : failure === 'unreadable' ? 'unreadable' : ''
-    w.control.fill = failure === 'refuse' || failure === 'throw' ? failure : 'ok'
-    w.control.writeFails = failure === 'write'
+    w.control.submit = failure
     await band.press({ key: 'banner:proxyquota:setup' })
     expect(w.files[await proxyQuotaNoticeFile('/lcw', HOST)]).toBeUndefined()
-    expect(w.prompts).toEqual([])
-    if (['draft', 'whitespace', 'unreadable'].includes(failure)) expect(w.fills).toEqual([])
     expect(await band.find({ type: 'Text', text: TITLE })).toBeDefined()
     expect(w.toasts.length > 0).toBe(true)
-    w.control.draft = ''; w.control.fill = 'ok'; w.control.writeFails = false
+    w.control.submit = 'ok'
     await band.press({ key: 'banner:proxyquota:setup' })
     const saved = w.files[await proxyQuotaNoticeFile('/lcw', HOST)]
     if (saved === undefined) throw new Error('The quota setup choice was not saved after retry')
@@ -208,101 +212,11 @@ test('a host changed after drawing cannot accept a stale setup click', async ($,
   expect(await band.find({ type: 'Text', text: TITLE })).toBeDefined()
   w.control.endpoint = OTHER
   await band.press({ key: 'banner:proxyquota:setup' })
-  expect(w.fills).toEqual([])
+  expect(w.prompts).toEqual([])
   expect(Object.keys(w.files).filter((p) => p.includes('/notices/'))).toEqual([])
   expect(w.toasts.join()).toMatch(/changed/)
   await band.unmount()
 })
-
-for (const race of ['turn', 'host']) {
-  test(`a ${race} change while reading the draft invalidates setup before it fills`, async ($, on) => {
-    const w = engine(on)
-    await start($)
-    const band = await $.ui.mount(BAND)
-    w.control.beforeDraft = async () => {
-      if (race === 'turn') await $.turn.start({ text: '', turnId: 't1' } as any)
-      else w.control.endpoint = OTHER
-    }
-    await band.press({ key: 'banner:proxyquota:setup' })
-    expect(w.fills).toEqual([])
-    expect(w.prompts).toEqual([])
-    expect(w.files[await proxyQuotaNoticeFile('/lcw', HOST)]).toBeUndefined()
-    await band.unmount()
-  })
-}
-
-for (const race of ['host', 'mark', 'human-pause']) {
-  test(`a ${race} change during the final draft read invalidates setup before it fills`, async ($, on) => {
-    const w = engine(on)
-    await start($)
-    const band = await $.ui.mount(BAND)
-    w.control.beforeDraft = async () => {
-      w.control.beforeDraft = async () => {
-        if (race === 'host') w.control.endpoint = OTHER
-        if (race === 'mark') w.files['/lcw/spend/s1.json'] = JSON.stringify({ v: 1, base: 0, max: 90, q: { [Math.floor((NOW - 86400000) / 900000)]: 90 } })
-        if (race === 'human-pause') {
-          w.files['/lcw/sessions/s1.json'] = JSON.stringify({ billing: 'payg', runDir: RUN })
-          w.files[RUN + '/state.json'] = JSON.stringify({ id: 'r1', name: 'example', stage: 'Build', status: 'paused', pausedReason: 'human', driver: 's1' })
-        }
-      }
-    }
-    await band.press({ key: 'banner:proxyquota:setup' })
-    expect(w.fills).toEqual([])
-    expect(w.prompts).toEqual([])
-    expect(w.files[await proxyQuotaNoticeFile('/lcw', HOST)]).toBeUndefined()
-    await band.unmount()
-  })
-}
-
-for (const clear of [false, true]) {
-  test(`a draft filled${clear ? ' then cleared' : ''} during the final control snapshot is not replaced by setup`, async ($, on) => {
-    const w = engine(on)
-    await start($)
-    const band = await $.ui.mount(BAND)
-    w.control.beforeDraft = async () => {
-      w.control.beforeDraft = async () => {
-        w.control.beforeFile = async () => {
-          await $.prompt.fill({ text: 'my unfinished question', mode: 'replace', origin: { kind: 'plugin', name: 'other' } })
-          if (clear) await $.prompt.fill({ text: '', mode: 'replace', origin: { kind: 'plugin', name: 'other' } })
-        }
-      }
-    }
-    await band.press({ key: 'banner:proxyquota:setup' })
-    expect(w.fills).toEqual(clear ? ['my unfinished question', ''] : ['my unfinished question'])
-    expect(w.control.draft).toBe(clear ? '' : 'my unfinished question')
-    expect(w.prompts).toEqual([])
-    expect(w.files[await proxyQuotaNoticeFile('/lcw', HOST)]).toBeUndefined()
-    await band.unmount()
-  })
-}
-
-for (const source of ['typing', 'history']) for (const clear of [false, true]) {
-  test(`${source}${clear ? ' then clearing' : ''} during the final control snapshot cancels setup`, async ($, on) => {
-    const w = engine(on)
-    // Composer notifications are supported by the test dispatcher, not by the public prompt API.
-    const composer = $.prompt as typeof $.prompt & {
-      edit: (input: PromptEditInput) => Promise<PromptEditResult>
-      change: (input: PromptChangeInput) => Promise<PromptChangeResult>
-    }
-    await start($)
-    const band = await $.ui.mount(BAND)
-    w.control.beforeDraft = async () => {
-      w.control.beforeDraft = async () => {
-        w.control.beforeFile = async () => {
-          if (source === 'typing') await composer.edit({ text: '', cursor: 0, start: 0, end: 0, inputText: 'my unfinished question', origin: { kind: 'composer' } })
-          else await composer.change({ text: 'my unfinished question', cursor: 22, origin: { kind: 'history' } })
-          if (clear) await composer.change({ text: '', cursor: 0, origin: { kind: 'clear' } })
-        }
-      }
-    }
-    await band.press({ key: 'banner:proxyquota:setup' })
-    expect(w.fills).toEqual([])
-    expect(w.control.draft).toBe(clear ? '' : 'my unfinished question')
-    expect(w.prompts).toEqual([])
-    expect(w.files[await proxyQuotaNoticeFile('/lcw', HOST)]).toBeUndefined()
-    await band.unmount()
-  })
-}
 
 test("another host's choice arriving during a press cannot be overwritten", async ($, on) => {
   const w = engine(on)
@@ -355,7 +269,7 @@ for (const condition of ['absent', 'native', 'native-v1', 'unsafe', 'configured'
 }
 
 for (const condition of ['working', 'human-pause', 'other-driver', 'mark']) {
-  test(`setup cannot launch or fill while ${condition} controls apply`, async ($, on) => {
+  test(`setup cannot be sent while ${condition} controls apply`, async ($, on) => {
     const w = engine(on)
     await start($)
     const band = await $.ui.mount(BAND)
