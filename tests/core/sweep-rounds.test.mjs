@@ -310,6 +310,20 @@ test('a round\'s fixes recorded in a wave queued before it and started before th
   assert.doesNotMatch(r.out, /found 2/)
 })
 
+test('dropping the old entry of a fix a later wave took up and parked again leaves it counted as parked', async () => {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F1', 'fix one')
+  await t.cli('req', 'F1', 'park')
+  commit(t.wt, 'b.txt', 'fix\n')
+  await t.ship()
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  await t.cli('req', 'add', 'F1', 'fix one')
+  await t.cli('req', 'F1', 'park')
+  await t.cli('req', 'F1', 'drop', '--wave', '1')
+  assert.deepEqual([t.state().sweep.parked, t.state().sweep.dropped], [1, 0])
+})
+
 test('a fix parked in a shipped wave is refused a status with the way to take it up', async () => {
   const t = await shipping(1)
   await t.cli('req', 'add', 'F1', 'a fix')
@@ -319,6 +333,7 @@ test('a fix parked in a shipped wave is refused a status with the way to take it
   const r = await t.cli('req', 'F1', 'pass', '--wave', '1')
   assert.equal(r.code, 1, r.out)
   assert.match(r.out, /lcw req add F1 "<name>" --wave/)
+  assert.match((await t.cli('req', 'F1', 'pass')).out, /parked in wave 1, which has shipped: lcw req add F1 "<name>" --wave/)
 })
 
 test('a round that found nothing does not say the sweep ends while a wave is still to be built, and names it', async () => {
@@ -545,6 +560,20 @@ test('finish and stop take a pull request as a bare number or a URL', async () =
   assert.equal(readJson(`${dir2}/state.json`).pr.number, 11)
 })
 
+test('a fix parked in a wave still open and added to another says where it was, and is held and counted once', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1')
+  await t.start()
+  await t.cli('req', 'add', 'F1', 'fix one')
+  await t.cli('req', 'F1', 'park')
+  await t.cli('stage', 'Review')
+  await t.start()
+  const r = await t.cli('req', 'add', 'F1', 'fix one', '--wave', '2')
+  assert.match(r.out, /^went ahead: F1 was parked for the person in wave 1; wave 2 takes it up/m)
+  assert.equal(t.state().sweep.parked, 0)
+  assert.deepEqual(t.state().sweep.waves.map((w) => w.requirements.map((x) => x.id)), [[], ['F1']])
+})
+
 test('a parked fix is taken up again, leaving the parked count once, and counts again if parked again', async () => {
   const t = await hunting()
   await t.cli('wave', 'add', '1')
@@ -565,6 +594,19 @@ test('a parked fix is taken up again, leaving the parked count once, and counts 
   await t.cli('req', 'F1', 'drop')
   assert.equal((await t.cli('req', 'F2', 'park')).code, 0)
   assert.deepEqual([wave().requirements.length, t.state().sweep.parked, wave().dropped], [1, 1, 1])
+})
+
+test('a fix parked again after its question was used with a fix answer counts as parked again', async () => {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F1', 'fix one')
+  await t.cli('req', 'F1', 'park')
+  await t.cli('question', 'add', 'Q1', '--text', 'Keep it?', '--a', 'Yes: fix it', '--b', 'No: leave it', '--recommend', 'a', '--fix', 'F1')
+  await t.cli('question', 'Q1', 'pick', 'a')
+  await t.cli('question', 'Q1', 'used')
+  assert.equal(t.state().sweep.parked, 0)
+  await t.cli('req', 'F1', 'park')
+  await t.cli('req', 'F1', 'park')
+  assert.equal(t.state().sweep.parked, 1)
 })
 
 test('dropping a parked fix of a shipped wave counts it dropped once, and the shipped wave does not take it', async () => {
@@ -631,6 +673,18 @@ test('a question is added with its choices, picked once, answered in words or us
   assert.equal((await t.cli('question', 'Q2', 'pick', 'other')).code, 1, 'their own words come through answer')
   await t.cli('question', 'Q2', 'answer', '60 days')
   assert.deepEqual([t.state().questions[1].status, t.state().questions[1].words], ['answered', '60 days'])
+})
+
+test('a question naming a fix that no wave parked says so, and using it takes nothing off the parked count', async () => {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F1', 'a fix')
+  await t.cli('req', 'F1', 'park')
+  const added = await t.cli('question', 'add', 'Q1', '--text', 'Keep it?', '--a', 'Yes: fix it', '--b', 'No: leave it', '--recommend', 'a', '--fix', 'F11')
+  assert.match(added.out, /^went ahead: No wave has a parked fix F11\b/m)
+  await t.cli('question', 'Q1', 'pick', 'a')
+  const used = await t.cli('question', 'Q1', 'used')
+  assert.match(used.out, /^went ahead: No wave has a parked fix F11\b/m)
+  assert.equal(t.state().sweep.parked, 1)
 })
 
 test('an answered question not yet used is named by wave start and status until it is used', async () => {
