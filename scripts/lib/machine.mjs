@@ -3,7 +3,9 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { home, readJson } from './store.mjs'
+import { fileURLToPath } from 'node:url'
+import { home } from './store.mjs'
+import { tidyPlan } from './tidy.mjs'
 
 const GB = 1024 ** 3
 const say = (program, args, ms = 2000) => {
@@ -90,8 +92,10 @@ export function judgeMachine(m, was, now, working) {
   return { trips, calls, keep, idle }
 }
 
+const LCW = fileURLToPath(new URL('../lcw.mjs', import.meta.url))
+
 // Where sessions leave the most behind. clear: the tool's own command for it, never a delete of ours; without one the
-// place is only shown. note: why, or who clears it.
+// place is only shown. note: why, or who clears it. see: what shows first what would go.
 const PLACES = [
   { id: 'go', name: 'Go build cache', dir: () => (process.platform === 'darwin' ? '~/Library/Caches/go-build' : '~/.cache/go-build'), clear: ['go', 'clean', '-cache'] },
   { id: 'docker', name: 'Docker build cache', size: dockerCache, clear: ['docker', 'builder', 'prune', '--force'] },
@@ -99,7 +103,7 @@ const PLACES = [
   { id: 'uv', name: 'uv cache', dir: () => (process.platform === 'darwin' ? '~/Library/Caches/uv' : '~/.cache/uv'), clear: ['uv', 'cache', 'clean'] },
   { id: 'pip', name: 'pip cache', dir: () => (process.platform === 'darwin' ? '~/Library/Caches/pip' : '~/.cache/pip'), clear: ['pip3', 'cache', 'purge'] },
   { id: 'xcode', name: 'Xcode build data', dir: () => '~/Library/Developer/Xcode/DerivedData', note: 'Xcode makes it again; cleared in Xcode\'s settings, Locations' },
-  { id: 'runs', name: 'pictures and other files of finished LCW runs', size: finishedRuns, note: 'their records are small and worth keeping' },
+  { id: 'runs', name: 'files of finished LCW runs that no record names', size: () => finishedRuns(), clear: [process.execPath, LCW, 'tidy', '--all'], see: 'lcw tidy --all --check' },
   { id: 'transcripts', name: 'Claude Code transcripts', dir: () => '~/.claude/projects', note: 'Claude Code clears those older than its cleanupPeriodDays' },
   { id: 'scratch', name: 'sessions\' scratch folders', dir: () => (process.getuid ? `/private/tmp/claude-${process.getuid()}` : ''), note: 'open sessions use them; a restart of the computer clears them' },
 ]
@@ -121,27 +125,18 @@ export function dockerSize(text) {
 }
 function dockerCache() { return dockerSize(say('docker', ['system', 'df', '--format', '{{.Type}} {{.Size}}'], 20_000)) }
 
-function finishedRuns() {
-  let total = 0
-  const repos = `${home()}/repos`
-  for (const key of dirsIn(repos)) {
-    for (const id of dirsIn(`${repos}/${key}/runs`)) {
-      const dir = `${repos}/${key}/runs/${id}`
-      if (['finished', 'stopped'].includes(readJson(`${dir}/state.json`)?.status)) total += sizeOf(`${dir}/artifacts`) ?? 0
-    }
-  }
-  return total
-}
+/** What tidying every repository's finished runs would free. */
+const finishedRuns = () => dirsIn(`${home()}/repos`).flatMap(tidyPlan).reduce((n, r) => n + r.bytes, 0)
 const dirsIn = (dir) => { try { return fs.readdirSync(dir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) } catch { return [] } }
 
 /** The places holding a gigabyte or more, largest first: [{ id, name, bytes, clears, note }]. It can take a minute. */
 export function measureLeftovers() {
-  return PLACES.map((p) => ({ id: p.id, name: p.name, bytes: p.size ? p.size() : sizeOf(p.dir()), clears: !!p.clear, ...(p.note ? { note: p.note } : {}) }))
+  return PLACES.map((p) => ({ id: p.id, name: p.name, bytes: p.size ? p.size() : sizeOf(p.dir()), clears: !!p.clear, ...(p.note ? { note: p.note } : {}), ...(p.see ? { see: p.see } : {}) }))
     .filter((p) => p.bytes === null || p.bytes >= GB).sort((a, b) => (b.bytes ?? 0) - (a.bytes ?? 0))
 }
 
 export const leftoverLines = (list) => (list ?? []).map((p) =>
-  `${p.bytes === null ? 'Too much to size in a minute:' : `${Math.round(p.bytes / GB)} GB`} ${p.name}: ${p.clears ? `\`lcw whip clear ${p.id}\`, on the person's yes` : p.note}`)
+  `${p.bytes === null ? 'Too much to size in a minute:' : `${Math.round(p.bytes / GB)} GB`} ${p.name}: ${p.clears ? `${p.see ? `see what would go with \`${p.see}\`, then ` : ''}\`lcw whip clear ${p.id}\`, on the person's yes` : p.note}`)
 
 /** Clears one place with its own tool, and gives what it said. Throws when there is no such command or it fails. */
 export function clearPlace(id) {
