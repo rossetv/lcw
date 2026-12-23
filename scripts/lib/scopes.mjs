@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { isOpenWave } from '../../lib/banner.mjs'
 import { repoKey, runsDir, sessionFile } from '../../lib/key.mjs'
 import { listRuns } from './runs.mjs'
 import { sessionRecord } from './session-record.mjs'
@@ -63,6 +64,20 @@ export function areaSaid(scope, mine) {
   ].filter(Boolean).join(', ')
 }
 
+const count = (n, what) => `${n || 'no'} ${what}${n === 1 ? '' : 's'}`
+
+/** How much a run has on: the waves or tasks open or queued (total), and the same in words, as [now, later]. */
+export function loadOf(state) {
+  const sweep = state.shape === 'sweep' || !!state.sweep
+  const list = (sweep ? state.sweep?.waves : state.tasks) ?? []
+  const now = list.filter((x) => (sweep ? isOpenWave(state, x) : x?.status === 'running')).length
+  const later = list.filter((x) => x?.status === (sweep ? 'queued' : 'todo')).length
+  const said = sweep ? [`${count(now, 'wave')} open`, `${later || 'none'} queued`] : [`${count(now, 'task')} at work`, `${later || 'none'} to come`]
+  return { total: now + later, said }
+}
+
+const held = (state) => (state.status !== 'paused' ? '' : state.pausedReason === 'mark' ? ', at its usage mark' : ', paused')
+
 /** The open runs of a repository and what each holds (area null where it has not said). */
 export function scopesIn(key, exceptRunId) {
   return listRuns(runsDir(home(), key)).flatMap(({ dir, state }) => {
@@ -70,7 +85,7 @@ export function scopesIn(key, exceptRunId) {
     if (run === exceptRunId || state.status === 'finished' || state.status === 'stopped') return []
     const scope = typeof state.scope?.area === 'string' && oneLine(state.scope.area) ? state.scope : null
     return [{
-      run, title: String(state.title ?? run), paused: state.status === 'paused',
+      run, title: String(state.title ?? run), paused: state.status === 'paused', load: `${loadOf(state).said.join(', ')}${held(state)}`,
       driver: state.driver ?? null, sessionName: oneLine(state.sessionName),
       area: scope?.area ?? null, folders: strings(scope?.folders), since: scope?.since ?? null, with: strings(scope?.with),
     }]
@@ -81,10 +96,14 @@ export function scopesIn(key, exceptRunId) {
 export function sessionNames() {
   let started = new Map()
   try { started = claudeStarts(processes()) } catch {}
-  return ({ driver, sessionName }) => {
-    const record = driver && currentRecord(sessionFile(home(), driver), started)
-    return (record && sessionRecord(record.claudePid).name) || oneLine(sessionName)
+  const record = (driver) => driver && currentRecord(sessionFile(home(), driver), started)
+  const nameOf = ({ driver, sessionName }) => {
+    const found = record(driver)
+    return (found && sessionRecord(found.claudePid).name) || oneLine(sessionName)
   }
+  // without a list of processes nothing is known of who is there
+  nameOf.gone = ({ driver }) => started.size > 0 && !record(driver)
+  return nameOf
 }
 
 /** What a session is told about the other open runs' areas; '' when there is no other. */
@@ -96,7 +115,7 @@ export function scopeLines(key, exceptRunId) {
     const lead = (s) => { const name = nameOf(s); return name ? `${quoted(name)}: ` : '' }
     return [
       'Areas of the other open runs in this repository (agreements, not locks):',
-      ...others.map((s) => `- ${lead(s)}${s.run} ${quoted(s.title, 40)}${s.paused ? ', paused' : ''}: ${areaSaid(s, exceptRunId)}`),
+      ...others.map((s) => `- ${lead(s)}${s.run} ${quoted(s.title, 40)}: ${areaSaid(s, exceptRunId)}; ${s.load}${nameOf.gone(s) ? ', no session at it now' : ''}`),
       howToShare(),
     ].join('\n')
   } catch {

@@ -135,3 +135,32 @@ test('puts each session\'s name first: the open session\'s own, else the title i
     delete process.env.CLAUDE_CONFIG_DIR
   }
 })
+
+test('says after each area how much that run has on', () => {
+  const list = (...statuses) => statuses.map((status, n) => ({ n, status }))
+  const { key } = repo({
+    sweep: { scope: held('Exports'), sweep: { waves: list('running', 'running', 'queued', 'queued', 'queued', 'shipped') } },
+    build: { tasks: list('running', 'todo', 'todo', 'done', 'dropped') },
+    held: { status: 'paused', tasks: list('todo') },
+    marked: { status: 'paused', pausedReason: 'mark', sweep: { waves: list('running') } },
+  })
+  const out = scopeLines(key)
+  assert.match(out, /sweep .*"Exports".*; 2 waves open, 3 queued/)
+  assert.match(out, /build .*; 1 task at work, 2 to come/)
+  assert.match(out, /held .*; no tasks at work, 1 to come, paused/)
+  assert.match(out, /marked .*; 1 wave open, none queued, at its usage mark/)
+})
+
+test('says which run has no session at it', () => {
+  const claude = fakeClaude()
+  try {
+    const { key } = repo({ manned: { driver: 'here' }, left: { driver: 'left' } })
+    fs.mkdirSync(`${process.env.LCW_HOME}/sessions`, { recursive: true })
+    fs.writeFileSync(`${process.env.LCW_HOME}/sessions/here.json`, JSON.stringify({ claudePid: claude.pid }))
+    const out = scopeLines(key)
+    assert.match(out, /left .*no session at it/)
+    assert.doesNotMatch(out, /manned .*no session at it/)
+  } finally {
+    claude.kill()
+  }
+})
