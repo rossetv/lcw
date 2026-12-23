@@ -955,7 +955,7 @@ async function gather($: EngineInterface, now: number): Promise<BannerFacts> {
     spendCommandSet: !!command?.command, notices, proxyQuota, dismissed: S.banner.dismissed, repoKey: S.repoKey ?? undefined,
     run: runF,
     calls: S.whip ? openCalls(S.whip) : undefined,
-    saidTwice: twice && !(await whipOpen($, now)) ? twice : null,
+    saidTwice: twice && !(await whipWatching($, now)) ? twice : null,
     offer: S.outside ? S.offer : null,
     usage: { ...week, since: S.mark.since || undefined },
     spendFailing: spendFailingFact(readingOf(command, reading)),
@@ -1773,8 +1773,8 @@ async function tellOutside($: EngineInterface, run: Run, o: Outside, now: number
     }
     if (o.kept.stuck.length) {
       const holds = holding({ state: run.state, ledger: await readText($, run.paths.ledger), now }).map((m) => m.key)
-      // With a Whip open its look reads the marks, and it raises them.
-      const left = (await whipOpen($, now)) ? [] : o.kept.stuck.filter((m) => !m.key || holds.includes(m.key))
+      // With a Whip watching, its look reads the marks and it raises them.
+      const left = (await whipWatching($, now)) ? [] : o.kept.stuck.filter((m) => !m.key || holds.includes(m.key))
       if (left.length !== o.kept.stuck.length) { o.kept.stuck = left; await saveOutside($, o) }
       // A recorded merge wakes nobody: it goes along with the next stuck work.
       if (left.some((m) => m.key)) {
@@ -1807,6 +1807,11 @@ async function runsAtWork($: EngineInterface, now: number) {
     }
   }
   return n
+}
+
+// Whether a Whip is there to take something off this session: one resting at its usage mark wakes nobody.
+async function whipWatching($: EngineInterface, now: number) {
+  return await whipOpen($, now) && !(await readJson($, nextFile(await lcwHome($))))?.card?.resting
 }
 
 // The offer of a Whip, in one session at a time: the one whose claim stands in this file, renewed while the box shows

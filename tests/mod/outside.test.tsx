@@ -253,6 +253,18 @@ test('with a Whip open, a point made twice is left to it', async ($, on) => {
   await band.unmount()
 })
 
+// A Whip at its own usage mark wakes nobody, so nothing is left to it.
+const RESTING = { '/lcw/whip.json': WHIP, '/lcw/whip/next.json': json({ card: { resting: true } }) }
+
+test('with a resting Whip, a point made twice is shown here', async ($, on) => {
+  const e = engine(on, { files: { ...RESTING, [OUT + '/outside.json']: json(TWICE) } })
+  await start($)
+  const band = await $.ui.mount(BAND)
+  await e.clock.advance(10_000)
+  expect(await band.find({ type: 'Text', text: /Stop polishing/ })).toBeDefined()
+  await band.unmount()
+})
+
 test('the line of a long run is on its card', async ($, on) => {
   const e = engine(on, { files: { [OUT + '/outside.json']: json({ checks: [], points: [], ready: [], whole: { at: iso(HOUR), line: 'Day 3: good work, two pieces left.' } }) } })
   await start($)
@@ -287,6 +299,14 @@ test('with a Whip open, stuck work is recorded and the orchestrator is told noth
   await e.clock.advance(3 * MIN)
   expect(e.calls('stuck').length).toBe(1)
   expect(e.did.prompts).toEqual([])
+})
+
+test('with a resting Whip, stuck work is told to the orchestrator', async ($, on) => {
+  const e = engine(on, { files: { ...LONG, ...RESTING }, on: marked })
+  await start($)
+  await e.clock.advance(3 * MIN)
+  expect(e.did.prompts.length).toBe(1)
+  expect(e.did.prompts[0]!.text).toContain('It has been in Build for 4 h.')
 })
 
 test('a merge found on GitHub wakes nobody by itself', async ($, on) => {
@@ -347,8 +367,8 @@ test('while another session shows the offer this one does not; once that session
   await band.unmount()
 })
 
-test('with a Whip open none is offered', async ($, on) => {
-  const e = engine(on, { files: { ...OLD, '/lcw/whip.json': WHIP } })
+test('with a Whip open, even one resting, none is offered', async ($, on) => {
+  const e = engine(on, { files: { ...OLD, ...RESTING } })
   await start($)
   const band = await $.ui.mount(BAND)
   await e.clock.advance(30_000)
