@@ -64,9 +64,9 @@ test('a wave starts beside one still being built, cut from where that wave was c
   assert.equal(git(t.repo, 'diff', '--name-only', 'lcw/tidy-wave-1...lcw/tidy-wave-2'), 'e.txt')
   const built = commit(wt1, 'c.txt', 'the rest\n')
   assert.equal((await at(1, 'stage', 'Review')).code, 0)
-  const held = await at(2, 'stage', 'Ship')
-  assert.equal(held.code, 1, 'wave 1 is built now, so wave 2 takes it in before it goes on')
-  assert.match(held.out, /lcw wave take --wave 2/)
+  const early = await at(2, 'stage', 'Ship')
+  assert.equal(early.code, 0, early.out)
+  assert.match(early.out, /^went ahead: Wave 2 has not taken in the latest of wave 1,.*lcw wave take --wave 2/m)
   assert.equal((await at(2, 'wave', 'take')).code, 0)
   assert.equal(git(wt2, 'rev-parse', 'HEAD^2'), built, 'a merge commit of wave 1\'s tip')
   assert.equal(fs.existsSync(`${wt2}/b.txt`), true)
@@ -93,9 +93,10 @@ test('a wave cut from a built wave goes on to Review while an older wave is stil
   assert.equal(review.code, 0, review.out)
   commit(wt1, 'c.txt', 'the rest\n')
   await at(1, 'stage', 'Review')
-  const held = await at(3, 'stage', 'Ship')
-  assert.equal(held.code, 1, 'wave 1 is built now, and reaches wave 3 only through wave 2')
-  assert.match(held.out, /lcw wave take --wave 3/)
+  const early = await at(3, 'stage', 'Ship')
+  assert.equal(early.code, 0, early.out)
+  assert.match(early.out, /^went ahead: Wave 3 has not taken in the latest of wave 1,/m)
+  assert.doesNotMatch(early.out, /not its own/, 'it holds nothing that wave 2 lacks')
   assert.match((await at(3, 'wave', 'take')).out, /lcw wave take --wave 2 first/)
   assert.equal((await at(2, 'wave', 'take')).code, 0)
   assert.equal((await at(3, 'wave', 'take')).code, 0)
@@ -121,23 +122,20 @@ test('a third wave started beside two still being built is cut from where the fi
   assert.ok(line.includes(cut), 'at the commit it was cut from')
 })
 
-test('a wave takes in what the wave before it changed since it started, before its own review', async () => {
+test('a wave reviewed without what the wave before it changed since is told which wave that is, and can take it in after', async () => {
   const t = await overlapping()
   commit(t.wt2, 'e.txt', 'wave 2 fix\n')
   const fix = commit(t.wt1, 'c.txt', 'review fix\n')
   const r = await t.at(2, 'stage', 'Review')
-  assert.equal(r.code, 1)
-  assert.match(r.out, /wave take/)
-  assert.equal(t.w(2).stage, 'Build')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /^went ahead: Wave 2 has not taken in the latest of wave 1, so the later fixes there are not in what is reviewed or checked/m)
+  assert.match(fs.readFileSync(`${t.dir}/waves/2/ledger.md`, 'utf8'), /went ahead: Wave 2 has not taken in/)
+  assert.deepEqual([t.w(2).stage, t.w(2).round], ['Review', 1])
+  assert.match((await t.at(2, 'wave', 'round')).out, /not taken in the latest of wave 1/)
+  assert.equal(t.w(2).round, 2)
   assert.equal((await t.at(2, 'wave', 'take')).code, 0)
   assert.equal(git(t.wt2, 'rev-parse', 'HEAD^2'), fix, 'a merge commit of wave 1\'s tip')
-  assert.equal((await t.at(2, 'stage', 'Review')).code, 0)
-  assert.deepEqual([t.w(2).stage, t.w(2).round], ['Review', 1])
-  await t.at(2, 'wave', 'round')
-  assert.equal(t.w(2).round, 2)
-  assert.equal((await t.at(2, 'wave', 'step', 'final checks')).code, 1, 'final checks are a step of Ship')
-  assert.equal((await t.at(2, 'wave', 'step', 'closures')).code, 0)
-  assert.equal(t.w(2).step, 'closures')
+  assert.doesNotMatch((await t.at(2, 'wave', 'round')).out, /went ahead/)
 })
 
 test('a take-in that conflicts is undone, and names the worktree and the branch to resolve it in', async () => {
@@ -153,7 +151,7 @@ test('a take-in that conflicts is undone, and names the worktree and the branch 
   assert.match(fs.readFileSync(`${t.dir}/waves/2/ledger.md`, 'utf8'), /conflicts in b\.txt/, 'the wave\'s ledger keeps that a resolution waits')
 })
 
-test('an older wave merged straight into a wave in Review is refused at a round and on leaving Review, until the waves between take it in', async () => {
+test('an older wave merged straight into a wave in Review is told its range shows work that is not its own, until the waves between take it in', async () => {
   const t = await three()
   await t.start()
   await t.ok('stage', 'Ship', '--wave', '1')
@@ -165,15 +163,12 @@ test('an older wave merged straight into a wave in Review is refused at a round 
   commit(t.wt1, 'f.txt', 'checks fix\n')
   git(t.wt, 'merge', '--no-edit', '-q', 'lcw/tidy-wave-1') // a worker's direct merge past wave 2, not lcw wave take
   for (const a of [['wave', 'round'], ['stage', 'Ship']]) {
-    const r = await t.cli(...a, '--wave', '3')
-    assert.equal(r.code, 1, a.join(' '))
-    assert.match(r.out, /wave take --wave 2/)
+    const r = await t.ok(...a, '--wave', '3')
+    assert.match(r.out, /review range shows work that is not its own.*lcw wave take --wave 2/, a.join(' '))
   }
-  assert.deepEqual([t.w(3).stage, t.w(3).round], ['Review', 1])
   await t.ok('wave', 'take', '--wave', '2')
   await t.ok('wave', 'take', '--wave', '3')
-  await t.ok('wave', 'round', '--wave', '3')
-  await t.ok('stage', 'Ship', '--wave', '3')
+  assert.doesNotMatch((await t.ok('stage', 'Review', '--wave', '3')).out, /went ahead/)
 })
 
 test('merged as it goes, waves are cut from the sweep\'s branch and are reviewed, checked and shipped in any order with no take-in', async () => {
@@ -202,37 +197,95 @@ test('merged as it goes, waves are cut from the sweep\'s branch and are reviewed
   assert.ok(!ledger.includes('BYPASS'), ledger)
 })
 
-test('final checks run one wave at a time, in wave order, on a head that holds the wave before it', async () => {
+test('final checks of a later wave go ahead of an earlier one\'s, and keep counting when the earlier wave is sent back', async () => {
   const t = await bothShipping()
   const r = await t.at(2, 'wave', 'step', 'final checks')
-  assert.equal(r.code, 1)
-  assert.match(r.out, /Wave 1/)
-  assert.equal((await t.at(1, 'wave', 'step', 'final checks')).code, 0)
-  assert.equal((await t.at(2, 'wave', 'step', 'final checks')).code, 1, 'wave 1\'s are still running')
-  assert.equal((await t.at(1, 'wave', 'step', 'merging')).code, 0)
-  assert.match((await t.at(2, 'wave', 'step', 'final checks')).out, /wave take/, 'wave 2 lacks wave 1\'s closure')
-  await t.at(2, 'wave', 'take')
-  assert.equal((await t.at(2, 'wave', 'step', 'final checks')).code, 0)
-  assert.deepEqual([t.w(2).step, t.w(2).checked], ['final checks', git(t.wt2, 'rev-parse', 'HEAD')])
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /^went ahead: Wave 1's final checks have not passed yet/m)
+  assert.match(r.out, /^went ahead: Wave 2 has not taken in the latest of wave 1,/m)
+  assert.equal((await t.at(2, 'wave', 'step', 'merging')).code, 0)
+  const checked = t.w(2).checked
+  await t.at(1, 'wave', 'step', 'final checks')
+  await t.at(1, 'wave', 'step', 'merging')
+  assert.equal((await t.at(1, 'stage', 'Build')).code, 0)
+  assert.deepEqual([t.w(1).step, t.w(1).checked], [null, null], 'its own checks go')
+  assert.deepEqual([t.w(2).step, t.w(2).checked], ['merging', checked])
 })
 
-test('a wave whose head moved during its final checks does not merge until they run again on the settled head', async () => {
+test('commits after the checked one do not hold a wave back: it merges and ships, names the files and keeps the checked commit on record', async () => {
+  const t = await shipping(1)
+  const checked = commit(t.wt, 'b.txt', 'fix\n')
+  await t.cli('wave', 'step', 'final checks')
+  commit(t.wt, 'README.md', 'a corrected line\n')
+  const merging = await t.cli('wave', 'step', 'merging')
+  assert.equal(merging.code, 0, merging.out)
+  assert.match(merging.out, new RegExp(`^went ahead: Wave 1's final checks ran on ${checked}, and README\\.md changed since`, 'm'))
+  assert.equal(t.state().sweep.waves[0].checked, checked)
+  const ledger = () => fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
+  assert.match(ledger(), new RegExp(`wave 1 step: merging at ${checked}$`, 'm'))
+  for (const f of ['c', 'd', 'e', 'f', 'g', 'h']) fs.writeFileSync(`${t.wt}/${f}.txt`, 'late\n')
+  git(t.wt, 'add', '.')
+  git(t.wt, 'commit', '-q', '-m', 'late')
+  const before = ledger()
+  const again = await t.cli('wave', 'step', 'merging')
+  assert.match(again.out, /merging already/)
+  assert.equal(ledger(), before, 'a repeat writes nothing')
+  const shipped = await t.cli('wave', 'shipped')
+  assert.equal(shipped.code, 0, shipped.out)
+  assert.match(shipped.out, /README\.md, c\.txt, d\.txt, e\.txt, f\.txt and 2 more changed since/)
+  assert.equal(git(t.repo, 'rev-parse', 'lcw/tidy'), git(t.repo, 'rev-parse', 'lcw/tidy-wave-1'))
+  assert.equal(t.state().sweep.waves[0].checked, checked)
+})
+
+test('a commit that changes no file after the checked one is passed over in silence', async () => {
   const t = await shipping(1)
   commit(t.wt, 'b.txt', 'fix\n')
   await t.cli('wave', 'step', 'final checks')
-  const moved = commit(t.wt, 'c.txt', 'late fix\n')
-  const refused = await t.cli('wave', 'step', 'merging')
-  assert.equal(refused.code, 1)
-  assert.match(refused.out, /Only where the suites in fact ran on \w+ and passed there.*lcw wave step "final checks" --wave 1 records it/, 'it names how the new head is recorded')
-  assert.equal((await t.cli('wave', 'shipped')).code, 1, 'its checks have not passed')
-  await t.cli('wave', 'step', 'final checks')
-  assert.equal(t.state().sweep.waves[0].checked, moved)
-  assert.equal((await t.cli('wave', 'step', 'merging')).code, 0)
-  const tip = commit(t.wt, 'd.txt', 'committed while it merges\n')
-  assert.equal((await t.cli('wave', 'shipped')).code, 1)
-  assert.notEqual(git(t.repo, 'rev-parse', 'lcw/tidy'), tip)
-  assert.equal((await t.ship()).code, 0)
-  assert.equal(git(t.repo, 'rev-parse', 'lcw/tidy'), tip)
+  git(t.wt, 'commit', '-q', '--allow-empty', '-m', 'no change')
+  for (const a of [['step', 'merging'], ['shipped']]) {
+    const r = await t.cli('wave', ...a)
+    assert.equal(r.code, 0, r.out)
+    assert.doesNotMatch(r.out, /went ahead/, a.join(' '))
+  }
+})
+
+test('one run of final checks is recorded for several waves with --at, on a commit that holds each wave\'s tip', async () => {
+  const t = await bothShipping()
+  await t.at(2, 'wave', 'take')
+  const run = git(t.wt2, 'rev-parse', 'HEAD')
+  for (const n of [1, 2]) {
+    const r = await t.at(n, 'wave', 'step', 'final checks', '--at', run.slice(0, 12))
+    assert.equal(r.code, 0, r.out)
+    assert.equal(t.w(n).checked, run)
+    const merging = await t.at(n, 'wave', 'step', 'merging')
+    assert.equal(merging.code, 0, merging.out)
+    assert.doesNotMatch(merging.out, /changed since/, 'the tip is in the checked commit')
+  }
+})
+
+test('--at is turned down for a commit that does not hold the wave\'s tip, one that is not there, and on another step', async () => {
+  const t = await bothShipping()
+  commit(t.wt2, 'e.txt', 'wave 2 fix\n')
+  const other = git(t.wt1, 'rev-parse', 'HEAD')
+  for (const [step, at, why] of [['final checks', other, /does not hold wave 2's tip/], ['final checks', 'nosuch', /No commit nosuch/], ['closures', other, /--at goes with/]]) {
+    const r = await t.at(2, 'wave', 'step', step, '--at', at)
+    assert.equal(r.code, 1, r.out)
+    assert.match(r.out, why)
+  }
+  assert.deepEqual([t.w(2).step, t.w(2).checked], [null, null])
+})
+
+test('a wave that lacks what has landed is told which wave that is, and how to take it in once git cannot fast-forward', async () => {
+  const t = await bothShipping()
+  await t.at(1, 'wave', 'step', 'final checks')
+  await t.at(1, 'wave', 'step', 'merging')
+  assert.equal((await t.at(1, 'wave', 'shipped')).code, 0)
+  const checks = await t.at(2, 'wave', 'step', 'final checks')
+  assert.match(checks.out, /Wave 2 has not taken in the latest of wave 1,/)
+  await t.at(2, 'wave', 'step', 'merging')
+  const r = await t.at(2, 'wave', 'shipped')
+  assert.equal(r.code, 1)
+  assert.match(r.out, /lcw wave take --wave 2/)
 })
 
 test('a repeat of step merging on the head that was checked says it is at merging already and changes nothing', async () => {

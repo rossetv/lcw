@@ -98,7 +98,7 @@ test('a wave with no commits ships empty with no pull request, and the waves aft
   assert.ok(gh.calls().includes('pr merge 9 -R acme/widgets --merge --match-head-commit abc123'))
 })
 
-test('an empty wave with final checks on record at a head it has since moved from is told to run them again, not to merge', async () => {
+test('an empty wave with final checks on record is told they have not passed, not that it has none to run', async () => {
   const t = await shipping(1)
   await t.cli('req', 'add', 'F1', 'one')
   await t.cli('req', 'F1', 'drop')
@@ -111,8 +111,8 @@ test('an empty wave with final checks on record at a head it has since moved fro
   assert.equal(git(t.wt, 'rev-parse', 'HEAD'), on)
   const r = await t.cli('wave', 'shipped')
   assert.equal(r.code, 1)
-  assert.doesNotMatch(r.out, /no final checks to run/, 'merging would refuse on the moved head')
-  assert.match(r.out, /run them again on the settled head|final checks have not passed/)
+  assert.doesNotMatch(r.out, /no final checks to run/)
+  assert.match(r.out, /final checks have not passed/)
 })
 
 test('an empty wave of a sweep merged as it goes ships from merging with no take-in', async () => {
