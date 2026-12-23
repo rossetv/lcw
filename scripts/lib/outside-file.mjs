@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { repoKey, runsDir, sessionFile, runPaths } from '../../lib/key.mjs'
 import { home, readJson, readText, writeJson, mainCheckout } from './store.mjs'
 import { listRuns } from './runs.mjs'
-import { asPasted, eachLine, eachSaid, matcher, PASTE_STARTS, PASTES, resultsOf, saidOn } from './transcript.mjs'
+import { asPasted, bare, eachLine, eachSaid, matcher, PASTE_STARTS, PASTES, resultsOf, saidOn } from './transcript.mjs'
 
 const ROOM = 600_000 // characters, well under one reader's window
 const LONG = 1500 // a message is never cut shorter than this to make room
@@ -530,12 +530,20 @@ function filesOf(root, hash) {
   } catch { return [] }
 }
 
+/** The programs a shell command starts, by name only: its arguments may hold anything. */
+const heads = (command) => bare(command).split(/[;&|\n()]+/).flatMap((part) => {
+  const [head, next] = part.trim().split(/\s+/).filter((w) => !/^(\w+=|(do|then|else|if|while|until)$)/.test(w))
+  if (!/^[a-z][\w.-]*$/i.test(head ?? '') || /^(for|done|fi|esac|case|cd|echo)$/.test(head)) return []
+  return [/^(git|gh|npm)$/.test(head) && /^[a-z-]+$/.test(next ?? '') ? `${head} ${next}` : head]
+})
+
 /** What a session with no run did, from its transcript and its agents': time, commits and files. */
 function deeds(files, roots, now) {
   let first = 0
   let lastAt = 0
   const commits = new Set()
   const changed = new Set()
+  const ran = new Map()
   for (const file of files.flatMap((f) => [f, ...filesUnder(`${f.slice(0, -6)}/subagents`)])) {
     const committing = new Set()
     eachLine(file, (line) => {
@@ -547,6 +555,7 @@ function deeds(files, roots, now) {
       for (const b of row.type === 'assistant' && Array.isArray(row.message?.content) ? row.message.content : []) {
         if (b?.type !== 'tool_use') continue
         if (/\bgit\b.*\bcommit\b/.test(b.input?.command ?? '')) committing.add(b.id)
+        if (b.name === 'Bash') for (const h of heads(String(b.input?.command ?? ''))) ran.set(h, (ran.get(h) ?? 0) + 1)
         const target = ['Edit', 'Write', 'NotebookEdit'].includes(b.name) ? b.input?.file_path ?? b.input?.notebook_path : null
         const root = target && roots.filter((r) => target.startsWith(`${r}/`)).sort((x, y) => y.length - x.length)[0]
         if (root) changed.add(target.slice(root.length + 1))
@@ -560,10 +569,13 @@ function deeds(files, roots, now) {
     })
   }
   const list = (name, cut, head, items) => ({ name, cut, lines: ['', head, ...(items.length ? items.map((i) => `- ${i}`) : ['- none'])] })
+  const shell = [...ran].sort((a, b) => b[1] - a[1]).map(([head, n]) => `${head} (${n})`)
+  if (shell.length > 30) shell.splice(30, Infinity, `${shell.length - 30} more left out`)
   return [
     { name: 'how long', cut: 0, lines: [first ? `From ${stamp(first)} to ${stamp(lastAt)}, ${((lastAt - first) / HOUR).toFixed(1)} h` : 'No record of this session was found'] },
     list('the commits', 2, 'Commits it made:', [...commits]),
     list('the files', 3, 'Files it changed:', [...changed]),
+    list('the shell commands', 3, 'Shell commands it ran, by name and how often:', shell),
   ]
 }
 
