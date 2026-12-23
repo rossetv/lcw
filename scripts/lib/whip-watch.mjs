@@ -495,15 +495,15 @@ function outsideLines(was, s, pieces, now) {
 // whether a question, with its choices, put a time or a cost before the person
 const PRICE = /\b\d+(?:[.,]\d+)?\s*(?:s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?)\b|\b(?:an?|half an|a few)\s+(?:minute|hour|day|week)s?\b|[$£€]\s?\d|\b\d+\s?(?:dollars|euros|USD)\b|\bcosts? (?:nothing|about)\b|\bfree of charge\b/i
 
-/** Which of these recorded answers the person typed into the session themselves after being asked: a record alone is the builder's. */
+/** Which of these recorded answers the person typed into the session themselves after being asked, and when: a record alone is the builder's. */
 function typedByThem(was, s, records) {
   const open = records.filter((a) => !a.pressed && a.question)
   if (!open.length) return new Set()
-  const found = new Set()
+  const found = new Map()
   eachSaid(s.file, (w) => {
     if (w.pressed) return
     const said = { text: scrub(w.text), pressed: false }
-    for (const a of open) if (w.at >= (a.since ?? was.asked?.[squash(a.question)] ?? 0) && w.at <= a.at && matcher(a.text, { answers: true })(said)) found.add(a)
+    for (const a of open) if (w.at >= (a.since ?? was.asked?.[squash(a.question)] ?? 0) && w.at <= a.at && matcher(a.text, { answers: true })(said)) found.set(a, w.at)
   })
   return found
 }
@@ -513,9 +513,15 @@ function personLines(was, s, now) {
   const state = s.run?.state
   const short = (text, most = SAID) => `${theirs(text, most)}${[...text].length > most ? ` (whole: lcw whip words ${s.id.slice(0, 8)})` : ''}`
   const shown = new Set()
+  let swept = []
+  try { swept = list(state?.questions).flatMap((q) => sweepWords([{ state: { questions: [q] } }]).map((a) => ({ ...a, since: q.at }))) } catch {}
+  const answers = new Map()
+  for (const a of [...list(was.answers), ...swept].sort((x, y) => x.at - y.at)) answers.set(squash(a.question || a.text), a)
+  const typed = typedByThem(was, s, [...answers.values()])
   const lines = list(was.said).map((m, i) => {
     // the approval box's press says only the button
-    const question = m.question || (m.pressed && list(state?.approval?.go ? [state.approval] : []).some((a) => a.go.includes(m.text)) ? `Is this what you want built? ${state.approval.meaning ?? ''}`.trim() : '')
+    const reply = !m.pressed && !m.question && [...typed].find(([a, at]) => at === m.at && squash(a.text) === squash(m.text))?.[0]
+    const question = m.question || reply?.question || (m.pressed && list(state?.approval?.go ? [state.approval] : []).some((a) => a.go.includes(m.text)) ? `Is this what you want built? ${state.approval.meaning ?? ''}`.trim() : '')
     if (question) shown.add(squash(question))
     const latest = i === was.said.length - 1
     const most = m.shown ? (latest ? LATEST_SHOWN : SAID_SHOWN) : (latest ? LATEST : SAID)
@@ -524,12 +530,7 @@ function personLines(was, s, now) {
     const on = question && `, ${m.pressed ? 'on' : 'to'} the question ${quoted(bothEnds(question, 600), Infinity)}`
     return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${short(m.text, most)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
   })
-  let swept = []
-  try { swept = list(state?.questions).flatMap((q) => sweepWords([{ state: { questions: [q] } }]).map((a) => ({ ...a, since: q.at }))) } catch {}
-  const answers = new Map()
-  for (const a of [...list(was.answers), ...swept].sort((x, y) => x.at - y.at)) answers.set(squash(a.question || a.text), a)
   const rest = [...answers].filter(([q]) => !shown.has(q)).map(([, a]) => a).slice(-6)
-  const typed = typedByThem(was, s, rest)
   return [...lines, ...rest.map((a) => {
     const how = a.pressed ? `They answered (pressed) ${short(a.text)}` : typed.has(a) ? `They answered ${short(a.text)}` : `The builder's record of an answer: ${theirs(a.text)}`
     const unfound = !a.pressed && a.question && !typed.has(a) ? ' (not found typed there)' : ''
