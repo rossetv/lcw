@@ -224,7 +224,7 @@ export function currentRecord(path, started) {
  * The live sessions LCW has on record: Claude Code pid -> its session ids and the runs they are bound to.
  * started: as claudeStarts gives it.
  */
-function liveSessions(started) {
+export function liveSessions(started) {
   const live = new Map()
   let entries = []
   try { entries = fs.readdirSync(`${home()}/sessions`) } catch {}
@@ -241,7 +241,7 @@ function liveSessions(started) {
 }
 
 /** The folders of the live sessions' unfinished runs; a run another live session drives is that one's. */
-function runFolders(live, pidOf) {
+export function runFolders(live, pidOf) {
   const dirs = []
   for (const [pid, { runDirs }] of live) {
     for (const runDir of runDirs) {

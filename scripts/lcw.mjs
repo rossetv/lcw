@@ -63,7 +63,7 @@ const HUNT_COUNTS = ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'd
 
 let flags = {}
 let args = []
-const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge'
+const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge whip'
 const USAGE = `lcw commands: ${COMMANDS}
 start <name> --title "<line>" [--shape build|sweep] starts a run, a build by default. A build's stages are Brainstorm Spec Plan Build Review Ship, a sweep's Charter Hunt Plan Build Review Ship; stage takes only the run's own.
 In a build, set pr=<url> records the draft pull request opened before the run is finished, and pr= or pr=null clears it.
@@ -82,6 +82,7 @@ question add <id> --text --why --a "<label>: <meaning>" --b ... [--c ...] --reco
 checkpoint "<next step>" records the next step: under 200K tokens of context nothing compacts and the turn carries on; from 200K it asks for checkpoint --compact (compact when the turn ends) or checkpoint --keep "<why>" ["<next step>"]; near the window's end, or with no reading of the size, it compacts. checkpoint --compact "<step>" compacts at any size.
 worktree --in <folder> and wave start --in <folder> name another folder, by its full path, for the worktrees the run makes from then on, when git cannot make one in the repository's .claude/worktrees on this machine: the refusal they meet takes --bypass "<why>", worktrees already made stay where they are, and status prints the folder as worktrees in.
 --bypass "<why>" goes past a refusal of LCW's process, one that names the flag, and writes "BYPASS, not standard LCW: <why>; went past: <refusal>" to the ledger for the person to review; the usage mark, approval and what cannot work never give way. Each --bypass goes past one refusal: a command that meets two needs two, each with its own reason, and one that meets none says the flag was not needed. A run's main session and orchestrators launch LCW's agents only: the launch hook refuses any other kind unless the launch's prompt starts with --bypass "<why>", and writes the same BYPASS line to the ledger.
+whip start|stop|brief|words|nudge|settle|call|note|clear is the Whip's own: the one session the person set to watch the others (the lcw:whip skill). Its texts come on standard input, in a quoted here-document.
 help, -h and --help print this and change nothing. Any other argument starting with "-" is refused. Text such as a ledger line must not start with "-".`
 // where the output goes: the terminal when lcw runs as a program, a buffer when main() runs it
 let print = console.log
@@ -1064,6 +1065,15 @@ const commands = {
     if (!flags.json) return out(need().dir)
     const main = mainCheckout(cwd)
     out(JSON.stringify({ main, key: repoKey(main), run: findRun({ sessionId, cwd })?.dir ?? null }))
+  },
+
+  async whip() {
+    const { whip } = await import('./lib/whip.mjs')
+    const [name, ...words] = rest
+    const reads = ['nudge', 'settle', 'call', 'note'].includes(name) && !process.stdin.isTTY
+    const { code, out: said } = whip(name, { sessionId, args: words, input: reads ? fs.readFileSync(0, 'utf8') : '', now: now() })
+    if (code) fail(said)
+    if (said) out(said)
   },
 
   // Resume on the unfinished-run box: this session takes the run over and carries on from its next step.

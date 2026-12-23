@@ -12,6 +12,8 @@ import { buildView, foldKey, roundFoldKey, renderCard } from '../lib/card.mjs'
 import { hex, thresholds as TH } from '../lib/theme.mjs'
 import { mergeUsage } from '../lib/usage.mjs'
 import { atMark, stopTexts, toldFile } from '../lib/mark.mjs'
+import { isWhip, LOOK_MS as WHIP_LOOK_MS, nextFile, openCalls, phoneText, RESET, resetDue, whipFile, whipRows } from '../lib/whip.mjs'
+import type { Whip, WhipNext } from '../lib/whip.mjs'
 import { aliasRows, anchorName, rowsBilling, runMark, sessionPick } from '../lib/session.mjs'
 import { activeQuota, CLAIM_MS, evaluateQuota, quotaOff, REFRESH_MS } from '../lib/quota.mjs'
 import type { QuotaView } from '../lib/quota.mjs'
@@ -172,6 +174,15 @@ const S = {
   owed: null as { runDir: string; text: string } | null,
   // A refresh has finished: until then a null run is not yet known, not none.
   refreshed: false,
+  // The Whip's record while this session is the Whip, and what its last look left; when the next look is due; whether a pass is going.
+  whip: null as Whip | null,
+  whipNext: null as WhipNext | null,
+  whipLookedAt: -Infinity,
+  whipBusy: false,
+  whipHeld: false,
+  // What the Whip's context is reset to, held only while its own /compact runs; the tokens it held after the last reset, -1 until read.
+  whipMemory: '',
+  whipFloor: 0,
   // What an earlier copy of this code kept has been read: nothing is written over it before then.
   restored: false,
 }
@@ -913,6 +924,7 @@ async function gather($: EngineInterface, now: number): Promise<BannerFacts> {
     now, mac: S.mac, billing: quotaBilling(run?.session ?? session, quota), capSet: Number(cap?.usd) > 0,
     spendCommandSet: !!command?.command, notices, proxyQuota, dismissed: S.banner.dismissed, repoKey: S.repoKey ?? undefined,
     run: runF,
+    calls: S.whip ? openCalls(S.whip) : undefined,
     usage: { ...week, since: S.mark.since || undefined },
     spendFailing: spendFailingFact(readingOf(command, reading)),
     unfinished: run ? null : S.unfinished,
@@ -1485,6 +1497,73 @@ async function seekFailure($: EngineInterface) {
   if (now >= seek.until && S.seek === seek) S.seek = null
 }
 
+// One lcw whip command, as this session.
+async function whipCli($: EngineInterface, args: string[]) {
+  const r = await $.process.run(['node', lcwCli($), 'whip', ...args, '--session', await $.session.id()], { timeoutMs: 50000, env: { LCW_HOME: await lcwHome($) } }).catch(() => null)
+  forget()
+  return r?.exitCode === 0 ? String(r.stdout ?? '') : null
+}
+
+const whipIdle = () => !S.turnRunning && !S.compacting && !S.carry && !S.owed && !S.pressing
+
+// The Whip's pass, in the one session the person made the Whip. The look runs in a process and calls no model; Claude is
+// woken only with what it leaves. A nudge and a push are marked before they go, so neither is ever sent twice.
+async function whipPass($: EngineInterface) {
+  if (S.whipBusy || !S.interactive) return
+  S.whipBusy = true
+  try {
+    const home = await lcwHome($)
+    const record: Whip | null = await readJson($, whipFile(home))
+    const whip = isWhip(record, await $.session.id()) ? record : null
+    if (JSON.stringify(whip) !== JSON.stringify(S.whip)) { S.whip = whip; S.dirty = true }
+    if (!whip) { S.whipNext = null; return }
+    const now = await $.clock.now()
+    if (now - S.whipLookedAt >= WHIP_LOOK_MS) { S.whipLookedAt = now; await whipCli($, ['look']) }
+    const next: WhipNext | null = await readJson($, nextFile(home))
+    if (JSON.stringify(next) !== JSON.stringify(S.whipNext)) { S.whipNext = next; S.dirty = true }
+
+    for (const n of (whip.nudges ?? []).filter((x) => x.state === 'queued')) {
+      if (await whipCli($, ['mark', String(n.n), 'sending']) === null) continue
+      const sent: { isDelivered: boolean; reason?: string } = await $.session.send({ to: { sessionId: n.session }, text: n.text }).catch((err: any) => ({ isDelivered: false, reason: String(err?.message ?? err) }))
+      await whipCli($, sent.isDelivered ? ['mark', String(n.n), 'sent'] : ['mark', String(n.n), 'failed', 'because: ' + (sent.reason ?? 'no reason given')])
+    }
+    for (const c of openCalls(whip).filter((x) => x.push && !x.pushedAt)) {
+      if (await whipCli($, ['pushed', String(c.n)]) === null) continue
+      // Claude Code leaves it out when the person is at this terminal, where the box shows and rings.
+      await $.tool.call({ tool: 'PushNotification', message: phoneText(c), status: 'proactive' } as any).catch(() => null)
+    }
+    const typed = (await draft($)) !== ''
+    // what the person left unsent in the prompt holds every wake back: the card says so
+    const held = typed && !!S.whipNext?.wake
+    if (held !== S.whipHeld) { S.whipHeld = held; S.dirty = true }
+    if (!whipIdle() || typed) return
+    if (whip.naming && await whipCli($, ['named']) !== null) await $.command.run({ command: 'rename', args: 'The Whip' }).catch(() => null)
+    const wake = S.whipNext?.wake
+    if (!wake) return
+    await whipReset($, now)
+    if (whipIdle() && (await draft($)) === '' && await submit($, { text: wake.text })) await whipCli($, ['woke', String(wake.id)])
+  } finally {
+    S.whipBusy = false
+  }
+}
+
+// Before a wake that would read a large context, or write a cold one again, the Whip starts afresh from its own records.
+// The compaction is answered by the session.compact hook below, so no model is called for it.
+async function whipReset($: EngineInterface, now: number) {
+  const usage: any = await $.session.usage().catch(() => null)
+  const tokens = usage?.context?.tokens
+  if (S.whipFloor < 0 && Number.isFinite(tokens)) S.whipFloor = tokens
+  if (!resetDue({ tokens, warm: usage?.promptCache?.isWarm !== false, floor: Math.max(0, S.whipFloor), repliedAt: S.repliedAt, now })) return
+  S.whipMemory = (await whipCli($, ['memory'])) ?? ''
+  if (!S.whipMemory || !whipIdle()) { S.whipMemory = ''; return }
+  try {
+    await $.command.run({ command: 'compact', args: RESET })
+    S.whipFloor = -1
+  } finally {
+    S.whipMemory = ''
+  }
+}
+
 async function start($: EngineInterface) {
   if (S.started) return
   S.started = true
@@ -1504,7 +1583,8 @@ async function start($: EngineInterface) {
   $.clock.every(1000, paced(1000, () => refresh($)))
   $.clock.every(2000, quietly(() => pollAgents($)))
   $.clock.every(5000, quietly(() => heartbeat($)))
-  $.clock.every(1000, paced(2000, () => readBanner($)))
+  // The Whip's pass goes with it, and is not waited for: it shares the look at the files, and runs a process only in the Whip.
+  $.clock.every(1000, paced(2000, () => readBanner($).finally(() => void whipPass($).catch(() => {}))))
   // Its look over the repository's runs keeps its own pace, and without a run the rest reads no file.
   $.clock.every(2000, quietly(() => slowFacts($)))
   $.clock.every(1000, quietly(async () => { await seekFailure($); await carryOn($) }))
@@ -1662,6 +1742,20 @@ export const register: Register = (on) => {
     return result
   })
 
+  // The Whip's own reset, asked for a moment ago by whipReset, is answered with its memory; every other compaction, in any session, goes on as it is.
+  on('session.compact', async ($, e, next) => {
+    const memory = S.whipMemory
+    if (!memory || e.agentId || e.instructions !== RESET) return next(e)
+    S.whipMemory = ''
+    return { messages: [{ role: 'user', text: memory, toolUses: [] }] }
+  })
+
+  // The Whip writes to another session only through lcw whip nudge, which keeps its limits; its own agents it may write to.
+  on('session.send', async ($, e, next) => {
+    if (!S.whip || e.origin.kind !== 'model' || e.to === 'main' || /^a[0-9a-f]{8,}$/.test(e.to) || S.agents.some((a) => a.id === e.to)) return next(e)
+    return { isDelivered: false, reason: 'The Whip writes to another session with "lcw whip nudge", which keeps count of what it said and why. Nothing was sent.' }
+  })
+
   on('session.stop', async ($, e, next) => {
     const result = await next(e)
     S.completionReadyAt = 0
@@ -1717,9 +1811,10 @@ export const register: Register = (on) => {
       const cols = e.props.bodyColumns
       const room = e.props.maxRows - TOP_GAP - (e.props.view.agentId ? 1 : 0)
       // Over a run's card the box is as wide as the card, which takes the whole width.
-      let drawn = shown && !e.props.hasSurvey ? bannerRows(shown, cols, !!run, false, S.clicks) : []
+      const watching = !run && S.whip && !e.props.hasSurvey ? whipRows(S.whipNext?.card, S.whip, cols, await $.clock.now(), room, S.whipHeld) : []
+      let drawn = shown && !e.props.hasSurvey ? bannerRows(shown, cols, !!run || watching.length > 0, false, S.clicks) : []
       let banner = drawn
-      if ((!run && !banner.length) || e.props.hasSurvey) {
+      if ((!run && !banner.length && !watching.length) || e.props.hasSurvey) {
         S.holdsCard = !!run
         if (S.hideRows) { S.hideRows = false; S.dirty = true }
         return next(e)
@@ -1727,7 +1822,7 @@ export const register: Register = (on) => {
       const now = await $.clock.now()
       S.collapsed = e.props.isCollapsed
       const viewing = e.props.view.agentId
-      let card: Row[] = []
+      let card: Row[] = banner.length + watching.length < room ? watching : []
       let hasAgents = false
       if (run) {
         const view = cardView(run, now)
