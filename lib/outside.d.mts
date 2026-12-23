@@ -5,7 +5,7 @@ export interface OutsidePoint {
 }
 /** outside.json. */
 export interface OutsideState {
-  checks?: { n: number; kind: 'check' | 'ask' | 'judge'; why?: string; startedAt: string; endedAt?: string | null; ok?: boolean; usd?: number; ledgerBytes?: number }[]
+  checks?: { n: number; kind: 'check' | 'ask' | 'judge'; why?: string; startedAt: string; endedAt?: string | null; ok?: boolean; usd?: number; ledgerBytes?: number; point?: string }[]
   points?: OutsidePoint[]
   running?: { pid: number; n: number; at: string } | null
   ready?: number[]
@@ -23,8 +23,9 @@ export interface DueFacts {
 export function outsideDue(state: OutsideState | null | undefined, facts: DueFacts): { why: string } | null
 export function isComplaint(text: string | null | undefined): boolean
 export function failedTwice(ledgerText: string | null | undefined, since?: number): string | null
-export function readingPrompt(args: { root: string; n: number; text: string; points?: { id: string; text: string }[]; kind: 'check' | 'judge' }): string
+export function readingPrompt(args: { root: string; n: number; text: string; points?: { id: string; text: string }[]; kind: 'check' | 'ask' | 'judge' }): string
 export function saidTwice(state: OutsideState | null | undefined): OutsidePoint | null
+export const SEVERAL: number
 export interface OfferFacts {
   whipLive?: boolean; shape?: string; stage?: string; approvedAt?: string | number | null; expectLong?: boolean
   runningMs?: number; runsAtWork?: number

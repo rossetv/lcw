@@ -12,7 +12,7 @@ const BAND = {
 const WAKE = { id: 7, kinds: ['waiting'], text: 'LCW Whip, 12:00. Something.' }
 const CARD = { at: NOW, sessions: [{ id: 'a', name: 'Shop importer', stage: 'Review', tone: 'ok', says: '3 agents at work' }] }
 
-type World = { whip?: Record<string, unknown>; next?: Record<string, unknown>; draft?: string; usage?: Record<string, unknown>; memory?: string; onCompact?: (instructions: string) => Promise<void> }
+type World = { whip?: Record<string, unknown>; next?: Record<string, unknown>; draft?: string; agents?: Record<string, unknown>[]; memory?: string; onCompact?: (instructions: string) => Promise<void> }
 
 function engine(on: any, w: World = {}) {
   const clock = mock.clock(on, { now: NOW })
@@ -54,12 +54,11 @@ function engine(on: any, w: World = {}) {
   on('prompt.read', () => ({ value: { text: w.draft ?? '', cursor: 0 } }))
   on('turn.start', (_: any, e: any) => ({ turnId: e.turnId }))
   on('turn.complete', (_: any, e: any) => ({ text: e.answer ?? '' }))
-  on('agent.list', () => ({ value: [] }))
+  on('agent.list', () => ({ value: w.agents ?? [] }))
   on('agent.limits', () => ({ value: { concurrent: 80, depth: 5 } }))
   on('config.list', () => ({ value: [] }))
   on('ui.toast', () => ({ value: undefined }))
   on('ui.notify', () => ({ value: { isSent: true, channel: 'terminal_bell' } }))
-  on('session.usage', () => ({ value: w.usage ?? { startedAt: NOW, context: { tokens: 50_000, window: 1_000_000 }, rateLimits: [] } }))
   on('session.send', (_: any, e: any) => { did.sent.push({ to: e.to, text: e.text }); return { isDelivered: true } })
   on('session.compact', (_: any, e: any) => { did.compacted.push(e.instructions); return { messages: [{ role: 'user', text: 'a summary', toolUses: [] }] } })
   on('tool.call', { tool: 'PushNotification' }, (_: any, e: any) => { did.pushes.push(e.message); return { result: { message: e.message, pushSent: true } } })
@@ -120,16 +119,12 @@ test('a nudge goes to its session by id, once, marked before it is sent', async 
   expect(e.did.runs.filter((r) => r.startsWith('mark'))).toEqual(['mark 3 sending', 'mark 3 sent'])
 })
 
-test('the Whip\'s Claude cannot write to another session past lcw whip nudge, and any other session can', async ($, on) => {
+test('the Whip\'s Claude writes to another session as any session can', async ($, on) => {
   const e = engine(on, { whip: {} })
   await start($)
   await e.clock.advance(10_000)
-  const refused = await $.session.send({ to: 'Shop importer', text: 'faster!', origin: { kind: 'model' } } as any)
-  expect(refused.isDelivered).toBe(false)
-  expect(e.did.sent).toEqual([])
-  e.put('/lcw/whip.json', { session: 's1', stoppedAt: 5 })
-  await e.clock.advance(10_000)
   expect((await $.session.send({ to: 'Shop importer', text: 'hello', origin: { kind: 'model' } } as any)).isDelivered).toBe(true)
+  expect(e.did.sent).toEqual([{ to: 'Shop importer', text: 'hello' }])
 })
 
 test('a call shows its box and goes to the phone once', async ($, on) => {
@@ -144,11 +139,11 @@ test('a call shows its box and goes to the phone once', async ($, on) => {
   await band.unmount()
 })
 
-test('a large context is reset to the Whip\'s memory before a wake, by no model; an ordinary compaction is left alone', async ($, on) => {
+test('every wake starts from the Whip\'s memory, by no model; an ordinary compaction is left alone', async ($, on) => {
   let reset: any
   // as the engine does it: /compact raises session.compact through every hook
   const onCompact = async (instructions: string) => { reset = await $.session.compact({ instructions }) }
-  const e = engine(on, { onCompact, whip: {}, next: { wake: WAKE }, usage: { startedAt: NOW, context: { tokens: 120_000, window: 1_000_000 }, rateLimits: [] }, memory: 'You are the Whip. Your rules.' })
+  const e = engine(on, { onCompact, whip: {}, next: { wake: WAKE }, memory: 'You are the Whip. Your rules.' })
   await start($)
   await e.clock.advance(30_000)
   expect(reset.messages[0].text).toBe('You are the Whip. Your rules.')
@@ -156,4 +151,29 @@ test('a large context is reset to the Whip\'s memory before a wake, by no model;
   expect(e.did.prompts).toEqual([WAKE.text])
   const own = await $.session.compact({ instructions: 'lcw-whip-reset' })
   expect(own.messages![0]!.text).toBe('a summary')
+  // the turn of that wake said something, so the next wake starts afresh too
+  await $.turn.start({ text: '', turnId: 't' } as any)
+  await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, reason: 'answer', turnId: 't' } as any)
+  e.put('/lcw/whip/next.json', { card: CARD, wake: { ...WAKE, id: 8, text: 'Again.' } })
+  await e.clock.advance(30_000)
+  expect(e.did.prompts).toEqual([WAKE.text, 'Again.'])
+  expect(e.did.commands.filter((c) => c.startsWith('compact')).length).toBe(2)
+})
+
+test('a wake while an agent of the Whip\'s own is out keeps the conversation', async ($, on) => {
+  const e = engine(on, { whip: {}, next: { wake: WAKE }, agents: [{ id: 'a1', description: 'why is it stuck', type: 'general-purpose', status: 'running', startTime: NOW, tokenCount: 5 }] })
+  await start($)
+  await e.clock.advance(30_000)
+  expect(e.did.prompts).toEqual([WAKE.text])
+  expect(e.did.commands.filter((c) => c.startsWith('compact'))).toEqual([])
+})
+
+test('a wake while the person is talking to the Whip keeps the conversation', async ($, on) => {
+  const e = engine(on, { whip: {} })
+  await start($)
+  await $.prompt.submit({ text: 'leave the importer alone tonight', wait: false, origin: { kind: 'composer' } } as any)
+  e.put('/lcw/whip/next.json', { card: CARD, wake: WAKE })
+  await e.clock.advance(30_000)
+  expect(e.did.prompts.at(-1)).toBe(WAKE.text)
+  expect(e.did.commands.filter((c) => c.startsWith('compact'))).toEqual([])
 })

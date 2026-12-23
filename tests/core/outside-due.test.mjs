@@ -92,6 +92,7 @@ test('the reading reaches the orchestrator word for word, with its points and ho
   assert.match(judged, /second fresh reader/)
   assert.ok(judged.includes(text))
   assert.doesNotMatch(judged, /outside answer/)
+  assert.match(readingPrompt({ root: '/plug', n: 5, text, points: [], kind: 'ask' }), /the question you put to it/)
 })
 
 const point = (id, extra) => ({ id, n: Number(id.slice(1)), text: id, again: null, person: null, ...extra })

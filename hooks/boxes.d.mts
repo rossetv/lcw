@@ -55,3 +55,4 @@ export type Plan = {
 export function pressPlan(banner: Banner | null | undefined, option: string, facts: BannerFacts | null | undefined,
   ctx: { root: string; sessionId: string; repoKey?: string; cleanupPath?: string }): Plan | null
 export function said(result: { stdout?: string; stderr?: string } | null | undefined): string
+export function openWhipCommand(terminal: string | null | undefined, folder: string | null | undefined): string[] | null

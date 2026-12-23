@@ -301,13 +301,13 @@ export function pressPlan(banner, option, facts, ctx) {
   const close = { dismiss: true }
   const run = facts?.run
   // the mod opens the Whip, and keeps Not now for the reason it was offered
-  if (banner.kind === 'whipoffer') return { whipOffer: { answer: option, reason: banner.reason }, dismiss: true }
+  if (banner.kind === 'whipoffer') return { ...(option === 'start' ? { working: 'Opening the Whip.' } : {}), whipOffer: { answer: option, reason: banner.reason }, dismiss: true }
   if (option === 'later' || option === 'wait') return close
   switch (banner.kind) {
     case 'saidtwice': {
       // as the question box: Other only fills, and the box stays until the words they send are recorded
       if (option === 'other') return { fillText: `Your call on ${banner.pointId} of the outside check: ` }
-      const steps = [lcw('outside', 'settle', banner.pointId, option)]
+      const steps = [lcw('outside', 'settle', banner.pointId, option, '--pressed')]
       if (option === 'carry') return { steps, toast: 'Carrying on. That point is not raised again.', dismiss: true }
       const text = `Stop that work. An outside check has said this twice (${banner.pointId}): ${quote(facts.saidTwice.text)} Stop it now, and tell me what you stopped.`
       return {
@@ -455,4 +455,23 @@ function cleanupSaid(r) {
     if ((m = /^skipped (branch|worktree) (.+?): (.+)$/.exec(l))) return `${item(m[1], m[2])} is kept, because ${unpathed(m[3])}.`
     return l
   }))
+}
+
+const TERMINALS = {
+  Apple_Terminal: ['tell application "Terminal"', 'activate', 'do script (item 1 of argv)', 'end tell'],
+  'iTerm.app': [
+    'tell application "iTerm"', 'activate',
+    'if (count of windows) = 0 then', 'create window with default profile', 'else', 'tell current window to create tab with default profile', 'end if',
+    'tell current session of current window to write text (item 1 of argv)', 'end tell',
+  ],
+}
+
+/**
+ * The command that opens the Whip in a window or tab of its own, in folder; null for a terminal LCW does not know. The
+ * shell line goes as an argument, so that only the shell has to be quoted for, not AppleScript too.
+ */
+export function openWhipCommand(terminal, folder) {
+  if (!Object.hasOwn(TERMINALS, terminal ?? '') || !folder) return null
+  const line = `cd '${String(folder).replaceAll("'", "'\\''")}' && claude "/lcw:whip"`
+  return ['osascript', ...['on run argv', ...TERMINALS[terminal], 'end run'].flatMap((l) => ['-e', l]), line]
 }
