@@ -48,7 +48,7 @@ Reviewers never see the ledger, so they challenge decisions made earlier in the 
 **Fix what matters now, and the rest straight after.** Fixes are where a review's time goes, and where most of its late faults come from: of some 2,000 problems fixed in ten runs, about one in seventeen was one a person would have met, and four in five of the serious faults found late were put in by an earlier fix. So in every round, and in the milestone checks of Build, change the work only for:
 
 - something a person runs into in ordinary use: you can say who does what to meet it;
-- a wrong amount, or a fault of saving, privacy or access, in a situation that really happens, not one that needs an unusual order, size or timing; and, however rare, money spent, data lost or something shown to a person who may not see it, since none of these can be taken back;
+- a wrong amount, or a fault of saving, privacy or access, in a situation that really happens, not one that needs an unusual order, size or timing; and, however rare, money spent, what was already saved destroyed, or something shown to, or done by, a person who may not, since none of these can be taken back;
 - something that grows without limit or breaks within months;
 - a requirement that fails for one of these reasons, or a thing the spec says must never happen.
 

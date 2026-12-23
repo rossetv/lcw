@@ -72,7 +72,7 @@ So, when every task, the fixes included, is done, parked or dropped:
 
 ```
 lcw stage Review
-lcw checkpoint "Review: read stages/review.md and launch round 1 together: the last milestone's check (<n>, from <its start> to <its end>), a reviewer for each group of at most four requirements, and your own check; <any earlier check still out, by id>"
+lcw checkpoint "Review: read stages/review.md and launch round 1 together: the last milestone's check (<n>, from <its start> to <its end>), a reviewer for each group of at most four requirements, and your own check; <any earlier check still out, by id>; <the fixes of each workstream's last milestone, by id and problem>"
 ```
 
 and do as it says (SKILL.md, Compaction). Once fixes are under way, the checkpoint says instead: `"Review round <n>: read stages/review.md and send each fix back to its reviewer, as the ledger names them"`.
