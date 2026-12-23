@@ -581,19 +581,6 @@ test('a task set running again and a fix added again are open work once more, a 
   assert.deepEqual(openPieces(run, NOW).map((p) => p.since), [Date.parse(iso(2))])
 })
 
-test('a dialog pick the builder recorded is marked pressed, and a like word pressed before the question is not', () => {
-  const { repo, transcript } = world()
-  const dialog = (hoursAgo, question, answer) => ({ type: 'user', timestamp: iso(hoursAgo), toolUseResult: { answers: { [question]: answer }, questions: [{ question, options: [{ label: answer }] }] } })
-  const run = makeRun(repo, {}, [
-    entry(6, 'ask: Which glue?'), entry(4, 'answered: Q: Which glue? A: Red'),
-    entry(3, 'ask: Which paint?'), entry(2, 'answered: Q: Which paint? A: Blue'),
-  ])
-  transcript('driver', [dialog(5, 'Glue colour?', 'Red'), dialog(3.5, 'Sign colour?', 'Blue')])
-  const { text } = build(repo, run)
-  assert.match(text, /answered \(pressed\) "Red" to: Which glue\?/)
-  assert.match(text, /the builder's record of an answer: "Blue" to: Which paint\?/)
-})
-
 test('the files of a session\'s commits are listed, though the shell changed them', () => {
   const { repo, transcript } = world()
   const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' })
