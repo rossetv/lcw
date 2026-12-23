@@ -1,17 +1,14 @@
-# Security Policy
+# Security
 
-## Reporting a vulnerability
+**Found a hole? [Report it privately](https://github.com/rossetv/lcw/security/advisories/new)**, never in a public issue or pull request. Say what it is, what it lets someone do and how to reproduce it, and give us time to ship a fix before you publish.
 
-Do **not** report security problems in a public issue or pull request. Report them privately through GitHub's [private vulnerability reporting](https://github.com/rossetv/lcw/security/advisories/new). Include what the issue is, its impact, and the steps to reproduce it.
+Only the latest version on `main` is supported.
 
-Please give us time to ship a fix before talking about it publicly.
+LCW runs hooks, scripts and skills on your machine with your permissions.
 
-## Supported versions
-
-Only the latest version of the plugin, as published from `main`, is supported.
-
-## Scope
-
-LCW runs hooks, scripts and skills on your machine with your permissions. In scope: anything that reads or writes outside its own folders, leaks file contents or credentials, runs an unexpected command, or lets untrusted repository content (a file, a PR, a commit message) steer what it runs.
-
-Out of scope: Claude Code itself, and damage done by a person or agent deliberately approving a change that does what it says.
+| In scope | Out of scope |
+|---|---|
+| Reading or writing outside its own folders | Claude Code itself |
+| Leaking file contents or credentials | A change someone approved that does what it says |
+| Running an unexpected command | |
+| Letting a file, a pull request or a commit message steer what it runs | |

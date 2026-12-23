@@ -1,0 +1,21 @@
+# Using LCW
+
+<p align="center">
+  <img src="pictures/screen.svg" width="830" alt="LCW on your screen: a question box with buttons, the recommended one in pink; the run's card with its health, its share of your week, its six stages and each agent with its model, tokens and time; and under the prompt the mascot, the session's model and context, and the week's usage against your mark.">
+</p>
+
+## What you can say
+
+| Say | What happens |
+|---|---|
+| "pause", "carry on" | Running agents finish and nothing new starts, until you say so |
+| "stop the run" | It ends for good; its records stay |
+| "run up to 90%" | This session's usage mark moves from 75% of the week |
+| "how does LCW work?" | Claude teaches you, a step at a time |
+| "set up LCW" | The status rows come back |
+| "uninstall LCW" | Your settings go back; then run `/plugin uninstall lcw@lcw` |
+
+## If something is off
+
+- **Clicks do nothing.** They need Claude Code's fullscreen renderer. LCW turns it on once, from your next start, unless you have chosen a renderer; `/tui default` goes back. Without clicks, reach an agent with ctrl+x, Tab, Tab, Enter.
+- **The rows are missing.** `~/.lcw/statusline.log` says why. If it is empty, say "set up LCW".

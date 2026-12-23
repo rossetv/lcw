@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 746" width="830" height="746" role="img"><title>Several sessions, one computer</title><desc>Three sessions on one computer. Sessions 1 and 2, in the same project, send each other one message as equals about a piece both need. The Whip, there only if you type /whip, looks at every session once a minute with no tokens and nudges session 3, which acts on it or says why not; when the two cannot agree the Whip calls you. When the computer is busy, the session using more than its share of the cores is told to hold back agents that test or drive a browser; nothing is refused.</desc><style>
+  .bg{fill:#fbf9f6;stroke:#e6dfd5}
+  .card{fill:#ffffff;stroke:#e1d9ce}
+  .card2{fill:#f6f2ec;stroke:#e1d9ce}
+  .you{fill:#fdeceb;stroke:#efb3ae}
+  .ink{fill:#24211e}
+  .mut{fill:#6b645c}
+  .yt{fill:#b8423b}
+  .pt{fill:#24211e}
+  .ok{fill:#2f7a55}
+  .okl{stroke:#2f7a55;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .okc{fill:#e5f3ea;stroke:#9fcfb3}
+  .yc{fill:#d9534c}
+  .tick{stroke:#ffffff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .num{fill:#ffffff;stroke:#b9b0a4}
+  .nt{fill:#6b645c;font-size:12.5px;font-weight:600}
+  .nw{fill:#ffffff;font-size:12.5px;font-weight:600}
+  .l{stroke:#a69d91;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .yl{stroke:#d9534c;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .gl{stroke:#2f7a55;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .rail{stroke:#d8cfc3;stroke-width:2;fill:none;stroke-linecap:round}
+  .dv{stroke:#ebe4da;stroke-width:1;fill:none}
+  .dd{stroke:#d8cfc3;stroke-width:1;fill:none;stroke-dasharray:4 4}
+  .fi{stroke:#8a6a2c;stroke-width:1.2;fill:none;stroke-linejoin:round}
+  .chip{fill:#fbf4e6;stroke:#e2cf9f}
+  .ct{fill:#7a5a1c}
+  .mF{fill:#a8388c}.mO{fill:#6a48c0}.mS{fill:#2f5fb8}.mH{fill:#0f6f82}
+  .glow{fill:none;stroke:#d9534c;stroke-width:2}
+  .lab{fill:#fbf9f6}
+  .ag{fill:#ffffff;stroke:#cfc6ba}
+  .agd{fill:#ffffff;stroke:#cfc6ba;stroke-dasharray:4 3}
+  .h1{font-size:26px;font-weight:700;letter-spacing:-0.01em}
+  .h2{font-size:19px;font-weight:700}
+  .h3{font-size:16px;font-weight:650}
+  .b{font-size:13.5px}
+  .s{font-size:12.5px}
+  .bold{font-weight:650}
+  .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+  .cap{fill:#f0807a}.spot{fill:#f2efe8}.stem{fill:#ead9b8}.face{fill:#141312}.facel{stroke:#141312;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .g0{opacity:0;animation:g0 20s linear infinite}@keyframes g0{0%,7.95%{opacity:0}9.5%,25%{opacity:1}27%,to{opacity:0}}.g1{opacity:0;animation:g1 20s linear infinite}@keyframes g1{0%,36.95%{opacity:0}38.5%,50%{opacity:1}52%,to{opacity:0}}.d2{opacity:0;animation:d2 20s linear infinite}@keyframes d2{0%,2.9%{transform:translate(254px,370px);opacity:0}3%{transform:translate(254px,370px);opacity:1}8%{transform:translate(306px,370px);opacity:1}8.1%,to{transform:translate(306px,370px);opacity:0}}.d3{opacity:0;animation:d3 20s linear infinite}@keyframes d3{0%,19.9%{transform:translate(306px,388px);opacity:0}20%{transform:translate(306px,388px);opacity:1}25%{transform:translate(254px,388px);opacity:1}25.1%,to{transform:translate(254px,388px);opacity:0}}.d4{opacity:0;animation:d4 20s linear infinite}@keyframes d4{0%,31.9%{transform:translate(612px,248px);opacity:0}32%{transform:translate(612px,248px);opacity:1}37%{transform:translate(612px,336px);opacity:1}37.1%,to{transform:translate(612px,336px);opacity:0}}.d5{opacity:0;animation:d5 20s linear infinite}@keyframes d5{0%,46.9%{transform:translate(730px,336px);opacity:0}47%{transform:translate(730px,336px);opacity:1}52%{transform:translate(730px,248px);opacity:1}52.1%,to{transform:translate(730px,248px);opacity:0}}.d6{opacity:0;animation:d6 20s linear infinite}@keyframes d6{0%,54.9%{transform:translate(404px,188px);opacity:0}55%{transform:translate(404px,188px);opacity:1}61%{transform:translate(212px,188px);opacity:1}61.1%,to{transform:translate(212px,188px);opacity:0}}.g7{opacity:0;animation:g7 20s linear infinite}@keyframes g7{0%,60.95%{opacity:0}62.5%,67%{opacity:1}69%,to{opacity:0}}.g8{opacity:0;animation:g8 20s linear infinite}@keyframes g8{0%,72.95%{opacity:0}74.5%,92%{opacity:1}94%,to{opacity:0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#1b1a18;stroke:#3a3631}
+    .card{fill:#23211f;stroke:#3d3934}
+    .card2{fill:#1f1d1b;stroke:#3d3934}
+    .you{fill:#3a2422;stroke:#8a4a45}
+    .ink,.pt{fill:#ede8e1}
+    .mut{fill:#aaa197}
+    .yt{fill:#f39a94}
+    .ok{fill:#7fcf9f}
+    .okl,.gl{stroke:#7fcf9f}
+    .okc{fill:#1f3a2b;stroke:#3f7a59}
+    .yc{fill:#e0665f}
+    .tick{stroke:#1b1a18}
+    .num{fill:#23211f;stroke:#6b645c}
+    .nt{fill:#c9c1b6}
+    .l{stroke:#8a8278}
+    .yl{stroke:#f0807a}
+    .rail{stroke:#4a453f}
+    .dv{stroke:#36322e}
+    .dd{stroke:#4a453f}
+    .fi{stroke:#e0c27a}
+    .chip{fill:#2e2817;stroke:#6e5b2c}
+    .ct{fill:#ecd193}
+    .mF{fill:#ef8fd3}.mO{fill:#b9a2ff}.mS{fill:#8fb4ff}.mH{fill:#6fd0e2}
+    .glow{stroke:#f0807a}
+    .lab{fill:#1b1a18}
+    .ag,.agd{fill:#23211f;stroke:#57514a}
+  }
+</style><rect class="bg" x="0.5" y="0.5" width="829" height="745" rx="14"/><g transform="translate(40 30)"><rect class="cap" x="6" y="0" width="48" height="12" rx="0"/><rect class="cap" x="0" y="12" width="60" height="12" rx="0"/><rect class="stem" x="12" y="24" width="36" height="24" rx="0"/><circle class="spot" cx="18" cy="12" r="2.4000000000000004"/><circle class="spot" cx="42" cy="12" r="2.4000000000000004"/><circle class="face" cx="18" cy="36" r="2.4000000000000004"/><circle class="face" cx="42" cy="36" r="2.4000000000000004"/><path class="facel" stroke-width="1.4" d="M24.900000000000002 34.8q0 3 2.52 3q2.58 0 2.58 -2.4000000000000004q0 2.4000000000000004 2.58 2.4000000000000004q2.52 0 2.52 -3"/></g><text class="ink h1" x="118" y="58" textLength="373.7">Several sessions, one computer</text><text class="mut b" x="118" y="84" textLength="455.3">They talk as equals. The Whip, if you want one, keeps an eye on them all.</text><rect class="you" x="36" y="166" width="176" height="44" rx="22"/><text class="yt b bold" x="124" y="193" text-anchor="middle" textLength="24.5">You</text><rect class="agd" x="404" y="128" width="390" height="120" rx="12"/><path class="lab" d="M420 126h147.7v4h-147.7z"/><text class="yt s bold" x="428" y="132.5" textLength="131.5">only if you type /whip</text><text class="ink h3" x="424" y="162" textLength="72.5">The Whip</text><text class="mut b" x="424" y="185" textLength="286.4">Looks at every session once a minute, with no</text><text class="mut b" x="424" y="204" textLength="262.4">tokens. Claude wakes only for what needs</text><text class="mut b" x="424" y="223" textLength="268.2">judging, such as a wait for no good reason.</text><path class="l" d="M404 188H213"/><path class="l" d="M218.5 183.5L213 188L218.5 192.5"/><text class="mut s" x="308" y="178" text-anchor="middle" textLength="108.4">calls you when the</text><text class="mut s" x="308" y="206" text-anchor="middle" textLength="101.6">two cannot agree</text><rect class="card" x="36" y="336" width="218" height="82" rx="12"/><text class="ink h3" x="54" y="370" textLength="71.7">Session 1</text><text class="mut s" x="236" y="370" text-anchor="end" textLength="26.8">todo</text><text class="mut b" x="54" y="394" textLength="121.3">a Build: shared lists</text><rect class="card" x="306" y="336" width="218" height="82" rx="12"/><text class="ink h3" x="324" y="370" textLength="73.8">Session 2</text><text class="mut s" x="506" y="370" text-anchor="end" textLength="26.8">todo</text><text class="mut b" x="324" y="394" textLength="122.6">a Sweep: every bug</text><rect class="card" x="576" y="336" width="218" height="82" rx="12"/><text class="ink h3" x="594" y="370" textLength="74.2">Session 3</text><text class="mut s" x="776" y="370" text-anchor="end" textLength="45.2">website</text><text class="mut b" x="594" y="394" textLength="147.9">a Build: a new checkout</text><path class="l" d="M255 370H305"/><path class="l" d="M299.5 365.5L305 370L299.5 374.5"/><path class="l" d="M305 388H255"/><path class="l" d="M260.5 383.5L255 388L260.5 392.5"/><path class="l" d="M612 248V335"/><path class="l" d="M607.5 329.5L612 335L616.5 329.5"/><text class="mut s" x="602" y="296" text-anchor="end" textLength="47.2">a nudge</text><path class="l" d="M730 336V249"/><path class="l" d="M725.5 254.5L730 249L734.5 254.5"/><text class="mut s" x="720" y="288" text-anchor="end" textLength="58.9">does it, or</text><text class="mut s" x="720" y="304" text-anchor="end" textLength="75.7">says why not</text><rect class="card2" x="36" y="452" width="488" height="74" rx="12"/><path class="glow g0" d="M48 452h464a12 12 0 0 1 12 12v50a12 12 0 0 1 -12 12h-464a12 12 0 0 1 -12 -12v-50a12 12 0 0 1 12 -12z"/><path class="lab" d="M52 450h163.3v4h-163.3z"/><text class="yt s bold" x="60" y="456.5" textLength="147.1">one message, as equals</text><text class="ink b" x="56" y="486" textLength="363.1">“We both need a date parser. Your run started first, so it is</text><text class="ink b" x="56" y="507" textLength="214.5">yours. If I hear nothing, I carry on.”</text><rect class="card2" x="576" y="452" width="218" height="74" rx="12"/><path class="glow g1" d="M588 452h194a12 12 0 0 1 12 12v50a12 12 0 0 1 -12 12h-194a12 12 0 0 1 -12 -12v-50a12 12 0 0 1 12 -12z"/><path class="lab" d="M592 450h78.3v4h-78.3z"/><text class="yt s bold" x="600" y="456.5" textLength="62.3">the nudge</text><text class="ink b" x="596" y="486" textLength="148.2">“The merge you wait on</text><text class="ink b" x="596" y="507" textLength="142.9">landed two hours ago.”</text><path class="dd" d="M280 396V451"/><path class="dd" d="M685 418V451"/><rect class="card" x="36" y="560" width="758" height="154" rx="12"/><text class="ink h3" x="58" y="594" textLength="209.1">When the computer is busy</text><text class="mut s" x="772" y="594" text-anchor="end" textLength="118.8">its cores, by session</text><rect class="ag" x="60" y="612" width="138.8" height="34" rx="6"/><text class="mut s" x="129.4" y="634" text-anchor="middle" textLength="54.8">Session 1</text><rect class="ag" x="202.8" y="612" width="153.1" height="34" rx="6"/><text class="mut s" x="279.3" y="634" text-anchor="middle" textLength="56.6">Session 2</text><rect class="you" x="359.9" y="612" width="410.1" height="34" rx="6"/><text class="yt s bold" x="564.9" y="634" text-anchor="middle" textLength="150.1">Session 3, over its share</text><text class="mut b" x="58" y="672" textLength="482.5">The one over its share is told to hold back agents that test or drive a browser.</text><text class="mut b" x="58" y="692" textLength="200.4">It is a nudge: nothing is refused.</text><circle class="yc d2" r="4.5"/><circle class="yc d3" r="4.5"/><circle class="yc d4" r="4.5"/><circle class="yc d5" r="4.5"/><circle class="yc d6" r="4.5"/><path class="glow g7" d="M58 166h132a22 22 0 0 1 22 22v0a22 22 0 0 1 -22 22h-132a22 22 0 0 1 -22 -22v-0a22 22 0 0 1 22 -22z"/><path class="glow g8" d="M365.9 612h398.1a6 6 0 0 1 6 6v22a6 6 0 0 1 -6 6h-398.1a6 6 0 0 1 -6 -6v-22a6 6 0 0 1 6 -6z"/></svg>

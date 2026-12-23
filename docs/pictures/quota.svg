@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 274" width="830" height="274" role="img"><title>Where LCW gets an external quota</title><desc>About every five minutes LCW runs your reader, a small program you supply. It asks your provider for the week's real usage and prints it as JSON. Below your usage mark, work goes on. At your mark, or with no good reading, new work waits for the next good one.</desc><style>
+  .bg{fill:#fbf9f6;stroke:#e6dfd5}
+  .card{fill:#ffffff;stroke:#e1d9ce}
+  .card2{fill:#f6f2ec;stroke:#e1d9ce}
+  .you{fill:#fdeceb;stroke:#efb3ae}
+  .ink{fill:#24211e}
+  .mut{fill:#6b645c}
+  .yt{fill:#b8423b}
+  .pt{fill:#24211e}
+  .ok{fill:#2f7a55}
+  .okl{stroke:#2f7a55;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .okc{fill:#e5f3ea;stroke:#9fcfb3}
+  .yc{fill:#d9534c}
+  .tick{stroke:#ffffff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .num{fill:#ffffff;stroke:#b9b0a4}
+  .nt{fill:#6b645c;font-size:12.5px;font-weight:600}
+  .nw{fill:#ffffff;font-size:12.5px;font-weight:600}
+  .l{stroke:#a69d91;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .yl{stroke:#d9534c;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .gl{stroke:#2f7a55;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .rail{stroke:#d8cfc3;stroke-width:2;fill:none;stroke-linecap:round}
+  .dv{stroke:#ebe4da;stroke-width:1;fill:none}
+  .dd{stroke:#d8cfc3;stroke-width:1;fill:none;stroke-dasharray:4 4}
+  .fi{stroke:#8a6a2c;stroke-width:1.2;fill:none;stroke-linejoin:round}
+  .chip{fill:#fbf4e6;stroke:#e2cf9f}
+  .ct{fill:#7a5a1c}
+  .mF{fill:#a8388c}.mO{fill:#6a48c0}.mS{fill:#2f5fb8}.mH{fill:#0f6f82}
+  .glow{fill:none;stroke:#d9534c;stroke-width:2}
+  .lab{fill:#fbf9f6}
+  .ag{fill:#ffffff;stroke:#cfc6ba}
+  .agd{fill:#ffffff;stroke:#cfc6ba;stroke-dasharray:4 3}
+  .h1{font-size:26px;font-weight:700;letter-spacing:-0.01em}
+  .h2{font-size:19px;font-weight:700}
+  .h3{font-size:16px;font-weight:650}
+  .b{font-size:13.5px}
+  .s{font-size:12.5px}
+  .bold{font-weight:650}
+  .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+  .cap{fill:#f0807a}.spot{fill:#f2efe8}.stem{fill:#ead9b8}.face{fill:#141312}.facel{stroke:#141312;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .d0{opacity:0;animation:d0 20s linear infinite}@keyframes d0{0%,2.4%{transform:translate(234px,64px);opacity:0}2.5%{transform:translate(234px,64px);opacity:1}8.5%{transform:translate(316px,64px);opacity:1}8.6%,to{transform:translate(316px,64px);opacity:0}}.d1{opacity:0;animation:d1 20s linear infinite}@keyframes d1{0%,9.9%{transform:translate(514px,64px);opacity:0}10%{transform:translate(514px,64px);opacity:1}16%{transform:translate(596px,64px);opacity:1}16.1%,to{transform:translate(596px,64px);opacity:0}}.d2{opacity:0;animation:d2 20s linear infinite}@keyframes d2{0%,19.9%{transform:translate(596px,94px);opacity:0}20%{transform:translate(596px,94px);opacity:1}26%{transform:translate(514px,94px);opacity:1}26.1%,to{transform:translate(514px,94px);opacity:0}}.d3{opacity:0;animation:d3 20s linear infinite}@keyframes d3{0%,27.4%{transform:translate(316px,94px);opacity:0}27.5%{transform:translate(316px,94px);opacity:1}33.5%{transform:translate(234px,94px);opacity:1}33.6%,to{transform:translate(234px,94px);opacity:0}}.d4{opacity:0;animation:d4 20s linear infinite}@keyframes d4{0%,35.9%{transform:translate(135px,120px);opacity:0}36%{transform:translate(135px,120px);opacity:1}42%{transform:translate(135px,194px);opacity:1}42.1%,to{transform:translate(135px,194px);opacity:0}}.g5{opacity:0;animation:g5 20s linear infinite}@keyframes g5{0%,41.95%{opacity:0}43.5%,52%{opacity:1}54%,to{opacity:0}}.d6{opacity:0;animation:d6 20s linear infinite}@keyframes d6{0%,59.9%{transform:translate(135px,120px);opacity:0}60%{transform:translate(135px,120px);opacity:1}60.77%{transform:translate(135px,148px);opacity:1}73.74%{transform:translate(610px,148px);opacity:1}75%{transform:translate(610px,194px);opacity:1}75.1%,to{transform:translate(610px,194px);opacity:0}}.g7{opacity:0;animation:g7 20s linear infinite}@keyframes g7{0%,74.95%{opacity:0}76.5%,90%{opacity:1}92%,to{opacity:0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#1b1a18;stroke:#3a3631}
+    .card{fill:#23211f;stroke:#3d3934}
+    .card2{fill:#1f1d1b;stroke:#3d3934}
+    .you{fill:#3a2422;stroke:#8a4a45}
+    .ink,.pt{fill:#ede8e1}
+    .mut{fill:#aaa197}
+    .yt{fill:#f39a94}
+    .ok{fill:#7fcf9f}
+    .okl,.gl{stroke:#7fcf9f}
+    .okc{fill:#1f3a2b;stroke:#3f7a59}
+    .yc{fill:#e0665f}
+    .tick{stroke:#1b1a18}
+    .num{fill:#23211f;stroke:#6b645c}
+    .nt{fill:#c9c1b6}
+    .l{stroke:#8a8278}
+    .yl{stroke:#f0807a}
+    .rail{stroke:#4a453f}
+    .dv{stroke:#36322e}
+    .dd{stroke:#4a453f}
+    .fi{stroke:#e0c27a}
+    .chip{fill:#2e2817;stroke:#6e5b2c}
+    .ct{fill:#ecd193}
+    .mF{fill:#ef8fd3}.mO{fill:#b9a2ff}.mS{fill:#8fb4ff}.mH{fill:#6fd0e2}
+    .glow{stroke:#f0807a}
+    .lab{fill:#1b1a18}
+    .ag,.agd{fill:#23211f;stroke:#57514a}
+  }
+</style><rect class="bg" x="0.5" y="0.5" width="829" height="273" rx="14"/><rect class="card" x="36" y="36" width="198" height="84" rx="12"/><text class="ink h3" x="54" y="64" textLength="36.0">LCW</text><text class="mut b" x="54" y="85" textLength="105.8">asks about every</text><text class="mut b" x="54" y="104" textLength="75.9">five minutes</text><rect class="you" x="316" y="36" width="198" height="84" rx="12"/><text class="yt h3" x="334" y="64" textLength="89.2">Your reader</text><text class="mut b" x="334" y="85" textLength="100.2">a small program</text><text class="mut b" x="334" y="104" textLength="67.8">you supply</text><rect class="card" x="596" y="36" width="198" height="84" rx="12"/><text class="ink h3" x="614" y="64" textLength="103.2">Your provider</text><text class="mut b" x="614" y="85" textLength="110.6">knows the week's</text><text class="mut b" x="614" y="104" textLength="64.5">real usage</text><path class="l" d="M234 64H315"/><path class="l" d="M309.5 59.5L315 64L309.5 68.5"/><text class="mut s" x="275" y="56" text-anchor="middle" textLength="25.8">runs</text><path class="l" d="M316 94H235"/><path class="l" d="M240.5 89.5L235 94L240.5 98.5"/><text class="mut s" x="275" y="112" text-anchor="middle" textLength="33.5">JSON</text><path class="l" d="M514 64H595"/><path class="l" d="M589.5 59.5L595 64L589.5 68.5"/><text class="mut s" x="555" y="56" text-anchor="middle" textLength="26.4">asks</text><path class="l" d="M596 94H515"/><path class="l" d="M520.5 89.5L515 94L520.5 98.5"/><text class="mut s" x="555" y="112" text-anchor="middle" textLength="27.0">42%</text><path class="l" d="M135 120V193"/><path class="l" d="M130.5 187.5L135 193L139.5 187.5"/><path class="l" d="M135 148H602Q610 148 610 156V193"/><path class="l" d="M605.5 187.5L610 193L614.5 187.5"/><text class="mut s" x="145" y="180" textLength="96.6">below your mark</text><text class="mut s" x="620" y="180" textLength="158.2">at your mark, or no reading</text><rect class="card" x="36" y="194" width="368" height="48" rx="12"/><circle class="okc" cx="62" cy="218" r="8"/><path class="okl" d="M58.5 218.2L61 220.8L65.8 215.4"/><text class="ink b bold" x="80" y="223" textLength="89.7">Work goes on</text><rect class="card" x="426" y="194" width="368" height="48" rx="12"/><text class="ink b bold" x="446" y="223" textLength="273.8">New work waits for the next good reading</text><circle class="yc d0" r="4.5"/><circle class="yc d1" r="4.5"/><circle class="yc d2" r="4.5"/><circle class="yc d3" r="4.5"/><circle class="yc d4" r="4.5"/><path class="glow g5" d="M48 194h344a12 12 0 0 1 12 12v24a12 12 0 0 1 -12 12h-344a12 12 0 0 1 -12 -12v-24a12 12 0 0 1 12 -12z"/><circle class="yc d6" r="4.5"/><path class="glow g7" d="M438 194h344a12 12 0 0 1 12 12v24a12 12 0 0 1 -12 12h-344a12 12 0 0 1 -12 -12v-24a12 12 0 0 1 12 -12z"/></svg>

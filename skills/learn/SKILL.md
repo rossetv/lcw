@@ -10,7 +10,7 @@ The person wants to understand LCW. Talk them through it: a short step, a diagra
 
 ## Facts, not guesses
 
-Teach LCW as it really works. From this skill's base directory, read `../lcw/SKILL.md` before your first reply, and read a stage's file in `../lcw/stages/` (`brainstorm.md`, `spec.md`, `plan.md`, `build.md`, `review.md`, `ship.md` for a Build; `charter.md` and `hunt.md` for a Sweep) before you explain that stage or answer a question about it. The README beside the plugin (`../../README.md`) says what the card and the status rows show; the description of its picture sums up a run. If those do not answer a question, say you are not sure rather than guess. Do not read the files out to the person: pick what they need.
+Teach LCW as it really works. From this skill's base directory, read `../lcw/SKILL.md` before your first reply, and read a stage's file in `../lcw/stages/` (`brainstorm.md`, `spec.md`, `plan.md`, `build.md`, `review.md`, `ship.md` for a Build; `charter.md` and `hunt.md` for a Sweep) before you explain that stage or answer a question about it. `../../docs/using-it.md` beside the plugin says what the card and the status rows show; the descriptions of the README's pictures (`../../README.md`) sum up a run. If those do not answer a question, say you are not sure rather than guess. Do not read the files out to the person: pick what they need.
 
 ## The steps, in order
 
