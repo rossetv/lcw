@@ -16,8 +16,11 @@ fs.writeFileSync(`${bin}/reply`, JSON.stringify({ type: 'result', subtype: 'succ
 
 const claude = () => ({ CLAUDE_CODE_EXECPATH: `${bin}/claude`, CLAUDE_CONFIG_DIR: tmp('claude') })
 const write = (file, value) => { fs.mkdirSync(file.slice(0, file.lastIndexOf('/')), { recursive: true }); fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value)) }
-const typed = (config, id, cwd, text) => write(`${config}/projects/${cwd.replace(/[^A-Za-z0-9]/g, '-')}/${id}.jsonl`,
-  `${JSON.stringify({ type: 'user', cwd, timestamp: '2026-03-01T10:00:00Z', origin: { kind: 'human' }, message: { content: text } })}\n`)
+const typed = (config, id, cwd, text, at = '2026-03-01T10:00:00Z') => {
+  const project = `${config}/projects/${cwd.replace(/[^A-Za-z0-9]/g, '-')}`
+  fs.mkdirSync(project, { recursive: true })
+  fs.appendFileSync(`${project}/${id}.jsonl`, `${JSON.stringify({ type: 'user', cwd, timestamp: at, origin: { kind: 'human' }, message: { content: text } })}\n`)
+}
 const passes = async (run, ...args) => { const r = await run(...args); assert.equal(r.code, 0, `${args.join(' ')}\n${r.out}`); return r.out }
 const until = async (what) => {
   for (let i = 0; i < 500; i++) { if (what()) return; await new Promise((done) => setTimeout(done, 20)) }
@@ -46,7 +49,8 @@ test('a run is read, its points are answered and settled, and that still works o
   assert.match(await ok('answer', 'P1', 'fact', 'they are paper', '--shown', 'notes.txt'), /P1 answered with a fact/)
   assert.match(await ok('check'), /paused/)
   await t.cli('stop')
-  assert.match(await ok('settle', 'P1', 'words', 'keep the glue'), /Recorded: P1/)
+  typed(env.CLAUDE_CONFIG_DIR, 's1', t.repo, 'keep the glue', new Date().toISOString())
+  assert.match(await ok('settle', 'P1', 'words', 'keep the glue'), /Recorded: on P1/)
   assert.match(await ok('show'), /P1.*Drop the glue[\s\S]*shown by: notes\.txt[\s\S]*the person: answered: keep the glue/)
   assert.match(await ok('show', '1'), /guarded for nothing/)
 
@@ -75,6 +79,33 @@ test('a session with no run is read and asked, and its records are kept under it
   assert.match(await ok('judge', '- one says paint, one says glue'), /guarded for nothing/)
   assert.match(await ok('answer', 'P1', 'words', 'fly the red kite first'), /Found: the person said it on 2026-03-01/)
   assert.equal(readJson(`${home}/outside/lone-session/outside.json`).checks.length, 3)
+})
+
+test('a session whose run has ended is read again as itself, and the run\'s points are still found', async () => {
+  const env = claude()
+  const t = await begin('kites', { env })
+  typed(env.CLAUDE_CONFIG_DIR, 's1', t.repo, 'the kites can be bought again in minutes')
+  const ok = (...a) => passes(t.cli, 'outside', ...a)
+  const own = () => readJson(`${t.home}/outside/s1/outside.json`)
+  await ok('check', '--wait')
+  await t.cli('stop')
+
+  assert.match(await ok('show'), /P1 \(reading 1\)/)
+  assert.match(await ok('answer', 'P1', 'acted', 'the rule is gone'), /P1 acted on/)
+  assert.match(await ok('show', '1'), /guarded for nothing/)
+  assert.match(await ok('ask', 'which kite first'), /guarded for nothing/)
+  assert.match(await ok('judge', 'paint or glue'), /guarded for nothing/)
+  assert.match(await ok('check', '--wait'), /P1 \(reading 3\)/)
+  assert.equal(own().checks.length, 3)
+  assert.match(await ok('show'), /P1 \(reading 3\)/)
+  await ok('answer', 'P1', 'acted', 'gone again')
+  assert.equal(own().points[0].answer.text, 'gone again')
+
+  // reading 1 is in both, and the later one is the one meant; only the run's records have a reading still to hand over
+  const records = readJson(`${t.dir}/outside/outside.json`)
+  write(`${t.dir}/outside/outside.json`, { ...records, ready: [7], checks: [...records.checks, { ...records.checks[0], n: 7 }] })
+  await ok('handed', '7')
+  assert.deepEqual(readJson(`${t.dir}/outside/outside.json`).ready, [])
 })
 
 test('another open session is read by the first 8 characters of its id, with a run or without one', async (ctx) => {
@@ -197,6 +228,6 @@ test('--pressed, which LCW\'s box gives, is taken by settle', async () => {
   const env = claude()
   const t = await begin('kites', { env })
   await passes(t.cli, 'outside', 'check', '--wait')
-  assert.match(await passes(t.cli, 'outside', 'settle', 'P1', 'carry', '--pressed'), /Recorded: P1/)
+  assert.match(await passes(t.cli, 'outside', 'settle', 'P1', 'carry', '--pressed'), /Recorded: on P1/)
   assert.equal(readJson(`${t.dir}/outside/outside.json`).points[0].person.text, '')
 })

@@ -56,10 +56,10 @@ export function world(state = {}) {
     /** A check that ends with these words, after some new work. */
     reading: async (text) => { work('task 1: done'); says(text); return check({ run, sessionId: 's1', wait: true }) },
     /** The person writes this, in a session of this repository or of another folder. */
-    typed: (text, { at = '2026-03-01T10:00:00Z', session = 's1', cwd = repo } = {}) => {
+    typed: (text, { at = '2026-03-01T10:00:00Z', session = 's1', cwd = repo, origin = { kind: 'human' } } = {}) => {
       const project = `${process.env.CLAUDE_CONFIG_DIR}/projects/${cwd.replace(/[^A-Za-z0-9]/g, '-')}`
       fs.mkdirSync(project, { recursive: true })
-      fs.appendFileSync(`${project}/${session}.jsonl`, `${JSON.stringify({ type: 'user', cwd, timestamp: at, origin: { kind: 'human' }, message: { content: text } })}\n`)
+      fs.appendFileSync(`${project}/${session}.jsonl`, `${JSON.stringify({ type: 'user', cwd, timestamp: at, origin, message: { content: text } })}\n`)
     },
   }
 }

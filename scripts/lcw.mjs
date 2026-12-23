@@ -2237,7 +2237,7 @@ const OUTSIDE_USAGE = `Usage: lcw outside check [--why "<why>"] [--wait]
   lcw outside settle <point> stop|carry|words ["<their words>"]
   lcw outside show [<n>]`
 
-/** The run a session has on record, whatever its status: a paused or finished run's points can still be answered. */
+/** The run a session has on record, whatever its status: an ended run's points can still be answered. */
 function boundRun(id) {
   const dir = id && readJson(sessionFile(home(), id))?.runDir
   const run = dir ? outside.runAt(dir) : null
@@ -2252,12 +2252,18 @@ function wholeSessionId(said, mine) {
   return fail(found.length ? `Several open sessions start with ${said}: give the whole id. Nothing was done.` : `No open session starts with ${said}. Nothing was done.`)
 }
 
-/** Whose records an outside command acts on. Another session's run is never looked for from the folder lcw runs in. */
+/**
+ * Whose records an outside command acts on: the session, its open run, and the ended run it may still have on record.
+ * Another session's run is never looked for from the folder lcw runs in.
+ */
 function outsideTarget() {
   const mine = process.env.CLAUDE_CODE_SESSION_ID
-  if (!flags.session || flags.session === mine) return { run: findRun({ sessionId, cwd }) ?? boundRun(sessionId), sessionId }
-  const id = wholeSessionId(flags.session, mine)
-  return { run: boundRun(id), sessionId: id, another: true }
+  const another = !!flags.session && flags.session !== mine
+  const id = another ? wholeSessionId(flags.session, mine) : sessionId
+  const bound = boundRun(id)
+  const over = ['finished', 'stopped'].includes(bound?.state.status)
+  const run = (another ? null : findRun({ sessionId, cwd })) ?? (over ? null : bound)
+  return { run, ended: over ? bound : null, sessionId: id, another }
 }
 
 async function checkNow({ another, ...who }) {
@@ -2310,16 +2316,18 @@ Object.assign(commands, {
       answer: !!(id && how && text(2)), settle: !!(id && how) && (how !== 'words' || !!text(2)),
     }
     if (!Object.hasOwn(complete, what ?? '') || !complete[what]) fail(OUTSIDE_USAGE)
-    const who = outsideTarget()
+    const { ended, ...who } = outsideTarget()
+    // a new reading is of the open run or of the session; what is already recorded is found wherever it is
+    const where = (wanted) => ({ ...who, run: outside.holderOf({ run: who.run, ended, sessionId: who.sessionId }, wanted) })
     if (!who.run && !who.sessionId) fail(NO_RUN)
     if (what === 'check') return checkNow(who)
     if (what === 'ask' || what === 'judge') {
       const r = await outside[what]({ ...who, [what === 'ask' ? 'question' : 'sides']: text(0) })
       return out(r.ok ? r.text : `No answer: ${r.why}.`)
     }
-    if (what === 'show') return out(outside.show({ ...who, n: id }))
-    if (what === 'handed') return outside.handed({ ...who, n: id })
-    const r = outside[what]({ ...who, id, how, text: text(2), shown: flags.shown, pressed: !!flags.pressed })
+    if (what === 'show') return out(outside.show({ ...where({ n: id }), n: id }))
+    if (what === 'handed') return outside.handed({ ...where({ ready: id }), n: id })
+    const r = outside[what]({ ...where({ point: id }), id, how, text: text(2), shown: flags.shown, pressed: !!flags.pressed })
     if (!r.point) fail(r.note)
     out(r.note)
   },

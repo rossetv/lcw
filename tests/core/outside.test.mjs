@@ -174,6 +174,24 @@ test('only the last two files with the person\'s words are kept, and every readi
   assert.deepEqual(fs.readdirSync(placeOf(w.who)).filter((f) => f.endsWith('.md')).sort(), ['1.reading.md', '3.file.md', '3.reading.md', '4.file.md', '4.reading.md'])
 })
 
+test('when a reader ends, the files old sessions\' readers were given are removed, and their readings stay', async () => {
+  const w = world()
+  const old = new Date(Date.now() - 4 * 24 * HOUR)
+  const put = (session, name, at) => {
+    const folder = placeOf({ sessionId: session })
+    fs.mkdirSync(folder, { recursive: true })
+    fs.writeFileSync(`${folder}/${name}`, 'x')
+    if (at) fs.utimesSync(`${folder}/${name}`, at, at)
+  }
+  for (const name of ['1.file.md', '1.reading.md', 'outside.json']) put('gone', name, old)
+  put('busy', '1.file.md')
+  fs.writeFileSync(`${w.home}/outside/stray`, 'not a folder')
+  await w.reading('Fine.')
+  assert.deepEqual(fs.readdirSync(placeOf({ sessionId: 'gone' })).sort(), ['1.reading.md', 'outside.json'])
+  assert.deepEqual(fs.readdirSync(placeOf({ sessionId: 'busy' })), ['1.file.md'])
+  assert.equal(w.record().checks[0].ok, true)
+})
+
 test('a judge of two sides is given what each says', async () => {
   const w = world()
   w.says('The first is right.')
