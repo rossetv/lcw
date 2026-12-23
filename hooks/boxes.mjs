@@ -201,7 +201,7 @@ export const awakeCheckWanted = (state, notices, dismissed) =>
 export const dismissKeys = (banner) => (String(banner.key) === banner.kind ? [banner.kind] : [banner.kind + ':' + banner.key])
 
 /** The boxes that wait on the person's choice: each occurrence rings the terminal once. */
-const RINGS = ['question', 'approve', 'mark', 'answer', 'whip']
+const RINGS = ['question', 'approve', 'mark', 'answer', 'whip', 'saidtwice']
 
 /**
  * What a box rings under, kind and occurrence; null for one that needs no choice (a mark box that offers only Wait, the
@@ -288,6 +288,7 @@ export function discussPrompt(root, cleanup, cleanupPath) {
  * - fill: the ask number Answer now (an ask's Other) puts in the prompt;
  * - fillText: the start of a reply that needs the person's words, put in the prompt before what is typed there, never sent;
  * - proxyQuotaChoice: saved in its host's notice file, only after its prompt was sent;
+ * - whipOffer: the answer to the offer of a Whip, for register.tsx to open one or remember Not now;
  * - dismiss: the box's occurrence is hidden for this session;
  * - toast: said at the end; 'output' says the last command's output, and a function what it makes of that output.
  * null when the box does not offer option. facts are those the box was chosen from; ctx: { root, sessionId, repoKey, cleanupPath }.
@@ -299,8 +300,21 @@ export function pressPlan(banner, option, facts, ctx) {
   const script = (name, ...args) => ({ argv: ['node', `${root}/scripts/${name}`, ...args] })
   const close = { dismiss: true }
   const run = facts?.run
+  // the mod opens the Whip, and keeps Not now for the reason it was offered
+  if (banner.kind === 'whipoffer') return { whipOffer: { answer: option, reason: banner.reason }, dismiss: true }
   if (option === 'later' || option === 'wait') return close
   switch (banner.kind) {
+    case 'saidtwice': {
+      // as the question box: Other only fills, and the box stays until the words they send are recorded
+      if (option === 'other') return { fillText: `Your call on ${banner.pointId} of the outside check: ` }
+      const steps = [lcw('outside', 'settle', banner.pointId, option)]
+      if (option === 'carry') return { steps, toast: 'Carrying on. That point is not raised again.', dismiss: true }
+      const text = `Stop that work. An outside check has said this twice (${banner.pointId}): ${quote(facts.saidTwice.text)} Stop it now, and tell me what you stopped.`
+      return {
+        steps, prompt: { text, asUser: true, consent: `Pressed "Stop that work" on LCW's box` },
+        promptFailed: 'LCW recorded it but could not send your reply. Type "stop that work" and press Enter.', dismiss: true,
+      }
+    }
     case 'proxyquota':
       if (option === 'setup' && !facts?.proxyQuota?.canSetup) return { toast: 'Wait until this session is idle, below its mark and no run is active, then press setup again.' }
       return { ...(option === 'setup' ? { prompt: { text: PROXY_QUOTA_TEXT, asUser: true, consent: 'Pressed Set up quota check' } } : {}), proxyQuotaChoice: { host: facts.proxyQuota.host, choice: option }, dismiss: true }

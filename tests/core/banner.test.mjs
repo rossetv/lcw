@@ -243,7 +243,7 @@ test('a sample of each approved box has the buttons the plan names, the first fi
   const want = {
     A1: ['now', 'later'], A2: ['ok'], B: ['ok'], D1: ['r90', 'r100', 'wait'], D1usd: ['r90', 'r100', 'wait'], K: ['r90', 'r100', 'wait'],
     K92: ['r100', 'wait'], E: ['fix', 'off', 'later'], F: ['resume', 'abandon', 'later'], H: ['ok', 'learn'], J: ['now', 'later'],
-    L: ['keep', 'later', 'never'], M: ['back', 'keep'], N: ['clean', 'discuss', 'later', 'never'], P: ['go1', 'but', 'else'],
+    L: ['keep', 'later', 'never'], M: ['back', 'keep'], N: ['clean', 'discuss', 'later', 'never'], P: ['go1', 'but', 'else'], Q: ['stop', 'carry', 'other'], R: ['start', 'later'],
   }
   assert.deepEqual(Object.keys(want).sort(), Object.keys(S).sort())
   for (const [name, options] of Object.entries(want)) {
@@ -587,4 +587,47 @@ test('where clicks do not reach the buttons, a box that asks says to type and th
   assert.doesNotMatch(update, /click|Type your reply/)
   assert.match(drawn(S.A1), /click · or ctrl\+x, Tab, Enter/)
   assert.doesNotMatch(bannerFor({ ...S.H, clicks: false }).lines.join(' '), /[Cc]lick/)
+})
+
+const WHIP_DOES = "The Whip watches all your sessions, calls out the ones wasting time and whips them back on track. It only calls you when they won't listen."
+const drawnText = (b) => bannerRows(b, 92).map((r) => r.map((s) => s.t).join('').replace(/[│╭╮╰╯─]/g, '').trim()).join(' ').replace(/\s+/g, ' ')
+
+test('a point made twice is put to the person in the words approved, with stopping the work recommended', () => {
+  const b = bannerFor(S.Q)
+  assert.deepEqual([b.kind, b.key], ['saidtwice', '20241120-export-csv:P4'])
+  assert.equal(b.title, 'An outside check has said this twice, and the work carries on:')
+  assert.deepEqual(b.lines, ['"Stop building questions. They told you to block the release and download another, not to ask them."'])
+  assert.deepEqual(b.options, [['stop', 'Stop that work'], ['carry', 'Carry on'], ['other', 'Other…']])
+  assert.equal(bannerRows(b, 92).flat().find((s) => s.bg === 'Fable').id, 'banner:saidtwice:stop')
+  assert.equal(bannerFor({ ...S.Q, dismissed: new Set(['saidtwice:' + b.key]) }), null)
+})
+
+test('the offer of a Whip says the approved words, for a long run or for several at work', () => {
+  const long = bannerFor(S.R)
+  assert.deepEqual([long.kind, long.key], ['whipoffer', 'long:20241120-export-csv'])
+  assert.equal(long.title, 'No Whip is running. Want to start one?')
+  assert.deepEqual(long.lines, ['This sweep looks like a long one. ' + WHIP_DOES])
+  assert.deepEqual(long.options, [['start', 'Start the Whip'], ['later', 'Not now']])
+  assert.match(drawnText(long), /No Whip is running/)
+  const several = bannerFor({ ...S.R, offer: { reason: 'several', runs: 4 } })
+  assert.deepEqual([several.key, several.lines], ['several', ['You have 4 sessions working. ' + WHIP_DOES]])
+  assert.match(bannerFor({ ...S.R, offer: { reason: 'long', shape: 'build' } }).lines[0], /^This run looks like a long one\. /)
+
+  const noTab = bannerFor({ ...S.R, offer: { ...S.R.offer, canOpen: false } })
+  assert.equal(noTab.lines.at(-1), 'To start it, type /whip in a spare tab.')
+  assert.deepEqual(noTab.options, [['later', 'Not now']])
+})
+
+test('a point made twice ranks below what the run waits on and above an offer; the offer of a Whip ranks last', () => {
+  const both = { ...S.Q, offer: S.R.offer, sleep: { canHold: true } }
+  assert.equal(kindOf(both), 'saidtwice')
+  assert.equal(kindOf({ ...both, run: { ...S.Q.run, asks: [{ n: 1, text: 'Which?', at: 1 }] } }), 'answer')
+  assert.equal(kindOf({ ...both, usage: { atMark: true, usedPercent: 80, markPercent: 75 }, run: { ...S.Q.run, status: 'paused', pausedReason: 'mark' } }), 'mark')
+  assert.equal(kindOf({ ...both, saidTwice: null }), 'awake')
+  assert.equal(kindOf({ ...S.R, sleep: { canHold: false }, billing: 'subscription' }), 'whipoffer')
+  const payg = { ...S.R, billing: 'payg' }
+  assert.equal(kindOf(payg), 'cap')
+  assert.equal(kindOf({ ...payg, capSet: true }), 'spend')
+  assert.equal(kindOf({ ...payg, capSet: true, spendCommandSet: true }), 'whipoffer')
+  assert.equal(kindOf({ ...payg, dismissed: new Set(['cap']) }), 'whipoffer')
 })

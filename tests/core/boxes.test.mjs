@@ -549,3 +549,36 @@ test("a press on the box of asks that hold nothing answers its own ask, not the 
   const plain = { ...facts, run: { ...run, asks: run.asks.map(({ options: _, recommend: __, ...a }) => a) } }
   assert.equal(pressPlan(bannerFor({ ...plain, dismissed: new Set(['answer:' + holds.key]) }), 'now', plain, CTX).fill, 2)
 })
+
+const twice = { now: NOW, run: runFact({ id: 'r1', name: 'export-csv', status: 'running', stage: 'Build' }), saidTwice: { id: 'P4', text: 'Stop building   questions.' } }
+
+test('Stop that work records it and sends the reply as the person; Carry on only records it', () => {
+  const stop = press(twice, 'stop')
+  assert.deepEqual(argvs(stop), ['outside settle P4 stop --session s1'])
+  assert.equal(stop.prompt.asUser, true)
+  assert.match(stop.prompt.text, /^Stop that work\..*P4.*"Stop building questions\."/)
+  assert.match(stop.prompt.consent, /Stop that work/)
+  assert.ok(stop.promptFailed)
+  const carry = press(twice, 'carry')
+  assert.deepEqual(argvs(carry), ['outside settle P4 carry --session s1'])
+  assert.equal(carry.prompt, undefined)
+  assert.equal(carry.dismiss, true)
+})
+
+test('Other on a point made twice only fills the prompt, and the box stays', () => {
+  const plan = press(twice, 'other')
+  assert.deepEqual(plan, { fillText: 'Your call on P4 of the outside check: ' })
+})
+
+test('the offer of a Whip hands the choice to the mod, and Not now keeps its reason', () => {
+  const facts = { offer: { reason: 'several', runs: 3 } }
+  assert.deepEqual(press(facts, 'start'), { whipOffer: { answer: 'start', reason: 'several' }, dismiss: true })
+  assert.deepEqual(press(facts, 'later'), { whipOffer: { answer: 'later', reason: 'several' }, dismiss: true })
+  assert.deepEqual(press({ offer: { reason: 'long', canOpen: false } }, 'later').whipOffer, { answer: 'later', reason: 'long' })
+  assert.equal(press(facts, 'stop'), null)
+})
+
+test('a point made twice rings the terminal, an offer does not', () => {
+  assert.equal(ringKey(bannerFor(twice)), 'saidtwice:r1:P4')
+  assert.equal(ringKey(bannerFor({ offer: { reason: 'several', runs: 3 } })), null)
+})
