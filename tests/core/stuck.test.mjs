@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { runningFor } from '../../lib/stuck.mjs'
+import { runningFor, marks } from '../../lib/stuck.mjs'
 
 const T0 = Date.parse('2026-01-05T08:00:00Z')
 const H = 3600e3
@@ -13,4 +13,88 @@ test('the running time leaves out the time paused, past and present, and stops w
   const still = ledger + line(6, 'paused (human)')
   assert.equal(runningFor({ createdAt: T0, status: 'paused', pausedAt: at(6) }, still, T0 + 10 * H), 4 * H)
   assert.equal(runningFor({ createdAt: T0, status: 'finished', finishedAt: T0 + 5 * H }, ledger, T0 + 90 * H), 3 * H)
+})
+
+const wave = (n, more = {}) => ({ n, status: 'running', stage: 'Ship', stageSince: T0, step: null, round: 0, ...more })
+const sweep = (waves, more = {}) => ({ shape: 'sweep', status: 'running', stage: 'Ship', createdAt: T0, asks: [], sweep: { waves }, ...more })
+// what a caller keeps of the marks it raised
+const kept = (list, seen = {}) => ({ ...seen, ...Object.fromEntries(list.map((m) => [m.key, { at: at(0), lasted: m.lasted }])) })
+const due = (state, h, { seen = {}, ledger = '' } = {}) => marks({ state, ledger, seen, now: T0 + h * H })
+const kinds = (list) => list.map((m) => `${m.wave ?? 'run'} ${m.kind}`)
+
+test('a landing is raised after an hour, once, and again when it has lasted twice as long', () => {
+  const state = sweep([wave(3)])
+  assert.deepEqual(due(state, 0.9), [])
+  const first = due(state, 70 / 60)
+  assert.equal(first[0].text, 'Wave 3 has been landing for 1 h 10.')
+  const seen = kept(first)
+  assert.deepEqual(due(state, 2.2, { seen }), [])
+  assert.deepEqual(kinds(due(state, 2.4, { seen })), ['3 landing'])
+})
+
+test('a wave that moves on starts afresh, and one in Build or Review is raised after three hours', () => {
+  const seen = kept(due(sweep([wave(1, { stage: 'Build' })]), 3.5))
+  const moved = sweep([wave(1, { stage: 'Review', stageSince: T0 + 4 * H })])
+  assert.deepEqual(due(moved, 6, { seen }).filter((m) => m.kind === 'staying'), [])
+  assert.deepEqual(kinds(due(moved, 7, { seen }).filter((m) => m.kind === 'staying')), ['1 staying'])
+  const again = sweep([wave(1, { stage: 'Build', stageSince: T0 + 10 * H })])
+  assert.ok(kinds(due(again, 13.1, { seen })).includes('1 staying'), 'back in Build is a new visit')
+})
+
+test('the fifth review round is raised, then the tenth', () => {
+  const on = (round, stage = 'Review') => sweep([wave(2, { stage, round, stageSince: T0 })])
+  assert.deepEqual(due(on(4), 1), [])
+  const first = due(on(5), 1)
+  assert.equal(first[0].text, 'Wave 2 is on its fifth review round.')
+  const seen = kept(first)
+  assert.deepEqual(due(on(9), 1, { seen }), [])
+  assert.deepEqual(kinds(due(on(10, 'Build'), 1, { seen })), ['2 rounds'])
+  assert.deepEqual(due(on(5, 'Ship'), 0.5), [], 'a wave that got through review is no longer going round')
+})
+
+test('a run is old at five hours, twenty, and then every further twenty-four', () => {
+  const state = { shape: 'build', status: 'running', stage: 'Plan', createdAt: T0, stageSince: T0 }
+  let seen = {}
+  const raised = []
+  for (let h = 1; h <= 70; h++) {
+    const list = due(state, h, { seen })
+    if (list.length) raised.push(h)
+    seen = kept(list, seen)
+  }
+  assert.deepEqual(raised, [5, 20, 44, 68])
+  assert.equal(due(state, 21)[0].text, 'This run has been going for 21 hours.')
+})
+
+test('time paused counts neither for a stage nor for the age of the run', () => {
+  const state = sweep([wave(1, { stage: 'Build' })])
+  const ledger = line(1, 'paused (human)') + line(4, 'resumed')
+  assert.deepEqual(due(state, 5.9, { ledger }), [])
+  assert.deepEqual(kinds(due(state, 6.1, { ledger })), ['1 staying'])
+})
+
+test('work that has said what it waits for is held until another wave moves', () => {
+  const state = sweep([wave(1, { waits: 'the made-up supplier' }), wave(2, { stage: 'Plan' })])
+  const said = line(1, 'wave 2 stage: Plan') + line(2, 'wave 1 waits: the made-up supplier')
+  assert.deepEqual(due(state, 4, { ledger: said }), [])
+  assert.deepEqual(due(state, 4, { ledger: said + line(3, 'wave 1 step: merging') }), [], 'its own moves do not count')
+  assert.deepEqual(kinds(due(state, 4, { ledger: said + line(3, 'wave 2 stage: Build') })), ['1 landing'])
+  const asked = sweep([wave(1), wave(2, { stage: 'Plan' })], { asks: [{ n: 1, wave: 1, at: T0 + 2 * H }] })
+  assert.deepEqual(due(asked, 4), [])
+  assert.deepEqual(kinds(due(asked, 4, { ledger: line(3, 'wave 2 shipped: done') })), ['1 landing'])
+  asked.asks[0].nowait = true
+  assert.deepEqual(kinds(due(asked, 4)), ['1 landing'], 'an ask that nothing waits on holds nothing')
+})
+
+test('nothing is raised for a run that is paused, over or with the person, nor for a shipped wave', () => {
+  for (const more of [{ status: 'paused' }, { status: 'stopped' }, { status: 'finished' }, { status: 'with-you' }, { stage: 'Charter' }]) {
+    assert.deepEqual(due(sweep([wave(1)], more), 30), [], JSON.stringify(more))
+  }
+  const shipped = sweep([wave(1, { status: 'shipped', tasks: [{ id: 'T1', status: 'running' }] }), wave(2, { status: 'queued' })])
+  assert.deepEqual(kinds(due(shipped, 30)), ['run old'])
+})
+
+test('a build is watched by its own stage', () => {
+  const state = { shape: 'build', status: 'running', stage: 'Ship', createdAt: T0, stageSince: T0, asks: [] }
+  assert.equal(due(state, 1.5)[0].text, 'This run has been landing for 1 h 30.')
+  assert.deepEqual(due({ ...state, asks: [{ n: 1, at: T0 }] }, 1.5), [])
 })
