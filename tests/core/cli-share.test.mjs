@@ -56,6 +56,12 @@ test('words typed in another session are shown whole and record nothing until th
   await passes(t, 'stage', 'Spec')
 })
 
+test('says how many messages the person sent after the one shown, as one may take it back', async () => {
+  const { t, session } = await world()
+  session('aaaa1111-other', [typed('you have my go for the export'), typed('no, leave that'), typed('and tidy the readme')])
+  assert.match(await passes(t, 'approval', '--from', 'aaaa1111', 'you have my go'), /they typed or pressed 2 more there/)
+})
+
 test('words quoted out of a "do not" come back with it', async () => {
   const { t, session } = await world()
   session('aaaa1111-other', [typed('Do not delete the old thumbnails folder'), typed('I do not say you have my go for this')])
