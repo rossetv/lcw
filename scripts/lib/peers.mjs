@@ -80,6 +80,8 @@ export function roomHint({ run, sessionId, now }) {
     const light = listRuns(path.dirname(run.dir))
       .map((other) => ({ ...other, load: loadOf(other.state) }))
       .filter(({ dir, state, load }) => path.basename(dir) !== path.basename(run.dir) && !['finished', 'stopped', 'paused'].includes(state.status)
+        // a run waiting on the person, or with nothing listed before its Build, is only not planned yet
+        && state.status !== 'with-you' && (load.total > 0 || ['Build', 'Review', 'Ship'].includes(state.stage))
         && load.total * 2 <= mine && drivenElsewhere(state, sessionId))
     if (!light.length) return ''
     const started = claudeStarts(processes())

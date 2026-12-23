@@ -224,7 +224,7 @@ test('adding work says once that another open run has room', async () => {
   try {
     const dir = `${t.dir}/../20260101-idle`
     fs.mkdirSync(dir)
-    fs.writeFileSync(`${dir}/state.json`, JSON.stringify({ id: '20260101-idle', title: 'Idle', status: 'running', createdAt: 1, driver: 'other', sessionName: 'Shop: Omar', tasks: [] }))
+    fs.writeFileSync(`${dir}/state.json`, JSON.stringify({ id: '20260101-idle', title: 'Idle', status: 'running', stage: 'Build', createdAt: 1, driver: 'other', sessionName: 'Shop: Omar', tasks: [] }))
     fs.writeFileSync(`${t.home}/sessions/other.json`, JSON.stringify({ claudePid: claude.pid }))
 
     const said = []
