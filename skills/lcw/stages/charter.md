@@ -40,7 +40,7 @@ Take the lines in this order, one at a time. While you ask a line, `lcw set heal
 | changes | the kinds of change allowed and not allowed, such as a new dependency, a schema change or a deleted file; in a public repository, whether a fix for a security hole may be published |
 | proof | what a finding needs before it counts; every finding needs a recipe (where it is, what input or situation shows it, what goes wrong, who it hurts), and the human may ask for more; where the goals are about what a person sees, how the product is run for the hunt (the repository's own stand-in with sample data, or the live site), in which browsers and at which sizes |
 | park | what is left for the human instead of being done; a decision only they can make is always parked |
-| stop | when the sweep ends; by default when a round's hunt finds nothing to fix; it may also name an earlier end, such as a number of waves or a share of the week |
+| stop | when the sweep ends; by default when a round's hunt finds nothing to fix and no wave is left to build; it may also name an earlier end, such as a number of waves or a share of the week |
 | waves | about how many fixes go in a full wave; propose it from the count, and say you size each wave as you go, down to a single small fix |
 | PRs | how the sweep's work reaches the default branch, whether Claude may merge, and what a check already failing on the default branch means |
 

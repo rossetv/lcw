@@ -75,6 +75,8 @@ test('an empty bypass reason is refused and changes nothing', async () => {
 
 test('a command that goes past a process refusal and then cannot work writes no bypass', async () => {
   const t = await planning()
+  fs.writeFileSync(`${t.dir}/charter.md`, '')
+  assert.match((await t.cli('stage', 'Hunt')).out, /charter\.md is empty.*--bypass/s)
   // a folder that is not the hunt's sits where the next round's worktree goes
   fs.mkdirSync(`${t.repo}/.claude/worktrees/tidy-latest`, { recursive: true })
   fs.writeFileSync(`${t.repo}/.claude/worktrees/tidy-latest/notes.txt`, 'mine\n')
@@ -128,8 +130,6 @@ test('refusals that are hard, or that come first, never give way to --bypass, na
       calls: [
         ['set', 'markPercent=95'], // the usage mark moves only on the person's words
         ['merge', '1'], // the charter chose no merging as it goes
-        ['wave', 'take'], ['wave', 'shipped'], // a worker may be committing to the wave
-        ['req', 'R1', 'pass'], // the sweep counts it parked
       ].map((c) => [...c, '--bypass', 'want it anyway']),
       after: (t) => {
         assert.equal(t.state().sweep.parked, 1)
@@ -194,6 +194,15 @@ test('a wave shipped past its stage and final checks is bypassed once per refusa
   assert.equal((await t.cli('wave', 'files')).code, 0)
   assert.equal((await t.cli('wave', 'take')).code, 0)
   assert.match(fs.readFileSync(`${/^worktree: (.+)$/m.exec(next.out)[1]}/b.txt`, 'utf8'), /fix/, 'the next wave holds the shipped work')
+})
+
+test('a wave in Ship with no final checks on record ships past that on one reason', async () => {
+  const t = await planning()
+  commit(t.wt, 'b.txt')
+  await t.cli('stage', 'Ship')
+  const r = await t.cli('wave', 'shipped', '--bypass', 'checked by hand')
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.wave().status, 'shipped')
 })
 
 test('a pull request GitHub shows merged is not replaced, even with --bypass', async () => {
