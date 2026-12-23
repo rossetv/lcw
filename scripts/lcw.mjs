@@ -1430,6 +1430,10 @@ const commands = {
     if (sub === 'take') {
       const wave = mustRun(waveOf(s) || fail('No wave is open. Nothing was changed.'))
       const wt = wave.worktree && fs.existsSync(wave.worktree) ? wave.worktree : fail(`Wave ${wave.n} has no worktree to merge in. Nothing was changed.`)
+      // with its .git file gone, git takes the folder for the main checkout's, and the merge would land on the branch there
+      let head = null
+      try { head = git(wt, 'symbolic-ref', '-q', 'HEAD') } catch {}
+      if (head !== `refs/heads/${wave.branch}`) fail(`${wt}, wave ${wave.n}'s worktree, is not on ${wave.branch}: git finds ${head?.replace('refs/heads/', '') ?? 'no branch'} there, so a merge would land in the wrong place. Its .git file may be missing. Nothing was changed.`)
       // the merge --abort below would throw away a resolution nobody has committed yet
       let merging = true
       try { git(wt, 'rev-parse', '-q', '--verify', 'MERGE_HEAD') } catch { merging = false }

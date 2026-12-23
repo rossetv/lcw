@@ -48,6 +48,17 @@ test('a wave that merged an older wave straight in shows only its own work, befo
   assert.equal(await shown(), 'g.txt')
 })
 
+test('a take-in refuses a worktree git no longer finds on the wave\'s branch, and merges nowhere', async () => {
+  const t = await overlapping()
+  commit(t.wt1, 'c.txt', 'review fix\n')
+  fs.rmSync(`${t.wt2}/.git`)
+  const main = git(t.repo, 'rev-parse', 'HEAD')
+  const r = await t.at(2, 'wave', 'take')
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /is not on lcw\/tidy-wave-2.*Nothing was changed/)
+  assert.equal(git(t.repo, 'rev-parse', 'HEAD'), main)
+})
+
 test('status names the wave an ask is about', async () => {
   const t = await twoOpen()
   await t.cli('ask', 'push needs your token', '--wave', '2')
