@@ -455,6 +455,7 @@ export async function readNow({ run, sessionId, n, killMs }) {
       if (reason != null) own.wandering = reason
       record.whole = { at: iso(at), line: `${ran < DAY ? `${Math.floor(ran / HOUR)} hours in` : `Day ${Math.floor(ran / DAY) + 1}`}: ${reason != null ? 'wandering. I told it to finish what is open and end.' : got.line}`, ran, n, wandering: reason }
     }
+    else if (own.kind === 'check' && !raised.length && record.whole?.wandering != null) record.whole = { ...record.whole, line: '', wandering: undefined } // `ran` stays, so the question is not asked again early
     // a caller that still waits prints it; one that was cut off gets it as any other reading
     if (!alive(own.waiter)) record.ready.push(n)
     note(run, record, entry.kind === 'check'
@@ -603,7 +604,7 @@ export function show({ run = null, sessionId, n } = {}) {
   }
   const lines = []
   if (s.off) lines.push(`No outside checks: ${s.off}.`)
-  if (s.whole) lines.push(untold(s) ? `${s.whole.line.split(':')[0]}: wandering, not handed over yet.` : s.whole.line)
+  if (s.whole?.line) lines.push(untold(s) ? `${s.whole.line.split(':')[0]}: wandering, not handed over yet.` : s.whole.line)
   if (s.whole?.wandering) lines.push(`  why: ${s.whole.wandering}`)
   let open = false
   for (const p of s.points) {

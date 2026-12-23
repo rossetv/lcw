@@ -253,6 +253,20 @@ test('a run found wandering reads as told so on its card, once the session has b
   }
 })
 
+test('the card stops saying wandering once a later check raises no point', async () => {
+  const w = world()
+  w.save({ createdAt: Date.now() - 6 * HOUR })
+  w.run.state = runAt(w.run.dir).state
+  await w.reading('Kites.\n\nRUN: wandering: glue.')
+  await w.reading('POINT: Drop the glue.')
+  assert.match(longRunLine(w.record()), /wandering/)
+  await w.reading('All makes sense.')
+  assert.equal(longRunLine(w.record()), null)
+  assert.doesNotMatch(show(w.who), /wandering|glue\.\n +why/)
+  await w.reading('Fine.')
+  assert.doesNotMatch(w.got().at(-1).input, /RUN:/)
+})
+
 test('a message of the person since the last check is new, though the ledger has not grown', async () => {
   const w = world()
   w.typed('sell kites in pairs')
