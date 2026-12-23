@@ -1480,7 +1480,7 @@ const commands = {
       // LCW merges nothing in such a sweep, but what was merged on GitHub has landed and is recorded
       const landed = w.waves.find((x) => x.n === n && !x.empty && !x.merged)
       if (landed && mergedOnGitHub(run, landed)) return recordLanded(run, w, landed)
-      fail(`The charter's pull request choice is ${PR_CHOICES[w.prs] ?? 'not made yet'}, not merged as it goes, so the sweep merges nothing. Nothing was changed.`)
+      fail(`The charter's pull request choice is ${PR_CHOICES[w.prs] ?? 'not made yet'}, not merged as it goes, so the sweep merges nothing. If the person asked to merge as it goes: lcw set sweep.prs=merged, then lcw merge ${n} again; a pull request merged by hand on GitHub is recorded with lcw merge ${n} --pr <number>. Nothing was changed.`)
     }
     const wave = w.waves.find((x) => x.n === n) || fail(`No wave ${n}. ${wavesOf(w, n)} Nothing was changed.`)
     if (wave.empty) fail(`Wave ${n} shipped with no commits, so it has no pull request to merge. Nothing was changed.`)
