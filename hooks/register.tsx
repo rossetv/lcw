@@ -1708,7 +1708,8 @@ async function outsidePass($: EngineInterface) {
 
 async function askCheck($: EngineInterface, run: Run, o: Outside, since: number, now: number) {
   const { triedAt = -Infinity, complaintAt, ms: workedMs } = o.kept
-  if (o.checking || (now >= triedAt && now - triedAt < AGAIN_MS)) return
+  // A complaint made since the last try does not wait either.
+  if (o.checking || (now >= triedAt && now - triedAt < AGAIN_MS && !(complaintAt! > triedAt))) return
   const s = run.state
   const ledgerBytes = (await folder($, run.runDir))?.get('ledger.md')?.size ?? 0
   const of = since + ':' + ledgerBytes

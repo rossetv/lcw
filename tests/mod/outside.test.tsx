@@ -101,11 +101,18 @@ test('two hours at work ask for a check once, and one that did not start is not 
 })
 
 test('a check asked for before a restart is asked for again only when 20 minutes have gone by', async ($, on) => {
-  const e = engine(on, { files: worked({ ms: 3 * HOUR, triedAt: NOW - 19 * MIN, complaintAt: NOW - 18 * MIN }) })
+  const e = engine(on, { files: worked({ ms: 3 * HOUR, triedAt: NOW - 19 * MIN, complaintAt: NOW - 20 * MIN }) })
   await start($)
   await e.clock.advance(45_000)
   expect(e.calls('outside', 'check').length).toBe(0)
   await e.clock.advance(30_000)
+  expect(e.calls('outside', 'check').length).toBe(1)
+})
+
+test('a complaint made after a check was asked for asks for one without waiting', async ($, on) => {
+  const e = engine(on, { files: worked({ triedAt: NOW - 5 * MIN, complaintAt: NOW - MIN }) })
+  await start($)
+  await e.clock.advance(45_000)
   expect(e.calls('outside', 'check').length).toBe(1)
 })
 
