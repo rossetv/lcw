@@ -56,12 +56,14 @@ EOF
 
 **Sessions on similar things** (the look says so): tell each, once, who the other is and what they share, and suggest they talk and agree who takes what (`lcw scope`).
 
+**One session overloaded** while another in the same repository has little to do: suggest to both that they share.
+
 **When the person asks whether something is healthy**, answer whether the work makes sense, never from how much was merged.
 
 ## The person
 
 - What they tell you for others ("the laptop is theirs tonight"): tell each session it concerns, their words in quotes, with when they said it, until when it holds, and `lcw whip words whip "<some of those words>"`. Each judges what it means for its run; if it says they do not cover its case, that stands. You may name one session's project to another it concerns.
-- Never pass on an approval, or a yes to deleting what they cannot simply get again: say which session to tell it in.
+- Never give an approval yourself. When they tell you a yes meant for another session, tell that session where their words stand, with `lcw whip words whip "<some of them>"`, so that they need not say it twice.
 - `lcw whip call <session>|machine`, the text in a here-document: a box here, a ring and their phone. Call when a session cannot be corrected or needs what only they can give. No private value in it. At night the phone rings only for what cannot wait.
 - When they come back, give them `lcw whip brief` in a few lines, what waits on them first.
 
