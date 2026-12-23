@@ -2336,15 +2336,18 @@ async function checkNow({ another, ...who }) {
   out(said, '', outside.show(who))
 }
 
-/** Records, as `lcw merge <wave> --pr <pr>` would, a merge the look found on GitHub, and says what that says. */
+/** Records a merge the look found on GitHub. Nobody asked for that look, so it retargets no pull request and deletes no branch. */
 function recordMerge(run, { wave, pr }) {
   try {
     withLock(run.dir, () => {
       run.state = loadState(run.paths)
       held = run
-      rest = [String(wave)]
       flags.pr = String(pr)
-      commands.merge()
+      const w = sweepOnly(run)
+      const landed = w.waves.find((x) => x.n === wave && !x.merged)
+      if (!landed) return
+      recordLanded(run, w, landed)
+      if (w.prs === 'merged') out(`The remote branch ${landed.branch} is left; a pull request based on it has to be moved onto the target branch by hand (gh pr edit <number> --base <branch>).`)
     })
   } catch (e) {
     out(`wave ${wave}: GitHub shows #${pr} merged, and it could not be recorded: ${e.message}`)
