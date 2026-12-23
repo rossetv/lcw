@@ -1,15 +1,90 @@
+import path from 'node:path'
+import { repoKey, runsDir } from '../../lib/key.mjs'
+import { listRuns } from './runs.mjs'
+import { home } from './store.mjs'
+
+/** What to do about the others' areas; `settle` is false where the words around it already say how to settle an overlap. */
+export const howToShare = (settle = true) => `Say your own area before you build (lcw scope "<area>"),${settle ? ' settle an overlap by talking to that session,' : ''} and hand over or agree when the person asks you for something in another's area.`
+
+/** Another session's words, quoted and cut so that they cannot read as LCW's own. */
+export const quoted = (text, max = 60) => {
+  const all = [...String(text).replace(/[\s\p{Cc}]+/gu, ' ').replaceAll('"', "'").trim()]
+  return `"${all.length > max ? `${all.slice(0, max - 1).join('')}…` : all.join('')}"`
+}
+
+const oneLine = (text) => String(text ?? '').replace(/[\s\p{Cc}]+/gu, ' ').trim()
+const strings = (list) => (Array.isArray(list) ? list.filter((x) => typeof x === 'string') : [])
+
+/** The id of the run of this repository named by id or name, else the words as given. */
+const runNamed = (repoRoot, said) => {
+  if (!repoRoot) return said
+  const runs = listRuns(runsDir(home(), repoKey(repoRoot))).map((r) => ({ id: path.basename(r.dir), ...r.state }))
+  const open = (r) => r.status !== 'finished' && r.status !== 'stopped'
+  const named = runs.find((r) => r.id === said) ?? runs.find((r) => r.name === said && open(r)) ?? runs.find((r) => r.name === said)
+  return named?.id ?? said
+}
+
+/** For lcw's change(): the ledger's words, and the run's area set in its state. */
 export function scopeChange({ area, folders, with: agreed }) {
-  return { note: `scope: ${area}`, apply(state) { state.scope = { area, folders: [], since: new Date().toISOString(), with: [] } } }
+  const said = oneLine(area)
+  const dirs = String(folders ?? '').split(',').map(oneLine).filter(Boolean)
+  const other = oneLine(agreed)
+  return {
+    note: `scope: ${said}${dirs.length ? ` (folders ${dirs.join(', ')})` : ''}${other ? `, agreed with ${other}` : ''}`,
+    apply(state) {
+      // an agreement was about the area it was made for, so a changed area starts afresh
+      const same = state.scope?.area === said ? state.scope : null
+      const before = strings(same?.with)
+      const run = other && runNamed(state.repoRoot, other)
+      state.scope = {
+        area: said,
+        folders: dirs.length ? dirs : strings(same?.folders),
+        since: same?.since ?? new Date().toISOString(),
+        with: run && !before.includes(run) ? [...before, run] : before,
+      }
+    },
+  }
 }
 
 export function scopeEnd() {
   return { note: 'scope done', apply(state) { state.scope = null } }
 }
 
-export function scopesIn(repoKey, exceptRunId) {
-  return []
+/** One run's area in words, for a line about it; `mine` is the id of the run that reads it. */
+export function areaSaid(scope, mine) {
+  if (!scope?.area) return 'has not said its area'
+  const { area, folders, since, with: agreed } = scope
+  return [
+    `${quoted(area, 120)}${strings(folders).length ? ` (folders ${quoted(strings(folders).join(', '), 80).slice(1, -1)})` : ''}`,
+    typeof since === 'string' && `since ${since.slice(0, 16).replace('T', ' ')} UTC`,
+    strings(agreed).length && `agreed with ${strings(agreed).map((id) => (id === mine ? 'yours' : id)).join(', ')}`,
+  ].filter(Boolean).join(', ')
 }
 
-export function scopeLines(repoKey, exceptRunId) {
-  return ''
+/** The open runs of a repository and what each holds (area null where it has not said). */
+export function scopesIn(key, exceptRunId) {
+  return listRuns(runsDir(home(), key)).flatMap(({ dir, state }) => {
+    const run = path.basename(dir)
+    if (run === exceptRunId || state.status === 'finished' || state.status === 'stopped') return []
+    const scope = typeof state.scope?.area === 'string' && oneLine(state.scope.area) ? state.scope : null
+    return [{
+      run, title: String(state.title ?? run), paused: state.status === 'paused',
+      area: scope?.area ?? null, folders: strings(scope?.folders), since: scope?.since ?? null, with: strings(scope?.with),
+    }]
+  })
+}
+
+/** What a session is told about the other open runs' areas; '' when there is no other. */
+export function scopeLines(key, exceptRunId) {
+  try {
+    const others = scopesIn(key, exceptRunId)
+    if (!others.length) return ''
+    return [
+      'Areas of the other open runs in this repository (agreements, not locks):',
+      ...others.map((s) => `- ${s.run} ${quoted(s.title, 40)}${s.paused ? ', paused' : ''}: ${areaSaid(s, exceptRunId)}`),
+      howToShare(),
+    ].join('\n')
+  } catch {
+    return ''
+  }
 }

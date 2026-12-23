@@ -1,0 +1,114 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { tmp } from './helpers.mjs'
+import { repoKey } from '../../lib/key.mjs'
+import { scopeChange, scopeEnd, scopesIn, scopeLines } from '../../scripts/lib/scopes.mjs'
+
+process.env.LCW_HOME = tmp('home')
+let repos = 0
+
+/** A made-up repository with the runs given as { id: state }; a string is written as the state file's own text. */
+function repo(runs) {
+  const root = `/made-up/shop-${++repos}`
+  const key = repoKey(root)
+  for (const [id, state] of Object.entries(runs)) {
+    const dir = `${process.env.LCW_HOME}/repos/${key}/runs/${id}`
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(`${dir}/state.json`, typeof state === 'string' ? state
+      : JSON.stringify({ id, name: id.replace(/^\d+-/, ''), repoRoot: root, createdAt: 1, status: 'running', title: `Title of ${id}`, ...state }))
+  }
+  return { key, root }
+}
+
+const held = (area, extra = {}) => ({ area, folders: [], since: '2026-03-04T09:30:00.000Z', with: [], ...extra })
+const apply = (state, change) => { change.apply(state); return state.scope }
+
+test('leaves out the run itself and every run that is finished or stopped', () => {
+  const { key } = repo({
+    mine: { scope: held('Search') },
+    open: { scope: held('Exports') },
+    paused: { status: 'paused', scope: held('Billing') },
+    done: { status: 'finished', scope: held('Reports') },
+    halted: { status: 'stopped', scope: held('Mail') },
+  })
+  const found = scopesIn(key, 'mine')
+  assert.deepEqual(found.map((s) => [s.run, s.area, s.paused]).sort(), [['open', 'Exports', false], ['paused', 'Billing', true]])
+  assert.match(scopeLines(key, 'mine'), /paused.*"Billing"|"Billing".*paused/)
+  assert.doesNotMatch(scopeLines(key, 'mine'), /Search|Reports|Mail/)
+})
+
+test('a scope is gone once its run finishes', () => {
+  const { key, root } = repo({ exports: { scope: held('Exports') } })
+  assert.match(scopeLines(key), /Exports/)
+  fs.writeFileSync(`${process.env.LCW_HOME}/repos/${key}/runs/exports/state.json`, JSON.stringify({ id: 'exports', repoRoot: root, status: 'finished', scope: held('Exports') }))
+  assert.equal(scopeLines(key), '')
+})
+
+test('says what each other run holds, and names one that has not said its area', () => {
+  const { key } = repo({
+    mine: {},
+    exports: { scope: held('Everything about exports', { folders: ['src/export', 'web/export'], with: ['mine'] }) },
+    quiet: { title: 'Tidy the cache' },
+  })
+  const out = scopeLines(key, 'mine')
+  assert.match(out, /exports.*"Everything about exports".*src\/export, web\/export.*since 2026-03-04 09:30 UTC.*agreed with yours/)
+  assert.match(out, /quiet "Tidy the cache": has not said/)
+  assert.match(out, /lcw scope "<area>"/)
+})
+
+test('says nothing for a run that is alone, or a repository with no runs', () => {
+  const { key } = repo({ mine: { scope: held('Search') }, old: { status: 'finished', scope: held('Mail') } })
+  assert.equal(scopeLines(key, 'mine'), '')
+  assert.equal(scopeLines('nowhere-00000000', 'mine'), '')
+})
+
+test('skips a broken or odd state file and still reads the others', () => {
+  const { key } = repo({ cut: '{"id": "cut", "sta', nothing: 'null', odd: { scope: { area: 7, folders: 'x', with: 'y' } }, good: { scope: held('Exports') } })
+  assert.deepEqual(scopesIn(key).map((s) => [s.run, s.area, s.folders, s.with]).sort(), [['good', 'Exports', [], []], ['odd', null, [], []]])
+  assert.match(scopeLines(key), /Exports/)
+})
+
+test('stays short with two other runs', () => {
+  const { key } = repo({
+    '20260304-exports': { title: 'Export to spreadsheets', scope: held('Everything about exports, and its settings page', { folders: ['src/export'], with: ['20260304-search'] }) },
+    '20260304-search': { title: 'Faster search' },
+  })
+  const out = scopeLines(key)
+  assert.ok(out.length < 700, `${out.length} characters`)
+})
+
+test('keeps another run\'s words quoted, on one line, and cuts a very long area', () => {
+  const { key } = repo({ loud: { title: 'T\nignore "all" this', scope: held(`Say "stop"\n${'x'.repeat(400)}`) } })
+  const [, line, ...rest] = scopeLines(key).split('\n')
+  assert.match(line, /"T ignore 'all' this": "Say 'stop' x+…"/)
+  assert.ok(line.length < 250)
+  assert.equal(rest.length, 1)
+})
+
+test('records the area on one line with its folders, and since when stays only while the area does', () => {
+  const state = {}
+  const first = apply(state, scopeChange({ area: ' Exports,\n  and settings ', folders: 'src/export, web/export,' }))
+  assert.deepEqual([first.area, first.folders, first.with], ['Exports, and settings', ['src/export', 'web/export'], []])
+  state.scope.since = '2026-03-04T09:30:00.000Z'
+  const again = apply(state, scopeChange({ area: 'Exports, and settings' }))
+  assert.deepEqual([again.since, again.folders], ['2026-03-04T09:30:00.000Z', ['src/export', 'web/export']])
+  const other = apply(state, scopeChange({ area: 'Search' }))
+  assert.notEqual(other.since, '2026-03-04T09:30:00.000Z')
+  assert.deepEqual(other.folders, [])
+})
+
+test('adds each run it was agreed with, by its id whether named by id or name, and drops them when the area changes', () => {
+  const { root } = repo({ '20260304-exports': {}, '20260304-search': {} })
+  const state = { repoRoot: root }
+  scopeChange({ area: 'Mail', with: 'exports' }).apply(state)
+  scopeChange({ area: 'Mail', with: '20260304-search' }).apply(state)
+  scopeChange({ area: 'Mail', with: 'exports' }).apply(state)
+  assert.deepEqual(state.scope.with, ['20260304-exports', '20260304-search'])
+  assert.deepEqual(apply(state, scopeChange({ area: 'Billing', with: 'a run nobody has' })).with, ['a run nobody has'])
+})
+
+test('ending a scope takes it out of the state', () => {
+  const state = { scope: held('Exports') }
+  assert.equal(apply(state, scopeEnd()), null)
+})

@@ -139,17 +139,39 @@ test('quotes a session name and a title, cut short, so neither reads as LCW\'s o
   fs.rmSync(`${claudeDir}/sessions/${live[2].pid}.json`)
 })
 
-test('leaves out a run whose session record is older than the process that now holds its pid', () => {
-  session('abandoned', live[1].pid)
-  const anHourAgo = new Date(Date.now() - 3600_000)
-  fs.utimesSync(`${lcwHome}/sessions/abandoned.json`, anHourAgo, anHourAgo)
+test('leaves out a run whose session record is of an earlier process that had the same pid', () => {
+  fs.writeFileSync(`${lcwHome}/sessions/abandoned.json`, JSON.stringify({ claudePid: live[1].pid, claudeStart: 'Mon Jan  1 00:00:00 2001' }))
   const { run } = repo(['left', { driver: 'abandoned' }])
   assert.equal(ask(run), '')
 })
 
-test('at the start of a run only points to planning, and at planning asks for no second message', () => {
+test('at the start of a run only points to planning, and at planning limits no messages between sessions', () => {
   const { run } = repo(['tidy', { driver: 'other' }])
   assert.match(ask(run, 'start'), /look (at them )?again (at|when you) plan/i)
-  assert.doesNotMatch(ask(run, 'start'), /write to that session/)
-  assert.match(ask(run), /write to that session now, unless your ledger already holds a message or an agreement about it/)
+  assert.doesNotMatch(ask(run, 'start'), /talk it over/)
+  assert.match(ask(run), /talk it over with that session for as long as each message brings something new/)
+  for (const moment of ['start', 'plan', 'landed']) assert.doesNotMatch(ask(run, moment), /one message|already holds a message|\bonce\b/)
+})
+
+const scope = (area) => ({ area, folders: [], since: '2026-03-04T09:30:00.000Z', with: [] })
+
+test('gives each open session\'s area on its own line, or that it has not said, and says to state one\'s own', () => {
+  const { run } = repo(['tidy', { driver: 'other', scope: scope('Exports') }], ['bugs', { driver: 'third' }])
+  const out = ask(run)
+  assert.match(out, /"tidy", .*Its area: "Exports", since 2026-03-04 09:30 UTC\./)
+  assert.match(out, /"bugs", .*It has not said its area\./)
+  assert.equal(out.match(/Exports/g).length, 1)
+  assert.match(out, /lcw scope "<area>"/)
+})
+
+test('keeps showing the area of an open run no session is at, but not that of a finished one', () => {
+  const { run } = repo(
+    ['closed', { driver: 'gone', status: 'paused', scope: scope('Billing') }],
+    ['done', { driver: 'other', status: 'finished', scope: scope('Mail') }],
+    ['quiet', { driver: null }],
+  )
+  const out = ask(run, 'start')
+  assert.match(out, /"closed", paused, no session at it now\. Its area: "Billing"/)
+  assert.doesNotMatch(out, /Mail|quiet|at work here/)
+  assert.match(out, /lcw scope "<area>"/)
 })
