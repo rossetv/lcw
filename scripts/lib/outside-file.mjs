@@ -495,6 +495,8 @@ function commands(files, since) {
   const named = new Map() // a file's path, to the number of briefs that name it
   let briefs = 0
   for (const file of files.flatMap((f) => filesUnder(`${f.slice(0, -6)}/subagents`))) {
+    // a transcript not written to in the window holds no brief given in it
+    try { if (fs.statSync(file).mtimeMs < since) continue } catch { continue }
     const brief = briefOf(file)
     if (!brief || !(brief.at >= since)) continue
     briefs++
