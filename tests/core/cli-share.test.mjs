@@ -18,10 +18,10 @@ async function world() {
     fs.writeFileSync(`${config}/projects/shop/${id}.jsonl`, rows.map((r) => `${JSON.stringify({ cwd, ...r })}\n`).join(''))
   }
   /** Another run of the repository, which put its approval box up in the session. */
-  const otherRun = (id, driver, asked = 'approval asked (mend the export)') => {
+  const otherRun = (id, driver, asked = 'approval asked (mend the export)', at = '2026-03-01T09:50:00.000Z') => {
     fs.mkdirSync(`${t.dir}/../${id}`)
     fs.writeFileSync(`${t.dir}/../${id}/state.json`, JSON.stringify({ id, title: `Run ${id}`, status: 'finished', createdAt: 1, driver, tasks: [] }))
-    fs.writeFileSync(`${t.dir}/../${id}/ledger.md`, `- 2026-03-01T09:50:00.000Z ${asked}\n- 2026-03-01T10:01:00.000Z stage: Spec\n`)
+    fs.writeFileSync(`${t.dir}/../${id}/ledger.md`, `- ${at} ${asked}\n- 2026-03-01T10:01:00.000Z stage: Spec\n`)
   }
   return { t, config, session, otherRun, ledger: () => fs.readFileSync(`${t.dir}/ledger.md`, 'utf8') }
 }
@@ -115,6 +115,26 @@ test('an answer counts with its question, and a Go with the run whose approval b
   assert.match(ledger(), /pressed in another session: "Go", to the question ".*Run export.*", for: "the export"/)
   session('dddd4444-other', [button('Something else')])
   await refuses(t, 'dddd4444', 'something else')
+})
+
+test('a Go is never shown as the answer to a box of a run another session drives', async () => {
+  const { t, session, otherRun } = await world()
+  session('dddd4444-other', [button('Go')])
+  otherRun('billing', 'someone-else', 'approval asked (send the bills)', '2026-03-01T07:00:00.000Z')
+  await refuses(t, 'dddd4444', 'go')
+  otherRun('mail', 'dddd4444-other', 'approval asked (sort the mail)', '2026-02-28T04:00:00.000Z')
+  const shown = await passes(t, 'approval', '--from', 'dddd4444', 'go')
+  assert.match(shown, /Run mail.*sort the mail/)
+  assert.doesNotMatch(shown, /billing|bills/)
+})
+
+test('a Go pressed before a /clear, which gave the run a new session, still shows its box', async () => {
+  const { t, session, otherRun } = await world()
+  session('dddd4444-other', [button('Go')])
+  otherRun('mail', 'after-the-clear')
+  otherRun('billing', 'someone-else')
+  fs.writeFileSync(`${t.home}/sessions/dddd4444-other.json`, JSON.stringify({ runDir: fs.realpathSync(`${t.dir}/../mail`) }))
+  assert.match(await passes(t, 'approval', '--from', 'dddd4444', 'go'), /Run mail/)
 })
 
 test('of a long message the ledger keeps the part round the quote, and says it was shortened', async () => {

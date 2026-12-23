@@ -159,24 +159,25 @@ const saysNothing = (text) => {
 const REFUSED = /^\s*(?:(?:no|nope|nah)(?:\s+thanks?(?:\s+you)?)?|not (?:now|yet)|never|cancel|stop|wait|later|something else|none of (?:these|them|those))\s*[.!]*\s*$/i
 const refused = ({ text, pressed }) => REFUSED.test(text) || (pressed && /^\s*(?:no|nope|nah)\s*[,.:;!(–—-]/i.test(text))
 
-const ASK_OPEN_MS = 24 * 3600_000
-
-/** The run whose approval box held this button when the session pressed it, as { title, asked }, from the runs' ledgers; null when that cannot be told. */
+/**
+ * The approval box that held this button when the session pressed it, as { title, asked }, from the ledgers of the runs
+ * that session drives or is still bound to, as after a /clear; null when that cannot be told.
+ */
 function approvalBox(root, session, said) {
+  const bound = readJson(sessionFile(home(), session))?.runDir
   const held = []
   for (const { dir, state } of listRuns(runsDir(home(), repoKey(root)))) {
+    if (state.driver !== session && !(bound && path.resolve(bound) === path.resolve(dir))) continue
     let asked = null
     for (const line of (readText(`${dir}/ledger.md`) ?? '').split('\n')) {
-      const [, at, what] = /^- (\S+) (approval asked.*|approved by the person's own words.*|stage: .*)$/.exec(line) ?? []
+      const [, at, what] = /^- (\S+) (approval asked.*|approved by the person's own words.*|stage: .*|(?:stopped|finished|abandoned)\b.*)$/.exec(line) ?? []
       if (!at || Date.parse(at) > said.at) continue
-      asked = what.startsWith('approval asked') ? { at: Date.parse(at), what: what.slice('approval asked'.length).replace(/^: /, '').trim() } : null
+      asked = what.startsWith('approval asked') ? what.slice('approval asked'.length).replace(/^: /, '').trim() : null
     }
     // with no labels given the box has one button, Go
-    const offered = asked && said.at - asked.at < ASK_OPEN_MS && (asked.what && !asked.what.startsWith('(') ? asked.what.includes(said.text) : said.text === 'Go')
-    if (offered) held.push({ title: String(state.title ?? state.id), asked: asked.what, own: state.driver === session })
+    if (asked !== null && (asked && !asked.startsWith('(') ? asked.includes(said.text) : said.text === 'Go')) held.push({ title: String(state.title ?? state.id), asked })
   }
-  const own = held.filter((one) => one.own)
-  return own.length === 1 ? own[0] : held.length === 1 ? held[0] : null
+  return held.length === 1 ? held[0] : null
 }
 
 /** What keeps words of the person from approving work, or null; a press on an approval box gets the question of that box. */
