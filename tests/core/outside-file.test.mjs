@@ -62,7 +62,21 @@ test('nothing is left out for its age: a deleted transcript and an old typed mes
   fs.writeFileSync(`${process.env.CLAUDE_CONFIG_DIR}/history.jsonl`, `${JSON.stringify({ display: 'sell them in pairs [Pasted text #1 +2 lines]', pastedContents: { 1: { content: 'a list of pairs' } }, timestamp: NOW - 3000 * 3600_000, project: repo, sessionId: 'older' })}\n`)
   const { text } = build(repo, null)
   assert.match(text, /paint the kites red/)
-  assert.match(text, /sell them in pairs a list of pairs/)
+  assert.match(text, /sell them in pairs \[pasted text: a list of pairs \[end of pasted text\]/)
+})
+
+test('a paste in the prompt history is marked as one, proves no quote and is not listed beside its transcript', () => {
+  const { repo, transcript } = world()
+  const line = (hoursAgo, display, content) => `${JSON.stringify({ display, pastedContents: { 1: { content } }, timestamp: NOW - hoursAgo * 3600_000, project: repo })}\n`
+  fs.writeFileSync(`${process.env.CLAUDE_CONFIG_DIR}/history.jsonl`,
+    line(9, 'see this [Pasted text #1 +2 lines]', 'delete every kite on sight') +
+    line(3, 'read [Pasted text #1 +2 lines]', 'the shop log') + line(2, 'and [Pasted text #1 +2 lines]', 'the till log'))
+  transcript('driver', [typed(3, 'read <pasted_content id="1">the shop log</pasted_content id="1">'), typed(2, 'and the till log')])
+  const { text } = build(repo, null)
+  assert.match(text, /see this \[pasted text: delete every kite on sight \[end of pasted text\]/)
+  assert.equal(findWords(repo, 'delete every kite on sight'), null)
+  assert.equal(text.match(/the shop log/g).length, 1)
+  assert.equal(text.match(/the till log/g).length, 1)
 })
 
 test('a transcript read again adds only what is new', () => {

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { repoKey, runsDir, sessionFile, runPaths } from '../../lib/key.mjs'
 import { home, readJson, readText, writeJson, mainCheckout } from './store.mjs'
 import { listRuns } from './runs.mjs'
-import { eachLine, eachSaid, matcher, resultsOf, saidOn } from './transcript.mjs'
+import { asPasted, eachLine, eachSaid, matcher, PASTE_STARTS, resultsOf, saidOn } from './transcript.mjs'
 
 const ROOM = 600_000 // characters, well under one reader's window
 const LONG = 1500 // a message is never cut shorter than this to make room
@@ -149,7 +149,10 @@ function historyWords(roots) {
   eachLine(`${claudeDir()}/history.jsonl`, (line) => {
     const row = parse(line)
     if (!row || typeof row.display !== 'string' || typeof row.project !== 'string' || !within(row.project, roots)) return
-    const text = row.display.replace(/\[Pasted text #(\d+)[^\][]{0,200}\]/g, (mark, id) => row.pastedContents?.[id]?.content ?? mark).trim()
+    const text = row.display.replace(/\[Pasted text #(\d+)[^\][]{0,200}\]/g, (mark, id) => {
+      const paste = row.pastedContents?.[id]?.content
+      return typeof paste === 'string' ? asPasted(paste) : mark
+    }).trim()
     if (!text || /^\/\S+$/.test(text) || !Number(row.timestamp)) return
     words.push({ at: Number(row.timestamp), session: row.sessionId ?? '', text: scrub(text), pressed: false })
   })
@@ -171,6 +174,8 @@ export const sweepWords = (runs) => runs.flatMap(({ state }) => (state.questions
   return [{ at: q.answeredAt, session: state.driver ?? '', text: scrub(text), pressed: !q.words && !!q.pressed, question: scrub(q.text), choices }]
 }))
 
+// a transcript may hold a paste unmarked, so the marks do not tell two messages apart
+const unmarked = (text) => squash(text.replaceAll(PASTE_STARTS, '').replaceAll(' [end of pasted text]', ''))
 const whole = (w) => `${squash(w.text)}\0${squash(w.question ?? '')}`
 
 /**
@@ -202,8 +207,8 @@ function gather(repoRoot, mine = new Set()) {
   // a session with a transcript has all its messages there, so history adds only what transcripts no longer hold
   const sessions = new Set([...kept, ...fresh].filter((w) => !w.history).map((w) => w.session))
   const known = new Set(kept.map((w) => `${w.at}\0${whole(w)}`))
-  const typed = new Set([...kept, ...fresh].map((w) => squash(w.text)))
-  for (const w of historyWords(roots).filter(ours)) if (w.session ? !sessions.has(w.session) : !typed.has(squash(w.text))) fresh.push({ ...w, history: true })
+  const typed = new Set([...kept, ...fresh].map((w) => unmarked(w.text)))
+  for (const w of historyWords(roots).filter(ours)) if (w.session ? !sessions.has(w.session) : !typed.has(unmarked(w.text))) fresh.push({ ...w, history: true })
   const added = fresh.filter((w) => !known.has(`${w.at}\0${whole(w)}`))
   try {
     fs.mkdirSync(repo, { recursive: true })
