@@ -1377,6 +1377,13 @@ const commands = {
           if (late) goAhead(late)
         }
       }
+      // checks recorded while an earlier wave stood in Ship say nothing of what it does once sent back
+      const sentBack = () => {
+        if (independent(s)) return
+        for (const { x } of carriedBy(s, wave, tipOf(s, wave))) {
+          if (x.stage !== 'Ship' && !(x.checked && !sinceChecks(s, x))) goAhead(`Wave ${x.n} is in ${x.stage} now, so its later fixes are not in what was checked of wave ${wave.n}.`)
+        }
+      }
       // what a commit named with --at lacks of the wave, said while the checks can still be run again
       let missing = null
       if (step === 'final checks') {
@@ -1395,7 +1402,10 @@ const commands = {
         }
         // the commit final checks recorded stays on record while the wave's closures are checked, which comes after them when they started in Review
         if (lost) block(notOnRecord(wave))
-        else if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked) ({ checked, covered = null } = wave)
+        else if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked) {
+          ({ checked, covered = null } = wave)
+          sentBack()
+        }
         else if (!gone) {
           inOrder('merge goes')
           // a wave with nothing of its own beyond what it took in sits on the head the wave before it was checked on
