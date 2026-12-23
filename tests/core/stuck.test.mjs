@@ -158,3 +158,29 @@ test('a broken stuck.json is started again', () => {
     assert.equal(file().marks.length, 1)
   }
 })
+
+test('a shipped wave is still landing until merged, where the sweep merges as it goes', () => {
+  const shipped = (more = {}, prs = 'merged') => {
+    const state = sweep([wave(1, { status: 'shipped', merged: false, pr: 7, ...more })])
+    state.sweep.prs = prs
+    return state
+  }
+  assert.equal(due(shipped(), 70 / 60)[0].text, 'Wave 1 has been landing for 1 h 10.')
+  const older = shipped({ stageSince: undefined })
+  assert.equal(due(older, 2, { ledger: line(0.5, 'wave 1 stage: Ship') })[0].text, 'Wave 1 has been landing for 1 h 30.')
+  for (const over of [shipped({}, 'end'), shipped({ merged: true }), shipped({ empty: true })]) assert.deepEqual(due(over, 70 / 60), [])
+})
+
+test('GitHub is asked about a shipped wave, and a merge there is reported', () => {
+  const { run, tip } = landingRun({ pr: 7 })
+  run.state.sweep.prs = 'merged'
+  Object.assign(run.state.sweep.waves[0], { status: 'shipped', merged: false })
+  assert.deepEqual(look({ run, now: T0 + 70 / 60 * H, gh: github(mergedInto('main', tip)).gh }), { marks: [], merged: [{ wave: 1, pr: 7 }] })
+})
+
+test('a wave is called by its first fix, cut on a word, and how many more it holds', () => {
+  const named = (...names) => due(sweep([wave(3, { requirements: names.map((name) => ({ name })) })]), 70 / 60)[0].text
+  assert.equal(named('Exports by email', 'b', 'c'), 'Wave 3 (Exports by email, and 2 more) has been landing for 1 h 10.')
+  assert.equal(named('Send the made up monthly report to every made up reader by email on time'),
+    'Wave 3 (Send the made up monthly report to every made up reader by…) has been landing for 1 h 10.')
+})
