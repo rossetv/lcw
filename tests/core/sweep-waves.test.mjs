@@ -190,7 +190,10 @@ test('merged as it goes, waves are cut from the sweep\'s branch and are reviewed
   await ok('stage', 'Ship', '--wave', '1')
   await ok('stage', 'Ship', '--wave', '2')
   await ok('wave', 'step', 'final checks', '--wave', '2')
-  await ok('wave', 'step', 'merging', '--wave', '2')
+  assert.doesNotMatch((await ok('wave', 'step', 'merging', '--wave', '2')).out, /carries/)
+  git(wt1, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-2')
+  await ok('wave', 'step', 'final checks', '--wave', '1')
+  assert.match((await ok('wave', 'step', 'merging', '--wave', '1')).out, /Wave 1 carries 1 commit of wave 2, which has passed its review: pushing its branch publishes it/, 'another wave\'s work merged in by hand goes out with the push, whatever the numbers')
   await ok('wave', 'shipped', '--wave', '2', '--pr', '20')
   assert.equal(git(t.repo, 'rev-parse', 'lcw/tidy'), base, 'the sweep\'s branch follows the default branch, not the waves')
   const ledger = fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
@@ -257,6 +260,7 @@ test('one run of final checks is recorded for several waves with --at, on a comm
     const r = await t.at(n, 'wave', 'step', 'final checks', '--at', run.slice(0, 12))
     assert.equal(r.code, 0, r.out)
     assert.equal(t.w(n).checked, run)
+    assert.doesNotMatch(r.out, /changed since/, 'nothing of the wave is missing from that commit')
     const merging = await t.at(n, 'wave', 'step', 'merging')
     assert.equal(merging.code, 0, merging.out)
     assert.doesNotMatch(merging.out, /changed since/, 'the tip is in the checked commit')
@@ -282,6 +286,8 @@ test('--at takes the commit a run was on after the wave has moved past it, and n
   const r = await t.cli('wave', 'step', 'final checks', '--at', ran)
   assert.equal(r.code, 0, r.out)
   assert.equal(t.state().sweep.waves[0].checked, ran)
+  assert.match(r.out, /final checks ran on .*, and notes\.md changed since/, 'said at this step, while they can still be run again')
+  assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /changed since/, 'merging and landing record it')
   assert.match((await t.cli('wave', 'step', 'merging')).out, /notes\.md changed since/)
 })
 
@@ -471,6 +477,19 @@ for (const prs of ['stacked', 'end']) {
     if (prs === 'stacked') assert.match((await t.cli('wave', 'pr', '1', '9')).out, /landed with wave 2/)
   })
 }
+
+test('a wave going to merging says which unlanded commits of an earlier wave pushing its branch publishes', async () => {
+  const t = await chain()
+  await t.ok(2, 'stage', 'Ship')
+  await t.ok(2, 'wave', 'step', 'final checks')
+  const said = /Wave 2 carries 3 commits of wave 1, which has not passed its review \(it is in Review\): pushing its branch publishes them/
+  assert.match((await t.ok(2, 'wave', 'step', 'merging')).out, said)
+  assert.match((await t.ok(2, 'wave', 'step', 'merging')).out, said, 'a repeat says it too')
+  assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /carries/)
+  await t.ok(1, 'stage', 'Ship')
+  await t.ok(1, 'wave', 'step', 'final checks')
+  assert.doesNotMatch((await t.ok(1, 'wave', 'step', 'merging')).out, /carries/, 'wave 1 holds no other wave\'s work')
+})
 
 test('a wave whose review has passed is named as passed when its commits go along', async () => {
   const t = await chain()

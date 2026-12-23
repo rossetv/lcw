@@ -280,7 +280,7 @@ test('a sorted round with fixes is over once its earlier queued wave has started
   await t.cli('hunt', '--fix', '1', '--park', '0', '--drop', '0')
   // wave 2 holds that fix and the one it was queued with: it was not started during the round, so none of it counts as the round's
   const waits = await t.cli('stage', 'Hunt')
-  assert.match(waits.out, /round 2 stands.*once it is built/, 'wave 2 is still being planned')
+  assert.match(waits.out, /round 2 stands.*once a queued wave is started, or once none is queued and every open wave is built/, 'wave 2 is still being planned')
   assert.equal((await t.cli('stage', 'Review', '--wave', '2')).code, 0)
   const r = await t.cli('stage', 'Hunt')
   assert.equal(r.code, 0, r.out)
@@ -326,6 +326,9 @@ test('an early round that finds nothing to fix is followed by one more, once it 
   assert.equal(waits.code, 0)
   assert.match(waits.out, /round 2 stands.*wave 1 holds in Ship/s)
   assert.equal(t.state().sweep.round, 2)
+  await t.cli('wave', 'add', '1')
+  assert.match((await t.cli('stage', 'Hunt')).out, /wave 1 holds in Ship, or once a queued wave is started/, 'starting one takes the run out of the hunt, so the next round need not wait for wave 1')
+  await t.cli('wave', 'size', '0', '--wave', '2')
   await t.cli('stage', 'Ship')
   assert.deepEqual([t.state().stage, t.state().sweep.waves[0].stage], ['Hunt', 'Ship'])
   const follows = await t.cli('stage', 'Hunt')
