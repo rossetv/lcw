@@ -93,6 +93,7 @@ tidy [<runId>] [--all] [--check] removes from this repository's finished runs (w
 outside check [--why "<why>"] [--wait] starts a reader that is brand new and knows only the person's words and the list of the work; --wait prints what it says, with the points. outside ask "<a bare question and the facts>" and outside judge "<what the two sides say>" put one question to such a reader and print its answer. ask, judge and check --wait can take some minutes: run them in the background, or with a ten-minute limit.
 outside answer <point> acted "<what was done>" | words "<the person's words>" | fact "<what is true>" --shown "<the command, file or page that shows it>" | own "<the reason>" records what you did about a point. outside settle <point> stop|carry|words ["<their words>"] records what the person decided; --pressed there is LCW's own, for a press in its box. outside show [<n>] lists the points and their answers, or reading <n> word for word; outside handed <n> is LCW's own. With --session <id> (or its first 8 characters), outside acts on another open session.
 scope "<area>" [--folders a,b] [--with <run>] records the area this run takes, for the other sessions in the repository to see; scope done ends it. An area is an agreement, not a lock. stuck is LCW's own: it looks for work that is landing, staying, going round or very old.
+In a build, set waits="<why>" records, in a few words the person would understand, what the work waits for, so that it is not raised as stuck; it goes with a stage change, a task set running or waits= with nothing after it.
 set hours=<n> records how long the run is expected to take; hours= takes it away.
 help, -h and --help print this and change nothing. Any other argument starting with "-" is refused. Text such as a ledger line must not start with "-".`
 // where the output goes: the terminal when lcw runs as a program, a buffer when main() runs it
@@ -538,6 +539,7 @@ const commands = {
       ...(quota ? [quotaLine(quota), ...(quota.hold ? ['new work held'] : [])] : []),
       ...(bypasses ? [`bypasses: ${bypasses}`] : []),
       ...(s.pr ? [`pull request: ${prSaid(s.pr)}`] : []),
+      ...(s.waits ? [`waits: ${s.waits}`] : []),
       ...(s.scope?.area ? [`your area: ${areaSaid(s.scope)}`] : []),
       ...[scopeLines(repoKey(s.repoRoot), s.id)].filter(Boolean),
       'tasks:', ...(s.tasks.length ? s.tasks.map((t) => `  ${t.id} [${t.status}] ${t.title}`) : ['  none']),
@@ -642,16 +644,17 @@ const commands = {
     if (wave && wave.status !== 'queued') mustRun(wave)
     const waits = pairs.find(([k]) => k === 'waits')
     if (waits) {
-      if (!wave) fail('waits is a wave\'s own: it says why an open wave of a sweep has no agent at work, or why a queued one has not started. Nothing was changed.')
+      if (!wave && isSweep(run.state)) fail('waits is a wave\'s own: it says why an open wave of a sweep has no agent at work, or why a queued one has not started. Nothing was changed.')
       waits[1] = String(waits[1] ?? '').replace(/\s+/g, ' ').trim()
     }
-    const waited = wave?.waits
+    const waiter = wave ?? run.state // a build waits for itself
+    const waited = waiter.waits
     const had = run.state.pr
     // no ledger line: set is called often and would drown the ledger
-    pairs.forEach(([k, v]) => { if (k === 'waits' && !v) delete wave.waits; else setDotted(wave && ofWave(k) ? wave : run.state, k, v) })
+    pairs.forEach(([k, v]) => { if (k === 'waits' && !v) delete waiter.waits; else setDotted(wave && ofWave(k) ? wave : run.state, k, v) })
     save(run.paths, run.state)
     // but why a wave sat is set seldom, and is worth keeping once the wave has moved and the reason is gone; the same reason given again is not a new line
-    if (waits?.[1] && waits[1] !== waited) appendLedger(run.paths, `wave ${wave.n} waits: ${waits[1]}`, wave)
+    if (waits?.[1] && waits[1] !== waited) appendLedger(run.paths, `${wave ? `wave ${wave.n} ` : ''}waits: ${waits[1]}`, wave)
     out(`set ${pairs.map(([k]) => k).join(', ')}`)
     if (!isSweep(run.state) && run.state.pr && !samePr(had, run.state.pr) && pairs.some(([k]) => k === 'pr')) {
       appendLedger(run.paths, `pull request recorded: ${prSaid(run.state.pr)}`)
@@ -1766,6 +1769,7 @@ function enterStage(s, stage) {
   s.stageSince = now()
   s.approval = null // asked for the playback of this Brainstorm only
   s.milestone = null // the build sets it again for each milestone it launches
+  delete s.waits
   if (s.status === 'paused') return // a pause holds until resume, whatever the stage
   if (withYou(stage)) s.status = 'with-you'
   else s.status = 'running'
@@ -2096,7 +2100,7 @@ function listItem(cmd, field, statuses, make) {
   const item = find(list, 'id', id)
   if (cmd === 'req' && item.status === 'parked') fail(`${id} is parked for the person and stays parked; it can only be dropped. Nothing was changed.`)
   // work has started for the wave, so what it was waiting for is over
-  change(run, `${cmd} ${id}: ${status}`, () => { item.status = status; if (cmd === 'task' && status === 'running' && wave) delete wave.waits }, of)
+  change(run, `${cmd} ${id}: ${status}`, () => { item.status = status; if (cmd === 'task' && status === 'running') delete (wave ?? run.state).waits }, of)
   out(`${id} ${status}`)
 }
 

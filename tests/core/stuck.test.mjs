@@ -184,3 +184,10 @@ test('a wave is called by its first fix, cut on a word, and how many more it hol
   assert.equal(named('Send the made up monthly report to every made up reader by email on time'),
     'Wave 3 (Send the made up monthly report to every made up reader by…) has been landing for 1 h 10.')
 })
+
+test('a Build that has said what it waits for is held, and is raised again once that is gone', () => {
+  const build = { shape: 'build', status: 'running', stage: 'Build', createdAt: T0, stageSince: T0 }
+  const said = line(1, 'waits: the made-up supplier')
+  assert.deepEqual(due({ ...build, waits: 'the made-up supplier' }, 4, { ledger: said }), [])
+  assert.deepEqual(kinds(due(build, 4, { ledger: said })), ['run staying'])
+})
