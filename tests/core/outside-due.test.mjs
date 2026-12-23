@@ -21,9 +21,10 @@ test('a check is due after two hours at work when the ledger has grown', () => {
 
 test('no check is due before the approval, while the run stands still, or when LCW may not run one', () => {
   for (const facts of [
-    { stage: 'Brainstorm' }, { stage: 'Spec' }, { stage: 'Charter' }, { status: 'with-you' },
+    { stage: 'Brainstorm' }, { stage: 'Charter' }, { status: 'with-you' },
     { status: 'paused' }, { status: 'stopped' }, { status: 'finished' }, { atMark: true },
   ]) assert.equal(due(facts), false, JSON.stringify(facts))
+  assert.equal(due({ stage: 'Spec' }), true, 'a Build writes its spec after the approval')
   assert.equal(due({}, { ...STATE, running: { pid: 1, n: 2, at: iso(MIN) } }), false, 'one running')
   assert.equal(due({}, { ...STATE, running: { pid: 1, n: 2, at: iso(2 * HOUR) } }), true, 'a reader long dead does not end the checks')
   assert.equal(due({}, { ...STATE, off: 'Claude Code is too old' }), false)
