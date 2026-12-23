@@ -98,6 +98,29 @@ test('a wave with no commits ships empty with no pull request, and the waves aft
   assert.ok(gh.calls().includes('pr merge 9 -R acme/widgets --merge --match-head-commit abc123'))
 })
 
+test('a wave that was empty at merging and gained a commit since is held back as one with no checks on record', async () => {
+  const t = await shipping(1)
+  assert.equal((await t.cli('wave', 'step', 'merging')).code, 0, 'empty, so there is nothing to check')
+  commit(t.wt, 'b.txt', 'late\n')
+  for (const step of [['wave', 'step', 'merging'], ['wave', 'shipped']]) {
+    const r = await t.cli(...step)
+    assert.equal(r.code, 1, r.out)
+    assert.match(r.out, /final checks are not on record.*--bypass/)
+  }
+  assert.equal(t.state().sweep.waves[0].status, 'running')
+  const past = await t.cli('wave', 'shipped', '--bypass', 'the commit is a note')
+  assert.equal(past.code, 0, past.out)
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /BYPASS/)
+})
+
+test('a wave taken past a missing check record at merging is not stopped a second time for the same head', async () => {
+  const t = await shipping(1)
+  commit(t.wt, 'b.txt', 'fix\n')
+  assert.equal((await t.cli('wave', 'step', 'merging', '--bypass', 'checked by hand')).code, 0)
+  const r = await t.cli('wave', 'shipped')
+  assert.equal(r.code, 0, r.out)
+})
+
 test('an empty wave with final checks on record is told they have not passed, not that it has none to run', async () => {
   const t = await shipping(1)
   await t.cli('req', 'add', 'F1', 'one')

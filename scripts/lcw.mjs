@@ -1337,19 +1337,21 @@ const commands = {
         goAheadPastRunning(wave, notIncluded('in what is checked'))
       }
       if (step === 'merging') {
-        if (wave.step === 'merging') {
+        const lost = wave.step === 'merging' && unrecorded(s, wave)
+        if (wave.step === 'merging' && !lost) {
           const late = sinceChecks(s, wave)
           return out(`wave ${wave.n} is at merging already${wave.checked ? `, at ${wave.checked}` : ''}`, ...(late ? [late] : []))
         }
         // the commit final checks recorded stays on record while the wave's closures are checked, which comes after them when they started in Review
-        if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked) ({ checked, covered = null } = wave)
+        if (lost) block(notOnRecord(wave))
+        else if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked) ({ checked, covered = null } = wave)
         else if (!gone) {
           inOrder('merge goes')
           // a wave with nothing of its own beyond what it took in sits on the head the wave before it was checked on
           const tip = tipOf(s, wave)
           const prev = earlier.at(-1)
           const under = independent(s) && wave.base ? wave.base : prev ? tipOf(s, prev) : git(s.repoRoot, 'rev-parse', `refs/heads/${s.branch}`)
-          if (tip !== under || (prev && prev.step !== 'merging')) block(`Wave ${wave.n}'s final checks are not on record: lcw wave step "final checks" --wave ${wave.n} records the head they run on, in Review or in Ship, and lcw wave step merging follows once they pass. Nothing was changed.`)
+          if (tip !== under || (prev && prev.step !== 'merging')) block(notOnRecord(wave))
           // what is under it was checked at the commit on its wave's record, or never
           if (prev) checked = prev.checked
           // of the waves whose branch holds the sweep's, the one that landed last
@@ -1369,6 +1371,9 @@ const commands = {
         }
         // closures are checked against the commit the final checks recorded, so it stays
         Object.assign(wave, { step: step === 'none' ? null : step, checked: step === 'closures' ? wave.checked ?? null : checked, covered: step === 'closures' ? wave.covered ?? null : covered })
+        // the head that got to merging with no checks on record, so that only later work is asked about again
+        if (step === 'merging' && !checked) wave.mergingAt = tipOf(st, wave)
+        else delete wave.mergingAt
         delete wave.waits
       }, wave)
       return out(...(entering ? [`wave ${wave.n} stage Ship`] : []), `wave ${wave.n} step ${step}${checked ? ` at ${checked}` : ''}`)
@@ -1446,6 +1451,7 @@ const commands = {
         : empty && (!independent(s) || wave.base) && !wave.checked
         ? `Wave ${wave.n} has no commits of its own, so it has no final checks to run: ${first}`
         : `Wave ${wave.n}'s final checks have not passed${wave.step ? ` (it is at ${wave.step})` : ''}: lcw wave step "final checks" when they start, then lcw wave step merging. Nothing was changed.`)
+      if (unrecorded(s, wave)) block(notOnRecord(wave))
       const late = !landedWith && sinceChecks(s, wave)
       if (late) goAhead(late)
       const carried = carriedBy(s, wave, tip)
@@ -1934,6 +1940,15 @@ function goAheadPastRunning(w, then) {
   if (ids.length) goAhead(`Wave ${w.n}'s ${many ? 'tasks' : 'task'} ${ids.join(', ')} ${many ? 'are' : 'is'} still marked running; ${then(many)}.`)
 }
 const tipOf = (s, w) => git(s.repoRoot, 'rev-parse', `refs/heads/${w.branch}`)
+
+const notOnRecord = (w) => `Wave ${w.n}'s final checks are not on record: lcw wave step "final checks" --wave ${w.n} records the head they run on, in Review or in Ship, and lcw wave step merging follows once they pass. Nothing was changed.`
+
+/** Whether a wave at merging with no checks on record, which was empty when it got there, holds work now. */
+function unrecorded(s, w) {
+  if (w.checked) return false
+  const tip = tipOf(s, w)
+  return tip !== w.mergingAt && Number(git(s.repoRoot, 'rev-list', '--count', `${independent(s) && w.base ? w.base : s.branch}..${tip}`)) > 0
+}
 
 /** The wave's own commit that checks run on `commit` covered: where the two part. */
 const coveredBy = (s, w, commit) => git(s.repoRoot, 'merge-base', commit, `refs/heads/${w.branch}`)
