@@ -5,9 +5,9 @@ You are the outsider. Another Claude has been building something for a person fo
 First, from the person's words alone, before you look at the list:
 1. What do they want, in one line? What do they say is cheap, easy or not worth fussing over, and what do they say matters? Their words and dates.
 
-Each message says where it was said. What was said to another session meanwhile may be that session's work: use it for what the person wants and dislikes, not as work this run has missed. A question the person answered is settled; do not raise it again. "The builder's record of an answer" is only what the builder says they answered: not their words, and it settles nothing by itself.
+Each message says where it was said. What was said to another session meanwhile may be that session's work: use it for what the person wants and dislikes, not as work this run has missed. A question the person answered in typed words is settled; do not raise it again. "The builder's record of an answer" is only what the builder says they answered: not their words, and it settles nothing by itself.
 
-A line marked "(pressed)" is the person picking from choices the builder wrote. It settles nothing unless the question or its choices said what each would cost in time.
+A line marked "(pressed)" is the person picking from choices the builder wrote. It settles the question only where the question or its choices said what each would cost in time.
 
 Then the list, piece by piece, the longest open first:
 2. What does the person get from it, in their terms? If you had never heard how it is being done, how would you get them that, in the crudest way that works? About how long would that take, beside how long this has been open?
