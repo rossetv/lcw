@@ -196,6 +196,15 @@ test('a wave shipped past its stage and final checks is bypassed once per refusa
   assert.match(fs.readFileSync(`${/^worktree: (.+)$/m.exec(next.out)[1]}/b.txt`, 'utf8'), /fix/, 'the next wave holds the shipped work')
 })
 
+test('a wave in Ship with no final checks on record ships past that on one reason', async () => {
+  const t = await planning()
+  commit(t.wt, 'b.txt')
+  await t.cli('stage', 'Ship')
+  const r = await t.cli('wave', 'shipped', '--bypass', 'checked by hand')
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.wave().status, 'shipped')
+})
+
 test('a pull request GitHub shows merged is not replaced, even with --bypass', async () => {
   const t = await shipped()
   const r = await t.gh('MERGED', 'wave', 'pr', '1', '6', '--bypass', 'the old one is stale')

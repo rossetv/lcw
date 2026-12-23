@@ -101,6 +101,8 @@ test('a wave with no commits ships empty with no pull request, and the waves aft
 test('a wave that was empty at merging and gained a commit since is held back as one with no checks on record', async () => {
   const t = await shipping(1)
   assert.equal((await t.cli('wave', 'step', 'merging')).code, 0, 'empty, so there is nothing to check')
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), new RegExp(`wave 1 step: merging at ${git(t.wt, 'rev-parse', 'HEAD')}$`, 'm'), 'the line keeps its shape')
+  assert.equal(t.state().sweep.waves[0].checked, null)
   commit(t.wt, 'b.txt', 'late\n')
   for (const step of [['wave', 'step', 'merging'], ['wave', 'shipped']]) {
     const r = await t.cli(...step)
@@ -246,6 +248,45 @@ test('a wave queued before a round began is not that round\'s result, so startin
   await t.cli('hunt', '--fix', '1', '--park', '0', '--drop', '0')
   assert.match((await t.cli('stage', 'Hunt')).out, /round 2 stands.*It found 1 to fix/, 'its fix is not counted as the one this round found')
   assert.equal(t.state().sweep.round, 2)
+})
+
+test('a sorted round with a wave of its own started is over, whatever it still has queued or being built', async () => {
+  const t = await shipping(1)
+  await t.cli('stage', 'Hunt')
+  await t.cli('wave', 'add', '2')
+  await t.start()
+  await t.cli('hunt', '--fix', '40', '--park', '0', '--drop', '0')
+  await t.cli('wave', 'add', '38')
+  const r = await t.cli('stage', 'Hunt')
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.state().sweep.round, 3)
+  assert.match(r.out, /^went ahead: Wave 3 is queued and not started/m)
+  assert.match(r.out, /^went ahead: Wave 2 \(Plan\) is still being planned or built/m)
+  assert.doesNotMatch(r.out, /found 40/, 'the round\'s waves hold them all')
+})
+
+test('a round left with fixes in no wave of its own says so, and a wave queued before it does not count', async () => {
+  const t = await shipping(1)
+  await t.cli('wave', 'add', '5')
+  await t.cli('stage', 'Hunt')
+  await t.start()
+  await t.cli('stage', 'Review', '--wave', '2')
+  await t.cli('hunt', '--fix', '3', '--park', '0', '--drop', '0')
+  const r = await t.cli('stage', 'Hunt')
+  assert.equal(t.state().sweep.round, 3, r.out)
+  assert.match(r.out, /^went ahead: Round 2 found 3 to fix and the waves queued since it began hold 0/m)
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /went ahead: Round 2 found 3 to fix/)
+})
+
+test('a fix parked in a shipped wave is refused a status with the way to take it up', async () => {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F1', 'a fix')
+  await t.cli('req', 'F1', 'park')
+  commit(t.wt, 'b.txt', 'other work\n')
+  assert.equal((await t.ship()).code, 0)
+  const r = await t.cli('req', 'F1', 'pass', '--wave', '1')
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /lcw req add F1 "<name>" --wave/)
 })
 
 test('a round that found nothing does not say the sweep ends while a wave is still to be built, and names it', async () => {

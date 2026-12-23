@@ -372,6 +372,25 @@ test('a wave with nothing of its own beyond what it took in merges with no final
   assert.equal(t.w(2).empty, true)
 })
 
+test('a wave with work of its own taken past the missing check record claims no checks, and ships on that reason alone', async () => {
+  const t = await overlapping()
+  await t.at(1, 'stage', 'Ship')
+  await t.at(2, 'stage', 'Review')
+  await t.at(2, 'stage', 'Ship')
+  await t.at(1, 'wave', 'step', 'final checks')
+  await t.at(1, 'wave', 'step', 'merging')
+  commit(t.wt2, 'c.txt', 'wave 2 fix\n')
+  await t.at(2, 'wave', 'take')
+  const r = await t.at(2, 'wave', 'step', 'merging', '--bypass', 'checked by hand')
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.w(2).checked, null, 'the checks under it did not run on its work')
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), new RegExp(`wave 2 step: merging at ${git(t.wt2, 'rev-parse', 'HEAD')}$`, 'm'))
+  assert.equal((await t.at(1, 'wave', 'shipped')).code, 0)
+  const landed = await t.at(2, 'wave', 'shipped')
+  assert.equal(landed.code, 0, landed.out)
+  assert.doesNotMatch(landed.out, /final checks ran on/)
+})
+
 test('a hunt beside open waves reads a fresh worktree of every wave\'s latest work, removed when the sweep finishes', async () => {
   const t = await holdingWithClosure()
   const r = await t.cli('stage', 'Hunt')

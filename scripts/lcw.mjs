@@ -590,18 +590,17 @@ const commands = {
       // open wave holds in Ship, the round that follows it starts
       const sw = run.state.sweep
       // each repeat that starts nothing says so, so it is never taken for a new round to hunt and record
-      // a wave that started during the round left the run in Hunt, so once every fix sorted is in such a wave the round is over like any other
-      const during = sw.waves.filter((x) => sw.during?.includes(x.n)).reduce((n, x) => n + fixesIn(x), 0)
+      // a wave of this round that started before the sorting left the run in Hunt, so once sorted the round is over like any other
       // a wave queued before the round and started ahead of its sorting left the run in Hunt, so a round with nothing to fix gives way to the next
       const ahead = sw.waves.some((x) => x.queuedAtRound === sw.round && x.status !== 'queued')
-      // where such a wave took the fixes, no later move of the run's stage marks them built: nothing left to build does
+      // where a wave queued before the round took the fixes, no later move of the run's stage marks them built: nothing left to build does
       const built = !sw.waves.some((x) => x.status === 'queued' || (x.status === 'running' && !isBuilt(x)))
-      const over = sw.hunt.fix ? sw.hunt.fix <= during || (ahead && built) : ahead
+      const over = sw.hunt.fix ? sw.during?.length || (ahead && built) : ahead
       if (run.state.stage === 'Hunt' && !(sw.sorted && over)) {
         const stands = `stage Hunt: round ${sw.round} stands`
         if (sw.during && !sw.sorted) return out(`${stands}; no new round was started. A wave started during it: sort its findings and record its counts, that wave's fixes included (lcw hunt --fix <n> --park <n> --drop <n>).`)
         const fix = sw.hunt.fix
-        if (fix) return out(`${stands}; no new round was started. It found ${fix} to fix, ${fix > 1 ? 'which go to waves' : 'which goes to a wave'}; the next round can start once a queued wave is started${ahead ? ', or once none is queued and every open wave is built' : ''}.`)
+        if (fix) return out(`${stands}; no new round was started. It found ${fix} to fix, ${fix > 1 ? 'which go to waves' : 'which goes to a wave'}; the next round can start once ${ahead ? 'a queued wave is started, or once none is queued and every open wave is built' : fix > 1 ? 'one of those waves has started' : 'that wave has started'}.`)
         const waiting = sw.waves.filter((x) => x.status === 'queued' || (x.status === 'running' && !isBuilt(x)))
         if (!sw.early?.length && waiting.length) return out(`${stands}; no new round was started. ${waiting.length > 1 ? 'Waves' : 'Wave'} ${waiting.map((x) => x.n).join(', ')} ${waiting.length > 1 ? 'are' : 'is'} queued or still being planned or built: ${waiting.length > 1 ? 'they are' : 'it is'} built first, and the sweep does not end before.`)
         if (!sw.early?.length) return out(`${stands}; no new round was started. It is not an early round, so if it finds nothing to fix the sweep ends as the stop line says.`)
@@ -615,6 +614,8 @@ const commands = {
       if (queued.length) goAhead(`${queued.length > 1 ? 'Waves' : 'Wave'} ${queued.map((x) => x.n).join(', ')} ${queued.length > 1 ? 'are' : 'is'} queued and not started; the hunt may find ${queued.length > 1 ? 'their' : 'its'} problems again.`)
       const unbuilt = openWaves(run.state).filter((x) => x.status === 'running' && !isBuilt(x))
       if (unbuilt.length) goAhead(`${unbuilt.length > 1 ? 'Waves' : 'Wave'} ${unbuilt.map((x) => `${x.n} (${x.stage})`).join(', ')} ${unbuilt.length > 1 ? 'are' : 'is'} still being planned or built; the hunt may find ${unbuilt.length > 1 ? 'their' : 'its'} problems again.`)
+      const held = sw.waves.filter((x) => x.beforeRound !== sw.round).reduce((n, x) => n + fixesIn(x), 0)
+      if (sw.hunt.fix > held) goAhead(`Round ${sw.round} found ${sw.hunt.fix} to fix and the waves queued since it began hold ${held} of them; queue any not yet in a wave from findings.md (lcw wave add).`)
       const charter = `${run.dir}/charter.md`
       if (!fs.existsSync(charter) || !fs.readFileSync(charter, 'utf8').trim()) block('charter.md is empty: write the agreed charter there first. Nothing was changed.')
     }
@@ -629,7 +630,10 @@ const commands = {
         s.sweep.sorted = false
         delete s.sweep.during
         s.sweep.round++
-        for (const x of s.sweep.waves) if (x.status === 'queued') x.queuedAtRound = s.sweep.round
+        for (const x of s.sweep.waves) {
+          if (x.status === 'queued') x.queuedAtRound = s.sweep.round
+          x.beforeRound = s.sweep.round // a wave without this round's number was queued after the round began
+        }
         s.sweep.hunt = Object.fromEntries(HUNT_COUNTS.map((k) => [k, 0]))
       }
       // the brainstorm's checklist is settled once the intent is approved; left as it was, it shows a question still open
@@ -1363,10 +1367,10 @@ const commands = {
           const prev = earlier.at(-1)
           const under = independent(s) && wave.base ? wave.base : prev ? tipOf(s, prev) : git(s.repoRoot, 'rev-parse', `refs/heads/${s.branch}`)
           if (tip !== under || (prev && prev.step !== 'merging')) block(notOnRecord(wave))
-          // what is under it was checked at the commit on its wave's record, or never
-          if (prev) checked = prev.checked
+          // what is under it was checked at the commit on its wave's record, or never; work of its own never was
+          if (prev && tip === under) checked = prev.checked
           // of the waves whose branch holds the sweep's, the one that landed last
-          else if (!independent(s)) checked = [...w.waves, ...w.waves.filter((x) => x.n === w.lastLanded)].findLast((x) => x.status === 'shipped' && x.checked && contains(s, s.branch, x.branch))?.checked ?? null
+          else if (tip === under && !independent(s)) checked = [...w.waves, ...w.waves.filter((x) => x.n === w.lastLanded)].findLast((x) => x.status === 'shipped' && x.checked && contains(s, s.branch, x.branch))?.checked ?? null
           if (checked) covered = coveredBy(s, wave, checked)
         }
         const late = !gone && sinceChecks(s, { ...wave, checked, covered })
@@ -1375,7 +1379,9 @@ const commands = {
         if (!entering && !gone) adviseRange(s, wave, checked)
       }
       if (entering) appendLedger(run.paths, `wave ${wave.n} stage: Ship`, wave)
-      change(run, `wave ${wave.n} step: ${step}${checked ? ` at ${checked}` : ''}`, (st) => {
+      // the ledger's merging line always names a head, also where no checks ran on one
+      const at = checked ?? (step === 'merging' ? tipOf(s, wave) : null)
+      change(run, `wave ${wave.n} step: ${step}${at ? ` at ${at}` : ''}`, (st) => {
         if (entering) {
           Object.assign(wave, { stage: 'Ship', stageSince: now(), milestone: null })
           followWave(st, 'Ship')
@@ -1462,7 +1468,8 @@ const commands = {
         : empty && (!independent(s) || wave.base) && !wave.checked
         ? `Wave ${wave.n} has no commits of its own, so it has no final checks to run: ${first}`
         : `Wave ${wave.n}'s final checks have not passed${wave.step ? ` (it is at ${wave.step})` : ''}: lcw wave step "final checks" when they start, then lcw wave step merging. Nothing was changed.`)
-      if (unrecorded(s, wave)) block(notOnRecord(wave))
+      // short of merging, the refusal above has said it
+      if (wave.step === 'merging' && unrecorded(s, wave)) block(notOnRecord(wave))
       const late = !landedWith && sinceChecks(s, wave)
       if (late) goAhead(late)
       const carried = independent(s) ? [] : carriedBy(s, wave, tip)
@@ -1490,7 +1497,7 @@ const commands = {
         if (gone) fs.rmSync(placeFile(home(), x.worktree), { force: true })
         return { x, said, gone }
       })
-      const note = `wave ${wave.n} shipped${empty ? ' empty, with no commits' : landedWith ? `, its work landed with wave ${landedWith}` : ''}: ${independent(s) ? `${wave.branch} at ${tip}` : `${s.branch} now at ${landedWith ? git(root, 'rev-parse', `refs/heads/${s.branch}`) : tip}`}; ${fixed} fixed, ${partial ? `${partial} partly fixed, ` : ''}${wave.dropped} dropped${pr ? `; PR #${pr}` : ''}${cleared.map((c) => `; ${c.said}`).join('')}`
+      const note = `wave ${wave.n} shipped${empty ? ' empty, with no commits' : ''}: ${independent(s) ? `${wave.branch} at ${tip}` : `${s.branch} now at ${landedWith ? git(root, 'rev-parse', `refs/heads/${s.branch}`) : tip}`}; ${fixed} fixed, ${partial ? `${partial} partly fixed, ` : ''}${wave.dropped} dropped${landedWith ? `; its work landed with wave ${landedWith}` : ''}${pr ? `; PR #${pr}` : ''}${cleared.map((c) => `; ${c.said}`).join('')}`
       change(run, note, (st) => {
         for (const c of cleared) if (c.gone) c.x.worktree = null
         for (const { x, from, to } of carried) (x.landed ??= []).push({ from, to, with: wave.n })
@@ -1976,7 +1983,7 @@ function sinceChecks(s, w) {
   const files = differ(w.covered ?? w.checked).filter((f) => unchecked.has(f))
   if (!files.length) return null
   const named = `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more` : ''}`
-  return `Wave ${w.n}'s final checks ran on ${w.checked}, and ${named} changed since. Run them again if any of that is code.`
+  return `Wave ${w.n}'s final checks ran on ${w.checked}, and ${named} changed since. Run them again if code changed; a comment or a merge is no reason.`
 }
 
 /** The commit lcw wave step "final checks" --at names, which must hold some of the wave's own work. */
@@ -2205,7 +2212,10 @@ function listItem(cmd, field, statuses, make) {
   const wave = (closing && flags.wave === undefined && shippedHere(run.state)) || waveOf(run.state, { shipped: true })
   const list = wave ? (wave[field] ??= []) : run.state[field]
   const of = wave ?? undefined
-  if (wave && wave.status !== 'running' && !closing && !(cmd === 'req' && rest[1] === 'drop')) fail(`Wave ${wave.n} has shipped, so its ${cmd === 'task' ? 'tasks can only be marked done or dropped' : 'requirements stay as they are'}. Nothing was changed.`)
+  if (wave && wave.status !== 'running' && !closing && !(cmd === 'req' && rest[1] === 'drop')) {
+    const parked = cmd === 'req' && list.find((x) => x.id === rest[0] && x.status === 'parked' && !x.takenBy)
+    fail(`Wave ${wave.n} has shipped, so its ${cmd === 'task' ? 'tasks can only be marked done or dropped' : 'requirements stay as they are'}.${parked ? ` ${parked.id} is parked there: lcw req add ${parked.id} "<name>" --wave <a later wave> takes it up.` : ''} Nothing was changed.`)
+  }
   if (rest[0] === 'add') {
     const [, id, ...words] = rest
     const label = words.join(' ')
