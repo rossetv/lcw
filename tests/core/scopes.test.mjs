@@ -171,6 +171,13 @@ test('says after each area how much that run has on', () => {
   assert.match(out, /marked .*; 1 wave open, none queued, at its usage mark/)
 })
 
+test('tells a session with no run only of the runs that said an area', () => {
+  const { key } = repo({ named: { scope: held('Exports') }, silent: {} })
+  const out = scopeLines(key, undefined, true)
+  assert.match(out, /"Exports"/)
+  assert.doesNotMatch(out, /silent|lcw scope/)
+})
+
 test('names a folder another run holds, the same one or one inside it, and no other', () => {
   const { key } = repo({ mine: {}, other: { scope: held('Jobs', { folders: ['src/queue/', 'docs'] }) } })
   assert.match(sharedFolders(key, 'mine', ['./src/queue', 'src/api']), /^Shared: your folder \.\/src\/queue and src\/queue\/ of other [^\n]*$/)

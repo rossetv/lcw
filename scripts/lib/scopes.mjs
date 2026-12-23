@@ -130,17 +130,18 @@ export function sessionNames() {
   return nameOf
 }
 
-/** What a session is told about the other open runs' areas; '' when there is no other. */
-export function scopeLines(key, exceptRunId) {
+/** What a session is told about the other open runs' areas; '' when there is no other. `bystander`: it has no run. */
+export function scopeLines(key, exceptRunId, bystander = false) {
   try {
-    const others = scopesIn(key, exceptRunId)
+    // a session with no run has no area to set or settle, so a run that named none tells it nothing
+    const others = scopesIn(key, exceptRunId).filter((s) => !bystander || s.area)
     if (!others.length) return ''
     const nameOf = sessionNames()
     const lead = (s) => { const name = nameOf(s); return name ? `${quoted(name)}: ` : '' }
     return [
       'Areas of the other open runs in this repository (agreements, not locks):',
       ...others.map((s) => `- ${lead(s)}${s.run} ${quoted(s.title, 40)}: ${areaSaid(s, exceptRunId)}; ${s.load}${nameOf.gone(s) ? ', no session at it now' : ''}`),
-      howToShare(),
+      bystander ? 'When the person asks you for something in one of these, hand it over or agree with that session first.' : howToShare(),
     ].join('\n')
   } catch {
     return ''

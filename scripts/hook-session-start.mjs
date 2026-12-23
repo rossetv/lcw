@@ -212,7 +212,7 @@ try {
   if (!hasGit()) lines.push('git is not installed or not on the PATH. LCW runs need it: tell the user once, before anything else.')
   let scopes = ''
   // what other runs hold is a help, never a reason for a session to start without the rest
-  try { scopes = (await import('./lib/scopes.mjs')).scopeLines(repoKey(mainCheckout(cwd)), run?.state.id) } catch {}
+  try { scopes = (await import('./lib/scopes.mjs')).scopeLines(repoKey(mainCheckout(cwd)), run?.state.id, !run) } catch {}
   const over = (more) => [...lines, ...more, scopes].filter(Boolean).join('\n').length - MOST
   if (run) {
     const s = run.state
