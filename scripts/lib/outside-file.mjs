@@ -427,6 +427,8 @@ function work(run, now, told) {
   const asked = []
   // a record that is no press is the person's only where they typed those words, after being asked
   const theirs = (words, from, to) => told.filter((w) => !w.pressed && w.at >= from && w.at <= to).some(matcher(words, { answers: true }))
+  // a pick in a dialog that the builder recorded: the same label pressed after it was asked
+  const picked = (label, from, to) => from > 0 && told.some((w) => w.pressed && w.at >= from && w.at <= to && squash(w.text) === squash(label))
   const how = (pressed, typed) => (pressed ? 'answered (pressed) ' : typed() ? 'answered ' : "the builder's record of an answer: ")
   for (const { at, text } of ledger) {
     let m
@@ -434,14 +436,14 @@ function work(run, now, told) {
       const [q, a] = parted(m[3], asked)
       const since = asked.findLast((x) => x.q === q)?.at ?? 0
       const offered = choicesOf(run.state.answeredAsks?.findLast((x) => squash(x.text) === squash(q))?.options, (o) => [o.label, `${o.label}: ${o.meaning}`].includes(a))
-      answered.push({ at, q, line: `- ${stamp(at)}: ${how(m[1], () => q && theirs(a, since, at))}${q ? `"${a}" to: ${q}${offered}` : m[2]}` })
+      answered.push({ at, q, line: `- ${stamp(at)}: ${how(m[1] || (q && picked(a, since, at)), () => q && theirs(a, since, at))}${q ? `"${a}" to: ${q}${offered}` : m[2]}` })
     }
     else if ((m = /^ask(?:, nothing waits)?: ([\s\S]*)/.exec(text))) asked.push({ at, q: m[1] })
   }
   for (const q of run.state.questions ?? []) {
     if (q.status === 'open') { asked.push({ at: q.at, q: q.text }); continue }
     const [answer] = sweepWords([{ state: { questions: [q] } }])
-    if (answer) answered.push({ at: answer.at, q: q.text, line: `- ${stamp(answer.at)}: ${how(answer.pressed, () => theirs(answer.text, q.at ?? 0, answer.at))}"${answer.text}" to: ${q.text}${answer.choices}` })
+    if (answer) answered.push({ at: answer.at, q: q.text, line: `- ${stamp(answer.at)}: ${how(answer.pressed || (!q.words && picked(q.options?.find((o) => o.key === q.pick)?.label ?? '', q.at ?? 0, answer.at)), () => theirs(answer.text, q.at ?? 0, answer.at))}"${answer.text}" to: ${q.text}${answer.choices}` })
   }
   const settled = new Set(answered.map((a) => squash(a.q)))
   const still = asked.filter((a) => !settled.has(squash(a.q))).sort((a, b) => a.at - b.at)
