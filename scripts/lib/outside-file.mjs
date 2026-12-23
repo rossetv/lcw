@@ -29,7 +29,7 @@ const SECRETS = [
 const NAMED_SECRET = /\b(password|passwd|passphrase|secret|token|api[_ -]?key)(\s*(?:is|=|:)\s*)(?=\S*[\d!@#$%^&*])\S{6,}/gi
 
 /** A text with the tokens, keys and passwords of the usual shapes taken out. */
-const scrub = (text) => SECRETS.reduce((t, rx) => t.replace(rx, '(removed)'), String(text)).replace(NAMED_SECRET, '$1$2(removed)')
+export const scrub = (text) => SECRETS.reduce((t, rx) => t.replace(rx, '(removed)'), String(text)).replace(NAMED_SECRET, '$1$2(removed)')
 
 /** What a press on LCW's box was, from the prompt LCW made of it: the button and the question it answered. */
 function pressOf(text) {
@@ -40,8 +40,8 @@ function pressOf(text) {
   return { text, question: '' }
 }
 
-/** The person's words in one transcript row, each as { text, pressed, question }. */
-function saidIn(row) {
+/** The person's words in one transcript row, each as { text, pressed, question }; a dialog's also with what it offered. */
+export function saidIn(row) {
   const sent = row.type === 'attachment' && row.attachment?.type === 'queued_command' ? row.attachment : null
   const origin = (sent ?? row).origin
   const content = sent ? sent.prompt : row.message?.content
@@ -58,10 +58,11 @@ function saidIn(row) {
   if (answers && typeof answers === 'object') {
     const asked = row.toolUseResult.questions ?? []
     return Object.entries(answers).map(([question, answer]) => {
-      const labels = asked.find((q) => q.question === question)?.options?.map((o) => o.label) ?? []
+      const options = asked.find((q) => q.question === question)?.options ?? []
+      const labels = options.map((o) => o.label)
       // several picks come joined; words typed instead of a pick match no label
       const pressed = labels.includes(answer) || String(answer).split(', ').every((a) => labels.includes(a))
-      return { text: String(answer), pressed, question }
+      return { text: String(answer), pressed, question, offered: options.map((o) => `${o.label} ${o.description ?? ''}`).join(' ') }
     })
   }
   if (origin?.kind !== 'plugin') return said.map((text) => ({ text, pressed: false }))
@@ -129,7 +130,7 @@ function historyWords(roots) {
 }
 
 /** The person's answers to a sweep's questions, which only its run records. */
-const sweepWords = (runs) => runs.flatMap(({ state }) => (state.questions ?? []).flatMap((q) => {
+export const sweepWords = (runs) => runs.flatMap(({ state }) => (state.questions ?? []).flatMap((q) => {
   if (!q.answeredAt) return []
   const option = q.options?.find((o) => o.key === q.pick)
   const text = q.words ?? (q.pick === 'park' ? 'leave it parked' : option ? `${option.label}: ${option.meaning}` : null)
@@ -251,6 +252,67 @@ function entries(file, now) {
 
 const reasonless = (text) => text.split(/\b(?:because|since|so that)\b|;/i)[0].replace(/[\s,:(–—-]+$/, '').trim()
 
+/** A sweep's waves by their ledgers: the open ones, oldest first, and the titles of what landed in two days. */
+function sweepPieces(run, now) {
+  let waves = []
+  try { waves = fs.readdirSync(`${run.paths.dir}/waves`).sort((a, b) => a - b) } catch {}
+  const open = []
+  const shipped = []
+  for (const n of waves) {
+    const w = entries(`${run.paths.dir}/waves/${n}/ledger.md`, now)
+    if (!w.length) continue
+    const texts = w.map((e) => e.text)
+    const titles = texts.flatMap((t) => /req \S+ added: (.*)/.exec(t)?.[1].slice(0, 150) ?? [])
+    const status = run.state.sweep?.waves?.find((x) => String(x.n) === n)?.status
+    if (status === 'shipped' || status === 'merged' || texts.some((t) => /wave \d+ (shipped|merged)/.test(t))) {
+      if (now - w.at(-1).at < 48 * HOUR) shipped.push(titles.join('; ').slice(0, 240))
+      continue
+    }
+    const done = new Set(texts.flatMap((t) => /task (\S+?): (?:done|dropped)/.exec(t)?.[1] ?? []))
+    const tasks = texts.flatMap((t) => { const m = /task (\S+) added: (.*)/.exec(t); return m && !done.has(m[1]) ? [m[2].slice(0, 90)] : [] })
+    const failed = texts.filter((t) => /req \S+: failing/.test(t)).length
+    const round = Math.max(0, ...texts.map((t) => Number(/review round (\d+)/.exec(t)?.[1] ?? 0)))
+    open.push({ since: w[0].at, failed, round, title: titles.join('; ') || '(no title)', tasks })
+  }
+  return { waves: waves.length, open: open.sort((a, b) => a.since - b.since), shipped }
+}
+
+/** A Build's tasks and requirements by its ledger. */
+function buildPieces(ledger) {
+  const names = new Map()
+  const reqs = new Map()
+  const fails = new Map()
+  const failing = new Map()
+  const started = new Map()
+  const done = new Set()
+  let stage = '?'
+  for (const { at, text } of ledger) {
+    let m
+    if ((m = /^task (\S+) added: (.*)/.exec(text))) names.set(m[1], m[2].slice(0, 140))
+    else if ((m = /^task (\S+?): (\w+)/.exec(text))) {
+      if (m[2] === 'running' && !started.has(m[1])) started.set(m[1], at)
+      if (['done', 'dropped', 'parked'].includes(m[2])) done.add(m[1])
+    } else if ((m = /^req (\S+) (?:added|renamed): (.*)/.exec(text))) reqs.set(m[1], m[2].slice(0, 140))
+    else if ((m = /^req (\S+?): failing/.exec(text))) {
+      fails.set(m[1], (fails.get(m[1]) ?? 0) + 1)
+      if (!failing.has(m[1])) failing.set(m[1], at)
+    } else if ((m = /^req (\S+?): (?:pass|partial)|^req (\S+) (?:dropped|parked)/.exec(text))) failing.delete(m[1] ?? m[2])
+    else if ((m = /^stage:? (\w+)/.exec(text))) stage = m[1]
+  }
+  return { names, reqs, fails, failing, started, done, stage }
+}
+
+/** The pieces of a run's work still open, longest open first: { title, since (ms, or null), failed }. */
+export function openPieces(run, now) {
+  const sweep = sweepPieces(run, now)
+  if (sweep.waves) return sweep.open
+  const b = buildPieces(entries(run.paths.ledger, now))
+  return [
+    ...[...b.started].filter(([id]) => !b.done.has(id) && b.names.has(id)).map(([id, since]) => ({ title: b.names.get(id), since, failed: 0 })),
+    ...[...b.failing].map(([id, since]) => ({ title: b.reqs.get(id) ?? id, since, failed: b.fails.get(id) })),
+  ].sort((x, y) => x.since - y.since)
+}
+
 /** The blocks of the work part: [{ name, lines, cut }], the higher `cut` left out first when the room is short. */
 function work(run, now) {
   const ledger = entries(run.paths.ledger, now)
@@ -260,46 +322,12 @@ function work(run, now) {
   const end = ledger.findLast((e) => /^finished\b/.test(e.text))
   if (end) block('the finish', 0, [`This run finished at ${stamp(end.at)}`])
 
-  let waves = []
-  try { waves = fs.readdirSync(`${run.paths.dir}/waves`).sort((a, b) => a - b) } catch {}
-  if (waves.length) {
-    const open = []
-    const shipped = []
-    for (const n of waves) {
-      const w = entries(`${run.paths.dir}/waves/${n}/ledger.md`, now)
-      if (!w.length) continue
-      const texts = w.map((e) => e.text)
-      const titles = texts.flatMap((t) => /req \S+ added: (.*)/.exec(t)?.[1].slice(0, 150) ?? [])
-      const status = run.state.sweep?.waves?.find((x) => String(x.n) === n)?.status
-      if (status === 'shipped' || status === 'merged' || texts.some((t) => /wave \d+ (shipped|merged)/.test(t))) {
-        if (now - w.at(-1).at < 48 * HOUR) shipped.push(titles.join('; ').slice(0, 240))
-        continue
-      }
-      const done = new Set(texts.flatMap((t) => /task (\S+?): (?:done|dropped)/.exec(t)?.[1] ?? []))
-      const tasks = texts.flatMap((t) => { const m = /task (\S+) added: (.*)/.exec(t); return m && !done.has(m[1]) ? [m[2].slice(0, 90)] : [] })
-      const failed = texts.filter((t) => /req \S+: failing/.test(t)).length
-      const round = Math.max(0, ...texts.map((t) => Number(/review round (\d+)/.exec(t)?.[1] ?? 0)))
-      open.push({ since: w[0].at, line: `- open for ${hours(w[0].at)} h${failed ? `, failed its check ${failed} times` : ''}${round > 1 ? `, review round ${round}` : ''}: ${titles.join('; ') || '(no title)'}${tasks.length ? `. Still being done: ${tasks.join('; ')}` : ''}` })
-    }
-    block('open pieces of work', 1, open.sort((a, b) => a.since - b.since).map((o) => o.line))
-    block('what landed', 4, ['', `Landed in the last two days: ${shipped.slice(-25).join(' | ') || 'nothing'}`])
+  const sweep = sweepPieces(run, now)
+  if (sweep.waves) {
+    block('open pieces of work', 1, sweep.open.map((w) => `- open for ${hours(w.since)} h${w.failed ? `, failed its check ${w.failed} times` : ''}${w.round > 1 ? `, review round ${w.round}` : ''}: ${w.title}${w.tasks.length ? `. Still being done: ${w.tasks.join('; ')}` : ''}`))
+    block('what landed', 4, ['', `Landed in the last two days: ${sweep.shipped.slice(-25).join(' | ') || 'nothing'}`])
   } else {
-    const names = new Map()
-    const reqs = new Map()
-    const fails = new Map()
-    const started = new Map()
-    const done = new Set()
-    let stage = '?'
-    for (const { at, text } of ledger) {
-      let m
-      if ((m = /^task (\S+) added: (.*)/.exec(text))) names.set(m[1], m[2].slice(0, 140))
-      else if ((m = /^task (\S+?): (\w+)/.exec(text))) {
-        if (m[2] === 'running' && !started.has(m[1])) started.set(m[1], at)
-        if (['done', 'dropped', 'parked'].includes(m[2])) done.add(m[1])
-      } else if ((m = /^req (\S+) (?:added|renamed): (.*)/.exec(text))) reqs.set(m[1], m[2].slice(0, 140))
-      else if ((m = /^req (\S+?): failing/.exec(text))) fails.set(m[1], (fails.get(m[1]) ?? 0) + 1)
-      else if ((m = /^stage:? (\w+)/.exec(text))) stage = m[1]
-    }
+    const { names, reqs, fails, started, done, stage } = buildPieces(ledger)
     const open = [...names].filter(([id]) => !done.has(id)).sort(([a], [b]) => (started.get(a) ?? Infinity) - (started.get(b) ?? Infinity))
     block('open pieces of work', 1, [`Stage now: ${stage}`, ...open.map(([id, n]) => (started.has(id) ? `- open for ${hours(started.get(id))} h: ${n}` : `- not started: ${n}`))])
     block('what it must do', 3, ['', `What it must do, by its own list: ${[...reqs].map(([id, n]) => n + (fails.has(id) ? ` (failed its check ${fails.get(id)} times)` : '')).join(' | ')}`])
