@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { tmp } from './helpers.mjs'
+import { fakeClaude, tmp } from './helpers.mjs'
 import { repoKey } from '../../lib/key.mjs'
 import { scopeChange, scopeEnd, scopesIn, scopeLines } from '../../scripts/lib/scopes.mjs'
 
@@ -111,4 +111,27 @@ test('adds each run it was agreed with, by its id whether named by id or name, a
 test('ending a scope takes it out of the state', () => {
   const state = { scope: held('Exports') }
   assert.equal(apply(state, scopeEnd()), null)
+})
+
+test('puts each session\'s name first: the open session\'s own, else the title its run keeps', () => {
+  const claude = fakeClaude()
+  process.env.CLAUDE_CONFIG_DIR = tmp('claude')
+  try {
+    const { key } = repo({
+      open: { driver: 'o', sessionName: 'Shop: Ada', scope: held('Exports') },
+      closed: { driver: 'gone', sessionName: 'Shop: Hugo', scope: held('Billing') },
+      plain: { scope: held('Mail') },
+    })
+    fs.mkdirSync(`${process.env.LCW_HOME}/sessions`, { recursive: true })
+    fs.writeFileSync(`${process.env.LCW_HOME}/sessions/o.json`, JSON.stringify({ claudePid: claude.pid }))
+    fs.mkdirSync(`${process.env.CLAUDE_CONFIG_DIR}/sessions`)
+    fs.writeFileSync(`${process.env.CLAUDE_CONFIG_DIR}/sessions/${claude.pid}.json`, JSON.stringify({ name: 'Night exports' }))
+    const out = scopeLines(key)
+    assert.match(out, /^- "Night exports": open /m)
+    assert.match(out, /^- "Shop: Hugo": closed /m)
+    assert.match(out, /^- plain "/m)
+  } finally {
+    claude.kill()
+    delete process.env.CLAUDE_CONFIG_DIR
+  }
 })

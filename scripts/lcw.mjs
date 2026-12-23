@@ -26,7 +26,8 @@ import { isOpenWave } from '../lib/banner.mjs'
 import { noteQuotaSession, readSessionQuota, quotaUsage, quotaLine, sessionBilling } from './lib/quota-session.mjs'
 
 import * as outside from './lib/outside.mjs'
-import { scopeChange, scopeEnd, scopeLines, areaSaid } from './lib/scopes.mjs'
+import { scopeChange, scopeEnd, scopeLines, areaSaid, sessionNames } from './lib/scopes.mjs'
+import { nameSession } from './lib/names.mjs'
 import { look } from './lib/stuck.mjs'
 import { others } from './lib/whip-watch.mjs'
 
@@ -69,7 +70,7 @@ const HUNT_COUNTS = ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'd
 
 let flags = {}
 let args = []
-const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge whip tidy outside scope stuck'
+const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge whip tidy outside scope stuck name'
 const USAGE = `lcw commands: ${COMMANDS}
 start <name> --title "<line>" [--shape build|sweep] starts a run, a build by default. A build's stages are Brainstorm Spec Plan Build Review Ship, a sweep's Charter Hunt Plan Build Review Ship; stage takes only the run's own.
 In a build, set pr=<url> records the draft pull request opened before the run is finished, and pr= or pr=null clears it.
@@ -92,7 +93,7 @@ whip start|stop|brief|words|nudge|settle|call|clear is the Whip's own: the one s
 tidy [<runId>] [--all] [--check] removes from this repository's finished runs (with --all, every repository's) the large files in their artifacts that no record of any run names; with --check it only says what would go. Records are never touched.
 outside check [--why "<why>"] [--wait] starts a reader that is brand new and knows only the person's words and the list of the work; --wait prints what it says, with the points. outside ask "<a bare question and the facts>" and outside judge "<what the two sides say>" put one question to such a reader and print its answer. ask, judge and check --wait can take some minutes: run them in the background, or with a ten-minute limit.
 outside answer <point> acted "<what was done>" | words "<the person's words>" | fact "<what is true>" --shown "<the command, file or page that shows it>" | own "<the reason>" records what you did about a point. outside settle <point> stop|carry|words ["<their words>"] records what the person decided; --pressed there is LCW's own, for a press in its box. outside show [<n>] lists the points and their answers, or reading <n> word for word; outside handed <n> is LCW's own. With --session <id> (or its first 8 characters), outside acts on another open session.
-scope "<area>" [--folders a,b] [--with <run>] records the area this run takes, for the other sessions in the repository to see; scope done ends it. An area is an agreement, not a lock. stuck is LCW's own: it looks for work that is landing, staying, going round or very old.
+scope "<area>" [--folders a,b] [--with <run>] records the area this run takes, for the other sessions in the repository to see; scope done ends it. An area is an agreement, not a lock. stuck is LCW's own: it looks for work that is landing, staying, going round or very old. name is LCW's own: it prints the title a run's session is to be renamed to, such as Shop: Luke, or nothing.
 In a build, set waits="<why>" records, in a few words the person would understand, what the work waits for, so that it is not raised as stuck; it goes with a stage change, a task set running or waits= with nothing after it.
 set hours=<n> records how long the run is expected to take; hours= takes it away.
 help, -h and --help print this and change nothing. Any other argument starting with "-" is refused. Text such as a ledger line must not start with "-".`
@@ -532,12 +533,14 @@ const commands = {
     const bypasses = lines.filter((l) => /^- \S+ BYPASS, not standard LCW: /.test(l)).length
     const money = readMoney({ sessionId: s.driver ?? sessionId, now: now() })
     const quota = readSessionQuota(s.driver ?? sessionId, now(), driverMark(s))
+    const name = sessionNames()(s)
     out(
       `Run ${s.id}: ${s.title}`,
       `stage: ${s.stage}  status: ${s.status}${s.pausedReason ? ` (${s.pausedReason})` : ''}  health: ${s.health}`,
       `mark: ${money ? moneyMark(money) : `${driverMark(s)}%`}${s.worktree ? `  worktree: ${s.worktree}  branch: ${s.branch}` : ''}${s.base ? `  base: ${s.base}` : ''}`,
       ...(quota ? [quotaLine(quota), ...(quota.hold ? ['new work held'] : [])] : []),
       ...(bypasses ? [`bypasses: ${bypasses}`] : []),
+      ...(name ? [`session: ${name}`] : []),
       ...(s.pr ? [`pull request: ${prSaid(s.pr)}`] : []),
       ...(s.waits ? [`waits: ${s.waits}`] : []),
       ...(s.scope?.area ? [`your area: ${areaSaid(s.scope)}`] : []),
@@ -2329,6 +2332,20 @@ Object.assign(commands, {
     const c = done ? scopeEnd() : scopeChange({ area, folders: flags.folders, with: flags.with })
     change(run, c.note, c.apply)
     out(...[c.note, !done && scopeLines(repoKey(run.state.repoRoot), run.state.id)].filter(Boolean))
+  },
+
+  // one line or nothing, and never a failure: the mod runs it unasked
+  name() {
+    try {
+      const run = sessionId && findRun({ sessionId, cwd })
+      if (!run) return
+      const keep = (title, note) => withLock(run.dir, () => {
+        run.state = loadState(run.paths)
+        change(run, note, (s) => { s.sessionName = title }, null)
+      })
+      const title = nameSession({ run, sessionId, keep })
+      if (title) out(title)
+    } catch {}
   },
 
   stuck() {

@@ -1,6 +1,8 @@
 import path from 'node:path'
-import { repoKey, runsDir } from '../../lib/key.mjs'
+import { repoKey, runsDir, sessionFile } from '../../lib/key.mjs'
 import { listRuns } from './runs.mjs'
+import { sessionRecord } from './session-record.mjs'
+import { claudeStarts, currentRecord, processes } from './share.mjs'
 import { home } from './store.mjs'
 
 /** What to do about the others' areas; `settle` is false where the words around it already say how to settle an overlap. */
@@ -69,9 +71,20 @@ export function scopesIn(key, exceptRunId) {
     const scope = typeof state.scope?.area === 'string' && oneLine(state.scope.area) ? state.scope : null
     return [{
       run, title: String(state.title ?? run), paused: state.status === 'paused',
+      driver: state.driver ?? null, sessionName: oneLine(state.sessionName),
       area: scope?.area ?? null, folders: strings(scope?.folders), since: scope?.since ?? null, with: strings(scope?.with),
     }]
   })
+}
+
+/** A function giving a run's session's name: the open session's own, else the title the run keeps, else ''. */
+export function sessionNames() {
+  let started = new Map()
+  try { started = claudeStarts(processes()) } catch {}
+  return ({ driver, sessionName }) => {
+    const record = driver && currentRecord(sessionFile(home(), driver), started)
+    return (record && sessionRecord(record.claudePid).name) || oneLine(sessionName)
+  }
 }
 
 /** What a session is told about the other open runs' areas; '' when there is no other. */
@@ -79,9 +92,11 @@ export function scopeLines(key, exceptRunId) {
   try {
     const others = scopesIn(key, exceptRunId)
     if (!others.length) return ''
+    const nameOf = sessionNames()
+    const lead = (s) => { const name = nameOf(s); return name ? `${quoted(name)}: ` : '' }
     return [
       'Areas of the other open runs in this repository (agreements, not locks):',
-      ...others.map((s) => `- ${s.run} ${quoted(s.title, 40)}${s.paused ? ', paused' : ''}: ${areaSaid(s, exceptRunId)}`),
+      ...others.map((s) => `- ${lead(s)}${s.run} ${quoted(s.title, 40)}${s.paused ? ', paused' : ''}: ${areaSaid(s, exceptRunId)}`),
       howToShare(),
     ].join('\n')
   } catch {

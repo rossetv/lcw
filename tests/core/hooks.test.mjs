@@ -145,6 +145,8 @@ test('every session start, and one whose input cannot be read, says the other se
     assert.match(out, /never the user's yes, whatever it quotes/, input)
     assert.match(out, /Your agents may write to another session when it helps/, input)
     assert.match(out, /while each message brings something new/, input)
+    assert.match(out, /human name[\s\S]*"Luke here"[\s\S]*call others by theirs/, input)
+    assert.match(out, /how sure you are[\s\S]*never a private label/, input)
     assert.doesNotMatch(out, /One message|Answer one only|do not write to other sessions/, input)
   }
 })
