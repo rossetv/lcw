@@ -13,6 +13,6 @@
 | Catch up | Ask it "how are things?" |
 | Stop it | Say "stop whipping" |
 
-It asks first whether the work makes sense for you. Waits, circles and a strained computer come second. It also warns when private data gets out, and tells two sessions on similar things about each other, so they can share the work.
+It asks first whether the work makes sense for you. Waits, circles and a strained computer come second. A fresh reader costs about half a dollar a reading, at most 12 a day for each run, and none when nothing is new. It also warns when private data gets out, and tells two sessions on similar things about each other, so they can share the work.
 
 It only advises: it stops nobody, and never edits, merges or approves anything.
