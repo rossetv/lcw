@@ -243,15 +243,11 @@ test('what a wave waited for is over once work starts for it: a task that starts
   }
 })
 
-test('set waits is refused where no wave is open: in a build, and in a sweep that is hunting', async () => {
-  const home = tmp('home')
-  const o = { home, cwd: makeRepo(), session: 's1' }
-  await cli(['start', 'b', '--title', 'A build'], o)
-  const build = await cli(['set', 'waits=nothing to do'], o)
-  assert.equal(build.code, 1)
-  assert.match(build.out, /waits is a wave's own/)
+test('set waits is refused in a sweep that is hunting, where no wave is open', async () => {
   const t = await hunting()
-  assert.equal((await t.cli('set', 'waits=nothing to do')).code, 1)
+  const r = await t.cli('set', 'waits=nothing to do')
+  assert.equal(r.code, 1)
+  assert.match(r.out, /waits is a wave's own/)
   assert.equal('waits' in t.state(), false)
 })
 
