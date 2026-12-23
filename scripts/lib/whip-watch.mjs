@@ -450,8 +450,8 @@ const outsideOf = (s) => {
   try { return readJson(`${placeOf({ run: s.run, sessionId: s.id })}/outside.json`) ?? {} } catch { return {} }
 }
 
-const HOW = { acted: 'it says it acted', words: 'with the person\'s words', fact: 'with a fact', own: 'with a reason of its own' }
-const answered = (a) => (a ? `It answered ${HOW[a.how] ?? ''}: ${a.how === 'words' ? theirs(a.text) : quoted(a.text, 300)}` : 'It has not answered')
+const HOW = { acted: 'It says it acted', words: 'It answered with the person\'s words', fact: 'It answered with a fact', own: 'It answered with a reason of its own' }
+const answered = (a) => (a ? `${HOW[a.how] ?? 'It answered'}: ${a.how === 'words' ? theirs(a.text) : quoted(a.text, 300)}` : 'It has not answered')
 
 /** A point an outside reader made again that the person never settled, in words for the Whip: { id, text }, or null. */
 function twiceSaid(s) {
