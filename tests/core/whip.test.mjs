@@ -579,3 +579,38 @@ test('the memory names a reading of a session with no run that is running or cam
   assert.match(text, new RegExp(`still being read.*lcw outside show 3 --session ${lone}`))
   assert.doesNotMatch(text, /lcw outside show 1 /)
 })
+
+test('its memory says what the person answered to each call, and keeps a left one while that session is open', () => {
+  world()
+  const DAY = 24 * 60 * MIN
+  let ms = 0
+  const ask = (to, text) => assert.equal(run('call', { args: [to], input: text, now: NOON + ms++ }).code, 0)
+  ask('22222222', 'May the old exports go?')
+  ask('33333333', 'Is the second font wanted?')
+  ask('machine', 'The disk is nearly full.')
+  ask('22222222', 'Which shed for the kites?')
+  run('answer', { args: ['1', 'leave'], now: NOON + 5 * MIN })
+  run('answer', { args: ['2', 'got'], now: NOON + 6 * MIN })
+  const soon = section(memoryAt(20), 'Calls the person answered', 'Readings')
+  assert.match(soon, /2026-12-01 12:05.*"Shop importer".*May the old exports go.*leave it/)
+  assert.match(soon, /2026-12-01 12:06.*"Notes app".*second font.*on it/)
+  assert.doesNotMatch(soon, /disk|kites/)
+  assert.match(section(memoryAt(20), 'Calls open with the person', 'Calls the person answered'), /3: 2026-12-01 12:00[^\n]*disk[\s\S]*4: 2026-12-01 12:00[^\n]*"Shop importer"[^\n]*kites/)
+  const later = run('memory', { now: NOON + 9 * DAY }).out
+  assert.match(later, /May the old exports go/)
+  assert.doesNotMatch(later, /second font/)
+  fs.rmSync(`${claudeDir}/sessions/${processes[1].pid}.json`)
+  fs.rmSync(log(SHOP))
+  assert.doesNotMatch(run('memory', { now: NOON + 9 * DAY }).out, /May the old exports go/)
+})
+
+test('start ends with a first look: what the person said to each session and what it is at', () => {
+  world()
+  person(SHOP, 'the film files can be fetched again in minutes', NOON - 60 * MIN)
+  run('stop')
+  const out = run('start').out
+  assert.match(out, /## "Shop importer"[\s\S]*the film files can be fetched again in minutes/)
+  assert.match(out, /## "Notes app"/)
+  lookAt(1)
+  assert.doesNotMatch(wake(), /film files/, 'and it is not woken with the same again')
+})

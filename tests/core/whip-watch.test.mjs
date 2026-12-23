@@ -288,7 +288,7 @@ test('a long message is shown as its beginning and its end, naming where the who
   w.say(typed(`starts here ${'noise '.repeat(5000)}ends here`), reply('On it.'))
   w.read()
   const out = w.part()
-  assert.ok(out.length < 2500, String(out.length))
+  assert.ok(out.length < 11_000, String(out.length))
   assert.match(out, /starts here[\s\S]*\d+ characters left out[\s\S]*ends here".*lcw whip words s1234567/)
 })
 
@@ -315,4 +315,38 @@ test('an answer in the ledger that could be parted two ways is shown whole', () 
   const out = w.part()
   assert.match(out, /They answered "Q: Lid A: or B\? A: the second"\n/)
   assert.match(out, /They answered "the small one" to "Which shop\?"/)
+})
+
+test('what the person said long ago in a long conversation is there when the Whip first sees the session', () => {
+  const w = world()
+  const s = { ...w.s, file: `${tmp('long')}/s.jsonl` }
+  const filler = JSON.stringify(reply('noise '.repeat(2000)))
+  fs.writeFileSync(s.file, `${JSON.stringify(typed('the film files can be fetched again in minutes'))}\n${`${filler}\n`.repeat(500)}{"half a line`)
+  const was = {}
+  readSession(was, s, NOON, { open: false, values: [] })
+  assert.deepEqual(was.said.map((m) => m.text), ['the film files can be fetched again in minutes'])
+  // the line that was still being written is read once it is whole
+  assert.equal(was.files[s.file], fs.statSync(s.file).size - '{"half a line'.length)
+})
+
+test('after a long pause the person\'s words in the part passed over are still read', () => {
+  const w = world()
+  const filler = reply('noise '.repeat(2000))
+  w.say(typed('leave the kites in the shed'), ...Array(800).fill(filler))
+  w.read()
+  assert.deepEqual(w.was.said.map((m) => m.text), ['leave the kites in the shed'])
+})
+
+test('the latest message is shown whole up to 10,000 characters, earlier ones up to 4,000, marked where cut', () => {
+  const w = world()
+  const long = (mark, n) => `${mark} starts ${'a kite '.repeat(n / 7)}${mark} ends`
+  w.say(typed(long('first', 5000)), typed(long('last', 9000)), reply('On it.'))
+  w.read()
+  const out = w.part()
+  assert.ok(out.includes(long('last', 9000)))
+  assert.match(out, /first starts [a-z ]+ \[\.\.\. \d+ characters left out \.\.\.\] [a-z ]+ first ends".*lcw whip words s1234567/)
+  w.say(typed(long('third', 12_000), NOON + MIN))
+  w.read()
+  w.was.workedAt = NOON + 3 * MIN
+  assert.match(w.part(), /third starts [a-z ]+ \[\.\.\. \d+ characters left out/)
 })

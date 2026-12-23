@@ -17,7 +17,7 @@ import { areaSaid } from './scopes.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { claudeStarts, liveSessions, owners, processes, runFolders } from './share.mjs'
 import { home, mainCheckout, readJson, readText } from './store.mjs'
-import { added, bare, commandsOf, resultsOf, saidIn, waits } from './transcript.mjs'
+import { added, bare, commandsOf, eachLine, resultsOf, saidIn, saidOn, waits } from './transcript.mjs'
 
 const MIN = 60_000
 const HOUR = 60 * MIN
@@ -28,7 +28,8 @@ const ASKED_MS = 30 * MIN
 const BUCKET_MS = 10 * MIN
 const UNREAD_MS = 2 * HOUR // of work with no outside reading
 const SHARED_MS = 4 * HOUR // how long a changed file counts as being worked on, and a session as at work
-const TAIL = 4 * 1024 * 1024 // of a transcript, read once for what was said and changed before the Whip saw it
+const TAIL = 4 * 1024 * 1024 // of a conversation, read at first sight for what was changed before the Whip saw it
+const MOST = 8 * 1024 * 1024 // of what it has added since the last look, the part read in full
 
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
@@ -46,8 +47,10 @@ export function bothEnds(text, most) {
   return `${all.slice(0, head).join('')} [... ${all.length - most} characters left out ...] ${all.slice(head - most).join('')}`
 }
 
-const SAID = 1500 // characters of one message in the look
-const theirs = (text) => quoted(bothEnds(text, SAID), Infinity)
+// characters of one message in the look: the person's latest to a session, and any other of theirs
+const LATEST = 10_000
+const SAID = 4000
+const theirs = (text, most = SAID) => quoted(bothEnds(text, most), Infinity)
 
 function transcriptOf(ids) {
   let best = null
@@ -201,6 +204,20 @@ const rootOf = (was, s) => s.run?.state.repoRoot ?? checkout(was.repo?.root)
 
 const parsed = (line) => { try { return JSON.parse(line) } catch { return null } }
 
+/**
+ * The whole lines of a session's own conversation up to `size`: those in its last `most` bytes, and of all before them
+ * only those with the person's words, however long ago. { ok, next }: the byte to read from next.
+ */
+function span(file, from, size, most, each) {
+  let next = from
+  const ok = eachLine(file, (line, end) => {
+    if (end > size) return
+    next = end
+    if (end > size - most || saidOn(line).length) each(line)
+  }, from)
+  return { ok, next }
+}
+
 /** Reads what a session has added since `was`, into it; gives the trips its commands made: [{ kind, text }]. */
 export function readSession(was, s, now, { open: isOpen, values }) {
   const first = !was.files
@@ -220,15 +237,21 @@ export function readSession(was, s, now, { open: isOpen, values }) {
     if (was.files[file] === undefined && first) {
       // the past is not judged, but where things stand is read from it
       was.files[file] = stat.size
+      if (file === s.file) {
+        const { ok, next } = span(file, 0, stat.size, TAIL, (line) => { const row = parsed(line); if (row) keep(was, s, row, true) })
+        if (ok) was.files[file] = next
+      }
       if (ledgers.includes(file)) added(file, 0).lines.forEach((l) => readLedger(was, l))
       else if (file !== s.file && now - stat.mtimeMs < 10 * MIN) was.agents[path.basename(file, '.jsonl')] = { at: stat.mtimeMs, calls: {} }
-      if (file === s.file) for (const line of added(file, 0, TAIL).lines) { const row = parsed(line); if (row) keep(was, s, row, true) }
       was.fresh = fresh()
       continue
     }
     if (stat.size === was.files[file]) continue
-    const { lines, next } = added(file, was.files[file] ?? 0)
-    was.files[file] = next
+    let lines = []
+    if (file === s.file) {
+      const from = stat.size < was.files[file] ? 0 : was.files[file] ?? 0
+      was.files[file] = span(file, from, stat.size, MOST, (line) => lines.push(line)).next
+    } else ({ lines, next: was.files[file] } = added(file, was.files[file] ?? 0))
     if (ledgers.includes(file)) { lines.forEach((l) => readLedger(was, l)); continue }
     const agent = file === s.file ? null : path.basename(file, '.jsonl')
     for (const line of lines) {
@@ -470,15 +493,15 @@ const PRICE = /\b\d+(?:[.,]\d+)?\s*(?:s|secs?|seconds?|mins?|minutes?|h|hrs?|hou
 /** The person's last messages, and their answers to questions that these do not already show. */
 function personLines(was, s, now) {
   const state = s.run?.state
-  const short = (text) => `${theirs(text)}${[...text].length > SAID ? ` (whole: lcw whip words ${s.id.slice(0, 8)})` : ''}`
+  const short = (text, most = SAID) => `${theirs(text, most)}${[...text].length > most ? ` (whole: lcw whip words ${s.id.slice(0, 8)})` : ''}`
   const shown = new Set()
-  const lines = list(was.said).map((m) => {
+  const lines = list(was.said).map((m, i) => {
     // the approval box's press says only the button
     const question = m.question || (m.pressed && list(state?.approval?.go ? [state.approval] : []).some((a) => a.go.includes(m.text)) ? `Is this what you want built? ${state.approval.meaning ?? ''}`.trim() : '')
     if (question) shown.add(squash(question))
     const offered = [question, m.offered, m.text, was.offered?.[squash(question)], ...list(state?.questions).filter((q) => squash(q.text) === squash(question)).flatMap((q) => list(q.options).map((o) => `${o.label} ${o.meaning}`))].join(' ')
     const on = question && `, ${m.pressed ? 'on' : 'to'} the question ${quoted(bothEnds(question, 600), Infinity)}`
-    return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${short(m.text)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
+    return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${short(m.text, i === was.said.length - 1 ? LATEST : SAID)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
   })
   let swept = []
   try { swept = state ? sweepWords([{ state }]) : [] } catch {}
@@ -490,12 +513,13 @@ function personLines(was, s, now) {
 
 /**
  * One session's part of the regular look, or '' when it has not worked since the last one: the person's words are then
- * kept for the next, since what matters is what the session makes of them.
+ * kept for the next, since what matters is what the session makes of them. first: the look a start ends with, which
+ * shows every session.
  */
-export function lookPart(was, s, at, hour, repo, now) {
+export function lookPart(was, s, at, hour, repo, now, first = false) {
   const n = was.fresh ?? fresh()
   const odd = Object.entries(n.odd).map(([name, times]) => `${name}${times > 1 ? ` (${times} times)` : ''}`)
-  if (!((was.workedAt ?? 0) > (was.partAt ?? 0) || n.done || n.landed || n.published || odd.length)) return ''
+  if (!(first || (was.workedAt ?? 0) > (was.partAt ?? 0) || n.done || n.landed || n.published || odd.length)) return ''
   was.partAt = was.workedAt
   const run = s.run ? `${s.run.state.sweep ? 'sweep' : 'build'} ${quoted(s.run.state.title ?? s.run.state.name, 80)}, ${at.stage}, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work. Records: ${s.run.dir}` : 'no LCW run'
   let pieces = []
