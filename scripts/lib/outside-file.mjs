@@ -248,22 +248,30 @@ function bothEnds(text, room) {
   return `${text.slice(0, head)}${leftOutMark(text.length - keep)}${text.slice(text.length - (keep - head))}`.slice(0, room)
 }
 
-/** The person's latest messages in one session, oldest first, the newest kept when the room is short. */
+/**
+ * The person's latest messages in one session, oldest first. When they do not all fit, the long ones (pasted text)
+ * keep their two ends, so that they cost the older messages as little as they can; then the oldest are left out.
+ */
 export function latestWords({ transcript, room }) {
   const lines = []
   eachSaid(transcript, (s) => lines.push(`- ${stamp(s.at)}: ${scrub(said(s))}`))
-  const kept = []
-  let used = 0
-  for (const line of lines.reverse()) {
-    if (used + line.length + 1 > room) {
-      // an instruction often ends a long paste, so the newest message keeps both ends
-      if (!kept.length) kept.push(bothEnds(line, room))
-      break
-    }
-    used += line.length + 1
-    kept.unshift(line)
+  const least = Math.max(100, Math.min(600, Math.floor(room / 4))) // what a long message is never cut below
+  let count = 0
+  for (let used = 0; count < lines.length; count++) {
+    used += Math.min(lines[lines.length - 1 - count].length, least) + 1
+    if (used > room + 1) break
   }
-  return kept.join('\n')
+  if (!count) return lines.length ? bothEnds(lines.at(-1), room) : ''
+  const kept = lines.slice(-count)
+  // the longest length every kept message may have: what the short ones do not use is shared among the long ones
+  let left = room + 1 - count
+  let most = Infinity
+  for (const [i, length] of kept.map((l) => l.length).sort((a, b) => a - b).entries()) {
+    const share = Math.floor(left / (count - i))
+    if (length > share) { most = share; break }
+    left -= length
+  }
+  return kept.map((l) => (l.length > most ? bothEnds(l, most) : l)).join('\n')
 }
 
 /** A ledger's entries up to now, a line with no time of its own joined to the one before it. */

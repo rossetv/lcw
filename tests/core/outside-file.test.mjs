@@ -352,15 +352,31 @@ test('a short room keeps the newest messages, oldest first', () => {
   assert.deepEqual(latestWords({ transcript: file, room: 60 }).split('\n').map((l) => l.split(': ')[1]), ['two', 'three'])
 })
 
+test('a pasted log is shortened, and the older messages and what was typed under it still come back', () => {
+  const { transcript } = world()
+  const paste = (end) => `log ${'line '.repeat(6000)}${end}`
+  const file = transcript('driver', [typed(5, 'never email a customer from a test'), typed(4, paste('why does it fail?')), typed(3, `${'word '.repeat(150)}that was typed`), typed(2, paste('and this one?')), typed(1, 'ok')])
+  const out = latestWords({ transcript: file, room: 9000 })
+  assert.ok(out.length <= 9000 && out.length > 8900, String(out.length))
+  const lines = out.split('\n')
+  assert.equal(lines.length, 5)
+  assert.match(lines[0], /: never email a customer from a test$/)
+  assert.match(lines[1], /: log line[\s\S]*characters left out[\s\S]*why does it fail\?$/)
+  assert.match(lines[2], /: (word ){150}that was typed$/)
+  assert.match(lines[3], /characters left out[\s\S]*and this one\?$/)
+})
+
 test('a latest message longer than the room keeps its start and its end and says what was left out', () => {
   const { transcript } = world()
   const file = transcript('driver', [typed(2, 'older wish'), typed(1, `START ${'paste '.repeat(400)}now paint it red`)])
   const out = latestWords({ transcript: file, room: 300 })
   assert.ok(out.length <= 300, String(out.length))
-  assert.match(out, /^- [\d:T-]+: START paste[\s\S]*\[\.\.\. \d+ characters left out \.\.\.\][\s\S]*now paint it red$/)
-  const left = Number(/(\d+) characters left out/.exec(out)[1])
+  const [older, latest] = out.split('\n')
+  assert.match(older, /: older wish$/)
+  assert.match(latest, /^- [\d:T-]+: START paste[\s\S]*\[\.\.\. \d+ characters left out \.\.\.\][\s\S]*now paint it red$/)
+  const left = Number(/(\d+) characters left out/.exec(latest)[1])
   const whole = latestWords({ transcript: file, room: 10_000 }).split('\n')[1]
-  assert.equal(out.length - ` [... ${left} characters left out ...] `.length + left, whole.length)
+  assert.equal(latest.length - ` [... ${left} characters left out ...] `.length + left, whole.length)
 })
 
 test('dropped and parked tasks are not listed as finished, and dropped requirements are not asked for', () => {
