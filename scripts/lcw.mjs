@@ -563,11 +563,15 @@ const commands = {
       // each repeat that starts nothing says so, so it is never taken for a new round to hunt and record
       // a wave that started during the round left the run in Hunt, so once every fix sorted is in such a wave the round is over like any other
       const during = sw.waves.filter((x) => sw.during?.includes(x.n)).reduce((n, x) => n + fixesIn(x), 0)
-      if (run.state.stage === 'Hunt' && !(sw.sorted && sw.hunt.fix && sw.hunt.fix <= during)) {
+      // a wave queued before the round and started ahead of its sorting left the run in Hunt, so a round with nothing to fix gives way to the next
+      const over = sw.hunt.fix ? sw.hunt.fix <= during : sw.waves.some((x) => x.queuedAtRound === sw.round && x.status !== 'queued')
+      if (run.state.stage === 'Hunt' && !(sw.sorted && over)) {
         const stands = `stage Hunt: round ${sw.round} stands`
         if (sw.during && !sw.sorted) return out(`${stands}; no new round was started. A wave started during it: sort its findings and record its counts, that wave's fixes included (lcw hunt --fix <n> --park <n> --drop <n>).`)
         const fix = sw.hunt.fix
         if (fix) return out(`${stands}; no new round was started. It found ${fix} to fix, ${fix > 1 ? 'which go to waves; the next round starts once they are built' : 'which goes to a wave; the next round starts once it is built'}.`)
+        const waiting = sw.waves.filter((x) => x.status === 'queued' || (x.status === 'running' && !isBuilt(x)))
+        if (!sw.early?.length && waiting.length) return out(`${stands}; no new round was started. ${waiting.length > 1 ? 'Waves' : 'Wave'} ${waiting.map((x) => x.n).join(', ')} ${waiting.length > 1 ? 'are' : 'is'} queued or still being planned or built: ${waiting.length > 1 ? 'they are' : 'it is'} built first, and the sweep does not end before.`)
         if (!sw.early?.length) return out(`${stands}; no new round was started. It is not an early round, so if it finds nothing to fix the sweep ends as the stop line says.`)
         if (!sw.sorted) return out(`${stands}, an early one; no new round was started. Once it is sorted, record its counts (lcw hunt --fix <n> --park <n> --drop <n>); with nothing to fix, the round that follows it starts here`)
         const still = openWaves(run.state).filter((x) => x.status === 'running' && x.stage !== 'Ship')

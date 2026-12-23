@@ -225,6 +225,29 @@ test('a wave queued before a round began is not that round\'s result, so startin
   assert.equal(t.state().sweep.round, 2)
 })
 
+test('a round that found nothing does not say the sweep ends while a wave is still to be built, and names it', async () => {
+  const t = await shipping(1)
+  await t.cli('wave', 'add', '1')
+  await t.cli('stage', 'Hunt')
+  await t.cli('hunt', '--fix', '0', '--park', '0', '--drop', '0')
+  const r = await t.cli('stage', 'Hunt')
+  assert.match(r.out, /wave 2 is queued.*the sweep does not end before/i)
+  assert.doesNotMatch(r.out, /stop line/)
+  assert.equal(t.state().sweep.round, 2)
+})
+
+test('a round that found nothing gives way to a new one once a wave queued before it was started ahead of the sorting', async () => {
+  const t = await shipping(1)
+  await t.cli('wave', 'add', '1')
+  await t.cli('stage', 'Hunt')
+  await t.start()
+  await t.cli('hunt', '--fix', '0', '--park', '0', '--drop', '0')
+  assert.deepEqual(t.state().sweep.early, [], 'the round is not made early, so no further round is asked for')
+  const r = await t.cli('stage', 'Hunt')
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.state().sweep.round, 3)
+})
+
 test('a wave queued after a round began and started before the sorting is that round\'s, and makes it early', async () => {
   const t = await shipping(1)
   await t.cli('stage', 'Hunt')
