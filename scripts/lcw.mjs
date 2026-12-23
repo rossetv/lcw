@@ -1316,19 +1316,23 @@ const commands = {
       const entering = step === 'merging' && wave.stage === 'Review'
       if (entering) mustBeReadyToShip(s, wave)
       else if (STEPS[step] !== true && !STEPS[step].includes(wave.stage)) block(`The step ${step} is in ${STEPS[step].join(' or ')}; wave ${wave.n} is in ${wave.stage}. Nothing was changed.`)
-      let checked = null
+      // covered: the wave's own commit the checks ran on, which the checked commit may hold among others
+      let checked = null, covered = null
       const earlier = independent(s) ? [] : openWaves(s).filter((x) => x.n < wave.n && x.status === 'running')
       // a wave whose work a later one landed, all of it: nothing is left to check or to land
       const gone = !independent(s) && wave.landed?.length && isAncestor(s, `refs/heads/${wave.branch}`, `refs/heads/${s.branch}`)
-      const inOrder = (what) => {
+      const inOrder = (what, at) => {
         for (const { x } of carriedBy(s, wave, tipOf(s, wave))) {
+          // one run recorded for both waves covered the two of them
+          if (at && x.checked === at && !sinceChecks(s, x)) continue
           const late = x.step === 'merging' ? sinceChecks(s, x) : `Wave ${x.n}'s final checks have not passed yet (it is in ${x.stage}${x.step ? `, ${x.step}` : ''}); wave ${wave.n}'s ${what} ahead of them, and wave ${wave.n} is built on work that has not passed.`
           if (late) goAhead(late)
         }
       }
       if (step === 'final checks') {
-        inOrder('final checks go')
         checked = flags.at === undefined ? tipOf(s, wave) : ranOn(s, wave, flags.at)
+        covered = coveredBy(s, wave, checked)
+        inOrder('final checks go', checked)
         adviseRange(s, wave, checked)
         goAheadPastRunning(wave, notIncluded('in what is checked'))
       }
@@ -1338,7 +1342,7 @@ const commands = {
           return out(`wave ${wave.n} is at merging already${wave.checked ? `, at ${wave.checked}` : ''}`, ...(late ? [late] : []))
         }
         // the commit final checks recorded stays on record while the wave's closures are checked, which comes after them when they started in Review
-        if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked) checked = wave.checked
+        if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked) ({ checked, covered = null } = wave)
         else if (!gone) {
           inOrder('merge goes')
           // a wave with nothing of its own beyond what it took in sits on the head the wave before it was checked on
@@ -1350,8 +1354,9 @@ const commands = {
           if (prev) checked = prev.checked
           // of the waves whose branch holds the sweep's, the one that landed last
           else if (!independent(s)) checked = [...w.waves, ...w.waves.filter((x) => x.n === w.lastLanded)].findLast((x) => x.status === 'shipped' && x.checked && contains(s, s.branch, x.branch))?.checked ?? null
+          if (checked) covered = coveredBy(s, wave, checked)
         }
-        const late = !gone && sinceChecks(s, { ...wave, checked })
+        const late = !gone && sinceChecks(s, { ...wave, checked, covered })
         if (late) goAhead(late)
         // entering Ship has said it already
         if (!entering && !gone) adviseRange(s, wave, checked)
@@ -1363,7 +1368,7 @@ const commands = {
           followWave(st, 'Ship')
         }
         // closures are checked against the commit the final checks recorded, so it stays
-        Object.assign(wave, { step: step === 'none' ? null : step, checked: step === 'closures' ? wave.checked ?? null : checked })
+        Object.assign(wave, { step: step === 'none' ? null : step, checked: step === 'closures' ? wave.checked ?? null : checked, covered: step === 'closures' ? wave.covered ?? null : covered })
         delete wave.waits
       }, wave)
       return out(...(entering ? [`wave ${wave.n} stage Ship`] : []), `wave ${wave.n} step ${step}${checked ? ` at ${checked}` : ''}`)
@@ -1610,7 +1615,7 @@ function recordLanded(run, w, wave) {
   const inMerge = () => { try { git(root, 'merge-base', '--is-ancestor', tip, view.mergeCommit?.oid ?? ''); return true } catch { return false } }
   if (tip && view.headRefOid && tip !== view.headRefOid && !inMerge()) fail(`#${pr} was merged at ${view.headRefOid}, but ${wave.branch} is at ${tip}: what it holds beyond that has not landed. Nothing was recorded.`)
   const head = view.headRefOid ?? tip
-  const unchecked = wave.status !== 'shipped' && !(wave.step === 'merging' && wave.checked && head && isAncestor(run.state, head, wave.checked))
+  const unchecked = wave.status !== 'shipped' && !(wave.step === 'merging' && wave.checked && head && isAncestor(run.state, head, wave.checked) && (!wave.covered || isAncestor(run.state, wave.covered, head)))
     ? `; its final checks had not passed on that head (it was in ${wave.stage}${wave.step ? `, ${wave.step}` : ''})` : ''
   const fixed = (wave.requirements ?? []).filter((r) => r.status === 'pass').length
   const partial = (wave.requirements ?? []).filter((r) => r.status === 'partial').length
@@ -1835,7 +1840,7 @@ function waveStage(run, wave, stage) {
     if (early) (s.sweep.early ??= []).push(wave.n)
     if (stage === 'Review' && !wave.round) wave.round = 1 // a later round is raised by lcw wave round
     // final checks started while the wave was reviewed still count as it enters Ship: the head they recorded is the one merging compares
-    const kept = stage === 'Ship' && wave.stage === 'Review' && wave.checked && (wave.step === 'final checks' || wave.step === 'closures') ? { step: 'final checks', checked: wave.checked } : { step: null, checked: null }
+    const kept = stage === 'Ship' && wave.stage === 'Review' && wave.checked && (wave.step === 'final checks' || wave.step === 'closures') ? { step: 'final checks', checked: wave.checked, covered: wave.covered } : { step: null, checked: null, covered: null }
     // any other move ends them
     Object.assign(wave, { stage, stageSince: now(), milestone: null, ...kept })
     delete wave.waits
@@ -1930,24 +1935,33 @@ function goAheadPastRunning(w, then) {
 }
 const tipOf = (s, w) => git(s.repoRoot, 'rev-parse', `refs/heads/${w.branch}`)
 
-/** The advice where a wave's tip holds changes its final checks did not run on, else null: also where none are on record, the tip is in the checked commit, or the two trees are equal. */
+/** The wave's own commit that checks run on `commit` covered: where the two part. */
+const coveredBy = (s, w, commit) => git(s.repoRoot, 'merge-base', commit, `refs/heads/${w.branch}`)
+
+/**
+ * The advice where a wave's tip holds changes its final checks did not run on, else null: also where none are on record.
+ * A file is named when the tip differs in it both from the wave's commit the checks covered, so that what a combined run
+ * held of other waves is not, and from the checked commit, so that what that already held is not either.
+ */
 function sinceChecks(s, w) {
   if (!w.checked) return null
   const tip = tipOf(s, w)
-  if (isAncestor(s, tip, w.checked) || !git(s.repoRoot, 'diff', '--name-only', w.checked, tip)) return null
-  // from where the two parted, so that what a combined run held of other waves is not named
-  const files = git(s.repoRoot, 'diff', '--name-only', '--no-renames', `${w.checked}...${tip}`).split('\n').filter(Boolean)
+  const differ = (from) => git(s.repoRoot, 'diff', '--name-only', '--no-renames', from, tip).split('\n').filter(Boolean)
+  const unchecked = new Set(differ(w.checked))
+  const files = differ(w.covered ?? w.checked).filter((f) => unchecked.has(f))
   if (!files.length) return null
   const named = `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more` : ''}`
   return `Wave ${w.n}'s final checks ran on ${w.checked}, and ${named} changed since. Run them again if any of that is code.`
 }
 
-/** The commit lcw wave step "final checks" --at names, which the checks of this wave ran on only if it holds the wave's tip. */
+/** The commit lcw wave step "final checks" --at names, which must hold some of the wave's own work. */
 function ranOn(s, w, at) {
   let commit
   try { commit = git(s.repoRoot, 'rev-parse', '-q', '--verify', `${at}^{commit}`) } catch { fail(`No commit ${at} in this repository. Nothing was changed.`) }
-  const tip = tipOf(s, w)
-  if (!isAncestor(s, tip, commit)) fail(`${commit} does not hold wave ${w.n}'s tip ${tip}, so checks run on it did not cover the wave. Nothing was changed.`)
+  if (isAncestor(s, tipOf(s, w), commit)) return commit
+  // the wave's own: past where it was cut, and past what its review range is measured from
+  const before = [`refs/heads/${rangeFrom(s, w)}`, w.base].filter(Boolean).map((b) => `^${b}`)
+  if (!Number(git(s.repoRoot, 'rev-list', '--count', '--no-merges', coveredBy(s, w, commit), ...before))) fail(`${commit} holds none of wave ${w.n}'s commits, so checks run on it did not cover the wave. Nothing was changed.`)
   return commit
 }
 

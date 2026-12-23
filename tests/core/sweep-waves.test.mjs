@@ -263,16 +263,74 @@ test('one run of final checks is recorded for several waves with --at, on a comm
   }
 })
 
-test('--at is turned down for a commit that does not hold the wave\'s tip, one that is not there, and on another step', async () => {
+test('--at is turned down for a commit that holds none of the wave\'s commits, one that is not there, and on another step', async () => {
   const t = await bothShipping()
   commit(t.wt2, 'e.txt', 'wave 2 fix\n')
   const other = git(t.wt1, 'rev-parse', 'HEAD')
-  for (const [step, at, why] of [['final checks', other, /does not hold wave 2's tip/], ['final checks', 'nosuch', /No commit nosuch/], ['closures', other, /--at goes with/]]) {
+  for (const [step, at, why] of [['final checks', other, /holds none of wave 2's commits/], ['final checks', 'nosuch', /No commit nosuch/], ['closures', other, /--at goes with/]]) {
     const r = await t.at(2, 'wave', 'step', step, '--at', at)
     assert.equal(r.code, 1, r.out)
     assert.match(r.out, why)
   }
   assert.deepEqual([t.w(2).step, t.w(2).checked], [null, null])
+})
+
+test('--at takes the commit a run was on after the wave has moved past it, and names what changed since', async () => {
+  const t = await shipping(1)
+  const ran = commit(t.wt, 'b.txt', 'fix\n')
+  commit(t.wt, 'notes.md', 'a line\n')
+  const r = await t.cli('wave', 'step', 'final checks', '--at', ran)
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.state().sweep.waves[0].checked, ran)
+  assert.match((await t.cli('wave', 'step', 'merging')).out, /notes\.md changed since/)
+})
+
+test('a commit dropped since the final checks is named, though the tip is in the checked commit', async () => {
+  const t = await shipping(1)
+  commit(t.wt, 'b.txt', 'fix\n')
+  commit(t.wt, 'needed.txt', 'needed\n')
+  await t.cli('wave', 'step', 'final checks')
+  git(t.wt, 'reset', '-q', '--hard', 'HEAD~1')
+  assert.match((await t.cli('wave', 'step', 'merging')).out, /needed\.txt changed since/)
+  assert.match((await t.cli('wave', 'shipped')).out, /needed\.txt changed since/)
+})
+
+test('an amend that drops a file since the final checks names that file and not the ones it left alone', async () => {
+  const t = await shipping(1)
+  fs.writeFileSync(`${t.wt}/b.txt`, 'fix\n')
+  git(t.wt, 'add', 'b.txt')
+  commit(t.wt, 'needed.txt', 'needed\n')
+  await t.cli('wave', 'step', 'final checks')
+  git(t.wt, 'rm', '-q', 'needed.txt')
+  git(t.wt, 'commit', '-q', '--amend', '--no-edit')
+  const out = (await t.cli('wave', 'step', 'merging')).out
+  assert.match(out, /, and needed\.txt changed since/)
+})
+
+test('after one run on several waves, a later wave that takes in an earlier one is not told its checked work changed', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1')
+  await t.start()
+  await t.cli('stage', 'Build')
+  await t.start()
+  const [wt1, wt2] = [t.state().sweep.waves[0].worktree, t.wt]
+  commit(wt1, 'w1.txt', 'one\n')
+  commit(wt2, 'w2.txt', 'two\n')
+  const at = async (n, ...a) => { const r = await t.cli(...a, '--wave', String(n)); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`); return r }
+  for (const n of [1, 2]) { await at(n, 'stage', 'Review'); await at(n, 'stage', 'Ship') }
+  git(t.repo, 'checkout', '-q', '--detach', 'lcw/tidy-wave-1')
+  git(t.repo, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-2')
+  const run = git(t.repo, 'rev-parse', 'HEAD')
+  git(t.repo, 'checkout', '-q', 'main')
+  await at(1, 'wave', 'step', 'final checks', '--at', run)
+  const second = await at(2, 'wave', 'step', 'final checks', '--at', run)
+  assert.doesNotMatch(second.out, /Wave 1's final checks/, 'one run covers both')
+  commit(wt1, 'late.txt', 'late\n')
+  await at(1, 'wave', 'step', 'merging')
+  await at(1, 'wave', 'shipped')
+  await at(2, 'wave', 'take')
+  const r = await at(2, 'wave', 'step', 'merging')
+  assert.match(r.out, /, and late\.txt changed since/)
 })
 
 test('a wave that lacks what has landed is told which wave that is, and how to take it in once git cannot fast-forward', async () => {
