@@ -19,7 +19,7 @@ Teach LCW as it really works. From this skill's base directory, read `../lcw/SKI
 3. **Build.** Workers, milestones and reviewers: draw who does what.
 4. **Review and Ship.** How the work is checked against what was agreed, and what the draft pull request holds.
 5. **Charter (a Sweep).** The rules agreed line by line with the person, and the one approval, typed as a reply: goals, non-goals, anti-goals, no-go zones, kinds of change, proof, what to park, when to stop, wave size, pull requests.
-6. **Hunt and waves (a Sweep).** Probes go to every area and bring back a recipe for each problem; each is sorted to Fix, Park (only the person can decide) or Drop (with the reason); fixes become waves, of many fixes or of one small one with a single reviewer, each run through Build's Plan, Build, Review and Ship in its own worktree, the next starting as soon as its fixes need no file an open wave is changing, with no limit on how many are open; a new round hunts again only where there were changes, until one finds nothing to fix. Say how the pull requests go as the charter chose: stacked, merged as it goes, or one at the end.
+6. **Hunt and waves (a Sweep).** Probes go to every area and bring back a recipe for each problem; each is sorted to Fix, Park (only the person can decide) or Drop (with the reason); fixes become waves, of many fixes or of one small one with a single reviewer, each run through Build's Plan, Build, Review and Ship in its own worktree, the next starting while others are still open, with no limit on how many, preferably on files no open wave is changing, since a conflict costs time; a new round hunts again only where there were changes, until one finds nothing to fix. Say how the pull requests go as the charter chose: stacked, merged as it goes, or one at the end.
 7. **Pause, carry on, stop.** What the person can say at any time, and how a question for them shows.
 8. **The usage mark.** Where a run stops starting agents, how the person raises it, and when it carries on by itself.
 
@@ -33,7 +33,7 @@ The first reply is step 1. After that go where the person leads: if they ask abo
 Build runs in milestones. In each one, workers build their tasks side by side. Then a
 reviewer who never saw the plan checks the code, while the next milestone starts.
 
-  Claude (plans, decides, never codes)
+  Claude (plans, decides, leaves code to agents)
     ├─▶ worker  T1  date filters      ┐  ┌─▶ milestone reviewer ─▶ fixes?
     ├─▶ worker  T2  CSV header order  ├──┤
     └─▶ worker  T3  download button   ┘  └─▶ next milestone
@@ -69,7 +69,7 @@ Sweep  you ─▶ Charter ─▶ Hunt ─▶ Plan ─▶ Build ─▶ Review ─
 ```
 
 ```
-Claude (plans, decides, never codes)
+Claude (plans, decides, leaves code to agents)
   ├─▶ worker  T1  date filters   ┐
   ├─▶ worker  T2  CSV order      ├─▶ milestone reviewer ─▶ fixes? ─▶ next
   └─▶ worker  T3  download       ┘

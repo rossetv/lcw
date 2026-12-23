@@ -48,18 +48,20 @@ test('a sweep with one wave open at a time runs end to end with no --wave', asyn
   await ok('stage', 'Hunt')
 })
 
-test('a wave sent back from Ship clears its own final checks and those of the waves after it', async () => {
+test('a wave sent back from Ship clears its own final checks, and a later wave keeps its own', async () => {
   const t = await bothShipping()
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
   await t.at(2, 'wave', 'take')
   await t.at(2, 'wave', 'step', 'final checks')
   assert.equal((await t.at(1, 'stage', 'Build')).code, 0)
-  assert.deepEqual([t.w(1).step, t.w(1).checked, t.w(2).step, t.w(2).checked], [null, null, null, null])
-  assert.equal((await t.at(2, 'wave', 'step', 'final checks')).code, 1)
+  assert.deepEqual([t.w(1).step, t.w(1).checked], [null, null])
+  assert.deepEqual([t.w(2).step, t.w(2).checked], ['final checks', git(t.wt2, 'rev-parse', 'HEAD')])
+  const r = await t.at(2, 'wave', 'step', 'final checks')
+  assert.equal(r.code, 0, r.out)
 })
 
-test('a wave moved to the stage it is already in keeps its step, checked head and the later waves\' checks, and writes no ledger line', async () => {
+test('a wave moved to the stage it is already in keeps its step and checked head, and writes no ledger line', async () => {
   const t = await bothShipping()
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')

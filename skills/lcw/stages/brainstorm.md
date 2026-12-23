@@ -54,7 +54,7 @@ If the change has anything the human will look at, the brainstorm is not finishe
 
 ## Checking the facts
 
-Check your theories with probes rather than guessing: how the code works today, what already exists, whether a thing can be built at all. Launch them while you talk, several at once when they are independent, and tell the human what they found when it changes the options. You do not read the code yourself: probes do, and they report. Where it is unknown whether something can be built at all, have a probe (Sonnet, medium) run a small real test outside the repository: in a temporary folder, or in a throwaway copy of the repository when the test has to sit inside the code. A probe never changes the repository.
+Check your theories with probes rather than guessing: how the code works today, what already exists, whether a thing can be built at all. Launch them while you talk, several at once when they are independent, and tell the human what they found when it changes the options. Leave reading the code to probes: they report. Where it is unknown whether something can be built at all, have a probe (Sonnet, medium) run a small real test outside the repository: in a temporary folder, or in a throwaway copy of the repository when the test has to sit inside the code. A probe never changes the repository.
 
 Keep to WHAT. HOW is yours to decide later, unless the human cares about a particular how; then that is part of the intent and goes in the record.
 

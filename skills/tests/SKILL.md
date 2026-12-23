@@ -12,7 +12,7 @@ A test exists to fail when the thing breaks. One that cannot fail, or that fails
 
 - **What someone relies on.** What the requirement says must happen, and first of all what the spec says must never happen.
 - **The edge that would hurt.** Empty, huge, twice, at the same time, half-written, and bad input from outside.
-- **Every bug you fix.** The test that would have caught it, seen failing before the fix.
+- **Every bug you fix.** The test that would have caught it, seen failing before the fix. A fix that changes only how something looks needs none: look at it before and after.
 - **At the door people use.** The command, the API, the function other code calls. Not the private helper behind it.
 
 ## What not to test
@@ -27,7 +27,7 @@ Coverage is not a goal. Ten tests that each guard something beat a hundred that 
 
 ## Prove it can fail
 
-- **See it fail.** Write the test first and watch it fail for the right reason. For a test written after the code, break the line it guards, watch it go red, and put the line back. A test you have never seen fail is unproven. A worker of an LCW run writes a fix's test before the fix, as its own instructions say (agents/worker.md): if the fix is already written, it does not put the old code back, but breaks the line the test guards, sees it go red and puts the line back. The check that follows does not do it again, except for a test that guards money, data or access.
+- **See it fail.** Write the test first and watch it fail for the right reason. For a test written after the code, break the line it guards, watch it go red, and put the line back. A test you have never seen fail is unproven. A worker of an LCW run writes the test of a fix to behaviour before the fix, as its own instructions say (agents/worker.md): if the fix is already written, it does not put the old code back, but breaks the line the test guards, sees it go red and puts the line back. The check that follows does not do it again, except for a test that guards money, access or data the person cannot simply get again.
 - **Name the break.** For each test, say which mistake would make it fail. If you cannot, delete it.
 - **One behaviour per test,** named as a sentence about the behaviour ("a paused run is not woken by the reset"), so that a failure reads as a fact.
 - **Check outcomes, not insides:** what came back, what was written, what the person sees.

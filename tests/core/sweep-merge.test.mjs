@@ -92,13 +92,13 @@ test('merge --wait rides out two failed reads of the checks and ends on the thir
   assert.ok(!wrote(always), always.calls().join('\n'))
 })
 
-test('merge --wait waits for nothing that lcw merge refuses anyway, and takes 1 to 60 minutes', async () => {
+test('merge --wait waits for nothing that lcw merge refuses anyway, and takes any whole number of minutes from 1', async () => {
   const t = await shippedWaves()
   const gh = waiting(checks('pending'))
-  for (const m of ['0', '61', 'soon']) assert.equal((await cli(['merge', '1', '--wait', m], { ...t.o, env: gh.env })).code, 1, m)
+  for (const m of ['0', '-5', '1.5', 'soon']) assert.equal((await cli(['merge', '1', '--wait', m], { ...t.o, env: gh.env })).code, 1, m)
   assert.ok(gh.calls().length === 0, gh.calls().join('\n'))
   const based = waiting(checks('pending'), { GH_BASE: 'lcw/tidy-wave-0' })
-  const b = await cli(['merge', '1', '--wait', '5'], { ...t.o, env: based.env })
+  const b = await cli(['merge', '1', '--wait', '180'], { ...t.o, env: based.env })
   assert.equal(b.code, 1, b.out)
   assert.match(b.out, /based on lcw\/tidy-wave-0.*gh pr edit 12/)
   assert.ok(!based.calls().some((c) => c.startsWith('pr checks')), based.calls().join('\n'))
@@ -286,6 +286,16 @@ test('a wave that never shipped is recorded from the pull request --pr names, an
   assert.deepEqual([w2.status, w2.pr, w2.merged, w2.fixed], ['shipped', 15, true, 1])
   assert.equal(t.state().sweep.fixed, fixedBefore + 1)
   assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /PR #15 recorded as landed.*final checks had not passed.*Ship, merging/)
+})
+
+test('final checks run on a commit holding the merged head count as passed on it', async () => {
+  const { t, merge } = await landedOutOfOrder()
+  git(t.repo, 'commit', '-q', '--allow-empty', '-m', 'holds the wave')
+  const checked = git(t.repo, 'rev-parse', 'HEAD')
+  t.edit((s) => { Object.assign(s.sweep.waves[1], { status: 'running', stage: 'Ship', step: 'merging', checked, requirements: [] }) })
+  const r = await merge('2', '--pr', '13')
+  assert.equal(r.code, 0, r.out)
+  assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /had not passed/)
 })
 
 test('a merged pull request is recorded for a wave whose branch was deleted after the merge', async () => {
