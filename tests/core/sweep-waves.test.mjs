@@ -556,6 +556,28 @@ test('a wave whose work all landed with a later one goes to merging from Review 
   assert.doesNotMatch(r.out, /taken in|wave take/)
 })
 
+test('what is said of an earlier wave\'s review is true with no review round, and with final checks recorded while it is reviewed', async () => {
+  const unreviewed = await hunting()
+  await unreviewed.cli('wave', 'add', '1', '1')
+  await unreviewed.start()
+  commit(unreviewed.wt, 'b.txt', 'one\n')
+  await unreviewed.cli('stage', 'Build')
+  await unreviewed.cli('stage', 'Ship')
+  await unreviewed.start()
+  commit(unreviewed.wt, 'c.txt', 'two\n')
+  await unreviewed.cli('stage', 'Ship', '--wave', '2')
+  await unreviewed.cli('wave', 'step', 'final checks', '--wave', '2')
+  assert.match((await unreviewed.cli('wave', 'step', 'merging', '--wave', '2')).out, /commits? of wave 1, which has had no review round \(it is in Ship\)/)
+
+  const t = await overlapping()
+  await t.at(1, 'wave', 'step', 'closures')
+  await t.at(1, 'wave', 'step', 'final checks')
+  commit(t.wt2, 'e.txt', 'wave 2 fix\n')
+  await t.at(2, 'stage', 'Ship')
+  await t.at(2, 'wave', 'step', 'final checks')
+  assert.match((await t.at(2, 'wave', 'step', 'merging')).out, /commits? of wave 1, which is at its final checks \(it is in Review\)/)
+})
+
 test('a wave going to merging says which unlanded commits of an earlier wave pushing its branch publishes', async () => {
   const t = await chain()
   await t.ok(2, 'stage', 'Ship')

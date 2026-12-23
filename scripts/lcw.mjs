@@ -343,7 +343,11 @@ function carriedBy(s, w, tip) {
   }).filter((p) => p.count)
 }
 
-const reviewSaid = (x) => (x.stage === 'Ship' || x.step === 'closures' ? 'has passed its review' : `has not passed its review (it is in ${x.stage})`)
+const reviewSaid = (x) => {
+  if (x.stage === 'Ship' || x.step === 'closures') return x.round ? 'has passed its review' : `has had no review round (it is in ${x.stage})`
+  // the final checks step takes the closures step's place, so whether the review passed is no longer on record
+  return x.step ? `is at its final checks (it is in ${x.stage})` : `has not passed its review (it is in ${x.stage})`
+}
 
 const mustRun = (w) => (w.status === 'running' ? w : fail(`Wave ${w.n} has shipped. Nothing was changed.`))
 
