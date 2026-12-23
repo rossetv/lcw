@@ -831,6 +831,7 @@ const commands = {
       if (!id || !flags.text) fail(usage)
       const options = optionsOf(usage, 'lcw question add')
       if (list.some((q) => q.id === id)) fail(`Question ${id} exists. Nothing was changed.`)
+      if (flags.fix && !hasParked(run.state, flags.fix)) goAhead(noParked(flags.fix, id))
       change(run, `question ${id} added: ${flags.text}`, (s) => { s.questions.push({ id, text: flags.text, why: flags.why ?? '', options, recommend: flags.recommend, status: 'open', pick: null, at: now(), ...(flags.fix ? { fix: flags.fix } : {}) }) })
       return out(`${id} added; LCW's box puts it to the person`)
     }
@@ -852,7 +853,10 @@ const commands = {
     if (verb === 'used') {
       if (q.status !== 'answered') fail(`${q.id} is ${q.status}; only an answered question is used. Nothing was changed.`)
       // each question stands for one item the hunt parked: an answer other than park settles it
-      const settles = q.pick !== 'park' && run.state.sweep.parked > 0 && !(q.fix && run.state.sweep.unparked?.includes(q.fix))
+      const settled = Boolean(q.fix) && run.state.sweep.unparked?.includes(q.fix)
+      const unknown = q.pick !== 'park' && Boolean(q.fix) && !settled && !hasParked(run.state, q.fix)
+      if (unknown) goAhead(noParked(q.fix, q.id))
+      const settles = q.pick !== 'park' && run.state.sweep.parked > 0 && !settled && !unknown
       change(run, `question ${q.id} used${settles ? `; parked down to ${run.state.sweep.parked - 1}` : ''}`, (s) => {
         q.status = 'used'
         if (!settles) return
@@ -2232,6 +2236,10 @@ function unpark(s, id) {
   s.sweep.parked = Math.max(0, s.sweep.parked - 1)
   gone.push(id)
 }
+
+/** Whether some wave holds this fix parked for the person, not taken up by a later one. */
+const hasParked = (s, id) => s.sweep.waves.some((w) => w.requirements?.some((r) => r.id === id && r.status === 'parked' && !r.takenBy))
+const noParked = (id, q) => `No wave has a parked fix ${id}, so using question ${q} takes nothing off the parked count.`
 
 /** The shipped wave whose worktree this is run in: a late worker there names no --wave, and its task must not land in another wave's list. */
 function shippedHere(s) {

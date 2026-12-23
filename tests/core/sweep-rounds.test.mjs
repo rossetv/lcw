@@ -633,6 +633,18 @@ test('a question is added with its choices, picked once, answered in words or us
   assert.deepEqual([t.state().questions[1].status, t.state().questions[1].words], ['answered', '60 days'])
 })
 
+test('a question naming a fix that no wave parked says so, and using it takes nothing off the parked count', async () => {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F1', 'a fix')
+  await t.cli('req', 'F1', 'park')
+  const added = await t.cli('question', 'add', 'Q1', '--text', 'Keep it?', '--a', 'Yes: fix it', '--b', 'No: leave it', '--recommend', 'a', '--fix', 'F11')
+  assert.match(added.out, /^went ahead: No wave has a parked fix F11\b/m)
+  await t.cli('question', 'Q1', 'pick', 'a')
+  const used = await t.cli('question', 'Q1', 'used')
+  assert.match(used.out, /^went ahead: No wave has a parked fix F11\b/m)
+  assert.equal(t.state().sweep.parked, 1)
+})
+
 test('an answered question not yet used is named by wave start and status until it is used', async () => {
   const t = await hunting()
   await t.cli('question', 'add', 'Q1', '--text', 'Whole words only?', '--a', 'Yes: fix it', '--b', 'No: leave it', '--recommend', 'a')
