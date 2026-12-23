@@ -552,3 +552,13 @@ test('an answer in the ledger is parted from its question only where there is on
   assert.match(text, /record of an answer: Q: Lid A: or B\? A: the second\n/)
   assert.match(text, /Still open:\n- none/)
 })
+
+test('what the lists of work cut off is counted, so the reader knows there was more', () => {
+  const { repo } = world()
+  const asks = Array.from({ length: 12 }, (_, i) => entry(5, `ask: Which glue ${i}?`))
+  const decisions = Array.from({ length: 27 }, (_, i) => entry(3, `check: keep sign ${i}`))
+  const { text } = build(repo, makeRun(repo, {}, [...asks, ...decisions, entry(2, `check: paint ${'k'.repeat(250)}`)]))
+  assert.match(text, /Still open:\n- \(2 older ones left out\)/)
+  assert.match(text, /without its reasons:\n- \(3 older ones left out\)/)
+  assert.match(text, /- paint k+ \[\.\.\. 56 characters left out \.\.\.\]/)
+})

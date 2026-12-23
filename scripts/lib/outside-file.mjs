@@ -383,6 +383,8 @@ function parted(line, asked) {
   return parts.length === 2 ? parts : ['', '']
 }
 
+const latest = (lines, n) => (lines.length > n ? [`- (${lines.length - n} older ones left out)`, ...lines.slice(-n)] : lines)
+
 /** The blocks of the work part: [{ name, lines, cut }], the higher `cut` left out first when the room is short. */
 function work(run, now, told) {
   const ledger = entries(run.paths.ledger, now)
@@ -395,7 +397,7 @@ function work(run, now, told) {
   const sweep = sweepPieces(run, now)
   if (sweep.waves) {
     block('open pieces of work', 1, sweep.open.map((w) => `- open for ${hours(w.since)} h${w.failed ? `, failed its check ${w.failed} times` : ''}${w.round > 1 ? `, review round ${w.round}` : ''}: ${w.title}${w.tasks.length ? `. Still being done: ${w.tasks.join('; ')}` : ''}`))
-    block('what landed', 4, ['', `Landed in the last two days: ${sweep.shipped.slice(-25).join(' | ') || 'nothing'}`])
+    block('what landed', 4, ['', `Landed in the last two days: ${sweep.shipped.length > 25 ? `(${sweep.shipped.length - 25} older waves left out) | ` : ''}${sweep.shipped.slice(-25).join(' | ') || 'nothing'}`])
   } else {
     const { names, reqs, fails, started, done, finished, stage } = buildPieces(ledger)
     const open = [...names].filter(([id]) => !done.has(id)).sort(([a], [b]) => (started.get(a) ?? Infinity) - (started.get(b) ?? Infinity))
@@ -428,19 +430,20 @@ function work(run, now, told) {
     if (answer) answered.push({ at: answer.at, q: q.text, line: `- ${stamp(answer.at)}: ${how(answer.pressed, () => theirs(answer.text, q.at ?? 0, answer.at))}"${answer.text}" to: ${q.text}${answer.choices}` })
   }
   const settled = new Set(answered.map((a) => squash(a.q)))
-  const still = asked.filter((a) => !settled.has(squash(a.q))).sort((a, b) => a.at - b.at).slice(-10)
+  const still = asked.filter((a) => !settled.has(squash(a.q))).sort((a, b) => a.at - b.at)
   block('the questions put to the person', 2, ['', 'Questions it put to the person lately, each with the answer:',
-    ...answered.sort((a, b) => a.at - b.at).slice(-10).map((a) => a.line),
-    'Still open:', ...(still.length ? still.map((a) => `- since ${stamp(a.at)}: ${a.q}`) : ['- none'])])
+    ...latest(answered.sort((a, b) => a.at - b.at).map((a) => a.line), 10),
+    'Still open:', ...(still.length ? latest(still.map((a) => `- since ${stamp(a.at)}: ${a.q}`), 10) : ['- none'])])
 
   // a marker stands at the start or after the sentence before it; "milestone 2 check:" reports a review, no decision
   const decided = ledger.flatMap((e) => {
     if (now - e.at >= 24 * HOUR || /^(answered|ask|BYPASS)\b/.test(e.text)) return []
     return e.text.split(/(?:^|(?<=[.;!?)])\s+)check: /).slice(1)
       .filter((d) => !/^(went ahead:|BYPASS|another session says)/.test(d))
-      .map((d) => `- ${reasonless(d).slice(0, 200)}`)
+      .map((d) => reasonless(d))
+      .map((d) => `- ${d.slice(0, 200)}${d.length > 200 ? ` [... ${d.length - 200} characters left out ...]` : ''}`)
   })
-  block('what it decided by itself', 2, ['', 'What it decided by itself in the last day, without its reasons:', ...(decided.length ? decided.slice(-25) : ['- nothing on record'])])
+  block('what it decided by itself', 2, ['', 'What it decided by itself in the last day, without its reasons:', ...(decided.length ? latest(decided, 25) : ['- nothing on record'])])
   return blocks
 }
 
