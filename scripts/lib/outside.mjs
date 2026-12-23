@@ -557,7 +557,7 @@ export function answer({ run = null, sessionId, id, how, text, shown, now = Date
     }
     const notes = []
     const soon = second || waiting
-    if (given.as === 'words') notes.push(`LCW did not find these words in anything the person said, so the answer counts as your own reason. If they did say it, answer again with their exact words${soon ? ' within a few minutes, or a second reader weighs it' : ''}: lcw outside answer ${point.id} words "<the person's words>"`)
+    if (given.as === 'words') notes.push(`LCW did not find these words in anything the person said, so the answer counts as your own reason. If they did say it, answer again with their exact words${soon ? ' within a few minutes, or a second reader weighs it' : ''}: lcw outside answer ${point.id} words "<the person's words>". Words they only pasted do not count: for those, give words they typed, or answer with a fact and what shows it: lcw outside answer ${point.id} fact "<what is true>" --shown "<the command, file or page that shows it>"`)
     if (given.as === 'fact') notes.push(`Nothing was named that shows this, so the answer counts as your own reason. Answer again with it: lcw outside answer ${point.id} fact "<what is true>" --shown "<the command, file or page that shows it>"`)
     if (found) notes.push(`Found: the person ${found.pressed ? 'pressed' : 'said'} it on ${found.at}.`)
     if (own) notes.push(second ? 'A second reader judges it in a few minutes unless you answer it anew by then, and what it says comes to you as a prompt. Carry on meanwhile.' : `No second reader was started: ${not}.`)
@@ -600,8 +600,8 @@ export function settle({ run = null, sessionId, id, how, text, pressed = false, 
 ${found.text}
 Is this what they said about ${point.id}? If not, settle it again: lcw outside settle ${point.id} words "<what they did say>", or with stop or carry, which is kept as your account and leaves the point open. The last one counts.`
         : byPress ? `Recorded: on ${point.id} the person pressed ${line}.`
-          : point.person ? `LCW found no such words of the person, so this is kept as your account. What they pressed on LCW's box for ${point.id} stands.`
-            : `LCW found no words of the person on ${point.id} since it was raised, so this is kept as your account, and the point ${undone ? 'is open again' : 'stays open'} for them. Once they have answered, give their exact words: lcw outside settle ${point.id} words "<their words>". Words from before count as an answer: lcw outside answer ${point.id} words "<their words>"` }
+          : point.person ? `LCW found no such words of the person, so this is kept as your account. What they pressed on LCW's box for ${point.id} stands. Words they only pasted do not count: only words they typed can replace it.`
+            : `LCW found no words of the person on ${point.id} since it was raised, so this is kept as your account, and the point ${undone ? 'is open again' : 'stays open'} for them. Words they only pasted do not count. Once they have answered, give the exact words they typed: lcw outside settle ${point.id} words "<their words>". Words from before count as an answer: lcw outside answer ${point.id} words "<their words>"` }
     })
   } catch (e) { return { point: null, note: `It could not be recorded: ${oneLine(e.message)}.` } }
 }
