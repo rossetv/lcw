@@ -175,7 +175,7 @@ const partsOf = (quote) => String(quote).split(/\.{3,}|…/).map(plain).filter(B
 
 /**
  * A test of what the person said (as saidIn gives it) for a quote, whatever its case, spaces, line breaks and
- * punctuation, with "..." for words left out. Under three words only the whole message counts, since a "yes" or "go"
+ * punctuation, with "..." for words left out. Under three words only the whole message, or the label of a press, counts, since a "yes" or "go"
  * stands in many, and never words the person only pasted. To `search`, any part of the message or its question will do.
  */
 export function matcher(quote, { search = false } = {}) {
@@ -197,7 +197,9 @@ export function matcher(quote, { search = false } = {}) {
   return ({ text, pressed }) => {
     // a report of a press that could not be taken apart holds LCW's words beside the button
     if (!parts.length || (pressed && text.startsWith('LCW: the person '))) return false
-    return short ? plain(text.replace(PASTES, ' ')) === parts.join(' ') : inOrder(` ${plain(typedOnly(text))} `, ' ')
+    // a press is its label, with what it means after a colon
+    if (short) return [text.replace(PASTES, ' '), ...(pressed ? [text.split(': ')[0]] : [])].some((t) => plain(t) === parts.join(' '))
+    return inOrder(` ${plain(typedOnly(text))} `, ' ')
   }
 }
 

@@ -100,6 +100,13 @@ test('a quote is found over line breaks, case and "...", and a short one only as
   assert.equal(matcher('go')({ text: 'Go!' }), true)
 })
 
+test('the label of a press is the whole of it for a short quote, though its meaning follows; a typed colon is not one', () => {
+  const text = 'Sell copies: I sell the red kite, and the blue one'
+  assert.equal(matcher('sell copies')({ text, pressed: true }), true)
+  assert.equal(matcher('sell')({ text, pressed: true }), false)
+  assert.equal(matcher('sell copies')({ text, pressed: false }), false)
+})
+
 const list = (n) => Array.from({ length: n }, (_, i) => `- thing number ${i} of the shop`).join('\n')
 
 test('a message is whole up to 20,000 characters, and a longer one keeps the list with the line that heads it', () => {

@@ -138,7 +138,10 @@ test('a worktree, one that is gone and a subfolder are the same repository', asy
   const { t, session } = await world()
   const tree = `${tmp('trees')}/w`
   git(t.repo, 'worktree', 'add', '-q', tree)
-  for (const cwd of [tree, `${t.repo}/.claude/worktrees/gone/lib`]) {
+  const gone = `${tmp('trees')}/gone`
+  fs.mkdirSync(`${t.dir}/../mended`)
+  fs.writeFileSync(`${t.dir}/../mended/state.json`, JSON.stringify({ id: 'mended', status: 'finished', createdAt: 1, worktree: gone, tasks: [] }))
+  for (const cwd of [tree, `${t.repo}/.claude/worktrees/gone/lib`, `${gone}/lib`]) {
     session('ffff6666-other', [typed('mend the export today')], cwd)
     await passes(t, 'approval', '--from', 'ffff6666', 'mend the export')
   }
