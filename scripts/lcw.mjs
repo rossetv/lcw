@@ -2288,7 +2288,8 @@ function listItem(cmd, field, statuses, make) {
     if (!isSweep(run.state)) fail(`req park is for a sweep; run ${run.state.id} is a build. Nothing was changed.`)
     if (!wave) fail('No wave is running, so there is no fix to park. Nothing was changed.')
     const item = find(list, 'id', id)
-    if (item.status === 'parked') return out(`${id} is parked already`)
+    // a used question takes it off the count and leaves it parked here
+    if (item.status === 'parked' && !run.state.sweep.unparked?.includes(id)) return out(`${id} is parked already`)
     change(run, `req ${id} parked in wave ${wave.n}: ${item.name}`, (s) => {
       item.status = 'parked'
       s.sweep.parked++

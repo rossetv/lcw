@@ -567,6 +567,19 @@ test('a parked fix is taken up again, leaving the parked count once, and counts 
   assert.deepEqual([wave().requirements.length, t.state().sweep.parked, wave().dropped], [1, 1, 1])
 })
 
+test('a fix parked again after its question was used with a fix answer counts as parked again', async () => {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F1', 'fix one')
+  await t.cli('req', 'F1', 'park')
+  await t.cli('question', 'add', 'Q1', '--text', 'Keep it?', '--a', 'Yes: fix it', '--b', 'No: leave it', '--recommend', 'a', '--fix', 'F1')
+  await t.cli('question', 'Q1', 'pick', 'a')
+  await t.cli('question', 'Q1', 'used')
+  assert.equal(t.state().sweep.parked, 0)
+  await t.cli('req', 'F1', 'park')
+  await t.cli('req', 'F1', 'park')
+  assert.equal(t.state().sweep.parked, 1)
+})
+
 test('dropping a parked fix of a shipped wave counts it dropped once, and the shipped wave does not take it', async () => {
   const t = await shipping(1)
   await t.cli('req', 'add', 'F1', 'fix one')
