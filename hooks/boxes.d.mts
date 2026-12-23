@@ -43,6 +43,7 @@ export type Plan = {
   notices?: Record<string, string>
   prompt?: { text: string; asUser?: true; consent?: string }
   promptFailed?: string
+  sendFirst?: boolean
   owe?: string
   fill?: number
   fillText?: string

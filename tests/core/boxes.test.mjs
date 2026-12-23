@@ -562,7 +562,7 @@ test('Stop that work records it and sends the reply as the person; Carry on only
   assert.equal(stop.prompt.asUser, true)
   assert.match(stop.prompt.text, /^Stop that work\..*P4.*"Stop building questions\."/)
   assert.match(stop.prompt.consent, /Stop that work/)
-  assert.ok(stop.promptFailed)
+  assert.equal(stop.sendFirst, true)
   const carry = press(twice, 'carry')
   assert.deepEqual(argvs(carry), ['outside settle P4 carry --pressed --session s1'])
   assert.equal(carry.prompt, undefined)

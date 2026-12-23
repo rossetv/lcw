@@ -1246,15 +1246,20 @@ function tookOver($: EngineInterface) {
 // prompt owed to the run, the prompt (one that cannot be sent keeps the box), the notices, the fill, and the box hidden for this occurrence.
 async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
   let last: { stdout?: string; stderr?: string } | null = null
-  for (const step of plan.steps ?? []) {
-    const r = await $.process.run(step.argv, step.timeoutMs ? { timeoutMs: step.timeoutMs } : undefined)
-      .catch((err: any) => ({ exitCode: 1, stdout: '', stderr: String(err?.message ?? err) }))
-    if (r.exitCode !== 0 || step.halt?.test(String(r.stdout ?? '').trim())) {
-      return $.ui.toast((plan.fail ?? '') + (said(r) || 'the command failed.'), { timeoutMs: 10000 })
+  const runSteps = async () => {
+    for (const step of plan.steps ?? []) {
+      const r = await $.process.run(step.argv, step.timeoutMs ? { timeoutMs: step.timeoutMs } : undefined)
+        .catch((err: any) => ({ exitCode: 1, stdout: '', stderr: String(err?.message ?? err) }))
+      if (r.exitCode !== 0 || step.halt?.test(String(r.stdout ?? '').trim())) {
+        $.ui.toast((plan.fail ?? '') + (said(r) || 'the command failed.'), { timeoutMs: 10000 })
+        return false
+      }
+      last = r
     }
-    last = r
+    if (plan.steps?.length) forget()
+    return true
   }
-  if (plan.steps?.length) forget()
+  if (!plan.sendFirst && !(await runSteps())) return
   // A prompt still owed to the run (a reopen, a resume) is sent with it, not dropped for it.
   if (plan.owe && S.run) owe($, S.run.runDir, S.owed?.runDir === S.run.runDir ? S.owed.text + '\n\n' + plan.owe : plan.owe, 0)
   if (plan.prompt) {
@@ -1262,14 +1267,15 @@ async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
     const sending = submit($, plan.prompt).then((sent) => { if (sent && plan.prompt?.consent) tookOver($); return sent })
     // One sent during a turn resolves only when that turn ends, longer than a press may take: the box goes now, and comes back if it was dropped.
     if (S.turnRunning) {
-      void sending.then((sent) => {
-        if (sent) return
+      void sending.then(async (sent) => {
+        if (sent && (!plan.sendFirst || await runSteps())) return
         for (const k of dismissKeys(banner)) S.banner.dismissed.delete(k)
         keepDismissed($)
-        notSent()
+        if (!sent) notSent()
         return readBanner($)
       }).catch(() => {})
     } else if (!(await sending)) return notSent()
+    else if (plan.sendFirst && !(await runSteps())) return
   }
   if (plan.whipOffer && !(await answerOffer($, plan.whipOffer))) { S.dirty = true; return }
   if (plan.notices) {

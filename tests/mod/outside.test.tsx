@@ -23,7 +23,7 @@ const check = (n: number, ago: number, over: object = {}) => ({ n, kind: 'check'
 const TWICE = { checks: [check(1, 3 * HOUR), check(2, HOUR)], points: [point('P1'), point('P2', { again: 'P1', text: 'Stop polishing the import screen.' })], ready: [] }
 const WHIP = json({ session: 'w', pid: 77 })
 
-type World = { files?: Record<string, string>; draft?: string; env?: Record<string, string>; fails?: (argv: string[]) => boolean; on?: (argv: string[], put: (path: string, text: string) => void) => string | void }
+type World = { files?: Record<string, string>; draft?: string; drop?: boolean; env?: Record<string, string>; fails?: (argv: string[]) => boolean; on?: (argv: string[], put: (path: string, text: string) => void) => string | void }
 
 function engine(on: any, w: World = {}) {
   const clock = mock.clock(on, { now: NOW })
@@ -69,7 +69,7 @@ function engine(on: any, w: World = {}) {
     }
     return { value: { exitCode: 0, stdout: '', stderr: '' } }
   })
-  on('prompt.submit', (_: any, e: any) => { did.prompts.push({ text: String(e.text), asUser: e.origin?.asUser }); return { text: e.text } })
+  on('prompt.submit', (_: any, e: any) => { did.prompts.push({ text: String(e.text), asUser: e.origin?.asUser }); return w.drop ? { drop: 'a Stop stands' } : { text: e.text } })
   on('prompt.read', () => ({ value: { text: w.draft ?? '', cursor: 0 } }))
   on('turn.start', (_: any, e: any) => ({ turnId: e.turnId }))
   on('turn.complete', (_: any, e: any) => ({ text: e.answer ?? '' }))
@@ -241,6 +241,26 @@ test('a point made twice is put to the person, and stopping it goes to the sessi
   expect(e.calls('outside', 'settle').map((a) => a.slice(4, 7))).toEqual([['P2', 'stop', '--pressed']])
   expect(e.did.prompts.length).toBe(1)
   expect(e.did.prompts[0]!.asUser).toBe(true)
+  await band.unmount()
+})
+
+test('a "Stop that work" that does not reach the session is not settled, and the box stays to be pressed again', async ($, on) => {
+  const world: World = { files: { [OUT + '/outside.json']: json(TWICE) }, drop: true }
+  const e = engine(on, world)
+  await start($)
+  const band = await $.ui.mount(BAND)
+  await e.clock.advance(10_000)
+  await band.press({ key: 'banner:saidtwice:stop' })
+  await e.clock.advance(1000)
+  expect(e.calls('outside', 'settle')).toEqual([])
+  await turn($)
+  await band.press({ key: 'banner:saidtwice:stop' })
+  await e.clock.advance(1000)
+  expect(e.calls('outside', 'settle')).toEqual([])
+  world.drop = false
+  await band.press({ key: 'banner:saidtwice:stop' })
+  await e.clock.advance(1000)
+  expect(e.calls('outside', 'settle').length).toBe(1)
   await band.unmount()
 })
 
