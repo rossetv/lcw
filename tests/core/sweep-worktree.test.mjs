@@ -4,18 +4,16 @@ import fs from 'node:fs'
 import { tmp, makeRepo, git, cli } from './helpers.mjs'
 import { sweep, hunting, shipping, commit, overlapping, bothShipping, twoOpen, three } from './sweep-kit.mjs'
 
-test('a take-in is refused while a task of the wave is running, and nothing moves', async () => {
+test('a take-in goes ahead with a task of the wave still marked running, and says so only when it merges', async () => {
   const t = await overlapping()
-  commit(t.wt1, 'c.txt', 'review fix\n')
   await t.at(2, 'task', 'add', 'T1', 'fix it')
   await t.at(2, 'task', 'T1', 'running')
-  const had = git(t.wt2, 'rev-parse', 'HEAD')
+  assert.doesNotMatch((await t.at(2, 'wave', 'take')).out, /went ahead/, 'nothing to take, nothing gone past')
+  const fix = commit(t.wt1, 'c.txt', 'review fix\n')
   const r = await t.at(2, 'wave', 'take')
-  assert.equal(r.code, 1)
-  assert.match(r.out, /T1.*still running.*wait/s)
-  assert.equal(git(t.wt2, 'rev-parse', 'HEAD'), had)
-  await t.at(2, 'task', 'T1', 'done')
-  assert.equal((await t.at(2, 'wave', 'take')).code, 0)
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /went ahead: Wave 2's task T1 is still marked running; what its agent commits later is not included/)
+  git(t.wt2, 'merge-base', '--is-ancestor', fix, 'HEAD')
 })
 
 /** await three(), with waves 1 and 2 in Ship and wave 3 started: wave 3 has merged wave 2's tip and wave 1's later fix, but wave 2 lacks that fix. */

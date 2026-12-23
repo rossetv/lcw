@@ -92,13 +92,13 @@ test('merge --wait rides out two failed reads of the checks and ends on the thir
   assert.ok(!wrote(always), always.calls().join('\n'))
 })
 
-test('merge --wait waits for nothing that lcw merge refuses anyway, and takes 1 to 60 minutes', async () => {
+test('merge --wait waits for nothing that lcw merge refuses anyway, and takes any whole number of minutes from 1', async () => {
   const t = await shippedWaves()
   const gh = waiting(checks('pending'))
-  for (const m of ['0', '61', 'soon']) assert.equal((await cli(['merge', '1', '--wait', m], { ...t.o, env: gh.env })).code, 1, m)
+  for (const m of ['0', '-5', '1.5', 'soon']) assert.equal((await cli(['merge', '1', '--wait', m], { ...t.o, env: gh.env })).code, 1, m)
   assert.ok(gh.calls().length === 0, gh.calls().join('\n'))
   const based = waiting(checks('pending'), { GH_BASE: 'lcw/tidy-wave-0' })
-  const b = await cli(['merge', '1', '--wait', '5'], { ...t.o, env: based.env })
+  const b = await cli(['merge', '1', '--wait', '180'], { ...t.o, env: based.env })
   assert.equal(b.code, 1, b.out)
   assert.match(b.out, /based on lcw\/tidy-wave-0.*gh pr edit 12/)
   assert.ok(!based.calls().some((c) => c.startsWith('pr checks')), based.calls().join('\n'))
