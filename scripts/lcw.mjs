@@ -1703,6 +1703,7 @@ function recordLanded(run, w, wave) {
   const head = view.headRefOid ?? tip
   const unchecked = wave.status !== 'shipped' && !(wave.step === 'merging' && wave.checked && head && isAncestor(run.state, head, wave.checked) && (!wave.covered || isAncestor(run.state, wave.covered, head)))
     ? `; its final checks had not passed on that head (it was in ${wave.stage}${wave.step ? `, ${wave.step}` : ''})` : ''
+  if (wave.status !== 'shipped') goAheadPastRunning(wave, notIncluded('included'))
   const fixed = (wave.requirements ?? []).filter((r) => r.status === 'pass').length
   const partial = (wave.requirements ?? []).filter((r) => r.status === 'partial').length
   change(run, `wave ${n} merged on GitHub: PR #${pr} recorded as landed at ${head}${unchecked}`, (st) => {

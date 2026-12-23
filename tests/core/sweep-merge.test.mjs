@@ -298,6 +298,14 @@ test('final checks run on a commit holding the merged head count as passed on it
   assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /had not passed/)
 })
 
+test('recording a wave merged before it shipped names the task still marked running', async () => {
+  const { t, merge } = await landedOutOfOrder()
+  t.edit((s) => { Object.assign(s.sweep.waves[1], { status: 'running', stage: 'Ship', step: 'merging', requirements: [], tasks: [{ id: 'T1', status: 'running' }] }) })
+  const r = await merge('2', '--pr', '13')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /^went ahead: Wave 2's task T1 is still marked running; what its agent commits later is not included\./m)
+})
+
 test('a merged pull request is recorded for a wave whose branch was deleted after the merge', async () => {
   const t = await shippedWaves()
   t.edit((s) => { s.sweep.waves[0].merged = true; s.sweep.waves[1].pr = null })
