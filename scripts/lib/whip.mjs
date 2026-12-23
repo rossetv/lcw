@@ -119,13 +119,13 @@ function stop({ sessionId, now }) {
 }
 
 /** Raises a call to the person, once for each key while it stands, and never for one they said to leave. */
-function raise(whip, { key, name = '', text, phone, urgent = false, waits = false }, now) {
+function raise(whip, { key, name = '', text, whole, phone, urgent = false, waits = false }, now) {
   if (isPrivate(name)) name = ''
   if (isPrivate(`${name} ${phone ?? text}`)) phone = 'something needs you; it is in the Whip\'s box.'
   whip.calls ??= []
   if (whip.calls.some((c) => c.key === key && (c.state === 'open' || c.state === 'left' || c.state === 'taken'))) return null
   const n = (whip.calls.at(-1)?.n ?? 0) + 1
-  whip.calls.push({ n, key, name, text, ...(phone ? { phone } : {}), waits, push: urgent, at: now, state: 'open' })
+  whip.calls.push({ n, key, name, text, ...(whole && whole !== text ? { whole } : {}), ...(phone ? { phone } : {}), waits, push: urgent, at: now, state: 'open' })
   return n
 }
 
@@ -367,7 +367,7 @@ function settle({ sessionId, now, args: [n, outcome], input }) {
 
 // a call's room in the box; the phone shows its own short line of it
 const CALL = 700
-const REST = '… The rest is in the Whip\'s tab, where it wrote this call.'
+const REST = '… The rest is in the Whip\'s tab, and in lcw whip brief.'
 const cut = (text) => (text.length <= CALL ? text : `${text.slice(0, CALL - REST.length).trimEnd()}${REST}`)
 
 function call({ sessionId, now, args: [word], input }) {
@@ -377,7 +377,7 @@ function call({ sessionId, now, args: [word], input }) {
   const s = word === 'machine' ? null : target(word)
   if (isPrivate(text)) refuse('That text holds a value listed as private, and a call goes to their phone. Say it without the value.')
   return change((whip) => {
-    const n = raise(whip, { key: `call:${now}`, name: s?.name ?? '', text: cut(text), urgent: true }, now)
+    const n = raise(whip, { key: `call:${now}`, name: s?.name ?? '', text: cut(text), whole: text, urgent: true }, now)
     noteUseful(whip)
     return `call ${n}: it shows in LCW's box here and goes to their phone.`
   })
@@ -653,7 +653,7 @@ function brief({ sessionId, now, args = [] }) {
   const last = (own && wordsIn(own, { most: 2 })) || []
   const from = Number(args[0]) > 0 ? now - Number(args[0]) * HOUR : Math.min(now - HOUR, last[0]?.at ?? now - 12 * HOUR)
   const lines = [`In the last ${duration(now - from)}:`]
-  const waits = openCalls(whip).map((c) => `call ${c.n}${c.name ? `, ${quoted(c.name, 60)}` : ''}: ${c.text}`)
+  const waits = openCalls(whip).map((c) => `call ${c.n}${c.name ? `, ${quoted(c.name, 60)}` : ''}: ${c.whole ?? c.text}`)
   for (const { state } of everyRun()) {
     if ((state.updatedAt ?? 0) < from) continue
     const pr = typeof state.pr === 'string' ? state.pr : state.pr?.url
