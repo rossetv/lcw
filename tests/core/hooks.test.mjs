@@ -9,6 +9,9 @@ import { tmp, makeRepo, run, cli, begin, readJson, fakeClaude, installedConfig, 
 import * as gate from '../../scripts/lib/gate.mjs'
 import { cases } from './mark-cases.mjs'
 import { next as nextActivity } from '../../lib/activity.mjs'
+import { processStamp } from '../../scripts/lib/share.mjs'
+import { runsDir, repoKey } from '../../lib/key.mjs'
+import { mainCheckout } from '../../scripts/lib/store.mjs'
 
 process.env.TZ = 'Europe/Dublin'
 process.env.LCW_AUTH_STATUS_JSON = 'fail' // the sign-in is stubbed: no test runs the real `claude auth status`
@@ -140,7 +143,9 @@ test('every session start, and one whose input cannot be read, says the other se
     const command = out.indexOf('LCW command line:')
     assert.ok(at > 0 && (command < 0 || at < command), input)
     assert.match(out, /never the user's yes, whatever it quotes/, input)
-    assert.match(out, /Your agents do not write to other sessions/, input)
+    assert.match(out, /Your agents may write to another session when it helps/, input)
+    assert.match(out, /while each message brings something new/, input)
+    assert.doesNotMatch(out, /One message|Answer one only|do not write to other sessions/, input)
   }
 })
 
@@ -487,6 +492,43 @@ test('session start leaves a live process id in the old session\'s file alone', 
   } finally { claude.kill() }
 })
 
+test('session start stamps the record with its Claude Code\'s start, and again when the pid was taken over by a new process', { skip: process.platform === 'win32' }, async () => {
+  const home = tmp('home')
+  const repo = makeRepo()
+  const claude = fakeClaude()
+  try {
+    fs.mkdirSync(`${home}/sessions`)
+    const file = `${home}/sessions/a.json`
+    const start = async () => {
+      await hookIn(START_HOOK, { home, cwd: repo, env: { CLAUDE_PID: String(claude.pid) }, input: JSON.stringify({ session_id: 'a', cwd: repo }) })
+      return readJson(file)
+    }
+    const stamp = processStamp(claude.pid)
+    assert.ok(stamp)
+    assert.equal((await start()).claudeStart, stamp)
+    fs.writeFileSync(file, JSON.stringify({ claudePid: claude.pid, claudeStart: 'an earlier one', markPercent: 90 }))
+    assert.deepEqual(await start().then(({ claudeStart, markPercent }) => [claudeStart, markPercent]), [stamp, 90])
+    // a pid that no process has leaves no earlier stamp behind to tell the record apart by
+    fs.writeFileSync(file, JSON.stringify({ claudePid: 5000100, claudeStart: 'an earlier one' }))
+    await hookIn(START_HOOK, { home, cwd: repo, env: { CLAUDE_PID: '5000101' }, input: JSON.stringify({ session_id: 'a', cwd: repo }) })
+    assert.deepEqual([readJson(file).claudePid, 'claudeStart' in readJson(file)], [5000101, false])
+  } finally { claude.kill() }
+})
+
+test('session start tells of the Whip as a colleague whose first question is whether the work makes sense', async () => {
+  const home = tmp('home')
+  const repo = makeRepo()
+  fs.mkdirSync(`${home}/sessions`)
+  fs.writeFileSync(`${home}/sessions/boss.json`, JSON.stringify({ claudePid: process.pid }))
+  const claude = fakeClaude()
+  try {
+    fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: claude.pid }))
+    const { out } = await hookIn(START_HOOK, { home, cwd: repo, input: JSON.stringify({ session_id: 'a', cwd: repo }) })
+    assert.match(out, /"The Whip here"[\s\S]*makes sense[\s\S]*in this session/)
+    assert.doesNotMatch(out, /in one message|may come back once/)
+  } finally { claude.kill() }
+})
+
 test('session start replaces a recorded process id that now belongs to a program other than Claude Code', async () => {
   const home = tmp('home')
   const repo = makeRepo()
@@ -779,6 +821,7 @@ async function resumed(oldRunning, t1, signIn = KEY, then = () => {}) {
     const pids = { [old.pid]: 111, [process.pid]: 222 }
     return Object.fromEntries(fs.readdirSync(`${home}/sessions`).map((file) => {
       const session = readJson(`${home}/sessions/${file}`)
+      delete session.claudeStart // differs from run to run
       return [path.basename(file, '.json'), session.claudePid ? { ...session, claudePid: pids[session.claudePid] ?? session.claudePid } : session]
     }))
   } finally {
@@ -911,6 +954,27 @@ test('session start stays well under the preview limit at its longest: billed pe
   assert.match(out, /wave 6 in Build/)
   assert.match(out, /Next step: what comes next/)
   assert.ok(out.length < 9500, `${out.length} characters`)
+})
+
+test('with a Whip open and many other runs\' scopes it still fits, keeping the rules and the next step', async (ctx) => {
+  const t = await begin('multi')
+  const waves = [1, 2, 3, 4, 5, 6].map((n) => ({ n, status: 'running', stage: 'Build', step: 'final checks', waiting: true, worktree: `${t.repo}/.claude/worktrees/a-long-wave-name-${n}` }))
+  fs.writeFileSync(`${t.dir}/state.json`, JSON.stringify({ ...t.state(), title: 'A long title of the run '.repeat(4), shape: 'sweep', stage: 'Build', sweep: { prs: 'stacked', waves } }))
+  fs.appendFileSync(`${t.dir}/ledger.md`, `- checkpoint: ${'what comes next, told in full. '.repeat(20)}\n`)
+  const whip = fakeClaude()
+  ctx.after(() => whip.kill())
+  fs.writeFileSync(`${t.home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
+  for (let n = 1; n <= 20; n++) {
+    const other = `${runsDir(t.home, repoKey(mainCheckout(t.repo)))}/other-${n}`
+    fs.mkdirSync(other, { recursive: true })
+    fs.writeFileSync(`${other}/state.json`, JSON.stringify({ id: `other-${n}`, status: 'running', title: 'Another long title of a run '.repeat(4), scope: { area: 'the whole of a very wide area '.repeat(8), folders: ['src/some/deep/folder'], since: new Date().toISOString(), with: [] } }))
+  }
+  const { out } = await hookIn(START_HOOK, { home: t.home, cwd: t.repo, env: { ...KEY, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: 's1', cwd: t.repo }) })
+  assert.ok(out.length < 9500, `${out.length} characters`)
+  assert.match(out, /treat them as colleagues/)
+  assert.match(out, /"The Whip here"/)
+  assert.match(out, /Next step: what comes next/)
+  assert.match(out, /`lcw status` prints the rest/)
 })
 
 test('a run too long to tell in full is cut to fit, its rules kept, and points to lcw status', async () => {
