@@ -406,6 +406,9 @@ test('Start the Whip opens it in the repository, and only at the press', async (
   expect(opened().length).toBe(1)
   expect(opened()[0]!.at(-1)).toBe(`cd '/repo' && claude "/lcw:whip"`)
   expect(await offered(band)).toBeUndefined()
+  // no other session offers a second one while this Whip is still opening
+  await e.clock.advance(90_000)
+  expect(JSON.parse(e.files[SHARED]!).claim?.session).toBe('s1')
   await band.unmount()
 })
 

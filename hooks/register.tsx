@@ -1827,7 +1827,7 @@ async function offerPass($: EngineInterface, now: number) {
   S.offerAt = now
   const id = await $.session.id()
   const file = offerFile(await lcwHome($))
-  const shared: { claim?: { session: string; at: number } | null; several?: boolean } = (await readJson($, file)) ?? {}
+  const shared: { claim?: { session: string; at: number; started?: boolean } | null; several?: boolean } = (await readJson($, file)) ?? {}
   const claim = shared.claim && now >= shared.claim.at && now - shared.claim.at < OFFER_HELD_MS ? shared.claim : null
   const put = (over: object) => write($, file, JSON.stringify({ ...shared, ...over })).catch(() => {})
   let offer: BannerFacts['offer'] = null
@@ -1857,7 +1857,7 @@ async function offerPass($: EngineInterface, now: number) {
     await put({ claim: { session: id, at: now } })
     // Shown once the next look finds the claim still this session's: two may have written it at once.
     S.offerAt = now - OFFER_MS + 4000
-  } else if (!offer && claim?.session === id) await put({ claim: null })
+  } else if (!offer && claim?.session === id && !claim.started) await put({ claim: null })
 }
 
 // The press on the offer: opens the Whip, or keeps Not now. False when it could not be opened, and the box then says what to type.
@@ -1874,12 +1874,13 @@ async function answerOffer($: EngineInterface, { answer, reason }: { answer: 'st
   }
   S.offer = null
   if (S.outside) { S.outside.kept.offered = true; await saveOutside($, S.outside) }
+  const file = offerFile(await lcwHome($))
+  const shared = await readJson($, file)
   // After a start the claim is left to lapse, so that no other session offers one while the Whip is still opening.
-  if (answer === 'later') {
-    const file = offerFile(await lcwHome($))
-    const shared = await readJson($, file)
-    await write($, file, JSON.stringify({ ...shared, claim: null, several: reason === 'several' || !!shared?.several })).catch(() => {})
-  }
+  const over = answer === 'later'
+    ? { claim: null, several: reason === 'several' || !!shared?.several }
+    : { claim: { session: await $.session.id(), at: await $.clock.now(), started: true } }
+  await write($, file, JSON.stringify({ ...shared, ...over })).catch(() => {})
   return true
 }
 
