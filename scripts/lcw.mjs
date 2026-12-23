@@ -295,17 +295,36 @@ function takesFrom(s, after) {
 }
 
 /**
- * What a wave's review range is measured from. A later wave that landed first leaves the sweep's branch holding work of
- * earlier open waves, so it is the one of that branch and theirs with the fewest commits from where the two part to the
- * wave; takesFrom's own wins a tie.
+ * What a wave's review range is measured from: the latest of its commits that the sweep's branch or an earlier open wave
+ * holds too, so the range shows the wave's own work and no other's. takesFrom's branch is named where that is the one.
+ * Where the wave holds two such commits, neither under the other, a commit made of both, which only two dots can diff.
+ * at: the commit of the wave to measure to.
  */
-function rangeFrom(s, w) {
+function rangeFrom(s, w, at = `refs/heads/${w.branch}`) {
   const own = takesFrom(s, w.after)
-  const open = openWaves(s).filter((x) => x.n <= w.n && x.status === 'running')
-  // only a wave landed ahead of an open one can leave another's work above where takesFrom measures from
-  if (independent(s) || !s.sweep.waves.some((x) => x.status === 'shipped' && open.some((o) => o.n < x.n))) return own
-  const beyond = (b) => Number(git(s.repoRoot, 'rev-list', '--count', `refs/heads/${b}..refs/heads/${w.branch}`))
-  return [s.branch, ...open.filter((x) => x !== w).map((x) => x.branch)].reduce((a, b) => (beyond(b) < beyond(a) ? b : a), own)
+  const branch = (b) => ({ rev: `refs/heads/${b}`, said: b, dots: '...' })
+  if (independent(s)) return branch(own)
+  const others = [own, s.branch, ...openWaves(s).filter((x) => x.n < w.n && x.status === 'running').map((x) => x.branch)]
+  let held
+  // a branch that is gone leaves nothing to work out
+  try { held = new Map(others.map((b) => [b, git(s.repoRoot, 'merge-base', '--all', `refs/heads/${b}`, at).split('\n')])) } catch { return branch(own) }
+  const latest = git(s.repoRoot, 'merge-base', '--independent', ...[...held.values()].flat()).split('\n')
+  if (latest.length === 1) {
+    const named = [...held].find(([, x]) => x.length === 1 && x[0] === latest[0])
+    return named ? branch(named[0]) : { rev: latest[0], said: latest[0], dots: '...' }
+  }
+  const both = latest.reduce((a, b) => joined(s, a, b))
+  return { rev: both, said: both, dots: '..' }
+}
+
+/** A commit holding what two commits hold, on no branch; a where git cannot make one, so a range then shows more, never less. */
+function joined(s, a, b) {
+  let tree
+  // a conflict still writes a tree, and the wave's resolution of it then shows as its own
+  try { tree = git(s.repoRoot, 'merge-tree', '--write-tree', a, b) } catch (e) { if (e.status !== 1) return a; tree = String(e.stdout) }
+  // a fixed date, so the same two commits are named the same each time
+  const env = { ...process.env, GIT_AUTHOR_DATE: '@0 +0000', GIT_COMMITTER_DATE: '@0 +0000' }
+  return execFileSync('git', ['-c', 'user.name=LCW', '-c', 'user.email=lcw@localhost', 'commit-tree', tree.split('\n')[0], '-p', a, '-p', b, '-m', 'lcw: the start of a review range'], { cwd: s.repoRoot, env, encoding: 'utf8' }).trim()
 }
 
 /**
@@ -315,9 +334,10 @@ function rangeFrom(s, w) {
 function carriedBy(s, w, tip) {
   // independent waves have no order, so one holds another's work only where it was merged in by hand, whichever their numbers
   return openWaves(s).filter((x) => x !== w && x.status === 'running' && (independent(s) || x.n < w.n)).map((x) => {
-    const from = git(s.repoRoot, 'rev-parse', `refs/heads/${rangeFrom(s, x)}`)
     const to = git(s.repoRoot, 'merge-base', tip, `refs/heads/${x.branch}`)
-    return { x, from, to, count: Number(git(s.repoRoot, 'rev-list', '--count', '--no-merges', `${from}..${to}`)) }
+    const start = rangeFrom(s, x, to)
+    const from = git(s.repoRoot, 'rev-parse', start.rev)
+    return { x, from, to, two: start.dots === '..', count: Number(git(s.repoRoot, 'rev-list', '--count', '--no-merges', `${from}..${to}`)) }
   }).filter((p) => p.count)
 }
 
@@ -1399,7 +1419,7 @@ const commands = {
       const wave = mustRun(waveOf(s) || fail('No wave is open. Nothing was changed.'))
       const wt = wave.worktree && fs.existsSync(wave.worktree) ? wave.worktree : fail(`Wave ${wave.n} has no worktree to merge in. Nothing was changed.`)
       const running = (wave.tasks ?? []).filter((t) => t.status === 'running')
-      // only the wave just before, once it holds everything beneath it, so each review range's merge base stays that wave's tip
+      // only the wave just before, once it holds everything beneath it, so work reaches each wave through the one before
       followDefault(s)
       const prev = independent(s) ? null : openWaves(s).filter((x) => x.n < wave.n && x.status === 'running').at(-1)
       // what a later wave landed ahead of a wave still being built does not come through that wave
@@ -1498,9 +1518,11 @@ const commands = {
         return { x, said, gone }
       })
       const note = `wave ${wave.n} shipped${empty ? ' empty, with no commits' : ''}: ${independent(s) ? `${wave.branch} at ${tip}` : `${s.branch} now at ${landedWith ? git(root, 'rev-parse', `refs/heads/${s.branch}`) : tip}`}; ${fixed} fixed, ${partial ? `${partial} partly fixed, ` : ''}${wave.dropped} dropped${landedWith ? `; its work landed with wave ${landedWith}` : ''}${pr ? `; PR #${pr}` : ''}${cleared.map((c) => `; ${c.said}`).join('')}`
+      // a commit made for a range is on no branch, so a ref keeps it while the range is on record
+      for (const p of carried.filter((c) => c.two)) git(root, 'update-ref', `refs/lcw/${s.name}/range-${p.from}`, p.from)
       change(run, note, (st) => {
         for (const c of cleared) if (c.gone) c.x.worktree = null
-        for (const { x, from, to } of carried) (x.landed ??= []).push({ from, to, with: wave.n })
+        for (const { x, from, to, two } of carried) (x.landed ??= []).push({ from, to, with: wave.n, ...(two ? { two } : {}) })
         Object.assign(wave, { status: 'shipped', pr, fixed, ...(partial ? { partial } : {}), ...(empty ? { empty: true } : {}), ...(landedWith ? { landedWith } : {}) })
         if (!landedWith) st.sweep.lastLanded = wave.n
         st.sweep.fixed += fixed
@@ -1825,8 +1847,8 @@ function changedFiles(s, waves) {
   const by = new Map()
   for (const w of waves) {
     if (!w.after || !w.branch) continue
-    const from = (w.step === 'merging' || w.status === 'shipped') && cut ? cut : `refs/heads/${rangeFrom(s, w)}`
-    for (const f of git(s.repoRoot, 'diff', '--name-only', `${from}...refs/heads/${w.branch}`).split('\n').filter(Boolean)) by.set(f, [...(by.get(f) ?? []), w.n])
+    const { rev, dots } = (w.step === 'merging' || w.status === 'shipped') && cut ? { rev: cut, dots: '...' } : rangeFrom(s, w)
+    for (const f of git(s.repoRoot, 'diff', '--name-only', `${rev}${dots}refs/heads/${w.branch}`).split('\n').filter(Boolean)) by.set(f, [...(by.get(f) ?? []), w.n])
   }
   const files = [...by].sort(([a], [b]) => a.localeCompare(b)).map(([f, ns]) => `  ${f} (wave ${ns.join(', ')})`)
   return [files.length ? 'files the open waves have changed:' : 'files the open waves have changed: none', ...files]
@@ -1922,23 +1944,12 @@ function lackedBy(s, w) {
   })
   return [...new Set(names)].join(' and ')
 }
-/** Says where w lacks work of a wave before it, or where its review range would show work that is not its own. on: the commit its final checks ran on, which may hold what w lacks. */
+/** Says where w lacks work it takes in. on: the commit its final checks ran on, which may hold what w lacks. */
 function adviseRange(s, w, on = w.checked) {
   const missing = missingFrom(s, w)
   if (missing.length) {
     const said = on && missing.every((b) => isAncestor(s, `refs/heads/${b}`, on)) ? 'reviewed' : 'reviewed or checked'
     goAhead(`Wave ${w.n} has not taken in the latest of ${lackedBy(s, w)}, so the later fixes there are not in what is ${said}; lcw wave take --wave ${w.n} takes them in.`)
-  }
-  const behind = lagging(s, w)
-  if (!behind) return
-  // w holds some of what the wave before it lacks only if it took that in past that wave, and its range shows it unless it starts above it
-  const from = `refs/heads/${rangeFrom(s, w)}`
-  const foreign = (b) => {
-    const held = git(s.repoRoot, 'merge-base', `refs/heads/${b}`, `refs/heads/${w.branch}`)
-    return !isAncestor(s, held, `refs/heads/${behind.prev.branch}`) && !isAncestor(s, held, from)
-  }
-  if (missingFrom(s, behind.prev).some(foreign)) {
-    goAhead(`${behind.why}, so wave ${w.n}'s review range shows work that is not its own. ${behind.how}, then lcw wave take --wave ${w.n}, to put that right.`)
   }
 }
 
@@ -1992,7 +2003,7 @@ function ranOn(s, w, at) {
   try { commit = git(s.repoRoot, 'rev-parse', '-q', '--verify', `${at}^{commit}`) } catch { fail(`No commit ${at} in this repository. Nothing was changed.`) }
   if (isAncestor(s, tipOf(s, w), commit)) return commit
   // the wave's own: past where it was cut, and past what its review range is measured from
-  const before = [`refs/heads/${rangeFrom(s, w)}`, w.base].filter(Boolean).map((b) => `^${b}`)
+  const before = [rangeFrom(s, w).rev, w.base].filter(Boolean).map((b) => `^${b}`)
   if (!Number(git(s.repoRoot, 'rev-list', '--count', '--no-merges', coveredBy(s, w, commit), ...before))) fail(`${commit} holds none of wave ${w.n}'s commits, so checks run on it did not cover the wave. Nothing was changed.`)
   return commit
 }
@@ -2026,10 +2037,11 @@ function latestWave(w) {
 function waveStatus(run, x) {
   const where = [x.stage, x.step, x.round ? `round ${x.round}` : '', x.waiting ? 'waits on an answer' : '', x.waits ? `waits: ${x.waits}` : ''].filter(Boolean).join(', ')
   const dir = waveDir(run.dir, x.n)
+  const { said, dots } = rangeFrom(run.state, x)
   return [
     `wave ${x.n}: ${where}  branch: ${x.branch}  worktree: ${x.worktree ?? 'none'}${x.checked ? `  final checks on: ${x.checked}` : ''}`,
-    ...(x.landed ?? []).map((p) => `  review range, the part landed with wave ${p.with}: git diff ${p.from}...${p.to}`),
-    `  review range: git diff ${rangeFrom(run.state, x)}...${x.branch}`,
+    ...(x.landed ?? []).map((p) => `  review range, the part landed with wave ${p.with}: git diff ${p.from}${p.two ? '..' : '...'}${p.to}`),
+    `  review range: git diff ${said}${dots}${x.branch}`,
     `  plan: ${dir}/plan.md`, `  ledger: ${dir}/ledger.md`,
     '  tasks:', ...((x.tasks ?? []).length ? x.tasks.map((t) => `    ${t.id} [${t.status}] ${t.title}`) : ['    none']),
     '  requirements:', ...((x.requirements ?? []).length ? x.requirements.map((r) => `    ${r.id} [${r.status}] ${r.name}`) : ['    none']),
@@ -2067,7 +2079,7 @@ function endHunts(s) {
   // a deleted repo folder has no hunt left to clear, and must not stop the run from being marked
   if (!fs.existsSync(s.repoRoot)) return null
   const said = dropLatest(s)
-  try { for (const ref of huntRefs(s)) git(s.repoRoot, 'update-ref', '-d', ref) } catch {}
+  try { for (const ref of git(s.repoRoot, 'for-each-ref', '--format=%(refname)', `refs/lcw/${s.name}/`).split('\n').filter(Boolean)) git(s.repoRoot, 'update-ref', '-d', ref) } catch {}
   return said
 }
 

@@ -37,16 +37,15 @@ async function mergedPastTheWaveBefore() {
   return { ...t, wt2, wt3, fix }
 }
 
-test('a wave that merged an older wave straight in enters Review and is told its range is not its own until the wave before takes that wave in', async () => {
+test('a wave that merged an older wave straight in shows only its own work, before and after the wave before takes that wave in', async () => {
   const t = await mergedPastTheWaveBefore()
-  const r = await t.cli('stage', 'Review', '--wave', '3')
-  assert.equal(r.code, 0, r.out)
-  assert.match(r.out, /Wave 2, the wave before wave 3.*not its own.*lcw wave take --wave 2\b/)
-  assert.equal(t.w(3).stage, 'Review')
+  const shown = async () => git(t.repo, 'diff', '--name-only', /^wave 3: .*\n {2}review range: git diff (\S+)$/m.exec((await t.cli('status')).out)[1])
+  await t.ok('stage', 'Review', '--wave', '3')
+  assert.equal(await shown(), 'g.txt')
   await t.ok('wave', 'take', '--wave', '2')
   assert.equal(git(t.wt2, 'rev-parse', 'HEAD^2'), t.fix)
   await t.ok('wave', 'take', '--wave', '3')
-  assert.doesNotMatch((await t.ok('wave', 'round', '--wave', '3')).out, /went ahead/)
+  assert.equal(await shown(), 'g.txt')
 })
 
 test('status names the wave an ask is about', async () => {

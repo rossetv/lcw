@@ -151,7 +151,7 @@ test('a take-in that conflicts is undone, and names the worktree and the branch 
   assert.match(fs.readFileSync(`${t.dir}/waves/2/ledger.md`, 'utf8'), /conflicts in b\.txt/, 'the wave\'s ledger keeps that a resolution waits')
 })
 
-test('an older wave merged straight into a wave in Review is told its range shows work that is not its own, until the waves between take it in', async () => {
+test('an older wave merged straight into a wave in Review leaves the range showing that wave\'s own work only', async () => {
   const t = await three()
   await t.start()
   await t.ok('stage', 'Ship', '--wave', '1')
@@ -162,13 +162,11 @@ test('an older wave merged straight into a wave in Review is told its range show
   await t.ok('stage', 'Review', '--wave', '3')
   commit(t.wt1, 'f.txt', 'checks fix\n')
   git(t.wt, 'merge', '--no-edit', '-q', 'lcw/tidy-wave-1') // a worker's direct merge past wave 2, not lcw wave take
-  for (const a of [['wave', 'round'], ['stage', 'Ship']]) {
-    const r = await t.ok(...a, '--wave', '3')
-    assert.match(r.out, /review range shows work that is not its own.*lcw wave take --wave 2/, a.join(' '))
-  }
+  commit(t.wt, 'g.txt', 'wave 3 fix\n')
+  assert.deepEqual(await shownBy(t, 3), ['g.txt'])
   await t.ok('wave', 'take', '--wave', '2')
   await t.ok('wave', 'take', '--wave', '3')
-  assert.doesNotMatch((await t.ok('stage', 'Review', '--wave', '3')).out, /went ahead/)
+  assert.deepEqual(await shownBy(t, 3), ['g.txt'])
 })
 
 test('merged as it goes, waves are cut from the sweep\'s branch and are reviewed, checked and shipped in any order with no take-in', async () => {
@@ -410,14 +408,15 @@ async function chain(prs) {
     await ok(n, 'wave', 'step', 'merging')
     return await ok(n, 'wave', 'shipped')
   }
-  // the files each review range of an open wave shows, as lcw status prints them
-  const shown = async (n) => {
-    const out = (await t.cli('status')).out
-    const block = out.slice(out.search(new RegExp(`^wave ${n}:`, 'm'))).split('\n  plan:')[0]
-    const ranges = [...block.matchAll(/review range.*: git diff (\S+)$/gm)].map((m) => m[1])
-    return [...new Set(ranges.flatMap((r) => git(t.repo, 'diff', '--name-only', r).split('\n').filter(Boolean)))].sort()
-  }
-  return { ...t, wt1, wt2, wt3, at, ok, land, shown, w: (n) => t.state().sweep.waves[n - 1] }
+  return { ...t, wt1, wt2, wt3, at, ok, land, shown: (n) => shownBy(t, n), w: (n) => t.state().sweep.waves[n - 1] }
+}
+
+/** The files each review range of an open wave shows, as lcw status prints them. */
+async function shownBy(t, n) {
+  const out = (await t.cli('status')).out
+  const block = out.slice(out.search(new RegExp(`^wave ${n}:`, 'm'))).split('\n  plan:')[0]
+  const ranges = [...block.matchAll(/review range.*: git diff (\S+)$/gm)].map((m) => m[1])
+  return [...new Set(ranges.flatMap((r) => git(t.repo, 'diff', '--name-only', r).split('\n').filter(Boolean)))].sort()
 }
 
 const OF_WAVE_1 = ['a1.txt', 'a2.txt', 'a3.txt', 'd.txt']
@@ -611,3 +610,48 @@ test('stacked, a queued wave does not start ahead of the one before it', async (
   assert.deepEqual(t.state().sweep.waves.map((w) => w.status), ['queued', 'queued'])
   assert.equal((await t.start('--wave', '1')).code, 0)
 })
+
+for (const prs of ['stacked', 'end']) {
+  test(`a later wave landing leaves a wave that took a later fix in showing its own commits, not only that fix (${prs})`, async () => {
+    const t = await hunting()
+    await t.cli('set', `sweep.prs=${prs}`)
+    await t.cli('wave', 'add', '1', '1', '1')
+    await t.start()
+    const wt1 = t.wt
+    commit(wt1, 'w1-first.txt', 'one\n')
+    await t.cli('stage', 'Review')
+    await t.start()
+    for (const f of ['b1.txt', 'b2.txt', 'b3.txt']) commit(t.wt, f, 'two\n')
+    await t.cli('stage', 'Review', '--wave', '2')
+    await t.start()
+    commit(t.wt, 'c.txt', 'three\n')
+    commit(wt1, 'w1-later.txt', 'one, later\n')
+    assert.equal((await t.cli('wave', 'take', '--wave', '2')).code, 0)
+    for (const a of [['stage', 'Ship'], ['wave', 'step', 'final checks'], ['wave', 'step', 'merging'], ['wave', 'shipped']]) assert.equal((await t.cli(...a, '--wave', '3')).code, 0, a.join(' '))
+    assert.deepEqual(await shownBy(t, 2), ['b1.txt', 'b2.txt', 'b3.txt'])
+    assert.deepEqual(await shownBy(t, 1), ['w1-first.txt', 'w1-later.txt'])
+    const files = (await t.cli('wave', 'files')).out
+    assert.match(files, /^ {2}w1-later\.txt \(wave 1\)$/m)
+  })
+}
+
+/** Waves 1 to 3 started beside each other, all in Build, each in its own worktree. */
+async function besideThree() {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1', '1')
+  const wts = []
+  for (let n = 0; n < 3; n++) {
+    await t.start()
+    wts.push(t.wt)
+    await t.cli('stage', 'Build', '--wave', String(n + 1))
+  }
+  const ok = async (n, ...a) => { const r = await t.cli(...a, '--wave', String(n)); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`); return r }
+  const land = async (n) => {
+    await ok(n, 'stage', 'Review')
+    await ok(n, 'stage', 'Ship')
+    await ok(n, 'wave', 'step', 'final checks')
+    await ok(n, 'wave', 'step', 'merging')
+    return await ok(n, 'wave', 'shipped')
+  }
+  return { ...t, wts, ok, land }
+}
