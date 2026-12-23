@@ -224,6 +224,20 @@ function carried(points) {
   return ids
 }
 
+/** The points the person has not settled, as forReader gives them, each of their messages written out only once. */
+function earlierPoints(points) {
+  const settled = carried(points)
+  const under = new Map() // a message, to the first point that shows it
+  return points.filter((p) => !settled.has(p.id) && p.person?.how !== 'stop').map(forReader).map((p) => {
+    if (p.answer?.how !== 'words') return p
+    const { at, text, question } = p.answer
+    const key = JSON.stringify([at, text, question])
+    if (under.has(key)) return { ...p, answer: { ...p.answer, text: `[the same message as under ${under.get(key)}]`, question: undefined } }
+    under.set(key, p.id)
+    return p
+  })
+}
+
 /** The hours at which a check answers for the whole run too: 5, 20, then each further 24. The last one reached. */
 const wholeMark = (ms) => { const h = ms / HOUR; return h < 5 ? 0 : h < 20 ? 5 : 20 + 24 * Math.floor((h - 20) / 24) }
 
@@ -238,9 +252,11 @@ function question(folder, s, entry, whole) {
   }
   const on = carried(s.points)
   const stopped = s.points.filter((p) => p.person?.how === 'stop').map((p) => p.id)
+  // a settled point is given in this one line and nowhere else
+  const named = (ids) => ids.map((id) => `- ${id}: ${pointOf(s, id)?.text}\n`).join('')
   return [text,
-    on.size ? `The person was shown these points and chose to let the work carry on, so they are settled; do not make them again: ${[...on].join(', ')}.\n` : '',
-    stopped.length ? `The person was shown these points and said to stop that work: ${stopped.join(', ')}.\n` : ''].filter(Boolean).join('\n')
+    on.size ? `The person was shown these points and chose to let the work carry on, so they are settled; do not make them again: ${[...on].join(', ')}.\n${named([...on])}` : '',
+    stopped.length ? `The person was shown these points and said to stop that work: ${stopped.join(', ')}.\n${named(stopped)}` : ''].filter(Boolean).join('\n')
 }
 
 // Starting one, and its end
@@ -428,7 +444,7 @@ export async function readNow({ run, sessionId, n, killMs }) {
   const ran = run && entry.kind === 'check' ? runningFor(run.state, readText(run.paths.ledger) ?? '', now) : 0
   const whole = wholeMark(ran) > wholeMark(s.whole?.ran ?? 0)
   try {
-    const facts = buildFile({ run, sessionId, repoRoot: rootOf(who), now, points: entry.kind === 'check' ? s.points.map(forReader) : [] })
+    const facts = buildFile({ run, sessionId, repoRoot: rootOf(who), now, points: entry.kind === 'check' ? earlierPoints(s.points) : [] })
     const file = `${question(folder, s, entry, whole)}\n${facts.text}`
     writeAtomic(`${folder}/${n}.file.md`, file)
     const { text, usd } = await runReader(file, killMs)
