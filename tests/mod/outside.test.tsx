@@ -311,6 +311,23 @@ const marked = (argv: string[], put: (path: string, text: string) => void) => {
   return 'It has been in Build for 4 h.\n'
 }
 
+test('a run found wandering is told so, and only then does its card say it was', async ($, on) => {
+  const record = { ...READY, checks: [check(1, 2 * MIN, { ledgerBytes: 1e6, wandering: 'three rewrites of one screen' })],
+    whole: { at: iso(MIN), n: 1, line: 'Day 3: wandering. I told it to finish.', wandering: 'three rewrites of one screen' } }
+  const world: World = { files: { [OUT + '/outside.json']: json(record), [OUT + '/1.reading.md']: READING }, draft: 'half a sent' }
+  const e = engine(on, world)
+  await start($)
+  const band = await $.ui.mount(BAND)
+  const said = () => band.find({ type: 'Text', text: /I told it to finish/ })
+  await e.clock.advance(10_000)
+  expect(await said()).toBeUndefined()
+  world.draft = ''
+  await e.clock.advance(2 * MIN)
+  expect(e.did.prompts[0]!.text).toContain('wandering: three rewrites of one screen')
+  expect(await said()).toBeDefined()
+  await band.unmount()
+})
+
 test('stuck work is looked at once and told to the orchestrator when no Whip is open', async ($, on) => {
   const e = engine(on, { files: LONG, on: marked })
   await start($)
