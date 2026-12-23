@@ -31,6 +31,8 @@ const ANSWERED_MS = 3 * DAY
 // characters the memory gives: of one message, and of all the person told the Whip together
 const LONG = 10_000
 const TOLD = 40_000
+// Claude Code shows about 30,000 characters of a command's output, and start prints a few lines before the look
+const PRINTS = 28_000
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const seenFile = () => `${whipDir(home())}/seen.json`
@@ -182,8 +184,9 @@ export function look({ sessionId, now, first = false }) {
     })
   }
   if (found) for (const id of Object.keys(seen.sessions)) if (!sessions.some((s) => s.id === id)) delete seen.sessions[id]
-  // a start has just printed these beside their sessions; judgeSession has noted them as raised
-  if (first) trips.splice(0, trips.length, ...trips.filter((t) => !(t.kind === 'stuck' && shown.has(t.s.id))))
+  // a start has just printed these beside their sessions; judgeSession has noted them as raised. Output too long for
+  // the terminal is not all seen, so they are then left to wake it.
+  if (first && parts.join('\n').length <= PRINTS) trips.splice(0, trips.length, ...trips.filter((t) => !(t.kind === 'stuck' && shown.has(t.s.id))))
 
   const figures = readMachine()
   const machine = judgeMachine(figures, seen.machine, now, !found || sessions.some((s) => s.run?.state.status === 'running'))
