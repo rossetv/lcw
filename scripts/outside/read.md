@@ -20,16 +20,16 @@ Last:
 6. The work as a whole, by the person's own words: is it still good work, is it wandering, or is what they asked for done?
 [/whole]
 
-Say only what would save the person more than about an hour or spare them a question; leave trifles out. You cannot see what is finished or tested: where a point depends on that, put it as a question to the builder, not as a claim.
+Say only what would still save the person more than about an hour, or spare them a question; leave trifles out. A piece open for an hour or two is not late, and one that failed a check and is being mended is no problem by itself. You cannot see what is finished or tested: where a point depends on that, put it as a question to the builder, not as a claim.
 
 Points an earlier reader made may be listed below with their ids (P1, P2). Judge afresh. Leave out a point that the person's words, or the fact given there, really settle; a quote that does not answer the point settles nothing. If one still stands, make it again and say so.
 
-At most 30 lines. Then end with these lines, for a script to read: plain text, each on a line of its own, nothing after them.
+At most 30 lines, with 5 written out in full. Then end with these lines, for a script to read: plain text, each on a line of its own, nothing after them.
 
 POINT: <one of the things under 5, in one sentence, as you would say it to the builder>
 AGAIN: <the id of the earlier point, only when the POINT just above makes that one again>
 
-Up to three POINT lines, the worst first. When it all makes sense, write no POINT line.
+Up to three POINT lines, the worst first, each clear to someone who reads only that line. Good work gets none, or one: a limit, a name or a detail you would have chosen differently is no point. When it all makes sense, write no POINT line.
 [whole]
 Then, always:
 
