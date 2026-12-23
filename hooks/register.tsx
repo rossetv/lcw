@@ -1195,6 +1195,15 @@ async function fillReply($: EngineInterface, head: string) {
   return !!filled?.isFilled
 }
 
+// What the person sends, typed or by a press, takes over from any carry-on.
+function tookOver($: EngineInterface) {
+  if (S.carry) setCarry($, null)
+  S.seek = null
+  S.owed = null
+  keepOwed($)
+  S.completionReadyAt = 0
+}
+
 // A press's plan carried out: its commands in order (the first that fails says why and the box stays), then the
 // prompt owed to the run, the prompt (one that cannot be sent keeps the box), the notices, the fill, and the box hidden for this occurrence.
 async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
@@ -1211,7 +1220,18 @@ async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
   // A prompt still owed to the run (a reopen, a resume) is sent with it, not dropped for it.
   if (plan.owe && S.run) owe($, S.run.runDir, S.owed?.runDir === S.run.runDir ? S.owed.text + '\n\n' + plan.owe : plan.owe, 0)
   if (plan.prompt) {
-    if (!(await submit($, plan.prompt))) return $.ui.toast(plan.promptFailed ?? 'Clear the prompt or wait for the turn to end, then press it again.', { timeoutMs: 10000 })
+    const notSent = () => $.ui.toast(plan.promptFailed ?? 'LCW could not send that. Press it again.', { timeoutMs: 10000 })
+    const sending = submit($, plan.prompt).then((sent) => { if (sent && plan.prompt?.consent) tookOver($); return sent })
+    // One sent during a turn resolves only when that turn ends, longer than a press may take: the box goes now, and comes back if it was dropped.
+    if (S.turnRunning) {
+      void sending.then((sent) => {
+        if (sent) return
+        for (const k of dismissKeys(banner)) S.banner.dismissed.delete(k)
+        keepDismissed($)
+        notSent()
+        return readBanner($)
+      }).catch(() => {})
+    } else if (!(await sending)) return notSent()
   }
   if (plan.notices) {
     const file = noticesFile(await lcwHome($))
@@ -1224,7 +1244,9 @@ async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
       const file = S.proxyNotice.host === host ? S.proxyNotice.file : await proxyQuotaNoticeFile(await lcwHome($), host)
       await write($, file, JSON.stringify({ host, choice }))
     } catch {
-      return $.ui.toast('LCW could not remember this choice. The setup offer stays available; try again.', { timeoutMs: 10000 })
+      $.ui.toast('LCW could not remember this choice, so it may ask again in another session.', { timeoutMs: 10000 })
+      // Its prompt is already sent: the box left up would send it twice.
+      if (!plan.prompt) return
     }
   }
   if ('fill' in plan && !(await fillAnswer($, plan.fill))) {
@@ -1659,12 +1681,7 @@ export const register: Register = (on) => {
     if (!e.isMeta && (!kind || PERSON.includes(kind)) && !(result as any)?.drop) {
       // A slash command is no answer to the approval box; only a prompt is.
       if (!e.command) { S.repliedAt = await $.clock.now().catch(() => S.repliedAt); keepReplied($) }
-      // What the person sends takes over from any carry-on.
-      if (S.carry) setCarry($, null)
-      S.seek = null
-      S.owed = null
-      keepOwed($)
-      S.completionReadyAt = 0
+      tookOver($)
       void readBanner($).catch(() => {})
     }
     return result

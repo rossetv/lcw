@@ -282,7 +282,7 @@ export function discussPrompt(root, cleanup, cleanupPath) {
  * - steps: commands run one after another; the first that fails (or whose output matches its halt) ends the plan,
  *   its output said in a toast, and the box stays;
  * - working: said at once, for steps that can take minutes: they run after the press has returned, since a press is given ten seconds;
- * - prompt: submitted ({ text, asUser, consent }), whatever is typed in the prompt, which stays there; when it cannot be, the box stays and the person is told;
+ * - prompt: submitted ({ text, asUser, consent }), whatever is typed in the prompt, which stays there; when it cannot be, the box stays and the person is told; consent marks the person's own reply;
  * - owe: a prompt that carries the run on, sent until it goes through (the steps have already changed the run);
  * - notices: written into notices.json (the machine's "never again" choices);
  * - fill: the ask number Answer now (an ask's Other) puts in the prompt;
@@ -303,7 +303,7 @@ export function pressPlan(banner, option, facts, ctx) {
   switch (banner.kind) {
     case 'proxyquota':
       if (option === 'setup' && !facts?.proxyQuota?.canSetup) return { toast: 'Wait until this session is idle, below its mark and no run is active, then press setup again.' }
-      return { ...(option === 'setup' ? { prompt: { text: PROXY_QUOTA_TEXT, asUser: true } } : {}), proxyQuotaChoice: { host: facts.proxyQuota.host, choice: option }, dismiss: true }
+      return { ...(option === 'setup' ? { prompt: { text: PROXY_QUOTA_TEXT, asUser: true, consent: 'Pressed Set up quota check' } } : {}), proxyQuotaChoice: { host: facts.proxyQuota.host, choice: option }, dismiss: true }
     case 'approve': {
       // It means nothing without the person's change, so it waits in the prompt for them to type it.
       if (option === 'but') return { fillText: 'Yes, but ', dismiss: true }

@@ -61,6 +61,7 @@ export function personSaid(row) {
   }
   if (kind === 'human' || kind === 'bridge') return texts(sent ? sent.prompt : row.message?.content).map(own).filter((t) => t && !t.startsWith('<'))
   if (kind === 'plugin' && row.type === 'user') {
+    if (row.origin.name === 'lcw' && row.origin.asUser) return texts(row.message?.content).map(own).filter(Boolean)
     return texts(row.message?.content).map(own).filter((t) => /\bLCW: the person (answered|pressed)\b/.test(t)).map((t) => t.slice(t.indexOf('LCW: ')))
   }
   return []

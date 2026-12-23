@@ -348,7 +348,7 @@ test('the approval box draws its replies in a column, Go variants on one row, ev
   const at = (id) => rows.findIndex((r) => r.some((s) => s.id === id))
   assert.equal(cells(rows[at('banner:approve:but') - 1].slice(1, -1).filter((s) => s.t.trim())), 0, 'a blank row between replies')
   assert.ok(bannerRows(b, 74, true, true).length < rows.length, 'the tight form is shorter')
-  assert.match(rows.map((r) => r.map((s) => s.t).join('')).join('\n'), /A press sends; Yes, but … waits for your words\./)
+  assert.match(rows.map((r) => r.map((s) => s.t).join('')).join('\n'), /A press sends; Yes, but waits for you\./)
 })
 
 const APPROVED_CHARTER_BOX = `
@@ -362,7 +362,7 @@ const APPROVED_CHARTER_BOX = `
 │                                                                                                                       │
 │   Something else    drop this and pick again                                                                          │
 │                                                                                                                       │
-│  A press sends; Yes, but … waits for your words.                                       click · or ctrl+x, Tab, Enter  │
+│  A press sends; Yes, but waits for you.                                                click · or ctrl+x, Tab, Enter  │
 ╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯`.slice(1)
 
 test("a sweep's Charter asks for the charter in the approved words, and only a reply typed by hand approves", () => {

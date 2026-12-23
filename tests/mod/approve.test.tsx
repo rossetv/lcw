@@ -16,7 +16,7 @@ const approving = (approval: object = { go: ['Go (a)', 'Go (b)'], meaning: 'buil
   [RUN + '/state.json']: JSON.stringify({ id: 'r1', name: 'phone-rows', status: 'with-you', stage: 'Brainstorm', stageSince: NOW - 60000, tasks: [], asks: [], approval, ...over }),
 })
 
-function engine(on: any, files: Record<string, string>, opts: { draft?: string; fills?: boolean; drops?: boolean; kept?: Record<string, any>; notify?: object[] } = {}) {
+function engine(on: any, files: Record<string, string>, opts: { draft?: string; fills?: boolean; drops?: boolean; until?: Promise<void>; kept?: Record<string, any>; notify?: object[] } = {}) {
   const kept = opts.kept ?? {}
   const clock = mock.clock(on, { now: NOW })
   const prompts: string[] = []
@@ -39,7 +39,8 @@ function engine(on: any, files: Record<string, string>, opts: { draft?: string; 
     const out = e.argv.includes('where') ? JSON.stringify({ main: '/repo', key: 'repo-1', run: RUN }) : ''
     return { value: { exitCode: 0, stdout: out, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
   })
-  on('prompt.submit', (_: any, e: any) => { if (opts.drops) return { drop: 'a Stop stands' }; prompts.push(String(e.text)); return { text: e.text } })
+  on('turn.start', (_: any, e: any) => ({ turnId: e.turnId }))
+  on('prompt.submit', async (_: any, e: any) => { await opts.until; if (opts.drops) return { drop: 'a Stop stands' }; prompts.push(String(e.text)); return { text: e.text } })
   on('prompt.read', () => { if (opts.draft === 'unreadable') throw new Error('unreadable'); return { value: { text: opts.draft ?? '', cursor: 0 } } })
   on('prompt.fill', (_: any, e: any) => { if (opts.fills === false) return { isFilled: false }; filled.push(e.text); return { isFilled: true } })
   on('ui.toast', (_: any, e: any) => { toasts.push(e.text); return { value: undefined } })
@@ -103,6 +104,25 @@ test('a reply that cannot be sent keeps the box and tells the person to type it'
   expect(await band.find({ type: 'Text', text: /Is this what you want built\?/ })).toBeDefined()
   await band.unmount()
 })
+
+for (const drops of [false, true]) {
+  test(`Go pressed while a turn runs lets go at once, and the box ${drops ? 'comes back if the reply was dropped' : 'stays away'}`, async ($, on) => {
+    let end = () => {}
+    const w = engine(on, approving(), { drops, until: new Promise<void>((resolve) => { end = resolve }) })
+    await start($)
+    const band = await $.ui.mount(BAND)
+    await $.turn.start({ text: '', turnId: 't1' } as any)
+    await band.press({ key: 'banner:approve:go1' })
+    await w.clock.advance(2000)
+    expect(await band.find({ type: 'Text', text: /Is this what you want built\?/ })).toBeUndefined()
+    end()
+    await w.clock.advance(5000)
+    expect(w.prompts).toEqual(drops ? [] : ['Go (a)'])
+    expect(!!(await band.find({ type: 'Text', text: /Is this what you want built\?/ }))).toBe(drops)
+    expect(w.toasts.length).toBe(drops ? 1 : 0)
+    await band.unmount()
+  })
+}
 
 test('where the full box does not fit above the card, the tight one is drawn', async ($, on) => {
   engine(on, approving())

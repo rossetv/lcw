@@ -173,18 +173,30 @@ test('setup is sent whatever is typed, which stays as it was', async ($, on) => 
   await band.unmount()
 })
 
-for (const failure of ['drop', 'throw', 'write']) {
+test('setup whose choice cannot be saved is still sent only once', async ($, on) => {
+  const w = engine(on)
+  w.control.writeFails = true
+  await start($)
+  const band = await $.ui.mount(BAND)
+  await band.press({ key: 'banner:proxyquota:setup' })
+  await w.clock.advance(5000)
+  expect(w.prompts.length).toBe(1)
+  expect(w.toasts.join()).toMatch(/could not remember/)
+  expect(await band.find({ type: 'Text', text: TITLE })).toBeUndefined()
+  await band.unmount()
+})
+
+for (const failure of ['drop', 'throw']) {
   test(`setup remains retryable after ${failure} without consuming the offer`, async ($, on) => {
     const w = engine(on)
     await start($)
     const band = await $.ui.mount(BAND)
-    w.control.submit = failure === 'write' ? 'ok' : failure
-    w.control.writeFails = failure === 'write'
+    w.control.submit = failure
     await band.press({ key: 'banner:proxyquota:setup' })
     expect(w.files[await proxyQuotaNoticeFile('/lcw', HOST)]).toBeUndefined()
     expect(await band.find({ type: 'Text', text: TITLE })).toBeDefined()
     expect(w.toasts.length > 0).toBe(true)
-    w.control.submit = 'ok'; w.control.writeFails = false
+    w.control.submit = 'ok'
     await band.press({ key: 'banner:proxyquota:setup' })
     const saved = w.files[await proxyQuotaNoticeFile('/lcw', HOST)]
     if (saved === undefined) throw new Error('The quota setup choice was not saved after retry')
