@@ -568,3 +568,14 @@ test('what is finished is what landed in the last two days, not the whole run', 
   const run = makeRun(repo, {}, [entry(70, 'task T1 added: sew the tail'), entry(60, 'task T1: done'), entry(5, 'task T2 added: hang a bell'), entry(4, 'task T2: done')])
   assert.match(build(repo, run).text, /Finished in the last two days: hang a bell\n/)
 })
+
+test('a task set running again and a fix added again are open work once more, a Build\'s from the reopening', () => {
+  const { repo } = world()
+  const wave = makeRun(repo, {}, [], { 1: [
+    entry(9, 'req F1 added: Bigger kites'), entry(9, 'task T1 added: sew bigger'), entry(8, 'task T1: parked'), entry(8, 'req F1 dropped: Bigger kites'),
+    entry(3, 'req F1 added: Bigger kites'), entry(3, 'task T1: running'),
+  ] })
+  assert.match(build(repo, wave).text, /- open for 9\.0 h: Bigger kites\. Still being done: sew bigger\n/)
+  const run = makeRun(world().repo, {}, [entry(9, 'task T1 added: sew'), entry(9, 'task T1: running'), entry(8, 'task T1: done'), entry(2, 'task T1: running')])
+  assert.deepEqual(openPieces(run, NOW).map((p) => p.since), [Date.parse(iso(2))])
+})

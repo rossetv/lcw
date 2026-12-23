@@ -320,16 +320,26 @@ function sweepPieces(run, now) {
     const w = entries(`${run.paths.dir}/waves/${n}/ledger.md`, now)
     if (!w.length) continue
     const texts = w.map((e) => e.text)
-    // a fix dropped, or parked for the person, is no longer the wave's work
-    const out = new Set(texts.flatMap((t) => /^req (\S+) (?:dropped|parked)/.exec(t)?.[1] ?? []))
-    const titles = texts.flatMap((t) => { const m = /req (\S+) added: (.*)/.exec(t); return m && !out.has(m[1]) ? [m[2].slice(0, 150)] : [] })
+    // in order: a fix added again, or a task set running again, is the wave's work once more
+    const fixes = new Map()
+    const out = new Set() // dropped, or parked for the person: no longer the wave's work
+    const added = new Map()
+    const done = new Set()
+    for (const t of texts) {
+      let m
+      if ((m = /req (\S+) added: (.*)/.exec(t))) { fixes.set(m[1], m[2].slice(0, 150)); out.delete(m[1]) }
+      else if ((m = /^req (\S+) (?:dropped|parked)/.exec(t))) { fixes.delete(m[1]); out.add(m[1]) }
+      if ((m = /task (\S+) added: (.*)/.exec(t))) added.set(m[1], m[2].slice(0, 90))
+      else if ((m = /task (\S+?): (?:done|dropped|parked)/.exec(t))) done.add(m[1])
+      else if ((m = /task (\S+?): running/.exec(t))) done.delete(m[1])
+    }
+    const titles = [...fixes.values()]
     const status = run.state.sweep?.waves?.find((x) => String(x.n) === n)?.status
     if (status === 'shipped' || status === 'merged' || texts.some((t) => /wave \d+ (shipped|merged)/.test(t))) {
       if (titles.length && now - w.at(-1).at < 48 * HOUR) shipped.push(titles.join('; ').slice(0, 240))
       continue
     }
-    const done = new Set(texts.flatMap((t) => /task (\S+?): (?:done|dropped|parked)/.exec(t)?.[1] ?? []))
-    const tasks = texts.flatMap((t) => { const m = /task (\S+) added: (.*)/.exec(t); return m && !done.has(m[1]) ? [m[2].slice(0, 90)] : [] })
+    const tasks = [...added].flatMap(([id, title]) => (done.has(id) ? [] : [title]))
     const failed = texts.filter((t) => { const m = /req (\S+?): failing/.exec(t); return m && !out.has(m[1]) }).length
     const round = Math.max(0, ...texts.map((t) => Number(/review round (\d+)/.exec(t)?.[1] ?? 0)))
     open.push({ since: w[0].at, failed, round, title: titles.join('; ') || '(no title)', tasks })
@@ -353,6 +363,8 @@ function buildPieces(ledger) {
     else if ((m = /^task (\S+?): (\w+)/.exec(text))) {
       if (m[2] === 'running' && !started.has(m[1])) started.set(m[1], at)
       status.set(m[1], m[2])
+      // a task set running again after this counts its hours from then
+      if (['done', 'dropped', 'parked'].includes(m[2])) started.delete(m[1])
       doneAt.set(m[1], at)
     } else if ((m = /^req (\S+) (?:added|renamed): (.*)/.exec(text))) reqs.set(m[1], m[2].slice(0, 140))
     else if ((m = /^req (\S+) dropped:/.exec(text))) for (const map of [reqs, fails, failing]) map.delete(m[1])
