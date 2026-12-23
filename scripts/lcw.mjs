@@ -48,10 +48,11 @@ const COMMAND_FLAGS = {
   start: ['title', 'shape'], task: ['model', 'effort', 'wave'], req: ['wave'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend'],
   approval: ['meaning', 'recommend'], finish: ['pr', 'branch'], stop: ['pr'], worktree: ['in'],
   hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in', 'at'], pictures: ['wave'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend', 'fix'], merge: ['wait', 'pr'],
+  cloud: ['model', 'wave'],
 }
 // flags that take no value
 const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'], tidy: ['check', 'all'] }
-const MUTATING = ['stage', 'set', 'task', 'req', 'ask', 'answer', 'question', 'approval', 'mark', 'pause', 'resume', 'stop', 'finish', 'worktree', 'take', 'abandon', 'hunt', 'wave', 'merge']
+const MUTATING = ['stage', 'set', 'task', 'req', 'ask', 'answer', 'question', 'approval', 'mark', 'pause', 'resume', 'stop', 'finish', 'worktree', 'take', 'abandon', 'hunt', 'wave', 'merge', 'cloud']
 // commands that name their run by its id, rather than acting on the run this session drives
 const BY_ID = ['take', 'abandon']
 // a run no session has shown for this long is no longer open anywhere
@@ -66,7 +67,7 @@ const HUNT_COUNTS = ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'd
 
 let flags = {}
 let args = []
-const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge whip tidy'
+const COMMANDS = 'start status stage set task req ask answer question approval ledger checkpoint mark cap spend-command quota-command usage pause resume stop finish worktree pictures runs where take abandon awake hunt wave merge cloud whip tidy'
 const USAGE = `lcw commands: ${COMMANDS}
 start <name> --title "<line>" [--shape build|sweep] starts a run, a build by default. A build's stages are Brainstorm Spec Plan Build Review Ship, a sweep's Charter Hunt Plan Build Review Ship; stage takes only the run's own.
 In a build, set pr=<url> records the draft pull request opened before the run is finished, and pr= or pr=null clears it.
@@ -77,7 +78,8 @@ req <id> rename "<name>" and req <id> drop change a requirement when what is bui
 approval ["<Go label>" ...] [--meaning "<what Go builds>"] [--recommend <n>] puts the Brainstorm's question, Is this what you want built?, in LCW's box above the prompt, with Go (or each label given, at most 3 of up to 20 characters), Yes, but … and Something else; a press sends the reply as the person's own, but Yes, but … waits in the prompt for their words. With several Go labels, --recommend <n> is needed: the one Claude recommends, which the box draws in pink. Asked again, it replaces the last; a new stage clears it.
 take <runId> makes this session take over a run of this repository that no session has shown for 15 minutes; abandon <runId> stops such a run for good and removes its worktree when nothing in it is uncommitted, keeping its branch.
 awake keeps this computer from idle sleep until the run pauses, finishes or stops, or Claude Code exits; awake --check prints {canHold, heldByOther, kept}. where --json prints {main, key, run}.
-flags: --session <id> (any command); --bypass "<why>" (any command); start --title --shape; task --model --effort --wave; req --wave; set --wave; stage --wave; ledger --wave; ask --waiting --no-wait --wave --a --b --c --recommend; approval --meaning --recommend; finish --pr --branch; stop --pr; worktree --in; hunt --areas --hunted --running --findings --fix --park --drop; question --fix; wave --pr --wave --in; pictures --wave; merge --wait --pr; where --json; awake --check
+cloud <session id> "<what it does>" [--model <model>] [--wave <n>] puts a job sent to a cloud session on the card, among the agents of the hunt round, the wave or the build it serves; cloud <session id> done takes it off once its report is read or the job is given up, and cloud alone lists them.
+flags: --session <id> (any command); --bypass "<why>" (any command); start --title --shape; task --model --effort --wave; req --wave; set --wave; stage --wave; ledger --wave; ask --waiting --no-wait --wave --a --b --c --recommend; approval --meaning --recommend; finish --pr --branch; stop --pr; worktree --in; hunt --areas --hunted --running --findings --fix --park --drop; question --fix; wave --pr --wave --in; pictures --wave; merge --wait --pr; cloud --model --wave; where --json; awake --check
 spend-command <command line> sets the command that prints your 7-day spend in dollars, spend-command off turns it off, spend-command alone says what is set. Everything after spend-command is the command line, joined with single spaces (quote it as one argument if it needs quotes, pipes or ;), and a final --session <id> is not part of it. The command must print the dollars spent in the last 7 days as one number, such as 1240.55 (a leading $ and thousands commas are fine), exit 0, and finish within 30 seconds. LCW runs it in the background every minute, once across all sessions. Its reading is the week's figure: LCW does not add its own estimate to it, so a provider the estimate does not know is not counted wrongly; a source that runs behind real spend lets a run pass the usage mark by up to that lag. While the command fails, the figure is its last reading, running down as that reading's days drop out of the 7 days, and lcw usage says what went wrong.
 quota-command <endpoint> <command line> sets an external weekly subscription source for sessions whose ANTHROPIC_BASE_URL matches that endpoint; quota-command alone inspects it, quota-command off disables it. Quote the command as one argument for shell syntax; a final --session <id> is not part of it. Keep credentials out of command text. Setup requires a successful v:1 quota JSON reading within 30 seconds; failed setup leaves the prior setting intact. Refreshes are shared every 5 minutes; failed, refused or expired readings hold new work, never supply dollar estimates. The source is account-wide, not this machine's spend.
 ask "<question>" [--waiting N] [--wave N] puts a question to the person in LCW's box, answered by number in plain words; ask "<what you want from them>" --no-wait does the same for something nothing waits on (a look at a mock, a try on their own device): no wave or task is held, and the card marks it until answer <n>; with --a "<label>: <meaning>" --b ... [--c ...] --recommend <a|b|c> its options are buttons too, the recommended one drawn in pink, and a press records the answer as answer <n> "<label>: <meaning>" does.
@@ -195,6 +197,7 @@ const WAVE_STAGES = ['Plan', 'Build', 'Review', 'Ship']
 const branchesOf = (s) => [s.branch, ...(s.sweep?.waves ?? []).map((w) => w.branch)].filter(Boolean)
 const waveDir = (dir, n) => `${dir}/waves/${n}`
 const sweepOnly = (run) => (isSweep(run.state) ? run.state.sweep : fail(`lcw ${command} is for a sweep; run ${run.state.id} is a build. Nothing was changed.`))
+const cloudLine = (j) => `  ${j.id} ${j.what}${j.wave ? ` (wave ${j.wave})` : ''}, since ${new Date(j.at).toISOString()}`
 const freshPlan = () => ({ tasks: 0, atOnce: 0, models: {} })
 
 const openWaves = (s) => (s.sweep?.waves ?? []).filter((w) => isOpenWave(s, w))
@@ -592,6 +595,7 @@ const commands = {
       ...(s.pr ? [`pull request: ${prSaid(s.pr)}`] : []),
       'tasks:', ...(s.tasks.length ? s.tasks.map((t) => `  ${t.id} [${t.status}] ${t.title}`) : ['  none']),
       'asks:', ...(s.asks.length ? s.asks.map((a) => `  ${a.n}. ${a.text}${a.wave ? ` (wave ${a.wave})` : ''}${a.nowait ? ' (nothing waits on it)' : ''}`) : ['  none']),
+      ...((s.cloud ?? []).length ? ['cloud jobs (lcw cloud <session id> done closes one):', ...s.cloud.map(cloudLine)] : []),
       ...((s.questions ?? []).length ? ['questions (lcw question):', ...s.questions.map(questionLine)] : []),
       ...unusedAnswers(s),
       ...(isSweep(s) ? sweepStatus(run) : [`folder: ${run.dir}`, `brainstorm: ${p.brainstorm}`, `spec: ${p.spec}`, `plan: ${p.plan}`, `ledger: ${p.ledger}`]),
@@ -1054,6 +1058,7 @@ const commands = {
     const dropped = isSweep(run.state) ? endHunts(run.state) : null
     change(run, `stopped${flags.pr ? `, pull request ${flags.pr}` : ''}${dropped ? `; ${dropped}` : ''}`, (s) => {
       s.status = 'stopped'
+      delete s.cloud
       if (s.sweep) s.sweep.latest = null
       if (flags.pr) s.pr = prOf(flags.pr, s.repoRoot)
     })
@@ -1075,6 +1080,7 @@ const commands = {
       if (Number.isFinite(spent)) s.totals.usd = spent
       s.stage = 'Ship'
       s.status = 'finished'
+      delete s.cloud
       s.health = ''
       s.pausedReason = null
       s.finishedAt = now()
@@ -1240,6 +1246,27 @@ const commands = {
   },
 
   // A repeat gives the same counts, so park and drop move the sweep's totals by what changed since the last call.
+  cloud() {
+    const run = need()
+    const jobs = run.state.cloud ?? []
+    const [id, ...words] = rest
+    const what = words.join(' ').trim()
+    if (!id) return out(...(jobs.length ? jobs.map(cloudLine) : ['no cloud job is open']))
+    if (!what) fail('Usage: lcw cloud <session id> "<what it does>" [--model <model>] [--wave <n>], then lcw cloud <session id> done')
+    const job = jobs.find((j) => j.id === id)
+    if (what === 'done') {
+      if (!job) fail(`No cloud job ${id} is open${jobs.length ? `: ${jobs.map((j) => j.id).join(', ')}` : ''}. Nothing was changed.`)
+      change(run, `cloud job ${id} closed: ${job.what}`, (s) => { s.cloud = jobs.filter((j) => j !== job) })
+      return out(`cloud job ${id} closed`)
+    }
+    if (job) fail(`Cloud job ${id} is on the card already: ${job.what}. Nothing was changed.`)
+    const wave = flags.wave === undefined ? null : waveOf(run.state).n
+    const hunt = isSweep(run.state) && wave === null && run.state.stage === 'Hunt'
+    const added = { id, what, model: flags.model ?? null, wave, hunt, at: now() }
+    change(run, `cloud job ${id}: ${what}`, (s) => { s.cloud = [...jobs, added] })
+    out(`cloud job ${id} is on the card; close it with lcw cloud ${id} done`)
+  },
+
   hunt() {
     const run = need()
     sweepOnly(run)

@@ -1986,3 +1986,25 @@ test('lanes too tight for the heading to keep its stages keep its counts and tot
     assert.ok(rows.every(l => cols(l) <= width), width + '\n' + rows.join('\n'));
   }
 });
+
+test('a cloud job is listed among the agents, says so in place of its tokens, opens nothing, and turns amber after an hour', () => {
+  const job = (at, more) => ({ id: 'cse_1', what: 'Hunt the sign-in pages in browsers', model: 'claude-sonnet-5-6', wave: null, hunt: false, at, ...more });
+  const drawn = (at, width = 100) => renderCard(buildView({ state: { name: 'x', stage: 'Build', createdAt: NOW - 9e6, cloud: [job(at)] }, now: NOW }), { width });
+  const row = (at) => drawn(at).find(r => r.some(s => s.t.includes('Hunt the sign-in')));
+  const text = row(NOW - 12 * 6e4).map(s => s.t).join('');
+  assert.match(text, /Hunt the sign-in pages in browsers\s+Sonnet.*in the cloud\s+12m/);
+  assert.ok(!row(NOW - 12 * 6e4).some(s => /^view:/.test(s.id ?? '')));
+  assert.ok(!row(NOW - 59 * 6e4).some(s => s.bg === 'caution'));
+  assert.ok(row(NOW - 60 * 6e4).some(s => s.bg === 'caution'));
+  assert.match(drawn(NOW - 12 * 6e4, 40).map(r => r.map(s => s.t).join('')).join('\n'), /in the cloud · 12m/);
+});
+
+test('a cloud job stands under the wave it serves, which then has work under way until the job is an hour old', () => {
+  const state = (at) => ({ id: 'r', name: 'x', shape: 'sweep', stage: 'Build', createdAt: NOW - 9e6, cloud: [{ id: 'c', what: 'Long random test', wave: 1, at }],
+    sweep: { round: 1, waves: [{ n: 1, fixes: 2, status: 'running', stage: 'Build', stageSince: NOW, tasks: [], requirements: [] }] } });
+  const wave = (at) => buildView({ state: state(at), now: NOW }).sweep.open[0];
+  assert.equal(wave(NOW - 6e4).sits, false);
+  assert.equal(wave(NOW - 61 * 6e4).sits, true);
+  const rows = renderCard(buildView({ state: state(NOW - 6e4), now: NOW }), { width: 110 }).map(r => r.map(s => s.t).join(''));
+  assert.equal(rows.findIndex(r => r.includes('Long random test')), rows.findIndex(r => r.includes('wave 1')) + 1);
+});

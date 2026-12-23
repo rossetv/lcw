@@ -8,7 +8,7 @@ import {
 import { bannerFor, bannerRows, limitsShort } from '../lib/banner.mjs'
 import type { Banner, BannerFacts } from '../lib/banner.mjs'
 import { moneyFrom, readingOf, spendFileCounts } from '../lib/spend.mjs'
-import { buildView, foldKey, roundFoldKey, renderCard } from '../lib/card.mjs'
+import { buildView, cloudAgents, foldKey, roundFoldKey, renderCard } from '../lib/card.mjs'
 import { hex, thresholds as TH } from '../lib/theme.mjs'
 import { mergeUsage } from '../lib/usage.mjs'
 import { atMark, stopTexts, toldFile } from '../lib/mark.mjs'
@@ -781,7 +781,9 @@ async function pollAgents($: EngineInterface) {
   // once it is idle. Who was told of long work is kept through a pause, so nobody is told twice.
   if (nudgeable(run.state)) {
     // Asked before anything below reads the notices' records: a record read before a wait may be stale after it.
-    const mine = !sweep && S.agents.length === 0 && run.state.status === 'running' && run.state.driver === await $.session.id()
+    // a cloud job is work under way that $.agent.list() cannot see
+    const cloud = cloudAgents(run.state, now).filter((a) => !a.late)
+    const mine = !sweep && S.agents.length === 0 && !cloud.length && run.state.status === 'running' && run.state.driver === await $.session.id()
     const was = S.nudged
     const stall = stallNudges(S.agents, S.nudged, now)
     S.nudged = stall.nudged
@@ -798,14 +800,14 @@ async function pollAgents($: EngineInterface) {
     if (S.mode === 'paused') S.sat = {}
     else if (sweep && !working.some((a) => a.wave == null && S.waves[a.id] === undefined && (S.waveAsked[a.id] ?? 0) < WAVE_TRIES)) {
       const before = S.sat
-      const sit = sittingWaves(run.state, S.agents, before, now)
+      const sit = sittingWaves(run.state, [...S.agents, ...cloud], before, now)
       S.sat = { ...sit.sat, idle: idleWas }
       if (sit.due.length) void submitSoon($, sittingPrompt(sit.due, working.filter((a) => a.wave == null).length)).then((sent) => sent || retryLater($, () => unsit($, sit, before)))
     }
     // A sweep with no wave to name gets no sitting notice: with nothing open, nothing queued and nothing at work, it is
     // told so, or it would stay as it is until the person asks why.
     if (sweep && S.mode !== 'paused') {
-      const idle = idleSweep(run.state, working.length === 0, !S.turnRunning, idleWas, now)
+      const idle = idleSweep(run.state, working.length + cloud.length === 0, !S.turnRunning, idleWas, now)
       S.sat = { ...S.sat, idle: idle.idle }
       if (idle.due) void submitSoon($, idlePrompt($.plugin.root, idle.due)).then((sent) => sent || retryLater($, () => unidle(idle.idle, idleWas)))
     }

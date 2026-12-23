@@ -35,6 +35,12 @@ test('a worker on Fable is told Fable never implements, whatever its brief says'
   assert.match(await note(worker({ model: 'fable', effort: 'high', prompt: 'Why Opus: x' })), /Fable never implements/)
 })
 
+test('a launch that asks for a cloud agent is told it may run on this machine, whatever kind of agent it is', async () => {
+  assert.match(await note({ subagent_type: 'general-purpose', isolation: 'remote', prompt: 'Hunt.' }), /^LCW: This launch asks for a cloud agent.*runs the agent on this machine/)
+  assert.match(await note(worker({ model: 'opus', effort: 'medium', isolation: 'remote' })), /cloud agent.*What is still open/)
+  assert.equal(await note(worker({ isolation: 'worktree' })), '')
+})
+
 test('a model named with no effort is told the effort the agent will get', async () => {
   assert.match(await note({ subagent_type: 'lcw:probe', model: 'opus', prompt: 'Hunt.' }), /no effort, so the agent gets medium/)
 })
