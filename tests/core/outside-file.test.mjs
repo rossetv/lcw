@@ -423,7 +423,7 @@ test('dropped and parked tasks are not listed as finished, and dropped requireme
     entry(3, 'task T1: done'), entry(3, 'task T2: dropped'), entry(3, 'task T3: parked'), entry(2, 'req R2 dropped: a golden string'),
   ])
   const { text } = build(repo, run)
-  assert.match(text, /Finished so far: sew the tail\n/)
+  assert.match(text, /Finished in the last two days: sew the tail\n/)
   assert.doesNotMatch(text, /gild the string|hang a bell|golden string/)
   assert.deepEqual(openPieces(run, NOW), [])
 })
@@ -561,4 +561,10 @@ test('what the lists of work cut off is counted, so the reader knows there was m
   assert.match(text, /Still open:\n- \(2 older ones left out\)/)
   assert.match(text, /without its reasons:\n- \(3 older ones left out\)/)
   assert.match(text, /- paint k+ \[\.\.\. 56 characters left out \.\.\.\]/)
+})
+
+test('what is finished is what landed in the last two days, not the whole run', () => {
+  const { repo } = world()
+  const run = makeRun(repo, {}, [entry(70, 'task T1 added: sew the tail'), entry(60, 'task T1: done'), entry(5, 'task T2 added: hang a bell'), entry(4, 'task T2: done')])
+  assert.match(build(repo, run).text, /Finished in the last two days: hang a bell\n/)
 })
