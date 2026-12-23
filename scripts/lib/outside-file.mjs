@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { repoKey, runsDir, sessionFile, runPaths } from '../../lib/key.mjs'
 import { home, readJson, readText, writeJson, mainCheckout } from './store.mjs'
 import { listRuns } from './runs.mjs'
-import { asPasted, eachLine, eachSaid, matcher, PASTE_STARTS, resultsOf, saidOn } from './transcript.mjs'
+import { asPasted, eachLine, eachSaid, matcher, PASTE_STARTS, PASTES, resultsOf, saidOn } from './transcript.mjs'
 
 const ROOM = 600_000 // characters, well under one reader's window
 const LONG = 1500 // a message is never cut shorter than this to make room
@@ -253,30 +253,40 @@ function bothEnds(text, room) {
   return `${text.slice(0, head)}${leftOutMark(text.length - keep)}${text.slice(text.length - (keep - head))}`.slice(0, room)
 }
 
+const PASTE_KEEPS = 600 // what a paste is never cut below
+
+/** The line in at most `most` characters where that can be had: a marked paste gives way before the words typed round it. */
+function squeeze(line, most) {
+  if (line.length <= most) return line
+  const less = line.replace(PASTES, (paste) => (paste.length > PASTE_KEEPS ? bothEnds(paste, Math.max(PASTE_KEEPS, paste.length - (line.length - most))) : paste))
+  return less.length <= most ? less : bothEnds(less, most)
+}
+
 /**
- * The person's latest messages in one session, oldest first. When they do not all fit, the long ones (pasted text)
- * keep their two ends, so that they cost the older messages as little as they can; then the oldest are left out.
+ * The person's latest messages in one session, oldest first. The newest is whole unless it is longer than only a paste
+ * makes one. When they do not all fit, the older pastes are shortened, the oldest first, and then the oldest messages left out.
  */
 export function latestWords({ transcript, room }) {
   const lines = []
   eachSaid(transcript, (s) => lines.push(`- ${stamp(s.at)}: ${scrub(said(s))}`))
-  const least = Math.max(100, Math.min(600, Math.floor(room / 4))) // what a long message is never cut below
-  let count = 0
-  for (let used = 0; count < lines.length; count++) {
-    used += Math.min(lines[lines.length - 1 - count].length, least) + 1
-    if (used > room + 1) break
+  if (!lines.length) return ''
+  const most = Math.floor((room * 2) / 3) // longer than this is taken for a paste, marked or not
+  lines.push(squeeze(lines.pop(), most))
+  let over = lines.join('\n').length - room
+  for (let i = 0; i < lines.length - 1 && over > 0; i++) {
+    const line = lines[i]
+    const marked = line.includes(PASTE_STARTS)
+    if (!marked && line.length <= most) continue
+    // words typed round a marked paste are not cut to make room: the message is left out whole first
+    const words = marked ? Math.min(most, line.replace(PASTES, ' '.repeat(PASTE_KEEPS)).length) : 0
+    lines[i] = squeeze(line, Math.max(PASTE_KEEPS, words, line.length - over))
+    over -= line.length - lines[i].length
   }
-  if (!count) return lines.length ? bothEnds(lines.at(-1), room) : ''
-  const kept = lines.slice(-count)
-  // the longest length every kept message may have: what the short ones do not use is shared among the long ones
-  let left = room + 1 - count
-  let most = Infinity
-  for (const [i, length] of kept.map((l) => l.length).sort((a, b) => a - b).entries()) {
-    const share = Math.floor(left / (count - i))
-    if (length > share) { most = share; break }
-    left -= length
-  }
-  return kept.map((l) => (l.length > most ? bothEnds(l, most) : l)).join('\n')
+  if (over <= 0) return lines.join('\n')
+  const note = (n) => `[... ${n} older messages left out ...]`
+  let from = lines.length
+  for (let used = note(from).length; from && used + lines[from - 1].length + 1 <= room; from--) used += lines[from - 1].length + 1
+  return [note(from), ...lines.slice(from)].join('\n')
 }
 
 /** A ledger's entries up to now, a line with no time of its own joined to the one before it. */

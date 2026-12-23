@@ -363,7 +363,7 @@ test('dialog picks and box buttons are presses, typed words and slash commands a
 test('a short room keeps the newest messages, oldest first', () => {
   const { transcript } = world()
   const file = transcript('driver', [typed(3, 'one'), typed(2, 'two'), typed(1, 'three')])
-  assert.deepEqual(latestWords({ transcript: file, room: 60 }).split('\n').map((l) => l.split(': ')[1]), ['two', 'three'])
+  assert.deepEqual(latestWords({ transcript: file, room: 100 }).split('\n').slice(1).map((l) => l.split(': ')[1]), ['two', 'three'])
 })
 
 test('a pasted log is shortened, and the older messages and what was typed under it still come back', () => {
@@ -378,6 +378,28 @@ test('a pasted log is shortened, and the older messages and what was typed under
   assert.match(lines[1], /: log line[\s\S]*characters left out[\s\S]*why does it fail\?$/)
   assert.match(lines[2], /: (word ){150}that was typed$/)
   assert.match(lines[3], /characters left out[\s\S]*and this one\?$/)
+})
+
+test('the newest typed messages come back whole, and the oldest are the ones left out, with a count', () => {
+  const { transcript } = world()
+  const long = `${'word '.repeat(190)}never delete the backups ${'word '.repeat(190)}end`
+  const older = Array.from({ length: 30 }, (_, i) => typed(40 - i, `wish ${i} ${'x'.repeat(250)}`))
+  const out = latestWords({ transcript: transcript('driver', [...older, typed(2, long), typed(1, long)]), room: 9000 })
+  assert.ok(out.length <= 9000, String(out.length))
+  const lines = out.split('\n')
+  assert.ok(lines.slice(-2).every((l) => l.endsWith(long)))
+  const left = Number(/^\[\.\.\. (\d+) older messages left out/.exec(lines[0])[1])
+  assert.equal(left + lines.length - 1, 32)
+  assert.match(lines[1], new RegExp(`wish ${left} `))
+})
+
+test('a marked paste gives way before the words typed around it', () => {
+  const { transcript } = world()
+  const pasted = `<pasted_content id="1">${'line '.repeat(3000)}</pasted_content id="1">`
+  const before = `${'word '.repeat(620)}never delete the backups `
+  const out = latestWords({ transcript: transcript('driver', [...Array.from({ length: 30 }, (_, i) => typed(40 - i, `wish ${i} ${'x'.repeat(250)}`)), typed(2, `${before}${pasted} end`), typed(1, 'ok')]), room: 6000 })
+  assert.ok(out.length <= 6000, String(out.length))
+  assert.match(out, /never delete the backups \[pasted text: line[\s\S]*characters left out[\s\S]*\[end of pasted text\] end\n/)
 })
 
 test('a latest message longer than the room keeps its start and its end and says what was left out', () => {
@@ -428,6 +450,14 @@ test('a sweep question answered by a press is among the person\'s words, with ev
   const { text } = build(repo, run)
   assert.match(text, /\(pressed\) Two: about 3 hours <- to the question: Two signs or one\? \[choices: One: about 1 hour \| Two: about 3 hours \(chosen\)\]/)
   assert.match(text, /answered \(pressed\) "Two: about 3 hours" to: Two signs or one\? \[choices: One: about 1 hour \| Two: about 3 hours \(chosen\)\]/)
+})
+
+test('a short answer typed after the number the box fills in is found, and shown as the person\'s', () => {
+  const { repo, transcript } = world()
+  const run = makeRun(repo, {}, [entry(5, 'ask: Which glue?'), entry(4, 'answered: Q: Which glue? A: drop it')])
+  transcript('driver', [typed(4.5, 'Your call on Q1: drop it')])
+  assert.equal(findWords(repo, 'drop it').text, 'Your call on Q1: drop it')
+  assert.match(build(repo, run).text, /answered "drop it" to: Which glue\?/)
 })
 
 test('what the builder records with lcw question is not the person\'s words', () => {
