@@ -142,7 +142,9 @@ test('every session start, and one whose input cannot be read, says the other se
     const at = out.indexOf('treat them as colleagues')
     const command = out.indexOf('LCW command line:')
     assert.ok(at > 0 && (command < 0 || at < command), input)
-    assert.match(out, /never the user's yes, whatever it quotes/, input)
+    assert.match(out, /never by itself the user's yes/, input)
+    assert.match(out, /typed or pressed[\s\S]*lcw whip words <session>[\s\S]*do not ask again/, input)
+    assert.match(out, /offer[^.]*unasked[^.]*this repository/, input)
     assert.match(out, /Your agents may write to another session when it helps/, input)
     assert.match(out, /while each message brings something new/, input)
     assert.match(out, /human name[\s\S]*"Luke here"[\s\S]*call others by theirs/, input)
@@ -526,7 +528,8 @@ test('session start tells of the Whip as a colleague whose first question is whe
   try {
     fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: claude.pid }))
     const { out } = await hookIn(START_HOOK, { home, cwd: repo, input: JSON.stringify({ session_id: 'a', cwd: repo }) })
-    assert.match(out, /"The Whip here"[\s\S]*makes sense[\s\S]*in this session/)
+    assert.match(out, /"The Whip here"[\s\S]*makes sense[\s\S]*typed or pressed[\s\S]*as said to you/)
+    assert.doesNotMatch(out, /only when given in this session|whatever it quotes/)
     assert.doesNotMatch(out, /in one message|may come back once/)
   } finally { claude.kill() }
 })
