@@ -1422,8 +1422,8 @@ const commands = {
       // only the wave just before, once it holds everything beneath it, so work reaches each wave through the one before
       followDefault(s)
       const prev = independent(s) ? null : openWaves(s).filter((x) => x.n < wave.n && x.status === 'running').at(-1)
-      // what a later wave landed ahead of a wave still being built does not come through that wave
-      const past = prev && !isBuilt(prev) && takeIns(s, wave).includes(s.branch)
+      // what has landed does not come through a wave still being built
+      const past = prev && !isBuilt(prev) && !contains(s, s.branch, wave.branch)
       if (prev && !isBuilt(prev) && !past) block(`Wave ${prev.n} is still being ${prev.stage === 'Plan' ? 'planned' : 'built'}, and wave ${wave.n} was started beside it: there is nothing to take in yet, and wave ${wave.n}'s review may go ahead. It takes wave ${prev.n} in once that wave is built and in Review. Nothing was changed.`)
       const behind = independent(s) ? null : lagging(s, wave)
       if (behind) block(`${behind.why}, and a wave takes in only the wave before it, oldest first. ${behind.how}, then lcw wave take --wave ${wave.n} again. Nothing was changed.`)
@@ -1917,11 +1917,7 @@ function mustBeReadyToShip(s, wave) {
 function takeIns(s, w) {
   if (independent(s)) return []
   const earlier = openWaves(s).filter((x) => x.n < w.n && x.status === 'running')
-  const unbuilt = earlier.findLastIndex((x) => !isBuilt(x))
-  if (unbuilt < 0) return [s.branch, ...earlier.map((x) => x.branch)]
-  // what a later wave landed ahead of the unbuilt one does not reach w through it
-  const ahead = s.sweep.waves.some((x) => x.status === 'shipped' && x.n > earlier[unbuilt].n && !contains(s, x.branch, w.branch))
-  return [...(ahead ? [s.branch] : []), ...earlier.slice(unbuilt + 1).map((x) => x.branch)]
+  return [s.branch, ...earlier.slice(earlier.findLastIndex((x) => !isBuilt(x)) + 1).map((x) => x.branch)]
 }
 const isAncestor = (s, a, b) => { try { git(s.repoRoot, 'merge-base', '--is-ancestor', a, b); return true } catch { return false } }
 const contains = (s, from, branch) => isAncestor(s, `refs/heads/${from}`, `refs/heads/${branch}`)

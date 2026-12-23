@@ -655,3 +655,49 @@ async function besideThree() {
   }
   return { ...t, wts, ok, land }
 }
+
+test('a wave ready to land behind one still being built takes in what an earlier wave landed, and lands', async () => {
+  const t = await besideThree()
+  commit(t.wts[0], 'w1.txt', 'one\n')
+  commit(t.wts[2], 'c.txt', 'three\n')
+  await t.land(1)
+  await t.ok(3, 'stage', 'Review')
+  await t.ok(3, 'stage', 'Ship')
+  await t.ok(3, 'wave', 'step', 'final checks')
+  await t.ok(3, 'wave', 'step', 'merging')
+  const stuck = await t.cli('wave', 'shipped', '--wave', '3')
+  assert.match(stuck.out, /lcw wave take --wave 3/)
+  assert.match((await t.ok(3, 'wave', 'take')).out, /took in lcw\/tidy:/)
+  assert.deepEqual(await shownBy(t, 3), ['c.txt'])
+  await t.ok(3, 'wave', 'shipped')
+  assert.ok(fs.existsSync(`${t.wts[2]}/w1.txt`))
+})
+
+test('a wave holding an unlanded wave\'s commits and landed work apart from them shows neither as its own', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1', '1', '1', '1')
+  const wts = []
+  const start = async (stage) => {
+    wts.push(/^worktree: (.+)$/m.exec((await t.start()).out)[1])
+    await t.cli('stage', stage, '--wave', String(wts.length))
+  }
+  const ok = async (n, ...a) => { const r = await t.cli(...a, '--wave', String(n)); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`); return r }
+  const land = async (n) => { for (const a of [['stage', 'Ship'], ['wave', 'step', 'final checks'], ['wave', 'step', 'merging'], ['wave', 'shipped']]) await ok(n, ...a) }
+  await start('Build')
+  await start('Build')
+  commit(wts[1], 'two.txt', 'two\n')
+  await ok(2, 'stage', 'Review')
+  await start('Build') // cut from wave 2, so it holds two.txt
+  await start('Build') // beside wave 3, cut where it was
+  commit(wts[0], 'one.txt', 'one\n')
+  commit(wts[3], 'four.txt', 'four\n')
+  await ok(1, 'stage', 'Review')
+  await land(1)
+  await ok(4, 'stage', 'Review')
+  await ok(4, 'wave', 'take')
+  assert.deepEqual(await shownBy(t, 4), ['four.txt'])
+  await start('Review')
+  commit(wts[4], 'five.txt', 'five\n')
+  await land(5)
+  assert.deepEqual([await shownBy(t, 2), await shownBy(t, 4)], [['two.txt'], ['four.txt']], 'what wave 5 carried stays shown')
+})
