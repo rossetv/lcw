@@ -389,3 +389,133 @@ test('a session that starts while a Whip watches is told how to take what it say
   run('stop', { as: '55555555-cleared' })
   assert.doesNotMatch(start('66666666-later'), /the Whip/)
 })
+
+
+const section = (text, from, to) => new RegExp(`# ${from}([\\s\\S]*?)# ${to}`).exec(text)[1]
+const memoryAt = (m) => run('memory', { now: NOON + m * MIN }).out
+const asks = `${'The round is half way through. '.repeat(20)}Shall I stop it now, or finish it? I wait for your word.`
+
+test('settling a nudge does not close what was said on another subject since', () => {
+  world()
+  nudge({ now: NOON + MIN })
+  hears('Shop importer', 'Three lanes now.', NOON + 3 * MIN)
+  says('Shop importer', 'Why does the import screen load twice?', NOON + 5 * MIN)
+  hears('Shop importer', asks, NOON + 6 * MIN)
+  run('settle', { args: ['1', 'worked'], now: NOON + 8 * MIN, input: 'Three lanes.' })
+  const going = section(memoryAt(20), 'Exchanges still going on', 'Other cases')
+  assert.match(going, /import screen load twice[\s\S]*I wait for your word\./)
+  assert.doesNotMatch(going, /29 of 40|Three lanes now/)
+})
+
+test('a reply shortened in the list of other cases says so and keeps its end', () => {
+  world()
+  says('Shop importer', 'Why does the import screen load twice?', NOON + 5 * MIN, 'the import screen')
+  hears('Shop importer', 'Looking.', NOON + 6 * MIN)
+  hears('Shop importer', asks, NOON + 7 * MIN)
+  const rest = section(memoryAt(180), 'Other cases', 'Calls')
+  assert.match(rest, /characters left out.*I wait for your word\./)
+})
+
+test('what a session said after its nudge was settled is still listed once it has rested', () => {
+  world()
+  nudge({ now: NOON })
+  run('settle', { args: ['1', 'ignored'], now: NOON + 2 * MIN })
+  hears('Shop importer', 'May I drop the old table?', NOON + 5 * MIN)
+  assert.match(section(memoryAt(180), 'Other cases', 'Calls'), /May I drop the old table/)
+})
+
+const rest = () => write(`${home}/usage.json`, { sevenDay: { percentUsed: 90, resetsAt: at(NOON + 24 * 60 * MIN) } })
+const rested = () => fs.rmSync(`${home}/usage.json`)
+
+test('a point made twice and a silent run seen while the Whip rests are told once the rest is over', () => {
+  world()
+  write(`${runDir(SHOP)}/outside/outside.json`, { points: [
+    { id: 'P1', n: 1, text: 'The cache is never read', answer: { how: 'own', text: 'it may be' } },
+    { id: 'P2', n: 2, text: 'The cache is still never read', again: 'P1', answer: null },
+  ] })
+  fs.utimesSync(log(NOTES), NOON / 1000, NOON / 1000)
+  fs.rmSync(`${home}/whip/seen.json`)
+  rest()
+  lookAt(1, 70)
+  assert.equal(wake(), '')
+  rested()
+  lookAt(71)
+  assert.match(wake(), /made a point again/)
+  assert.match(wake(), /written anything for/)
+  run('woke', { args: [String(readJson(nextFile(home)).wake.id)] })
+  lookAt(72)
+  assert.equal(wake(), '')
+})
+
+test('what a session did while the Whip rested is in its first look afterwards', () => {
+  world()
+  person(SHOP, 'Keep the totals in euros', NOON + MIN)
+  add(log(SHOP), { type: 'assistant', timestamp: at(NOON + 2 * MIN), message: { content: [{ type: 'text', text: 'Done.' }] } })
+  rest()
+  lookAt(46)
+  rested()
+  lookAt(47)
+  assert.match(wake(), /Keep the totals in euros/)
+})
+
+test('a commit fault found while the Whip rests, too small to call the person for, is told after the rest', () => {
+  const repo = world()
+  git(repo, 'config', 'user.email', 't@t')
+  fs.writeFileSync(`${repo}/a.txt`, 'a')
+  git(repo, 'add', '.')
+  git(repo, 'commit', '-q', '-m', 'add a file\n\nCo-Authored-By: Claude <noreply@anthropic.com>')
+  add(log(SHOP), { type: 'assistant', timestamp: at(NOON), message: { content: [{ type: 'tool_use', id: 'x', name: 'Bash', input: { command: 'git commit -qm x' } }] } })
+  rest()
+  lookAt(1)
+  assert.equal(wake(), '')
+  rested()
+  lookAt(2)
+  assert.match(wake(), /"Shop importer".*says an AI wrote it/)
+})
+
+test('a strained machine seen while the Whip rests is told after the rest', () => {
+  world()
+  const calm = process.env.LCW_MACHINE
+  try {
+    process.env.LCW_MACHINE = JSON.stringify({ load: 90, cores: 10, idle: 0, memory: 1 })
+    rest()
+    lookAt(1, 12)
+    rested()
+    lookAt(13)
+  } finally { process.env.LCW_MACHINE = calm }
+  assert.match(wake(), /The machine: load 90/)
+})
+
+test('a huge message reaches the Whip as its beginning and its end, from the person or a session', () => {
+  world()
+  const log700 = (mark) => `${mark} starts ${'noise '.repeat(120_000)}${mark} ends`
+  person(WHIP, log700('paste'), NOON + MIN)
+  says('Shop importer', 'Why does the import screen load twice?', NOON + 5 * MIN)
+  hears('Shop importer', log700('reply'), NOON + 6 * MIN)
+  const text = memoryAt(10)
+  assert.ok(text.length < 45_000, String(text.length))
+  for (const part of [/paste starts/, /paste ends/, /reply starts/, /reply ends/, /\d+ characters left out/]) assert.match(text, part)
+})
+
+test('what the person told the Whip is kept newest first up to a size, and the earlier ones are counted', () => {
+  world()
+  for (let i = 1; i <= 9; i++) person(WHIP, `message ${i} ${'word '.repeat(1800)}`, NOON + i * MIN)
+  const told = section(memoryAt(20), 'What the person told you here', 'Exchanges')
+  assert.ok(told.length < 41_000, String(told.length))
+  assert.match(told, /message 9/)
+  assert.doesNotMatch(told, /message 1 /)
+  assert.match(told, /5 earlier ones are left out: lcw whip words whip/)
+})
+
+test('the memory names a reading of a session with no run that is running or came back since the last wake', () => {
+  world()
+  const lone = '44444444-lone'
+  const check = (n, ended) => ({ n, kind: 'check', ok: ended === null ? null : true, startedAt: at(NOON), endedAt: ended === null ? null : at(NOON + ended * MIN) })
+  write(`${home}/outside/${lone}/outside.json`, { checks: [check(1, 5), check(2, 30), check(3, null)], running: { pid: processes[0].pid, n: 3, at: at(NOON) }, ready: [] })
+  write(nextFile(home), { wake: { id: 1, kinds: ['waiting'], text: 'x' } })
+  run('woke', { args: ['1'], now: NOON + 20 * MIN })
+  const text = memoryAt(40)
+  assert.match(text, new RegExp(`lcw outside show 2 --session ${lone}`))
+  assert.match(text, new RegExp(`still being read.*lcw outside show 3 --session ${lone}`))
+  assert.doesNotMatch(text, /lcw outside show 1 /)
+})

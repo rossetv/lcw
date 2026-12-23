@@ -89,7 +89,7 @@ function world(state = {}, ledger = []) {
 
 test('the person\'s words are shown whole, and a press is marked, saying so when the question named no price', () => {
   const w = world()
-  const long = `Keep it small. ${'and simple '.repeat(400)}end`
+  const long = `Keep it small. ${'and simple '.repeat(100)}end`
   w.say(typed(long), asked('Rebuild the index?'), asked('Rebuild the cache?', 'about 10 minutes'), reply('I will add a migration first.'))
   w.read()
   const out = w.part()
@@ -264,4 +264,13 @@ test('the heaviest names what no session started, the memory free, and a session
   assert.match(out, /Docker \(no session's\) 2\.0 cores.*a test browser \(no session's\)/)
   assert.match(out, /GB of memory free/)
   assert.match(out, /"Shop importer" has a lone shell, pid 61, at 0\.9 cores for 15m/)
+})
+
+test('a long message is shown as its beginning and its end, naming where the whole one is', () => {
+  const w = world()
+  w.say(typed(`starts here ${'noise '.repeat(5000)}ends here`), reply('On it.'))
+  w.read()
+  const out = w.part()
+  assert.ok(out.length < 2500, String(out.length))
+  assert.match(out, /starts here[\s\S]*\d+ characters left out[\s\S]*ends here".*lcw whip words s1234567/)
 })

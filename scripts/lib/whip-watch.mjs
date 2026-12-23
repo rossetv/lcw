@@ -38,6 +38,14 @@ export const quoted = (text, most = 200) => {
   return `"${all.length > most ? `${all.slice(0, most - 1).join('')}…` : all.join('')}"`
 }
 
+/** A long text as its beginning and its end, saying how much is left out between them. */
+export function bothEnds(text, most) {
+  const all = [...String(text)]
+  if (all.length <= most) return String(text)
+  const head = Math.ceil(most / 2)
+  return `${all.slice(0, head).join('')} [... ${all.length - most} characters left out ...] ${all.slice(head - most).join('')}`
+}
+
 function transcriptOf(ids) {
   let best = null
   let dirs = []
@@ -166,7 +174,7 @@ function placed(file, run, root) {
   return tree ? file.slice(tree.length + 1).replace(/^\.claude\/worktrees\/[^/]+\//, '') : file
 }
 
-/** Keeps what the person said (the last six messages, whole) and which files a row changes. */
+/** Keeps what the person said (the last six messages) and which files a row changes. */
 function keep(was, s, row, main) {
   const at = Date.parse(row.timestamp)
   if (!Number.isFinite(at)) return
@@ -308,14 +316,15 @@ const childrenOf = (procs, pid) => procs.filter((p) => p.ppid === pid).sort((a, 
 
 /**
  * What a session's figures call for: trips to wake the Whip with, each once until it clears, and calls for the person
- * that need no judgment, which stand while what caused them does. was.told holds the trips given.
+ * that need no judgment, which stand while what caused them does. was.told holds the trips given: while the Whip
+ * rests, none is given or noted.
  */
-export function judgeSession(was, s, at, procs, now) {
+export function judgeSession(was, s, at, procs, now, resting = false) {
   const trips = []
   const calls = []
   was.told ??= {}
   const trip = (kind, on, off, say) => {
-    if (on && !was.told[kind]) { was.told[kind] = now; trips.push({ kind, text: say() }) }
+    if (on && !resting && !was.told[kind]) { was.told[kind] = now; trips.push({ kind, text: say() }) }
     if (off) delete was.told[kind]
   }
   const hour = hourOf(was, now)
@@ -324,13 +333,13 @@ export function judgeSession(was, s, at, procs, now) {
   for (const a of s.run?.state.asks ?? []) {
     if (a.options?.length) was.offered = Object.fromEntries(Object.entries({ ...was.offered, [squash(a.text)]: a.options.map((o) => `${o.label} ${o.meaning}`).join(' ') }).slice(-6))
   }
-  for (const m of marksNow(s, now)) {
+  for (const m of resting ? [] : marksNow(s, now)) {
     const key = `${m.key}@${m.at}`
     if (was.stuck?.includes(key)) continue
     was.stuck = [...(was.stuck ?? []), key].slice(-50)
     trips.push({ kind: 'stuck', text: `LCW marks it as stuck or old: ${quoted(m.text, 300)}` })
   }
-  const again = twiceSaid(s)
+  const again = !resting && twiceSaid(s)
   if (again && !was.twice?.includes(again.id)) {
     was.twice = [...(was.twice ?? []), again.id].slice(-50)
     trips.push({ kind: 'twice', text: again.text })
@@ -348,7 +357,7 @@ export function judgeSession(was, s, at, procs, now) {
   if (doing?.state === 'needs' && stands && s.run && (was.mainAt ?? 0) <= doing.at + 10_000) calls.push({ key: `prompt:${s.id}:${doing.at}`, text: `It has waited ${duration(now - doing.at)} for you to approve something in its own window.` })
   const ask = at.asks.find((a) => now - (Date.parse(a.at) || Number(a.at) || now) >= ASKED_MS)
   if (ask && running(s.run)) calls.push({ key: `ask:${s.run.state.id}:${ask.at}`, waits: true, phone: 'Work waits on your answer.', text: `Work waits on your answer: ${quoted(ask.text, 220)}` })
-  return { trips, calls, hour, share }
+  return { trips, calls, hour, share, silent: silent || !!was.told.silent }
 }
 
 /**
@@ -443,27 +452,30 @@ function outsideLines(was, s, pieces, now) {
   return lines
 }
 
+const SAID = 1500 // characters of one message in the look
+
 // whether a question, with its choices, put a time or a cost before the person
 const PRICE = /\b\d+(?:[.,]\d+)?\s*(?:s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?)\b|\b(?:an?|half an|a few)\s+(?:minute|hour|day|week)s?\b|[$£€]\s?\d|\b\d+\s?(?:dollars|euros|USD)\b|\bcosts? (?:nothing|about)\b|\bfree of charge\b/i
 
 /** The person's last messages, and their answers to questions that these do not already show. */
 function personLines(was, s, now) {
   const state = s.run?.state
+  const short = (text) => `${quoted(bothEnds(text, SAID), Infinity)}${[...text].length > SAID ? ` (whole: lcw whip words ${s.id.slice(0, 8)})` : ''}`
   const shown = new Set()
   const lines = list(was.said).map((m) => {
     // the approval box's press says only the button
     const question = m.question || (m.pressed && list(state?.approval?.go ? [state.approval] : []).some((a) => a.go.includes(m.text)) ? `Is this what you want built? ${state.approval.meaning ?? ''}`.trim() : '')
     if (question) shown.add(squash(question))
     const offered = [question, m.offered, m.text, was.offered?.[squash(question)], ...list(state?.questions).filter((q) => squash(q.text) === squash(question)).flatMap((q) => list(q.options).map((o) => `${o.label} ${o.meaning}`))].join(' ')
-    const on = question && `, ${m.pressed ? 'on' : 'to'} the question ${quoted(question, 600)}`
-    return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${quoted(m.text, Infinity)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
+    const on = question && `, ${m.pressed ? 'on' : 'to'} the question ${quoted(bothEnds(question, 600), Infinity)}`
+    return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${short(m.text)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
   })
   let swept = []
   try { swept = state ? sweepWords([{ state }]) : [] } catch {}
   const answers = new Map()
   for (const a of [...list(was.answers), ...swept].sort((x, y) => x.at - y.at)) answers.set(squash(a.question), a)
   const rest = [...answers].filter(([q]) => !shown.has(q)).map(([, a]) => a).slice(-6)
-  return [...lines, ...rest.map((a) => `They answered ${quoted(a.text, Infinity)} to ${quoted(a.question, 600)}`)]
+  return [...lines, ...rest.map((a) => `They answered ${short(a.text)} to ${quoted(bothEnds(a.question, 600), Infinity)}`)]
 }
 
 /**
