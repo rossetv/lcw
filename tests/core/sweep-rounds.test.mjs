@@ -467,11 +467,15 @@ test('a question is added with its choices, picked once, answered in words or us
   assert.deepEqual([t.state().questions[0].status, t.state().questions[0].pick], ['answered', 'a'])
   assert.match((await t.cli('status')).out, /Q1 \[answered: a, Answer 422\] Allow a 422\?/)
   assert.equal((await t.cli('question', 'Q1', 'used')).code, 0)
+  assert.equal(t.state().questions[0].pressed, undefined, 'a pick typed as a command is no press')
+  await add('Q3', '--text', 'Which size?', '--a', 'Small: x', '--b', 'Large: y', '--recommend', 'a')
+  await t.cli('question', 'Q3', 'pick', 'b', '--pressed')
+  assert.equal(t.state().questions.at(-1).pressed, true)
 
   await add('Q2', '--text', 'Which cutoff?', '--a', '30 days: x', '--b', '90 days: y', '--recommend', 'a')
   assert.equal((await t.cli('question', 'Q2', 'pick', 'other')).code, 1, 'their own words come through answer')
   await t.cli('question', 'Q2', 'answer', '60 days')
-  assert.deepEqual([t.state().questions[1].status, t.state().questions[1].words], ['answered', '60 days'])
+  assert.deepEqual([t.state().questions[2].status, t.state().questions[2].words], ['answered', '60 days'])
 })
 
 test('an answered question not yet used is named by wave start and status until it is used', async () => {

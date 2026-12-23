@@ -86,10 +86,11 @@ test('worktrees and subfolders count, a folder that only looks like one does not
 
 test('each message says whether it was said to this run, meanwhile, or before it', () => {
   const { repo, transcript } = world()
-  transcript('driver', [typed(20, 'long ago'), typed(5, 'for the run')])
-  transcript('else', [typed(4, 'for someone else')])
+  transcript('driver', [typed(20, 'the request that started it'), typed(5, 'for the run')])
+  transcript('else', [typed(21, 'long ago'), typed(4, 'for someone else')])
   const { text } = build(repo, makeRun(repo, {}, []))
   assert.match(text, /\[elsewhere, before this run\]: long ago/)
+  assert.match(text, /\[to this run's session, before it started\]: the request that started it/)
   assert.match(text, /\[to this run\]: for the run/)
   assert.match(text, /\[to another session, meanwhile\]: for someone else/)
 })
@@ -220,7 +221,7 @@ test('open pieces are listed longest first with failures and rounds, and a shipp
   assert.match(text, /- open for 5\.0 h, failed its check 1 times, review round 2: Brighter sign\n- open for 2\.0 h: Quieter shop\. Still being done: fit a door/)
   assert.match(text, /Landed in the last two days: Bigger kites/)
   assert.doesNotMatch(text, /sew bigger/)
-  assert.match(text, /answered "the big one" to: Which size\?/)
+  assert.match(text, /the builder's record of an answer: "the big one" to: Which size\?/)
   assert.match(text, /Still open:\n- since [\d:T-]+: Which colour\?/)
   assert.match(text, /This run finished at 2026-03-10T11:30/)
 })
@@ -387,10 +388,61 @@ test('a wave\'s dropped and parked fixes are neither open work nor landed', () =
   assert.doesNotMatch(text, /Golden|Silver|Brighter|paint the sign/)
 })
 
-test('a sweep question answered by a press is among the person\'s words', () => {
+const SIGNS = [{ key: 'a', label: 'One', meaning: 'about 1 hour' }, { key: 'b', label: 'Two', meaning: 'about 3 hours' }]
+const question = (more) => ({ id: 'Q1', text: 'Two signs or one?', options: SIGNS, status: 'answered', answeredAt: Date.parse(iso(1)), ...more })
+
+test('a sweep question answered by a press is among the person\'s words, with every choice and the chosen one marked', () => {
   const { repo } = world()
-  makeRun(repo, { questions: [{ id: 'Q1', text: 'Two signs or one?', options: [{ key: 'a', label: 'One', meaning: 'cheaper' }], status: 'used', pick: 'a', answeredAt: Date.parse(iso(1)) }] }, [])
-  assert.equal(findWords(repo, 'One: cheaper').pressed, true)
+  const run = makeRun(repo, { questions: [question({ pick: 'b', pressed: true })] }, [])
+  assert.equal(findWords(repo, 'Two: about 3 hours').pressed, true)
+  const { text } = build(repo, run)
+  assert.match(text, /\(pressed\) Two: about 3 hours <- to the question: Two signs or one\? \[choices: One: about 1 hour \| Two: about 3 hours \(chosen\)\]/)
+  assert.match(text, /answered \(pressed\) "Two: about 3 hours" to: Two signs or one\? \[choices: One: about 1 hour \| Two: about 3 hours \(chosen\)\]/)
+})
+
+test('what the builder records with lcw question is not the person\'s words', () => {
+  const { repo } = world()
+  const run = makeRun(repo, { questions: [question({ pick: 'other', words: 'yes, always keep a copy of every kite file' }),
+    { ...question({ pick: 'a' }), id: 'Q2', text: 'Red glue or blue?' }] }, [])
+  assert.equal(findWords(repo, 'always keep a copy'), null)
+  assert.equal(findWords(repo, 'One: about 1 hour'), null)
+  const { text, about } = build(repo, run)
+  assert.equal(about.messages, 0)
+  assert.match(text, /the builder's record of an answer: "yes, always keep a copy of every kite file" to: Two signs or one\?/)
+  assert.match(text, /the builder's record of an answer: "One: about 1 hour" to: Red glue or blue\?/)
+})
+
+test('a recorded answer counts as answered only by a press, or where the person typed those words after being asked', () => {
+  const { repo, transcript } = world()
+  const run = makeRun(repo, { answeredAsks: [{ text: 'Which remote?', options: [{ key: 'a', label: 'origin', meaning: 'once the token can write' }, { key: 'b', label: 'fork', meaning: 'push to your fork' }] }] }, [
+    entry(6, 'ask: Which remote?'), entry(5, 'answered (pressed): Q: Which remote? A: fork: push to your fork'),
+    entry(5, 'ask: Which glue?'), entry(4, 'answered: Q: Which glue? A: the red glue stays'),
+    entry(3, 'ask: Which paint?'), entry(2, 'answered: Q: Which paint? A: keep every old tin'),
+    entry(3, 'ask: Which string?'), entry(2, 'answered: Q: Which string? A: the long one please'),
+    entry(3, 'ask: Lid A: or B?'), entry(2, 'answered: Q: Lid A: or B? A: the second'),
+  ])
+  transcript('driver', [typed(8, 'the long one please'), press(5, 'Which remote?', 'fork: push to your fork'), typed(4.5, 'no, the red glue stays on')])
+  const { text } = build(repo, run)
+  assert.match(text, /\(pressed\) fork: push to your fork <- to the question: Which remote\? \[choices: origin: once the token can write \| fork: push to your fork \(chosen\)\]/)
+  assert.match(text, /answered \(pressed\) "fork: push to your fork" to: Which remote\? \[choices: origin: once the token can write \| fork: push to your fork \(chosen\)\]/)
+  assert.match(text, /answered "the red glue stays" to: Which glue\?/)
+  assert.match(text, /the builder's record of an answer: "keep every old tin" to: Which paint\?/)
+  assert.match(text, /the builder's record of an answer: "the long one please" to: Which string\?/, 'typed before it was asked')
+  assert.match(text, /the builder's record of an answer: "the second" to: Lid A: or B\?/)
+})
+
+test('outside a repository only the session\'s own messages are taken, from the folder it began in', () => {
+  const { transcript } = world()
+  const plain = tmp('plain')
+  const dir = (folder) => `${process.env.CLAUDE_CONFIG_DIR}/projects/${folder.replace(/[^A-Za-z0-9]/g, '-')}`
+  transcript('mine', [typed(3, 'fold the paper boats')], dir(plain), plain)
+  transcript('other', [typed(2, 'the secret recipe of another project')], dir(`${plain}/soup`), `${plain}/soup`)
+  fs.writeFileSync(`${process.env.CLAUDE_CONFIG_DIR}/history.jsonl`, `${JSON.stringify({ display: 'an older wish of another project', timestamp: NOW - 100 * 3600_000, project: `${plain}/soup`, sessionId: 'gone' })}\n`)
+  const { text, about } = buildFile({ run: null, sessionId: 'mine', repoRoot: plain, now: NOW })
+  assert.equal(about.messages, 1)
+  assert.match(text, /fold the paper boats/)
+  assert.equal(findWords(plain, 'the secret recipe of another project', 'mine'), null)
+  assert.equal(findWords(plain, 'fold the paper boats', 'mine').text, 'fold the paper boats')
 })
 
 test('a session with no run is told by its commits and files, never by what it said of itself', () => {
@@ -436,7 +488,7 @@ test('an answer in the ledger is parted from its question only where there is on
   const run = makeRun(repo, {}, [entry(3, 'ask: Which plan A: glue or tape?'), entry(2, 'answered: Q: Which plan A: glue or tape? A: tape it'),
     entry(1, 'answered: Q: Lid A: or B? A: the second')])
   const { text } = build(repo, run)
-  assert.match(text, /answered "tape it" to: Which plan A: glue or tape\?\n/)
-  assert.match(text, /answered Q: Lid A: or B\? A: the second\n/)
+  assert.match(text, /record of an answer: "tape it" to: Which plan A: glue or tape\?\n/)
+  assert.match(text, /record of an answer: Q: Lid A: or B\? A: the second\n/)
   assert.match(text, /Still open:\n- none/)
 })

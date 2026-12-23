@@ -239,6 +239,8 @@ test('a run\'s ledger gives what landed and what the person answered, not its de
   assert.deepEqual(was.fresh, { done: 1, landed: 1 })
   assert.deepEqual(was.answers, [{ at: NOON, question: 'Which?', text: 'both' }])
   assert.equal(was.round, 5)
+  readLedger(was, `- ${at(NOON)} answered (pressed): Q: Where? A: here`)
+  assert.equal(was.answers.at(-1).text, 'here')
 })
 
 const open = (id, root, title, changed = {}, scope) => ({ id, name: title, root, changed, wroteAt: NOON, run: { dir: '/r', state: { title, scope } } })

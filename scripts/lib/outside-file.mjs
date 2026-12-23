@@ -109,6 +109,10 @@ function rootsOf(root, runs) {
   return [...roots]
 }
 
+function inRepository(folder) {
+  try { execFileSync('git', ['-C', folder, 'rev-parse', '--git-dir'], { timeout: 10_000, stdio: 'ignore' }); return true } catch { return false }
+}
+
 /** The transcripts that may be this repository's: { file, session }. A folder's name only suggests it. */
 function transcripts(roots) {
   const base = `${claudeDir()}/projects`
@@ -152,12 +156,19 @@ function historyWords(roots) {
   return words
 }
 
-/** The person's answers to a sweep's questions, which only its run records. */
+/** What was offered beside a question: the options' texts hold what each would cost. */
+const choicesOf = (options, chosen) => (options?.length
+  ? ` [choices: ${options.map((o) => `${o.label}: ${o.meaning}${chosen(o) ? ' (chosen)' : ''}`).join(' | ')}]`
+  : '')
+
+/** The answers to a sweep's questions, which only its run records: pressed on LCW's box, or else the builder's record. */
 export const sweepWords = (runs) => runs.flatMap(({ state }) => (state.questions ?? []).flatMap((q) => {
   if (!q.answeredAt) return []
   const option = q.options?.find((o) => o.key === q.pick)
   const text = q.words ?? (q.pick === 'park' ? 'leave it parked' : option ? `${option.label}: ${option.meaning}` : null)
-  return text ? [{ at: q.answeredAt, session: state.driver ?? '', text: scrub(text), pressed: !q.words, question: scrub(q.text) }] : []
+  if (!text) return []
+  const choices = choicesOf(q.options, (o) => !q.words && o.key === q.pick)
+  return [{ at: q.answeredAt, session: state.driver ?? '', text: scrub(text), pressed: !q.words && !!q.pressed, question: scrub(q.text), choices }]
 }))
 
 const whole = (w) => `${squash(w.text)}\0${squash(w.question ?? '')}`
@@ -165,12 +176,15 @@ const whole = (w) => `${squash(w.text)}\0${squash(w.question ?? '')}`
 /**
  * Every message the person sent in this repository, oldest first. What is read is kept in words.jsonl, since Claude
  * Code deletes transcripts after 30 days, and each transcript is read on from where it was left.
+ * A folder that is no repository may hold every project the person has: only the sessions in `mine` are read there.
  */
 function gather(repoRoot, mine = new Set()) {
   const root = mainCheckout(repoRoot)
   const repo = `${home()}/repos/${repoKey(root)}`
   const runs = listRuns(runsDir(home(), repoKey(root)))
   const roots = rootsOf(root, runs)
+  const all_of_it = inRepository(root)
+  const ours = (w) => all_of_it || mine.has(w.session)
   const store = `${repo}/words.jsonl`
   const readFile = `${repo}/words-read.json`
   const text = readText(store) ?? ''
@@ -178,7 +192,7 @@ function gather(repoRoot, mine = new Set()) {
 
   const read = readJson(readFile) ?? {}
   const fresh = []
-  for (const { file, session } of transcripts(roots)) {
+  for (const { file, session } of transcripts(roots).filter(ours)) {
     try {
       const got = readWords(file, session, read[file], roots)
       fresh.push(...got.words)
@@ -189,7 +203,7 @@ function gather(repoRoot, mine = new Set()) {
   const sessions = new Set([...kept, ...fresh].filter((w) => !w.history).map((w) => w.session))
   const known = new Set(kept.map((w) => `${w.at}\0${whole(w)}`))
   const typed = new Set([...kept, ...fresh].map((w) => squash(w.text)))
-  for (const w of historyWords(roots)) if (w.session ? !sessions.has(w.session) : !typed.has(squash(w.text))) fresh.push({ ...w, history: true })
+  for (const w of historyWords(roots).filter(ours)) if (w.session ? !sessions.has(w.session) : !typed.has(squash(w.text))) fresh.push({ ...w, history: true })
   const added = fresh.filter((w) => !known.has(`${w.at}\0${whole(w)}`))
   try {
     fs.mkdirSync(repo, { recursive: true })
@@ -200,7 +214,9 @@ function gather(repoRoot, mine = new Set()) {
   // one message can stand in several transcripts (a resumed session copies it): the whole text the same, and at once
   const last = new Map()
   const all = []
-  for (const w of [...kept, ...added, ...sweepWords(runs)].sort((a, b) => a.at - b.at)) {
+  // only a press counts of what a run records: what the person typed is in the conversation
+  const presses = sweepWords(runs).filter((w) => w.pressed).map(({ choices, ...w }) => ({ ...w, question: `${w.question}${choices}` }))
+  for (const w of [...kept, ...added, ...presses].filter(ours).sort((a, b) => a.at - b.at)) {
     const key = whole(w)
     const before = last.get(key)
     if (before && w.at - before.at < 10 * 60_000) {
@@ -215,9 +231,9 @@ function gather(repoRoot, mine = new Set()) {
 }
 
 /** The latest message of the person that holds the quote, or null: { at, text, pressed, question? }. */
-export function findWords(repoRoot, quote) {
+export function findWords(repoRoot, quote, sessionId) {
   let words = []
-  try { words = gather(repoRoot).words } catch {}
+  try { words = gather(repoRoot, new Set([sessionId])).words } catch {}
   const found = words.findLast(matcher(quote))
   return found ? { at: new Date(found.at).toISOString(), text: found.text, pressed: !!found.pressed, ...(found.question ? { question: found.question } : {}) } : null
 }
@@ -345,7 +361,7 @@ function parted(line, asked) {
 }
 
 /** The blocks of the work part: [{ name, lines, cut }], the higher `cut` left out first when the room is short. */
-function work(run, now) {
+function work(run, now, told) {
   const ledger = entries(run.paths.ledger, now)
   const hours = (at) => ((now - at) / HOUR).toFixed(1)
   const blocks = []
@@ -370,18 +386,23 @@ function work(run, now) {
 
   const answered = []
   const asked = []
+  // a record that is no press is the person's only where they typed those words, after being asked
+  const theirs = (words, from, to) => told.filter((w) => !w.pressed && w.at >= from && w.at <= to).some(matcher(words))
+  const how = (pressed, typed) => (pressed ? 'answered (pressed) ' : typed() ? 'answered ' : "the builder's record of an answer: ")
   for (const { at, text } of ledger) {
     let m
-    if ((m = /^answered: (Q: ([\s\S]*))/.exec(text))) {
-      const [q, a] = parted(m[2], asked)
-      answered.push({ at, q, line: `- ${stamp(at)}: answered ${q ? `"${a}" to: ${q}` : m[1]}` })
+    if ((m = /^answered( \(pressed\))?: (Q: ([\s\S]*))/.exec(text))) {
+      const [q, a] = parted(m[3], asked)
+      const since = asked.findLast((x) => x.q === q)?.at ?? 0
+      const offered = choicesOf(run.state.answeredAsks?.findLast((x) => squash(x.text) === squash(q))?.options, (o) => [o.label, `${o.label}: ${o.meaning}`].includes(a))
+      answered.push({ at, q, line: `- ${stamp(at)}: ${how(m[1], () => q && theirs(a, since, at))}${q ? `"${a}" to: ${q}${offered}` : m[2]}` })
     }
     else if ((m = /^ask(?:, nothing waits)?: ([\s\S]*)/.exec(text))) asked.push({ at, q: m[1] })
   }
   for (const q of run.state.questions ?? []) {
     if (q.status === 'open') { asked.push({ at: q.at, q: q.text }); continue }
     const [answer] = sweepWords([{ state: { questions: [q] } }])
-    if (answer) answered.push({ at: answer.at, q: q.text, line: `- ${stamp(answer.at)}: answered "${answer.pressed ? '(pressed) ' : ''}${answer.text}" to: ${q.text}` })
+    if (answer) answered.push({ at: answer.at, q: q.text, line: `- ${stamp(answer.at)}: ${how(answer.pressed, () => theirs(answer.text, q.at ?? 0, answer.at))}"${answer.text}" to: ${q.text}${answer.choices}` })
   }
   const settled = new Set(answered.map((a) => squash(a.q)))
   const still = asked.filter((a) => !settled.has(squash(a.q))).sort((a, b) => a.at - b.at).slice(-10)
@@ -559,17 +580,23 @@ export function buildFile({ run, sessionId, repoRoot, now = Date.now(), points =
   const told = got.words.filter((w) => w.at <= now)
   const born = run ? new Date(run.state.createdAt).getTime() : told.find((w) => mine.has(w.session))?.at ?? 0
   const thing = run ? 'run' : 'session'
-  const where = (w) => (w.at < born ? `elsewhere, before this ${thing}` : mine.has(w.session) ? `to this ${thing}` : 'to another session, meanwhile')
+  const where = (w) => {
+    if (!mine.has(w.session)) return w.at < born ? `elsewhere, before this ${thing}` : 'to another session, meanwhile'
+    return w.at < born ? `to this ${thing}'s session, before it started` : `to this ${thing}`
+  }
   // an approval's press says only the button: the question is the one the run put on the box
   const approvals = got.runs.flatMap(({ state }) => (state.approval?.at ? [state.approval] : []))
   const words = told.map((w) => {
     const asked = w.pressed && !w.question && approvals.findLast((a) => a.at <= w.at && w.at - a.at < 24 * HOUR && a.go?.includes(w.text))
-    const one = asked ? { ...w, question: `Is this what you want built? ${asked.meaning ?? ''}`.trim() } : w
+    // the press on an ask names its question only: what else was offered is in the run that asked it
+    const offered = w.pressed && w.question && got.runs.flatMap(({ state }) => state.answeredAsks ?? []).findLast((a) => squash(a.text) === squash(w.question))
+    const one = asked ? { ...w, question: `Is this what you want built? ${asked.meaning ?? ''}`.trim() }
+      : offered ? { ...w, question: `${w.question}${choicesOf(offered.options, (o) => [o.label, `${o.label}: ${o.meaning}`].includes(w.text))}` } : w
     return { ...one, shown: scrub(said(one)), line() { return `- ${stamp(this.at)} [${where(this)}]: ${this.shown}` } }
   })
 
   let blocks = []
-  try { blocks = run ? work(run, now) : deeds(files, got.roots, now) } catch { blocks = [{ name: 'the work', cut: 0, lines: ['The records of the work could not be read.'] }] }
+  try { blocks = run ? work(run, now, told) : deeds(files, got.roots, now) } catch { blocks = [{ name: 'the work', cut: 0, lines: ['The records of the work could not be read.'] }] }
   if (run) {
     let rules = []
     try { rules = commands(files, Math.max(born, now - 48 * HOUR)) } catch {}

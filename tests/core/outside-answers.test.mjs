@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { tmp } from './helpers.mjs'
 import { until, world } from './outside-kit.mjs'
 import { answer, ask, check, settle, show } from '../../scripts/lib/outside.mjs'
@@ -245,4 +246,17 @@ test('what another plugin says the person pressed, or what they only pasted, dec
     }
     assert.equal(settle({ ...w.who, id: 'P1', how: 'words', text: 'keep all of the glue' }).point.person, null)
   } finally { delete process.env.CLAUDE_CODE_SESSION_ID; if (before) process.env.CLAUDE_CODE_SESSION_ID = before }
+})
+
+test('a session that began in a repository and ended in a scratch folder still finds its own words', () => {
+  const w = world()
+  const who = { sessionId: 'lone' }
+  w.typed('keep the glue on the red kites', { session: 'lone' })
+  // the same transcript goes on from a scratch folder
+  fs.appendFileSync(`${process.env.CLAUDE_CONFIG_DIR}/projects/${w.repo.replace(/[^A-Za-z0-9]/g, '-')}/lone.jsonl`, `${JSON.stringify({ type: 'user', cwd: tmp('scratch'), message: { content: 'x' } })}\n`)
+  w.keep({})
+  const point = { id: 'P1', n: 1, text: 'Drop the glue.', again: null, raisedAt: '2026-03-01T10:00:00Z', answer: null, person: null }
+  fs.mkdirSync(`${w.home}/outside/lone`, { recursive: true })
+  fs.writeFileSync(`${w.home}/outside/lone/outside.json`, JSON.stringify({ checks: [], points: [point] }))
+  assert.equal(settle({ ...who, id: 'P1', how: 'words', text: 'keep the glue' }).point.person?.how, 'words')
 })

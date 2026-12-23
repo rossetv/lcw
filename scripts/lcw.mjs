@@ -55,7 +55,7 @@ const COMMAND_FLAGS = {
   outside: ['shown', 'why'], scope: ['folders', 'with'],
 }
 // flags that take no value
-const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'], tidy: ['check', 'all'], outside: ['wait', 'pressed'] }
+const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'], tidy: ['check', 'all'], outside: ['wait', 'pressed'], answer: ['pressed'], question: ['pressed'] }
 const MUTATING = ['stage', 'set', 'task', 'req', 'ask', 'answer', 'question', 'approval', 'mark', 'pause', 'resume', 'stop', 'finish', 'worktree', 'take', 'abandon', 'hunt', 'wave', 'merge', 'scope']
 // commands that name their run by its id, rather than acting on the run this session drives
 const BY_ID = ['take', 'abandon']
@@ -748,8 +748,10 @@ const commands = {
     const ask = run.state.asks.find((a) => a.n === n) || fail(`No open ask ${rest[0]}`)
     if (rest[1] === undefined) fail('Usage: lcw answer <n> "<answer>"')
     const wave = run.state.sweep?.waves.find((w) => w.n === ask.wave) ?? null
-    change(run, `answered: Q: ${ask.text} A: ${rest.slice(1).join(' ')}`, (s) => {
+    // --pressed is LCW's box's own: an outside reader takes any other record for the builder's, not the person's words
+    change(run, `answered${flags.pressed ? ' (pressed)' : ''}: Q: ${ask.text} A: ${rest.slice(1).join(' ')}`, (s) => {
       s.asks = s.asks.filter((a) => a.n !== n)
+      if (ask.options) (s.answeredAsks ??= []).push({ text: ask.text, options: ask.options })
       if (wave) wave.waiting = s.asks.some((a) => a.wave === wave.n && !a.nowait)
     }, wave ?? undefined)
     out(`answered ${n}; ${run.state.asks.length} open`)
@@ -840,7 +842,7 @@ const commands = {
       const pick = words[0]
       if (![...q.options.map((o) => o.key), 'park'].includes(pick)) fail(`Usage: lcw question ${q.id} pick <${[...q.options.map((o) => o.key), 'park'].join('|')}>`)
       if (q.status !== 'open') return out(`${q.id} is ${q.status} already`)
-      change(run, `question ${q.id} picked: ${pick}`, () => { Object.assign(q, { status: 'answered', pick, answeredAt: now() }) })
+      change(run, `question ${q.id} picked: ${pick}`, () => { Object.assign(q, { status: 'answered', pick, answeredAt: now(), ...(flags.pressed ? { pressed: true } : {}) }) })
       return out(`${q.id}: saved`)
     }
     if (verb === 'answer') {

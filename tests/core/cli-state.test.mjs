@@ -113,8 +113,10 @@ test('an ask may offer options as lcw question add does, its pick among them, an
     assert.equal((await t.cli('ask', 'Which?', ...bad)).code, 1, bad.join(' '))
   }
   assert.equal(t.state().asks.length, 1, 'a refused ask is not recorded')
-  await t.cli('answer', '1', 'fork: push to your fork')
+  await t.cli('answer', '1', 'fork: push to your fork', '--pressed')
   assert.deepEqual(t.state().asks, [])
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /answered \(pressed\): Q: Which remote\? A: fork: push to your fork\n/)
+  assert.deepEqual(t.state().answeredAsks.map((a) => [a.text, a.options.map((o) => o.label)]), [['Which remote?', ['origin', 'fork']]])
 })
 
 test('set cannot move the usage mark or the driving session', async () => {

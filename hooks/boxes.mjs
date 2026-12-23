@@ -335,14 +335,14 @@ export function pressPlan(banner, option, facts, ctx) {
       if (a.n !== banner.askN) return null
       // Not dismissed: once this ask is answered the box shows the next one, if any.
       const words = o.meaning ? o.label + ': ' + o.meaning : o.label
-      return { steps: [lcw('answer', String(a.n), words)], owe: answeredPrompt(run, a, words) }
+      return { steps: [lcw('answer', String(a.n), words, '--pressed')], owe: answeredPrompt(run, a, words) }
     }
     case 'question': {
       const q = run?.questions?.open?.[0]
       if (!q || q.id !== banner.questionId) return null
       // Other only fills the prompt: the box stays until the words they send are recorded, so nothing is lost if they never send.
       if (option === 'other') return { fillText: `Your call on ${q.id}: ` }
-      return { steps: [lcw('question', q.id, 'pick', option)], toast: 'Saved for the next wave.', dismiss: true }
+      return { steps: [lcw('question', q.id, 'pick', option, '--pressed')], toast: 'Saved for the next wave.', dismiss: true }
     }
     case 'mark': {
       const usage = facts?.usage ?? {}

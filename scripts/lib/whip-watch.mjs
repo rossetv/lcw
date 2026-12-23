@@ -277,7 +277,7 @@ export function readLedger(was, line) {
   const round = /\bround (\d+)\b/.exec(text)
   if (round) was.round = Number(round[1])
   if (/^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(text)) { was.fresh.landed++; landed() }
-  const answered = /^answered: (Q: ([\s\S]*))/.exec(text)
+  const answered = /^answered(?: \(pressed\))?: (Q: ([\s\S]*))/.exec(text)
   if (!answered) return
   // with " A: " in the line twice, nobody can say where the question ends, so it stays whole
   const parts = answered[2].split(' A: ')

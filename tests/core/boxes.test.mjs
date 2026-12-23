@@ -451,7 +451,7 @@ test('a sweep\'s open questions show one at a time, counted among all it asked, 
   assert.match(box.tag, /your call 2 of 3/)
   assert.deepEqual(box.options.map((o) => o[0]), ['a', 'b', 'park', 'other'])
   const plan = press(facts, 'a')
-  assert.deepEqual(argvs(plan), ['question Q2 pick a --session s1'])
+  assert.deepEqual(argvs(plan), ['question Q2 pick a --pressed --session s1'])
   assert.equal(plan.prompt, undefined)
   assert.equal(plan.fillText, undefined)
 })
@@ -509,7 +509,7 @@ const REMOTE = { n: 2, text: 'Which remote?', at: NOW, recommend: 'b', options: 
 
 test("an ask's option records the answer with its words and tells the run; Other puts the ask's number in the prompt", () => {
   const plan = press(choosing([REMOTE]), 'b')
-  assert.deepEqual(plan.steps.map((s) => s.argv.slice(2)), [['answer', '2', 'fork: push to your fork', '--session', 's1']])
+  assert.deepEqual(plan.steps.map((s) => s.argv.slice(2)), [['answer', '2', 'fork: push to your fork', '--pressed', '--session', 's1']])
   assert.match(plan.owe, /ask 2/)
   assert.match(plan.owe, /fork: push to your fork/)
   assert.equal(plan.dismiss, undefined, 'the next open ask shows once this one is answered')
@@ -537,7 +537,7 @@ test("Later on a question shown before an ask brings up the ask's buttons, and t
   assert.equal(pressOn(asked, 'later').box.kind, 'question')
   const { box, plan } = pressOn(asked, 'b')
   assert.equal(box.kind, 'answer')
-  assert.deepEqual(argvs(plan), ['answer 2 fork: push to your fork --session s1'])
+  assert.deepEqual(argvs(plan), ['answer 2 fork: push to your fork --pressed --session s1'])
   assert.equal(bannerFor({ ...sweep([]), dismissed })?.kind, 'question')
 })
 

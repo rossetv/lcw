@@ -73,6 +73,8 @@ test('a session with no run is read and asked, and its records are kept under it
   const home = tmp('home')
   const o = { home, cwd: makeRepo(), session: 'lone-session', env }
   typed(env.CLAUDE_CONFIG_DIR, 'lone-session', o.cwd, 'fly the red kite first')
+  // it has moved to a scratch folder since
+  fs.appendFileSync(`${env.CLAUDE_CONFIG_DIR}/projects/${o.cwd.replace(/[^A-Za-z0-9]/g, '-')}/lone-session.jsonl`, `${JSON.stringify({ type: 'user', cwd: tmp('scratch'), message: { content: 'x' } })}\n`)
   const ok = (...a) => passes((...x) => cli(x, o), 'outside', ...a)
   assert.match(await ok('check', '--wait'), /P1 \(reading 1\)/)
   assert.match(await ok('ask', 'which kite first'), /guarded for nothing/)

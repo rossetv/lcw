@@ -97,7 +97,7 @@ const sizeNow = ({ run, sessionId }) => (run ? fs.statSync(run.paths.ledger, { t
 function rootOf({ run, sessionId }) {
   if (run) return run.state.repoRoot
   const file = transcriptOf(sessionId)?.file
-  for (const line of file ? added(file, 0, 1024 * 1024).lines.reverse() : []) {
+  for (const line of file ? added(file, 0, 1024 * 1024).lines : []) {
     try { const { cwd } = JSON.parse(line); if (cwd) return mainCheckout(cwd) } catch {}
   }
   return mainCheckout(process.cwd())
@@ -484,7 +484,7 @@ function saidTo(session, quotes) {
 function personWords(who, ...quotes) {
   const caller = process.env.CLAUDE_CODE_SESSION_ID
   const found = []
-  try { const root = rootOf(who); found.push(...quotes.map((q) => findWords(root, q))) } catch {}
+  try { const root = rootOf(who); found.push(...quotes.map((q) => findWords(root, q, who.sessionId))) } catch {}
   if (caller && caller !== who.sessionId) try { found.push(saidTo(caller, quotes)) } catch {}
   const latest = found.filter(Boolean).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0]
   return latest ? { ...latest, text: around(latest.text, quotes[0]) } : null
