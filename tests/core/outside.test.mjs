@@ -252,6 +252,15 @@ test('a run found wandering reads as told so on its card, once the session has b
   }
 })
 
+test('a message of the person since the last check is new, though the ledger has not grown', async () => {
+  const w = world()
+  w.typed('sell kites in pairs')
+  await w.reading('Fine.')
+  assert.match((await check(w.who)).why, /nothing is new/)
+  w.typed('why is this taking so long?', { at: new Date(Date.now() + 1000).toISOString() })
+  assert.equal((await check({ ...w.who, wait: true })).started, true)
+})
+
 test('a session with no run is read too, its records kept by its id', async () => {
   const w = world()
   w.typed('sell kites in pairs')

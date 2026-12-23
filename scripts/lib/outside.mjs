@@ -292,6 +292,17 @@ function startProcess(folder, ...args) {
   return child.pid
 }
 
+/** Whether the person has written in this session after `since`. */
+function heard(sessionId, since) {
+  const file = transcriptOf(sessionId)?.file
+  return (file ? added(file, 0).lines : []).some((line) => {
+    try {
+      const row = JSON.parse(line)
+      return Date.parse(row.timestamp) > since && saidIn(row).length > 0
+    } catch { return false }
+  })
+}
+
 /** Takes the one place there is and starts a reader in it: { n }, { busy } while another runs, or { why }. */
 function start(who, { kind, why = '', asked, point, answeredAt, waiter }, now, killMs) {
   const { run, sessionId } = who
@@ -303,7 +314,7 @@ function start(who, { kind, why = '', asked, point, answeredAt, waiter }, now, k
     const read = s.checks.filter((c) => c.kind === 'check' && c.ok).at(-1)
     const size = sizeNow(who)
     const not = dayFull(s, now)
-      ?? (kind === 'check' && read && size <= read.ledgerBytes ? 'nothing is new since the last one' : null)
+      ?? (kind === 'check' && read && size <= read.ledgerBytes && !heard(sessionId, Date.parse(read.startedAt)) ? 'nothing is new since the last one' : null)
       ?? (point && s.points.find((p) => p.id === point)?.answer?.at !== answeredAt ? 'the point was answered again' : null)
     if (not) return { why: not }
     const n = Math.max(0, ...s.checks.map((c) => c.n)) + 1

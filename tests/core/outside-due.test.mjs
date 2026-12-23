@@ -65,6 +65,23 @@ test('a complaint about the time or the sense of the work is told apart from an 
   ]) assert.equal(isComplaint(text), false, String(text))
 })
 
+test('the common ways of saying it is slow, stuck or a waste are heard, and ordinary messages with such words are not', () => {
+  for (const text of [
+    'what is taking so long', "why haven't you finished?", "why hasn't it finished yet?", 'why are you still at it?',
+    'this is taking forever', 'you are going round in circles', 'stop wasting time on this', "why isn't it done yet?", 'why has it not finished?',
+    "ugh, it's taking ages", 'what is holding you up?', 'you are wasting tokens',
+  ]) assert.equal(isComplaint(text), true, text)
+  for (const text of [
+    'the import page takes forever to load, fix it', 'why is the button still blue?', 'stop the timer after 5 seconds',
+    'it takes forever to load on a phone, can you cache it?', 'show a hint when it is taking too long',
+    'what is taking up so much space in the bundle?', 'what is holding up the header?', "why haven't you added a test for that?",
+    "why hasn't the email been sent?", 'the spinner should keep going round in circles', 'draw the dots going round in circles',
+    'stop wasting space in the header', 'stop the server and restart it', 'finish the report page', 'why are you using a queue?',
+    'why are you still using the old colour?', 'how do I stop the loop from going round forever?',
+    "it's been a long day, we finish tomorrow", 'make the export take less time', 'why is this done in two places?',
+  ]) assert.equal(isComplaint(text), false, text)
+})
+
 test('the second time a requirement fails its check is noticed, once it happens after the last check', () => {
   const ledger = [
     `- ${iso(5 * HOUR)} req F1: failing`, `- ${iso(4 * HOUR)} req F2: failing`,
