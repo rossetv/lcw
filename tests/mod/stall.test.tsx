@@ -7,7 +7,7 @@ const NOW = Date.parse('2026-11-18T12:00:00Z')
 const MIN = 60 * 1000
 const RUN = '/lcw/repos/r/runs/x'
 const BIND = { '/lcw/sessions/s1.json': JSON.stringify({ runDir: RUN }) }
-const state = (status: string) => JSON.stringify({ id: '20261118-x', name: 'x', status, pausedReason: status === 'paused' ? 'human' : null, stage: 'Build', stageSince: NOW, createdAt: NOW })
+const state = (status: string, stage = 'Build') => JSON.stringify({ id: '20261118-x', name: 'x', status, pausedReason: status === 'paused' ? 'human' : null, stage, stageSince: NOW, createdAt: NOW })
 const worker = (over: object = {}) => ({
   id: 'a1', description: 'Add date filters', type: 'lcw:worker', status: 'running', kind: 'local_agent', taskStatus: 'running',
   model: 'sonnet', startTime: NOW, tokenCount: 10, ...over,
@@ -234,3 +234,16 @@ test('values kept before a reload of the mod are not written over when the band 
   expect(w.prompts.length).toBe(0)
   await band.unmount()
 })
+
+for (const [stage, early] of [['Brainstorm', 1], ['Charter', 1], ['Build', 0]] as const) {
+  test(`an agent at work for twenty minutes in ${stage} ${early ? 'has the main loop asked what the person has seen' : 'is left alone'}`, async ($, on) => {
+    const agents = { list: [worker()] as unknown[] }
+    const w = engine(on, 'running', agents)
+    w.files[RUN + '/state.json'] = state('running', stage)
+    await start($)
+    await w.pass(10)
+    agents.list = [worker({ tokenCount: 500 })]
+    await w.pass(11)
+    expect(w.prompts.filter((p) => p.includes('Has the person seen anything yet?')).length).toBe(early)
+  })
+}

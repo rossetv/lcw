@@ -28,6 +28,7 @@ Use what comes back:
 - Where earlier runs show the human had you merge, deploy and check the result live once the pull request was open, play that back as a reading too, so they can strike it.
 - If what they ask now goes against an earlier decision, say so and ask which stands.
 - Earlier runs are context, not rules. What the human says now wins, and an intent they approved weighs more than one from a run that was stopped.
+- Carry over the human's words, not a method a session built on them. A rulebook, a brief or a standard an earlier session wrote, such as how a prototype is made, is that session's own: take the human's words out of it and leave the rest.
 
 Write what you took from them in brainstorm.md under "From earlier runs", with each run's id, so the later stages have it.
 
@@ -43,14 +44,14 @@ Do not offer a list, a table or any other proof "in the pull request", in a ques
 
 People understand what they can see, so show far more than you tell. Whenever the human would otherwise have to imagine something, draw it, and draw it before you ask the question it answers:
 
-- **What they will see:** a mock of every screen, page, message or output the change adds or alters, in the states that matter. Where the human would try it rather than only look at it, build a clickable local prototype from the product's real UI elements (its buttons, inputs, styles), not a Claude artifact, so its controls work. Where the output is text or answers rather than a screen, show it as a terminal transcript or a table of inputs and what each gives back. Each one the human approves is an approved example, and Review checks the build against it.
+- **What they will see:** a mock of the screens, pages, messages or outputs the change adds or alters. Begin with a first look, as the `lcw:visuals` skill describes it: two or three key screens, the usual case, one path to click. Once they like the direction, draw only the screens and states they still have to choose, and put the rest in brainstorm.md in words, for the spec. Where the human would try it rather than only look at it, build a clickable local prototype from the product's real UI elements (its buttons, inputs, styles), not a Claude artifact, so the controls on that path work. Where the output is text or answers rather than a screen, show it as a terminal transcript or a table of inputs and what each gives back. Each one the human approves is an approved example, and Review checks the build against it.
 - **How it works:** a diagram of the flow, the states, or who talks to whom, and what happens when a step fails.
 - **A choice:** the options side by side, drawn the same way, each with what it costs.
 - **Numbers:** a chart, or a table where the exact values matter.
 
-Your first questions about anything the human will look at come with a first mock of your best reading. That the answers will change it is the reason to draw it now, not to wait: a picture is quicker to correct than six questions are to answer. A redesign is the exception (SKILL.md, "Agents"): it is drawn blind, and your other questions go on while it is drawn.
+Your first questions about anything the human will look at come with a first mock of your best reading. That the answers will change it is the reason to draw it now, not to wait: a picture is quicker to correct than six questions are to answer. A redesign gets its first look just as early, from a designer who draws it blind (SKILL.md, "Agents"); your other questions go on while it is drawn.
 
-If the change has anything the human will look at, the brainstorm is not finished until they have approved a mock of it. If it has more than a few moving parts, it is not finished until they have seen a diagram of how they fit. Load the `lcw:visuals` skill with the Skill tool before you draw anything. It says how to make a picture good to look at, how to build a prototype locally from the product's own UI elements so its buttons and controls work, and how to put it in front of the human: as a local page for a prototype, or as a Claude artifact where there is one for the other pictures, a local page where there is not.
+If the change has anything the human will look at, the brainstorm is not finished until they have approved a direction they saw drawn, not one described to them. If it has more than a few moving parts, it is not finished until they have seen a diagram of how they fit. Load the `lcw:visuals` skill with the Skill tool before you draw anything. It says how to make a picture good to look at, how to build a prototype locally from the product's own UI elements, how small the first one is, and how to put it in front of the human: as a local page for a prototype, or as a Claude artifact where there is one for the other pictures, a local page where there is not.
 
 ## Checking the facts
 

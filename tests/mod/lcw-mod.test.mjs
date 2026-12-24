@@ -425,6 +425,20 @@ test('an agent long at work is named once, and not while held, stalled or waitin
   assert.deepEqual(longNudges([], r.told).told, {}, 'forgotten once it has left the list')
 })
 
+test('while the work is still being agreed, a long agent is named after 20 minutes, and not again at 60', () => {
+  const at = (minutes) => stalling('w', 0, { listedMs: minutes * MIN })
+  assert.deepEqual(longNudges([at(19)], {}, true).due, [])
+  const r = longNudges([at(20)], {}, true)
+  assert.deepEqual(r.due.map((a) => [a.id, a.why]), [['w', 'unseen']])
+  assert.deepEqual(longNudges([at(60)], r.told).due, [])
+})
+
+test('the early notice asks first whether the person has seen anything, and says to show what there is', () => {
+  const p = stallPrompt([{ ...stalling('w1', 0, { listedMs: 21 * MIN, tokens: 1200000 }), why: 'unseen' }], [])
+  assert.match(p, /^LCW: the agent "Build the w1".*21 minutes and has used 1\.2M tokens\. Has the person seen anything yet\?/)
+  for (const fact of ['show them now what there is', 'no copy of the product', 'let it carry on']) assert.ok(p.includes(fact), fact)
+})
+
 test('the prompt tells a held agent and a long one apart from a stalled one, each with what to do', () => {
   const held = stallPrompt([{ ...stalling('p1', 0, { heldMs: 16 * MIN }), times: 1, why: 'held' }], [])
   for (const fact of ['Build the p1', 'id p1', 'gave its report 16 minutes ago', 'ListAgents may call it completed', 'Do not message it', 'TaskStop with its id', 'leave it', 'told this once for each report.']) assert.ok(held.includes(fact), fact)
