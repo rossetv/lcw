@@ -19,12 +19,13 @@ function machine() {
     return `${memory(project)}/${name}`
   }
   const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', env: { ...process.env, LCW_HOME: lcw, CLAUDE_CONFIG_DIR: claude } })
-  const list = () => {
+  const listed = () => {
     const r = run('list')
     assert.equal(r.status, 0, r.stderr)
     return JSON.parse(r.stdout)
   }
-  return { lcw, claude, memory, note, run, list }
+  const list = () => listed().notes
+  return { lcw, claude, memory, note, run, list, listed }
 }
 const front = (type, body) => `---\nname: made-up-note\nmetadata:\n  type: ${type}\n---\n\n${body}\n`
 
@@ -43,6 +44,28 @@ test('notes that read as a rule are listed from every project, each with what ga
   assert.equal(found[1].gave, 'You must dust it every week.')
   assert.equal(found[2].title, 'made-up-note')
   assert.match(found[2].gave, /type: feedback/)
+})
+
+test('a note worded as do not, does not want, should, ask before or prefer is listed, quoting the words that gave it away', () => {
+  const m = machine()
+  const said = ['Do not open the shutters.', "The keeper doesn't want the lamp lit.", 'Lamps should be dusted.', 'Stop and ask before painting.', 'Prefer the green ladder.', "Don’t ring twice.", `${'The long wall of the old shed '.repeat(10)}should be painted.`]
+  said.forEach((text, i) => m.note('one', `${i}.md`, `Heading\n\nThe shed stands. ${text}\n`))
+  m.note('one', 'fact.md', 'The token does not expire, as found by looking.\n')
+  const gave = m.list().map((n) => [path.basename(n.file), n.gave]).sort()
+  assert.deepEqual(gave.map(([file]) => file), said.map((_, i) => `${i}.md`))
+  gave.slice(0, -1).forEach(([, words], i) => assert.equal(words, said[i]))
+  assert.match(gave.at(-1)[1], /should be painted/)
+})
+
+test('notes about how sessions work come first, ten at a time, and the number of the others is told', () => {
+  const m = machine()
+  for (let i = 10; i < 21; i++) m.note('one', `a${i}.md`, 'The shed should be green.\n')
+  m.note('one', 'z-two.md', 'You should always ring.\n')
+  m.note('one', 'z-topic.md', 'Agents should have a review before each commit.\n')
+  const { notes, more } = m.listed()
+  assert.deepEqual(notes.slice(0, 3).map((n) => [n.number, path.basename(n.file)]), [[1, 'z-topic.md'], [2, 'z-two.md'], [3, 'a10.md']])
+  assert.equal(notes.length, 10)
+  assert.equal(more, 3)
 })
 
 test('a kept note is not listed again until it changes', () => {

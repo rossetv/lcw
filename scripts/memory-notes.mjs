@@ -12,7 +12,11 @@ import { memoryKeptFile } from '../lib/key.mjs'
 
 const USAGE = 'usage: memory-notes.mjs list | keep <file>... | strike <file>...'
 const INDEX = 'MEMORY.md'
-const RULE = /\bhow to apply\b|\b(?:must|never|always)\b/i
+const WORDS = [/\bhow to apply\b/i, /\bmust\b/i, /\bnever\b/i, /\balways\b/i, /\bshould(?:n['’]t)?\b/i, /\bdo not\b|\bdon['’]t\b/i,
+  /\b(?:doesn['’]t|does not) want\b/i, /\bask(?:s|ing)? before\b/i, /\bprefer/i]
+// what a rule about how sessions should work speaks of
+const TOPICS = [/\bsessions?\b/i, /\bagents?\b/i, /\breview/i, /\bcommit/i, /\bpull requests?\b|\bPRs?\b/i, /\btest(?:s|ing)?\b/i, /\bask(?:s|ed|ing)?\b/i]
+const SHOWN = 10
 const projects = () => path.resolve(process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`, 'projects')
 const hash = (text) => createHash('sha256').update(text).digest('hex')
 const names = (dir) => { try { return fs.readdirSync(dir).sort() } catch { return [] } }
@@ -28,15 +32,24 @@ function isNote(file) {
 const sentences = (text) => text.split(/\n\s*\n|\n(?=\s*(?:[-*+#]|\d+\.)\s)|(?<=^#.*)\n/m)
   .flatMap((block) => block.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+/))
 
+// at most 200 characters of a sentence, holding the word that gave it away
+function quote(sentence) {
+  const at = Math.min(...WORDS.map((w) => w.exec(sentence)?.index).filter((i) => i !== undefined))
+  const from = Number.isFinite(at) && at > 150 ? at - 100 : 0
+  return `${from ? '…' : ''}${sentence.slice(from, from + 200)}`
+}
+
 function reading(file, text) {
   const front = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text)
   const meta = front?.[1] ?? ''
   const body = text.slice(front?.[0].length ?? 0)
-  const gave = [...sentences(body), ...meta.split('\n')].find((s) => RULE.test(s))
-    ?? (/^\s*type:\s*feedback\s*$/m.test(meta) ? 'type: feedback' : null)
+  const feedback = /^\s*type:\s*feedback\s*$/m.test(meta)
+  const gave = [...sentences(body), ...meta.split('\n')].find((s) => WORDS.some((w) => w.test(s)))
+    ?? (feedback ? 'type: feedback' : null)
   if (!gave) return null
   const title = /^(?:title|name):\s*(.+)$/m.exec(meta)?.[1] ?? body.split('\n').find((l) => l.trim())?.replace(/^#+\s*/, '') ?? path.basename(file)
-  return { file, title: title.trim().slice(0, 100), gave: gave.trim().slice(0, 200) }
+  const score = [...WORDS, ...TOPICS].filter((w) => w.test(text)).length + (feedback ? 1 : 0)
+  return { file, title: title.trim().slice(0, 100), gave: quote(gave.trim()), score }
 }
 
 export function list(lcwHome) {
@@ -51,10 +64,11 @@ export function list(lcwHome) {
       try { text = fs.readFileSync(file, 'utf8') } catch { continue }
       if (kept[file] === hash(text)) continue
       const note = reading(file, text)
-      if (note) found.push({ number: found.length + 1, ...note })
+      if (note) found.push(note)
     }
   }
-  return found
+  // the likeliest rules first
+  return found.sort((a, b) => b.score - a.score).map(({ score, ...note }, i) => ({ number: i + 1, ...note }))
 }
 
 function keep(lcwHome, files) {
@@ -129,7 +143,10 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(file
   const files = [...new Set(args.map((f) => path.resolve(f)))]
   const refuse = (msg) => { console.log(msg); process.exit(1) }
   try {
-    if (command === 'list' && !args.length) console.log(JSON.stringify(list(home()), null, 2))
+    if (command === 'list' && !args.length) {
+      const found = list(home())
+      console.log(JSON.stringify({ notes: found.slice(0, SHOWN), more: Math.max(0, found.length - SHOWN) }, null, 2))
+    }
     else if ((command === 'keep' || command === 'strike') && files.length) {
       const bad = files.find((f) => !isNote(f))
       if (bad) refuse(`Not a memory note: ${bad}. Nothing was changed.`)

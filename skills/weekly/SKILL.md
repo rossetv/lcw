@@ -28,9 +28,9 @@ Run in the current folder.
 
 No probe: the notes are about the person's own machines and work, and the person decides.
 
-1. Run: node <scripts>/memory-notes.mjs list. It prints JSON: the memory notes of every project on this computer that read as a rule, each with a number, the file, a title and the words that gave it away.
+1. Run: node <scripts>/memory-notes.mjs list. It prints JSON: `notes`, the ten memory notes of any project on this computer that read most like a rule, each with a number, the file, a title and the words that gave it away, and `more`, how many others there are.
 2. Read them, and leave out what is plainly a fact about the person's environment even though it holds such a word ("the backup disk must be plugged in first").
-3. Show the person the rest as a short numbered list, each with its title and the words that gave it away. Say which you would strike and why: a note is for a particular of their environment, not for how sessions should work. Then wait for their answer. Strike nothing without it.
+3. Show the person the rest as a short numbered list, each with its title and the words that gave it away. Say which you would strike and why: a note is for a particular of their environment, not for how sessions should work. Say how many more there are, if `more` is not 0: they come in the coming weeks. Then wait for their answer. Strike nothing without it.
 4. Run: node <scripts>/memory-notes.mjs strike <file>... for the notes they name, and node <scripts>/memory-notes.mjs keep <file>... for the others you showed and for those you left out as facts. Tell them where strike says the copies are.
 
 If nothing is left to show, say nothing: record the facts with keep and stop. A note the person has not answered about is neither struck nor kept.
