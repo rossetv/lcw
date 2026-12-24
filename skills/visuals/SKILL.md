@@ -100,7 +100,7 @@ Then render it and look, the whole picture and each part enlarged, on a light pa
 
 As an SVG file shown as an image (a README or a pull request on GitHub): at most 830 wide, its own background, a light and a dark palette inside the file (`prefers-color-scheme`), and the system's fonts.
 
-Render the file itself, with the tool in this skill's folder. It draws the file light and dark with a Chromium-family browser run headless (Chrome, Chromium or Edge; `LCW_BROWSER` names one it cannot find) and prints where the PNGs are:
+Render the file itself, with the tool in this skill's folder. It draws the file light and dark with a Chromium-family browser run headless (Playwright's own where there is one, else Chrome, Chromium or Edge; `LCW_BROWSER` names one it cannot find) and prints where the PNGs are:
 
 ```
 node <this skill's folder>/picture.mjs render <file.svg> <folder>

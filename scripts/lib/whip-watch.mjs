@@ -6,7 +6,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { activityFile } from '../../lib/key.mjs'
 import { isOpenWave } from '../../lib/banner.mjs'
-import { duration } from '../../lib/format.mjs'
+import { clip, duration } from '../../lib/format.mjs'
 import { saidTwice } from '../../lib/outside.mjs'
 import { holding } from '../../lib/stuck.mjs'
 import { newCommits, wrongPublished } from './leaks.mjs'
@@ -17,6 +17,7 @@ import { areaSaid } from './scopes.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { claudeStarts, liveSessions, owners, processes, runFolders } from './share.mjs'
 import { home, mainCheckout, readJson, readText } from './store.mjs'
+import { footprints } from './usual.mjs'
 import { added, bare, commandsOf, eachLine, eachSaid, matcher, resultsOf, saidIn, saidOn, waits } from './transcript.mjs'
 
 const MIN = 60_000
@@ -612,27 +613,23 @@ export function heaviest(sessions, procs, live) {
   const claudes = new Set(live.keys())
   const pidOf = (id) => [...live].find(([, { ids }]) => ids.includes(id))?.[0]
   const owner = owners(procs, { claudes, dirs: runFolders(live, pidOf) })
-  const rss = new Map()
-  try {
-    for (const line of execFileSync('ps', ['-axo', 'pid=,rss='], { encoding: 'utf8', timeout: 3000, stdio: ['ignore', 'pipe', 'ignore'] }).split('\n')) {
-      const [pid, kb] = line.trim().split(/\s+/).map(Number)
-      if (pid) rss.set(pid, kb)
-    }
-  } catch {}
+  const held = footprints()
   const nameOf = (pid) => sessions.find((s) => s.pid === pid)?.name ?? 'this session'
   const used = new Map()
   for (const p of procs) {
     const by = owner.get(p.pid) ?? KINDS.find(([, rx]) => rx.test(p.command))?.[0] ?? 'other'
-    const u = used.get(by) ?? { cores: 0, kb: 0 }
+    const u = used.get(by) ?? { cores: 0, bytes: 0, top: null }
+    const bytes = held.get(p.pid) ?? 0
     u.cores += p.cpu
-    u.kb += rss.get(p.pid) ?? 0
+    u.bytes += bytes
+    if (!(u.top?.bytes > bytes)) u.top = { bytes, name: p.command.split(/\s-/)[0].split('/').at(-1) }
     used.set(by, u)
   }
   const parents = new Set(procs.map((p) => p.ppid))
   const lone = procs.filter((p) => owner.has(p.pid) && !claudes.has(p.pid) && !parents.has(p.pid) && SHELL.test(p.command) && p.cpu >= 0.5 && p.seconds > 10 * 60)
   return [
     ...[...used].sort(([, a], [, b]) => b.cores - a.cores).slice(0, 5)
-      .map(([by, u]) => `${typeof by === 'number' ? quoted(nameOf(by), 40) : `${by} (no session's)`} ${u.cores.toFixed(1)} cores, ${(u.kb / 1024 ** 2).toFixed(1)} GB`),
+      .map(([by, u]) => `${typeof by === 'number' ? quoted(nameOf(by), 40) : `${by} (started by no session${by === 'other' ? `; the largest is ${clip(u.top.name, 40)}` : ''})`} ${u.cores.toFixed(1)} cores, ${(u.bytes / 1024 ** 3).toFixed(1)} GB`),
     // Node's free memory on macOS counts only unused pages; what can be had is what matters
     `${((process.availableMemory?.() ?? os.freemem()) / 1024 ** 3).toFixed(1)} GB of memory free`,
     ...lone.map((p) => `${quoted(nameOf(owner.get(p.pid)), 40)} has a lone shell, pid ${p.pid}, at ${p.cpu.toFixed(1)} cores for ${duration(p.seconds * 1000)} with no process under it`),

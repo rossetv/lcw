@@ -39,7 +39,7 @@ Every two hours of work, a fresh reader that knows only your own words asks whet
 Several runs at once, or a long one while you sleep? Type `/whip` in a spare tab.
 
 <p align="center">
-  <a href="docs/the-whip.md"><img src="docs/pictures/whip.svg" width="830" alt="The Whip. Its tab lists every open session, its stage and what it is doing. It asks first whether the busy one does work that makes sense for you: a fresh reader sees only your words and the list of work, and the session changes course or answers with your words or a fact. It calls you when saying it twice changed nothing. Then come the runs that wait, go in circles or strain your computer."></a>
+  <a href="docs/the-whip.md"><img src="docs/pictures/whip.svg" width="830" alt="The Whip. Its tab lists every open session, its stage and what it is doing. It asks first whether the busy one does work that makes sense for you: a fresh reader sees only your words and the list of work, and the session changes course or answers with your words or a fact. It calls you when saying it twice changed nothing. It also spots waits and circles, and follows anything odd to its cause."></a>
 </p>
 
 ## More

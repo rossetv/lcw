@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { faults, findBrowser, loopLength } from '../../skills/visuals/picture.mjs'
+import { faults, findBrowser, loopLength, testBrowsers } from '../../skills/visuals/picture.mjs'
 import { tmp } from './helpers.mjs'
 
 const roomy = { left: 40, right: 40 }
@@ -46,6 +46,16 @@ test('the browser is the one LCW_BROWSER names, else the first known one on the 
   assert.equal(findBrowser({ LCW_BROWSER: path.join(bin, 'gone'), PATH: bin }, ['chromium']), chromium)
   assert.equal(findBrowser({ PATH: bin }, ['edge', 'chromium']), chromium)
   assert.equal(findBrowser({ PATH: empty }, ['chromium']), null)
+})
+
+test('the newest of the test browsers comes before an installed one', () => {
+  const cache = tmp('browsers')
+  const [old, newer] = ['chromium_headless_shell-987', 'chromium_headless_shell-1259'].map((n) => path.join(cache, n, 'chrome-mac', 'chrome-headless-shell'))
+  for (const file of [old, newer]) { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, '') }
+  fs.mkdirSync(path.join(cache, 'chromium_headless_shell-1300')) // a download that never finished
+  const env = { PLAYWRIGHT_BROWSERS_PATH: cache }
+  assert.deepEqual(testBrowsers(env, '/nowhere'), [newer, old])
+  assert.equal(findBrowser(env), newer)
 })
 
 const TOOL = path.resolve(import.meta.dirname, '../../skills/visuals/picture.mjs')
