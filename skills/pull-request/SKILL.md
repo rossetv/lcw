@@ -1,6 +1,6 @@
 ---
 name: pull-request
-description: How to write the draft pull request that ends an LCW run - What, Why, How and Scope, in that order, each short, with pictures that mark what is new and play how it works. Load before writing a pull request's title or text in an LCW run.
+description: How to write a pull request, one that ends an LCW run or one for a small change - What, Why, How and Scope, in that order, each short, with pictures that mark what is new and play how it works, and nothing private in any of it. Load before writing or changing any pull request's title or text, in an LCW run or not.
 user-invocable: false
 ---
 
@@ -20,6 +20,28 @@ Nobody reviews the code from this page: Review has done that. And a noisy page i
 ## The title
 
 One clause that names the main change, in the run's commit convention, short enough for a commit's first line (72 characters). When the change does several things, the title names the one that matters most to the human, the first of its goals, and the text carries the rest. A repository that squashes its pull requests makes the title the commit message.
+
+## Nothing private
+
+A pull request is published the moment it is opened. In a public repository anyone can read it, and an edit keeps the old text in its history; a private repository may become public one day. The session's start says which this one is; where it is unknown, treat it as public.
+
+So before you open it, and again before each later edit, comment or picture, read all that goes out: the title, the text, every picture and its alt text, the branch's name, the commit messages, and the change itself (`git diff <base>...HEAD`), its tests, fixtures and captures included. Look for:
+
+- **The person's own:** names, emails, phone numbers, addresses, accounts and ids, real amounts, orders, documents, messages and dates, what they own, watch or buy, and what they said in the conversation.
+- **Their machines and services:** host names, IPs, local paths, private domains and links, other repositories of theirs, and how their network or servers are laid out.
+- **Secrets:** a token, a key, a password, a cookie. Never in any repository, private ones too.
+- **A real case behind the change.** "Fails for a list with no owner", never whose list it was. A screenshot or a log is the usual way real data gets out: capture made-up data instead of covering up the real.
+
+Put a made-up stand-in in its place. In a public repository there is no exception for what seems harmless; in a private one a real value stays only where the change cannot do without it. What is already in a commit is taken out of the commits before the first push, since a later commit that removes it leaves it in the history. If something private has already gone out, tell the person at once what and where: a secret has to be replaced, not only deleted, and rewriting what was pushed is theirs to decide.
+
+## A small change, with no run
+
+The same page, smaller, and never padded to look like a run's. A repository's own template, or how the person asked for it, wins.
+
+- **What, Why and How** are a sentence or two each; Why and How may be left out where What says it all. How ends with how it was checked.
+- **A picture where it helps the person judge**: one, of what they will see or of how it now works. None for a typo, a version or a setting. You draw it yourself, as the `lcw:visuals` skill says, in a temporary folder outside the repository.
+- **No Scope**, since nothing was agreed as a table. **Check** as below.
+- What this file says of the spec, the ledger, `artifacts/`, waves and workers is for a run.
 
 ## The order
 
@@ -96,6 +118,8 @@ Then look at the PNGs once yourself, and run that check yourself. A picture pass
 lcw pictures <run folder>/artifacts/what.svg <run folder>/artifacts/how.svg
 ```
 
+With no run it takes any SVG files and pushes them from the folder you run it in.
+
 It pushes the files to the repository on a ref outside every branch, so they are not part of the change and are as private as the repository, and prints a URL for each. In a sweep, add `--wave <n>` for the pictures of one wave's pull request. The push runs the repository's pre-push hook, where it has one, so it can take as long as the hook's checks. Put each in the text as an image, with words for someone who cannot see it:
 
 ```
@@ -138,4 +162,4 @@ Checked by <the tests and the review, in one line>.
 
 ## Before you open it
 
-Read it as the human, cold: after one minute, could they answer the four questions? Is there a line only a code reviewer would want? Would they want to know every line of Check before merging? Is every claim true today? Then open it.
+Read it as the human, cold: after one minute, could they answer the four questions? Is there a line only a code reviewer would want? Would they want to know every line of Check before merging? Is every claim true today? Is there anything in the text, the pictures, the commits or the change that you would not show a stranger? Then open it.

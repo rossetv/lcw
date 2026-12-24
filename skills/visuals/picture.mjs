@@ -104,7 +104,10 @@ function unreadable(browser, file) {
 }
 
 function build(browser, page, file) {
-  const left = dump(browser, pathToFileURL(path.resolve(page)).href).match(/<(textarea|pre)[^>]*\bid="picture"[^>]*>([\s\S]*?)<\/\1>/)
+  const dom = dump(browser, pathToFileURL(path.resolve(page)).href)
+  const wrong = dom.match(/<pre id="picture-error">([\s\S]*?)<\/pre>/)
+  if (wrong) throw new Error(`${page}: ${unescape(wrong[1]).trim()}. Nothing was written.`)
+  const left = dom.match(/<(textarea|pre)[^>]*\bid="picture"[^>]*>([\s\S]*?)<\/\1>/)
   if (!left || !left[2].trim()) throw new Error(`${page} left no SVG in an element with the id "picture". Nothing was written.`)
   fs.writeFileSync(file, `${unescape(left[2]).trim()}\n`)
   const why = unreadable(browser, file)

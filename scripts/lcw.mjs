@@ -561,6 +561,29 @@ function setDotted(obj, key, value) {
 }
 
 
+/** Pushes the files as one commit on a ref of its own, from the tree `from`; their names and a URL for each. */
+function pushPictures(root, from, name) {
+  const repo = githubRepo(root) || fail('lcw pictures needs a GitHub remote named origin. Nothing was pushed.')
+  const names = rest.map((f) => path.basename(f))
+  if (new Set(names).size !== names.length) fail('Two of the pictures have the same file name.')
+  for (const f of rest) if (!fs.existsSync(f)) fail(`No such file: ${f}`)
+  const entries = rest.map((f, i) => `100644 blob ${git(root, 'hash-object', '-w', path.resolve(f))}\t${names[i]}\n`).join('')
+  const tree = execFileSync('git', ['mktree'], { cwd: root, input: entries, encoding: 'utf8' }).trim()
+  // git commit-tree does not read commit.gpgsign by itself
+  let sign = false
+  try { sign = git(from, 'config', '--type=bool', '--get', 'commit.gpgsign') === 'true' } catch {}
+  let commit
+  try { commit = git(from, 'commit-tree', tree, ...(sign ? ['-S'] : []), '-m', `docs: pictures for the pull request of ${name}`) } catch (e) {
+    if (!sign) throw e
+    fail(`git could not sign the pictures' commit: ${firstLine(e)}. Nothing was pushed.`)
+  }
+  // a ref for each push: on one they shared, a later push would leave the links of an earlier one to nothing
+  git(from, 'push', '-q', 'origin', `${commit}:refs/lcw/pictures/${name}-${commit.slice(0, 12)}`)
+  return { names, urls: names.map((n) => `https://github.com/${repo}/raw/${commit}/${encodeURIComponent(n)}`) }
+}
+const topLevel = () => { try { return git(cwd, 'rev-parse', '--show-toplevel') } catch { return fail('lcw pictures runs inside a git repository. Nothing was pushed.') } }
+const currentBranch = () => git(topLevel(), 'branch', '--show-current') || 'a-small-change'
+
 const commands = {
   start() {
     const [name] = rest
@@ -1204,9 +1227,11 @@ const commands = {
   // Pictures for the pull request, put where GitHub can show them without adding them to the change:
   // one commit that holds only these files, pushed to a ref outside every branch. Prints a URL for each.
   // It goes out from the worktree of the run, or of the wave: a pre-push hook judges the files of the tree it runs in.
+  // With no run, the pictures are for a small change's pull request, and go out from the folder lcw runs in.
   pictures() {
-    const run = need()
+    const run = flags.wave !== undefined ? need() : held || findRun({ sessionId, cwd })
     if (!rest.length) fail('Usage: lcw pictures <file>... [--wave <n>]')
+    if (!run) return out(...pushPictures(topLevel(), topLevel(), currentBranch()).urls)
     const s = run.state
     const root = s.repoRoot
     // the pictures of one pull request for the whole sweep: its work is what has landed, in the last wave to ship
@@ -1215,26 +1240,10 @@ const commands = {
     const landed = () => s.sweep.waves.filter((w) => w.status === 'shipped').map((w) => w.worktree).reverse()
     const own = whole ? landed() : [wave ? wave.worktree : s.worktree]
     const from = own.find((wt) => wt && fs.existsSync(wt)) ?? root
-    const repo = githubRepo(root) || fail('lcw pictures needs a GitHub remote named origin. Nothing was pushed.')
-    const names = rest.map((f) => path.basename(f))
-    if (new Set(names).size !== names.length) fail('Two of the pictures have the same file name.')
-    for (const f of rest) if (!fs.existsSync(f)) fail(`No such file: ${f}`)
-    const entries = rest.map((f, i) => `100644 blob ${git(root, 'hash-object', '-w', path.resolve(f))}\t${names[i]}\n`).join('')
-    const tree = execFileSync('git', ['mktree'], { cwd: root, input: entries, encoding: 'utf8' }).trim()
-    // git commit-tree does not read commit.gpgsign by itself
-    let sign = false
-    try { sign = git(from, 'config', '--type=bool', '--get', 'commit.gpgsign') === 'true' } catch {}
-    let commit
-    try { commit = git(from, 'commit-tree', tree, ...(sign ? ['-S'] : []), '-m', `docs: pictures for the pull request of ${s.name}`) } catch (e) {
-      if (!sign) throw e
-      fail(`git could not sign the pictures' commit: ${firstLine(e)}. Nothing was pushed.`)
-    }
-    // a ref for each push: on one they shared, a later push would leave the links of an earlier one to nothing
-    git(from, 'push', '-q', 'origin', `${commit}:refs/lcw/pictures/${s.name}-${commit.slice(0, 12)}`)
+    const { names, urls } = pushPictures(root, from, s.name)
     appendLedger(run.paths, `pictures pushed for the pull request: ${names.join(', ')}`, wave)
     const unnamed = isSweep(s) && !wave && !whole
-    out(...names.map((n) => `https://github.com/${repo}/raw/${commit}/${encodeURIComponent(n)}`),
-      ...(unnamed ? ["note: pushed from the main checkout, which holds no wave's work; for a wave's pull request, pass --wave <n>"] : []))
+    out(...urls, ...(unnamed ? ["note: pushed from the main checkout, which holds no wave's work; for a wave's pull request, pass --wave <n>"] : []))
   },
 
   runs() {

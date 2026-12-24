@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { tmp, git, begin } from './helpers.mjs'
+import { tmp, git, begin, makeRepo, cli } from './helpers.mjs'
 import { hunting, shipping, commit } from './sweep-kit.mjs'
 
 /** A bare repository that takes t.repo's pushes, a pre-push hook that notes the folder it runs in, and a picture to push. */
@@ -83,6 +83,22 @@ test('one pull request at the end takes its pictures from the last wave that lan
   assert.equal(r.code, 0, r.out)
   assert.deepEqual(k.hookRanIn(), [landed])
   assert.doesNotMatch(r.out, /note:/)
+})
+
+test('with no run, pictures go out from the folder lcw runs in, named after its branch', async () => {
+  const repo = makeRepo()
+  const k = pictureKit({ repo })
+  git(repo, 'checkout', '-q', '-b', 'fix/late-reminder')
+  const lcw = (...args) => cli(args, { home: tmp('home'), cwd: repo, session: 'small' })
+  const r = await lcw('pictures', k.file)
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /^https:\/\/github\.com\/acme\/widgets\/raw\/\w+\/what\.svg\n$/)
+  assert.deepEqual(k.pushed(), [/raw\/(\w+)\//.exec(r.out)[1]])
+  assert.match(git(k.bare, 'for-each-ref', '--format=%(refname)', 'refs/lcw/pictures'), /^refs\/lcw\/pictures\/fix\/late-reminder-\w{12}$/)
+  assert.deepEqual(k.hookRanIn(), [repo])
+  const wave = await lcw('pictures', k.file, '--wave', '1')
+  assert.equal(wave.code, 1)
+  assert.match(wave.out, /No LCW run/)
 })
 
 const keygen = spawnSync('ssh-keygen', ['-?']).error ? 'this machine has no ssh-keygen' : false
