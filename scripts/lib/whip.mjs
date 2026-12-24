@@ -14,7 +14,8 @@ import { alive, claudeAlive } from './awake.mjs'
 import { clearPlace, judgeMachine, leftoverLines, measureLeftovers, readMachine } from './machine.mjs'
 import { holds, privateFile, privateValues } from './leaks.mjs'
 import { findRun } from './runs.mjs'
-import { home, readJson, readText, writeAtomic, writeJson } from './store.mjs'
+import { home, mainCheckout, readJson, readText, writeAtomic, writeJson } from './store.mjs'
+import { scrub } from './outside-file.mjs'
 import { claudeSaid, eachLine, eachSaid, matcher, personSaid } from './transcript.mjs'
 import { COMMIT_MS, aboutRuns, alike, bothEnds, heaviest, judgeSession, lookPart, others, quoted, readCommits, readSession, repoOf, standing } from './whip-watch.mjs'
 
@@ -31,6 +32,8 @@ const ANSWERED_MS = 3 * DAY
 // characters the memory gives: of one message, and of all the person told the Whip together
 const LONG = 10_000
 const TOLD = 40_000
+// Claude Code shows about 30,000 characters of a command's output, and start prints a few lines before the look
+const PRINTS = 28_000
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const seenFile = () => `${whipDir(home())}/seen.json`
@@ -116,13 +119,13 @@ function stop({ sessionId, now }) {
 }
 
 /** Raises a call to the person, once for each key while it stands, and never for one they said to leave. */
-function raise(whip, { key, name = '', text, phone, urgent = false, waits = false }, now) {
+function raise(whip, { key, name = '', text, whole, phone, urgent = false, waits = false }, now) {
   if (isPrivate(name)) name = ''
   if (isPrivate(`${name} ${phone ?? text}`)) phone = 'something needs you; it is in the Whip\'s box.'
   whip.calls ??= []
   if (whip.calls.some((c) => c.key === key && (c.state === 'open' || c.state === 'left' || c.state === 'taken'))) return null
   const n = (whip.calls.at(-1)?.n ?? 0) + 1
-  whip.calls.push({ n, key, name, text, ...(phone ? { phone } : {}), waits, push: urgent, at: now, state: 'open' })
+  whip.calls.push({ n, key, name, text, ...(whole && whole !== text ? { whole } : {}), ...(phone ? { phone } : {}), waits, push: urgent, at: now, state: 'open' })
   return n
 }
 
@@ -182,8 +185,9 @@ export function look({ sessionId, now, first = false }) {
     })
   }
   if (found) for (const id of Object.keys(seen.sessions)) if (!sessions.some((s) => s.id === id)) delete seen.sessions[id]
-  // a start has just printed these beside their sessions; judgeSession has noted them as raised
-  if (first) trips.splice(0, trips.length, ...trips.filter((t) => !(t.kind === 'stuck' && shown.has(t.s.id))))
+  // a start has just printed these beside their sessions; judgeSession has noted them as raised. Output too long for
+  // the terminal is not all seen, so they are then left to wake it.
+  if (first && parts.join('\n').length <= PRINTS) trips.splice(0, trips.length, ...trips.filter((t) => !(t.kind === 'stuck' && shown.has(t.s.id))))
 
   const figures = readMachine()
   const machine = judgeMachine(figures, seen.machine, now, !found || sessions.some((s) => s.run?.state.status === 'running'))
@@ -229,9 +233,10 @@ export function look({ sessionId, now, first = false }) {
       if (text) {
         taken.forEach((c) => { c.told = true })
         const next = readJson(nextFile(home()))?.wake
+        const whole = next ? `${next.whole ?? next.text}\n\n${text}` : text
         whip.wakeN = next ? whip.wakeN : (whip.wakeN ?? 0) + 1
         const kinds = [...new Set([...(next?.kinds ?? []), ...trips.map((t) => t.kind), ...machine.trips.map((t) => t.kind), ...(pairs.length ? ['alike'] : []), ...((!first && parts.length) || due.length ? ['regular look'] : [])])]
-        writeNext({ wake: { id: whip.wakeN, kinds, text: next ? `${next.text}\n\n${text}` : text } })
+        writeNext({ wake: { id: whip.wakeN, kinds, ...(next ? waiting(next.whole ?? next.text, text, whole) : { text }) } })
       }
     }
   })
@@ -240,6 +245,24 @@ export function look({ sessionId, now, first = false }) {
   if (sessions.length) writeJson(namesFile(), Object.fromEntries(Object.entries({ ...readJson(namesFile()), ...Object.fromEntries(sessions.map((s) => [s.id, s.name])) }).slice(-KEPT)))
   measureLater(figures, now)
   return first ? parts.join('\n') : ''
+}
+
+/**
+ * The wake that waits grows with each look, so past TOLD it loses its oldest lines: the newest look stays as it is,
+ * and nothing is lost, since the whole of it is put in a file that the wake names.
+ */
+function waiting(before, text, whole) {
+  if (whole.length <= TOLD) return { text: whole }
+  const file = `${whipDir(home())}/wake.txt`
+  writeAtomic(file, `${whole}\n`)
+  const kept = []
+  let used = text.length
+  for (const line of before.split('\n').reverse()) {
+    if (used + line.length > TOLD) break
+    used += line.length + 1
+    kept.unshift(line)
+  }
+  return { text: [`(This wake grew while it waited, so its oldest lines are left out here. Read all of it, the person's words among them, in ${file})`, ...kept, '', text].join('\n'), whole }
 }
 
 const writeNext = (part) => writeJson(nextFile(home()), { ...readJson(nextFile(home())), ...part })
@@ -343,8 +366,8 @@ function settle({ sessionId, now, args: [n, outcome], input }) {
 }
 
 // a call's room in the box; the phone shows its own short line of it
-const CALL = 1200
-const REST = '… The rest is in the Whip\'s tab, where it wrote this call.'
+const CALL = 700
+const REST = '… The rest is in the Whip\'s tab, and in lcw whip brief.'
 const cut = (text) => (text.length <= CALL ? text : `${text.slice(0, CALL - REST.length).trimEnd()}${REST}`)
 
 function call({ sessionId, now, args: [word], input }) {
@@ -354,7 +377,7 @@ function call({ sessionId, now, args: [word], input }) {
   const s = word === 'machine' ? null : target(word)
   if (isPrivate(text)) refuse('That text holds a value listed as private, and a call goes to their phone. Say it without the value.')
   return change((whip) => {
-    const n = raise(whip, { key: `call:${now}`, name: s?.name ?? '', text: cut(text), urgent: true }, now)
+    const n = raise(whip, { key: `call:${now}`, name: s?.name ?? '', text: cut(text), whole: text, urgent: true }, now)
     noteUseful(whip)
     return `call ${n}: it shows in LCW's box here and goes to their phone.`
   })
@@ -425,14 +448,33 @@ function heard(word) {
   return target(word)
 }
 
-function words({ sessionId, args: [word, ...find] }) {
+// the letters and figures a quote needs before it is looked for inside a message
+const FEW = 5
+const letters = (text) => String(text).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+
+/** Whether all of these messages were typed or pressed in the repository the caller is in. */
+function ownRepository(said, cwd) {
+  const root = mainCheckout(cwd)
+  return fs.existsSync(`${root}/.git`) && [...new Set(said.map((w) => w.cwd))].every((c) => c && mainCheckout(c) === root)
+}
+
+function words({ sessionId, cwd, args: [word, ...find] }) {
   // a session may read what the person told the Whip, so that it need not take the Whip's word for it: that, and not the rest
-  if (word === 'whip' && !isWhip(read(), sessionId) && !find.join(' ').trim()) refuse('Give some of the words the Whip passed on, as in: lcw whip words whip "the laptop is theirs". What else the person told it is not for this session.')
-  const s = word === 'whip' ? { file: transcript(read().session) ?? refuse('There is no Whip.') } : heard(word ?? '')
   const about = find.join(' ').trim()
+  const mine = isWhip(read(), sessionId)
+  if (word === 'whip' && !mine && !about) refuse('Give some of the words the Whip passed on, as in: lcw whip words whip "the laptop is theirs". What else the person told it is not for this session.')
+  const s = word === 'whip' ? { file: transcript(read().session) ?? refuse('There is no Whip.') } : heard(word ?? '')
   const said = wordsIn(s.file, { most: Infinity })
   if (!said) refuse('Its transcript could not be read to the end, so what the person said there is not known. Say nothing of it.')
-  const all = about ? said.filter(matcher(about, { search: true })) : said
+  // the Whip reads everything, and a session its own repository's; elsewhere a search has to say what it is after
+  const narrow = !mine && (word === 'whip' || !ownRepository(said, cwd))
+  if (narrow && !about) refuse('Give some of the words you are looking for: what else the person said in another repository is not for this session.')
+  // scrubbed before the search, so that a quote of what LCW showed is found and no search can try a secret out
+  const safe = said.map((w) => ({ ...w, text: scrub(w.text), ...(w.question ? { question: scrub(w.question) } : {}) }))
+  // a letter or two stand in nearly everything, so so short a quote finds only a message that is just that
+  const short = narrow && !about.split(/\.{3,}|…/).some((part) => letters(part).length >= FEW)
+  const all = short ? safe.filter((w) => letters(w.text) === letters(about)) : about ? safe.filter(matcher(about, { search: true })) : safe
+  if (short && !all.length) refuse(`No message is only "${about}". Give a few more of the words.`)
   const earlier = all.length - 60
   return [
     ...(earlier > 0 ? [`(${earlier} earlier ones are left out: give some of the words to find them)`] : []),
@@ -611,7 +653,7 @@ function brief({ sessionId, now, args = [] }) {
   const last = (own && wordsIn(own, { most: 2 })) || []
   const from = Number(args[0]) > 0 ? now - Number(args[0]) * HOUR : Math.min(now - HOUR, last[0]?.at ?? now - 12 * HOUR)
   const lines = [`In the last ${duration(now - from)}:`]
-  const waits = openCalls(whip).map((c) => `call ${c.n}${c.name ? `, ${quoted(c.name, 60)}` : ''}: ${c.text}`)
+  const waits = openCalls(whip).map((c) => `call ${c.n}${c.name ? `, ${quoted(c.name, 60)}` : ''}: ${c.whole ?? c.text}`)
   for (const { state } of everyRun()) {
     if ((state.updatedAt ?? 0) < from) continue
     const pr = typeof state.pr === 'string' ? state.pr : state.pr?.url
@@ -699,9 +741,9 @@ const COMMANDS = { named, start, stop, look, nudge, mark, settle, call, answer, 
 export const WHIP_COMMANDS = 'start stop brief words nudge settle call clear'
 
 /** Runs one `lcw whip` command: { code, out }. input is what its here-document held. */
-export function whip(command, { sessionId, args = [], input = '', now = Date.now() }) {
+export function whip(command, { sessionId, args = [], input = '', now = Date.now(), cwd = process.cwd() }) {
   if (!Object.hasOwn(COMMANDS, command ?? '')) return { code: 1, out: `lcw whip takes: ${WHIP_COMMANDS}. Nothing was changed.` }
-  try { return { code: 0, out: COMMANDS[command]({ sessionId, args, input, now }) ?? '' } } catch (e) {
+  try { return { code: 0, out: COMMANDS[command]({ sessionId, args, input, now, cwd }) ?? '' } } catch (e) {
     if (e instanceof Refused) return { code: 1, out: e.message }
     throw e
   }

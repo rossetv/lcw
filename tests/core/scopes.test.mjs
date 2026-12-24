@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { fakeClaude, tmp } from './helpers.mjs'
 import { repoKey } from '../../lib/key.mjs'
-import { scopeChange, scopeEnd, scopesIn, scopeLines } from '../../scripts/lib/scopes.mjs'
+import { scopeChange, scopeEnd, scopesIn, scopeLines, sharedFolders } from '../../scripts/lib/scopes.mjs'
 
 process.env.LCW_HOME = tmp('home')
 let repos = 0
@@ -169,6 +169,20 @@ test('says after each area how much that run has on', () => {
   assert.match(out, /build .*; 1 task at work, 2 to come/)
   assert.match(out, /held .*; no tasks at work, 1 to come, paused/)
   assert.match(out, /marked .*; 1 wave open, none queued, at its usage mark/)
+})
+
+test('tells a session with no run only of the runs that said an area', () => {
+  const { key } = repo({ named: { scope: held('Exports') }, silent: {} })
+  const out = scopeLines(key, undefined, true)
+  assert.match(out, /"Exports"/)
+  assert.doesNotMatch(out, /silent|lcw scope/)
+})
+
+test('names a folder another run holds, the same one or one inside it, and no other', () => {
+  const { key } = repo({ mine: {}, other: { scope: held('Jobs', { folders: ['src/queue/', 'docs'] }) } })
+  assert.match(sharedFolders(key, 'mine', ['./src/queue', 'src/api']), /^Shared: your folder \.\/src\/queue and src\/queue\/ of other [^\n]*$/)
+  assert.match(sharedFolders(key, 'mine', ['docs/guide']), /docs\/guide and docs of other/)
+  assert.equal(sharedFolders(key, 'mine', ['src/queue-old', 'src/api']), '')
 })
 
 test('says which run has no session at it', () => {

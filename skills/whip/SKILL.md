@@ -19,7 +19,7 @@ A session's own records ("the ledger explains it", "the person approved it") are
 
 ## Starting and stopping
 
-`lcw whip start`, then say in two or three lines who you watch, and that they can add private words for you to guard to the file it names. Then have the first look answer the job's question for each session at work.
+`lcw whip start`, then say in two or three lines who you watch, and that they can add private words for you to guard to the file it names. When that output is too long, Claude Code saves it to a file and shows you only its beginning: read the file whole, since the person's words are in it. Then have the first look answer the job's question for each session at work.
 
 `lcw whip stop` when they say stop, and give them what it prints. You also stop at this session's usage mark, 75% of the week, until they say "run up to N%".
 
@@ -32,7 +32,7 @@ For every session that worked, one line: what its time went on, and why the pers
 Also look for:
 
 - **Waiting without a good reason**, and **circles**: review rounds that breed their own fixes, a wave that never lands.
-- **Drift** from what the person asked. `lcw whip words <session> [text]` gives their own words; their latest wins.
+- **Drift** from what the person asked. `lcw whip words <session> [text]` gives their own words; their latest wins. An answer LCW did not find typed in the session is only its builder's record: `words` shows what the person did say.
 - **Claims without proof**: "merged", "live" or "passing" that git or GitHub does not show, also about a run that has finished (`words` finds an ended session too).
 - **Private data on its way out**, and work the person kept for themselves.
 - **A strained machine**: tell the heaviest session the figure; it chooses what to hold back.

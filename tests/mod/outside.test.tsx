@@ -23,7 +23,7 @@ const check = (n: number, ago: number, over: object = {}) => ({ n, kind: 'check'
 const TWICE = { checks: [check(1, 3 * HOUR), check(2, HOUR)], points: [point('P1'), point('P2', { again: 'P1', text: 'Stop polishing the import screen.' })], ready: [] }
 const WHIP = json({ session: 'w', pid: 77 })
 
-type World = { files?: Record<string, string>; draft?: string; env?: Record<string, string>; fails?: (argv: string[]) => boolean; on?: (argv: string[], put: (path: string, text: string) => void) => string | void }
+type World = { files?: Record<string, string>; draft?: string; drop?: boolean; env?: Record<string, string>; fails?: (argv: string[]) => boolean; on?: (argv: string[], put: (path: string, text: string) => void) => string | void }
 
 function engine(on: any, w: World = {}) {
   const clock = mock.clock(on, { now: NOW })
@@ -69,7 +69,7 @@ function engine(on: any, w: World = {}) {
     }
     return { value: { exitCode: 0, stdout: '', stderr: '' } }
   })
-  on('prompt.submit', (_: any, e: any) => { did.prompts.push({ text: String(e.text), asUser: e.origin?.asUser }); return { text: e.text } })
+  on('prompt.submit', (_: any, e: any) => { did.prompts.push({ text: String(e.text), asUser: e.origin?.asUser }); return w.drop ? { drop: 'a Stop stands' } : { text: e.text } })
   on('prompt.read', () => ({ value: { text: w.draft ?? '', cursor: 0 } }))
   on('turn.start', (_: any, e: any) => ({ turnId: e.turnId }))
   on('turn.complete', (_: any, e: any) => ({ text: e.answer ?? '' }))
@@ -101,11 +101,18 @@ test('two hours at work ask for a check once, and one that did not start is not 
 })
 
 test('a check asked for before a restart is asked for again only when 20 minutes have gone by', async ($, on) => {
-  const e = engine(on, { files: worked({ ms: 3 * HOUR, triedAt: NOW - 19 * MIN, complaintAt: NOW - 18 * MIN }) })
+  const e = engine(on, { files: worked({ ms: 3 * HOUR, triedAt: NOW - 19 * MIN, complaintAt: NOW - 20 * MIN }) })
   await start($)
   await e.clock.advance(45_000)
   expect(e.calls('outside', 'check').length).toBe(0)
   await e.clock.advance(30_000)
+  expect(e.calls('outside', 'check').length).toBe(1)
+})
+
+test('a complaint made after a check was asked for asks for one without waiting', async ($, on) => {
+  const e = engine(on, { files: worked({ triedAt: NOW - 5 * MIN, complaintAt: NOW - MIN }) })
+  await start($)
+  await e.clock.advance(45_000)
   expect(e.calls('outside', 'check').length).toBe(1)
 })
 
@@ -244,6 +251,26 @@ test('a point made twice is put to the person, and stopping it goes to the sessi
   await band.unmount()
 })
 
+test('a "Stop that work" that does not reach the session is not settled, and the box stays to be pressed again', async ($, on) => {
+  const world: World = { files: { [OUT + '/outside.json']: json(TWICE) }, drop: true }
+  const e = engine(on, world)
+  await start($)
+  const band = await $.ui.mount(BAND)
+  await e.clock.advance(10_000)
+  await band.press({ key: 'banner:saidtwice:stop' })
+  await e.clock.advance(1000)
+  expect(e.calls('outside', 'settle')).toEqual([])
+  await turn($)
+  await band.press({ key: 'banner:saidtwice:stop' })
+  await e.clock.advance(1000)
+  expect(e.calls('outside', 'settle')).toEqual([])
+  world.drop = false
+  await band.press({ key: 'banner:saidtwice:stop' })
+  await e.clock.advance(1000)
+  expect(e.calls('outside', 'settle').length).toBe(1)
+  await band.unmount()
+})
+
 test('with a Whip open, a point made twice is left to it', async ($, on) => {
   const e = engine(on, { files: { '/lcw/whip.json': WHIP, [OUT + '/outside.json']: json(TWICE) } })
   await start($)
@@ -283,6 +310,23 @@ const marked = (argv: string[], put: (path: string, text: string) => void) => {
   put(RUN + '/stuck.json', json({ seen: { [key]: { at: iso(0), lasted: 4 * HOUR } }, marks: [{ key, kind: 'staying', wave: null, text: 'It has been in Build for 4 h.', at: iso(0) }] }))
   return 'It has been in Build for 4 h.\n'
 }
+
+test('a run found wandering is told so, and only then does its card say it was', async ($, on) => {
+  const record = { ...READY, checks: [check(1, 2 * MIN, { ledgerBytes: 1e6, wandering: 'three rewrites of one screen' })],
+    whole: { at: iso(MIN), n: 1, line: 'Day 3: wandering. I told it to finish.', wandering: 'three rewrites of one screen' } }
+  const world: World = { files: { [OUT + '/outside.json']: json(record), [OUT + '/1.reading.md']: READING }, draft: 'half a sent' }
+  const e = engine(on, world)
+  await start($)
+  const band = await $.ui.mount(BAND)
+  const said = () => band.find({ type: 'Text', text: /I told it to finish/ })
+  await e.clock.advance(10_000)
+  expect(await said()).toBeUndefined()
+  world.draft = ''
+  await e.clock.advance(2 * MIN)
+  expect(e.did.prompts[0]!.text).toContain('wandering: three rewrites of one screen')
+  expect(await said()).toBeDefined()
+  await band.unmount()
+})
 
 test('stuck work is looked at once and told to the orchestrator when no Whip is open', async ($, on) => {
   const e = engine(on, { files: LONG, on: marked })
@@ -405,6 +449,22 @@ test('Start the Whip opens it in the repository, and only at the press', async (
   await e.clock.advance(5000)
   expect(opened().length).toBe(1)
   expect(opened()[0]!.at(-1)).toBe(`cd '/repo' && claude "/lcw:whip"`)
+  expect(await offered(band)).toBeUndefined()
+  // no other session offers a second one while this Whip is still opening
+  await e.clock.advance(90_000)
+  expect(JSON.parse(e.files[SHARED]!).claim?.session).toBe('s1')
+  await band.unmount()
+})
+
+test('a Whip opened by hand while the offer shows is not opened a second time', async ($, on) => {
+  const e = engine(on, { files: OLD })
+  await start($)
+  const band = await $.ui.mount(BAND)
+  await e.clock.advance(20_000)
+  e.put('/lcw/whip.json', WHIP)
+  await band.press({ key: 'banner:whipoffer:start' })
+  await e.clock.advance(5000)
+  expect(e.did.runs.filter((a) => a[0] === 'osascript')).toEqual([])
   expect(await offered(band)).toBeUndefined()
   await band.unmount()
 })

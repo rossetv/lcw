@@ -21,9 +21,10 @@ test('a check is due after two hours at work when the ledger has grown', () => {
 
 test('no check is due before the approval, while the run stands still, or when LCW may not run one', () => {
   for (const facts of [
-    { stage: 'Brainstorm' }, { stage: 'Spec' }, { stage: 'Charter' }, { status: 'with-you' },
+    { stage: 'Brainstorm' }, { stage: 'Charter' }, { status: 'with-you' },
     { status: 'paused' }, { status: 'stopped' }, { status: 'finished' }, { atMark: true },
   ]) assert.equal(due(facts), false, JSON.stringify(facts))
+  assert.equal(due({ stage: 'Spec' }), true, 'a Build writes its spec after the approval')
   assert.equal(due({}, { ...STATE, running: { pid: 1, n: 2, at: iso(MIN) } }), false, 'one running')
   assert.equal(due({}, { ...STATE, running: { pid: 1, n: 2, at: iso(2 * HOUR) } }), true, 'a reader long dead does not end the checks')
   assert.equal(due({}, { ...STATE, off: 'Claude Code is too old' }), false)
@@ -33,14 +34,16 @@ test('no check is due before the approval, while the run stands still, or when L
   assert.equal(due({}, many(12, 25 * HOUR)), true)
 })
 
-test('a complaint or a second failure brings the check forward, never within twenty minutes of the last', () => {
+test('a complaint or a second failure brings the check forward, a failure never within twenty minutes of the last', () => {
   const soon = { workedMs: MIN }
   const last = (ago) => ({ checks: [check(ago)] })
   for (const facts of [{ complaint: { at: NOW - MIN } }, { failedTwice: 'the export' }]) {
     assert.equal(due({ ...soon, ...facts }, last(21 * MIN)), true, JSON.stringify(facts))
-    assert.equal(due({ ...soon, ...facts }, last(19 * MIN)), false, 'it waits until then')
+    assert.equal(due({ ...soon, ...facts }, last(19 * MIN)), !!facts.complaint, 'only a complaint does not wait until then')
     assert.equal(due({ ...soon, ...facts }, {}), true)
   }
+  const asked = { checks: [check(19 * MIN, { why: 'the person asked about the work' })] }
+  assert.equal(due({ ...soon, complaint: { at: NOW - MIN } }, asked), false, 'one after a check made for a complaint waits')
   assert.equal(due({ ...soon, failedTwice: 'the export', ledgerBytes: 100 }, last(HOUR)), false, 'nothing is new')
   assert.equal(due({ ...soon, complaint: { at: NOW - 2 * HOUR }, ledgerBytes: 100 }, last(HOUR)), false, 'a complaint already read')
   assert.equal(due({ ...soon, complaint: { at: NOW - MIN }, ledgerBytes: 100 }, last(HOUR)), true, 'the complaint is itself new')

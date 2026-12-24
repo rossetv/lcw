@@ -43,7 +43,7 @@ function world({ shop = {}, notes = {} } = {}) {
   write(whipFile(home), { ...record(), wakeN: 0 })
   return repo
 }
-const run = (command, { args = [], input = '', now = NOON, as = WHIP } = {}) => whip(command, { sessionId: as, args, input, now })
+const run = (command, { args = [], input = '', now = NOON, as = WHIP, cwd } = {}) => whip(command, { sessionId: as, args, input, now, cwd })
 const nudge = (over = {}) => run('nudge', { args: [over.to ?? '22222222', ...(over.harm ? ['harm'] : [])], now: over.now ?? NOON + 20 * MIN, input: over.input ?? `about: ${over.about ?? 'the test lock'}\nexpect: fewer agents in line\n29 of 40 agents wait on one lock.` })
 const says = (to, message, when, summary) => add(log(WHIP), { type: 'assistant', timestamp: at(when), message: { content: [{ type: 'tool_use', id: `s${when}`, name: 'SendMessage', input: { to, message, ...(summary ? { summary } : {}) } }] } })
 const hears = (name, body, when, more = {}) => add(log(WHIP), { type: 'user', timestamp: at(when), origin: { kind: 'peer', from: 'uds:/tmp/cc/1.sock', name, ...more }, message: { content: `Another session sent a message:\n<cross-session-message from="uds:/tmp/cc/1.sock">\n${body}\n</cross-session-message>` } })
@@ -123,13 +123,14 @@ test('harm with no subject given puts none of its words on the phone', () => {
   assert.doesNotMatch(phone, /sk-made|README/)
 })
 
-test('a call keeps a long text whole, and marks a cut and where the rest stands', () => {
+test('a long call is cut for its box, saying where the rest stands, and the brief gives it whole', () => {
   world()
-  const long = `${'The reader said it twice. '.repeat(40)}Stop it, or carry on?`
+  const long = `${'The reader said it twice. '.repeat(20)}Stop it, or carry on?`
   run('call', { args: ['22222222'], input: long })
   assert.equal(calls()[0], long)
-  run('call', { args: ['22222222'], input: 'word '.repeat(500), now: NOON + MIN })
-  assert.ok(calls()[1].length <= 1200)
+  run('call', { args: ['22222222'], input: `${'word '.repeat(500)}last of all`, now: NOON + MIN })
+  assert.match(run('brief', { now: NOON + 2 * MIN }).out, /word last of all/)
+  assert.ok(calls()[1].length <= 700)
   assert.match(calls()[1], /… .*Whip's tab/)
 })
 
@@ -628,4 +629,48 @@ test('what the first look of a start printed as stuck does not wake it again, un
   mark(NOON + 2 * MIN)
   lookAt(3)
   assert.match(wake(), /marks it as stuck or old: "This run has been in Build for 4 h\."/)
+})
+
+test('a wake left waiting stops growing, and names a file that still holds all of it', () => {
+  world()
+  lookAt(1)
+  const nudged = (n) => { write(whipFile(home), { ...record(), nudges: [{ n, name: 'Shop', about: 'x', state: 'failed', why: 'gone' }] }); lookAt(1 + n) }
+  write(nextFile(home), { ...readJson(nextFile(home)), wake: { id: 1, kinds: [], text: `first of all\n${'filler line\n'.repeat(5000)}` } })
+  nudged(1)
+  nudged(2)
+  assert.ok(wake().length < 41_000, String(wake().length))
+  assert.doesNotMatch(wake(), /first of all/)
+  assert.match(wake(), /Nudge 1 [\s\S]*Nudge 2 /)
+  const file = /in (\S+wake\.txt)\)/.exec(wake())[1]
+  assert.match(fs.readFileSync(file, 'utf8'), /^first of all[\s\S]*Nudge 1 [\s\S]*Nudge 2 /)
+})
+
+test('a stuck line in a first look too long to be shown whole wakes it all the same', () => {
+  const since = NOON - 4 * 60 * MIN
+  world({ shop: { createdAt: since, stageSince: since } })
+  write(`${runDir(SHOP)}/stuck.json`, { marks: [{ key: `run:staying:Build:${since}`, kind: 'staying', at: at(NOON), text: 'This run has been in Build for 4 h.' }] })
+  for (const id of [SHOP, NOTES]) for (let i = 0; i < 6; i++) person(id, 'a kite '.repeat(600), NOON - (10 - i) * MIN)
+  run('stop')
+  assert.ok(run('start').out.length > 30_000)
+  assert.match(wake(), /marks it as stuck or old: "This run has been in Build for 4 h\."/)
+})
+
+test('the words of a session are shown with no password, and all of them only inside one\'s own repository', () => {
+  const repo = world()
+  add(log(SHOP), { type: 'user', origin: { kind: 'human' }, cwd: repo, message: { content: 'the login is DB_PASSWORD=made-up-kite-7 for the shed' }, timestamp: at(NOON) })
+  for (const args of [['22222222'], ['22222222', 'the login is']]) {
+    const out = run('words', { args, as: NOTES, cwd: repo }).out
+    assert.match(out, /DB_PASSWORD=\(removed\) for the shed/)
+  }
+  assert.equal(run('words', { args: ['22222222'], as: NOTES, cwd: tmp('elsewhere') }).code, 1)
+  assert.match(run('words', { args: ['22222222', 'for the shed'], as: NOTES, cwd: tmp('elsewhere') }).out, /for the shed/)
+})
+
+test('a quote of a letter or two does not print what the person told the Whip, though a whole short message is found', () => {
+  world()
+  person(WHIP, 'Yes', NOON + MIN)
+  person(WHIP, 'And my holiday is in May, yes', NOON + 2 * MIN)
+  for (const quote of ['e', 'y...y']) assert.equal(run('words', { args: ['whip', quote], as: SHOP }).code, 1, quote)
+  assert.doesNotMatch(run('words', { args: ['whip', 'yes'], as: SHOP }).out, /holiday/)
+  assert.match(run('words', { args: ['whip', 'holiday is'], as: SHOP }).out, /holiday/)
 })

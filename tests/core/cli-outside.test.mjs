@@ -209,7 +209,7 @@ test('stuck records a merge made on GitHub in a sweep of either kind, and LCW me
     const [wave] = t.state().sweep.waves
     assert.deepEqual([wave.merged, wave.status], [true, 'shipped'], prs)
     assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /wave 1 merged/, prs)
-    assert.ok(!gh.calls().some((c) => /^pr (merge|ready)/.test(c)), gh.calls().join('\n'))
+    assert.ok(!gh.calls().some((c) => /^(pr (merge|ready|edit)|api )/.test(c)), gh.calls().join('\n'))
   }
 })
 

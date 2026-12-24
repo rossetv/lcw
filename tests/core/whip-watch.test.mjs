@@ -90,12 +90,13 @@ function world(state = {}, ledger = []) {
 test('the person\'s words are shown whole, and a press is marked, saying so when the question named no price', () => {
   const w = world()
   const long = `Keep it small. ${'and simple '.repeat(100)}end`
-  w.say(typed(long), asked('Rebuild the index?'), asked('Rebuild the cache?', 'about 10 minutes'), reply('I will add a migration first.'))
+  w.say(typed(long), asked('Rebuild the index?'), asked('Rebuild the cache?', 'about 10 minutes'), asked('Rebuild the log?', 'about two hours'), reply('I will add a migration first.'))
   w.read()
   const out = w.part()
   assert.ok(out.includes(`The person said, 12:00: "${long}"`))
   assert.match(out, /The person pressed, 12:00: "Rebuild", on the question "Rebuild the index\?" \(the question showed no price\)/)
   assert.match(out, /on the question "Rebuild the cache\?"\n/)
+  assert.match(out, /on the question "Rebuild the log\?"(\n|$)/)
   assert.doesNotMatch(out, /migration/, 'its own account is left out')
 })
 
@@ -365,7 +366,8 @@ test('an answer the builder typed up is told as its record, a press and words th
   w.say(typed('use the green waxed twine', NOON - MIN), reply('On it.'))
   w.read()
   const out = w.part()
-  assert.match(out, /They answered "use the green waxed twine" to "Which twine\?"/)
+  assert.match(out, /The person said, 11:59: "use the green waxed twine", to the question "Which twine\?"/)
+  assert.equal(out.split('use the green waxed twine').length, 2, 'words typed as an answer are shown once')
   assert.match(out, /They answered \(pressed\) "the white one" to "Which glue\?"/)
   assert.match(out, /They answered \(pressed\) "Blue: one tin" to "Paint them\?"/)
   assert.match(out, /The builder's record of an answer: "the thin paper will do" to "Which paper\?"/)
@@ -376,4 +378,17 @@ test('a session first seen with no run and no folder does not break the look onc
   const w = world()
   w.was.workedAt = NOON
   assert.match(lookPart(w.was, w.s, standing(w.run, w.was, NOON), { agents: 0, active: 0, waiting: 0 }, { root: null, open: true, face: '' }, NOON), /^## "Shop importer" \(s1234567\), no repository: build/)
+})
+
+test('a message is whole in the first look that shows it and shortened after, saying where the whole one is', () => {
+  const w = world()
+  const long = (mark) => `${mark} starts ${'a kite '.repeat(500)}${mark} ends`
+  w.say(typed(long('first')), reply('On it.'))
+  w.read()
+  assert.ok(w.part().includes(long('first')))
+  w.say(typed(long('second'), NOON + MIN), reply('Yes.', NOON + 3 * MIN))
+  w.read()
+  const out = w.part()
+  assert.ok(out.includes(long('second')))
+  assert.match(out, /first starts [a-z ]+ \[\.\.\. \d+ characters left out \.\.\.\] [a-z ]+ first ends".*lcw whip words s1234567/)
 })

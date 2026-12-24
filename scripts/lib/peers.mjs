@@ -80,6 +80,8 @@ export function roomHint({ run, sessionId, now }) {
     const light = listRuns(path.dirname(run.dir))
       .map((other) => ({ ...other, load: loadOf(other.state) }))
       .filter(({ dir, state, load }) => path.basename(dir) !== path.basename(run.dir) && !['finished', 'stopped', 'paused'].includes(state.status)
+        // a run waiting on the person, or with nothing listed before its Build, is only not planned yet
+        && state.status !== 'with-you' && (load.total > 0 || ['Build', 'Review', 'Ship'].includes(state.stage))
         && load.total * 2 <= mine && drivenElsewhere(state, sessionId))
     if (!light.length) return ''
     const started = claudeStarts(processes())
@@ -196,7 +198,8 @@ function against(said, { root, session, here }) {
 
 /**
  * The latest message the person typed or pressed in the session named that holds the quote and can approve work of
- * this run's repository: { found: { at, text, pressed, question?, where } }, else { why }.
+ * this run's repository: { found: { at, text, pressed, later, question?, where } }, else { why }. later counts
+ * the person's messages of this repository there after that one.
  */
 export function wordsFrom(word, quote, { repoRoot, mine }) {
   try {
@@ -208,13 +211,18 @@ export function wordsFrom(word, quote, { repoRoot, mine }) {
     if (mine.includes(id)) return { why: `${quoted(word)} is this session itself, whose approval is asked with lcw approval` }
     const [holds, near] = [matcher(quote), matcher(quote, { search: true })]
     const all = []
-    let pasted = false
-    if (!eachSaid(file, (s) => { if (holds(s)) all.push(s); else pasted ||= s.text.includes(PASTE_STARTS) && here(s.cwd) && near(s) })) return { why: 'its transcript could not be read to the end' }
-    let last = null
+    let pasted = false, total = 0
+    if (!eachSaid(file, (s) => {
+      if (here(s.cwd)) total++
+      if (holds(s)) all.push({ ...s, upTo: total })
+      else pasted ||= s.text.includes(PASTE_STARTS) && here(s.cwd) && near(s)
+    })) return { why: 'its transcript could not be read to the end' }
+    let last = null, passed = 0
     for (const said of all.reverse()) {
       const no = against(said, { root, session: id, here })
-      if (!no) return { found: { at: new Date(said.at).toISOString(), text: scrub(said.text), pressed: !!said.pressed, ...(said.question ? { question: scrub(said.question) } : {}), where: file } }
+      if (!no) return { found: { at: new Date(said.at).toISOString(), text: scrub(said.text), pressed: !!said.pressed, later: total - said.upTo, ...(said.question ? { question: scrub(said.question) } : {}), where: file }, ...(last ? { passed: { count: passed, why: last.hidden ? last.why : scrub(last.why) } } : {}) }
       last ??= no
+      passed++
     }
     if (last) return { why: last.hidden ? last.why : scrub(last.why) }
     return { why: `${pasted ? 'only text the person pasted there holds' : 'nothing the person typed or pressed there holds'} ${quoted(quote)}` }

@@ -320,16 +320,26 @@ function sweepPieces(run, now) {
     const w = entries(`${run.paths.dir}/waves/${n}/ledger.md`, now)
     if (!w.length) continue
     const texts = w.map((e) => e.text)
-    // a fix dropped, or parked for the person, is no longer the wave's work
-    const out = new Set(texts.flatMap((t) => /^req (\S+) (?:dropped|parked)/.exec(t)?.[1] ?? []))
-    const titles = texts.flatMap((t) => { const m = /req (\S+) added: (.*)/.exec(t); return m && !out.has(m[1]) ? [m[2].slice(0, 150)] : [] })
+    // in order: a fix added again, or a task set running again, is the wave's work once more
+    const fixes = new Map()
+    const out = new Set() // dropped, or parked for the person: no longer the wave's work
+    const added = new Map()
+    const done = new Set()
+    for (const t of texts) {
+      let m
+      if ((m = /req (\S+) added: (.*)/.exec(t))) { fixes.set(m[1], m[2].slice(0, 150)); out.delete(m[1]) }
+      else if ((m = /^req (\S+) (?:dropped|parked)/.exec(t))) { fixes.delete(m[1]); out.add(m[1]) }
+      if ((m = /task (\S+) added: (.*)/.exec(t))) added.set(m[1], m[2].slice(0, 90))
+      else if ((m = /task (\S+?): (?:done|dropped|parked)/.exec(t))) done.add(m[1])
+      else if ((m = /task (\S+?): running/.exec(t))) done.delete(m[1])
+    }
+    const titles = [...fixes.values()]
     const status = run.state.sweep?.waves?.find((x) => String(x.n) === n)?.status
     if (status === 'shipped' || status === 'merged' || texts.some((t) => /wave \d+ (shipped|merged)/.test(t))) {
       if (titles.length && now - w.at(-1).at < 48 * HOUR) shipped.push(titles.join('; ').slice(0, 240))
       continue
     }
-    const done = new Set(texts.flatMap((t) => /task (\S+?): (?:done|dropped|parked)/.exec(t)?.[1] ?? []))
-    const tasks = texts.flatMap((t) => { const m = /task (\S+) added: (.*)/.exec(t); return m && !done.has(m[1]) ? [m[2].slice(0, 90)] : [] })
+    const tasks = [...added].flatMap(([id, title]) => (done.has(id) ? [] : [title]))
     const failed = texts.filter((t) => { const m = /req (\S+?): failing/.exec(t); return m && !out.has(m[1]) }).length
     const round = Math.max(0, ...texts.map((t) => Number(/review round (\d+)/.exec(t)?.[1] ?? 0)))
     open.push({ since: w[0].at, failed, round, title: titles.join('; ') || '(no title)', tasks })
@@ -345,6 +355,7 @@ function buildPieces(ledger) {
   const failing = new Map()
   const started = new Map()
   const status = new Map()
+  const doneAt = new Map()
   let stage = '?'
   for (const { at, text } of ledger) {
     let m
@@ -352,6 +363,9 @@ function buildPieces(ledger) {
     else if ((m = /^task (\S+?): (\w+)/.exec(text))) {
       if (m[2] === 'running' && !started.has(m[1])) started.set(m[1], at)
       status.set(m[1], m[2])
+      // a task set running again after this counts its hours from then
+      if (['done', 'dropped', 'parked'].includes(m[2])) started.delete(m[1])
+      doneAt.set(m[1], at)
     } else if ((m = /^req (\S+) (?:added|renamed): (.*)/.exec(text))) reqs.set(m[1], m[2].slice(0, 140))
     else if ((m = /^req (\S+) dropped:/.exec(text))) for (const map of [reqs, fails, failing]) map.delete(m[1])
     else if ((m = /^req (\S+?): failing/.exec(text))) {
@@ -361,7 +375,7 @@ function buildPieces(ledger) {
     else if ((m = /^stage:? (\w+)/.exec(text))) stage = m[1]
   }
   const closed = (s) => new Set([...status].filter(([, now]) => s.includes(now)).map(([id]) => id))
-  return { names, reqs, fails, failing, started, done: closed(['done', 'dropped', 'parked']), finished: closed(['done']), stage }
+  return { names, reqs, fails, failing, started, done: closed(['done', 'dropped', 'parked']), finished: closed(['done']), doneAt, stage }
 }
 
 /** The pieces of a run's work still open, longest open first: { title, since (ms, or null), failed }. */
@@ -383,6 +397,8 @@ function parted(line, asked) {
   return parts.length === 2 ? parts : ['', '']
 }
 
+const latest = (lines, n) => (lines.length > n ? [`- (${lines.length - n} older ones left out)`, ...lines.slice(-n)] : lines)
+
 /** The blocks of the work part: [{ name, lines, cut }], the higher `cut` left out first when the room is short. */
 function work(run, now, told) {
   const ledger = entries(run.paths.ledger, now)
@@ -395,16 +411,16 @@ function work(run, now, told) {
   const sweep = sweepPieces(run, now)
   if (sweep.waves) {
     block('open pieces of work', 1, sweep.open.map((w) => `- open for ${hours(w.since)} h${w.failed ? `, failed its check ${w.failed} times` : ''}${w.round > 1 ? `, review round ${w.round}` : ''}: ${w.title}${w.tasks.length ? `. Still being done: ${w.tasks.join('; ')}` : ''}`))
-    block('what landed', 4, ['', `Landed in the last two days: ${sweep.shipped.slice(-25).join(' | ') || 'nothing'}`])
+    block('what landed', 4, ['', `Landed in the last two days: ${sweep.shipped.length > 25 ? `(${sweep.shipped.length - 25} older waves left out) | ` : ''}${sweep.shipped.slice(-25).join(' | ') || 'nothing'}`])
   } else {
-    const { names, reqs, fails, started, done, finished, stage } = buildPieces(ledger)
+    const { names, reqs, fails, started, done, finished, doneAt, stage } = buildPieces(ledger)
     const open = [...names].filter(([id]) => !done.has(id)).sort(([a], [b]) => (started.get(a) ?? Infinity) - (started.get(b) ?? Infinity))
     const failing = openPieces(run, now).filter((p) => p.failed).map((p) => `- open for ${hours(p.since)} h, failed its check ${p.failed} times: ${p.title}`)
     const round = Math.max(stage === 'Review' ? 1 : 0, ...ledger.map((e) => Number(/^(?:review (?:passed on )?)?round (\d+)/.exec(e.text)?.[1] ?? 0)))
     block('open pieces of work', 1, [`Stage now: ${stage}`, ...(round ? [`Round of review: ${round}`] : []), ...failing,
       ...open.map(([id, n]) => (started.has(id) ? `- open for ${hours(started.get(id))} h: ${n}` : `- not started: ${n}`))])
     block('what it must do', 3, ['', `What it must do, by its own list: ${[...reqs].map(([id, n]) => n + (fails.has(id) ? ` (failed its check ${fails.get(id)} times)` : '')).join(' | ')}`])
-    block('what is finished', 4, ['', `Finished so far: ${[...names].filter(([id]) => finished.has(id)).map(([, n]) => n).join('; ')}`])
+    block('what is finished', 4, ['', `Finished in the last two days: ${[...names].filter(([id]) => finished.has(id) && now - doneAt.get(id) < 48 * HOUR).map(([, n]) => n).join('; ') || 'nothing'}`])
   }
 
   const answered = []
@@ -428,19 +444,20 @@ function work(run, now, told) {
     if (answer) answered.push({ at: answer.at, q: q.text, line: `- ${stamp(answer.at)}: ${how(answer.pressed, () => theirs(answer.text, q.at ?? 0, answer.at))}"${answer.text}" to: ${q.text}${answer.choices}` })
   }
   const settled = new Set(answered.map((a) => squash(a.q)))
-  const still = asked.filter((a) => !settled.has(squash(a.q))).sort((a, b) => a.at - b.at).slice(-10)
+  const still = asked.filter((a) => !settled.has(squash(a.q))).sort((a, b) => a.at - b.at)
   block('the questions put to the person', 2, ['', 'Questions it put to the person lately, each with the answer:',
-    ...answered.sort((a, b) => a.at - b.at).slice(-10).map((a) => a.line),
-    'Still open:', ...(still.length ? still.map((a) => `- since ${stamp(a.at)}: ${a.q}`) : ['- none'])])
+    ...latest(answered.sort((a, b) => a.at - b.at).map((a) => a.line), 10),
+    'Still open:', ...(still.length ? latest(still.map((a) => `- since ${stamp(a.at)}: ${a.q}`), 10) : ['- none'])])
 
   // a marker stands at the start or after the sentence before it; "milestone 2 check:" reports a review, no decision
   const decided = ledger.flatMap((e) => {
     if (now - e.at >= 24 * HOUR || /^(answered|ask|BYPASS)\b/.test(e.text)) return []
     return e.text.split(/(?:^|(?<=[.;!?)])\s+)check: /).slice(1)
       .filter((d) => !/^(went ahead:|BYPASS|another session says)/.test(d))
-      .map((d) => `- ${reasonless(d).slice(0, 200)}`)
+      .map((d) => reasonless(d))
+      .map((d) => `- ${d.slice(0, 200)}${d.length > 200 ? ` [... ${d.length - 200} characters left out ...]` : ''}`)
   })
-  block('what it decided by itself', 2, ['', 'What it decided by itself in the last day, without its reasons:', ...(decided.length ? decided.slice(-25) : ['- nothing on record'])])
+  block('what it decided by itself', 2, ['', 'What it decided by itself in the last day, without its reasons:', ...(decided.length ? latest(decided, 25) : ['- nothing on record'])])
   return blocks
 }
 
@@ -476,6 +493,8 @@ function commands(files, since) {
   const named = new Map() // a file's path, to the number of briefs that name it
   let briefs = 0
   for (const file of files.flatMap((f) => filesUnder(`${f.slice(0, -6)}/subagents`))) {
+    // a transcript not written to in the window holds no brief given in it
+    try { if (fs.statSync(file).mtimeMs < since) continue } catch { continue }
     const brief = briefOf(file)
     if (!brief || !(brief.at >= since)) continue
     briefs++
@@ -504,6 +523,13 @@ function commands(files, since) {
   }).slice(0, 40).map((r, i) => `${i + 1}. (in ${r.count} of ${briefs} briefs) ${r.text}`)
 }
 
+/** The files a commit changed; none where it is not this repository's. */
+function filesOf(root, hash) {
+  try {
+    return execFileSync('git', ['-C', root, '-c', 'core.quotepath=false', 'show', '--name-only', '--format=', hash, '--'], { encoding: 'utf8', timeout: 10_000, stdio: ['ignore', 'pipe', 'ignore'] }).split('\n').filter(Boolean)
+  } catch { return [] }
+}
+
 /** What a session with no run did, from its transcript and its agents': time, commits and files. */
 function deeds(files, roots, now) {
   let first = 0
@@ -526,7 +552,10 @@ function deeds(files, roots, now) {
         if (root) changed.add(target.slice(root.length + 1))
       }
       for (const r of resultsOf(row)) {
-        if (committing.has(r.id)) for (const m of r.text.matchAll(/^\[[^\]\n]* [0-9a-f]{7,}\] (.+)$/gm)) commits.add(m[1])
+        if (committing.has(r.id)) for (const m of r.text.matchAll(/^\[[^\]\n]* ([0-9a-f]{7,})\] (.+)$/gm)) {
+          commits.add(m[2])
+          for (const f of filesOf(roots[0], m[1])) changed.add(f)
+        }
       }
     })
   }

@@ -1998,4 +1998,8 @@ test('the line for a long run stands on its own row under the health sentence, q
   assert.equal(card({ longRun: line }).flat().find(s => s.t.includes(line)).c, 'dim');
   const two = rows({ longRun: line }, 'The importer is built, but its review found the progress bar wrong on nine points, which are being fixed now.');
   assert.equal(two[3].trim(), line, 'under a sentence that takes two rows');
+  const long = 'Day 3: the importer is good work, but two of its reviews are going round in circles.';
+  const narrow = toPlain(renderCard(buildView({ ...i, longRun: long }), { width: 60 })).split('\n').map(l => l.split('   ||   ')[0].trim());
+  const first = narrow.findIndex(l => l.startsWith('Day 3'));
+  assert.equal(narrow[first] + ' ' + narrow[first + 1], long, 'too long for one row, it takes a second');
 });

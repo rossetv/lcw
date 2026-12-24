@@ -208,6 +208,14 @@ test('offers no room that is not there: a gone session, a paused or marked run, 
   assert.notEqual(hint(free.run, { tasks: tasks(3) }), '')
 })
 
+test('names no run that is waiting on the person or has not yet planned its work', () => {
+  const { run } = repo(
+    ['asking', { driver: 'other', status: 'with-you' }],
+    ['planning', { driver: 'third', stage: 'Plan' }],
+  )
+  assert.equal(hint(run, { tasks: tasks(6) }), '')
+})
+
 test('says it at most once in half an hour', () => {
   const { run } = repo(['free', { driver: 'other' }])
   assert.notEqual(hint(run, { sweep: waves(1, 2) }), '')

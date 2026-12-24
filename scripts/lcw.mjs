@@ -27,7 +27,7 @@ import { isOpenWave } from '../lib/banner.mjs'
 import { noteQuotaSession, readSessionQuota, quotaUsage, quotaLine, sessionBilling } from './lib/quota-session.mjs'
 
 import * as outside from './lib/outside.mjs'
-import { scopeChange, scopeEnd, scopeLines, areaSaid, sessionNames, quoted, shellWord } from './lib/scopes.mjs'
+import { scopeChange, scopeEnd, scopeLines, sharedFolders, areaSaid, sessionNames, quoted, shellWord } from './lib/scopes.mjs'
 import { nameSession } from './lib/names.mjs'
 import { look } from './lib/stuck.mjs'
 import { others } from './lib/whip-watch.mjs'
@@ -180,14 +180,17 @@ const offerRoom = (run) => {
 function approvedElsewhere(run) {
   const quote = rest.join(' ').trim()
   if (!quote) fail('Usage: lcw approval --from <session> "<some of the person\'s words>" [--for "<the share of the work, as you understand it>"]')
-  const { found, why } = wordsFrom(flags.from, quote, { repoRoot: run.state.repoRoot, mine: [sessionId, run.state.driver].filter(Boolean) })
+  const { found, why, passed: skipped } = wordsFrom(flags.from, quote, { repoRoot: run.state.repoRoot, mine: [sessionId, run.state.driver].filter(Boolean) })
   if (!found) fail(`approval not taken: ${why}. Nothing was recorded. Ask the person (lcw approval).`)
   const share = String(flags.for ?? '').replace(/\s+/g, ' ').trim()
-  const said = { ...found, text: around(found.text, quote) }
+  const { later, ...words } = found
+  const said = { ...words, text: around(found.text, quote) }
   const where = `${said.pressed ? 'pressed' : 'typed'} in another session`
   const shown = [`${said.at.slice(0, 16).replace('T', ' ')} UTC, ${where}:`,
     ...said.text.split('\n').map((line) => `  > ${line}`),
-    ...(said.question ? [`  to the question: ${quoted(said.question, Infinity)}`] : [])]
+    ...(said.question ? [`  to the question: ${quoted(said.question, Infinity)}`] : []),
+    ...(later ? [`After it they typed or pressed ${later} more there, not shown here: one of them may take this back or change it, so if in doubt ask them (lcw approval).`] : []),
+    ...(skipped ? [`Newer messages of theirs holding these words were passed over (${skipped.count}), so this may be about something else. The newest of them: ${skipped.why}.`] : [])]
   if (!share) {
     return out(`the person's words of ${shown[0]}`, ...shown.slice(1), 'Nothing is recorded yet.',
       `If these words cover this work: lcw approval --from ${shellWord(flags.from)} ${shellWord(quote)} --for "<the share, as you understand it>"`,
@@ -2642,15 +2645,18 @@ async function checkNow({ another, ...who }) {
   out(said, '', outside.show(who))
 }
 
-/** Records, as `lcw merge <wave> --pr <pr>` would, a merge the look found on GitHub, and says what that says. */
+/** Records a merge the look found on GitHub. Nobody asked for that look, so it retargets no pull request and deletes no branch. */
 function recordMerge(run, { wave, pr }) {
   try {
     withLock(run.dir, () => {
       run.state = loadState(run.paths)
       held = run
-      rest = [String(wave)]
       flags.pr = String(pr)
-      commands.merge()
+      const w = sweepOnly(run)
+      const landed = w.waves.find((x) => x.n === wave && !x.merged)
+      if (!landed) return
+      recordLanded(run, w, landed)
+      if (w.prs === 'merged') out(`The remote branch ${landed.branch} is left; a pull request based on it has to be moved onto the target branch by hand (gh pr edit <number> --base <branch>).`)
     })
   } catch (e) {
     out(`wave ${wave}: GitHub shows #${pr} merged, and it could not be recorded: ${e.message}`)
@@ -2706,7 +2712,8 @@ Object.assign(commands, {
     const c = done ? scopeEnd() : scopeChange({ area, folders: flags.folders, with: flags.with })
     let dropped = ''
     change(run, c.note, (s) => { dropped = c.apply(s) })
-    out(...[c.note, dropped, !done && scopeLines(repoKey(run.state.repoRoot), run.state.id)].filter(Boolean))
+    const key = repoKey(run.state.repoRoot)
+    out(...[c.note, dropped, !done && scopeLines(key, run.state.id), !done && sharedFolders(key, run.state.id, run.state.scope.folders)].filter(Boolean))
   },
 
   // one line or nothing, and never a failure: the mod runs it unasked

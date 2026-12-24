@@ -147,3 +147,10 @@ test('a failing rename is tried again after 20 minutes', SLOW, async ($, on) => 
   await pass(e.clock, 2)
   expect(e.did.asked).toBe(2)
 })
+
+test('a run waiting on the person is named too', async ($, on) => {
+  const e = engine(on, { run: { status: 'with-you' } })
+  await start($)
+  await e.clock.advance(MIN)
+  expect(e.did.renames).toEqual(['Shop: Luke'])
+})

@@ -144,9 +144,8 @@ test('every session start, and one whose input cannot be read, says the other se
     assert.ok(at > 0 && (command < 0 || at < command), input)
     assert.match(out, /never by itself the user's yes/, input)
     assert.match(out, /typed or pressed[\s\S]*lcw whip words <session>[\s\S]*do not ask again/, input)
-    assert.match(out, /offer[^.]*unasked[^.]*this repository/, input)
-    assert.match(out, /Your agents may write to another session when it helps/, input)
-    assert.match(out, /while each message brings something new/, input)
+    assert.match(out, /your agents may too/, input)
+    assert.match(out, /"Colleagues" in the lcw:lcw skill/, input)
     assert.match(out, /human name[\s\S]*"Luke here"[\s\S]*call others by theirs/, input)
     assert.match(out, /how sure you are[\s\S]*never a private label/, input)
     assert.doesNotMatch(out, /One message|Answer one only|do not write to other sessions/, input)
@@ -493,6 +492,18 @@ test('session start leaves a live process id in the old session\'s file alone', 
     await hookIn(START_HOOK, { home, cwd: repo, env: { CLAUDE_PID: '4242' }, input: JSON.stringify({ session_id: 'old', transcript_path: '/x/new.jsonl', cwd: repo }) })
     assert.equal(readJson(`${home}/sessions/old.json`).claudePid, claude.pid)
     assert.equal(readJson(`${home}/sessions/new.json`).claudePid, 4242)
+  } finally { claude.kill() }
+})
+
+test('session start takes over a record whose pid a new process has since been given', { skip: process.platform === 'win32' }, async () => {
+  const home = tmp('home')
+  const repo = makeRepo()
+  const claude = fakeClaude()
+  try {
+    fs.mkdirSync(`${home}/sessions`)
+    fs.writeFileSync(`${home}/sessions/a.json`, JSON.stringify({ claudePid: claude.pid, claudeStart: 'an earlier one' }))
+    await hookIn(START_HOOK, { home, cwd: repo, env: { CLAUDE_PID: '4242' }, input: JSON.stringify({ session_id: 'a', cwd: repo }) })
+    assert.equal(readJson(`${home}/sessions/a.json`).claudePid, 4242)
   } finally { claude.kill() }
 })
 

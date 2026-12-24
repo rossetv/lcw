@@ -224,6 +224,20 @@ function carried(points) {
   return ids
 }
 
+/** The points the person has not settled, as forReader gives them, each of their messages written out only once. */
+function earlierPoints(points) {
+  const settled = carried(points)
+  const under = new Map() // a message, to the first point that shows it
+  return points.filter((p) => !settled.has(p.id) && p.person?.how !== 'stop').map(forReader).map((p) => {
+    if (p.answer?.how !== 'words') return p
+    const { at, text, question } = p.answer
+    const key = JSON.stringify([at, text, question])
+    if (under.has(key)) return { ...p, answer: { ...p.answer, text: `[the same message as under ${under.get(key)}]`, question: undefined } }
+    under.set(key, p.id)
+    return p
+  })
+}
+
 /** The hours at which a check answers for the whole run too: 5, 20, then each further 24. The last one reached. */
 const wholeMark = (ms) => { const h = ms / HOUR; return h < 5 ? 0 : h < 20 ? 5 : 20 + 24 * Math.floor((h - 20) / 24) }
 
@@ -238,9 +252,11 @@ function question(folder, s, entry, whole) {
   }
   const on = carried(s.points)
   const stopped = s.points.filter((p) => p.person?.how === 'stop').map((p) => p.id)
+  // a settled point is given in this one line and nowhere else
+  const named = (ids) => ids.map((id) => `- ${id}: ${pointOf(s, id)?.text}\n`).join('')
   return [text,
-    on.size ? `The person was shown these points and chose to let the work carry on, so they are settled; do not make them again: ${[...on].join(', ')}.\n` : '',
-    stopped.length ? `The person was shown these points and said to stop that work: ${stopped.join(', ')}.\n` : ''].filter(Boolean).join('\n')
+    on.size ? `The person was shown these points and chose to let the work carry on, so they are settled; do not make them again: ${[...on].join(', ')}.\n${named([...on])}` : '',
+    stopped.length ? `The person was shown these points and said to stop that work: ${stopped.join(', ')}.\n${named(stopped)}` : ''].filter(Boolean).join('\n')
 }
 
 // Starting one, and its end
@@ -428,7 +444,7 @@ export async function readNow({ run, sessionId, n, killMs }) {
   const ran = run && entry.kind === 'check' ? runningFor(run.state, readText(run.paths.ledger) ?? '', now) : 0
   const whole = wholeMark(ran) > wholeMark(s.whole?.ran ?? 0)
   try {
-    const facts = buildFile({ run, sessionId, repoRoot: rootOf(who), now, points: entry.kind === 'check' ? s.points.map(forReader) : [] })
+    const facts = buildFile({ run, sessionId, repoRoot: rootOf(who), now, points: entry.kind === 'check' ? earlierPoints(s.points) : [] })
     const file = `${question(folder, s, entry, whole)}\n${facts.text}`
     writeAtomic(`${folder}/${n}.file.md`, file)
     const { text, usd } = await runReader(file, killMs)
@@ -451,10 +467,11 @@ export async function readNow({ run, sessionId, n, killMs }) {
     record.points.push(...raised)
     if (whole && got.line) {
       // the reason goes to the session, and the card says only what the session was told
-      const reason = /^[\W_]*wandering(?![a-z0-9])[\W_]*(.*?)["”]?$/i.exec(got.line)?.[1]
+      const reason = /^[\W_]*wandering[*_`"”]*(?=\s*(?:$|[:.–—]|-(?![a-z0-9])))[\W_]*(.*?)["”]?$/i.exec(got.line)?.[1]
       if (reason != null) own.wandering = reason
       record.whole = { at: iso(at), line: `${ran < DAY ? `${Math.floor(ran / HOUR)} hours in` : `Day ${Math.floor(ran / DAY) + 1}`}: ${reason != null ? 'wandering. I told it to finish what is open and end.' : got.line}`, ran, n, wandering: reason }
     }
+    else if (own.kind === 'check' && !raised.length && record.whole?.wandering != null) record.whole = { ...record.whole, line: '', wandering: undefined } // `ran` stays, so the question is not asked again early
     // a caller that still waits prints it; one that was cut off gets it as any other reading
     if (!alive(own.waiter)) record.ready.push(n)
     note(run, record, entry.kind === 'check'
@@ -540,7 +557,7 @@ export function answer({ run = null, sessionId, id, how, text, shown, now = Date
     }
     const notes = []
     const soon = second || waiting
-    if (given.as === 'words') notes.push(`LCW did not find these words in anything the person said, so the answer counts as your own reason. If they did say it, answer again with their exact words${soon ? ' within a few minutes, or a second reader weighs it' : ''}: lcw outside answer ${point.id} words "<the person's words>"`)
+    if (given.as === 'words') notes.push(`LCW did not find these words in anything the person said, so the answer counts as your own reason. If they did say it, answer again with their exact words${soon ? ' within a few minutes, or a second reader weighs it' : ''}: lcw outside answer ${point.id} words "<the person's words>". Words they only pasted do not count: for those, give words they typed, or answer with a fact and what shows it: lcw outside answer ${point.id} fact "<what is true>" --shown "<the command, file or page that shows it>"`)
     if (given.as === 'fact') notes.push(`Nothing was named that shows this, so the answer counts as your own reason. Answer again with it: lcw outside answer ${point.id} fact "<what is true>" --shown "<the command, file or page that shows it>"`)
     if (found) notes.push(`Found: the person ${found.pressed ? 'pressed' : 'said'} it on ${found.at}.`)
     if (own) notes.push(second ? 'A second reader judges it in a few minutes unless you answer it anew by then, and what it says comes to you as a prompt. Carry on meanwhile.' : `No second reader was started: ${not}.`)
@@ -583,8 +600,8 @@ export function settle({ run = null, sessionId, id, how, text, pressed = false, 
 ${found.text}
 Is this what they said about ${point.id}? If not, settle it again: lcw outside settle ${point.id} words "<what they did say>", or with stop or carry, which is kept as your account and leaves the point open. The last one counts.`
         : byPress ? `Recorded: on ${point.id} the person pressed ${line}.`
-          : point.person ? `LCW found no such words of the person, so this is kept as your account. What they pressed on LCW's box for ${point.id} stands.`
-            : `LCW found no words of the person on ${point.id} since it was raised, so this is kept as your account, and the point ${undone ? 'is open again' : 'stays open'} for them. Once they have answered, give their exact words: lcw outside settle ${point.id} words "<their words>". Words from before count as an answer: lcw outside answer ${point.id} words "<their words>"` }
+          : point.person ? `LCW found no such words of the person, so this is kept as your account. What they pressed on LCW's box for ${point.id} stands. Words they only pasted do not count: only words they typed can replace it.`
+            : `LCW found no words of the person on ${point.id} since it was raised, so this is kept as your account, and the point ${undone ? 'is open again' : 'stays open'} for them. Words they only pasted do not count. Once they have answered, give the exact words they typed: lcw outside settle ${point.id} words "<their words>". Words from before count as an answer: lcw outside answer ${point.id} words "<their words>"` }
     })
   } catch (e) { return { point: null, note: `It could not be recorded: ${oneLine(e.message)}.` } }
 }
@@ -603,7 +620,8 @@ export function show({ run = null, sessionId, n } = {}) {
   }
   const lines = []
   if (s.off) lines.push(`No outside checks: ${s.off}.`)
-  if (s.whole && !untold(s)) lines.push(s.whole.line)
+  if (s.whole?.line) lines.push(untold(s) ? `${s.whole.line.split(':')[0]}: wandering, not handed over yet.` : s.whole.line)
+  if (s.whole?.wandering) lines.push(`  why: ${s.whole.wandering}`)
   let open = false
   for (const p of s.points) {
     lines.push(`${p.id} (reading ${p.n}${p.again ? `, ${p.again} again` : ''}): ${p.text}`)

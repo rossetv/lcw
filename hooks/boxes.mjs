@@ -283,6 +283,7 @@ export function discussPrompt(root, cleanup, cleanupPath) {
  *   its output said in a toast, and the box stays;
  * - working: said at once, for steps that can take minutes: they run after the press has returned, since a press is given ten seconds;
  * - prompt: submitted ({ text, asUser, consent }), whatever is typed in the prompt, which stays there; when it cannot be, the box stays and the person is told; consent marks the person's own reply;
+ * - sendFirst: the steps run only once the prompt has gone, so that one which did not leaves the box to be pressed again;
  * - owe: a prompt that carries the run on, sent until it goes through (the steps have already changed the run);
  * - notices: written into notices.json (the machine's "never again" choices);
  * - fill: the ask number Answer now (an ask's Other) puts in the prompt;
@@ -310,10 +311,8 @@ export function pressPlan(banner, option, facts, ctx) {
       const steps = [lcw('outside', 'settle', banner.pointId, option, '--pressed')]
       if (option === 'carry') return { steps, toast: 'Carrying on. That point is not raised again.', dismiss: true }
       const text = `Stop that work. An outside check has said this twice (${banner.pointId}): ${quote(facts.saidTwice.text)} Stop it now, and tell me what you stopped.`
-      return {
-        steps, prompt: { text, asUser: true, consent: `Pressed "Stop that work" on LCW's box` },
-        promptFailed: 'LCW recorded it but could not send your reply. Type "stop that work" and press Enter.', dismiss: true,
-      }
+      // recording it takes the box away, so that waits until the session has the words
+      return { steps, sendFirst: true, prompt: { text, asUser: true, consent: `Pressed "Stop that work" on LCW's box` }, dismiss: true }
     }
     case 'proxyquota':
       if (option === 'setup' && !facts?.proxyQuota?.canSetup) return { toast: 'Wait until this session is idle, below its mark and no run is active, then press setup again.' }

@@ -149,6 +149,23 @@ test('the next reader is given earlier points with the words or fact that answer
   assert.doesNotMatch(w.file(n), /BUILDER SAYS/)
 })
 
+test('the next reader is given each message of the person once, and a settled point in one line', async () => {
+  const w = world()
+  const message = 'keep the long tails and leave the glue, both fly better'
+  w.typed(message)
+  await w.reading('POINT: Drop the tails.\nPOINT: Drop the glue.\nPOINT: Drop the paint.')
+  answer({ ...w.who, id: 'P1', how: 'words', text: 'keep the long tails' })
+  answer({ ...w.who, id: 'P2', how: 'words', text: 'leave the glue, both' })
+  settle({ ...w.who, id: 'P3', how: 'carry', pressed: true })
+  await w.reading('Fine.')
+  const file = w.file(2)
+  const earlier = file.slice(file.indexOf('# Points an earlier'))
+  assert.equal(earlier.split(message).length, 2)
+  assert.match(earlier, /P2 .*Drop the glue\.\n.*same message as under P1/)
+  assert.doesNotMatch(earlier, /P3/)
+  assert.match(file, /do not make them again: P3\.\n- P3: Drop the paint\./)
+})
+
 test('a point made again says of which one, and one the person let carry on is not raised again', async () => {
   const w = world()
   await w.reading('POINT: Drop the glue.')

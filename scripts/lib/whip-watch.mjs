@@ -50,6 +50,9 @@ export function bothEnds(text, most) {
 // characters of one message in the look: the person's latest to a session, and any other of theirs
 const LATEST = 10_000
 const SAID = 4000
+// once a look has shown them: the Whip starts clean, so enough stays to judge the work by
+const LATEST_SHOWN = 2000
+const SAID_SHOWN = 1000
 const theirs = (text, most = SAID) => quoted(bothEnds(text, most), Infinity)
 
 function transcriptOf(ids) {
@@ -447,8 +450,8 @@ const outsideOf = (s) => {
   try { return readJson(`${placeOf({ run: s.run, sessionId: s.id })}/outside.json`) ?? {} } catch { return {} }
 }
 
-const HOW = { acted: 'it says it acted', words: 'with the person\'s words', fact: 'with a fact', own: 'with a reason of its own' }
-const answered = (a) => (a ? `It answered ${HOW[a.how] ?? ''}: ${a.how === 'words' ? theirs(a.text) : quoted(a.text, 300)}` : 'It has not answered')
+const HOW = { acted: 'It says it acted', words: 'It answered with the person\'s words', fact: 'It answered with a fact', own: 'It answered with a reason of its own' }
+const answered = (a) => (a ? `${HOW[a.how] ?? 'It answered'}: ${a.how === 'words' ? theirs(a.text) : quoted(a.text, 300)}` : 'It has not answered')
 
 /** A point an outside reader made again that the person never settled, in words for the Whip: { id, text }, or null. */
 function twiceSaid(s) {
@@ -490,17 +493,17 @@ function outsideLines(was, s, pieces, now) {
 }
 
 // whether a question, with its choices, put a time or a cost before the person
-const PRICE = /\b\d+(?:[.,]\d+)?\s*(?:s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?)\b|\b(?:an?|half an|a few)\s+(?:minute|hour|day|week)s?\b|[$£€]\s?\d|\b\d+\s?(?:dollars|euros|USD)\b|\bcosts? (?:nothing|about)\b|\bfree of charge\b/i
+const PRICE = /\b(?:\d+(?:[.,]\d+)?\s*|(?:one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|a couple of)[ -])(?:s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?)\b|\b(?:an?|half an|a few)\s+(?:minute|hour|day|week)s?\b|[$£€]\s?\d|\b\d+\s?(?:dollars|euros|USD)\b|\bcosts? (?:nothing|about)\b|\bfree of charge\b/i
 
-/** Which of these recorded answers the person typed into the session themselves after being asked: a record alone is the builder's. */
+/** Which of these recorded answers the person typed into the session themselves after being asked, and when: a record alone is the builder's. */
 function typedByThem(was, s, records) {
   const open = records.filter((a) => !a.pressed && a.question)
   if (!open.length) return new Set()
-  const found = new Set()
+  const found = new Map()
   eachSaid(s.file, (w) => {
     if (w.pressed) return
     const said = { text: scrub(w.text), pressed: false }
-    for (const a of open) if (w.at >= (a.since ?? was.asked?.[squash(a.question)] ?? 0) && w.at <= a.at && matcher(a.text, { answers: true })(said)) found.add(a)
+    for (const a of open) if (w.at >= (a.since ?? was.asked?.[squash(a.question)] ?? 0) && w.at <= a.at && matcher(a.text, { answers: true })(said)) found.set(a, w.at)
   })
   return found
 }
@@ -510,23 +513,28 @@ function personLines(was, s, now) {
   const state = s.run?.state
   const short = (text, most = SAID) => `${theirs(text, most)}${[...text].length > most ? ` (whole: lcw whip words ${s.id.slice(0, 8)})` : ''}`
   const shown = new Set()
-  const lines = list(was.said).map((m, i) => {
-    // the approval box's press says only the button
-    const question = m.question || (m.pressed && list(state?.approval?.go ? [state.approval] : []).some((a) => a.go.includes(m.text)) ? `Is this what you want built? ${state.approval.meaning ?? ''}`.trim() : '')
-    if (question) shown.add(squash(question))
-    const offered = [question, m.offered, m.text, was.offered?.[squash(question)], ...list(state?.questions).filter((q) => squash(q.text) === squash(question)).flatMap((q) => list(q.options).map((o) => `${o.label} ${o.meaning}`))].join(' ')
-    const on = question && `, ${m.pressed ? 'on' : 'to'} the question ${quoted(bothEnds(question, 600), Infinity)}`
-    return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${short(m.text, i === was.said.length - 1 ? LATEST : SAID)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
-  })
   let swept = []
   try { swept = list(state?.questions).flatMap((q) => sweepWords([{ state: { questions: [q] } }]).map((a) => ({ ...a, since: q.at }))) } catch {}
   const answers = new Map()
   for (const a of [...list(was.answers), ...swept].sort((x, y) => x.at - y.at)) answers.set(squash(a.question || a.text), a)
+  const typed = typedByThem(was, s, [...answers.values()])
+  const lines = list(was.said).map((m, i) => {
+    // the approval box's press says only the button
+    const reply = !m.pressed && !m.question && [...typed].find(([a, at]) => at === m.at && squash(a.text) === squash(m.text))?.[0]
+    const question = m.question || reply?.question || (m.pressed && list(state?.approval?.go ? [state.approval] : []).some((a) => a.go.includes(m.text)) ? `Is this what you want built? ${state.approval.meaning ?? ''}`.trim() : '')
+    if (question) shown.add(squash(question))
+    const latest = i === was.said.length - 1
+    const most = m.shown ? (latest ? LATEST_SHOWN : SAID_SHOWN) : (latest ? LATEST : SAID)
+    m.shown = true
+    const offered = [question, m.offered, m.text, was.offered?.[squash(question)], ...list(state?.questions).filter((q) => squash(q.text) === squash(question)).flatMap((q) => list(q.options).map((o) => `${o.label} ${o.meaning}`))].join(' ')
+    const on = question && `, ${m.pressed ? 'on' : 'to'} the question ${quoted(bothEnds(question, 600), Infinity)}`
+    return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${short(m.text, most)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
+  })
   const rest = [...answers].filter(([q]) => !shown.has(q)).map(([, a]) => a).slice(-6)
-  const typed = typedByThem(was, s, rest)
   return [...lines, ...rest.map((a) => {
     const how = a.pressed ? `They answered (pressed) ${short(a.text)}` : typed.has(a) ? `They answered ${short(a.text)}` : `The builder's record of an answer: ${theirs(a.text)}`
-    return `${how}${a.question ? ` to ${quoted(bothEnds(a.question, 600), Infinity)}` : ''}`
+    const unfound = !a.pressed && a.question && !typed.has(a) ? ' (not found typed there)' : ''
+    return `${how}${a.question ? ` to ${quoted(bothEnds(a.question, 600), Infinity)}` : ''}${unfound}`
   })]
 }
 

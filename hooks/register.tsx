@@ -1246,15 +1246,20 @@ function tookOver($: EngineInterface) {
 // prompt owed to the run, the prompt (one that cannot be sent keeps the box), the notices, the fill, and the box hidden for this occurrence.
 async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
   let last: { stdout?: string; stderr?: string } | null = null
-  for (const step of plan.steps ?? []) {
-    const r = await $.process.run(step.argv, step.timeoutMs ? { timeoutMs: step.timeoutMs } : undefined)
-      .catch((err: any) => ({ exitCode: 1, stdout: '', stderr: String(err?.message ?? err) }))
-    if (r.exitCode !== 0 || step.halt?.test(String(r.stdout ?? '').trim())) {
-      return $.ui.toast((plan.fail ?? '') + (said(r) || 'the command failed.'), { timeoutMs: 10000 })
+  const runSteps = async () => {
+    for (const step of plan.steps ?? []) {
+      const r = await $.process.run(step.argv, step.timeoutMs ? { timeoutMs: step.timeoutMs } : undefined)
+        .catch((err: any) => ({ exitCode: 1, stdout: '', stderr: String(err?.message ?? err) }))
+      if (r.exitCode !== 0 || step.halt?.test(String(r.stdout ?? '').trim())) {
+        $.ui.toast((plan.fail ?? '') + (said(r) || 'the command failed.'), { timeoutMs: 10000 })
+        return false
+      }
+      last = r
     }
-    last = r
+    if (plan.steps?.length) forget()
+    return true
   }
-  if (plan.steps?.length) forget()
+  if (!plan.sendFirst && !(await runSteps())) return
   // A prompt still owed to the run (a reopen, a resume) is sent with it, not dropped for it.
   if (plan.owe && S.run) owe($, S.run.runDir, S.owed?.runDir === S.run.runDir ? S.owed.text + '\n\n' + plan.owe : plan.owe, 0)
   if (plan.prompt) {
@@ -1262,14 +1267,15 @@ async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
     const sending = submit($, plan.prompt).then((sent) => { if (sent && plan.prompt?.consent) tookOver($); return sent })
     // One sent during a turn resolves only when that turn ends, longer than a press may take: the box goes now, and comes back if it was dropped.
     if (S.turnRunning) {
-      void sending.then((sent) => {
-        if (sent) return
+      void sending.then(async (sent) => {
+        if (sent && (!plan.sendFirst || await runSteps())) return
         for (const k of dismissKeys(banner)) S.banner.dismissed.delete(k)
         keepDismissed($)
-        notSent()
+        if (!sent) notSent()
         return readBanner($)
       }).catch(() => {})
     } else if (!(await sending)) return notSent()
+    else if (plan.sendFirst && !(await runSteps())) return
   }
   if (plan.whipOffer && !(await answerOffer($, plan.whipOffer))) { S.dirty = true; return }
   if (plan.notices) {
@@ -1549,7 +1555,7 @@ const mainIdle = () => !S.turnRunning && !S.compacting && !S.carry && !S.owed &&
 // The session driving a run takes the name lcw gives it, only while idle and over no draft: looked at again after the command.
 async function nameSelf($: EngineInterface) {
   const run = S.run
-  if (!run || !['running', 'paused'].includes(run.state.status)) return
+  if (!run || !['running', 'paused', 'with-you'].includes(run.state.status)) return
   const id = await $.session.id()
   if (run.state.driver !== id) return
   const of = `${id} ${run.runDir}`
@@ -1702,7 +1708,8 @@ async function outsidePass($: EngineInterface) {
 
 async function askCheck($: EngineInterface, run: Run, o: Outside, since: number, now: number) {
   const { triedAt = -Infinity, complaintAt, ms: workedMs } = o.kept
-  if (o.checking || (now >= triedAt && now - triedAt < AGAIN_MS)) return
+  // A complaint made since the last try does not wait either.
+  if (o.checking || (now >= triedAt && now - triedAt < AGAIN_MS && !(complaintAt! > triedAt))) return
   const s = run.state
   const ledgerBytes = (await folder($, run.runDir))?.get('ledger.md')?.size ?? 0
   const of = since + ':' + ledgerBytes
@@ -1827,7 +1834,7 @@ async function offerPass($: EngineInterface, now: number) {
   S.offerAt = now
   const id = await $.session.id()
   const file = offerFile(await lcwHome($))
-  const shared: { claim?: { session: string; at: number } | null; several?: boolean } = (await readJson($, file)) ?? {}
+  const shared: { claim?: { session: string; at: number; started?: boolean } | null; several?: boolean } = (await readJson($, file)) ?? {}
   const claim = shared.claim && now >= shared.claim.at && now - shared.claim.at < OFFER_HELD_MS ? shared.claim : null
   const put = (over: object) => write($, file, JSON.stringify({ ...shared, ...over })).catch(() => {})
   let offer: BannerFacts['offer'] = null
@@ -1857,12 +1864,18 @@ async function offerPass($: EngineInterface, now: number) {
     await put({ claim: { session: id, at: now } })
     // Shown once the next look finds the claim still this session's: two may have written it at once.
     S.offerAt = now - OFFER_MS + 4000
-  } else if (!offer && claim?.session === id) await put({ claim: null })
+  } else if (!offer && claim?.session === id && !claim.started) await put({ claim: null })
 }
 
 // The press on the offer: opens the Whip, or keeps Not now. False when it could not be opened, and the box then says what to type.
 async function answerOffer($: EngineInterface, { answer, reason }: { answer: 'start' | 'later'; reason: 'long' | 'several' }) {
   if (answer === 'start') {
+    // The box may stay up for a minute after a Whip was opened by hand, and a second one would only be refused.
+    if (await whipOpen($, await $.clock.now())) {
+      S.offer = null
+      $.ui.toast('A Whip is already open.', { timeoutMs: 10000 })
+      return true
+    }
     const argv = openWhipCommand(await $.env.get('TERM_PROGRAM'), S.run?.state.repoRoot)
     // macOS may ask the person's leave the first time, and waits for it.
     const r = argv && await $.process.run(argv, { timeoutMs: 60000 }).catch(() => null)
@@ -1874,12 +1887,13 @@ async function answerOffer($: EngineInterface, { answer, reason }: { answer: 'st
   }
   S.offer = null
   if (S.outside) { S.outside.kept.offered = true; await saveOutside($, S.outside) }
+  const file = offerFile(await lcwHome($))
+  const shared = await readJson($, file)
   // After a start the claim is left to lapse, so that no other session offers one while the Whip is still opening.
-  if (answer === 'later') {
-    const file = offerFile(await lcwHome($))
-    const shared = await readJson($, file)
-    await write($, file, JSON.stringify({ ...shared, claim: null, several: reason === 'several' || !!shared?.several })).catch(() => {})
-  }
+  const over = answer === 'later'
+    ? { claim: null, several: reason === 'several' || !!shared?.several }
+    : { claim: { session: await $.session.id(), at: await $.clock.now(), started: true } }
+  await write($, file, JSON.stringify({ ...shared, ...over })).catch(() => {})
   return true
 }
 

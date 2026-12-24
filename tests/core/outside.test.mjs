@@ -233,23 +233,38 @@ test('a run found wandering reads as told so on its card, once the session has b
   const { n } = await at(50, '**Wandering** - most of it goes on a rule you never set.')
   assert.equal(w.record().whole.line, 'Day 3: wandering. I told it to finish what is open and end.')
   assert.equal(longRunLine(w.record()), null)
+  assert.match(show(w.who), /Day 3: wandering, not handed over yet\.\n +why: most of it goes on a rule you never set\./)
   assert.doesNotMatch(show(w.who), /I told it/)
   const prompt = readingPrompt({ root: '/plug', n, text: 'x', points: [], kind: 'check', wandering: w.record().checks[0].wandering })
   assert.match(prompt, /wandering: most of it goes on a rule you never set\. Start nothing new/)
   handed({ ...w.who, n })
   assert.equal(longRunLine(w.record()), 'Day 3: wandering. I told it to finish what is open and end.')
-  assert.match(show(w.who), /I told it/)
+  assert.match(show(w.who), /I told it.*\n +why: most of it goes on a rule you never set\./)
 
   // a caller that waits is handed the reading by what it prints, so that says it
   const waited = await at(70, 'WANDERING: glue', true)
   assert.match(waited.text, /^Kites, twice over\.\n\n[\s\S]*wandering: glue\. Start nothing new/)
   assert.match(longRunLine(w.record()), /: wandering\. I told it/)
 
-  for (const [hours, run] of [[95, 'good work, no longer wandering.'], [120, 'not wandering: two pieces left.'], [145, 'done']]) {
+  for (const [hours, run] of [[95, 'good work, no longer wandering.'], [120, 'not wandering: two pieces left.'], [145, 'done'], [170, 'wandering at the edges, but good work.'], [195, 'Wandering? No, still good work.'], [220, 'wandering-free, two pieces left.']]) {
     const { text } = await at(hours, run, true)
     assert.equal(text, 'Kites, twice over.')
     assert.ok(w.record().whole.line.endsWith(`: ${run}`), run)
   }
+})
+
+test('the card stops saying wandering once a later check raises no point', async () => {
+  const w = world()
+  w.save({ createdAt: Date.now() - 6 * HOUR })
+  w.run.state = runAt(w.run.dir).state
+  await w.reading('Kites.\n\nRUN: wandering: glue.')
+  await w.reading('POINT: Drop the glue.')
+  assert.match(longRunLine(w.record()), /wandering/)
+  await w.reading('All makes sense.')
+  assert.equal(longRunLine(w.record()), null)
+  assert.doesNotMatch(show(w.who), /wandering|glue\.\n +why/)
+  await w.reading('Fine.')
+  assert.doesNotMatch(w.got().at(-1).input, /RUN:/)
 })
 
 test('a message of the person since the last check is new, though the ledger has not grown', async () => {

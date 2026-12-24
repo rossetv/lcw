@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { tmp, makeRepo } from './helpers.mjs'
 import { repoKey, runPaths } from '../../lib/key.mjs'
 import { buildFile, findWords, latestWords, openPieces, scrub } from '../../scripts/lib/outside-file.mjs'
@@ -423,7 +424,7 @@ test('dropped and parked tasks are not listed as finished, and dropped requireme
     entry(3, 'task T1: done'), entry(3, 'task T2: dropped'), entry(3, 'task T3: parked'), entry(2, 'req R2 dropped: a golden string'),
   ])
   const { text } = build(repo, run)
-  assert.match(text, /Finished so far: sew the tail\n/)
+  assert.match(text, /Finished in the last two days: sew the tail\n/)
   assert.doesNotMatch(text, /gild the string|hang a bell|golden string/)
   assert.deepEqual(openPieces(run, NOW), [])
 })
@@ -551,4 +552,44 @@ test('an answer in the ledger is parted from its question only where there is on
   assert.match(text, /record of an answer: "tape it" to: Which plan A: glue or tape\?\n/)
   assert.match(text, /record of an answer: Q: Lid A: or B\? A: the second\n/)
   assert.match(text, /Still open:\n- none/)
+})
+
+test('what the lists of work cut off is counted, so the reader knows there was more', () => {
+  const { repo } = world()
+  const asks = Array.from({ length: 12 }, (_, i) => entry(5, `ask: Which glue ${i}?`))
+  const decisions = Array.from({ length: 27 }, (_, i) => entry(3, `check: keep sign ${i}`))
+  const { text } = build(repo, makeRun(repo, {}, [...asks, ...decisions, entry(2, `check: paint ${'k'.repeat(250)}`)]))
+  assert.match(text, /Still open:\n- \(2 older ones left out\)/)
+  assert.match(text, /without its reasons:\n- \(3 older ones left out\)/)
+  assert.match(text, /- paint k+ \[\.\.\. 56 characters left out \.\.\.\]/)
+})
+
+test('what is finished is what landed in the last two days, not the whole run', () => {
+  const { repo } = world()
+  const run = makeRun(repo, {}, [entry(70, 'task T1 added: sew the tail'), entry(60, 'task T1: done'), entry(5, 'task T2 added: hang a bell'), entry(4, 'task T2: done')])
+  assert.match(build(repo, run).text, /Finished in the last two days: hang a bell\n/)
+})
+
+test('a task set running again and a fix added again are open work once more, a Build\'s from the reopening', () => {
+  const { repo } = world()
+  const wave = makeRun(repo, {}, [], { 1: [
+    entry(9, 'req F1 added: Bigger kites'), entry(9, 'task T1 added: sew bigger'), entry(8, 'task T1: parked'), entry(8, 'req F1 dropped: Bigger kites'),
+    entry(3, 'req F1 added: Bigger kites'), entry(3, 'task T1: running'),
+  ] })
+  assert.match(build(repo, wave).text, /- open for 9\.0 h: Bigger kites\. Still being done: sew bigger\n/)
+  const run = makeRun(world().repo, {}, [entry(9, 'task T1 added: sew'), entry(9, 'task T1: running'), entry(8, 'task T1: done'), entry(2, 'task T1: running')])
+  assert.deepEqual(openPieces(run, NOW).map((p) => p.since), [Date.parse(iso(2))])
+})
+
+test('the files of a session\'s commits are listed, though the shell changed them', () => {
+  const { repo, transcript } = world()
+  const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' })
+  fs.writeFileSync(`${repo}/sail.js`, 'one')
+  git('add', 'sail.js')
+  const printed = git('commit', '-m', 'add a sail')
+  transcript('driver', [
+    { type: 'assistant', timestamp: iso(2), message: { content: [{ type: 'tool_use', id: 'c1', name: 'Bash', input: { command: 'git commit -m "add a sail"' } }] } },
+    { type: 'user', timestamp: iso(1), message: { content: [{ type: 'tool_result', tool_use_id: 'c1', content: printed }] } },
+  ])
+  assert.match(build(repo, null).text, /Files it changed:\n- sail\.js/)
 })

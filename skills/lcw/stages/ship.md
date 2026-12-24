@@ -4,7 +4,7 @@ The draft pull request is what the human comes back to, so you write its text yo
 
 `lcw set health="opening the draft pull request"`, or `health="leaving the branch for your review"` when there is no GitHub remote. The review has run the tests. Check with `git -C <worktree> status` that everything is committed and the worktree is clean; if it is not, launch a worker to sort it out.
 
-Where the change is to a product that is running for the person, each main thing they asked for is used for real before the work is called done: the way they would, on things the run itself added, ahead of any rare case. Tell them how many of how many were. Never where using it would pay for something or write to somebody: name those to them instead. Never deploy or merge for this: where the change is not live, use it in a local copy, without their data or accounts, and tell them which were used there and which were not tried in the live product.
+Where the change is to a product that is running for the person, each main thing they asked for is used for real before the work is called done: the way they would, on things the run itself added, ahead of any rare case. Tell them how many of how many were. Never where using it would pay for something, write to somebody, publish something, change one of their settings or need their sign-in: name those to them instead. Never deploy or merge for this: where the change is not live, use it in a local copy, without their data or accounts, and tell them which were used there and which were not tried in the live product.
 
 ## The text
 
