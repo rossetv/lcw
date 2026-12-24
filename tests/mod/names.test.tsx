@@ -1,7 +1,7 @@
 import { expect, mock } from 'claude-code/testing'
 import { test } from './kit'
 
-// A session that drives a run takes the name `lcw name` gives it, at a quiet moment and over no draft.
+// A session takes the name `lcw name` gives it, run or no run, at a quiet moment and over no draft.
 
 const NOW = Date.parse('2026-12-01T12:00:00Z')
 const MIN = 60_000
@@ -23,7 +23,7 @@ function engine(on: any, w: World = {}) {
   const did = { asked: 0, renames: [] as string[], prompts: 0 }
   on('session.start', (_: any, e: any) => ({ cwd: e.cwd }))
   on('session.id', () => ({ value: 's1' }))
-  on('session.info', () => ({ value: { transcriptPath: '', platform: 'macos' } }))
+  on('session.info', () => ({ value: { transcriptPath: '/talk/s1.jsonl', platform: 'macos' } }))
   on('env.get', (_: any, e: any) => ({ value: e.name === 'LCW_HOME' ? '/lcw' : undefined }))
   on('settings.read', () => ({ value: {} }))
   on('fs.read', (_: any, e: any) => { if (e.path in files) return { value: files[e.path] }; throw new Error('ENOENT') })
@@ -113,9 +113,29 @@ test('the Whip takes no name', async ($, on) => {
   expect(e.did.asked).toBe(0)
 })
 
-test('a session that does not drive the run takes no name', async ($, on) => {
-  const e = engine(on, { run: { driver: 'other' } })
+const loose = { '/lcw/sessions/s1.json': json({ billing: 'subscription' }) }
+
+test('a session with no run is named once its conversation has begun', async ($, on) => {
+  const e = engine(on, { files: loose })
   await start($)
+  await e.clock.advance(MIN)
+  expect(e.did.asked).toBe(0)
+  e.files['/talk/s1.jsonl'] = '{}'
+  await e.clock.advance(MIN)
+  expect(e.did.renames).toEqual(['Shop: Luke'])
+  expect(e.did.asked).toBe(1)
+})
+
+test('a session that does not drive the run it shows is named too', async ($, on) => {
+  const e = engine(on, { run: { driver: 'other' }, files: { '/talk/s1.jsonl': '{}' } })
+  await start($)
+  await e.clock.advance(MIN)
+  expect(e.did.renames).toEqual(['Shop: Luke'])
+})
+
+test('a session nobody sits at takes no name', async ($, on) => {
+  const e = engine(on, { files: { ...loose, '/talk/s1.jsonl': '{}' } })
+  await $.session.start({ cwd: '/repo', isInteractive: false } as any)
   await e.clock.advance(MIN)
   expect(e.did.asked).toBe(0)
 })

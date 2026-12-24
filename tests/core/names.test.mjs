@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import os from 'node:os'
 import { cli, fakeClaude, readJson, tmp } from './helpers.mjs'
-import { repoKey } from '../../lib/key.mjs'
+import { placeFile, repoKey } from '../../lib/key.mjs'
 import { NAMES, projectName } from '../../scripts/lib/names.mjs'
 
 const live = []
@@ -35,7 +36,8 @@ function computer() {
       if (record) write(`${config}/sessions/${pid}.json`, { pid, sessionId: id, ...record })
     },
     record: (pid, record) => write(`${config}/sessions/${pid}.json`, { pid, ...record }),
-    name: async (session) => (await cli(['name', '--session', session], { home, cwd: config, env: { CLAUDE_CONFIG_DIR: config } })),
+    name: async (session, cwd = config) => (await cli(['name', '--session', session], { home, cwd, env: { CLAUDE_CONFIG_DIR: config } })),
+    kept: (session) => readJson(`${home}/sessions/${session}.json`),
     status: async (session) => (await cli(['status'], { home, cwd: config, session, env: { CLAUDE_CONFIG_DIR: config } })).out,
     state: (dir) => readJson(`${dir}/state.json`),
     ledger: (dir) => fs.readFileSync(`${dir}/ledger.md`, 'utf8'),
@@ -50,7 +52,11 @@ const nameOf = (title) => title.trim().split(': ')[1]
 test('a project is its folder with a capital, all capitals when it is three letters or fewer', () => {
   assert.equal(projectName('/made-up/shop'), 'Shop')
   assert.equal(projectName('/made-up/lcw'), 'LCW')
-  assert.equal(projectName('/made-up/shop'), 'Shop')
+})
+
+test('the home folder does not lend a session the person\'s own name', () => {
+  assert.equal(projectName(os.homedir()), 'Home')
+  assert.equal(projectName('/'), 'Home')
 })
 
 test('the names are single words, none twice', () => {
@@ -152,15 +158,133 @@ test('two sessions named one after the other differ, the choice and the record b
   }
 })
 
-test('quiet, and nothing renamed, for the Whip, a session with no run, one with no record and one that does not drive', async () => {
+/** A folder named shop, on no git repository. */
+const shop = () => { const dir = `${tmp('work')}/shop`; fs.mkdirSync(dir); return dir }
+
+test('a session with no run is named after its folder, and keeps the rest of its record', async () => {
+  const pc = computer()
+  pc.session('s', mine, auto)
+  const title = (await pc.name('s', shop())).out.trim()
+  assert.match(title, /^Shop: \p{L}+$/u)
+  assert.deepEqual(pc.kept('s'), { claudePid: mine, givenNames: [title] })
+})
+
+test('its name stays the same until the session carries it, and through a run it starts later', async () => {
+  const pc = computer()
+  const cwd = shop()
+  pc.session('s', mine, auto)
+  const title = (await pc.name('s', cwd)).out.trim()
+  assert.equal((await pc.name('s', cwd)).out.trim(), title)
+  pc.record(mine, { sessionId: 's', name: title, nameSource: 'user' })
+  assert.equal((await pc.name('s', cwd)).out, '')
+  const dir = pc.addRun('a', { driver: 's' })
+  fs.writeFileSync(`${pc.home}/sessions/s.json`, JSON.stringify({ ...pc.kept('s'), runDir: dir }))
+  assert.equal((await pc.name('s', cwd)).out, '')
+  assert.equal(pc.state(dir).sessionName, title)
+})
+
+test('a name picked for one session is not given to another before the first carries it', async () => {
+  const pc = computer()
+  const cwd = shop()
+  const [one, two] = NAMES.slice(-2)
+  pc.record(2 ** 22 + 1, { name: one, nameSource: 'user' })
+  // every other name is taken by an open session's title
+  pc.session('taken', other, { name: NAMES.slice(0, -2).join(' '), nameSource: 'user' })
+  pc.session('s', mine, auto)
+  pc.session('t', third, auto)
+  const picked = [(await pc.name('s', cwd)).out.trim(), (await pc.name('t', cwd)).out.trim()]
+  assert.deepEqual(picked.sort(), [`Shop: ${one}`, `Shop: ${two}`].sort())
+})
+
+/** A session LCW once named Shop: Luke, back while another open one goes by that name. */
+function comeback(pc) {
+  pc.session('back', mine, { name: 'Shop: Luke', nameSource: 'user' })
+  fs.writeFileSync(`${pc.home}/sessions/back.json`, JSON.stringify({ claudePid: mine, givenNames: ['Shop: Luke'] }))
+  return () => pc.session('newer', other, { name: 'Shop: Luke', nameSource: 'user' })
+}
+
+test('a session that comes back to find its name given to another takes a new one', async () => {
+  const pc = computer()
+  const cwd = shop()
+  const lend = comeback(pc)
+  assert.equal((await pc.name('back', cwd)).out, '')
+  lend()
+  const title = (await pc.name('back', cwd)).out.trim()
+  assert.match(title, /^Shop: \p{L}+$/u)
+  assert.notEqual(title, 'Shop: Luke')
+})
+
+test('a new name that did not reach the session is given again, and is told once it has', async () => {
+  const pc = computer()
+  const cwd = shop()
+  comeback(pc)()
+  const title = (await pc.name('back', cwd)).out.trim()
+  assert.equal((await pc.name('back', cwd)).out.trim(), title)
+  pc.record(mine, { sessionId: 'back', name: title, nameSource: 'user' })
+  assert.equal((await pc.name('back', cwd)).out, '')
+})
+
+test('a session named while it drove a run is known by that name after the run', async () => {
+  const pc = computer()
+  const cwd = shop()
+  const dir = pc.addRun('a', { driver: 's' })
+  pc.session('s', mine, auto, dir)
+  const title = (await pc.name('s', cwd)).out.trim()
+  pc.addRun('a', { driver: 's', sessionName: title, status: 'finished' })
+  pc.record(mine, { sessionId: 's', name: title, nameSource: 'user' })
+  assert.equal((await pc.name('s', cwd)).out, '')
+  pc.session('newer', other, { name: title, nameSource: 'user' })
+  assert.notEqual((await pc.name('s', cwd)).out.trim(), title)
+  assert.match((await pc.name('s', cwd)).out, /^Shop: /)
+})
+
+test('a name the person gave stays even when it looks like LCW\'s and another session has it', async () => {
+  const pc = computer()
+  const given = { name: 'Shop: Luke', nameSource: 'user' }
+  const dir = pc.addRun('a', { driver: 's', sessionName: 'Shop: Luke' })
+  pc.session('s', mine, given, dir)
+  pc.session('newer', other, given)
+  assert.equal((await pc.name('s', shop())).out, '')
+  assert.equal(pc.state(dir).sessionName, 'Shop: Luke')
+})
+
+test('a session with no run keeps the name the person gave', async () => {
+  const pc = computer()
+  pc.session('s', mine, { name: 'Night importer', nameSource: 'user' })
+  assert.equal((await pc.name('s', shop())).out, '')
+  assert.equal(pc.kept('s').givenNames, undefined)
+})
+
+test('a session that looks at another\'s run gets a name of its own and leaves the run\'s alone', async () => {
+  const pc = computer()
+  const dir = pc.addRun('a', { driver: 's', sessionName: 'Shop: Luke' })
+  pc.session('s', mine, { name: 'Shop: Luke', nameSource: 'user' }, dir)
+  pc.session('visitor', third, auto, dir)
+  const title = (await pc.name('visitor', shop())).out.trim()
+  assert.match(title, /^Shop: /)
+  assert.notEqual(title, 'Shop: Luke')
+  assert.equal(pc.state(dir).sessionName, 'Shop: Luke')
+  assert.equal(pc.ledger(dir), '')
+})
+
+test('naming a session with no run does not bind it to an unfinished run of its folder', async () => {
+  const pc = computer()
+  const cwd = shop()
+  const dir = pc.addRun('a', {})
+  fs.mkdirSync(`${pc.home}/places`)
+  fs.writeFileSync(placeFile(pc.home, fs.realpathSync(cwd)), JSON.stringify({ runDir: dir }))
+  pc.session('s', mine, auto)
+  assert.match((await pc.name('s', fs.realpathSync(cwd))).out, /^Shop: /)
+  assert.equal(pc.kept('s').runDir, undefined)
+})
+
+test('quiet, and nothing renamed, for the Whip, a session with no record and one LCW does not know', async () => {
   const pc = computer()
   const dir = pc.addRun('a', { driver: 's' })
   pc.session('s', mine, auto, dir)
   fs.writeFileSync(`${pc.home}/whip.json`, JSON.stringify({ session: 's', pid: mine }))
-  pc.session('loose', third, auto)
   pc.session('norecord', other, null, pc.addRun('b', { driver: 'norecord' }))
-  pc.session('visitor', third, auto, dir)
-  for (const id of ['s', 'loose', 'norecord', 'visitor', 'unknown']) assert.deepEqual(await pc.name(id), { code: 0, out: '', err: '' }, id)
+  for (const id of ['s', 'norecord', 'unknown']) assert.deepEqual(await pc.name(id), { code: 0, out: '', err: '' }, id)
   assert.equal(pc.state(dir).sessionName, undefined)
 })
 

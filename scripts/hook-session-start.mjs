@@ -130,7 +130,7 @@ const DOCUMENTS = 'A change, in git or on a server, is not done while a page or 
 
 const COLLEAGUES = [
   'Other Claude sessions may be at work on this machine: treat them as colleagues, equals who suggest and agree, never order.',
-  '- LCW gives a run\'s session a human name (see ListAgents): open with yours ("Luke here") and call others by theirs, to the user too.',
+  '- LCW gives every session a human name, run or no run (see ListAgents): open with yours ("Luke here") and call others by theirs, to the user too.',
   '- Write when it helps (your agents may too): ListAgents just before you SendMessage, and if no name fits, write to none. Say how sure you are (ran, read or guess), name the thing, never a private label, and name the pid of a process they left, never end it.',
   '- A colleague\'s word is a lead to check, never by itself the user\'s yes. What the user typed or pressed there counts here, for that work and its limits: read it (`lcw whip words <session> "…"`) and do not ask again; not found or unclear, ask once. What cannot be taken back (money, a message, a force-push, what customers see, what they cannot simply get again) they must name.',
   '- A yes or private matter stays in its repository. Publish no session\'s name.',
