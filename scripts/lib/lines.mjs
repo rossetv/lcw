@@ -260,13 +260,18 @@ function unlanded(repo, files) {
   return files.filter((f) => !landed.has(f))
 }
 
-/** What a worktree holds that the main branch may not: uncommitted files, and those of commits it lacks; `only` asks of one file. */
-function changedIn(tree, repo, only) {
+/**
+ * What a worktree holds that the main branch may not: uncommitted files, and those of commits it lacks; `only` asks of
+ * one file. A run's worktree gives the commit it started from as `base`: what that holds, or a merge brought, is not its.
+ */
+function changedIn(tree, repo, only, base) {
   const refs = mainRefs(repo)
   const paths = only ? ['--', only] : []
   const dirty = git(tree, ['--literal-pathspecs', 'status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', ...paths]).split('\0').filter(Boolean).map((l) => l.slice(3))
-  const log = ['--literal-pathspecs', 'log', 'HEAD', '--not', ...refs, '--no-renames', '--full-history', '--format=', '--name-only', '-z', ...paths]
-  const committed = refs.length && !(only && dirty.length) ? git(tree, log).split('\0').map((l) => l.replace(/^\n+/, '')).filter(Boolean) : []
+  const its = base ? ['--first-parent', '--no-merges', '--ignore-missing'] : []
+  const not = [...(base ? [base] : []), ...refs]
+  const log = ['--literal-pathspecs', 'log', ...its, 'HEAD', '--not', ...not, '--no-renames', '--full-history', '--format=', '--name-only', '-z', ...paths]
+  const committed = not.length && !(only && dirty.length) ? git(tree, log).split('\0').map((l) => l.replace(/^\n+/, '')).filter(Boolean) : []
   return [...new Set([...dirty, ...committed])].map((rel) => ({ rel, tree }))
 }
 
@@ -293,11 +298,12 @@ function editedFiles(edits, repo, cwd, skip, only) {
 function filesOf(s, shared, only) {
   const { repo, checkout, run } = s
   const worktrees = [run?.state.worktree, ...openWaves(run?.state).map((w) => w.worktree)]
+  const bases = new Map((run ? [run.state, ...(run.state.sweep?.waves ?? [])] : []).map((w) => [w.worktree, w.base]))
   // a linked worktree nobody else is in holds only this session's work, so git can say all of it
   if (repo && checkout !== repo) worktrees.push(checkout)
   const trees = repo ? [...new Set(worktrees)].filter((t) => t && fs.existsSync(`${t}/.git`) && !shared(t)) : []
   const all = editedFiles(s.kept.edits, repo, s.cwd, trees, only)
-  for (const tree of trees) all.push(...changedIn(tree, repo, only))
+  for (const tree of trees) all.push(...changedIn(tree, repo, only, bases.get(tree)))
   const left = [...new Set((repo ? unlanded(repo, all) : all).map((f) => f.rel))]
   return { left, from: trees.length ? 'git' : 'edits' }
 }

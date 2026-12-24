@@ -362,3 +362,34 @@ test('an agent that was interrupted or stopped is not at work, until it writes a
   append(`${agents}/agent-pressed.jsonl`, [call(repo, 't3', 'Read', {})])
   assert.equal(only({ want: ['agents'] }).agents, 2)
 })
+
+test('a run on a stacked branch lists only its own files, also after it merged the lower branch and main', () => {
+  const root = machine()
+  const repo = makeRepo()
+  const commit = (cwd, name) => {
+    fs.writeFileSync(`${cwd}/${name}`, `${name}\n`)
+    git(cwd, 'add', name)
+    git(cwd, 'commit', '-qm', name)
+  }
+  const main = git(repo, 'branch', '--show-current').trim()
+  git(repo, 'checkout', '-qb', 'lower')
+  commit(repo, 'lower.txt')
+  const base = git(repo, 'rev-parse', 'HEAD').trim()
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'upper', tree)
+  commit(tree, 'own.txt')
+  commit(repo, 'lower-later.txt')
+  git(repo, 'checkout', '-q', main)
+  commit(repo, 'on-main.txt')
+  git(tree, 'merge', '-q', '--no-edit', 'lower')
+  git(tree, 'merge', '-q', '--no-edit', main)
+  const runDir = `${root}/lcw/repos/r/runs/one`
+  const state = (where) => write(`${runDir}/state.json`, { driver: 's1', repoRoot: repo, stage: 'Build', status: 'running', tasks: [], ...where })
+  state({ worktree: tree, base })
+  session('s1', repo, { lcw: { runDir } })
+  let line = only({ want: ['files'] })
+  assert.deepEqual(line.files.list, ['own.txt'])
+  assert.deepEqual(whoHolds('lower.txt', { lines: [line] }).holders, [])
+  state({ shape: 'sweep', sweep: { waves: [{ n: 1, status: 'running', stage: 'Build', worktree: tree, base }] } })
+  assert.deepEqual(only({ want: ['files'] }).files.list, ['own.txt'])
+})
