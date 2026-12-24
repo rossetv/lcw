@@ -114,7 +114,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo `# <#` >/dev/null; [ \"$OS\" = Windows_NT ] && exit 0; h=\"${LCW_HOME:-$HOME/.lcw}\"; s=$CLAUDE_CODE_SESSION_ID; [ -n \"$s\" ] && [ -e \"$h/company/$s\" ] && [ ! -s \"$h/after/$s\" ] && [ ! -s \"$h/tell/$s\" ] && exec node \"$CLAUDE_PLUGIN_ROOT/scripts/hook-limit.mjs\"; exit 0\n#> > $null\nexit 0"
+            "command": "echo `# <#` >/dev/null; [ \"$OS\" = Windows_NT ] && exit 0; h=\"${LCW_HOME:-$HOME/.lcw}\"; s=$CLAUDE_CODE_SESSION_ID; in=$(cat); k='\"file_path\":\"'; m=; o=; case $in in *\"$k\"*) p=${in#*\"$k\"}; p=${p%%\\\"*}; c=\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}\"; case $p in */MEMORY.md) ;; \"${c%/}\"/projects/*/memory/*.md) m=1;; esac;; esac; [ -n \"$s\" ] && [ -e \"$h/company/$s\" ] && [ ! -s \"$h/after/$s\" ] && [ ! -s \"$h/tell/$s\" ] && o=$(printf %s \"$in\" | node \"$CLAUDE_PLUGIN_ROOT/scripts/hook-limit.mjs\"); if [ -n \"$m\" ]; then J='{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"'; w='LCW: you wrote a memory note. Keep it only if it is a particular of the user'\\''s environment, a fact with how and when it was found, without a \\\"How to apply\\\" line. If it says how sessions should work, take it out again, with its line in the index, and tell the user it belongs in LCW or in their own instructions.'; case $o in \"$J\"*) o=\"$J$w\\\\n${o#\"$J\"}\";; *) o=\"$J$w\\\"}}\";; esac; fi; [ -n \"$o\" ] && printf '%s\\n' \"$o\"; exit 0\n#> > $null\nexit 0"
           }
         ]
       }

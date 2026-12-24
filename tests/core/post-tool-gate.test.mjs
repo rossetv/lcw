@@ -16,7 +16,7 @@ function setup() {
   fs.mkdirSync(path.join(root, 'scripts'), { recursive: true })
   const ran = path.join(dir, 'ran')
   fs.writeFileSync(path.join(root, 'scripts/hook-limit.mjs'),
-    `import fs from 'node:fs'\nfs.writeFileSync(${JSON.stringify(ran)}, fs.readFileSync(0, 'utf8'))\nprocess.stdout.write('stub-out')\n`)
+    `import fs from 'node:fs'\nfs.writeFileSync(${JSON.stringify(ran)}, fs.readFileSync(0, 'utf8'))\nprocess.stdout.write(process.env.STUB_OUT ?? 'stub-out')\n`)
   const home = path.join(dir, 'home')
   fs.mkdirSync(home)
   const env = { PATH: process.env.PATH, HOME: home, LCW_HOME: path.join(home, 'lcw'), CLAUDE_PLUGIN_ROOT: root }
@@ -98,6 +98,49 @@ test('without a session id, or on Windows, the gate after an edit starts nothing
   const w = marked('company/me')
   w.env.OS = 'Windows_NT'
   assert.equal(starts(w, editCommand), false)
+})
+
+const written = (file_path, content = 'x') => JSON.stringify({ hook_event_name: 'PostToolUse', tool_input: { file_path, content } })
+const told = (r) => {
+  assert.equal(r.status, 0)
+  assert.equal(r.stderr, '')
+  return JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+}
+
+test('writing a memory note gets a word from the shell alone', () => {
+  const t = setup()
+  const out = told(sh(t.env, written(`${t.home}/.claude/projects/p/memory/a note.md`), editCommand))
+  assert.match(out, /you wrote a memory note/)
+  assert.match(out, /"How to apply"/)
+  const config = `${t.dir}/other config`
+  assert.match(told(sh({ ...t.env, CLAUDE_CONFIG_DIR: `${config}/` }, written(`${config}/projects/p/memory/a.md`), editCommand)), /memory note/)
+  assert.equal(t.stubRan(), null)
+})
+
+test('an edit of anything but a note gets nothing, whatever its content says', () => {
+  const t = setup()
+  const memory = `${t.home}/.claude/projects/p/memory`
+  for (const input of [
+    written(`${memory}/MEMORY.md`),
+    written(`${memory}/a.txt`),
+    written(`${t.home}/repo/memory/a.md`),
+    written(`${t.home}/.claude/projects/p/a.md`),
+    written('/repo/src/a.js', `"file_path":"${memory}/a.md"`),
+    written('/repo/README.md', `see ${memory}/a.md`),
+  ]) silentSkip(sh(t.env, input, editCommand))
+  assert.equal(t.stubRan(), null)
+  silentSkip(sh({ ...t.env, OS: 'Windows_NT' }, written(`${memory}/a.md`), editCommand))
+})
+
+test('a note written in company gets one answer that holds both, and the check reads the same input', () => {
+  const t = marked('company/me')
+  const input = written(`${t.home}/.claude/projects/p/memory/a.md`, 'two\nlines \\ %s')
+  const news = JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: 'news "quoted" \\n' } })
+  const out = told(sh({ ...t.env, STUB_OUT: `${news}\n` }, input, editCommand))
+  assert.match(out, /memory note/)
+  assert.ok(out.endsWith('\nnews "quoted" \\n'), out)
+  assert.equal(t.stubRan(), input)
+  assert.match(told(sh({ ...t.env, STUB_OUT: '' }, input, editCommand)), /memory note/)
 })
 
 const pwsh = spawnSync('pwsh', ['-NoProfile', '-Command', 'exit 0']).error ? null : 'pwsh'
