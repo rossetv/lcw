@@ -1484,7 +1484,14 @@ const commands = {
       const gone = nothingLeft(s, wave)
       // an empty wave on one at merging is never pushed: that one lands the commits itself
       const onPassed = (parts) => !independent(s) && parts.every((p) => p.x.step === 'merging') && parts.some((p) => tipOf(s, p.x) === tipOf(s, wave))
-      const published = () => (gone ? [] : carriedBy(s, wave, tipOf(s, wave))).filter((p, i, parts) => !onPassed(parts)).map(({ x, count }) => `Wave ${wave.n} carries ${count} commit${count > 1 ? 's' : ''} of wave ${x.n}, which ${reviewSaid(x)}: pushing its branch publishes ${count > 1 ? 'them' : 'it'}, and landing wave ${wave.n} lands ${count > 1 ? 'them' : 'it'}.`)
+      // stacked, only reviewed work is pushed: not another wave's before its review has passed, nor as it stood before its review's fixes
+      const has = (branch) => isAncestor(s, `refs/heads/${branch}`, tipOf(s, wave))
+      const takeIn = `lcw wave take --wave ${wave.n}, then the final checks again if code changed`
+      const holdFor = (x) => (s.sweep.prs !== 'stacked' ? ''
+        : reviewSaid(x) !== 'has passed its review' ? ` Hold the push until wave ${x.n}'s review has passed, then take in its fixes: ${takeIn}.`
+          : has(x.branch) ? '' : ` Hold the push: wave ${x.n} has later commits this one lacks. Take them in first: ${takeIn}.`)
+      const lacks = () => (gone || s.sweep.prs !== 'stacked' || has(s.branch) ? [] : [`Hold the push: ${s.branch} holds landed commits this wave lacks. Take them in first: ${takeIn}.`])
+      const published = () => (gone ? [] : carriedBy(s, wave, tipOf(s, wave))).filter((p, i, parts) => !onPassed(parts)).map(({ x, count }) => `Wave ${wave.n} carries ${count} commit${count > 1 ? 's' : ''} of wave ${x.n}, which ${reviewSaid(x)}: pushing its branch publishes ${count > 1 ? 'them' : 'it'}, and landing wave ${wave.n} lands ${count > 1 ? 'them' : 'it'}.${holdFor(x)}`).concat(lacks())
       const inOrder = (what, at) => {
         if (independent(s)) return
         for (const { x } of carriedBy(s, wave, tipOf(s, wave))) {
