@@ -1,0 +1,440 @@
+// One line for every open Claude Code session on this computer, read from what already exists at the moment somebody
+// looks, so that a session nobody looks at pays nothing.
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { activityFile, idName, sessionFile } from '../../lib/key.mjs'
+import { openWaves, workOf } from '../../lib/banner.mjs'
+import { projectName } from './names.mjs'
+import { scrub } from './outside-file.mjs'
+import { saysNothing } from './peers.mjs'
+import { open } from './runs.mjs'
+import { claudeStarts, envSession, folders, liveSessions, marksOf, owners, processes, psEnvironments, runFolders } from './share.mjs'
+import { home, readJson, removeFile, writeJson } from './store.mjs'
+import { added, eachLine, PASTES, saidOn } from './transcript.mjs'
+
+const MIN = 60_000
+const LATELY_MS = 30 * MIN
+const LANDING_MS = 120 * MIN
+const TAIL = 2 * 1024 * 1024 // of a transcript, all that is read once the budget is spent
+const MOST_FILES = 40
+const WORDS_MOST = 120
+
+/** Whether a line's session did something in the recent past, or has agents at work. */
+export const lately = (line, now) => now - line.at <= LATELY_MS || line.agents > 0
+
+const ownFile = (id) => `${home()}/lines/own/${idName(id)}.json`
+const posFile = (id) => `${home()}/lines/pos/${idName(id)}.json`
+const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
+
+/** What a session says of itself: { on, files, waits, forPerson, landing, at }. Nothing to say removes it. */
+export function writeOwn(id, own) {
+  if (!own) return removeFile(ownFile(id))
+  const { on = '', files = [], waits = '', forPerson = false, landing = false, at = Date.now() } = own
+  writeJson(ownFile(id), { on, files, waits, forPerson, landing, at })
+}
+
+const oneLine = (text, most = WORDS_MOST) => {
+  const all = [...scrub(String(text).replace(PASTES, '[pasted]')).replace(/[\s\p{Cc}]+/gu, ' ').trim()]
+  return all.length > most ? `${all.slice(0, most - 1).join('')}…` : all.join('')
+}
+
+const parsed = (line) => { try { return JSON.parse(line) } catch { return null } }
+
+/** Where a folder is in git, without running it: { checkout, repo }, repo null outside any repository. */
+function placeOf(dir) {
+  for (let at = dir; ; at = path.dirname(at)) {
+    const dot = fs.statSync(`${at}/.git`, { throwIfNoEntry: false })
+    if (dot?.isDirectory()) return { checkout: at, repo: at }
+    if (dot) {
+      try {
+        const gitDir = path.resolve(at, /^gitdir: (.*)$/m.exec(fs.readFileSync(`${at}/.git`, 'utf8'))[1])
+        let common = gitDir
+        try { common = path.resolve(gitDir, fs.readFileSync(`${gitDir}/commondir`, 'utf8').trim()) } catch {}
+        return { checkout: at, repo: path.basename(common) === '.git' ? path.dirname(common) : at }
+      } catch {
+        return { checkout: at, repo: at }
+      }
+    }
+    if (at === path.dirname(at)) return { checkout: dir, repo: null }
+  }
+}
+
+// ---- transcripts
+
+function transcriptOf(current, ids) {
+  let dirs = []
+  try { dirs = fs.readdirSync(`${claudeDir()}/projects`) } catch {}
+  const newest = (names) => names.flatMap((id) => dirs.map((dir) => `${claudeDir()}/projects/${dir}/${id}.jsonl`))
+    .map((file) => ({ file, at: fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs }))
+    .filter((f) => f.at)
+    .sort((a, b) => b.at - a.at)[0]?.file
+  return (current && newest([current])) || newest(ids) || null
+}
+
+/** Takes one line of a transcript into what is kept of a session; `main` is its own conversation, not an agent's. */
+function keep(kept, line, main, last) {
+  if (main) {
+    if (line.includes('"cwd":"')) last.cwd = line
+    if (line.includes('"type":"assistant"') || line.includes('"type":"user"')) last.row = line
+    for (const said of saidOn(line)) {
+      kept.personAt = Math.max(kept.personAt ?? 0, said.at)
+      // an answer or a press says what was chosen, not what the session is on
+      if (!said.question && !said.pressed && !saysNothing(said.text)) kept.words = oneLine(said.text)
+    }
+  }
+  if (!line.includes('_path"') && !line.includes('"bashEditDiff"')) return
+  const row = parsed(line)
+  const at = Date.parse(row?.timestamp) || 0
+  const content = row?.type === 'assistant' && Array.isArray(row.message?.content) ? row.message.content : []
+  const edited = content.map((b) => ['Edit', 'Write', 'NotebookEdit'].includes(b?.name) && (b.input?.file_path ?? b.input?.notebook_path))
+  const diff = row?.toolUseResult?.bashEditDiff?.files
+  if (Array.isArray(diff)) edited.push(...diff.map((f) => f?.filePath))
+  for (const file of edited) if (typeof file === 'string' && path.isAbsolute(file)) kept.edits[file] = at
+}
+
+/** Reads what a transcript gained since last time into `kept`; past the deadline only its tail. */
+function readNew(kept, file, main, deadline) {
+  const size = fs.statSync(file, { throwIfNoEntry: false })?.size
+  if (size === undefined) return
+  let from = kept.read[file] ?? 0
+  if (size < from) from = 0
+  if (size === from) return
+  const last = {}
+  let next = from
+  let lines = 0
+  const whole = Date.now() < deadline && eachLine(file, (line, end) => {
+    if (++lines % 500 === 0 && Date.now() >= deadline) throw new Error('out of time')
+    keep(kept, line, main, last)
+    next = end
+  }, from)
+  if (!whole) {
+    const tail = added(file, next, TAIL)
+    if (size - next > TAIL) kept.partial = true
+    for (const line of tail.lines) keep(kept, line, main, last)
+    next = tail.next
+  }
+  kept.read[file] = next
+  const cwd = parsed(last.cwd ?? '')?.cwd
+  if (cwd) kept.cwd = cwd
+  const rowAt = Date.parse(parsed(last.row ?? '')?.timestamp)
+  if (rowAt) kept.rowAt = rowAt
+}
+
+const agentDir = (transcript) => transcript.replace(/\.jsonl$/, '/subagents')
+
+/** The transcripts of a session's agents, each with the path of its record. */
+function agentFiles(transcript) {
+  let names = []
+  try { names = fs.readdirSync(agentDir(transcript), { recursive: true }) } catch {}
+  return names.filter((n) => n.endsWith('.jsonl')).map((n) => {
+    const file = `${agentDir(transcript)}/${n}`
+    return { file, meta: file.replace(/\.jsonl$/, '.meta.json') }
+  })
+}
+
+const mtime = (file) => fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0
+
+/** The agents at work: not finished, and written since this process of the session started. */
+const agentsAtWork = (transcript, startedAt) => agentFiles(transcript).filter(({ file, meta }) => {
+  const record = readJson(meta)
+  return record && record.finished !== true && !record.isWholeTurn && Math.max(mtime(meta), mtime(file)) >= startedAt
+})
+
+// ---- what a waiting session asks
+
+/** The last call of a transcript that has no result yet. */
+function unanswered(file) {
+  const calls = new Map()
+  for (const line of added(file, 0, 1024 * 1024).lines) {
+    if (!line.includes('"tool_use')) continue
+    const content = parsed(line)?.message?.content
+    for (const b of Array.isArray(content) ? content : []) {
+      if (b?.type === 'tool_use') calls.set(b.id, b)
+      if (b?.type === 'tool_result') calls.delete(b.tool_use_id)
+    }
+  }
+  return [...calls.values()].at(-1) ?? null
+}
+
+/** What the box of a waiting session holds. */
+function boxAsks(waitingFor, transcript, startedAt) {
+  let call = transcript && unanswered(transcript)
+  // a box raised by an agent leaves the session's own transcript waiting on the launch, or on nothing
+  if (transcript && (!call || ['Agent', 'Task'].includes(call.name))) {
+    call = agentsAtWork(transcript, startedAt).sort((a, b) => mtime(b.file) - mtime(a.file)).map((a) => unanswered(a.file)).find(Boolean) ?? call
+  }
+  const tool = call?.name ?? null
+  const input = call?.input ?? {}
+  if (tool === 'AskUserQuestion') return { kind: 'question', text: oneLine(input.questions?.[0]?.question ?? ''), tool }
+  const what = input.command ?? (input.file_path && path.basename(input.file_path)) ?? input.description ?? input.url ?? ''
+  return { kind: waitingFor === 'input needed' ? 'question' : 'permission', text: oneLine(what, 60), tool }
+}
+
+// ---- files
+
+// Map.groupBy needs a newer Node than LCW asks for
+const byTree = (files) => files.reduce((map, f) => map.set(f.tree, [...(map.get(f.tree) ?? []), f]), new Map())
+
+const git = (cwd, args, input) => {
+  try {
+    return execFileSync('git', ['--no-optional-locks', ...args], {
+      cwd, input, encoding: 'utf8', timeout: 5000, maxBuffer: 1 << 26, stdio: ['pipe', 'pipe', 'ignore'],
+    })
+  } catch (e) {
+    if (e.status === 1) return String(e.stdout ?? '') // check-ignore, when nothing is ignored
+    throw e
+  }
+}
+
+/** The main branch's refs this repository has; a merge made on a server shows once fetched. */
+const mainRefs = (repo) => git(repo, ['for-each-ref', '--format=%(refname)', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main',
+  'refs/remotes/origin/master', 'refs/heads/main', 'refs/heads/master']).split('\n').filter(Boolean)
+
+/** Of the files, each { rel, tree }, those whose present content is nowhere in the main branch's history of that path. */
+function unlanded(repo, files) {
+  const refs = files.length ? mainRefs(repo) : []
+  if (!refs.length) return files
+  const seen = new Map()
+  const rels = [...new Set(files.map((f) => f.rel))]
+  for (let from = 0; from < rels.length; from += 500) { // a command line holds only so much
+    const raw = git(repo, ['--literal-pathspecs', 'log', ...refs, '-m', '--full-history', '--no-renames', '--no-abbrev', '--format=', '--raw', '-z', '--', ...rels.slice(from, from + 500)])
+    const tokens = raw.split('\0')
+    for (let i = 0; i < tokens.length - 1; i++) {
+      const meta = /:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) \w+\s*$/.exec(tokens[i])
+      if (meta) seen.set(tokens[i + 1], (seen.get(tokens[i + 1]) ?? new Set()).add(meta[1]))
+    }
+  }
+  const isFile = (f) => fs.statSync(`${f.tree}/${f.rel}`, { throwIfNoEntry: false })?.isFile()
+  const landed = new Set()
+  for (const [tree, here] of byTree(files.filter(isFile))) {
+    const hashes = git(tree, ['hash-object', '--stdin-paths'], here.map((f) => `${f.rel}\n`).join('')).split('\n')
+    here.forEach((f, i) => { if (seen.get(f.rel)?.has(hashes[i])) landed.add(f) })
+  }
+  // a file that is gone has landed once the main branch has it no longer either
+  const gone = files.filter((f) => !fs.existsSync(`${f.tree}/${f.rel}`))
+  if (gone.length) {
+    // what was last fetched is newer than a local branch nobody pulled
+    const tip = refs.find((r) => r.startsWith('refs/remotes/')) ?? refs[0]
+    const found = git(repo, ['cat-file', '--batch-check'], gone.map((f) => `${tip}:${f.rel}\n`).join('')).split('\n')
+    gone.forEach((f, i) => { if (found[i].endsWith(' missing')) landed.add(f) })
+  }
+  return files.filter((f) => !landed.has(f))
+}
+
+/** What a worktree holds that the main branch may not: uncommitted files, and those of commits it lacks. */
+function changedIn(tree, repo) {
+  const refs = mainRefs(repo)
+  const dirty = git(tree, ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all']).split('\0').filter(Boolean).map((l) => l.slice(3))
+  const committed = refs.length ? git(tree, ['log', 'HEAD', '--not', ...refs, '--no-renames', '--format=', '--name-only', '-z']).split('\0').map((l) => l.replace(/^\n+/, '')).filter(Boolean) : []
+  return [...new Set([...dirty, ...committed])].map((rel) => ({ rel, tree }))
+}
+
+/** The recorded edits as files of the repository, newest first; those of another one, or ignored, are left out. */
+function editedFiles(edits, repo, cwd, skip) {
+  const files = []
+  for (const [file] of Object.entries(edits).sort((a, b) => b[1] - a[1])) {
+    const at = placeOf(path.dirname(file))
+    const tree = repo ? at.checkout : cwd
+    const rel = path.relative(tree, file)
+    if (at.repo !== repo || rel.startsWith('..') || path.isAbsolute(rel) || rel.startsWith('.claude/worktrees/') || skip.includes(tree)) continue
+    files.push({ rel, tree })
+  }
+  if (!repo) return files
+  const ignored = new Set()
+  for (const [tree, here] of byTree(files)) {
+    for (const rel of git(tree, ['check-ignore', '-z', '--stdin'], here.map((f) => `${f.rel}\0`).join('')).split('\0')) ignored.add(`${tree}/${rel}`)
+  }
+  return files.filter((f) => !ignored.has(`${f.tree}/${f.rel}`))
+}
+
+function filesOf(s, shared) {
+  const { repo, checkout, run } = s
+  const worktrees = [run?.state.worktree, ...openWaves(run?.state).map((w) => w.worktree)]
+  // a linked worktree nobody else is in holds only this session's work, so git can say all of it
+  if (repo && checkout !== repo) worktrees.push(checkout)
+  const trees = repo ? [...new Set(worktrees)].filter((t) => t && fs.existsSync(`${t}/.git`) && !shared(t)) : []
+  const all = editedFiles(s.kept.edits, repo, s.cwd, trees)
+  for (const tree of trees) all.push(...changedIn(tree, repo))
+  const left = [...new Set((repo ? unlanded(repo, all) : all).map((f) => f.rel))]
+  return { list: left.slice(0, MOST_FILES), more: Math.max(0, left.length - MOST_FILES), from: trees.length ? 'git' : 'edits' }
+}
+
+// ---- the sessions
+
+/** Claude Code's own records of its sessions, by process id. */
+function claudeRecords() {
+  const records = new Map()
+  let names = []
+  try { names = fs.readdirSync(`${claudeDir()}/sessions`) } catch {}
+  for (const name of names) {
+    const pid = Number(/^(\d+)\.json$/.exec(name)?.[1])
+    const record = pid && readJson(`${claudeDir()}/sessions/${name}`)
+    if (record) records.set(pid, record)
+  }
+  return records
+}
+
+// claudeAlive runs a command for each pid; which process it is now, the start stamps tell
+const running = (pid) => { try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' } }
+
+/** The live sessions LCW has on record, without listing the machine's processes. */
+function live() {
+  let names = []
+  try { names = fs.readdirSync(`${home()}/sessions`) } catch {}
+  const pids = new Set(names.map((n) => readJson(`${home()}/sessions/${n}`)?.claudePid).filter((pid) => pid > 0 && running(pid)))
+  // only the stamps of these pids are wanted of claudeStarts, which asks for processes
+  return liveSessions(claudeStarts([...pids].map((pid) => ({ pid, command: 'claude' }))))
+}
+
+/** Claude Code pid -> how many further sessions started from its shell are running. */
+function shellCounts(listed, records, sessions) {
+  const procs = processes()
+  const claudes = new Set(listed.map((s) => s.pid))
+  const pids = new Map([...sessions].flatMap(([pid, { ids }]) => ids.map((id) => [id, pid])))
+  const claudeOf = (id) => pids.get(idName(id))
+  const dirs = runFolders(sessions, claudeOf)
+  const others = new Set(procs.filter((p) => records.has(p.pid) && !claudes.has(p.pid)).map((p) => p.pid))
+  let found = owners(procs, { claudes, dirs })
+  const unplaced = [...others].filter((pid) => !found.has(pid))
+  if (unplaced.length) {
+    const environments = (ids) => {
+      if (process.platform !== 'linux') {
+        try { return psEnvironments(execFileSync('ps', ['-Eww', '-o', 'pid=,command=', '-p', ids.join(',')], { encoding: 'utf8', timeout: 3000, maxBuffer: 1 << 24 })) } catch { return new Map() }
+      }
+      return new Map(ids.flatMap((pid) => { try { return [[pid, envSession(fs.readFileSync(`/proc/${pid}/environ`, 'utf8'))]] } catch { return [] } }))
+    }
+    found = owners(procs, { claudes, dirs, marks: marksOf(unplaced, { environments, folders, claudeOf, claudes, dirs }) })
+  }
+  const counts = new Map()
+  for (const pid of others) if (found.has(pid)) counts.set(found.get(pid), (counts.get(found.get(pid)) ?? 0) + 1)
+  return counts
+}
+
+const holdsWork = (run) => (run?.state.asks ?? []).find((a) => !a.nowait)
+
+/** What is known of one session without its transcript. */
+function session(pid, { ids, runDirs }, record) {
+  const current = typeof record?.sessionId === 'string' && /^[\w-]+$/.test(record.sessionId) ? record.sessionId : null
+  const id = current ?? ids[0]
+  const name = typeof record?.name === 'string' ? record.name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
+  return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { read: {}, edits: {} } }
+}
+
+/** Fills in what the session's records, run and transcript say. */
+function look(s, deadline, full) {
+  const saved = readJson(posFile(s.id))
+  // a read cut short by the budget is done again by a caller that has all the time it needs
+  if (saved?.read && saved.edits && !(saved.partial && full)) s.kept = saved
+  s.saved = saved ? JSON.stringify(saved) : ''
+  s.transcript = transcriptOf(s.current, s.ids)
+  if (s.transcript) readNew(s.kept, s.transcript, true, deadline)
+  s.cwd = s.kept.cwd ?? s.cwd
+  s.run = [...s.runDirs].map((dir) => open(dir)).find((r) => r && s.ids.includes(r.state.driver)) ?? null
+  const place = s.cwd ? placeOf(s.cwd) : { checkout: null, repo: null }
+  s.checkout = place.checkout
+  s.repo = s.run?.state.repoRoot ?? place.repo
+  save(s)
+}
+
+function save(s) {
+  const text = JSON.stringify(s.kept)
+  if (text !== s.saved) writeJson(posFile(s.id), s.kept)
+  s.saved = text
+}
+
+function lineOf(s, { now, want, deadline, shared, shells }) {
+  const line = {
+    id: s.id, name: s.name, repo: s.repo ?? null, checkout: s.checkout ?? null, project: s.repo || s.cwd ? projectName(s.repo ?? s.cwd) : null,
+    state: 'quiet', since: null, at: 0, words: s.kept.words ?? null, asks: null, own: null, files: null, agents: null, shells: null, run: null, landing: false,
+  }
+  const record = s.record ?? {}
+  const startedAt = Number(record.startedAt) || 0
+  const part = (fill) => { try { fill() } catch {} } // what cannot be read is left unsaid
+
+  part(() => {
+    if (!s.run) return
+    const tasks = workOf(s.run.state).tasks.filter((t) => t.status !== 'dropped')
+    line.run = { stage: s.run.state.stage, progress: tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length}` : null }
+  })
+  part(() => { if (want.includes('agents')) line.agents = s.transcript ? agentsAtWork(s.transcript, startedAt).length : 0 })
+  if (shells) line.shells = shells.get(s.pid) ?? 0
+  part(() => {
+    if (!want.includes('files')) return
+    if (s.transcript) for (const { file } of agentFiles(s.transcript)) readNew(s.kept, file, false, deadline)
+    save(s)
+    line.files = filesOf(s, shared)
+  })
+  part(() => {
+    const own = s.ids.map((id) => readJson(ownFile(id))).filter(Boolean).sort((a, b) => b.at - a.at)[0]
+    if (!own) return
+    const nothingLeft = line.files && !line.files.list.length
+    line.own = {
+      ...own,
+      forPerson: !!own.forPerson && !(s.kept.personAt > own.at),
+      landing: !!own.landing && now - own.at < LANDING_MS && !nothingLeft,
+    }
+  })
+  part(() => { line.landing = !!line.own?.landing || s.run?.state.stage === 'Ship' || openWaves(s.run?.state).some((w) => w.stage === 'Ship') })
+
+  const activity = record.status ? null : s.ids.map((id) => readJson(activityFile(home(), id))).filter(Boolean).sort((a, b) => b.at - a.at)[0]
+  const boxed = record.status === 'waiting' || activity?.state === 'needs'
+  const busy = record.status ? !['idle', 'waiting'].includes(record.status) : activity?.state === 'working'
+  const changed = Number(record.statusUpdatedAt) || activity?.at || 0
+  line.at = busy ? now : Math.max(s.kept.rowAt ?? 0, boxed ? changed : 0) || activity?.at || startedAt
+  let ask
+  part(() => { ask = holdsWork(s.run) })
+  if (boxed) part(() => { line.asks = boxAsks(record.waitingFor, s.transcript, startedAt) })
+  if (!line.asks && ask) line.asks = { kind: 'question', text: oneLine(ask.text), tool: null }
+  if (!line.asks && line.own?.forPerson) line.asks = { kind: 'question', text: oneLine(line.own.waits), tool: null }
+
+  if (boxed || ask || line.own?.forPerson) {
+    line.state = 'waits'
+    line.since = (boxed && changed) || (ask && Number(ask.at)) || line.own?.at || line.at
+  } else {
+    line.state = busy || lately(line, now) ? 'work' : 'quiet'
+    line.since = line.state === 'work' ? changed || line.at : line.at
+  }
+  return line
+}
+
+/** Saved positions of sessions that have ended are of no more use. */
+function forget(sessions, listed) {
+  const alive = new Set([...[...sessions.values()].flatMap(({ ids }) => ids), ...listed.map((s) => s.id)].map(idName))
+  let names = []
+  try { names = fs.readdirSync(`${home()}/lines/pos`) } catch {}
+  for (const name of names) if (name.endsWith('.json') && !alive.has(name.slice(0, -'.json'.length))) removeFile(`${home()}/lines/pos/${name}`)
+}
+
+/**
+ * A line for each open interactive session: { id, name, repo, checkout, project, state: 'waits'|'work'|'quiet', since,
+ * at, words, asks, own, files, agents, shells, run, landing }. repo keeps those of that repository. want names the dear
+ * parts to work out ('files', 'agents', 'shells'), each null unless named. budget (ms) is what reading transcripts
+ * may take before only their ends are read.
+ */
+export function openLines({ now = Date.now(), repo, want = [], budget } = {}) {
+  const deadline = budget === undefined ? Infinity : Date.now() + budget
+  const sessions = live()
+  const records = claudeRecords()
+  const listed = []
+  for (const [pid, entry] of sessions) {
+    const record = records.get(pid)
+    // `claude -p` calls itself interactive; its entry point tells it apart
+    if ((record?.kind && record.kind !== 'interactive') || String(record?.entrypoint).startsWith('sdk-')) continue
+    const s = session(pid, entry, record)
+    try { look(s, deadline, budget === undefined) } catch {}
+    listed.push(s)
+  }
+  forget(sessions, listed)
+
+  let shells = null
+  if (want.includes('shells')) try { shells = shellCounts(listed, records, sessions) } catch {}
+  const uses = new Map()
+  for (const s of listed) if (s.checkout) uses.set(s.checkout, (uses.get(s.checkout) ?? new Set()).add(s.pid))
+  const wanted = repo && (placeOf(repo).repo ?? repo)
+  return listed.filter((s) => !wanted || s.repo === wanted).map((s) => {
+    const shared = (tree) => [...(uses.get(tree) ?? [])].some((pid) => pid !== s.pid)
+    return lineOf(s, { now, want, deadline, shared, shells })
+  })
+}

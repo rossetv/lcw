@@ -154,7 +154,8 @@ function sessionsNamed(word, mine, here) {
 const BARE = new Set(('yes yeah yep yup y ye no nope nah n ok okay okey k kk sure please go goes ahead do does it its that thats this these those them so all both good fine great perfect '
   + 'right correct exactly agreed agree approve approved approval lgtm proceed continue carry on start begin thanks thank you now then nice cool sounds looks is are and just very well yours i we im me my to with have '
   + 'can may let lets the a b c d option number one two three first second third course of absolutely definitely indeed done for ill allow allowed confirm confirmed accept accepted').split(' '))
-const saysNothing = (text) => {
+/** Whether a message only agrees or answers, naming nothing. */
+export const saysNothing = (text) => {
   const words = String(text).replace(PASTES, ' ').replace(/^\s*\/\S+/, '').toLowerCase().replace(/['’‘`]/g, '').match(/[\p{L}\p{N}]+/gu) ?? []
   return (words.length < 2 && words.join('').length < 12) || words.every((w) => BARE.has(w) || /^\d+$/.test(w))
 }
