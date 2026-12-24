@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { spawn } from 'node:child_process'
 import { tmp, makeRepo, git, cli, CLI } from './helpers.mjs'
-import { sweep, fakeGh, shippedWaves, checks, waiting } from './sweep-kit.mjs'
+import { sweep, shipping, commit, fakeGh, shippedWaves, checks, waiting } from './sweep-kit.mjs'
 
 test('merge readies a draft, merges it with a merge commit on the GitHub remote, and records it', async () => {
   const t = await shippedWaves()
@@ -278,7 +278,7 @@ test('a wave that never shipped is recorded from the pull request --pr names, an
   const { t, merge } = await landedOutOfOrder()
   t.edit((s) => {
     s.sweep.waves[0].merged = true
-    Object.assign(s.sweep.waves[1], { status: 'running', stage: 'Ship', step: 'merging', pr: null, fixed: 0, requirements: [{ id: 'F1', status: 'pass' }] })
+    Object.assign(s.sweep.waves[1], { status: 'running', stage: 'Ship', step: 'merging', pr: null, fixed: 0, requirements: [{ id: 'F1', status: 'pass' }, { id: 'F2', status: 'todo' }] })
   })
   const fixedBefore = t.state().sweep.fixed
   assert.match((await merge('2')).out, /lcw merge 2 --pr <number>/)
@@ -287,7 +287,13 @@ test('a wave that never shipped is recorded from the pull request --pr names, an
   const w2 = t.state().sweep.waves[1]
   assert.deepEqual([w2.status, w2.pr, w2.merged, w2.fixed], ['shipped', 15, true, 1])
   assert.equal(t.state().sweep.fixed, fixedBefore + 1)
-  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /PR #15 recorded as landed.*final checks had not passed.*Ship, merging/)
+  const ledger = fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
+  assert.match(ledger, /PR #15 recorded as landed/)
+  assert.match(ledger, /went ahead: no final checks are on record for wave 2\./)
+  assert.match(ledger, /went ahead: .*condition of merging/)
+  assert.equal(t.state().sweep.waves[1].unchecked, 'none')
+  assert.match(ledger, /went ahead: Wave 2 landed with no verdict on F2 todo\./)
+  assert.equal(t.state().sweep.waves[1].requirements[1].status, 'todo')
 })
 
 test('final checks run on a commit holding the merged head count as passed on it', async () => {
@@ -297,7 +303,7 @@ test('final checks run on a commit holding the merged head count as passed on it
   t.edit((s) => { Object.assign(s.sweep.waves[1], { status: 'running', stage: 'Ship', step: 'merging', checked, requirements: [] }) })
   const r = await merge('2', '--pr', '13')
   assert.equal(r.code, 0, r.out)
-  assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /had not passed/)
+  assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /had not passed|no final checks/)
 })
 
 test('recording a wave merged before it shipped names the task still marked running', async () => {
@@ -542,3 +548,23 @@ test('the refusal of a sweep not merged as it goes names two ways out, and both 
   assert.equal(recorded.code, 0, recorded.out)
   assert.equal(u.state().sweep.waves[0].merged, true)
 })
+
+test('merging a pull request of a wave with no final checks goes ahead and says it', async () => {
+  const t = await shippedWaves()
+  t.edit((s) => { s.sweep.waves[0].unchecked = 'none' })
+  const r = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /went ahead: no final checks are on record for wave 1\. .*run them first.*condition of merging/)
+  assert.equal(t.state().sweep.waves[0].merged, true)
+})
+
+test('with one pull request at the end, a wave with no final checks is told nothing else tests it before then', async () => {
+  const t = await shipping(1)
+  await t.cli('set', 'sweep.prs=end')
+  commit(t.wt, 'b.txt', 'fix\n')
+  const r = await t.cli('wave', 'step', 'merging')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /Nothing else tests this code until the pull request at the end of the sweep\./)
+  assert.doesNotMatch(r.out, /go live/)
+})
+

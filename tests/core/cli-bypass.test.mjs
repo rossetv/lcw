@@ -32,6 +32,13 @@ function commit(wt, file) {
   git(wt, 'commit', '-q', '-m', `change ${file}`)
 }
 
+/** planning(), with a fix no reviewer has judged, which holds wave 1 out of Ship. */
+async function unjudged() {
+  const t = await planning()
+  await t.cli('req', 'add', 'R1', 'the 409')
+  return t
+}
+
 /** planning(), with wave 1 shipped as pull request #5, and a gh that shows each pull request in the state GH_STATE names, or fails with none. */
 async function shipped() {
   const t = await planning()
@@ -47,42 +54,29 @@ async function shipped() {
 }
 
 test('a process refusal names --bypass, and with a reason the command goes ahead and the ledgers say so', async () => {
-  const t = await planning()
-  const refused = await t.cli('wave', 'round')
+  const t = await unjudged()
+  const refused = await t.cli('stage', 'Ship')
   assert.equal(refused.code, 1)
-  assert.match(refused.out, /--bypass/)
-  assert.equal(t.wave().round, 0)
+  assert.match(refused.out, /R1 todo: nothing unreviewed goes to GitHub.*lcw req <id> pass\|partial --wave 1.*park\|drop.*--bypass/s)
+  assert.equal(t.wave().stage, 'Plan')
 
-  const r = await t.cli('wave', 'round', '--bypass', 'the review ran early by hand')
+  const r = await t.cli('stage', 'Ship', '--bypass', 'the review ran early by hand')
   assert.equal(r.code, 0, r.out)
-  assert.equal(t.wave().round, 1)
-  const line = /BYPASS, not standard LCW: the review ran early by hand; went past: .*wave 1.*Plan.*review round.*Review/i
+  assert.equal(t.wave().stage, 'Ship')
+  const line = /BYPASS, not standard LCW: the review ran early by hand; went past: Wave 1 cannot enter Ship with R1 todo/
   assert.match(r.out, line)
   assert.match(t.ledger(), line)
   assert.match(t.waveLedger(), line)
 })
 
 test('an empty bypass reason is refused and changes nothing', async () => {
-  const t = await planning()
+  const t = await unjudged()
   for (const flag of [['--bypass', ''], ['--bypass=  ']]) {
-    const r = await t.cli('wave', 'round', ...flag)
+    const r = await t.cli('stage', 'Ship', ...flag)
     assert.equal(r.code, 1)
     assert.match(r.out, /--bypass needs the reason/)
   }
-  assert.equal(t.wave().round, 0)
-  assert.doesNotMatch(t.ledger(), BYPASS)
-})
-
-test('a command that goes past a process refusal and then cannot work writes no bypass', async () => {
-  const t = await planning()
-  fs.writeFileSync(`${t.dir}/charter.md`, '')
-  assert.match((await t.cli('stage', 'Hunt')).out, /charter\.md is empty.*--bypass/s)
-  // a folder that is not the hunt's sits where the next round's worktree goes
-  fs.mkdirSync(`${t.repo}/.claude/worktrees/tidy-latest`, { recursive: true })
-  fs.writeFileSync(`${t.repo}/.claude/worktrees/tidy-latest/notes.txt`, 'mine\n')
-  const r = await t.cli('stage', 'Hunt', '--bypass', 'testing')
-  assert.equal(r.code, 1)
-  assert.match(r.out, /not the hunt's/)
+  assert.equal(t.wave().stage, 'Plan')
   assert.doesNotMatch(t.ledger(), BYPASS)
 })
 
@@ -99,12 +93,13 @@ test('a --bypass that meets no refusal says it was not needed and writes no bypa
   assert.equal(t.state().bypasses, undefined)
   // a refusal that names the flag is silent about it once its reason is used
   await t.cli('stage', 'Plan')
-  const used = await t.cli('wave', 'round', '--bypass', 'the review ran early by hand')
+  await t.cli('req', 'add', 'R1', 'the 409')
+  const used = await t.cli('stage', 'Ship', '--bypass', 'the review ran early by hand')
   assert.equal(used.code, 0, used.out)
   assert.doesNotMatch(used.out, /not needed/)
   // and of two reasons where one refusal is met, the spare one is said
   await t.cli('stage', 'Plan')
-  const spare = await t.cli('wave', 'round', '--bypass', 'a second early round', '--bypass', 'in case')
+  const spare = await t.cli('stage', 'Ship', '--bypass', 'a second early round', '--bypass', 'in case')
   assert.equal(spare.code, 0, spare.out)
   assert.match(spare.out, /1 of its 2 reasons/)
   assert.equal(t.state().bypasses, 2)
@@ -156,38 +151,32 @@ test('refusals that are hard, or that come first, never give way to --bypass, na
   }
 })
 
-test('a pull request recorded past the closed-unmerged rule says what GitHub showed of the one it replaces', async () => {
+test('another pull request number is taken, saying what GitHub showed of the one it replaces, which the ledger keeps', async () => {
   const t = await shipped()
-  assert.match((await t.gh('OPEN', 'wave', 'pr', '1', '6')).out, /--bypass/)
-  const open = await t.gh('OPEN', 'wave', 'pr', '1', '6', '--bypass', 'the old one is stale')
+  const open = await t.gh('OPEN', 'wave', 'pr', '1', '6')
   assert.equal(open.code, 0, open.out)
-  assert.match(open.out, /in place of #5, which GitHub shows open/)
-  const unread = await t.gh('', 'wave', 'pr', '1', '7', '--bypass', 'gh is offline')
-  assert.match(unread.out, /in place of #6, whose state could not be read from GitHub/)
+  assert.match(open.out, /went ahead: Wave 1's pull request #5 is still open on GitHub/)
+  const unread = await t.gh('', 'wave', 'pr', '1', '7')
+  assert.match(unread.out, /#6 may still be open, since GitHub could not be read/)
+  assert.match(t.ledger(), /in place of #5, which GitHub shows open/)
+  assert.match(t.ledger(), /in place of #6, whose state could not be read from GitHub/)
   assert.doesNotMatch(t.ledger(), /in place of #\d+, which GitHub closed unmerged/)
   assert.equal(t.wave().pr, 7)
 })
 
-test('a wave shipped past its stage and final checks is bypassed once per refusal and leaves a sweep that carries on', async () => {
+test('a wave marked shipped from Build with no final checks goes ahead, says so, and leaves a sweep that carries on', async () => {
   const t = await planning()
   commit(t.wt, 'b.txt')
   await t.cli('stage', 'Build')
-  // one reason goes past one refusal: the second refusal stands, and nothing is changed or written
-  const one = await t.cli('wave', 'shipped', '--bypass', 'checked by hand')
-  assert.equal(one.code, 1, one.out)
-  assert.match(one.out, /another --bypass/)
-  assert.equal(t.wave().status, 'running')
-  assert.doesNotMatch(t.ledger(), BYPASS)
-  const r = await t.cli('wave', 'shipped', '--bypass', 'the person asked for it as it stands', '--bypass', 'checked by hand')
+  const r = await t.cli('wave', 'shipped')
   assert.equal(r.code, 0, r.out)
-  assert.equal(t.wave().status, 'shipped')
-  const lines = t.ledger().split('\n').filter((l) => BYPASS.test(l))
-  assert.equal(lines.length, 2, lines.join('\n'))
-  assert.match(lines[0], /the person asked for it as it stands; went past: /, 'each refusal carries its own reason, in the order met')
-  assert.match(lines[1], /checked by hand; went past: /)
-  assert.doesNotMatch(t.ledger(), /moved from null/)
-  assert.match((await t.cli('status')).out, /^bypasses: 2$/m)
-  assert.equal(t.state().bypasses, 2, 'the state keeps the count, for the card')
+  assert.deepEqual([t.wave().status, t.wave().stage, t.wave().unchecked], ['shipped', 'Build', 'none'])
+  for (const said of [/ships in Ship; wave 1 is in Build/, /no final checks are on record for wave 1\. .*run them first/, /has had no review round/]) {
+    assert.match(r.out, said)
+    assert.match(t.ledger(), said)
+  }
+  assert.doesNotMatch(t.ledger(), BYPASS)
+  assert.match((await t.cli('status')).out, /^ {2}1 \[shipped\].* {2}no final checks$/m)
   await t.cli('wave', 'add', '1')
   const next = await t.cli('wave', 'start')
   assert.equal(next.code, 0, next.out)
@@ -196,13 +185,22 @@ test('a wave shipped past its stage and final checks is bypassed once per refusa
   assert.match(fs.readFileSync(`${/^worktree: (.+)$/m.exec(next.out)[1]}/b.txt`, 'utf8'), /fix/, 'the next wave holds the shipped work')
 })
 
-test('a wave in Ship with no final checks on record ships past that on one reason', async () => {
+test('final checks run after a wave was marked shipped are still recorded, and only their pass takes "no final checks" away', async () => {
   const t = await planning()
   commit(t.wt, 'b.txt')
   await t.cli('stage', 'Ship')
-  const r = await t.cli('wave', 'shipped', '--bypass', 'checked by hand')
-  assert.equal(r.code, 0, r.out)
-  assert.equal(t.wave().status, 'shipped')
+  await t.cli('wave', 'shipped')
+  const unrun = await t.cli('wave', 'step', 'merging', '--wave', '1')
+  assert.equal(unrun.code, 0, unrun.out)
+  assert.match(unrun.out, /no final checks are on record for wave 1/)
+  assert.equal(t.wave().unchecked, 'none')
+  assert.equal((await t.cli('wave', 'step', 'final checks', '--wave', '1')).code, 0)
+  assert.equal(t.wave().unchecked, 'unfinished')
+  assert.doesNotMatch((await t.cli('status')).out, /final checks on:/)
+  const passed = await t.cli('wave', 'step', 'merging', '--wave', '1')
+  assert.equal(passed.code, 0, passed.out)
+  assert.deepEqual([t.wave().unchecked, t.wave().step, t.wave().status, t.wave().stage], [undefined, 'merging', 'shipped', 'Ship'])
+  assert.doesNotMatch((await t.cli('status')).out, /^ {2}1 \[shipped\].*no final checks/m)
 })
 
 test('a pull request GitHub shows merged is not replaced, even with --bypass', async () => {
@@ -215,9 +213,9 @@ test('a pull request GitHub shows merged is not replaced, even with --bypass', a
 })
 
 test('status counts the bypasses in the ledger', async () => {
-  const t = await planning()
+  const t = await unjudged()
   await t.cli('ledger', 'the person asked what BYPASS, not standard LCW: means')
   assert.doesNotMatch((await t.cli('status')).out, /bypasses:/, 'a note that quotes one is not a bypass')
-  await t.cli('wave', 'round', '--bypass', 'the review ran early by hand')
+  await t.cli('stage', 'Ship', '--bypass', 'the review ran early by hand')
   assert.match((await t.cli('status')).out, /^bypasses: 1$/m)
 })

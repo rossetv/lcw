@@ -276,7 +276,7 @@ test('a commit that changes no file after the checked one is passed over in sile
   for (const a of [['step', 'merging'], ['shipped']]) {
     const r = await t.cli('wave', ...a)
     assert.equal(r.code, 0, r.out)
-    assert.doesNotMatch(r.out, /went ahead/, a.join(' '))
+    assert.doesNotMatch(r.out, /changed since|final checks/, a.join(' '))
   }
 })
 
@@ -408,6 +408,7 @@ test('after one run on several waves, a later wave that takes in an earlier one 
 
 test('a wave that lacks what has landed is told which wave that is, and how to take it in once git cannot fast-forward', async () => {
   const t = await bothShipping()
+  commit(t.wt2, 'w2.txt', 'two\n')
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
   assert.equal((await t.at(1, 'wave', 'shipped')).code, 0)
@@ -435,6 +436,7 @@ test('a repeat of step merging on the head that was checked says it is at mergin
 
 test('a shipped wave\'s worktree stays as the latest work until a later wave ships', async () => {
   const t = await bothShipping()
+  commit(t.wt2, 'w2.txt', 'two\n')
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
   await t.at(2, 'wave', 'take')
@@ -547,9 +549,6 @@ for (const prs of ['stacked', 'end']) {
     git(t.wt1, 'reset', '-q', '--hard', 'HEAD~1')
     assert.match((await t.land(2)).out, /3 of its commits land with wave 2\.(?! It has later)/)
     await t.ok(1, 'stage', 'Ship')
-    const early = await t.at(1, 'wave', 'shipped')
-    assert.equal(early.code, 1)
-    assert.match(early.out, /nothing left to land.*landed with wave 2.*lcw wave step merging --wave 1/)
     await t.ok(1, 'wave', 'step', 'merging')
     assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), new RegExp(`wave 1 step: merging at ${git(t.wt1, 'rev-parse', 'HEAD')}$`, 'm'))
     assert.equal(t.w(1).checked, null, 'no checks are claimed for it')
@@ -604,6 +603,7 @@ test('a take-in merge that is all a wave has left to land is named and recorded 
   commit(wt2, 'shared.txt', 'wave 2 fix\n')
   await t.ok('stage', 'Review', '--wave', '2')
   await t.start()
+  commit(t.wt, 'w3.txt', 'three\n')
   commit(t.wt1, 'shared.txt', 'wave 1 fix\n')
   assert.equal((await t.cli('wave', 'take', '--wave', '2')).code, 1, 'it conflicts')
   assert.throws(() => git(wt2, 'merge', '-q', '--no-ff', 'lcw/tidy-wave-1'))
@@ -614,6 +614,8 @@ test('a take-in merge that is all a wave has left to land is named and recorded 
   await t.ok('wave', 'shipped', '--wave', '3')
   await t.ok('wave', 'add', '1')
   await t.start()
+  commit(t.wt, 'w4.txt', 'four\n')
+  git(t.wt, 'merge', '-q', '--no-edit', 'lcw/tidy')
   await t.ok('stage', 'Ship', '--wave', '4')
   await t.ok('wave', 'step', 'final checks', '--wave', '4')
   await t.ok('wave', 'step', 'merging', '--wave', '4')
