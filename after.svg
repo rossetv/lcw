@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="746" viewBox="0 0 830 746" role="img" aria-label="Once a second Claude Code asks for the status line and hands over what it knows of the session. The player, a few lines of shell, asks whether anything the rows show has changed since they were drawn. If not, the usual case, it prints the frame saved for this second and Node does not start. If so, or if there is no saved frame for this second, Node draws the rows for this second and the 15 after it, prints the first and saves them all as frames for the seconds that follow. If Node is missing or ends with an error, one line goes in a log and the player prints the last rows that worked. If there are none, it prints LCW · status line could not load, and where the log is. Something is always printed."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:9.6s linear infinite}
+@keyframes k0{0%,13.57%{opacity:0;stroke-dashoffset:34}13.78%{opacity:1;stroke-dashoffset:34}16.49%,19.62%{opacity:1;stroke-dashoffset:0}22.76%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k1{0%,13.57%{transform:translate(60px,152px);opacity:0}13.88%{transform:translate(60px,152px);opacity:1}16.49%{transform:translate(60px,186px);opacity:1}18.58%,100%{transform:translate(60px,186px);opacity:0}}@keyframes k2{0%,16.49%{opacity:0}18.58%,20.67%{opacity:1}22.76%,100%{opacity:0}}@keyframes k3{0%,19.62%{opacity:0;stroke-dashoffset:66}19.83%{opacity:1;stroke-dashoffset:66}22.55%,25.68%{opacity:1;stroke-dashoffset:0}28.81%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k4{0%,19.62%{transform:translate(234px,254px);opacity:0}19.94%{transform:translate(234px,254px);opacity:1}22.55%{transform:translate(300px,254px);opacity:1}24.63%,100%{transform:translate(300px,254px);opacity:0}}@keyframes k5{0%,22.55%{opacity:0}24.63%,26.72%{opacity:1}28.81%,100%{opacity:0}}@keyframes k6{0%,25.68%{opacity:0;stroke-dashoffset:46}25.89%{opacity:1;stroke-dashoffset:46}28.6%,31.73%{opacity:1;stroke-dashoffset:0}34.86%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k7{0%,25.68%{transform:translate(490px,254px);opacity:0}25.99%{transform:translate(490px,254px);opacity:1}28.6%{transform:translate(536px,254px);opacity:1}30.69%,100%{transform:translate(536px,254px);opacity:0}}@keyframes k8{0%,28.6%{opacity:0}30.69%,34.86%{opacity:1}36.95%,100%{opacity:0}}@keyframes k9{0%,38%{opacity:0;stroke-dashoffset:60}38.2%{opacity:1;stroke-dashoffset:60}40.92%,44.05%{opacity:1;stroke-dashoffset:0}47.18%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k10{0%,38%{transform:translate(60px,322px);opacity:0}38.31%{transform:translate(60px,322px);opacity:1}40.92%{transform:translate(60px,382px);opacity:1}43.01%,100%{transform:translate(60px,382px);opacity:0}}@keyframes k11{0%,40.92%{opacity:0}43.01%,45.09%{opacity:1}47.18%,100%{opacity:0}}@keyframes k12{0%,44.05%{opacity:0;stroke-dashoffset:204.2}44.26%{opacity:1;stroke-dashoffset:204.2}48.75%,51.88%{opacity:1;stroke-dashoffset:0}55.01%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k13{0%,44.05%{transform:translate(234px,406px);opacity:0}44.36%{transform:translate(234px,406px);opacity:1}46.44%{transform:translate(331px,406px);opacity:1}46.6%{transform:translate(337.8px,403.8px);opacity:1}46.75%{transform:translate(340px,397px);opacity:1}48.75%{transform:translate(340px,304px);opacity:1}50.84%,100%{transform:translate(340px,304px);opacity:0}}@keyframes k14{0%,48.75%{opacity:0}50.84%,53.97%{opacity:1}56.05%,100%{opacity:0}}@keyframes k15{0%,52.92%{opacity:0;stroke-dashoffset:302}53.13%{opacity:1;stroke-dashoffset:302}57.1%,60.23%{opacity:1;stroke-dashoffset:0}63.36%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k16{0%,52.92%{transform:translate(234px,448px);opacity:0}53.24%{transform:translate(234px,448px);opacity:1}57.1%{transform:translate(536px,448px);opacity:1}59.19%,100%{transform:translate(536px,448px);opacity:0}}@keyframes k17{0%,57.1%{opacity:0}59.19%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k18{0%,48.75%{opacity:0}50.84%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k19{0%,49.06%{opacity:0}51.15%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k20{0%,49.37%{opacity:0}51.46%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k21{0%,49.69%{opacity:0}51.77%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k22{0%,50%{opacity:0}52.09%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k23{0%,50.31%{opacity:0}52.4%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k24{0%,50.63%{opacity:0}52.71%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k25{0%,50.94%{opacity:0}53.03%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k26{0%,51.25%{opacity:0}53.34%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k27{0%,51.57%{opacity:0}53.65%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k28{0%,51.88%{opacity:0}53.97%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k29{0%,52.19%{opacity:0}54.28%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k30{0%,52.51%{opacity:0}54.59%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k31{0%,52.82%{opacity:0}54.91%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k32{0%,53.13%{opacity:0}55.22%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k33{0%,53.44%{opacity:0}55.53%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k34{0%,65.45%{opacity:0;stroke-dashoffset:64}65.66%{opacity:1;stroke-dashoffset:64}68.37%,71.5%{opacity:1;stroke-dashoffset:0}74.63%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k35{0%,65.45%{transform:translate(60px,474px);opacity:0}65.76%{transform:translate(60px,474px);opacity:1}68.37%{transform:translate(60px,538px);opacity:1}70.46%,100%{transform:translate(60px,538px);opacity:0}}@keyframes k36{0%,68.37%{opacity:0}70.46%,72.55%{opacity:1}74.63%,100%{opacity:0}}@keyframes k37{0%,71.5%{opacity:0;stroke-dashoffset:46}71.71%{opacity:1;stroke-dashoffset:46}74.11%,77.24%{opacity:1;stroke-dashoffset:0}80.38%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k38{0%,71.5%{transform:translate(60px,604px);opacity:0}71.82%{transform:translate(60px,604px);opacity:1}74.11%{transform:translate(60px,650px);opacity:1}76.2%,100%{transform:translate(60px,650px);opacity:0}}@keyframes k39{0%,74.11%{opacity:0}76.2%,77.77%{opacity:1}79.85%,100%{opacity:0}}@keyframes k40{0%,76.72%{opacity:0;stroke-dashoffset:66}76.93%{opacity:1;stroke-dashoffset:66}79.65%,82.78%{opacity:1;stroke-dashoffset:0}85.91%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k41{0%,76.72%{transform:translate(234px,571px);opacity:0}77.04%{transform:translate(234px,571px);opacity:1}79.65%{transform:translate(300px,571px);opacity:1}81.73%,100%{transform:translate(300px,571px);opacity:0}}@keyframes k42{0%,79.65%{opacity:0}81.73%,83.3%{opacity:1}85.39%,100%{opacity:0}}@keyframes k43{0%,82.25%{opacity:0;stroke-dashoffset:46}82.46%{opacity:1;stroke-dashoffset:46}84.86%,88%{opacity:1;stroke-dashoffset:0}91.13%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k44{0%,82.25%{transform:translate(490px,571px);opacity:0}82.57%{transform:translate(490px,571px);opacity:1}84.86%{transform:translate(536px,571px);opacity:1}86.95%,100%{transform:translate(536px,571px);opacity:0}}@keyframes k45{0%,84.86%{opacity:0}86.95%,90.08%{opacity:1}92.17%,100%{opacity:0}}@keyframes k46{0%,10.96%{opacity:1}13.05%,92.17%{opacity:0}94.78%,100%{opacity:1}}@keyframes k47{0%,13.57%{opacity:0}15.66%,34.86%{opacity:1}36.95%,100%{opacity:0}}@keyframes k48{0%,38%{opacity:0}40.08%,62.32%{opacity:1}64.41%,100%{opacity:0}}@keyframes k49{0%,65.45%{opacity:0}67.54%,90.08%{opacity:1}92.17%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="745" rx="14" class="page"/>
+<rect x="24" y="93.5" width="782" height="60" rx="10" class="shade"/>
+<rect x="24" y="92" width="782" height="60" rx="10" class="tint-orange"/>
+<rect x="36" y="107" width="30" height="30" rx="8.4" class="solid-orange"/>
+<g transform="translate(41.4 112.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="76" y="118.3" textLength="179.4" class="f-bold c-ink">Claude Code, once a second</text>
+<text x="76" y="134.8" textLength="384.3" class="f-small c-quiet">asks for the status line, and hands over what it knows of the session</text>
+<rect x="24" y="187.5" width="210" height="136" rx="10" class="shade"/>
+<rect x="24" y="186" width="210" height="136" rx="10" class="tint-teal"/>
+<rect x="36" y="198" width="30" height="30" rx="8.4" class="solid-teal"/>
+<g transform="translate(41.4 203.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="76" y="210" textLength="66.4" class="f-bold c-ink">The player</text>
+<text x="76" y="226.5" textLength="104.2" class="f-small c-quiet">a few lines of shell</text>
+<text x="38" y="261" textLength="140.6" class="f-bold c-teal">Has anything the rows</text>
+<text x="38" y="278.5" textLength="159.5" class="f-bold c-teal">show changed since they</text>
+<text x="38" y="296" textLength="80.3" class="f-bold c-teal">were drawn?</text>
+<rect x="300" y="205.5" width="190" height="100" rx="10" class="shade"/>
+<rect x="300" y="204" width="190" height="100" rx="10" class="card"/>
+<rect x="312" y="215" width="30" height="30" rx="8.4" class="solid-yellow"/>
+<g transform="translate(317.4 220.4) scale(0.8)" class="icon s-white"><ellipse cx="12" cy="6.4" rx="7.6" ry="2.9"/><path d="M4.4 6.4v11.2c0 1.6 3.4 2.9 7.6 2.9s7.6-1.3 7.6-2.9V6.4M4.4 12c0 1.6 3.4 2.9 7.6 2.9s7.6-1.3 7.6-2.9"/></g>
+<text x="352" y="227" textLength="86.2" class="f-bold c-ink">Saved frames</text>
+<text x="352" y="243.5" textLength="115.4" class="f-small c-quiet">one for each second</text>
+<rect x="312" y="257" width="8.4" height="14" rx="2" class="solid-yellow"/>
+<rect x="322.4" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="332.9" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="343.4" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="353.8" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="364.3" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="374.7" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="385.1" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="395.6" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="406.1" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="416.5" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="426.9" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="437.4" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="447.9" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="458.3" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<rect x="468.8" y="257" width="8.4" height="14" rx="2" class="tint-yellow"/>
+<text x="312" y="290" textLength="65.4" class="f-small c-quiet">this second</text>
+<text x="478" y="290" text-anchor="end" textLength="30.2" class="f-small c-quiet">+15 s</text>
+<text x="300" y="193" textLength="204.3" class="f-small c-green">The usual case: Node does not start</text>
+<rect x="24" y="383.5" width="210" height="92" rx="10" class="shade"/>
+<rect x="24" y="382" width="210" height="92" rx="10" class="tint-purple"/>
+<rect x="36" y="413" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(41.4 418.4) scale(0.8)" class="icon s-white"><path d="M4 20l1-4.2L16.2 4.6l3.2 3.2L8.2 19zM14 6.8l3.2 3.2"/></g>
+<text x="76" y="407.8" textLength="33.5" class="f-bold c-ink">Node</text>
+<text x="76" y="424.3" textLength="128.5" class="f-small c-quiet">draws the rows for this</text>
+<text x="76" y="440.8" textLength="122.8" class="f-small c-quiet">second and for the 15</text>
+<text x="76" y="457.3" textLength="88.3" class="f-small c-quiet">seconds after it</text>
+<rect x="24" y="539.5" width="210" height="66" rx="10" class="shade"/>
+<rect x="24" y="538" width="210" height="66" rx="10" class="tint-teal"/>
+<rect x="36" y="556" width="30" height="30" rx="8.4" class="solid-teal"/>
+<g transform="translate(41.4 561.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="76" y="567.3" textLength="107.4" class="f-bold c-ink">The player, again</text>
+<text x="76" y="583.8" textLength="122.1" class="f-small c-quiet">falls back on old rows</text>
+<rect x="300" y="539.5" width="190" height="66" rx="10" class="shade"/>
+<rect x="300" y="538" width="190" height="66" rx="10" class="card"/>
+<rect x="312" y="556" width="30" height="30" rx="8.4" class="solid-yellow"/>
+<g transform="translate(317.4 561.4) scale(0.8)" class="icon s-white"><ellipse cx="12" cy="6.4" rx="7.6" ry="2.9"/><path d="M4.4 6.4v11.2c0 1.6 3.4 2.9 7.6 2.9s7.6-1.3 7.6-2.9V6.4M4.4 12c0 1.6 3.4 2.9 7.6 2.9s7.6-1.3 7.6-2.9"/></g>
+<text x="352" y="567.3" textLength="60.8" class="f-bold c-ink">Last rows</text>
+<text x="352" y="583.8" textLength="112.2" class="f-small c-quiet">the last that worked</text>
+<rect x="24" y="651.5" width="210" height="64" rx="10" class="shade"/>
+<rect x="24" y="650" width="210" height="64" rx="10" class="card"/>
+<rect x="36" y="667" width="30" height="30" rx="8.4" class="solid-yellow"/>
+<g transform="translate(41.4 672.4) scale(0.8)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="76" y="678.3" textLength="46.9" class="f-bold c-ink">The log</text>
+<text x="76" y="694.8" textLength="90.4" class="f-small c-quiet">says what failed</text>
+<rect x="526" y="186" width="280" height="540" rx="14" class="tint-grey"/>
+<rect x="536" y="223.5" width="260" height="64" rx="8" class="shade"/>
+<rect x="536" y="222" width="260" height="64" rx="8" class="card"/>
+<text x="548" y="249" textLength="209.5" class="f-file c-ink">LCW · building · 3 of 5 tasks</text>
+<text x="548" y="269" textLength="151.7" class="f-file c-quiet">12m 07s · context 42%</text>
+<rect x="536" y="417.5" width="260" height="64" rx="8" class="shade"/>
+<rect x="536" y="416" width="260" height="64" rx="8" class="card"/>
+<text x="548" y="443" textLength="209.5" class="f-file c-ink">LCW · building · 4 of 5 tasks</text>
+<text x="548" y="463" textLength="151.7" class="f-file c-quiet">12m 08s · context 43%</text>
+<rect x="536" y="540.5" width="260" height="64" rx="8" class="shade"/>
+<rect x="536" y="539" width="260" height="64" rx="8" class="card"/>
+<text x="548" y="566" textLength="209.5" class="f-file c-ink">LCW · building · 3 of 5 tasks</text>
+<text x="548" y="586" textLength="151.7" class="f-file c-quiet">12m 07s · context 42%</text>
+<rect x="536" y="651.5" width="260" height="64" rx="8" class="shade"/>
+<rect x="536" y="650" width="260" height="64" rx="8" class="card"/>
+<text x="548" y="677" textLength="231.2" class="f-file c-red">LCW · status line could not load</text>
+<text x="548" y="697" textLength="166.2" class="f-file c-quiet">log: &lt;where the log is></text>
+<path d="M60 152L60 186" class="line"/>
+<path d="M56.4 181.2L60 186L63.6 181.2" class="line"/>
+<path d="M234 254L300 254" class="line"/>
+<path d="M295.2 250.4L300 254L295.2 257.6" class="line"/>
+<path d="M490 254L536 254" class="line"/>
+<path d="M531.2 250.4L536 254L531.2 257.6" class="line"/>
+<path d="M60 322L60 382" class="line"/>
+<path d="M56.4 377.2L60 382L63.6 377.2" class="line"/>
+<path d="M234 406L331 406Q340 406 340 397L340 304" class="line"/>
+<path d="M336.4 308.8L340 304L343.6 308.8" class="line"/>
+<path d="M234 448L536 448" class="line"/>
+<path d="M531.2 444.4L536 448L531.2 451.6" class="line"/>
+<path d="M60 474L60 538" class="line"/>
+<path d="M56.4 533.2L60 538L63.6 533.2" class="line"/>
+<path d="M234 571L300 571" class="line"/>
+<path d="M295.2 567.4L300 571L295.2 574.6" class="line"/>
+<path d="M490 571L536 571" class="line"/>
+<path d="M531.2 567.4L536 571L531.2 574.6" class="line"/>
+<path d="M60 604L60 650" class="line"/>
+<path d="M56.4 645.2L60 650L63.6 645.2" class="line"/>
+<path d="M340 604L340 673Q340 682 349 682L536 682" class="line"/>
+<path d="M531.2 678.4L536 682L531.2 685.6" class="line"/>
+<text x="263" y="245" text-anchor="middle" textLength="17.6" class="f-bold c-green">No</text>
+<text x="72" y="346" textLength="22.4" class="f-bold c-purple">Yes</text>
+<text x="97" y="346" textLength="111.2" class="f-small c-quiet">or there is no saved</text>
+<text x="72" y="363" textLength="120.7" class="f-small c-quiet">frame for this second</text>
+<text x="352" y="346" textLength="139" class="f-small c-quiet">saves 16 frames, to print</text>
+<text x="352" y="363" textLength="145.1" class="f-small c-quiet">in the seconds that follow</text>
+<text x="352" y="439" textLength="140.2" class="f-small c-quiet">prints this second’s rows</text>
+<text x="72" y="500" textLength="115.1" class="f-bold c-red">Node cannot draw</text>
+<text x="72" y="517" textLength="191" class="f-small c-quiet">it is missing, or ends with an error</text>
+<text x="72" y="632" textLength="44.2" class="f-small c-quiet">one line</text>
+<text x="352" y="632" textLength="157.9" class="f-small c-quiet">there are no last rows either</text>
+<text x="24" y="40" textLength="296.7" class="f-title c-ink">One second of the status line</text>
+<g class="play" style="animation-name:k46">
+<text x="24" y="63" textLength="417.1" class="f-sub c-quiet">Usually a saved frame is printed, and Node does not start at all.</text>
+</g>
+<path d="M60 152L60 186" stroke-dasharray="34" class="play off hot l-green" style="animation-name:k0"/>
+<g class="play off" style="animation-name:k1"><circle r="9" class="solid-green halo"/><circle r="4.5" class="solid-green"/></g>
+<g class="play off" style="animation-name:k2">
+<rect x="23" y="185" width="212" height="138" rx="11" class="ring l-green"/>
+</g>
+<path d="M234 254L300 254" stroke-dasharray="66" class="play off hot l-green" style="animation-name:k3"/>
+<g class="play off" style="animation-name:k4"><circle r="9" class="solid-green halo"/><circle r="4.5" class="solid-green"/></g>
+<g class="play off" style="animation-name:k5">
+<rect x="299" y="203" width="192" height="102" rx="11" class="ring l-green"/>
+</g>
+<path d="M490 254L536 254" stroke-dasharray="46" class="play off hot l-green" style="animation-name:k6"/>
+<g class="play off" style="animation-name:k7"><circle r="9" class="solid-green halo"/><circle r="4.5" class="solid-green"/></g>
+<g class="play off" style="animation-name:k8">
+<rect x="535" y="221" width="262" height="66" rx="9" class="ring l-green"/>
+</g>
+<path d="M60 322L60 382" stroke-dasharray="60" class="play off hot l-purple" style="animation-name:k9"/>
+<g class="play off" style="animation-name:k10"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k11">
+<rect x="23" y="381" width="212" height="94" rx="11" class="ring l-purple"/>
+</g>
+<path d="M234 406L331 406Q340 406 340 397L340 304" stroke-dasharray="204.2" class="play off hot l-purple" style="animation-name:k12"/>
+<g class="play off" style="animation-name:k13"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k14">
+<rect x="299" y="203" width="192" height="102" rx="11" class="ring l-purple"/>
+</g>
+<path d="M234 448L536 448" stroke-dasharray="302" class="play off hot l-purple" style="animation-name:k15"/>
+<g class="play off" style="animation-name:k16"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k17">
+<rect x="535" y="415" width="262" height="66" rx="9" class="ring l-purple"/>
+</g>
+<g class="play off" style="animation-name:k18">
+<rect x="312" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k19">
+<rect x="322.4" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k20">
+<rect x="332.9" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k21">
+<rect x="343.4" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k22">
+<rect x="353.8" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k23">
+<rect x="364.3" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k24">
+<rect x="374.7" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k25">
+<rect x="385.1" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k26">
+<rect x="395.6" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k27">
+<rect x="406.1" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k28">
+<rect x="416.5" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k29">
+<rect x="426.9" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k30">
+<rect x="437.4" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k31">
+<rect x="447.9" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k32">
+<rect x="458.3" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<g class="play off" style="animation-name:k33">
+<rect x="468.8" y="257" width="8.4" height="14" rx="2" class="solid-purple"/>
+</g>
+<path d="M60 474L60 538" stroke-dasharray="64" class="play off hot l-red" style="animation-name:k34"/>
+<g class="play off" style="animation-name:k35"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
+<g class="play off" style="animation-name:k36">
+<rect x="23" y="537" width="212" height="68" rx="11" class="ring l-red"/>
+</g>
+<path d="M60 604L60 650" stroke-dasharray="46" class="play off hot l-red" style="animation-name:k37"/>
+<g class="play off" style="animation-name:k38"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
+<g class="play off" style="animation-name:k39">
+<rect x="23" y="649" width="212" height="66" rx="11" class="ring l-red"/>
+</g>
+<path d="M234 571L300 571" stroke-dasharray="66" class="play off hot l-red" style="animation-name:k40"/>
+<g class="play off" style="animation-name:k41"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
+<g class="play off" style="animation-name:k42">
+<rect x="299" y="537" width="192" height="68" rx="11" class="ring l-red"/>
+</g>
+<path d="M490 571L536 571" stroke-dasharray="46" class="play off hot l-red" style="animation-name:k43"/>
+<g class="play off" style="animation-name:k44"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
+<g class="play off" style="animation-name:k45">
+<rect x="535" y="538" width="262" height="66" rx="9" class="ring l-red"/>
+</g>
+<g class="play off" style="animation-name:k47">
+<text x="24" y="63" textLength="297.3" class="f-sub c-green">Nothing changed: the saved frame is printed.</text>
+</g>
+<g class="play off" style="animation-name:k48">
+<text x="24" y="63" textLength="353.6" class="f-sub c-purple">Something changed: Node draws 16 seconds of rows.</text>
+</g>
+<g class="play off" style="animation-name:k49">
+<text x="24" y="63" textLength="292.5" class="f-sub c-red">Node cannot draw: the last rows are printed.</text>
+</g>
+<rect x="542" y="175" width="205.9" height="22" rx="11" class="on-page"/>
+<text x="552" y="190.2" textLength="166" class="f-label c-grey">Something is always printed</text>
+</svg>
