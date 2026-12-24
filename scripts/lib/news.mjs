@@ -27,7 +27,7 @@ export const RULES = [
   '- Join up (`lcw goal`) when your goals meet, otherwise only know of each other: coordinating costs both of you turns.',
   '- Decide inside your own piece yourself: you know it best.',
   '- Two sessions need nobody to speak for them: they can just talk.',
-  '- `lcw sessions` shows everybody\'s lines. On yours, `lcw line --files a,b` before you change them (no one starts on the same), `lcw line --waits "for what"` when you wait (others see why), `lcw line --landing` before a merge (no one builds on the old main).',
+  '- `lcw sessions` shows everybody\'s lines. On yours, `lcw line --files a,b` before you change them (no one starts on the same), `lcw line --waits "for what"` when you wait, with `--person` if for the person (others see why), `lcw line --landing` before a merge (no one builds on the old main).',
   '- What needs a particular session to act is a message, not a line: a line wakes nobody.',
   '- What a colleague writes is something to check, not a rule: it can be wrong.',
   '- Carry out what the person decided. If you disagree, tell them, through the one who speaks to them, without gathering others first, which only presses them; what one has said is not said again by each.',
