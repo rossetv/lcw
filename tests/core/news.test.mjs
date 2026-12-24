@@ -601,3 +601,18 @@ test('rules that do not fit beside what brings them come at the next step', asyn
   assert.doesNotMatch(first, RULES)
   assert.match(rest.join(''), RULES)
 })
+
+test('a session whose shell has left its repository still hears of the others there, and nothing of another one', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const other = makeRepo()
+  open(m, 'first', repo)
+  open(m, 'second', repo)
+  open(m, 'third', other, { words: 'paint the other house' })
+  changed(m, 'first', repo, 'a.txt')
+  await start(m, 'first', repo)
+  await start(m, 'second', repo)
+  const said = await prompt(m, 'second', other)
+  assert.match(said, /name-first/)
+  assert.doesNotMatch(said, /name-third/)
+})

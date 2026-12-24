@@ -64,15 +64,15 @@ async function record(identity, fn) {
 }
 
 /**
- * The others lately at work in the repository of cwd, and this session's own line; marks who has company. `files`
+ * The others lately at work in this session's repository, and its own line; marks who has company. `files`
  * asks for the files they changed, which costs git calls, so only where there is somebody to compare with.
  */
 async function company(input, ids, now, { files, until }) {
-  const { lately, openLines, othersRunning, withFiles } = await import('./lines.mjs')
+  const { lately, openLines, othersRunning, repositoryOf, withFiles } = await import('./lines.mjs')
   let mine = null
   let others = []
   if (othersRunning(ids)) {
-    const lines = openLines({ now, repo: input.cwd || process.cwd(), want: ['agents'], budget: BUDGET_MS, until })
+    const lines = openLines({ now, repo: repositoryOf(input.session_id) ?? (input.cwd || process.cwd()), want: ['agents'], budget: BUDGET_MS, until })
     mine = lines.find((l) => ids.includes(l.id))
     others = lines.filter((l) => l !== mine && l.repo && !ids.includes(l.id) && lately(l, now))
     if (files && others.length) {
