@@ -14,6 +14,8 @@
 
 **A second pull request may follow a Build's first.** It fixes the rare cases the review found, so the first is ready sooner. You can merge the first without waiting.
 
+**You can call it good enough.** Once the main things work, a Build asks whether to ship now or keep going, and carries on until you answer. Ask "are we done yet?" to get the same choice.
+
 ## Fresh eyes
 
 <p align="center">

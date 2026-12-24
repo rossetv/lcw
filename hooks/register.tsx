@@ -1788,7 +1788,7 @@ async function tellOutside($: EngineInterface, run: Run, o: Outside, now: number
       if (left.length !== o.kept.stuck.length) { o.kept.stuck = left; await saveOutside($, o) }
       // A recorded merge wakes nobody: it goes along with the next stuck work.
       if (left.some((m) => m.key)) {
-        return say(stuckPrompt($.plugin.root, left), () => {
+        return say(stuckPrompt($.plugin.root, left, run.state.shape !== 'sweep' && ['Build', 'Review'].includes(run.state.stage)), () => {
           o.kept.stuck = o.kept.stuck.filter((m) => !left.includes(m))
           return saveOutside($, o)
         })

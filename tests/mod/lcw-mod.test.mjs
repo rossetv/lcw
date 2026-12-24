@@ -851,4 +851,10 @@ test('the notice of stuck work says each mark, asks for the cause and the sense 
   assert.match(p, /tell the person only what they would want to know/)
   assert.match(p, /node "\/plug\/scripts\/lcw\.mjs" set waits="<why>"/)
   assert.doesNotMatch(p, /\b(stop|halt|end) /i)
+  assert.doesNotMatch(p, /Ship now/)
+})
+
+test('the notice of long work in a Build has the person asked whether it is good enough, with nothing waiting on the answer', () => {
+  const p = stuckPrompt('/plug', [{ text: 'This run has been in Review for 3 h.' }], true)
+  assert.match(p, /node "\/plug\/scripts\/lcw\.mjs" ask "[^`]*--no-wait --a "Ship now: [^`]*--b "Keep going: [^`]*--recommend/)
 })

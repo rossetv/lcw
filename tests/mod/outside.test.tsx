@@ -335,6 +335,7 @@ test('stuck work is looked at once and told to the orchestrator when no Whip is 
   expect(e.calls('stuck').length).toBe(1)
   expect(e.did.prompts.length).toBe(1)
   expect(e.did.prompts[0]!.text).toContain('It has been in Build for 4 h.')
+  expect(e.did.prompts[0]!.text).toContain('Ship now')
 })
 
 test('with a Whip open, stuck work is recorded and the orchestrator is told nothing', async ($, on) => {
