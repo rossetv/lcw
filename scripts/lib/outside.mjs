@@ -47,7 +47,7 @@ const readingFile = (folder, n) => `${folder}/${n}.reading.md`
 const recordOf = (folder) => ({ checks: [], points: [], running: null, ready: [], whole: null, off: null, ...readJson(recordFile(folder)) })
 
 /** Does fn while no other process reads or changes the record. */
-function locked(folder, fn) {
+export function locked(folder, fn) {
   const lock = `${folder}/lock`
   fs.mkdirSync(folder, { recursive: true })
   const until = Date.now() + 10_000
