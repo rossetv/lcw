@@ -82,6 +82,8 @@ If it is the wrong shape and you picked it, tell the human in one line which sha
 
 ## Ending the charter
 
+Before the playback: say in charter.md how long you expect the sweep to take and record it, `lcw set hours=<n>`, and mark which of its lines are the person's words and which are yours, so that a later you does not read yours as theirs. With other runs open in the repository, say what area this one takes (`lcw scope`, SKILL.md, "Colleagues: other sessions").
+
 When all ten lines are settled and no probe whose answer could change them is still running, play the whole charter back in one message. Open it with the question, in bold: is this the charter they want? Then the ten lines, one each, and how big the work looks. Tell them this is the one approval the sweep needs: from here you hunt, sort the findings against the charter, and fix them in waves on your own; you come back to them only if something they agreed cannot be done. Parked items wait for them in parked.md and hold up nothing. End with the same question and the three replies they can type:
 
 1. **Go**: start the hunt.
@@ -99,6 +101,8 @@ Once the box is shown, `lcw set health="waiting for your yes on the charter"`. A
 It takes Go labels, `--recommend` and `--meaning` as in Brainstorm. Run it again whenever you send the playback again. The box can be hidden, so the message still ends with the question and the three replies.
 
 A typed reply counts, a number or their own words, and so does a press on LCW's box, as in Brainstorm. Never put the approval in a question dialog, where one key press on a preselected answer would approve the whole sweep. Send nothing else until they answer. If something you learn meanwhile changes the playback, send the whole playback again with what changed marked.
+
+A run started only to take a share of work the person already asked for in another session needs no approval of its own: its charter says which share, in their words from there, and `lcw approval --from <session> "<some of their words>"` prints the whole message those words stand in, with the question it answered. If it covers this work, the same command with `--for "<the share, as you understand it>"` records it as the approval, and the run carries on without waiting. For anything their words do not cover, ask as always; `lcw approval` also takes a mistaken record back. Once it is recorded, leave out the question, the three replies and the box described here: `lcw approval` would take the record back and ask the person again. Ask only what neither their words nor that session's run settle.
 
 If they correct something, fix it, play back what changed, and ask again. If they choose something else, this run is named for the wrong work: `lcw stop` it, then `lcw start` a new run for what they pick (with `--shape sweep` only if it is a sweep again).
 

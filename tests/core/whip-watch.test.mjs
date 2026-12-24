@@ -1,11 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import path from 'node:path'
 import { tmp } from './helpers.mjs'
 
+process.env.TZ = 'UTC'
 process.env.LCW_HOME = tmp('home')
 const { activityFile } = await import('../../lib/key.mjs')
-const { breaksProtection, judgeSession, lookPart, readLedger, standing } = await import('../../scripts/lib/whip-watch.mjs')
+const { alike, breaksProtection, heaviest, judgeSession, lookPart, readLedger, readSession, standing } = await import('../../scripts/lib/whip-watch.mjs')
 
 const NOON = Date.parse('2026-12-01T12:00:00Z')
 const MIN = 60_000
@@ -62,19 +64,331 @@ test('silence is no alarm where the run is paused, waits on the person or is sti
   }
 })
 
-test('a poor reason to wait is shown at one look, not at every one while it stands', () => {
-  const s = session({ sweep: { waves: [{ n: 8, status: 'queued', waits: 'two agents hold the queue file' }] } })
-  const was = { wroteAt: NOON }
-  const look = (now) => lookPart(was, s, standing(s.run, was, now), { agents: 0 }, { root: '/shop', open: true, face: 'public' }, now)
-  assert.match(look(NOON), /wave 8 waits: "two agents hold the queue file"/)
-  assert.equal(look(NOON + 45 * MIN), '')
-  s.run.state.sweep.waves[0].waits = 'the review of wave 7'
-  assert.match(look(NOON + 90 * MIN), /the review of wave 7/)
+const HOUR = 60 * MIN
+const at = (t) => new Date(t).toISOString()
+const json = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value)) }
+const asked = (text, price = '') => ({ type: 'user', timestamp: at(NOON), origin: { kind: 'human' }, message: { content: 'x' }, toolUseResult: { answers: { [text]: 'Rebuild' }, questions: [{ question: text, options: [{ label: 'Rebuild', description: price }, { label: 'Keep' }] }] } })
+const typed = (text, t = NOON) => ({ type: 'user', timestamp: at(t), origin: { kind: 'human' }, message: { content: text } })
+const reply = (text, t = NOON + MIN) => ({ type: 'assistant', timestamp: at(t), message: { content: [{ type: 'text', text }] } })
+
+/** A run with a folder of its own, and a session whose transcript the look reads. */
+function world(state = {}, ledger = []) {
+  const dir = tmp('run')
+  const transcript = `${tmp('log')}/s1234567-abc.jsonl`
+  fs.writeFileSync(transcript, '')
+  const run = { dir, paths: { dir, ledger: `${dir}/ledger.md` }, state: { id: 'r1', status: 'running', stage: 'Build', title: 'The importer', createdAt: at(NOON - 4 * HOUR), stageSince: at(NOON - 4 * HOUR), tasks: [], asks: [], ...state } }
+  fs.writeFileSync(run.paths.ledger, ledger.map(([t, text]) => `- ${at(t)} ${text}\n`).join(''))
+  const s = { id: 's1234567-abc', pid: 50, name: 'Shop importer', file: transcript, run }
+  const was = {}
+  const read = (now = NOON) => readSession(was, s, now, { open: false, values: [] })
+  const say = (...rows) => fs.appendFileSync(transcript, rows.map((r) => `${JSON.stringify(r)}\n`).join(''))
+  read()
+  const part = (now = NOON + 2 * MIN, hour = { agents: 0, active: 0, waiting: 0 }) => lookPart(was, s, standing(run, was, now), hour, { root: '/shop', face: 'private' }, now)
+  return { dir, s, was, run, say, read, part }
+}
+
+test('the person\'s words are shown whole, and a press is marked, saying so when the question named no price', () => {
+  const w = world()
+  const long = `Keep it small. ${'and simple '.repeat(100)}end`
+  w.say(typed(long), asked('Rebuild the index?'), asked('Rebuild the cache?', 'about 10 minutes'), asked('Rebuild the log?', 'about two hours'), reply('I will add a migration first.'))
+  w.read()
+  const out = w.part()
+  assert.ok(out.includes(`The person said, 12:00: "${long}"`))
+  assert.match(out, /The person pressed, 12:00: "Rebuild", on the question "Rebuild the index\?" \(the question showed no price\)/)
+  assert.match(out, /on the question "Rebuild the cache\?"\n/)
+  assert.match(out, /on the question "Rebuild the log\?"(\n|$)/)
+  assert.doesNotMatch(out, /migration/, 'its own account is left out')
 })
 
-test('a run\'s ledger gives what was decided and what landed, not its bookkeeping', () => {
-  const was = { fresh: { decided: [], done: 0, landed: 0 } }
-  for (const text of ['task T4: running', 'task T3: done', 'check: kept both currencies', 'BYPASS, not standard LCW: the hook hangs', 'wave 2 merged', 'round 5 fixes start from abc']) readLedger(was, `- ${new Date(NOON).toISOString()} ${text}`)
-  assert.deepEqual(was.fresh, { decided: ['check: kept both currencies', 'BYPASS, not standard LCW: the hook hangs'], done: 1, landed: 1 })
+test('an answer comes first, once, and only where the words above do not already show it', () => {
+  const w = world({}, [])
+  fs.appendFileSync(w.run.paths.ledger, `- ${at(NOON)} answered: Q: Rebuild the index? A: Rebuild\n- ${at(NOON)} answered: Q: Which shop first? A: the small one\n- ${at(NOON)} check: kept dollars too, since both are given\n`)
+  w.say(asked('Rebuild the index?'), reply('Fine.'))
+  w.read()
+  const out = w.part()
+  assert.match(out, /record of an answer: "the small one" to "Which shop first\?"/)
+  assert.equal(out.split('Rebuild the index?').length, 2)
+  assert.doesNotMatch(out, /dollars/)
+})
+
+test('a session is shown once it has worked, keeping the person\'s words until then', () => {
+  const w = world()
+  w.say(typed('Start with prices'))
+  w.read()
+  assert.equal(w.part(), '')
+  w.say(reply('On it.'))
+  w.read()
+  assert.match(w.part(), /Start with prices/)
+  assert.equal(w.part(NOON + 45 * MIN), '')
+})
+
+test('what the person said before the Whip first saw the session is there', () => {
+  const w = world()
+  fs.writeFileSync(w.s.file, `${JSON.stringify(typed('Only the shop page'))}\n`)
+  for (const key of Object.keys(w.was)) delete w.was[key]
+  w.read()
+  w.say(reply('Yes.'))
+  w.read()
+  assert.match(w.part(), /Only the shop page/)
+})
+
+test('the four longest open pieces come with their hours and failed checks', () => {
+  const ledger = []
+  for (let i = 1; i <= 5; i++) ledger.push([NOON - 9 * HOUR, `task T${i} added: piece ${i}`], [NOON - (6 - i) * HOUR, `task T${i}: running`])
+  ledger.push([NOON - 8 * HOUR, 'req R1 added: the totals add up'], [NOON - 7 * HOUR, 'req R1: failing'], [NOON - 6 * HOUR, 'req R1: failing'])
+  const w = world({}, ledger)
+  w.was.workedAt = NOON
+  const out = w.part(NOON)
+  assert.match(out, /Open for 7\.0 h: "the totals add up", failed its check 2 times\nOpen for 5\.0 h: "piece 1"/)
+  assert.match(out, /piece 3/)
+  assert.doesNotMatch(out, /piece 4/)
+})
+
+const POINTS = [
+  { id: 'P1', n: 1, text: 'Guarding the download folder is pointless', answer: { how: 'own', text: 'they could be lost' } },
+  { id: 'P2', n: 2, text: 'Guarding the download folder is still pointless', again: 'P1', answer: null },
+]
+const CHECKS = [{ n: 1, kind: 'check', ok: true, startedAt: at(NOON - 3 * HOUR) }, { n: 2, kind: 'check', ok: true, startedAt: at(NOON - HOUR) }]
+
+test('the last outside reading shows its points, what answered each and the piece perhaps still at it', () => {
+  const w = world({}, [[NOON - HOUR, 'task T1 added: guard the download folder'], [NOON - HOUR, 'task T1: running']])
+  json(`${w.dir}/outside/outside.json`, { checks: [{ n: 2, kind: 'check', ok: true, startedAt: at(NOON - HOUR) }], points: POINTS })
+  w.was.workedAt = NOON
+  w.was.workedMs = 3 * HOUR
+  w.was.seenAt = NOON - 5 * HOUR
+  const out = w.part(NOON)
+  assert.match(out, /last saw this 11:00:\n- P2 "Guarding[^\n]*It has not answered\. Perhaps still being worked on: "guard the download folder"\./)
+  assert.doesNotMatch(out, /No fresh reader/, 'the reading is newer than the work')
+})
+
+test('a session long at work with no reading is offered one', () => {
+  const w = world()
+  w.was.workedAt = NOON
+  w.was.workedMs = 3.2 * HOUR
+  assert.match(w.part(NOON), /No fresh reader has seen this for 3 h of its work: lcw outside check --session s1234567 --wait/)
+})
+
+test('the time between looks that found work adds up', () => {
+  const w = world()
+  for (const [i, t] of [0, 10, 20, 200].entries()) {
+    w.say(reply(`step ${i}`, NOON + t * MIN))
+    w.read(NOON + t * MIN)
+  }
+  assert.equal(w.was.workedMs, 35 * MIN, 'a long gap counts as a quarter of an hour')
+})
+
+test('waits come last and only when half the agents\' hour or more went on them', () => {
+  const w = world()
+  w.was.workedAt = NOON
+  const bad = { agents: 3, active: 100, waiting: 60, heads: [], locked: 0 }
+  assert.match(w.part(NOON, bad), /Waits: its agents spent 60%[^\n]*$/)
+  w.was.partAt = 0
+  assert.doesNotMatch(w.part(NOON, { ...bad, waiting: 40 }), /Waits/)
+})
+
+test('a mark that holds wakes the Whip once, stands in the look, and again when raised again', () => {
+  const w = world()
+  const key = `run:staying:Build:${NOON - 4 * HOUR}`
+  const mark = (raised, k = key) => json(`${w.dir}/stuck.json`, { marks: [{ key: k, text: 'This run has been in Build for 4 h.', at: at(raised) }, { key: 'run:gone', text: 'Long over.', at: at(raised) }] })
+  mark(NOON)
+  const trips = () => judge(w.was, w.s, NOON).trips
+  assert.deepEqual(trips().map((t) => t.kind), ['stuck'])
+  assert.deepEqual(trips(), [])
+  w.was.workedAt = NOON
+  assert.match(w.part(NOON), /Stuck or old: "This run has been in Build for 4 h\."$/)
+  mark(NOON + HOUR)
+  assert.equal(trips().length, 1)
+})
+
+test('a point made again and never settled wakes the Whip once, with what answered it', () => {
+  const w = world()
+  json(`${w.dir}/outside/outside.json`, { checks: CHECKS, points: POINTS })
+  const [trip, ...more] = judge(w.was, w.s, NOON).trips
+  assert.equal(trip.kind, 'twice')
+  assert.match(trip.text, /still pointless.*with a reason of its own: "they could be lost"\. Shown by: nothing/)
+  assert.deepEqual(more, [])
+  assert.deepEqual(judge(w.was, w.s, NOON).trips, [])
+})
+
+test('a point made yet again, or told under the id of its repeat, does not wake the Whip twice', () => {
+  const w = world()
+  const points = [...POINTS, { ...POINTS[1], id: 'P3', n: 3, again: 'P2' }]
+  const record = (n) => json(`${w.dir}/outside/outside.json`, { checks: [...CHECKS, { n: 3, kind: 'check', ok: true, startedAt: at(NOON) }].slice(0, n), points: points.slice(0, n) })
+  const trips = () => judge(w.was, w.s, NOON).trips.length
+  record(2)
+  assert.equal(trips(), 1)
+  record(3)
+  assert.equal(trips(), 0)
+  w.was.twice = ['P2']
+  assert.equal(trips(), 0)
+})
+
+test('a broken outside.json or stuck.json breaks nothing', () => {
+  for (const text of ['{half', { marks: 3, checks: 'x', points: [null] }]) {
+    const w = world()
+    json(`${w.dir}/outside/outside.json`, text)
+    json(`${w.dir}/stuck.json`, text)
+    w.was.workedAt = NOON
+    assert.deepEqual(judge(w.was, w.s, NOON).trips, [])
+    assert.match(w.part(NOON), /Since the last look/)
+  }
+})
+
+test('a run\'s ledger gives what landed and what the person answered, not its decisions', () => {
+  const was = { fresh: { done: 0, landed: 0 } }
+  for (const text of ['task T4: running', 'task T3: done', 'check: kept both currencies', 'answered: Q: Which? A: both', 'wave 2 merged', 'round 5 fixes start from abc']) readLedger(was, `- ${at(NOON)} ${text}`)
+  assert.deepEqual(was.fresh, { done: 1, landed: 1 })
+  assert.deepEqual(was.answers, [{ at: NOON, question: 'Which?', text: 'both' }])
   assert.equal(was.round, 5)
+  readLedger(was, `- ${at(NOON)} answered (pressed): Q: Where? A: here`)
+  assert.equal(was.answers.at(-1).text, 'here')
+})
+
+const open = (id, root, title, changed = {}, scope) => ({ id, name: title, root, changed, wroteAt: NOON, run: { dir: '/r', state: { title, scope } } })
+
+test('sessions on similar things are told once a pair, and again only when they also share files', () => {
+  const a = open('aaaaaaaa', '/shop', 'Retry failed uploads', {}, { area: 'uploads' })
+  const b = open('bbbbbbbb', '/shop', 'Prices page')
+  const [first, ...more] = alike([b, a], [], NOON)
+  assert.deepEqual(more, [])
+  assert.match(first.text, /same repository, shop\. The area of "Retry failed uploads": "uploads"\. The area of "Prices page": has not said its area/)
+  assert.deepEqual(alike([a, b], [first.key], NOON), [])
+  a.changed = b.changed = { 'src/price.js': NOON - HOUR }
+  const [files] = alike([a, b], [first.key], NOON)
+  assert.match(files.text, /both changed "src\/price\.js"/)
+  assert.deepEqual(alike([a, b], [first.key, files.key], NOON), [])
+  a.wroteAt = b.wroteAt = NOON + 9 * HOUR
+  assert.deepEqual(alike([a, b], [files.key], NOON + 9 * HOUR), [], 'the files falling out of the window is nothing new')
+})
+
+test('across repositories only titles sharing uncommon words are paired, as a perhaps', () => {
+  const a = open('aaaaaaaa', '/shop', 'Retry failed uploads', { 'README.md': NOON })
+  const b = open('bbbbbbbb', '/notes', 'Uploads that failed, retried', { 'README.md': NOON })
+  assert.match(alike([a, b], [], NOON)[0].text, /perhaps on the same kind of problem: their titles share "failed", "uploads"/)
+  assert.deepEqual(alike([a, open('cccccccc', '/notes', 'Fix the failed build', { 'README.md': NOON })], [], NOON), [])
+})
+
+test('a changed file is known by its place in the repository, from any of its worktrees', () => {
+  const w = world({ repoRoot: '/shop' })
+  w.say({ type: 'assistant', timestamp: at(NOON), message: { content: [{ type: 'tool_use', name: 'Edit', id: 'e', input: { file_path: '/shop/.claude/worktrees/x/src/a.js' } }] } })
+  w.read()
+  assert.deepEqual(Object.keys(w.s.changed), ['src/a.js'])
+})
+
+test('the heaviest names what no session started, the memory free, and a session\'s lone busy shell', () => {
+  const proc = (pid, ppid, cpu, command, seconds = 900) => ({ pid, ppid, cpu, command, seconds })
+  const procs = [proc(50, 1, 0.1, 'claude'), proc(61, 50, 0.9, '/bin/zsh -c spin'), proc(62, 1, 2, '/usr/bin/com.docker.backend'), proc(63, 1, 1, '/x/chrome --headless')]
+  const out = heaviest([{ pid: 50, name: 'Shop importer' }], procs, new Map([[50, { ids: ['s'], runDirs: new Set() }]])).join('; ')
+  assert.match(out, /Docker \(no session's\) 2\.0 cores.*a test browser \(no session's\)/)
+  assert.match(out, /GB of memory free/)
+  assert.match(out, /"Shop importer" has a lone shell, pid 61, at 0\.9 cores for 15m/)
+})
+
+test('a long message is shown as its beginning and its end, naming where the whole one is', () => {
+  const w = world()
+  w.say(typed(`starts here ${'noise '.repeat(5000)}ends here`), reply('On it.'))
+  w.read()
+  const out = w.part()
+  assert.ok(out.length < 11_000, String(out.length))
+  assert.match(out, /starts here[\s\S]*\d+ characters left out[\s\S]*ends here".*lcw whip words s1234567/)
+})
+
+test('the person\'s words that answered a point are shown with their end, in the wake and in the look', () => {
+  const w = world()
+  const words = `keep every kite ${'and more '.repeat(60)}but bin the torn ones`
+  const long = `starts here ${'noise '.repeat(1000)}ends here`
+  const points = [{ id: 'P1', n: 1, text: 'The glue rule is still pointless', answer: { how: 'words', text: words, at: at(NOON), found: { at: at(NOON), text: long } } },
+    { id: 'P2', n: 2, text: 'The glue rule is still pointless', again: 'P1', answer: null }]
+  json(`${w.dir}/outside/outside.json`, { checks: CHECKS, points })
+  const [trip] = judge(w.was, w.s, NOON).trips
+  assert.ok(trip.text.includes(words), trip.text)
+  assert.match(trip.text, /starts here[^"]*\d+ characters left out[^"]*ends here"/)
+  w.was.workedAt = NOON
+  json(`${w.dir}/outside/outside.json`, { checks: CHECKS.slice(0, 1), points })
+  assert.ok(w.part(NOON).includes(words))
+})
+
+test('an answer in the ledger that could be parted two ways is shown whole', () => {
+  const w = world()
+  fs.appendFileSync(w.run.paths.ledger, `- ${at(NOON)} answered: Q: Lid A: or B? A: the second\n- ${at(NOON)} answered: Q: Which shop? A: the small one\n`)
+  w.say(reply('Fine.'))
+  w.read()
+  const out = w.part()
+  assert.match(out, /record of an answer: "Q: Lid A: or B\? A: the second"\n/)
+  assert.match(out, /record of an answer: "the small one" to "Which shop\?"/)
+})
+
+test('what the person said long ago in a long conversation is there when the Whip first sees the session', () => {
+  const w = world()
+  const s = { ...w.s, file: `${tmp('long')}/s.jsonl` }
+  const filler = JSON.stringify(reply('noise '.repeat(2000)))
+  fs.writeFileSync(s.file, `${JSON.stringify(typed('the film files can be fetched again in minutes'))}\n${`${filler}\n`.repeat(500)}{"half a line`)
+  const was = {}
+  readSession(was, s, NOON, { open: false, values: [] })
+  assert.deepEqual(was.said.map((m) => m.text), ['the film files can be fetched again in minutes'])
+  // the line that was still being written is read once it is whole
+  assert.equal(was.files[s.file], fs.statSync(s.file).size - '{"half a line'.length)
+})
+
+test('after a long pause the person\'s words in the part passed over are still read', () => {
+  const w = world()
+  const filler = reply('noise '.repeat(2000))
+  w.say(typed('leave the kites in the shed'), ...Array(800).fill(filler))
+  w.read()
+  assert.deepEqual(w.was.said.map((m) => m.text), ['leave the kites in the shed'])
+})
+
+test('the latest message is shown whole up to 10,000 characters, earlier ones up to 4,000, marked where cut', () => {
+  const w = world()
+  const long = (mark, n) => `${mark} starts ${'a kite '.repeat(n / 7)}${mark} ends`
+  w.say(typed(long('first', 5000)), typed(long('last', 9000)), reply('On it.'))
+  w.read()
+  const out = w.part()
+  assert.ok(out.includes(long('last', 9000)))
+  assert.match(out, /first starts [a-z ]+ \[\.\.\. \d+ characters left out \.\.\.\] [a-z ]+ first ends".*lcw whip words s1234567/)
+  w.say(typed(long('third', 12_000), NOON + MIN))
+  w.read()
+  w.was.workedAt = NOON + 3 * MIN
+  assert.match(w.part(), /third starts [a-z ]+ \[\.\.\. \d+ characters left out/)
+})
+
+test('an answer the builder typed up is told as its record, a press and words the person typed as theirs', () => {
+  const questions = [
+    { id: 'Q1', text: 'Keep the old sheds?', at: NOON - HOUR, status: 'answered', words: 'burn them all tonight', answeredAt: NOON, options: [] },
+    { id: 'Q2', text: 'Paint them?', at: NOON - HOUR, status: 'answered', pick: 'a', pressed: true, answeredAt: NOON, options: [{ key: 'a', label: 'Blue', meaning: 'one tin' }] },
+  ]
+  const w = world({ sweep: { questions, waves: [] }, questions }, [
+    [NOON - HOUR, 'ask: Which twine?'], [NOON - HOUR, 'ask: Which paper?'], [NOON - HOUR, 'ask: Which glue?'],
+    [NOON, 'answered: Q: Which twine? A: use the green waxed twine'],
+    [NOON, 'answered: Q: Which paper? A: the thin paper will do'],
+    [NOON, 'answered (pressed): Q: Which glue? A: the white one'],
+  ])
+  w.say(typed('use the green waxed twine', NOON - MIN), reply('On it.'))
+  w.read()
+  const out = w.part()
+  assert.match(out, /The person said, 11:59: "use the green waxed twine", to the question "Which twine\?"/)
+  assert.equal(out.split('use the green waxed twine').length, 2, 'words typed as an answer are shown once')
+  assert.match(out, /They answered \(pressed\) "the white one" to "Which glue\?"/)
+  assert.match(out, /They answered \(pressed\) "Blue: one tin" to "Paint them\?"/)
+  assert.match(out, /The builder's record of an answer: "the thin paper will do" to "Which paper\?"/)
+  assert.match(out, /The builder's record of an answer: "burn them all tonight" to "Keep the old sheds\?"/)
+})
+
+test('a session first seen with no run and no folder does not break the look once it has a run', () => {
+  const w = world()
+  w.was.workedAt = NOON
+  assert.match(lookPart(w.was, w.s, standing(w.run, w.was, NOON), { agents: 0, active: 0, waiting: 0 }, { root: null, open: true, face: '' }, NOON), /^## "Shop importer" \(s1234567\), no repository: build/)
+})
+
+test('a message is whole in the first look that shows it and shortened after, saying where the whole one is', () => {
+  const w = world()
+  const long = (mark) => `${mark} starts ${'a kite '.repeat(500)}${mark} ends`
+  w.say(typed(long('first')), reply('On it.'))
+  w.read()
+  assert.ok(w.part().includes(long('first')))
+  w.say(typed(long('second'), NOON + MIN), reply('Yes.', NOON + 3 * MIN))
+  w.read()
+  const out = w.part()
+  assert.ok(out.includes(long('second')))
+  assert.match(out, /first starts [a-z ]+ \[\.\.\. \d+ characters left out \.\.\.\] [a-z ]+ first ends".*lcw whip words s1234567/)
 })

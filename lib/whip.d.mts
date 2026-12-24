@@ -28,6 +28,6 @@ export function nextFile(lcwHome: string): string
 export function isWhip(whip: Whip | null | undefined, sessionId: string): boolean
 export function openCalls(whip: Whip | null | undefined): WhipCall[]
 export function phoneText(call: WhipCall): string
-export function resetDue(facts: { tokens?: number; warm?: boolean; floor?: number; repliedAt?: number; now: number }): boolean
+export function resetDue(facts: { agentsOut: boolean; personAt?: number; freshSince: boolean; now: number }): boolean
 export function callBox(calls: { n: number; name?: string; text: string }[] | undefined): Banner | null
 export function whipRows(card: WhipCard | null | undefined, whip: Whip, cols: number, now: number, maxRows?: number, held?: boolean): Row[]

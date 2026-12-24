@@ -93,16 +93,17 @@ export function noteText({ load, cores, used, none, me, left, busyLeft, partial 
   const over = working.length > 1 ? working.filter(([, n]) => n - share >= 1).map(([pid]) => pid) : []
   if (over.length ? !over.includes(me) : partial) return ''
   const head = `machine busy: load ${Math.round(load)} on ${cores} cores`
-  const wayOut = ' Look again in about ten minutes (lcw status); after an hour,'
+  const why = 'while it lasts: tests that fight for cores all slow down and time out.'
+  const runaway = ' A runaway process can hold the cores for ever, so waiting without end is no answer.'
   const orphans = (left.length ? ` Left behind by an ended agent of yours: pid ${left.join(', ')}. End it by that pid.` : '') +
     (busyLeft.length ? ` Possibly left running by you: pid ${busyLeft.join(', ')}. End it only if you started it for this work and nothing else uses it.` : '')
-  if (!over.length) return `${head}, and no session is over a fair share. Launch agents that test or drive a browser a few at a time, and start no whole suite while this note shows.${wayOut} run the suite anyway.${orphans}`
+  if (!over.length) return `${head}, and no session is over a fair share. Recommended: hold agents that test or drive a browser ${why}${runaway}${orphans}`
   const list = [
     `yours ${Math.round(used.get(me))}`,
     ...working.filter(([pid]) => pid !== me).sort((a, b) => b[1] - a[1]).map(([, n]) => `another session ${Math.round(n)}`),
     `no session's ${Math.round(none)}`,
   ].join(', ')
-  return `${head}. Cores in use: ${list}. A fair share between ${working.length} sessions is about ${Math.round(share)}, and yours is over it: start no new agent that tests or drives a browser while this note shows. A single named test just runs, and agents that only read or write carry on.${wayOut} carry on with one testing agent, or one suite, at a time.${orphans}`
+  return `${head}. Cores in use: ${list}. A fair share between ${working.length} sessions is about ${Math.round(share)}, and yours is over it. Recommended: hold your agents that test or drive a browser ${why} A single named test, and agents that only read or write, carry on.${runaway}${orphans}`
 }
 
 /** A log longer than max characters cut to the whole lines of its newer half; null when it is short enough. */
@@ -117,9 +118,9 @@ const LOCALE = process.platform === 'darwin' ? 'en_US.UTF-8' : 'C.UTF-8'
 
 // Past the time limit a command throws. One that fails for a pid that has ended still prints the others, which
 // is worth having except from the listing of processes, where a part would read as the whole.
-const read = (program, args, until = Date.now() + COMMANDS_MS, partial = true) => {
+const read = (program, args, until = Date.now() + COMMANDS_MS, partial = true, env = { LC_ALL: LOCALE }) => {
   try {
-    return execFileSync(program, args, { encoding: 'utf8', timeout: Math.max(1, until - Date.now()), killSignal: 'SIGKILL', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, LC_ALL: LOCALE } })
+    return execFileSync(program, args, { encoding: 'utf8', timeout: Math.max(1, until - Date.now()), killSignal: 'SIGKILL', maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, ...env } })
   } catch (e) {
     if (!partial || e.status === null || e.code) throw e // it never ran, was killed or ran out of time
     return String(e.stdout || '')
@@ -206,18 +207,47 @@ export function marksOf(pids, { environments, folders, claudeOf, claudes, dirs }
   return marks
 }
 
-/** pid -> when it started, for each running Claude Code. listed: when the processes were read. */
-export const claudeStarts = (procs, listed) => new Map(procs.filter((p) => isClaude(p.command)).map((p) => [p.pid, listed - p.seconds * 1000]))
+/** <boot id>:<start time in ticks>, from /proc; null when either is missing. */
+export function procStamp(bootId, stat) {
+  const start = stat.slice(stat.lastIndexOf(')') + 2).split(' ')[19] // field 22; the name before ')' may hold spaces
+  return bootId.trim() && /^\d+$/.test(start) ? `${bootId.trim()}:${start}` : null
+}
+
+/** pid -> start time as written, from `ps -o pid=,lstart=` output in the C locale. */
+export const psStamps = (text) => new Map(
+  [...text.matchAll(/^\s*(\d+)\s+(\w{3} \w{3} [ \d]\d \d\d:\d\d:\d\d \d{4})\s*$/gm)].map((m) => [Number(m[1]), m[2]]))
+
+/**
+ * pid -> a stamp of when the process started that stays the same while it lives, sleep and clock changes included;
+ * one it cannot be had for is left out.
+ */
+function processStamps(pids, until) {
+  if (process.platform === 'linux') {
+    const boot = file('/proc/sys/kernel/random/boot_id')
+    return new Map(pids.map((pid) => [pid, procStamp(boot, file(`/proc/${pid}/stat`))]).filter(([, stamp]) => stamp))
+  }
+  if (process.platform !== 'darwin' || !pids.length) return new Map()
+  try { return psStamps(read('ps', ['-o', 'pid=,lstart=', '-p', pids.join(',')], until, true, { LC_ALL: 'C', TZ: 'UTC0' })) } catch { return new Map() }
+}
+
+export const processStamp = (pid) => processStamps([pid]).get(pid) ?? null
+
+/** pid -> its stamp (null when it cannot be had), for each running Claude Code. */
+export function claudeStarts(procs, { until } = {}) {
+  const pids = procs.filter((p) => isClaude(p.command)).map((p) => p.pid)
+  const stamps = processStamps(pids, until)
+  return new Map(pids.map((pid) => [pid, stamps.get(pid) ?? null]))
+}
 
 /**
  * LCW's record of a session, when the process it names is a running Claude Code; null when there is none. A record
- * last written before that process started is of an earlier one that had the same pid.
+ * with another stamp than that process's is of an earlier one that had the same pid.
  */
 export function currentRecord(path, started) {
   const row = readJson(path)
   if (!started.has(row?.claudePid)) return null
-  // ps counts whole seconds
-  return fs.statSync(path, { throwIfNoEntry: false })?.mtimeMs < started.get(row.claudePid) - 2000 ? null : row
+  const stamp = started.get(row.claudePid)
+  return row.claudeStart && stamp && row.claudeStart !== stamp ? null : row
 }
 
 /**
@@ -279,13 +309,12 @@ export function loadNote(sessionId, { launch = false } = {}) {
       if (launch) try { writeLog([new Date().toISOString(), `load=${Math.round(load)}`, `shown=${shown}`, ...rest].join(' ')) } catch {}
     }
     const until = Date.now() + COMMANDS_MS
-    const listed = Date.now()
     let procs = []
     let listing = 'failed'
     try { procs = processes(until) } catch (e) { if (e.code === 'ETIMEDOUT') listing = 'slow' }
     if (!procs.length) { log(0, `listing=${listing}`); return '' }
     if (process.platform === 'linux') sample(procs)
-    const live = liveSessions(claudeStarts(procs, listed))
+    const live = liveSessions(claudeStarts(procs, { until }))
     const pids = new Map([...live].flatMap(([pid, { ids }]) => ids.map((id) => [id, pid])))
     const pidOf = (id) => pids.get(idName(id))
     const me = pidOf(sessionId ?? '')

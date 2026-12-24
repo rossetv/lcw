@@ -201,7 +201,7 @@ export const awakeCheckWanted = (state, notices, dismissed) =>
 export const dismissKeys = (banner) => (String(banner.key) === banner.kind ? [banner.kind] : [banner.kind + ':' + banner.key])
 
 /** The boxes that wait on the person's choice: each occurrence rings the terminal once. */
-const RINGS = ['question', 'approve', 'mark', 'answer', 'whip']
+const RINGS = ['question', 'approve', 'mark', 'answer', 'whip', 'saidtwice']
 
 /**
  * What a box rings under, kind and occurrence; null for one that needs no choice (a mark box that offers only Wait, the
@@ -283,11 +283,13 @@ export function discussPrompt(root, cleanup, cleanupPath) {
  *   its output said in a toast, and the box stays;
  * - working: said at once, for steps that can take minutes: they run after the press has returned, since a press is given ten seconds;
  * - prompt: submitted ({ text, asUser, consent }), whatever is typed in the prompt, which stays there; when it cannot be, the box stays and the person is told; consent marks the person's own reply;
+ * - sendFirst: the steps run only once the prompt has gone, so that one which did not leaves the box to be pressed again;
  * - owe: a prompt that carries the run on, sent until it goes through (the steps have already changed the run);
  * - notices: written into notices.json (the machine's "never again" choices);
  * - fill: the ask number Answer now (an ask's Other) puts in the prompt;
  * - fillText: the start of a reply that needs the person's words, put in the prompt before what is typed there, never sent;
  * - proxyQuotaChoice: saved in its host's notice file, only after its prompt was sent;
+ * - whipOffer: the answer to the offer of a Whip, for register.tsx to open one or remember Not now;
  * - dismiss: the box's occurrence is hidden for this session;
  * - toast: said at the end; 'output' says the last command's output, and a function what it makes of that output.
  * null when the box does not offer option. facts are those the box was chosen from; ctx: { root, sessionId, repoKey, cleanupPath }.
@@ -299,8 +301,19 @@ export function pressPlan(banner, option, facts, ctx) {
   const script = (name, ...args) => ({ argv: ['node', `${root}/scripts/${name}`, ...args] })
   const close = { dismiss: true }
   const run = facts?.run
+  // the mod opens the Whip, and keeps Not now for the reason it was offered
+  if (banner.kind === 'whipoffer') return { ...(option === 'start' ? { working: 'Opening the Whip.' } : {}), whipOffer: { answer: option, reason: banner.reason }, dismiss: true }
   if (option === 'later' || option === 'wait') return close
   switch (banner.kind) {
+    case 'saidtwice': {
+      // as the question box: Other only fills, and the box stays until the words they send are recorded
+      if (option === 'other') return { fillText: `Your call on ${banner.pointId} of the outside check: ` }
+      const steps = [lcw('outside', 'settle', banner.pointId, option, '--pressed')]
+      if (option === 'carry') return { steps, toast: 'Carrying on. That point is not raised again.', dismiss: true }
+      const text = `Stop that work. An outside check has said this twice (${banner.pointId}): ${quote(facts.saidTwice.text)} Stop it now, and tell me what you stopped.`
+      // recording it takes the box away, so that waits until the session has the words
+      return { steps, sendFirst: true, prompt: { text, asUser: true, consent: `Pressed "Stop that work" on LCW's box` }, dismiss: true }
+    }
     case 'proxyquota':
       if (option === 'setup' && !facts?.proxyQuota?.canSetup) return { toast: 'Wait until this session is idle, below its mark and no run is active, then press setup again.' }
       return { ...(option === 'setup' ? { prompt: { text: PROXY_QUOTA_TEXT, asUser: true, consent: 'Pressed Set up quota check' } } : {}), proxyQuotaChoice: { host: facts.proxyQuota.host, choice: option }, dismiss: true }
@@ -321,14 +334,14 @@ export function pressPlan(banner, option, facts, ctx) {
       if (a.n !== banner.askN) return null
       // Not dismissed: once this ask is answered the box shows the next one, if any.
       const words = o.meaning ? o.label + ': ' + o.meaning : o.label
-      return { steps: [lcw('answer', String(a.n), words)], owe: answeredPrompt(run, a, words) }
+      return { steps: [lcw('answer', String(a.n), words, '--pressed')], owe: answeredPrompt(run, a, words) }
     }
     case 'question': {
       const q = run?.questions?.open?.[0]
       if (!q || q.id !== banner.questionId) return null
       // Other only fills the prompt: the box stays until the words they send are recorded, so nothing is lost if they never send.
       if (option === 'other') return { fillText: `Your call on ${q.id}: ` }
-      return { steps: [lcw('question', q.id, 'pick', option)], toast: 'Saved for the next wave.', dismiss: true }
+      return { steps: [lcw('question', q.id, 'pick', option, '--pressed')], toast: 'Saved for the next wave.', dismiss: true }
     }
     case 'mark': {
       const usage = facts?.usage ?? {}
@@ -441,4 +454,23 @@ function cleanupSaid(r) {
     if ((m = /^skipped (branch|worktree) (.+?): (.+)$/.exec(l))) return `${item(m[1], m[2])} is kept, because ${unpathed(m[3])}.`
     return l
   }))
+}
+
+const TERMINALS = {
+  Apple_Terminal: ['tell application "Terminal"', 'activate', 'do script (item 1 of argv)', 'end tell'],
+  'iTerm.app': [
+    'tell application "iTerm"', 'activate',
+    'if (count of windows) = 0 then', 'create window with default profile', 'else', 'tell current window to create tab with default profile', 'end if',
+    'tell current session of current window to write text (item 1 of argv)', 'end tell',
+  ],
+}
+
+/**
+ * The command that opens the Whip in a window or tab of its own, in folder; null for a terminal LCW does not know. The
+ * shell line goes as an argument, so that only the shell has to be quoted for, not AppleScript too.
+ */
+export function openWhipCommand(terminal, folder) {
+  if (!Object.hasOwn(TERMINALS, terminal ?? '') || !folder) return null
+  const line = `cd '${String(folder).replaceAll("'", "'\\''")}' && claude "/lcw:whip"`
+  return ['osascript', ...['on run argv', ...TERMINALS[terminal], 'end run'].flatMap((l) => ['-e', l]), line]
 }

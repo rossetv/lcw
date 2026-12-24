@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 992" width="830" height="992" role="img"><title>Fresh eyes</title><desc>A run works by a rule it made up: back up the test lists before every change. After every 2 hours of work, or sooner if you complain or a piece fails its check twice, a script with no AI gathers all you said and the list of open work in one file. You had said the test lists are made up and to delete them. A fresh reader who sees only that file says nobody asked for backups, and is gone. The run gets it word for word: it drops the rule, or shows why not with your own words or a fact it checked, or disagrees, and then a second fresh reader hears both sides. When the work goes on and a later check says it again, you settle it: stop that work, carry on, or something else.</desc><style>
+  .bg{fill:#fbf9f6;stroke:#e6dfd5}
+  .card{fill:#ffffff;stroke:#e1d9ce}
+  .card2{fill:#f6f2ec;stroke:#e1d9ce}
+  .you{fill:#fdeceb;stroke:#efb3ae}
+  .ink{fill:#24211e}
+  .mut{fill:#6b645c}
+  .yt{fill:#b8423b}
+  .pt{fill:#24211e}
+  .ok{fill:#2f7a55}
+  .okl{stroke:#2f7a55;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .okc{fill:#e5f3ea;stroke:#9fcfb3}
+  .yc{fill:#d9534c}
+  .tick{stroke:#ffffff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .num{fill:#ffffff;stroke:#b9b0a4}
+  .nt{fill:#6b645c;font-size:12.5px;font-weight:600}
+  .nw{fill:#ffffff;font-size:12.5px;font-weight:600}
+  .l{stroke:#a69d91;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .yl{stroke:#d9534c;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .gl{stroke:#2f7a55;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .rail{stroke:#d8cfc3;stroke-width:2;fill:none;stroke-linecap:round}
+  .dv{stroke:#ebe4da;stroke-width:1;fill:none}
+  .dd{stroke:#d8cfc3;stroke-width:1;fill:none;stroke-dasharray:4 4}
+  .fi{stroke:#8a6a2c;stroke-width:1.2;fill:none;stroke-linejoin:round}
+  .chip{fill:#fbf4e6;stroke:#e2cf9f}
+  .ct{fill:#7a5a1c}
+  .mF{fill:#a8388c}.mO{fill:#6a48c0}.mS{fill:#2f5fb8}.mH{fill:#0f6f82}
+  .glow{fill:none;stroke:#d9534c;stroke-width:2}
+  .lab{fill:#fbf9f6}
+  .ag{fill:#ffffff;stroke:#cfc6ba}
+  .agd{fill:#ffffff;stroke:#cfc6ba;stroke-dasharray:4 3}
+  .h1{font-size:26px;font-weight:700;letter-spacing:-0.01em}
+  .h2{font-size:19px;font-weight:700}
+  .h3{font-size:16px;font-weight:650}
+  .b{font-size:13.5px}
+  .s{font-size:12.5px}
+  .bold{font-weight:650}
+  .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+  .cap{fill:#f0807a}.spot{fill:#f2efe8}.stem{fill:#ead9b8}.face{fill:#141312}.facel{stroke:#141312;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .g0{opacity:0;animation:g0 20s linear infinite}@keyframes g0{0%,1.45%{opacity:0}3%,10%{opacity:1}12%,to{opacity:0}}.d1{opacity:0;animation:d1 20s linear infinite}@keyframes d1{0%,10.9%{transform:translate(415px,222px);opacity:0}11%{transform:translate(415px,222px);opacity:1}15%{transform:translate(415px,288px);opacity:1}15.1%,to{transform:translate(415px,288px);opacity:0}}.g2{opacity:0;animation:g2 20s linear infinite}@keyframes g2{0%,14.95%{opacity:0}16.5%,22%{opacity:1}24%,to{opacity:0}}.d3{opacity:0;animation:d3 20s linear infinite}@keyframes d3{0%,22.9%{transform:translate(415px,454px);opacity:0}23%{transform:translate(415px,454px);opacity:1}26.5%{transform:translate(415px,504px);opacity:1}26.6%,to{transform:translate(415px,504px);opacity:0}}.g4{opacity:0;animation:g4 20s linear infinite}@keyframes g4{0%,26.95%{opacity:0}28.5%,38%{opacity:1}40%,to{opacity:0}}.g5{opacity:0;animation:g5 20s linear infinite}@keyframes g5{0%,26.95%{opacity:0}28.5%,38%{opacity:1}40%,to{opacity:0}}.g6{opacity:0;animation:g6 20s linear infinite}@keyframes g6{0%,26.95%{opacity:0}28.5%,43%{opacity:1}45%,to{opacity:0}}.d7{opacity:0;animation:d7 20s linear infinite}@keyframes d7{0%,43.9%{transform:translate(415px,604px);opacity:0}44%{transform:translate(415px,604px);opacity:1}44.77%{transform:translate(415px,640px);opacity:1}50.28%{transform:translate(156px,640px);opacity:1}51%{transform:translate(156px,674px);opacity:1}51.1%,to{transform:translate(156px,674px);opacity:0}}.g8{opacity:0;animation:g8 20s linear infinite}@keyframes g8{0%,50.95%{opacity:0}52.5%,61%{opacity:1}63%,to{opacity:0}}.cut{opacity:0;animation:cut 20s linear infinite}@keyframes cut{0%,51.5%{opacity:0}53%,61%{opacity:1}63%,to{opacity:0}}.d9{opacity:0;animation:d9 20s linear infinite}@keyframes d9{0%,64.9%{transform:translate(415px,604px);opacity:0}65%{transform:translate(415px,604px);opacity:1}65.77%{transform:translate(415px,640px);opacity:1}71.28%{transform:translate(674px,640px);opacity:1}72%{transform:translate(674px,674px);opacity:1}72.1%,to{transform:translate(674px,674px);opacity:0}}.g10{opacity:0;animation:g10 20s linear infinite}@keyframes g10{0%,71.95%{opacity:0}73.5%,80%{opacity:1}82%,to{opacity:0}}.d11{opacity:0;animation:d11 20s linear infinite}@keyframes d11{0%,80.9%{transform:translate(674px,774px);opacity:0}81%{transform:translate(674px,774px);opacity:1}84.5%{transform:translate(674px,824px);opacity:1}84.6%,to{transform:translate(674px,824px);opacity:0}}.g12{opacity:0;animation:g12 20s linear infinite}@keyframes g12{0%,84.45%{opacity:0}86%,97%{opacity:1}99%,to{opacity:0}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+  @media (prefers-color-scheme: dark){
+    .bg{fill:#1b1a18;stroke:#3a3631}
+    .card{fill:#23211f;stroke:#3d3934}
+    .card2{fill:#1f1d1b;stroke:#3d3934}
+    .you{fill:#3a2422;stroke:#8a4a45}
+    .ink,.pt{fill:#ede8e1}
+    .mut{fill:#aaa197}
+    .yt{fill:#f39a94}
+    .ok{fill:#7fcf9f}
+    .okl,.gl{stroke:#7fcf9f}
+    .okc{fill:#1f3a2b;stroke:#3f7a59}
+    .yc{fill:#e0665f}
+    .tick{stroke:#1b1a18}
+    .num{fill:#23211f;stroke:#6b645c}
+    .nt{fill:#c9c1b6}
+    .l{stroke:#8a8278}
+    .yl{stroke:#f0807a}
+    .rail{stroke:#4a453f}
+    .dv{stroke:#36322e}
+    .dd{stroke:#4a453f}
+    .fi{stroke:#e0c27a}
+    .chip{fill:#2e2817;stroke:#6e5b2c}
+    .ct{fill:#ecd193}
+    .mF{fill:#ef8fd3}.mO{fill:#b9a2ff}.mS{fill:#8fb4ff}.mH{fill:#6fd0e2}
+    .glow{stroke:#f0807a}
+    .lab{fill:#1b1a18}
+    .ag,.agd{fill:#23211f;stroke:#57514a}
+  }
+</style><rect class="bg" x="0.5" y="0.5" width="829" height="991" rx="14"/><g transform="translate(40 30)"><rect class="cap" x="6" y="0" width="48" height="12" rx="0"/><rect class="cap" x="0" y="12" width="60" height="12" rx="0"/><rect class="stem" x="12" y="24" width="36" height="24" rx="0"/><circle class="spot" cx="18" cy="12" r="2.4000000000000004"/><circle class="spot" cx="42" cy="12" r="2.4000000000000004"/><circle class="face" cx="18" cy="36" r="2.4000000000000004"/><circle class="face" cx="42" cy="36" r="2.4000000000000004"/><path class="facel" stroke-width="1.4" d="M24.900000000000002 34.8q0 3 2.52 3q2.58 0 2.58 -2.4000000000000004q0 2.4000000000000004 2.58 2.4000000000000004q2.52 0 2.52 -3"/></g><text class="ink h1" x="118" y="58" textLength="127.5">Fresh eyes</text><text class="mut b" x="118" y="84" textLength="442.8">A long run can start to believe its own rules. Someone new spots them.</text><rect class="card" x="36" y="118" width="758" height="104" rx="12"/><text class="ink h3" x="56" y="150" textLength="64.6">Your run</text><rect class="card2" x="56" y="166" width="418" height="38" rx="10"/><text class="ink b" x="72" y="190" textLength="276.9">“Back up the test lists before every change.”</text><text class="mut b" x="498" y="181" textLength="108.2">a rule it made up,</text><text class="mut b" x="498" y="200" textLength="149.1">and now takes for yours</text><path class="l" d="M415 222V287"/><path class="l" d="M410.5 281.5L415 287L419.5 281.5"/><text class="ink s bold" x="429" y="250" textLength="166.6">after every 2 hours of work</text><text class="mut s" x="429" y="268" textLength="315.3">sooner if you complain, or a piece fails its check twice</text><rect class="card" x="36" y="288" width="758" height="166" rx="12"/><text class="ink h3" x="56" y="320" textLength="58.7">One file</text><text class="mut s" x="774" y="320" text-anchor="end" textLength="154.4">gathered by a script, no AI</text><text class="mut s bold" x="56" y="348" textLength="70.7">All you said</text><text class="mut s bold" x="498" y="348" textLength="80.2">What is open</text><rect class="you" x="56" y="358" width="418" height="34" rx="10"/><text class="yt s bold" x="70" y="380" textLength="26.6">Mon</text><text class="ink b" x="108" y="380" textLength="151.4">“Let people share a list.”</text><rect class="ag" x="498" y="358" width="276" height="34" rx="10"/><text class="ink b" x="514" y="380" textLength="113.0">Share a list by link</text><rect class="you" x="56" y="400" width="418" height="34" rx="10"/><text class="yt s bold" x="70" y="422" textLength="22.6">Tue</text><text class="ink b" x="108" y="422" textLength="259.5">“The test lists are made up. Delete them.”</text><rect class="ag" x="498" y="400" width="276" height="34" rx="10"/><text class="ink b" x="514" y="422" textLength="130.6">Back up the test lists</text><path class="l" d="M415 454V503"/><path class="l" d="M410.5 497.5L415 503L419.5 497.5"/><text class="mut s" x="429" y="483" textLength="146.7">this file, and nothing else</text><rect class="agd" x="165" y="504" width="500" height="100" rx="12"/><text class="ink h3" x="185" y="536" textLength="109.2">A fresh reader</text><text class="mut s" x="645" y="536" text-anchor="end" textLength="83.0">then it is gone</text><rect class="card2" x="185" y="550" width="460" height="38" rx="10"/><text class="ink b" x="201" y="574" textLength="345.1">“Nobody asked for backups. They said delete the lists.”</text><path class="l" d="M415 604V673"/><path class="l" d="M410.5 667.5L415 673L419.5 667.5"/><path class="l" d="M156 673V650Q156 640 166 640H664Q674 640 674 650V673"/><path class="l" d="M151.5 667.5L156 673L160.5 667.5"/><path class="l" d="M669.5 667.5L674 673L678.5 667.5"/><text class="mut s" x="429" y="627" textLength="152.1">to your run, word for word</text><rect class="card" x="36" y="674" width="240" height="100" rx="12"/><text class="ink h3" x="54" y="706" textLength="169.4">The run drops the rule</text><text class="mut b" x="54" y="730" textLength="142.6">The backups stop, and</text><text class="mut b" x="54" y="750" textLength="121.7">the work moves on.</text><rect class="card" x="295" y="674" width="240" height="100" rx="12"/><text class="ink h3" x="313" y="706" textLength="150.4">Or it shows why not</text><text class="mut b" x="313" y="730" textLength="132.4">with your own words,</text><text class="mut b" x="313" y="750" textLength="124.2">or a fact it checked.</text><rect class="card" x="554" y="674" width="240" height="100" rx="12"/><text class="ink h3" x="572" y="706" textLength="112.0">Or it disagrees</text><text class="mut b" x="572" y="730" textLength="138.4">A second fresh reader</text><text class="mut b" x="572" y="750" textLength="107.5">hears both sides.</text><path class="l" d="M674 774V823"/><path class="l" d="M669.5 817.5L674 823L678.5 817.5"/><text class="mut s" x="660" y="803" text-anchor="end" textLength="284.1">the work goes on, and a later check says it again</text><rect class="you" x="36" y="824" width="758" height="134" rx="12"/><text class="yt h3" x="56" y="856" textLength="90.3">You settle it</text><text class="mut s" x="774" y="856" text-anchor="end" textLength="260.7">in LCW’s box, or with the Whip if one is open</text><text class="ink b" x="56" y="884" textLength="355.8">“Stop the backups. They told you to delete the test lists.”</text><rect class="ag" x="56" y="904" width="132" height="34" rx="8"/><text class="ink b bold" x="122" y="926" text-anchor="middle" textLength="97.1">Stop that work</text><rect class="ag" x="198" y="904" width="96" height="34" rx="8"/><text class="ink b bold" x="246" y="926" text-anchor="middle" textLength="56.8">Carry on</text><rect class="ag" x="304" y="904" width="84" height="34" rx="8"/><text class="ink b bold" x="346" y="926" text-anchor="middle" textLength="49.0">Other…</text><path class="glow g0" d="M66 166h398a10 10 0 0 1 10 10v18a10 10 0 0 1 -10 10h-398a10 10 0 0 1 -10 -10v-18a10 10 0 0 1 10 -10z"/><circle class="yc d1" r="4.5"/><path class="glow g2" d="M48 288h734a12 12 0 0 1 12 12v142a12 12 0 0 1 -12 12h-734a12 12 0 0 1 -12 -12v-142a12 12 0 0 1 12 -12z"/><circle class="yc d3" r="4.5"/><path class="glow g4" d="M66 400h398a10 10 0 0 1 10 10v14a10 10 0 0 1 -10 10h-398a10 10 0 0 1 -10 -10v-14a10 10 0 0 1 10 -10z"/><path class="glow g5" d="M508 400h256a10 10 0 0 1 10 10v14a10 10 0 0 1 -10 10h-256a10 10 0 0 1 -10 -10v-14a10 10 0 0 1 10 -10z"/><path class="glow g6" d="M177 504h476a12 12 0 0 1 12 12v76a12 12 0 0 1 -12 12h-476a12 12 0 0 1 -12 -12v-76a12 12 0 0 1 12 -12z"/><circle class="yc d7" r="4.5"/><path class="glow g8" d="M48 674h216a12 12 0 0 1 12 12v76a12 12 0 0 1 -12 12h-216a12 12 0 0 1 -12 -12v-76a12 12 0 0 1 12 -12z"/><path class="yl cut" d="M70 185.5h280"/><circle class="yc d9" r="4.5"/><path class="glow g10" d="M566 674h216a12 12 0 0 1 12 12v76a12 12 0 0 1 -12 12h-216a12 12 0 0 1 -12 -12v-76a12 12 0 0 1 12 -12z"/><circle class="yc d11" r="4.5"/><path class="glow g12" d="M48 824h734a12 12 0 0 1 12 12v110a12 12 0 0 1 -12 12h-734a12 12 0 0 1 -12 -12v-110a12 12 0 0 1 12 -12z"/></svg>

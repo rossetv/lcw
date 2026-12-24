@@ -1,16 +1,18 @@
 # The Whip
 
 <p align="center">
-  <img src="pictures/night.svg" width="830" alt="A night with the Whip. 23:10: you type /whip in a spare tab and go to bed. All night it looks at every session each minute, with no tokens. 00:38: it tells checkout that the merge it waits on has landed, and checkout is back at work. 03:15: bug-sweep answers that you asked for its test lock, and the Whip drops it. 08:05: shared-lists says no twice. 08:06: the Whip calls you, and you settle it.">
+  <img src="pictures/night.svg" width="830" alt="A night with the Whip. 23:10: LCW offers you a Whip; you start it and go to bed. 23:25: shared-lists has copied old lists with care for 5 hours, though you said nobody uses them. A fresh reader who knows only your words and the work asks why. The Whip passes it on, and the session drops the copying and builds the sharing. 02:40: checkout hears that the merge it waits on has landed, and is back at work. 08:05: bug-sweep says no twice. 08:15: the Whip calls you, and you settle it.">
 </p>
 
 | To | Do this |
 |---|---|
-| Start it | Type `/whip` in a spare tab, and leave that tab open |
+| Start it | Type `/whip` in a spare tab, and leave that tab open. LCW offers one when work runs long, and never starts it by itself |
 | Let it work all night | Tell it "run up to 100%", or it stops at 75% of your week |
 | Be called on your phone | Turn on Remote Control in its tab |
 | Tell every session something | Tell the Whip, and it passes your words on |
 | Catch up | Ask it "how are things?" |
 | Stop it | Say "stop whipping" |
 
-It also nudges a session that drifts from what you asked, lets private data out or strains the computer. It never edits, merges or approves anything.
+It asks first whether the work makes sense for you. Waits, circles and a strained computer come second. A fresh reader costs about half a dollar a reading, at most 12 a day for each run, and none when nothing is new. It also warns when private data gets out, and tells two sessions on similar things about each other, so they can share the work.
+
+It only advises: it stops nobody, and never edits, merges or approves anything.

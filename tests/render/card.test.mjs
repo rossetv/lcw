@@ -2008,3 +2008,20 @@ test('a cloud job stands under the wave it serves, which then has work under way
   const rows = renderCard(buildView({ state: state(NOW - 6e4), now: NOW }), { width: 110 }).map(r => r.map(s => s.t).join(''));
   assert.equal(rows.findIndex(r => r.includes('Long random test')), rows.findIndex(r => r.includes('wave 1')) + 1);
 });
+
+test('the line for a long run stands on its own row under the health sentence, quiet, and only when there is one', () => {
+  const i = inputsOf('RunningA');
+  const line = 'Day 3: good work, two pieces left.';
+  const card = (extra, health = 'on track') => renderCard(buildView({ ...i, state: { ...i.state, health }, ...extra }), { width: 100 });
+  const rows = (...a) => toPlain(card(...a)).split('\n').map(l => l.split('   ||   ')[0]);
+  const said = rows({ longRun: line });
+  assert.deepEqual(said.slice(1, 3), ['● on track', '  ' + line]);
+  assert.equal(said.length, rows({}).length + 1, 'nothing when there is none');
+  assert.equal(card({ longRun: line }).flat().find(s => s.t.includes(line)).c, 'dim');
+  const two = rows({ longRun: line }, 'The importer is built, but its review found the progress bar wrong on nine points, which are being fixed now.');
+  assert.equal(two[3].trim(), line, 'under a sentence that takes two rows');
+  const long = 'Day 3: the importer is good work, but two of its reviews are going round in circles.';
+  const narrow = toPlain(renderCard(buildView({ ...i, longRun: long }), { width: 60 })).split('\n').map(l => l.split('   ||   ')[0].trim());
+  const first = narrow.findIndex(l => l.startsWith('Day 3'));
+  assert.equal(narrow[first] + ' ' + narrow[first + 1], long, 'too long for one row, it takes a second');
+});

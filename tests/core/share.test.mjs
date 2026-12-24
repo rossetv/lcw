@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import os from 'node:os'
-import { parsePs, owners, statTicks, envSession, noteText, trimmed, loadNote, coresBetween, psEnvironments, lsofFolders, marksOf, processes, folders } from '../../scripts/lib/share.mjs'
+import { parsePs, owners, statTicks, envSession, noteText, trimmed, loadNote, coresBetween, psEnvironments, lsofFolders, marksOf, processes, folders, procStamp, psStamps, processStamp, claudeStarts, currentRecord } from '../../scripts/lib/share.mjs'
 import { sessionFile } from '../../lib/key.mjs'
 import { claudeAlive } from '../../scripts/lib/awake.mjs'
 import { fakeClaude, tmp } from './helpers.mjs'
@@ -96,10 +96,18 @@ test('two readings of /proc give each process the cores it used between them, an
 const used = (...pairs) => new Map(pairs)
 const note = (more) => noteText({ load: 31.2, cores: 14, me: 1, left: [], busyLeft: [], partial: false, none: 2, ...more })
 
-test('a session over its share is told what each uses and to start no testing agent', () => {
+// advice the orchestrator weighs, never an order or a deadline
+const advises = (text) => {
+  assert.match(text, /recommended.*(hold|agents that test)|hold.*recommended/i)
+  assert.match(text, /slow down and time out/)
+  assert.match(text, /runaway process/)
+  assert.doesNotMatch(text, /after an hour|start no |about ten minutes/i)
+}
+
+test('a session over its share is told what each uses and advised to hold its testing agents', () => {
   const text = note({ used: used([1, 9], [2, 3], [3, 0.2]) })
-  assert.match(text, /^machine busy: load 31 on 14 cores\. Cores in use: yours 9, another session 3, no session's 2\. A fair share between 2 sessions is about 7, and yours is over it: start no new agent/)
-  assert.match(text, /while this note shows.*lcw status.*after an hour, carry on with one testing agent, or one suite, at a time\.$/)
+  assert.match(text, /^machine busy: load 31 on 14 cores\. Cores in use: yours 9, another session 3, no session's 2\. A fair share between 2 sessions is about 7, and yours is over it/)
+  advises(text)
 })
 
 test('a session under its share hears nothing while another is over', () => {
@@ -108,7 +116,8 @@ test('a session under its share hears nothing while another is over', () => {
 
 test('when nobody is over a share, one session alone or several alike, the general note is given', () => {
   for (const u of [used([1, 13]), used([1, 6], [2, 6]), used()]) {
-    assert.match(note({ used: u }), /no session is over a fair share.*while this note shows.*lcw status.*after an hour, run the suite anyway\.$/)
+    assert.match(note({ used: u }), /no session is over a fair share/)
+    advises(note({ used: u }))
   }
 })
 
@@ -356,19 +365,69 @@ test('the busy helper of a browser the person has open counts to no session', { 
   assert.equal(browser(t, ''), ' aa=0.0 none=0.9')
 })
 
-test('a record older than the process now holding its pid is another session, long gone', { skip: process.platform === 'win32' }, (t) => {
+test('a record is current however old or new its file is, and of an earlier process only when both stamps differ', () => {
+  const home = tmp('share')
+  fs.mkdirSync(`${home}/sessions`)
+  const path = sessionFile(home, 'aa')
+  const started = new Map([[A, 'boot:100'], [B, null]])
+  const current = (data, age = 0) => {
+    fs.writeFileSync(path, JSON.stringify(data))
+    const at = new Date(Date.now() + age)
+    fs.utimesSync(path, at, at)
+    return currentRecord(path, started) !== null
+  }
+  for (const age of [-365 * 86400_000, 0, 365 * 86400_000]) assert.equal(current({ claudePid: A, claudeStart: 'boot:100' }, age), true, `${age}`)
+  assert.equal(current({ claudePid: A, claudeStart: 'boot:99' }), false)
+  assert.equal(current({ claudePid: A }, -3600_000), true) // from before stamps
+  assert.equal(current({ claudePid: B, claudeStart: 'boot:99' }), true) // the process's stamp cannot be had
+  assert.equal(current({ claudePid: 7, claudeStart: 'boot:100' }), false) // not a running Claude Code
+})
+
+test('a Linux stamp is the boot and field 22 of stat, past a command name with spaces and brackets', () => {
+  const stat = '7 (a) b (c d) S 1 7 7 0 -1 4194304 10 0 0 0 250 50 3 4 20 0 1 0 8812 99 100'
+  assert.equal(procStamp('0f1e-boot\n', stat), '0f1e-boot:8812')
+  assert.equal(procStamp('', stat), null)
+  assert.equal(procStamp('0f1e-boot', ''), null)
+})
+
+test('macOS stamps are read per pid from one ps, and a line that is no start time is left out', () => {
+  const out = '    1 Thu Dec  3 10:36:05 2026    \n  200 Wed Dec 23 15:22:09 2026\n  300 /usr/bin/node x\n'
+  assert.deepEqual([...psStamps(out)], [[1, 'Thu Dec  3 10:36:05 2026'], [200, 'Wed Dec 23 15:22:09 2026']])
+})
+
+test('a running process has one stamp however often it is asked, whatever the caller\'s time zone', { skip: process.platform === 'win32' }, (t) => {
+  const { TZ } = process.env
+  t.after(() => { if (TZ === undefined) delete process.env.TZ; else process.env.TZ = TZ })
+  process.env.TZ = 'Pacific/Auckland'
+  const first = processStamp(process.pid)
+  process.env.TZ = 'America/Lima'
+  assert.ok(first)
+  assert.equal(processStamp(process.pid), first)
+  assert.equal(processStamp(5000100), null)
+})
+
+test('the stamps of all running Claude Codes come from one listing, whatever else a caller passes', { skip: process.platform !== 'darwin' }, (t) => {
+  const home = busyMachine(t, 'exit 1')
+  const bin = process.env.PATH.split(':')[0]
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\necho x >> ${home}/calls\ncat <<'END'\n${A} Wed Dec 23 15:22:09 2026\nEND\n`)
+  const starts = claudeStarts(parsePs(TWO.join('\n')), Date.now())
+  assert.deepEqual([...starts], [[A, 'Wed Dec 23 15:22:09 2026'], [B, null]])
+  assert.equal(fs.readFileSync(`${home}/calls`, 'utf8'), 'x\n')
+})
+
+test('a record stamped for an earlier process with the same pid is no session, and its run no one\'s', { skip: process.platform !== 'darwin' }, (t) => {
   const home = busyMachine(t, 'exit 1')
   const old = bound(home, 'aa-gone', A)
-  const anHourAgo = new Date(Date.now() - 3600_000)
-  fs.utimesSync(sessionFile(home, 'aa-gone'), anHourAgo, anHourAgo)
-  record(home, 'mine', { claudePid: A }) // written since that process started, as after a resume or a compaction
+  record(home, 'aa-gone', { claudePid: A, claudeStart: 'Tue Dec 22 09:00:00 2026', runDir: old })
+  record(home, 'mine', { claudePid: A, claudeStart: 'Wed Dec 23 15:22:09 2026' })
   record(home, 'other', { claudePid: B })
   const bin = process.env.PATH.split(':')[0]
   const left = orphan(5000301, 100, old)
-  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\n${listing([row(A, 1, 50, 'claude'), row(B, 1, 50, 'claude'), left], [environment(left)])}\n`)
+  const rows = [row(A, 1, 50, 'claude'), row(B, 1, 50, 'claude'), left]
+  fs.writeFileSync(`${bin}/ps`, `#!/bin/sh\ncase "$*" in *lstart*) echo '${A} Wed Dec 23 15:22:09 2026'; exit 0;; esac\n${listing(rows, [environment(left)])}\n`)
   for (const id of ['mine', 'aa-gone']) assert.doesNotMatch(loadNote(id), /5000301/, id)
   loadNote('other', { launch: true })
   const log = fs.readFileSync(`${home}/load.log`, 'utf8')
   assert.doesNotMatch(log, /aa-gone/)
-  if (process.platform === 'darwin') assert.match(log, / mine=0\.5 /)
+  assert.match(log, / mine=0\.5 /)
 })

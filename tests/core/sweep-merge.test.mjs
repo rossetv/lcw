@@ -511,3 +511,32 @@ test('a merge GitHub refuses for its author email merges on a retry without it, 
   assert.equal((await cli(['merge', '2'], { ...t.o, env: refused.env })).code, 1)
   assert.equal(refused.calls().filter((c) => c.startsWith('pr merge')).length, 1)
 })
+
+test('a sweep not merged as it goes records a pull request already merged on GitHub, and merges none itself', async () => {
+  const t = await shippedWaves('stacked')
+  const open = fakeGh({ GH_STATE: 'OPEN' })
+  const refused = await cli(['merge', '1'], { ...t.o, env: open.env })
+  assert.equal(refused.code, 1, refused.out)
+  assert.match(refused.out, /the sweep merges nothing/)
+  const merged = fakeGh({ GH_STATE: 'MERGED' })
+  const r = await cli(['merge', '1'], { ...t.o, env: merged.env })
+  assert.equal(r.code, 0, r.out)
+  assert.deepEqual(t.state().sweep.waves.map((w) => w.merged), [true, false])
+  assert.ok(![...open.calls(), ...merged.calls()].some((c) => /^(pr (merge|ready)|api )/.test(c)), merged.calls().join('\n'))
+})
+
+test('the refusal of a sweep not merged as it goes names two ways out, and both work on a stacked sweep', async () => {
+  const t = await shippedWaves('stacked')
+  const refused = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
+  const gh = fakeGh() // a log of its own, so that its first look shows the pull request open
+  assert.match(refused.out, /lcw set sweep\.prs=merged.*lcw merge 1 again.*lcw merge 1 --pr <number>/)
+  assert.equal((await t.cli('set', 'sweep.prs=merged')).code, 0)
+  const r = await cli(['merge', '1'], { ...t.o, env: gh.env })
+  assert.equal(r.code, 0, r.out)
+  assert.ok(gh.calls().includes('pr merge 12 -R acme/widgets --merge --match-head-commit abc123'), gh.calls().join('\n'))
+  const u = await shippedWaves('stacked')
+  const byHand = fakeGh({ GH_STATE: 'MERGED' })
+  const recorded = await cli(['merge', '1', '--pr', '12'], { ...u.o, env: byHand.env })
+  assert.equal(recorded.code, 0, recorded.out)
+  assert.equal(u.state().sweep.waves[0].merged, true)
+})

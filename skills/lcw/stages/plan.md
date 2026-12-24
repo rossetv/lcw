@@ -4,7 +4,7 @@ You decide HOW. Do not ask the human: they care that what they asked for gets bu
 
 `lcw set health="planning the build"` (a sweep sets its own words instead, below). Read map.md in the run folder: the probes launched during Spec mapped the code there. Launch more only for what it leaves open. In a Build, plan.md may already hold a draft from while the feasibility review ran: settle it against the review's limits, and the advisor's answer if the ledger shows one was asked, and carry on from it. The map covers the code the change touches, how it is built and tested, where the seams are, how the repository writes its commits, and which checks it asks for before a pull request (lint, type checks, formatting, or a list in a contributing guide, CLAUDE.md or a gates file). For each test suite it gives the command that runs a part of it (by file, name or pattern) and, where a past CI run, an earlier run's ledger or the repository says, how long the whole takes; no probe runs a long suite to time it. It also names the git hooks that run checks, and what they run.
 
-At planning, `lcw` lists the other runs at work in this repository, when there are any. Read their plans, and for a piece both need, write to that session once, as SKILL.md, "Colleagues: other sessions", says.
+At planning, `lcw` lists the other runs at work in this repository, when there are any. Look at the areas they have taken, say which this run takes (`lcw scope`), and settle any overlap by talking (SKILL.md, "Colleagues: other sessions").
 
 ## Tasks
 
