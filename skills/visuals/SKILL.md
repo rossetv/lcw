@@ -1,6 +1,6 @@
 ---
 name: visuals
-description: How to draw a diagram or any other picture a person understands at a glance - mocks, clickable prototypes, diagrams, charts and options side by side - for the brainstorm, for a document such as a README, and for the pull request. Load before drawing anything for a person.
+description: How to draw a diagram or any other picture a person understands at a glance - mocks, clickable prototypes, diagrams, charts and options side by side - for the brainstorm, for a document such as a README, and for the pull request. Load before drawing anything for a person, in an LCW run or not, however small the change.
 user-invocable: false
 ---
 
@@ -22,7 +22,7 @@ Whenever the human would otherwise have to imagine it. Draw it before you ask th
 
 One picture per question. Keep it and update it as the intent moves, so the human has one link and not five. A picture has to earn its place: do not draw what one sentence says as well.
 
-Who draws: in the brainstorm, the session that is talking with the human. For a document or the pull request, a worker draws from a brief that says exactly what the picture must show. A picture drawn with no such brief shows the wrong thing well. Probes can fetch the facts a picture needs.
+Who draws: in the brainstorm, the session that is talking with the human. In a run, for a document or the pull request, a worker draws from a brief that says exactly what the picture must show. A picture drawn with no such brief shows the wrong thing well. Probes can fetch the facts a picture needs.
 
 ## A first look comes first
 
@@ -108,13 +108,40 @@ node <this skill's folder>/picture.mjs render <file.svg> <folder>
 
 `rsvg-convert` draws the light palette only, so it cannot show you the dark one; never stand in for the dark render by recolouring a copy, since then the file you ship was never drawn.
 
+## The look, and the kit that draws it
+
+A diagram for a document or a pull request has one look. It is never for a first look at a design, which wears the product's own.
+
+- **Each actor has a colour and an icon**, the same in every picture of the project: a solid tile with a white icon, a bold name, one or two quiet lines. In a document: the person blue, Claude orange, agents or a server purple, records yellow, success green, a failure red, and each outside service a colour of its own. What has no part to play stays grey.
+- **The page is quiet** so that the actors stand out: white or near-black, thin grey lines, tinted panels with a small label, numbered where the order matters.
+- **A scene where there is one.** Real things said, as bubbles; a real basket, card or bill filling up; a night with its moon. A flow of boxes is for what has no scene.
+- **Named stories play in it**, as "Make it play" says.
+
+`kit.js`, in this skill's folder, draws all of this: it measures and wraps the text, sizes the loop, and holds both palettes and the still picture. Its first lines list every function, colour, icon and class. A picture is a page like this one, built and checked with the tool:
+
+```html
+<!doctype html><meta charset="utf-8"><body><script src="<this skill's folder>/kit.js"></script><script>
+title('A scan becomes an answer', 'You drop a letter in; later you ask, and it knows.')
+const you = [24, 96, 236, 66], reader = [297, 96, 236, 66], store = [570, 96, 236, 66]
+node(you, { icon: 'person', color: 'blue', title: 'You', text: 'scan the electricity bill', tint: true })
+node(reader, { icon: 'eye', color: 'purple', title: 'The reader', text: 'finds who sent it, the date and the amount' })
+node(store, { icon: 'database', color: 'green', title: 'Your archive', text: 'filed under Energy', tint: true })
+const read = [[260, 129], [297, 129]], file = [[533, 129], [570, 129]]
+arrow(read); arrow(file)
+story('The usual case: read, and filed.', 'green', [you, read, reader, file, store])
+finish(190, 'A scan is read and filed in the archive')
+</script></body>
+```
+
+`node <this skill's folder>/picture.mjs build <page.html> <file.svg>` says what is wrong when the page has a mistake. Draw what the kit has no function for (a basket, a phone) as SVG with `put('...')`, coloured by the kit's classes so that it is right in the dark too.
+
 ## Nothing out of place
 
 A line of text that touches or crosses its box, two labels drawn over each other, an arrow that starts in the air: the human sees these first, and stops trusting the picture. Looking does not catch them reliably. One run's picture reached a pull request with a line 11 px past its box's border, after the agent that drew it and the one that approved it had both looked.
 
 In a page, an artifact or a local one, text wraps inside its box by itself: let it, give no box a fixed size that its text can outgrow, and look at a narrow window and a wide one. In an SVG file nothing wraps and nothing grows, so there:
 
-- **Measure, never estimate.** Lay the picture out from the browser's own measure of each line, not from a guess at so many pixels a letter. Write a small page whose script measures each line with a canvas's `measureText` in the picture's fonts, wraps and sizes from that, and leaves the finished SVG as the text of an element with the id `picture`. Then `node <this skill's folder>/picture.mjs build <page.html> <file.svg>` runs the page and saves the file.
+- **Measure, never estimate.** The kit does it for you. Without it, lay the picture out from the browser's own measure of each line, not from a guess at so many pixels a letter. Write a small page whose script measures each line with a canvas's `measureText` in the picture's fonts, wraps and sizes from that, and leaves the finished SVG as the text of an element with the id `picture`. Then `node <this skill's folder>/picture.mjs build <page.html> <file.svg>` runs the page and saves the file.
 - **Leave room.** A line fills at most nine tenths of the room between its box's paddings, since other systems draw the same letters wider. No line ends on a word or a figure left alone.
 - **Fix every line's length.** Give each line a `textLength` of its measured width, so it is as wide on every system as it was on yours.
 - **A box reaches what it joins.** An arrow starts on one box's border and ends on another's. A box that several arrows leave is tall enough for all of them.
@@ -145,10 +172,10 @@ They sit on a GitHub page and a human judges the change from them, so they diffe
 | a box's border | `#d1d9e0` | `#3d444d` |
 | text, and quiet text | `#1f2328`, `#59636e` | `#f0f6fc`, `#9198a1` |
 | lines and arrows | `#6e7781` | `#7d8590` |
-| blue, and its tint | `#0969da`, `#ddf4ff` | `#4493f8`, `#121d2f` |
+| blue, and its tint | `#0969da`, `#ddf4ff` | `#1f6feb` (as text `#79c0ff`), `#121d2f` |
 | a failure | `#cf222e` | `#f85149` |
 
-**Blue means this change touched it**, and nothing else. What the change adds has the tint as its fill, a blue border and a small "new" label set into that border. What it alters has a blue border, the plain fill and a "changed" label. What was already there is grey with no label, so the human sees at once what there is to judge. In a mock of a screen, the product's own colours stay as they are.
+**Blue means this change touched it**, and nothing else. What the change adds has the tint as its fill, a blue border and a small "new" label set into that border. What it alters has a blue border, the plain fill and a "changed" label. What was already there is grey with no label, so the human sees at once what there is to judge. In the kit that is `mark: 'new'` or `mark: 'changed'` on a node, and grey for every other node, with grey as the colour of a step that lights one up. The actors' colours are for documents: here they would hide what is new. The icons, the stories and the lines that draw themselves are the same. In a mock of a screen, the product's own colours stay as they are.
 
 **They hold more.** A box may say in a sentence or two what its part does, and the picture shows every state that matters. "Few words" above is for the other pictures: in a pull request the text is short and the pictures carry it.
 
@@ -172,4 +199,4 @@ These hold for every picture. For a local page they are all you have, so follow 
 
 ## After they approve
 
-An approved picture is part of the intent. Write the approval in brainstorm.md with the name of its file or folder, since what no record names may be cleared once the run is over, and keep the approved version unchanged in `artifacts/`; if it changes later, say so there. An approved mock, terminal transcript or table of answers is an approved example, and Review compares the build with it, so also save each approved state on its own, named after it: a PNG rendered as the section above says for a mock (`<example>-<state>.png`), a text file for a transcript, a Markdown table for a table of answers. Each must show exactly what was approved. The spec then says in words what the picture shows and names its file, because the blind reviewer sees only the spec's text.
+An approved picture is part of the intent. In a run, write the approval in brainstorm.md with the name of its file or folder, since what no record names may be cleared once the run is over, and keep the approved version unchanged in `artifacts/`; if it changes later, say so there. An approved mock, terminal transcript or table of answers is an approved example, and Review compares the build with it, so also save each approved state on its own, named after it: a PNG rendered as the section above says for a mock (`<example>-<state>.png`), a text file for a transcript, a Markdown table for a table of answers. Each must show exactly what was approved. The spec then says in words what the picture shows and names its file, because the blind reviewer sees only the spec's text.

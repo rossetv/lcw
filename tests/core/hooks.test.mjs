@@ -133,12 +133,13 @@ test('session-start hook without a run prints the rule and the command', () => {
   assert.ok(fs.existsSync(`${fs.readFileSync(`${home}/plugin-root`, 'utf8').trim()}/scripts/lcw.mjs`))
 })
 
-test('every session start, and one whose input cannot be read, says the other sessions are colleagues, ahead of the command line', async () => {
+test('every session start, and one whose input cannot be read, names the skills for what people see and says the other sessions are colleagues, ahead of the command line', async () => {
   const repo = makeRepo()
   const config = installedConfig()
   const payloads = ['startup', 'resume', 'clear', 'compact'].map((source) => JSON.stringify({ session_id: 'a', cwd: repo, source }))
   for (const input of [...payloads, 'garbage']) {
     const { out } = await hookIn(START_HOOK, { home: tmp('home'), cwd: repo, input, env: { CLAUDE_CONFIG_DIR: config, LCW_AUTH_STATUS_JSON: 'fail' } })
+    assert.match(out, /Run or no run[^\n]*lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/, input)
     const at = out.indexOf('treat them as colleagues')
     const command = out.indexOf('LCW command line:')
     assert.ok(at > 0 && (command < 0 || at < command), input)

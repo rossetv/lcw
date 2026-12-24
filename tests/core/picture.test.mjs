@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { pathToFileURL } from 'node:url'
 import { faults, findBrowser } from '../../skills/visuals/picture.mjs'
 import { tmp } from './helpers.mjs'
 
@@ -44,4 +46,41 @@ test('the browser is the one LCW_BROWSER names, else the first known one on the 
   assert.equal(findBrowser({ LCW_BROWSER: path.join(bin, 'gone'), PATH: bin }, ['chromium']), chromium)
   assert.equal(findBrowser({ PATH: bin }, ['edge', 'chromium']), chromium)
   assert.equal(findBrowser({ PATH: empty }, ['chromium']), null)
+})
+
+const TOOL = path.resolve(import.meta.dirname, '../../skills/visuals/picture.mjs')
+const browserless = findBrowser() ? false : 'this machine has no browser to draw with'
+const draw = (script) => {
+  const dir = tmp('kit')
+  fs.writeFileSync(`${dir}/page.html`, script.replace("<this skill's folder>", pathToFileURL(path.dirname(TOOL)).href))
+  const built = spawnSync(process.execPath, [TOOL, 'build', `${dir}/page.html`, `${dir}/a.svg`], { encoding: 'utf8' })
+  return { ...built, file: `${dir}/a.svg` }
+}
+
+test('the page the visuals skill shows builds, passes the check, plays, and stands still for a reader who wants less motion', { skip: browserless }, () => {
+  const skill = fs.readFileSync(path.join(path.dirname(TOOL), 'SKILL.md'), 'utf8')
+  const r = draw(/```html\n([\s\S]*?)```/.exec(skill)[1])
+  assert.equal(r.status, 0, r.stderr)
+  const checked = spawnSync(process.execPath, [TOOL, 'check', r.file], { encoding: 'utf8' })
+  assert.equal(checked.status, 0, checked.stdout + checked.stderr)
+  const svg = fs.readFileSync(r.file, 'utf8')
+  assert.match(svg, /@keyframes k0/)
+  assert.match(svg, /prefers-reduced-motion:reduce\)\{\.play\{animation:none/)
+  assert.doesNotMatch(svg, /[«»]|NaN|undefined/)
+})
+
+test('a mistake in a page drawn with the kit is told, and no picture is written', { skip: browserless }, () => {
+  const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); node([24, 90, 200, 60], { icon: 'nope', title: 'x' })</script></body>`)
+  assert.notEqual(r.status, 0)
+  assert.match(r.stdout + r.stderr, /no icon "nope"/)
+  assert.ok(!fs.existsSync(r.file))
+})
+
+test('a label set into a border comes in with its box, never before it', { skip: browserless }, () => {
+  const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); enter(3, () => node([24, 90, 200, 60], { mark: 'new', title: 'x' })); finish(180, 'x')</script></body>`)
+  assert.equal(r.status, 0, r.stderr)
+  const svg = fs.readFileSync(r.file, 'utf8')
+  const [box, label] = [/class="tint-blue marked"/, />new</].map((what) => [...svg.slice(0, svg.search(what)).matchAll(/<g class="play" style="([^"]+)"/g)].at(-1)[1])
+  assert.equal(label, box)
+  assert.equal(svg.match(/<g /g).length, svg.match(/<\/g>/g).length)
 })
