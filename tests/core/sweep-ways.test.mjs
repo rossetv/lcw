@@ -116,6 +116,27 @@ test('one at the end: one run of the checks covers several waves, and each landi
   assert.deepEqual(t.holds(made.map((w) => w.at)), [])
 })
 
+test('merged as it goes: a wave whose checks ran on several waves together says as it ships which of them it lands without', async () => {
+  const t = await sweeping('merged', '1', '1', '1')
+  for (const file of ['a.txt', 'b.txt', 'c.txt']) await t.wave(file)
+  for (const n of [1, 2, 3]) await t.on(n, 'stage', 'Review')
+  // wave 3 is not in the run, though it and the run both hold what the default branch gained meanwhile
+  const later = commit(t.repo, 'main.txt', 'landed elsewhere\n')
+  git(t.repo, 'update-ref', 'refs/remotes/origin/main', later)
+  git(t.wt, 'merge', '-q', '--no-edit', later)
+  const run = `${tmp('run')}/both`
+  git(t.repo, 'worktree', 'add', '-q', '--detach', run, later)
+  for (const n of [1, 2]) git(run, 'merge', '-q', '--no-edit', `lcw/tidy-wave-${n}`)
+  for (const n of [1, 2]) {
+    await t.on(n, 'stage', 'Ship')
+    await t.on(n, 'wave', 'step', 'final checks', '--at', git(run, 'rev-parse', 'HEAD'))
+    await t.on(n, 'wave', 'step', 'merging')
+  }
+  assert.match(await t.on(1, 'wave', 'shipped', '--pr', '12'), /Wave 1's final checks ran with wave 2 merged in, which has not landed/)
+  assert.match(await t.on(2, 'wave', 'shipped', '--pr', '13'), /ran with wave 1 merged in, which has not landed/, 'shipped is not merged yet')
+  assert.match(await t.on(1, 'wave', 'step', 'final checks', '--at', git(run, 'rev-parse', 'HEAD')), /ran with wave 2 merged in/, 'also of checks recorded once it has shipped')
+})
+
 test('stacked: the file of its rules is named, waves build on one another, and the card says their pull requests wait for people', async () => {
   const t = await sweeping(null, '1', '1')
   assert.match(await t.run('set', 'sweep.prs=stacked'), STACKED_FILE)

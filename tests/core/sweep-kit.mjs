@@ -7,6 +7,7 @@ export async function sweep(name = 'tidy') {
   const home = tmp('home')
   const repo = makeRepo()
   git(repo, 'remote', 'add', 'origin', 'https://github.com/acme/widgets.git')
+  git(repo, 'config', 'protocol.https.allow', 'never') // a fetch from it fails at once, without the network
   const o = { home, cwd: repo, session: 's1' }
   const started = await cli(['start', name, '--title', 'Tidy the backlog', '--shape', 'sweep'], o)
   const dir = /^folder: (.+)$/m.exec(started.out)[1]

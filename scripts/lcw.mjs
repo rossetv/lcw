@@ -326,18 +326,25 @@ function sweepTarget(s) {
 }
 /** The sweep's target branch, else the GitHub repository's default branch. */
 const landsOn = (s, root, repo) => sweepTarget(s) ?? JSON.parse(gh(root, 'repo', 'view', repo, '--json', 'defaultBranchRef')).defaultBranchRef.name
+/** The ref that holds the sweep's target branch as last fetched, or undefined where none can be told. */
+function targetRef(s) {
+  const into = sweepTarget(s)
+  if (into) return `refs/remotes/origin/${into}`
+  try { return git(s.repoRoot, 'symbolic-ref', '-q', 'refs/remotes/origin/HEAD') } catch {
+    return ['main', 'master'].map((b) => `refs/remotes/origin/${b}`).find((r) => hasCommit(s, r))
+  }
+}
+/** Fetches one branch from origin, where it can. */
+function fetchBranch(s, branch) {
+  try { execFileSync('git', ['fetch', '-q', 'origin', branch], { cwd: s.repoRoot, stdio: 'ignore', timeout: 30000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }) } catch {}
+}
 /** Merged as it goes, the sweep's branch follows its target branch, which holds every merged wave: moves it to the fetched target where it can fast-forward. */
 function followDefault(s) {
   if (!merges(s) || !s.branch) return
   const root = s.repoRoot
-  const into = sweepTarget(s)
-  let ref = null
-  if (into) ref = `refs/remotes/origin/${into}`
-  else try { ref = git(root, 'symbolic-ref', '-q', 'refs/remotes/origin/HEAD') } catch {
-    ref = ['main', 'master'].map((b) => `refs/remotes/origin/${b}`).find((r) => { try { git(root, 'rev-parse', '-q', '--verify', r); return true } catch { return false } })
-  }
+  const ref = targetRef(s)
   if (!ref) return
-  try { execFileSync('git', ['fetch', '-q', 'origin', ref.replace('refs/remotes/origin/', '')], { cwd: root, stdio: 'ignore', timeout: 30000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }) } catch {}
+  fetchBranch(s, ref.replace('refs/remotes/origin/', ''))
   try {
     git(root, 'merge-base', '--is-ancestor', `refs/heads/${s.branch}`, ref)
     git(root, 'branch', '-f', s.branch, ref)
@@ -1512,19 +1519,16 @@ const commands = {
       const step = words.join(' ')
       if (!STEPS[step]) fail(`Usage: lcw wave step <${Object.keys(STEPS).join('|')}> [--wave n] [--at <commit>] [--passed "<names>"]`)
       const wave = waveOf(s, { shipped: true }) || fail('No wave is open. Nothing was changed.')
-      const passing = flags.passed === undefined ? null : passingNames(s, wave)
-      // a second pass is of checks run again, which the commit on record is not the one for once the code has moved on
-      const moved = passing && wave.checked && !wave.merged && (wave.step === 'merging' || wave.passed?.length) && passStale(s, wave, tipOf(s, wave))
-      if (moved) fail(`--passed records checks that ran on wave ${wave.n}'s final checks, and those ${moved}. Record the new commit first: lcw wave step "final checks" --wave ${wave.n}, then --passed again. Nothing was changed.`)
+      let { passing, leftOut } = flags.passed === undefined ? {} : passingNow(s, wave)
       // a shipped wave with its final checks on record has only a pass left to take
-      if (wave.status === 'shipped' && !wave.unchecked && passing) {
-        if (!wave.checked) noChecksStarted(wave.n)
+      if (wave.status === 'shipped' && !wave.unchecked && flags.passed !== undefined) {
+        if (leftOut) return out(leftOut)
         change(run, `wave ${wave.n}: passed on this machine at ${wave.checked}: ${passing.join('; ')}`, () => keepPassed(wave, passing), wave)
         return out(`wave ${wave.n} passed: ${wave.passed.join('; ')}`)
       }
       // checks that run after a wave was marked shipped, the first time or again for code pushed since, can still be put on record
       const again = wave.checked && !wave.merged && step === 'final checks'
-      if (wave.status === 'shipped' && (again || (wave.unchecked && (step === 'final checks' || step === 'merging')))) return checksAfterShipping(run, wave, step, passing)
+      if (wave.status === 'shipped' && (again || (wave.unchecked && (step === 'final checks' || step === 'merging')))) return checksAfterShipping(run, wave, step, passing, leftOut)
       mustRun(wave)
       // a wave goes to merging from any stage, and enters Ship as it does, by Ship's own rules
       const entering = step === 'merging' && wave.stage !== 'Ship'
@@ -1575,11 +1579,8 @@ const commands = {
         const lost = wave.step === 'merging' && unrecorded(s, wave)
         if (wave.step === 'merging' && !lost) {
           const late = sinceChecks(s, wave)
-          if (passing) {
-            if (!wave.checked) noChecksStarted(wave.n)
-            change(run, `wave ${wave.n}: passed on this machine at ${wave.checked}: ${passing.join('; ')}`, () => keepPassed(wave, passing), wave)
-          }
-          return out(`wave ${wave.n} is at merging already${wave.checked ? `, at ${wave.checked}` : ''}`, ...(wave.unchecked ? [noChecks(s, wave.n, wave.unchecked)] : []), ...(late ? [late] : []), ...published())
+          if (passing) change(run, `wave ${wave.n}: passed on this machine at ${wave.checked}: ${passing.join('; ')}`, () => keepPassed(wave, passing), wave)
+          return out(`wave ${wave.n} is at merging already${wave.checked ? `, at ${wave.checked}` : ''}`, ...(leftOut ? [leftOut] : []), ...(wave.unchecked ? [noChecks(s, wave.n, wave.unchecked)] : []), ...(late ? [late] : []), ...published())
         }
         // the commit final checks recorded stays on record while the wave's closures are checked, which comes after them when they started in Review
         if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked && (nothing || ranOnItsWork(s, wave, wave.checked))) {
@@ -1600,7 +1601,9 @@ const commands = {
           else if (!merges(s) && (landed || tip === git(s.repoRoot, 'rev-parse', `refs/heads/${s.branch}`))) checked = [...w.waves, ...w.waves.filter((x) => x.n === w.lastLanded)].findLast((x) => x.status === 'shipped' && passedFinal(x) && contains(s, s.branch, x.branch))?.checked ?? null
           if (checked && hasCommit(s, checked)) covered = coveredBy(s, wave, checked)
         }
-        if (passing && !checked) noChecksStarted(wave.n)
+        // the final checks on record may have run before the wave held any work
+        if (passing && !checked) ({ passing, leftOut } = noCommitFor(wave, passing))
+        if (leftOut) goAhead(leftOut)
         const late = !nothingLeft(s, wave) && sinceChecks(s, { ...wave, checked, covered })
         if (late) goAhead(late)
         if (unchecked) goAhead(noChecks(s, wave.n, unchecked))
@@ -1722,9 +1725,8 @@ const commands = {
         if (unchecked) goAhead(noChecks(s, wave.n, unchecked))
         const late = recorded && sinceChecks(s, wave)
         if (late) goAhead(late)
-        // one run may have covered several waves, which then land one at a time
-        const ahead = recorded && atEnd(s) ? openWaves(s).filter((x) => x !== wave && x.status === 'running' && ranWith(s, wave.checked, x, tip)).map((x) => `wave ${x.n}`) : []
-        if (ahead.length) goAhead(`Wave ${wave.n}'s final checks ran with ${ahead.join(' and ')} merged in, which ${ahead.length > 1 ? 'have' : 'has'} not landed: until ${ahead.length > 1 ? 'they have' : 'it has'}, ${s.branch} holds code no test ran on as it stands.`)
+        const together = recorded && ranTogether(s, wave, wave.checked, tip)
+        if (together) goAhead(together)
         goAheadUnreviewed(wave)
       }
       const carried = merges(s) || nothing ? [] : carriedBy(s, wave, tip)
@@ -1845,6 +1847,9 @@ const commands = {
       // the next wave's pull request is opened on this wave's branch, and GitHub retargets it only when that branch is deleted
       if (view.baseRefName !== main) fail(`#${pr} is based on ${view.baseRefName}, not the sweep's target branch ${main}; retarget it to ${main} first (gh pr edit ${pr} -R ${repo} --base ${main}). Nothing was merged or recorded.`)
       if (view.headRefName && view.headRefName !== wave.branch) fail(`#${pr} is the pull request of branch ${view.headRefName}, not of wave ${n}'s ${wave.branch}. Record the wave's own: lcw wave pr ${n} <number>. Nothing was merged.`)
+      const unpushed = commitsBeyond(run.state, wave, view.headRefOid)
+      if (unpushed?.length) fail(unpushedSaid(run.state, wave, pr, view.headRefOid, unpushed))
+      if (!unpushed) goAhead(notCompared(wave, pr, view.headRefOid))
       // whatever ended the wait early, a merge asked to wait never goes on without having seen the checks pass
       if (flags.wait !== undefined && !passedHead) fail(`The checks of #${pr} were not read, so there was no wait: run lcw merge ${n} --wait ${flags.wait} again. Nothing was merged.`)
       // what the person agreed to for merging never gives way: no reason gets past these
@@ -1857,11 +1862,16 @@ const commands = {
           fail(`${why}, and the person's charter decides when Claude may merge. ${fetch}Record what it names as conditions for merging, for example lcw set sweep.checks="Core tests; make check" (GitHub where it says all checks, none only where it names none), then lcw merge ${n} again. Nothing was merged.`)
         }
       } else if (!namesNone(names) && !passedHead) {
-        const look = lookAtChecks(root, repo, pr)
-        if (!look.checks || !look.head) fail(`gh could not read the checks of #${pr}${look.error ? `: ${firstLine(look.error)}` : ''}. Nothing was merged.`)
-        const missing = unmet(names, look.checks, passesOf(run.state, wave, look.head), false)
-        if (missing.length) fail(unmetSaid(run.state, wave, pr, look.head, missing))
-        passedHead = look.head
+        for (let last = null; !passedHead;) {
+          const look = lookAtChecks(root, repo, pr)
+          if (!look.checks || !look.head) fail(`gh could not read the checks of #${pr}${look.error ? `: ${firstLine(look.error)}` : ''}. Nothing was merged.`)
+          const missing = unmet(names, look.checks, passesOf(run.state, wave, look.head), false)
+          if (missing.length) fail(unmetSaid(run.state, wave, pr, look, missing))
+          const seen = seenIn(look)
+          if (seen === last || !everyCheck(names)) passedHead = look.head
+          else Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, checksMinute() / 6)
+          last = seen
+        }
       }
       let state, readied = false, back = ''
       try {
@@ -1890,12 +1900,17 @@ const commands = {
     }
     // GitHub closes, not retargets, a pull request based on a branch deleted through the api, and a closed one cannot be retargeted
     let left = ''
+    // merged on GitHub: what landed is recorded, and what did not is said
+    const beyond = view.state === 'MERGED' ? commitsBeyond(run.state, wave, view.headRefOid, true) : []
+    if (beyond?.length) goAhead(`#${pr} was merged at ${view.headRefOid.slice(0, 9)} without ${commitsSaid(beyond)}, which ${wave.branch} holds, so that has not landed through it: open another pull request for it.`)
+    if (!beyond) goAhead(notCompared(wave, pr, view.headRefOid))
     let moved = []
     try {
       moved = JSON.parse(gh(root, 'pr', 'list', '-R', repo, '--base', wave.branch, '--state', 'open', '--json', 'number') || '[]').map((p) => p.number)
       for (const p of moved) gh(root, 'pr', 'edit', String(p), '-R', repo, '--base', main)
     } catch (e) { left = `, its remote branch ${wave.branch} is left: a pull request based on it could not be moved onto ${main} (${firstLine(e)})` }
     // gh's --delete-branch and git's push --delete would touch local refs, and the wave's branch is checked out in the sweep's worktree
+    if (!left && beyond?.length) left = `, its remote branch ${wave.branch} is left, for what has not landed`
     if (!left) try { gh(root, 'api', '-X', 'DELETE', `repos/${repo}/git/refs/heads/${wave.branch}`) } catch (e) {
       if (!/Reference does not exist|HTTP 404/.test(String(e.stderr || e.message))) left = `, its remote branch ${wave.branch} is left (${firstLine(e)})`
     }
@@ -1925,7 +1940,7 @@ function recordLanded(run, w, wave) {
   const pr = String(ref)
   let view, main
   try {
-    view = JSON.parse(gh(root, 'pr', 'view', pr, '-R', repo, '--json', 'state,baseRefName,headRefOid,mergeCommit'))
+    view = JSON.parse(gh(root, 'pr', 'view', pr, '-R', repo, '--json', 'state,baseRefName,headRefOid'))
     main = landsOn(run.state, root, repo)
   } catch (e) { fail(`gh could not read #${pr}: ${firstLine(e)}. Nothing was recorded.`) }
   if (view.state !== 'MERGED') {
@@ -1937,8 +1952,8 @@ function recordLanded(run, w, wave) {
   // a wave branch deleted after its merge holds nothing more; one moved on since must hold nothing the merge lacks
   let tip = null
   try { tip = tipOf(run.state, wave) } catch {}
-  const inMerge = () => { try { git(root, 'merge-base', '--is-ancestor', tip, view.mergeCommit?.oid ?? ''); return true } catch { return false } }
-  if (tip && view.headRefOid && tip !== view.headRefOid && !inMerge()) fail(`#${pr} was merged at ${view.headRefOid}, but ${wave.branch} is at ${tip}: what it holds beyond that has not landed. Nothing was recorded.`)
+  const unlanded = tip && view.headRefOid ? commitsBeyond(run.state, wave, view.headRefOid, true) : []
+  if (unlanded?.length !== 0) fail(`#${pr} was merged at ${view.headRefOid}, but ${wave.branch} is at ${tip}: what it holds beyond that${unlanded ? `, ${commitsSaid(unlanded)},` : ''} has not landed.${unlanded ? '' : ` That head could not be fetched to compare: git fetch origin ${main}, then lcw merge ${n} again.`} Nothing was recorded.`)
   const head = view.headRefOid ?? tip
   let unchecked = wave.unchecked ?? null, beyond = ''
   if (wave.status !== 'shipped') {
@@ -1965,6 +1980,33 @@ function recordLanded(run, w, wave) {
   tellPeers(run, 'landed')
 }
 
+/**
+ * The commits a wave's branch here holds that neither `head`, its pull request's, nor the branch waves land on does, each
+ * as "<short sha> <subject>"; one rebased into the head is in it. None where the wave's branch is gone, null where the head
+ * cannot be had here. merged: the pull request is merged, so what it landed is fetched, and not the wave's branch.
+ */
+function commitsBeyond(s, wave, head, merged = false) {
+  let tip
+  try { tip = tipOf(s, wave) } catch { return [] }
+  if (tip === head) return []
+  const target = targetRef(s)
+  if (merged && target) fetchBranch(s, target.replace('refs/remotes/origin/', ''))
+  const here = Boolean(head) && broughtHere(s, head, wave.branch)
+  const landed = target && hasCommit(s, target) ? [`^${target}`] : []
+  const left = git(s.repoRoot, 'log', '--format=%h %s', ...(here ? ['--cherry-pick', '--right-only', `${head}...${tip}`] : [tip]), ...landed, '--').split('\n').filter(Boolean)
+  return left.length && !here ? null : left
+}
+
+const commitsSaid = (commits) => `${commits.slice(0, 5).join(', ')}${commits.length > 5 ? ` and ${commits.length - 5} more` : ''}`
+
+function unpushedSaid(s, wave, pr, head, commits) {
+  // each side holds what the other lacks, so a push alone would be refused
+  const first = isAncestor(s, head, `refs/heads/${wave.branch}`) ? '' : `merge what #${pr} holds into it first, git merge ${head.slice(0, 9)}, then `
+  return `${wave.branch} holds ${commits.length > 1 ? `${commits.length} commits` : 'a commit'} that #${pr} does not: ${commitsSaid(commits)}. Merged now, wave ${wave.n} would land without ${commits.length > 1 ? 'them' : 'it'}. ${first ? `On ${wave.branch}, ${first}push it` : `Push ${wave.branch}`}, then lcw merge ${wave.n} again. Nothing was merged.`
+}
+
+const notCompared = (wave, pr, head) => `#${pr}'s head${head ? ` ${head.slice(0, 9)}` : ''} could not be compared with ${wave.branch}, so a commit of that branch it lacks would not be known.`
+
 /** A pull request GitHub shows merged, into another branch than the sweep lands on: GitHub says "Merged", so what has not landed and how to land it are said. */
 function mergedAside(s, wave, pr, base, main) {
   // merged as it goes, lcw merge reads only the pull request on record for a shipped wave, so there is no other to name
@@ -1984,10 +2026,31 @@ const EVERY_CHECK = /^(all|github checks?|(passing )?(all|every)( github)? check
 /** The passes recorded on this machine, which count only beside the final checks they belong to, and why they are not of `head`, or null. */
 const passesOf = (s, wave, head) => (wave.checked ? { names: wave.passed ?? [], stale: passStale(s, wave, head) } : { names: [], stale: null })
 const keepPassed = (wave, passing) => { wave.passed = checkNames([...(wave.passed ?? []), ...passing].join(';')) }
-const noChecksStarted = (n) => fail(`--passed records checks that ran on the wave's final checks, and wave ${n} has none started: lcw wave step "final checks" --wave ${n} first. Nothing was changed.`)
+const everyCheck = (names) => names.some((x) => sameName(x, 'GitHub'))
+/** Whether a check on GitHub is the one a name stands for, or a job of its matrix, which GitHub shows as "<name> (<values>)". */
+const isCheckOf = (shown, name) => sameName(shown, name) || (shown.trim().toLowerCase().startsWith(`${name.trim().toLowerCase()} (`) && shown.trim().endsWith(')'))
+/** What a look showed, as one text: GitHub may list the first check, passed, before the others, so where every check counts two looks must agree. */
+const seenIn = ({ head, checks }) => checks && JSON.stringify([head, checks.map((c) => `${c.name} ${c.bucket}`).sort()])
+const checksMinute = () => Number(process.env.LCW_CHECKS_MINUTE_MS) || 60000
+
+/** The passes --passed gives for wave step merging, or, where they can be recorded on no commit or under no name, the line that says why and how to record them. */
+function passingNow(s, wave) {
+  const n = wave.n
+  const names = checkNames(flags.passed)
+  if (names.length && !checkNames(s.sweep.checks).length) return leftOutOf(names, `no check of the charter's is on record. To record it: lcw set sweep.checks="<the checks the charter names for merging>", then lcw wave step merging --wave ${n} --passed "${names.join('; ')}"`)
+  const passing = passingNames(s)
+  // a wave marked shipped with its checks unfinished takes a pass only from the final checks step
+  if (!wave.checked || (wave.status === 'shipped' && wave.unchecked && wave.step !== 'final checks')) return noCommitFor(wave, passing)
+  // a second pass is of checks run again, which the commit on record is not the one for once the code has moved on
+  const moved = !wave.merged && (wave.step === 'merging' || wave.passed?.length) && passStale(s, wave, tipOf(s, wave))
+  return moved ? leftOutOf(passing, `wave ${n}'s final checks ran on ${moved}. ${recordAgain(wave, passing)}`) : { passing }
+}
+const recordAgain = ({ n, branch }, names) => `To record it on the commit it ran on: lcw wave step "final checks" --wave ${n} (with --at <commit> where that is not ${branch}'s head), then lcw wave step merging --wave ${n} --passed "${names.join('; ')}"`
+const noCommitFor = (wave, names) => leftOutOf(names, `no final checks on record say which commit of wave ${wave.n} it ran on. ${recordAgain(wave, names)}`)
+const leftOutOf = (names, why) => ({ passing: null, leftOut: `the pass of "${names.join('; ')}" was left out: ${why}.` })
 
 /** The names --passed gives, as the charter spells them; one it does not have is a mistake. */
-function passingNames(s, wave) {
+function passingNames(s) {
   const named = checkNames(s.sweep.checks)
   const here = named.filter((x) => !sameName(x, 'GitHub') && !sameName(x, 'none'))
   const given = checkNames(flags.passed)
@@ -2011,18 +2074,19 @@ function unmet(names, checks, here, noneBelieved) {
       if (!checks.length) return noneBelieved ? [] : { name, why: 'GitHub shows no checks yet', none: true }
       return inBuckets(checks, 'pass').length ? [] : { name, why: 'every check was skipped', ended: true }
     }
-    const own = checks.filter((c) => sameName(c.name, name))
+    const own = checks.filter((c) => isCheckOf(c.name, name))
+    const which = (...buckets) => { const jobs = inBuckets(own, ...buckets).map((c) => c.name).filter((x) => !sameName(x, name)); return jobs.length ? `: ${jobs.join(', ')}` : '' }
     if (!own.length) {
       if (!here.names.some((x) => sameName(x, name))) return { name, why: 'no pass recorded', absent: true, stale: here.stale }
       return here.stale ? { name, why: `passed on ${here.stale}`, absent: true, stale: here.stale } : []
     }
-    if (inBuckets(own, 'fail', 'cancel').length) return { name, why: 'failed on GitHub', ended: true }
-    if (inBuckets(own, 'skipping').length) return { name, why: 'skipped on GitHub', ended: true }
+    if (inBuckets(own, 'fail', 'cancel').length) return { name, why: `failed on GitHub${which('fail', 'cancel')}`, ended: true }
+    if (inBuckets(own, 'skipping').length) return { name, why: `skipped on GitHub${which('skipping')}`, ended: true }
     return inBuckets(own, 'pass').length === own.length ? [] : { name, why: 'still running' }
   })
 }
 
-function unmetSaid(s, wave, pr, head, missing) {
+function unmetSaid(s, wave, pr, { head, checks }, missing) {
   const n = wave.n
   const local = missing.filter((m) => m.absent).map((m) => m.name)
   // without the head's commit there is nothing to say of the checks until it is fetched
@@ -2033,7 +2097,9 @@ function unmetSaid(s, wave, pr, head, missing) {
   const record = unfetched ? `git fetch origin ${wave.branch}, then lcw merge ${n} again; `
     : local.length ? `run what runs on this machine and record it (${again ? `lcw wave step "final checks" --wave ${n}${at}, then ` : ''}lcw wave step merging --wave ${n} --passed "${local.join('; ')}"); ` : ''
   const none = missing.some((m) => m.none) ? ' A pull request that shows none is taken as having none only after ten minutes of waiting: --wait 10 or more.' : ''
-  return `Not passed on #${pr}: ${missing.map((m) => `${m.name} (${m.why})`).join(', ')}. That is the person's condition for merging, from the charter. To meet it: ${record}for GitHub's checks, once they pass, lcw merge ${n} --wait <minutes>.${none} Nothing was merged.`
+  const others = [...new Set(checks.map((c) => c.name))]
+  const shown = local.length && others.length ? ` GitHub shows ${others.slice(0, 20).join(', ')}${others.length > 20 ? ` and ${others.length - 20} more` : ''}: where the charter means one of these, lcw set sweep.checks="…" with every name corrects it.` : ''
+  return `Not passed on #${pr}: ${missing.map((m) => `${m.name} (${m.why})`).join(', ')}. That is the person's condition for merging, from the charter. To meet it: ${record}for GitHub's checks, once they pass, lcw merge ${n} --wait <minutes>.${none}${shown} Nothing was merged.`
 }
 
 /** One look at a pull request's checks, the head read first so a pass is a pass of that head. checks: null when gh could not read them, [] when GitHub shows none. */
@@ -2067,8 +2133,9 @@ async function waitForChecks() {
   const pr = String(wave.pr)
   stillOn(run, pr)
   try {
-    const view = JSON.parse(gh(root, 'pr', 'view', pr, '-R', repo, '--json', 'state,baseRefName,headRefName'))
+    const view = JSON.parse(gh(root, 'pr', 'view', pr, '-R', repo, '--json', 'state,baseRefName,headRefName,headRefOid'))
     if (view.state !== 'OPEN' || view.baseRefName !== landsOn(s, root, repo) || (view.headRefName && view.headRefName !== wave.branch)) return
+    if (commitsBeyond(s, wave, view.headRefOid)?.length) return
   } catch { return }
   // the ledger holds a wait's start and, when it merges nothing, its end: a session compacted meanwhile reads both
   appendLedger(run.paths, `wave ${wave.n}: waiting up to ${limit} minutes for the checks of #${pr}, to merge it once they pass`, wave)
@@ -2102,19 +2169,19 @@ function noteNoMerge(run, wave, e) {
 async function checksPass(run, n, pr, limit) {
   const root = run.state.repoRoot
   const repo = githubRepo(root)
-  const minute = Number(process.env.LCW_CHECKS_MINUTE_MS) || 60000
+  const minute = checksMinute()
   const start = Date.now()
   let unread = 0, last = null, over = false
   for (;;) {
     stillOn(run, pr)
-    const { head, checks, error } = lookAtChecks(root, repo, pr)
+    const look = lookAtChecks(root, repo, pr)
+    const { head, checks, error } = look
     // a lost connection or a rate limit passes: only the third failed read in a row ends the wait
     if (checks) unread = 0
     else if (error && ++unread === 3) fail(`gh could not read the checks of #${pr}, three times running: ${firstLine(error)}. Nothing was merged.`)
     const waited = (Date.now() - start) / minute
     const looked = waited >= Math.min(10, limit)
-    // the first check can pass before the others have shown, so where every check counts two looks must agree
-    const seen = checks && JSON.stringify([head, checks.map((c) => `${c.name} ${c.bucket}`).sort()])
+    const seen = seenIn(look)
     const same = seen === last
     last = seen
     let first = false
@@ -2129,14 +2196,14 @@ async function checksPass(run, n, pr, limit) {
       // GitHub may take minutes to list a pull request's checks, so that it has none is believed only after ten
       const missing = checks ? unmet(names, checks, passesOf(s, wave, head), waited >= 10) : null
       if (missing && !missing.length && head) {
-        if (same || !names.some((x) => sameName(x, 'GitHub'))) {
+        if (same || !everyCheck(names)) {
           passedHead = head
-          noneOnGitHub = !checks.length && names.some((x) => sameName(x, 'GitHub'))
+          noneOnGitHub = !checks.length && everyCheck(names)
           return
         }
         first = true
       }
-      if (missing?.length && (missing.some((m) => m.ended) || (looked && missing.some((m) => m.absent)) || waited >= limit)) fail(unmetSaid(s, wave, pr, head, missing))
+      if (missing?.length && (missing.some((m) => m.ended) || (looked && missing.some((m) => m.absent)) || waited >= limit)) fail(unmetSaid(s, wave, pr, look, missing))
     } else if (checks?.length && !checks.some((c) => c.bucket === 'pending')) {
       if (!checks.some((c) => c.bucket === 'pass')) fail(`#${pr}'s checks were all skipped, so none passed. Nothing was merged.`)
       if (head && same) {
@@ -2416,10 +2483,24 @@ const unrecorded = (s, w) => tipOf(s, w) !== w.mergingAt && !landsNothing(s, w) 
 /** Whether checks run on `commit` ran on any of the wave's work; a commit gone from the repository cannot say, and sinceChecks reports it. */
 const ranOnItsWork = (s, w, commit) => !hasCommit(s, commit) || ownCount(s, w, commit) > 0
 
-/** Whether the commit checks ran on holds work of wave x that is in neither the sweep's branch nor `landing`. */
+/** Whether the commit checks ran on holds work of wave x that is in neither the branch waves land on, as known here, nor `landing`. */
 function ranWith(s, checked, x, landing) {
   if (!hasCommit(s, checked)) return false
-  return Number(git(s.repoRoot, 'rev-list', '--count', git(s.repoRoot, 'merge-base', checked, `refs/heads/${x.branch}`), `^${landing}`, `^refs/heads/${s.branch}`)) > 0
+  const target = merges(s) ? targetRef(s) : null
+  const landed = [`refs/heads/${s.branch}`, ...(target && hasCommit(s, target) ? [target] : [])]
+  return Number(git(s.repoRoot, 'rev-list', '--count', git(s.repoRoot, 'merge-base', checked, `refs/heads/${x.branch}`), `^${landing}`, ...landed.map((r) => `^${r}`))) > 0
+}
+
+/** What a wave that lands is told where its final checks ran on other waves too, which have not landed: one run may cover several, which then land one at a time. */
+function ranTogether(s, wave, checked, landing) {
+  if (s.sweep.prs === 'stacked') return null
+  // merged as it goes, a shipped wave lands only once its pull request merges
+  const others = openWaves(s).filter((x) => x !== wave && (merges(s) ? branchExists(s.repoRoot, x.branch) : x.status === 'running') && ranWith(s, checked, x, landing)).map((x) => `wave ${x.n}`)
+  if (!others.length) return null
+  const many = others.length > 1
+  const then = merges(s) ? `wave ${wave.n} lands without ${many ? 'them' : 'it'} unless ${many ? 'they land' : 'it lands'} first, and no test ran on that code as it stands`
+    : `until ${many ? 'they have' : 'it has'}, ${s.branch} holds code no test ran on as it stands`
+  return `Wave ${wave.n}'s final checks ran with ${others.join(' and ')} merged in, which ${many ? 'have' : 'has'} not landed: ${then}.`
 }
 
 const passedFinal = (w) => w.step === 'merging' && Boolean(w.checked) && !w.unchecked
@@ -2438,12 +2519,14 @@ function goAheadUnreviewed(w) {
 }
 
 /** lcw wave step for a wave marked shipped with no passed checks: they can still be recorded, and its status and stage stay. */
-function checksAfterShipping(run, wave, step, passing) {
+function checksAfterShipping(run, wave, step, passing, leftOut) {
   const s = run.state
   if (step === 'final checks') {
     const checked = flags.at === undefined ? tipOf(s, wave) : ranOn(s, wave, flags.at)
     const covered = coveredBy(s, wave, checked)
     const missing = sinceChecks(s, { ...wave, checked, covered })
+    const together = ranTogether(s, wave, checked, tipOf(s, wave))
+    if (together) goAhead(together)
     change(run, `wave ${wave.n} step: final checks at ${checked}`, () => {
       Object.assign(wave, { step, checked, covered, unchecked: 'unfinished' })
       delete wave.passed
@@ -2451,7 +2534,7 @@ function checksAfterShipping(run, wave, step, passing) {
     return out(`wave ${wave.n} step final checks at ${checked}`, ...(missing ? [missing] : []))
   }
   const started = wave.step === 'final checks' && wave.checked
-  if (passing && !started) noChecksStarted(wave.n)
+  if (leftOut) goAhead(leftOut)
   const late = started && sinceChecks(s, wave)
   if (late) goAhead(late)
   if (!started) goAhead(noChecks(s, wave.n, wave.unchecked))
@@ -2465,6 +2548,13 @@ function checksAfterShipping(run, wave, step, passing) {
 }
 
 const hasCommit = (s, commit) => { try { git(s.repoRoot, 'rev-parse', '-q', '--verify', `${commit}^{commit}`); return true } catch { return false } }
+
+/** Whether a commit is on this machine, or is once `branch` has been fetched. */
+function broughtHere(s, commit, branch) {
+  if (hasCommit(s, commit)) return true
+  fetchBranch(s, branch)
+  return hasCommit(s, commit)
+}
 
 /** The wave's own commit that checks run on `commit` covered: where the two part. */
 const coveredBy = (s, w, commit) => git(s.repoRoot, 'merge-base', commit, `refs/heads/${w.branch}`)
@@ -2500,15 +2590,15 @@ function listed(s, w, files, tip) {
   return `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more (git diff --name-only ${short(w.covered ?? w.checked)}..${short(tip)})` : ''}`
 }
 
-/** Why the wave's final checks are not checks of `head`: its code changed since, or the two cannot be compared. Else null; documents are not code. */
+/** Why the wave's final checks are not checks of `head`: a file changed since, a document too, since tests may read it, or the two cannot be compared. Else null. */
 function passStale(s, w, head) {
   if (head === w.checked) return null
   const on = w.checked.slice(0, 9)
   if (!head) return `${on}, and gh did not give the head to compare with it`
   if (![w.checked, w.covered].filter(Boolean).every((c) => hasCommit(s, c))) return `${on}, which is gone from the repository, so what changed since cannot be listed`
-  if (!hasCommit(s, head)) return `${on}, and the head ${head.slice(0, 9)} is not on this machine to compare with it`
-  const code = changedSince(s, w, head).filter((f) => !isDocument(f))
-  return code.length ? `${on}, and ${listed(s, w, code, head)} changed since` : null
+  if (!broughtHere(s, head, w.branch)) return `${on}, and the head ${head.slice(0, 9)} is not on this machine to compare with it`
+  const files = changedSince(s, w, head)
+  return files.length ? `${on}, and ${listed(s, w, files, head)} changed since` : null
 }
 
 /** The commit lcw wave step "final checks" --at names, which must hold some of the wave's own work. */
@@ -3178,6 +3268,7 @@ async function exec(argv, dir) {
   held = null
   lockHeld = null
   passedHead = null
+  noneOnGitHub = false
   waitNoted = false
   LOCK_WAIT_MS = msFrom('LCW_LOCK_WAIT_MS', 30000)
   LOCK_HUNG_MS = msFrom('LCW_LOCK_HUNG_MS', 10 * 60000)
