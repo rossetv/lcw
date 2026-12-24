@@ -26,6 +26,7 @@ const DAY = 24 * HOUR
 const LOOK_EVERY_MS = 45 * MIN
 const FOLLOW_MS = 20 * MIN
 const TALKING_MS = 10 * MIN
+const FOUND = 5 // notes kept on an odd thing: the newest say where it stands
 const RESTED_MS = 2 * HOUR
 const KEPT = 200
 // how long the memory keeps what the person answered to a call
@@ -202,7 +203,11 @@ export function look({ sessionId, now, first = false }) {
   const strained = machine.trips.length > 0
   const words = []
   let usual = readJson(usualFile())
-  const judged = now - (usual?.at ?? 0) >= READ_EVERY_MS ? judgeUsual(readPrograms(), usual, now, now - (usual?.sampledAt ?? 0) >= HOUR ? tempItems() : null) : null
+  const programs = now - (usual?.at ?? 0) >= READ_EVERY_MS ? readPrograms() : []
+  const known = read().odd ?? []
+  const judged = programs.length ? judgeUsual(programs, usual, now, {
+    temp: now - (usual?.sampledAt ?? 0) >= HOUR ? tempItems() : null, explained: (key) => !!known.findLast((o) => o.key === key)?.cause,
+  }) : null
   if (judged) writeJson(usualFile(), usual = judged.keep)
   if (strained && found && !resting) words.push(`Heaviest: ${heaviest(sessions, procs, live).join('; ')}.`)
   if (machine.trips.some((t) => t.kind === 'disk')) words.push('Left behind on the disk:', ...leftoverLines(readJson(leftoversFile())?.places))
@@ -226,7 +231,10 @@ export function look({ sessionId, now, first = false }) {
       ...machine.trips.map((t) => openOdd(whip, { key: `machine:${t.kind}`, text: t.text }, now)),
       ...(judged?.odd ?? []).filter((o) => isNews(whip, o, now)).map((o) => openOdd(whip, o, now)),
     ]
-    words.unshift(...oddNow(whip).filter((o) => regular || fresh.includes(o)).map((o) => oddLine(o, now)))
+    // with nothing else to look at it wakes the Whip by itself ever less often, down to once a day
+    const told = oddNow(whip).filter((o) => fresh.includes(o) || (regular && (parts.length > 0 || now >= (o.nextAt ?? 0))))
+    for (const o of told) { o.looks = (o.looks ?? 0) + 1; o.nextAt = now + Math.min(DAY, LOOK_EVERY_MS * (2 ** (o.looks - 1) - 1)) }
+    words.unshift(...told.map((o) => oddLine(o, now)))
     // what caused a call has gone: the box goes with it
     const stands = new Set(calls.map((c) => c.key))
     if (found) for (const c of whip.calls ?? []) if (['open', 'taken'].includes(c.state) && /^(failed|prompt|ask|undriven|ready):/.test(c.key) && !stands.has(c.key)) c.state = 'cleared'
@@ -253,7 +261,8 @@ export function look({ sessionId, now, first = false }) {
     }
     return oddNow(whip).at(-1)?.text
   })
-  writeNext({ card: { at: now, sessions: found ? card : readJson(nextFile(home()))?.card?.sessions ?? [], machine: looking ? `looking for the cause: ${looking}` : strained || machine.keep.told.load || machine.keep.told.memory ? `the machine is strained: load ${Math.round(figures.load)} on ${figures.cores} cores` : '', resting } })
+  const strain = [(machine.keep.told.load || (strained && !machine.keep.told.memory)) && `the machine is strained: load ${Math.round(figures.load)} on ${figures.cores} cores`, machine.keep.told.memory && 'memory is short', looking && `looking for the cause of ${quoted(looking, 200)}`]
+  writeNext({ card: { at: now, sessions: found ? card : readJson(nextFile(home()))?.card?.sessions ?? [], machine: strain.filter(Boolean).join('; '), resting } })
   writeJson(seenFile(), seen)
   if (sessions.length) writeJson(namesFile(), Object.fromEntries(Object.entries({ ...readJson(namesFile()), ...Object.fromEntries(sessions.map((s) => [s.id, s.name])) }).slice(-KEPT)))
   measureLater(figures, now)
@@ -283,7 +292,7 @@ const writeNext = (part) => writeJson(nextFile(home()), { ...readJson(nextFile(h
 /** The nudges whose result is due to be looked at: sent twenty minutes ago or more, not settled. */
 const follow = (whip, now) => (whip.nudges ?? []).filter((n) => n.state === 'sent' && !n.outcome && now - n.sentAt >= FOLLOW_MS)
 
-/** The odd things whose cause nobody has recorded yet. They come back at every regular look until somebody has. */
+/** The odd things whose cause nobody has recorded yet. They come back until somebody has. */
 const oddNow = (whip) => (whip.odd ?? []).filter((o) => !o.cause)
 
 function openOdd(whip, { key, text, value }, now) {
@@ -420,10 +429,11 @@ function odd({ sessionId, now, args: [n], input }) {
   if (!text) refuse('Usage: lcw whip odd [<n>] <<\'EOF\'\n<what looks odd, with its figure and how to see it; with a number, what you have found out about it so far>\nEOF')
   return change((whip) => {
     noteUseful(whip)
-    if (n === undefined) return `odd thing ${openOdd(whip, { text }, now).n}: it comes back at every look until its cause is recorded with lcw whip cause.`
+    if (n === undefined) return `odd thing ${openOdd(whip, { text }, now).n}: it comes back until its cause is recorded with lcw whip cause.`
     const o = whip.odd?.find((x) => x.n === Number(n)) ?? refuse(`No odd thing ${n}.`)
     if (o.cause) { (o.found ??= []).push({ at: o.settledAt, text: `taken for the cause, and it was not: ${o.cause}` }); delete o.cause; delete o.settledAt }
-    ;(o.found ??= []).push({ at: now, text })
+    o.found = [...(o.found ?? []), { at: now, text }].slice(-FOUND)
+    delete o.looks
     return `odd thing ${o.n}: noted, and still open.`
   })
 }

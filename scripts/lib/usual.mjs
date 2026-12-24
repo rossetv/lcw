@@ -3,6 +3,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import { execFileSync } from 'node:child_process'
+import { duration } from '../../lib/format.mjs'
 
 const MIN = 60_000
 const HOUR = 60 * MIN
@@ -24,7 +25,7 @@ const MEASURES = {
 }
 
 const print = (program, args) => {
-  try { return execFileSync(program, args, { encoding: 'utf8', timeout: 5000, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return '' }
+  try { return execFileSync(program, args, { encoding: 'utf8', timeout: 10_000, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return '' }
 }
 
 const UNITS = { B: 1, K: 1024, M: 1024 ** 2, G: GB, T: 1024 * GB }
@@ -49,10 +50,11 @@ export function cpuSeconds(text) {
   return Number(days ?? 0) * 86400 + clock.split(':').reduce((n, part) => n * 60 + Number(part), 0)
 }
 
-/** Every process: [{ pid, name, bytes, seconds }]. */
+/** Every process: [{ pid, name, bytes, seconds }], or none when the machine is too busy to say: that is no reading. */
 export function readPrograms() {
   if (process.env.LCW_MACHINE) return JSON.parse(process.env.LCW_MACHINE).programs ?? [] // set by tests
-  const held = footprints()
+  const held = process.platform === 'darwin' ? topMemory(print('top', ['-l', '1', '-stats', 'pid,mem'])) : footprints()
+  if (!held.size) return []
   return print('ps', ['-axo', 'pid=,time=,comm=']).split('\n').flatMap((line) => {
     const m = /^\s*(\d+)\s+(\S+)\s+(.+?)\s*$/.exec(line)
     return m ? [{ pid: Number(m[1]), name: m[3].split('/').at(-1), bytes: held.get(Number(m[1])) ?? 0, seconds: cpuSeconds(m[2]) }] : []
@@ -71,39 +73,40 @@ const usualOf = (past) => (past?.length >= KNOWN_AFTER ? median(past) : null)
 /**
  * Judges one reading against those before it: { keep, odd: [{ key, value, text }], calm }. keep is what the next
  * reading needs. odd is everything out of line now, whether told before or not. calm(key) says whether that is over.
+ * explained(key): its cause is known, so what it holds may become its usual; what nobody has explained never does.
  */
-export function judgeUsual(programs, was, now, temp = null) {
-  const keep = { at: now, sampledAt: was?.sampledAt ?? 0, cpu: {}, programs: {}, temp: was?.temp ?? [] }
-  const sampling = now - keep.sampledAt >= HOUR
-  if (sampling) {
-    keep.sampledAt = now
-    if (temp !== null) keep.temp = [...keep.temp, temp].slice(-SAMPLES - 1)
-  }
-  const figures = new Map()
+export function judgeUsual(programs, was, now, { temp = null, explained = () => false } = {}) {
+  const sampling = now - (was?.sampledAt ?? 0) >= HOUR
+  const keep = { at: now, sampledAt: sampling ? now : was.sampledAt, cpu: {}, programs: {}, temp: was?.temp ?? [] }
+  if (temp !== null) keep.temp = [...keep.temp, { at: now, n: temp }].slice(-SAMPLES - 1)
+  const byName = new Map()
   for (const p of programs) {
     if (p.seconds >= 1) keep.cpu[p.pid] = p.seconds
-    const f = figures.get(p.name) ?? { memory: 0, cores: 0, count: 0 }
-    f.memory = Math.max(f.memory, p.bytes)
-    const spent = p.seconds - (was?.cpu?.[p.pid] ?? Infinity)
-    if (spent > 0) f.cores = Math.max(f.cores, Math.round(spent / ((now - was.at) / 1000) * 100) / 100)
-    f.count++
-    figures.set(p.name, f)
+    const spent = Math.max(0, p.seconds - (was?.cpu?.[p.pid] ?? Infinity))
+    const list = byName.get(p.name) ?? byName.set(p.name, []).get(p.name)
+    list.push({ pid: p.pid, memory: p.bytes, cores: spent && Math.round(spent / ((now - was.at) / 1000) * 100) / 100 })
   }
+  // a computer that slept, or a Whip that was off, saw nothing in between: how long a thing has stood starts anew
+  const followed = now - (was?.at ?? 0) <= 3 * READ_EVERY_MS
   const odd = []
   const over = new Set()
-  for (const [name, now_] of figures) {
+  for (const [name, list] of byName) {
     const before = was?.programs?.[name]
-    const record = keep.programs[name] = { seen: now, now: now_, past: { ...before?.past }, since: {} }
+    const figures = { memory: list.map((p) => [p.pid, p.memory]), cores: list.map((p) => [p.pid, p.cores]), count: [['all', list.length]] }
+    const record = keep.programs[name] = { seen: now, now: {}, past: { ...before?.past }, since: {} }
     for (const [measure, m] of Object.entries(MEASURES)) {
-      const value = now_[measure]
+      const key = `${name}:${measure}`
       const usual = usualOf(record.past[measure])
-      const out = usual === null ? value >= m.alone : value >= m.floor && value >= usual * TIMES
-      if (out) {
-        const key = `${name}:${measure}`
+      const out = figures[measure].filter(([, value]) => (usual === null ? value >= m.alone : value >= m.floor && value >= usual * TIMES))
+      const most = record.now[measure] = Math.max(...figures[measure].map(([, value]) => value))
+      if (out.length) {
         over.add(key)
-        record.since[measure] = before?.since?.[measure] ?? now
-        if (now - record.since[measure] >= m.standsMs) odd.push({ key, value, text: `${m.say(name, value)}, ${usual === null ? 'and LCW has not watched it for long enough to know its usual' : `usually ${m.show(usual)}`}` })
-      } else if (sampling && (measure !== 'cores' || was)) record.past[measure] = [...(record.past[measure] ?? []), value].slice(-SAMPLES) // what is odd never becomes the usual
+        // each process has its own clock: many short ones, one after another, are no long one
+        const since = record.since[measure] = Object.fromEntries(out.map(([id]) => [id, (followed && before?.since?.[measure]?.[id]) || now]))
+        const stood = out.filter(([id]) => now - since[id] >= m.standsMs).map(([, value]) => value)
+        if (stood.length) odd.push({ key, value: Math.max(...stood), text: `${m.say(name, Math.max(...stood))}, ${usual === null ? 'and LCW has not watched it for long enough to know its usual' : `usually ${m.show(usual)}`}` })
+      }
+      if (sampling && (measure !== 'cores' || was) && (!out.length || explained(key))) record.past[measure] = [...(record.past[measure] ?? []), most].slice(-SAMPLES)
     }
   }
   for (const [name, p] of Object.entries(was?.programs ?? {})) if (!keep.programs[name] && now - p.seen < FORGET_MS) keep.programs[name] = { ...p, now: null, since: {} }
@@ -125,6 +128,6 @@ export function usualLine(kept) {
     `The largest process of each program, against its usual. Memory: ${top('memory', 5).map(say('memory')).join(', ')}.`,
     `Processor: ${top('cores', 4).map(say('cores')).join(', ')}.`,
     `Most processes: ${top('count', 3).map(say('count')).join(', ')}.`,
-    temp.length ? `The temporary folder holds ${temp.at(-1)} things${temp.length > 1 ? `, ${temp[0]} ${temp.length - 1} hour${temp.length > 2 ? 's' : ''} before` : ''}.` : '',
+    temp.length ? `The temporary folder holds ${temp.at(-1).n} things${temp.length > 1 ? `, and held ${temp[0].n} ${duration(temp.at(-1).at - temp[0].at)} before` : ''}.` : '',
   ].filter(Boolean).join(' ')
 }

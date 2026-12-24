@@ -52,11 +52,33 @@ test('a core kept busy for half an hour and a crowd of processes are odd too', (
   assert.deepEqual(play([10, { count: 5 }], [1, { count: 300 }]).seen.map((o) => o.key), ['watcherd:count'])
 })
 
+test('short-lived processes of one name, each large in its turn, are no lasting trouble', () => {
+  let keep = play([10, {}]).last.keep
+  for (let i = 1; i <= 12; i++) {
+    const r = judgeUsual([{ pid: 900 + i, name: 'watcherd', bytes: 2 * GB, seconds: 3 }], keep, keep.at + 5 * MIN)
+    keep = r.keep
+    assert.deepEqual(r.odd, [])
+  }
+})
+
+test('the hours a computer slept do not count as time a program stood out', () => {
+  const huge = [{ pid: 5, name: 'shopd', bytes: 9 * GB, seconds: 3 }]
+  const { keep } = judgeUsual(huge, null, NOON)
+  assert.deepEqual(judgeUsual(huge, keep, NOON + 8 * 60 * MIN).odd, [])
+})
+
+test('what a program holds becomes its usual once its cause is known', () => {
+  const huge = [{ pid: 5, name: 'vm', bytes: 9 * GB, seconds: 3 }]
+  let r = null
+  for (let h = 0; h < 4; h++) r = judgeUsual(huge, r?.keep, NOON + h * 60 * MIN, { explained: () => true })
+  assert.equal(r.calm('vm:memory'), true)
+})
+
 test('the largest programs are shown beside their usual, with what lies in the temporary folder', () => {
   let keep = null
-  for (let h = 0; h < 4; h++) keep = judgeUsual([{ pid: 5, name: 'shopd', bytes: 2 * GB, seconds: 9 }], keep, NOON + h * 60 * MIN, 100 + h * 50).keep
+  for (let h = 0; h < 4; h++) keep = judgeUsual([{ pid: 5, name: 'shopd', bytes: 2 * GB, seconds: 9 }], keep, NOON + h * 60 * MIN, { temp: 100 + h * 50 }).keep
   assert.match(usualLine(keep), /shopd 2\.0 GB \(usually 2\.0 GB\)/)
-  assert.match(usualLine(keep), /holds 250 things, 100 3 hours before/)
+  assert.match(usualLine(keep), /holds 250 things, and held 100 3h.* before/)
 })
 
 test('the system\'s own figures are read', () => {

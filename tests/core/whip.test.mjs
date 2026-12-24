@@ -719,6 +719,32 @@ test('neither "Leave it" on a call nor a figure back to normal closes an odd thi
   assert.match(open, /back to its usual at 2026-12-01 12:17/)
 })
 
+test('an odd thing nobody can explain wakes the Whip by itself ever less often, and always comes along when there is more', () => {
+  world()
+  run('odd', { input: 'The clock is a minute fast.' })
+  const woken = []
+  for (let m = 46; m < 24 * 60; m += 46) {
+    lookAt(m)
+    if (!wake()) continue
+    woken.push(m)
+    run('woke', { args: [String(readJson(nextFile(home)).wake.id)], now: NOON + m * MIN })
+  }
+  assert.ok(woken.length >= 4 && woken.length <= 6, String(woken))
+  add(log(SHOP), { type: 'assistant', timestamp: at(NOON + 24 * 60 * MIN), message: { content: [{ type: 'text', text: 'Added the euro column.' }] } })
+  lookAt(24 * 60 + 46)
+  assert.match(wake(), /Odd thing 1, .*a minute fast/)
+})
+
+test('a machine too busy to list its programs says nothing about them', (t) => {
+  t.after(() => { process.env.LCW_MACHINE = machine })
+  holding(6)
+  world()
+  lookAt(5, 11)
+  process.env.LCW_MACHINE = machine
+  lookAt(17)
+  assert.doesNotMatch(part('Odd things', NOON + 20 * MIN), /back to its usual/)
+})
+
 test('what the Whip finds odd itself is kept with what it found so far, and a wrong cause can be opened again', () => {
   world()
   assert.equal(run('odd', { input: '' }).code, 1)
