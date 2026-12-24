@@ -549,12 +549,55 @@ test('the refusal of a sweep not merged as it goes names two ways out, and both 
   assert.equal(u.state().sweep.waves[0].merged, true)
 })
 
-test('merging a pull request of a wave with no final checks goes ahead and says it', async () => {
+/** A sweep merged as it goes whose shipped wave 1 has no passed final checks on record. */
+async function uncheckedWave() {
   const t = await shippedWaves()
   t.edit((s) => { s.sweep.waves[0].unchecked = 'none' })
+  return t
+}
+const merges = (gh) => gh.calls().filter((c) => c.startsWith('pr merge') || c.startsWith('pr ready'))
+
+test('merging a wave with no final checks stops before GitHub is touched, since the charter says when Claude may merge', async () => {
+  const t = await uncheckedWave()
+  for (const more of [[], ['--bypass', 'it is fine']]) {
+    const gh = fakeGh()
+    const r = await cli(['merge', '1', ...more], { ...t.o, env: gh.env })
+    assert.equal(r.code, 1, r.out)
+    assert.match(r.out, /no passed final checks on record.*charter.*lcw wave step merging --wave 1.*lcw merge 1 --wait.*sweep\.checks=none.*Nothing was merged\./s)
+    assert.deepEqual(merges(gh), [])
+  }
+  assert.equal(t.state().sweep.waves[0].merged, false)
+})
+
+test('a charter that names no checks lets the merge through, with the note', async () => {
+  const t = await uncheckedWave()
+  assert.equal((await t.cli('set', 'sweep.checks=nope')).code, 1)
+  assert.equal((await t.cli('set', 'sweep.checks=none')).code, 0)
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /sweep\.checks: none/)
   const r = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
   assert.equal(r.code, 0, r.out)
-  assert.match(r.out, /went ahead: no final checks are on record for wave 1\. .*run them first.*condition of merging/)
+  assert.match(r.out, /went ahead: no final checks are on record for wave 1\./)
+  assert.doesNotMatch(r.out, /condition of merging/)
+  assert.equal(t.state().sweep.waves[0].merged, true)
+})
+
+test('GitHub checks passed while lcw merge waited meet the condition', async () => {
+  const t = await uncheckedWave()
+  const r = await cli(['merge', '1', '--wait', '5'], { ...t.o, env: waiting(checks('pass')).env })
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.state().sweep.waves[0].merged, true)
+})
+
+test('final checks recorded after a wave was marked shipped meet the condition', async () => {
+  const t = await shipping(1)
+  await t.cli('set', 'sweep.prs=merged')
+  commit(t.wt, 'b.txt', 'fix\n')
+  await t.cli('wave', 'shipped', '--pr', '12')
+  assert.equal((await cli(['merge', '1'], { ...t.o, env: fakeGh().env })).code, 1)
+  await t.cli('wave', 'step', 'final checks', '--wave', '1')
+  await t.cli('wave', 'step', 'merging', '--wave', '1')
+  const r = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
+  assert.equal(r.code, 0, r.out)
   assert.equal(t.state().sweep.waves[0].merged, true)
 })
 
