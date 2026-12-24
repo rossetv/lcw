@@ -5,6 +5,7 @@ Whoever has seen a thing as it is, an earlier drawing of it or the calls made ab
 1. **What it does.** A probe (Sonnet, medium) writes `artifacts/<thing>-function.md`: what the thing is for, from the person's side; every piece of data, with realistic values and sizes; every action and how long it takes; the limits; every state; how it links to the rest of the product; and two or three sample payloads. Behaviour and data only, never how it looks today: no layout, order on screen, styling or wording. Its report to you, not the file, says what looks rough today and lists the thing's own files, its tests and its rules inside shared files.
 2. **The designer.** When the file is in, and in a sweep once the charter is approved, launch one designer (`lcw:designer`, Opus, medium). Its brief holds:
    - the human's own words;
+   - the sentence "Make visuals look better.", since Opus keeps a drawing simple unless it is asked for more: for a first look only, as it makes a drawing slower and dearer, never for a correction or a further state;
    - the function file;
    - the product's shared look, to reuse for real from its latest code: its colours, type and motion, its shared parts such as buttons, inputs and cards, which behave as they do everywhere else, and screens that are not this one;
    - how the whole product should feel, from earlier runs;

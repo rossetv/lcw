@@ -1,6 +1,6 @@
 ---
 name: visuals
-description: How to draw a diagram or any other picture a person understands at a glance - mocks, clickable prototypes, diagrams, charts and options side by side - for the brainstorm, for a document such as a README, and for the pull request. Load before drawing anything for a person, in an LCW run or not, however small the change.
+description: How to draw a diagram or any other picture a person understands at a glance - mocks, clickable prototypes, diagrams, charts and options side by side - for the brainstorm, for a document such as a README, and for the pull request. Load before drawing anything for a person or giving a screen a new look, in an LCW run or not, however small the change.
 user-invocable: false
 ---
 
@@ -47,9 +47,9 @@ That depends on what the picture is for:
 | a document in the repository | an SVG file beside the document, as the `lcw:docs` skill says |
 | the pull request | SVG files pushed with `lcw pictures`, as the `lcw:pull-request` skill says |
 
-For the brainstorm, a prototype — a mock the human can click through, with buttons, inputs, menus and other controls that work, built from the product's own UI elements and styles — is a local page in the run folder's `artifacts/` folder, opened in the human's browser, never a Claude artifact. A local file can reuse the product's real styles and shared parts, such as buttons, inputs and cards, so the prototype looks and behaves like the thing it stands for; a Claude canvas cannot. Prefer a local prototype whenever the human would try the thing rather than only look at it.
+For the brainstorm, a prototype — a mock the human can click through — is a local page in the run folder's `artifacts/` folder, opened in the human's browser, never a Claude artifact: only a local file can reuse the product's real styles and shared parts, such as buttons, inputs and cards, and so look and behave like the thing it stands for. Prefer one whenever the human would try the thing rather than only look at it.
 
-For the brainstorm's other pictures — a diagram, a chart, a static mock, options side by side — first find out whether you have the artifact tools. Claude Code has them as one tool, Artifact, or as the tools of its claude-artifacts server (`mcp__claude-artifacts__guide`, `mcp__claude-artifacts__publish_files` and others). They may be tools you call directly, ones listed among the tools to load first (load them with ToolSearch, `select:Artifact,mcp__claude-artifacts__guide,mcp__claude-artifacts__publish_files`), or ones you reach from inside a script; there, list the tools you have and look for them. If you have them, those pictures are published as an artifact. That is the rule for them: a local page being quicker to make is not a reason to break it. A prototype is the exception: its controls have to work.
+For the brainstorm's other pictures — a diagram, a chart, a static mock, options side by side — look first for the artifact tools: one tool named Artifact, or those of the claude-artifacts server (`mcp__claude-artifacts__guide`, `mcp__claude-artifacts__publish_files` and others). Either may have to be loaded first with ToolSearch (`select:Artifact,mcp__claude-artifacts__guide,mcp__claude-artifacts__publish_files`), or be reached from inside a script: list the tools you have there. If you have them, publish those pictures as an artifact, even where a local page would be quicker to make.
 
 Before you write either kind, load the skills your client lists for designing artifacts, for diagrams and for charts, where it lists any. They are the reference for how a picture should look, for a local page as much as for an artifact; where they and this file differ, they win. Only their rules about publishing do not apply to a local page.
 
@@ -61,7 +61,7 @@ Before you write either kind, load the skills your client lists for designing ar
 
 **2. A local page, for a prototype, or when there are no artifact tools, or a publish has failed or been refused.**
 
-- For a prototype, build it from the product's real UI elements: its shared styles and parts such as buttons, inputs and cards where the repository has them, and wire the controls on the path the human will click, so that states change, menus open and forms take input. Those are not a picture of controls; they are the controls. Leave out what is off the path, or say in a line that it does nothing yet.
+- For a prototype, wire the product's own controls on the path the human will click, so that states change, menus open and forms take input. Leave out what is off the path, or say in a line that it does nothing yet.
 - One HTML file with everything inside it, or for a prototype a folder with an index page and the styles, scripts and parts it reuses: nothing fetched from the network, so it opens anywhere.
 - Open it in the human's browser with the system's opener (`open` on macOS, `xdg-open` on Linux, `wslview`, or `explorer.exe` with the path from `wslpath -w`, on WSL, `start` on Windows) and give them the full path. Where nothing can open it, such as a remote session, give the path and say so.
 - Where the page is a fallback rather than a prototype, say why it is a local page, in a few words.
@@ -84,7 +84,7 @@ If you are not sure something can be built as drawn, check with a probe or a sma
 
 Most pictures in a run are diagrams. These are what makes one easy to read:
 
-- **Follow the shape of the thing.** A workflow is a column of cards, one for each step, top to bottom. Inside a card, a small flow of boxes shows who does what, in order. Do not sort the facts into a list beside the drawing.
+- **Follow the shape of the thing.** A workflow is a column of cards, one for each step, top to bottom. Inside a card, a small flow of boxes shows who does what, in order. Do not sort the facts into a list beside the drawing. A diagram is SVG with real text and reads one way, left to right or top to bottom; more than about nine boxes in one flow is two flows.
 - **Name who acts.** Each box carries the actor's name and, under it in a few words, what it does. A reader should be able to follow one box to the next and say what happens.
 - **One meaning for each mark.** A solid box is a thing that is always there, a dashed one a thing that is there only sometimes. An arrow is one thing moving one way. A colour means one kind of thing everywhere, and a thing with no kind gets no colour.
 - **Say it where it happens.** Put the word on the line or beside the icon it explains. No legend, unless a mark appears many times and cannot be labelled in place.
@@ -141,9 +141,7 @@ A line of text that touches or crosses its box, two labels drawn over each other
 
 In a page, an artifact or a local one, text wraps inside its box by itself: let it, give no box a fixed size that its text can outgrow, and look at a narrow window and a wide one. In an SVG file nothing wraps and nothing grows, so there:
 
-- **Measure, never estimate.** The kit does it for you. Without it, lay the picture out from the browser's own measure of each line, not from a guess at so many pixels a letter. Write a small page whose script measures each line with a canvas's `measureText` in the picture's fonts, wraps and sizes from that, and leaves the finished SVG as the text of an element with the id `picture`. Then `node <this skill's folder>/picture.mjs build <page.html> <file.svg>` runs the page and saves the file.
-- **Leave room.** A line fills at most nine tenths of the room between its box's paddings, since other systems draw the same letters wider. No line ends on a word or a figure left alone.
-- **Fix every line's length.** Give each line a `textLength` of its measured width, so it is as wide on every system as it was on yours.
+- **Measure, never guess.** The kit does it, and leaves room for systems that draw the same letters wider. Without it, write a small page whose script measures each line with a canvas's `measureText` in the picture's fonts, fills at most nine tenths of the room, gives each line a `textLength` of its measured width, leaves no word or figure alone on a line, and leaves the finished SVG as the text of an element with the id `picture`. Then `node <this skill's folder>/picture.mjs build <page.html> <file.svg>` runs the page and saves the file.
 - **A box reaches what it joins.** An arrow starts on one box's border and ends on another's. A box that several arrows leave is tall enough for all of them.
 - **Run the check.** `node <this skill's folder>/picture.mjs check <file.svg>` measures every text against the box it sits in, the picture's edge and the other texts, as drawn and again with wider letters, and lists what to fix. Fix and run it again until it says "Nothing to fix". An SVG file that fails it is shown to nobody.
 
@@ -164,17 +162,7 @@ Animate a picture wherever something in it moves or happens over time: a flow, a
 
 They sit on a GitHub page and a human judges the change from them, so they differ from a diagram elsewhere in three ways.
 
-**They wear GitHub's colours**: white or near-black, greys, and one blue.
-
-| | Light | Dark |
-|---|---|---|
-| the page | `#ffffff` | `#0d1117` |
-| a box, and a box that holds others | `#ffffff`, `#f6f8fa` | `#0d1117`, `#151b23` |
-| a box's border | `#d1d9e0` | `#3d444d` |
-| text, and quiet text | `#1f2328`, `#59636e` | `#f0f6fc`, `#9198a1` |
-| lines and arrows | `#6e7781` | `#7d8590` |
-| blue, and its tint | `#0969da`, `#ddf4ff` | `#1f6feb` (as text `#79c0ff`), `#121d2f` |
-| a failure | `#cf222e` | `#f85149` |
+**They wear GitHub's colours**: white or near-black, greys, and one blue, with red for a failure. The kit holds each of them, light and dark; a picture drawn without it takes them from `BASE` and `COLORS` in `kit.js`.
 
 **Blue means this change touched it**, and nothing else. What the change adds has the tint as its fill, a blue border and a small "new" label set into that border. What it alters has a blue border, the plain fill and a "changed" label. What was already there is grey with no label, so the human sees at once what there is to judge. In the kit that is `mark: 'new'` or `mark: 'changed'` on a node, and grey for every other node, with grey as the colour of a step that lights one up. The actors' colours are for documents: here they would hide what is new. The icons, the stories and the lines that draw themselves are the same. In a mock of a screen, the product's own colours stay as they are.
 
@@ -192,11 +180,11 @@ These hold for every picture. For a local page they are all you have, so follow 
 - **Colour.** A small palette: one family of neutrals, one accent, and colours with a meaning (fine, caution, problem) used only for that meaning. Text must be easy to read against what is behind it. Never rely on colour alone: add a label or a shape.
 - **Space.** Generous and even, from one small scale of gaps. Line things up. White space is not waste.
 - **Light and dark.** Define every colour once as a named value, give each a light and a dark value, and follow the reader's setting (`prefers-color-scheme`).
-- **Diagrams.** Drawn as SVG, with real text, as the section above says. They read one way, left to right or top to bottom. More than about nine boxes in one flow is two flows.
 - **Charts.** Choose the form from the question: a line for change over time, bars for comparing, a table for exact values. Name the axes and their units, label the lines directly, start bars at zero, and no 3D.
-- **Motion.** Wherever something moves or happens over time, as "Make it play" says, and a still picture for a reader who has asked for less motion.
+- **Plain things stay plain.** A form, a table or a setting gets its care in type, spacing and controls that answer at once.
 - **Any width.** It works on a narrow window and a wide one, and the page never scrolls sideways.
 - **Look before they do.** Render what you made and look at the picture (a browser run headless can take a screenshot of a page, where one is installed; give an installed Chrome `--disable-features=MacAppCodeSignClone`, or on macOS it leaves a copy of itself, 1,300 files, each time it is ended from outside): clipped text, things overlapping, a colour unreadable in the dark. Fix what you see before you send the link. If you could not look, say so.
+- **Nobody gets a hole.** Where 3D or a canvas carries the picture, in a mock or in the product, the page keeps a still of it, or draws a plainer one, for a browser without WebGL, and every word stays readable there. Switch WebGL off (add `--disable-3d-apis` to the flags above) and look.
 
 ## After they approve
 
