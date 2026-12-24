@@ -55,7 +55,7 @@ const now = () => (Number.isFinite(Number(process.env.LCW_NOW)) && process.env.L
 const COMMAND_FLAGS = {
   start: ['title', 'shape'], status: ['wave'], answer: ['wave'], milestone: ['wave'], task: ['model', 'effort', 'wave'], req: ['wave'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend'],
   approval: ['meaning', 'recommend', 'from', 'for'], finish: ['pr', 'branch'], stop: ['pr'], worktree: ['in'],
-  hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in', 'at', 'passed'], pictures: ['wave'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend', 'fix'], merge: ['wait', 'pr'],
+  hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in', 'at', 'passed'], pictures: ['wave'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend', 'fix'], merge: ['wait', 'pr', 'wave'],
   outside: ['shown', 'why'], scope: ['folders', 'with'],
 }
 // flags that take no value
@@ -138,6 +138,14 @@ function parse(argv) {
   }
   if (argv[0] !== command && argv.length) refuse(`The command must come first, as in "lcw status --session <id>". ${SEE_HELP}`)
   if (command === 'milestone' && rest.length) [command, rest] = ['set', [`milestone=${rest.join(' ')}`]]
+  // lcw merge <n> and lcw wave pr <n> <pr> name their wave as a word, so --wave <n> there says the same
+  const place = command === 'merge' ? 0 : command === 'wave' && rest[0] === 'pr' ? 1 : null
+  if (place === null || flags.wave === undefined) return
+  // one word alone after wave pr is the pull request's number, unless it repeats the wave's
+  const written = rest.length >= (place ? 3 : 1)
+  if (written && Number(rest[place]) !== Number(flags.wave)) refuse(`--wave ${flags.wave} and ${rest[place]} name two different waves. Nothing was changed.`)
+  if (!written && Number(rest[place]) !== Number(flags.wave)) rest.splice(place, 0, flags.wave)
+  delete flags.wave
 }
 
 let held = null // the run, locked and freshly read, for commands that change state
@@ -274,6 +282,18 @@ function waveOf(s, { several = 'refuse', shipped = false, queued = false, named 
   if (!Array.isArray(w) || several === 'run') return Array.isArray(w) ? null : w
   fail(`Waves ${w.map((x) => x.n).join(' and ')} are open: pass --wave <n>. Nothing was changed.`)
 }
+
+const isNumber = (word) => /^\d+$/.test(word)
+
+/** Where a bare number among the words can only be a wave's, reads it as --wave <n> and gives the other words. */
+function bareWave(words, write) {
+  const numbers = words.filter(isNumber)
+  if (!numbers.length) return words
+  if (new Set([...numbers, flags.wave ?? numbers[0]].map(Number)).size > 1) unsureWave(write)
+  flags.wave = numbers[0]
+  return words.filter((x) => !isNumber(x))
+}
+const unsureWave = (write) => fail(`Which number is the wave cannot be told: write ${write}. Nothing was changed.`)
 
 // an open wave in these stages is being built or reviewed; one in Ship holds
 const BUSY = ['Plan', 'Build', 'Review']
@@ -682,6 +702,7 @@ const commands = {
     const stages = stagesOf(run.state)
     const stage = stages.find((s) => s.toLowerCase() === String(rest[0]).toLowerCase()) || fail(`Stage is one of: ${stages.join(', ')}`)
     if (isSweep(run.state) && WAVE_STAGES.includes(stage)) {
+      rest = [rest[0], ...bareWave(rest.slice(1), `lcw stage ${stage} --wave <n>`)]
       const wave = waveOf(run.state)
       if (wave) {
         waveStage(run, mustRun(wave), stage)
@@ -761,6 +782,7 @@ const commands = {
   set() {
     const run = need()
     if (!rest.length) fail('Usage: lcw set <key>=<value> ...')
+    const taken = []
     const pairs = rest.map((a) => {
       const i = a.indexOf('=')
       if (i < 1) fail(`Not key=value: ${a}`)
@@ -775,7 +797,12 @@ const commands = {
         if (raw && !(Number(raw) > 0 && Number.isFinite(Number(raw)))) fail(`hours= takes how long the run is expected to take, a number over 0, not "${raw}". Nothing was changed.`)
         return ['expectHours', raw ? Number(raw) : undefined]
       }
-      const value = key === 'pr' && !isSweep(run.state) ? (raw && raw !== 'null' ? prOf(raw, run.state.repoRoot) : null) : parseValue(raw)
+      let value = key === 'pr' && !isSweep(run.state) ? (raw && raw !== 'null' ? prOf(raw, run.state.repoRoot) : null) : parseValue(raw)
+      const every = key === 'sweep.checks' ? checkNames(value).filter((x) => EVERY_CHECK.test(x)) : []
+      if (every.length) {
+        value = checkNames(checkNames(value).map((x) => (EVERY_CHECK.test(x) ? 'GitHub' : x)).join(';')).join('; ')
+        taken.push(`"${every.join('", "')}" is taken as GitHub, which means every check the pull request has there`)
+      }
       if (top === 'sweep') checkSweepSetting(run.state, key, value)
       return [key, value]
     })
@@ -806,7 +833,7 @@ const commands = {
     save(run.paths, run.state)
     // but why a wave sat is set seldom, and is worth keeping once the wave has moved and the reason is gone; the same reason given again is not a new line
     for (const x of fresh) appendLedger(run.paths, `${wave ? `wave ${x.n} ` : ''}waits: ${waits[1]}`, wave ? x : null)
-    out(`set ${pairs.map(([k]) => k).join(', ')}`, ...(pairs.some(([k]) => k === 'sweep.prs') ? stackedRules(run.state) : []))
+    out(`set ${pairs.map(([k]) => k).join(', ')}`, ...taken, ...(pairs.some(([k]) => k === 'sweep.prs') ? stackedRules(run.state) : []))
     if (!isSweep(run.state) && run.state.pr && !samePr(had, run.state.pr) && pairs.some(([k]) => k === 'pr')) {
       appendLedger(run.paths, `pull request recorded: ${prSaid(run.state.pr)}`)
       tellPeers(run, 'landed')
@@ -1273,9 +1300,10 @@ const commands = {
     const { heavy, size, tidyPlan, tidyRun } = await import('./lib/tidy.mjs')
     const keys = flags.all ? fs.readdirSync(`${home()}/repos`) : [repoKey(mainCheckout(cwd))]
     const plan = keys.flatMap(tidyPlan).filter((r) => r.files.length && (!rest[0] || r.id === rest[0])).sort((a, b) => b.bytes - a.bytes)
+    const check = flags.check // read before the early return, or it is said to be ignored
     if (!plan.length) return out('nothing to tidy: every large file of the finished runs here is named in a record')
     const sum = (runs) => size(runs.reduce((n, r) => n + r.bytes, 0))
-    if (flags.check) {
+    if (check) {
       return out(`${sum(plan)} would go from ${plan.length} finished run${plan.length > 1 ? 's' : ''}. Nothing was changed.`,
         ...plan.flatMap((r) => [`${r.id}: ${size(r.bytes)} of ${size(r.total)}, ${r.files.length} files`, ...heavy(r, rest[0] ? Infinity : 3).map((l) => `  ${l}`)]))
     }
@@ -1366,12 +1394,19 @@ const commands = {
     const run = need()
     const w = sweepOnly(run)
     const s = run.state
-    const [sub, ...words] = rest
+    let [sub, ...words] = rest
     if (showsWave(rest)) {
       const named = /^\d+$/.test(sub ?? '') ? sub : flags.wave
       if (named !== undefined) return showWave(run, waveOf(s, { shipped: true, queued: true, named }))
       return out(...(w.waves.length ? ['waves:', ...w.waves.map((x) => `  ${waveLine(x)}`)] : ['no waves']))
     }
+    // acting on another wave than the one meant cannot be taken back
+    if (['start', 'take', 'shipped', 'step'].includes(sub)) {
+      words = bareWave(words, `lcw wave ${sub}${sub === 'step' ? ' <step>' : ''} --wave <n>`)
+      rest = [sub, ...words]
+    }
+    // the first number after these says something else, so a second could be either
+    if (['round', 'defer'].includes(sub) && words.filter(isNumber).length > 1) unsureWave(`lcw wave ${sub} <${sub === 'round' ? 'r' : 'k'}> --wave <n>`)
     if (flags.at !== undefined && !(sub === 'step' && words.join(' ') === 'final checks')) fail('--at goes with lcw wave step "final checks": the commit the checks ran on. Nothing was changed.')
     if (flags.passed !== undefined && !(sub === 'step' && words.join(' ') === 'merging')) fail('--passed goes with lcw wave step merging: the checks that passed on this machine. Nothing was changed.')
     if (sub === 'add') {
@@ -1733,7 +1768,7 @@ const commands = {
         st.sweep.dropped += wave.dropped
       }, wave)
       // said once, as something lands; each wave named hears it again at its final checks and at landing
-      const lack = atEnd(s) && !nothing ? openWaves(s).filter((x) => x.status === 'running' && !contains(s, wave.branch, x.branch)).map((x) => `wave ${x.n}`) : []
+      const lack = atEnd(s) && !nothing ? openWaves(s).filter((x) => x.status === 'running' && !contains(s, wave.branch, x.branch) && !willLandNothing(s, x)).map((x) => `wave ${x.n}`) : []
       const lacking = lack.length ? [`${lack.join(' and ').replace(/^w/, 'W')} now ${lack.length > 1 ? 'lack' : 'lacks'} what wave ${wave.n} landed: each takes it in before it lands, lcw wave take --wave <n>.`] : []
       // merged as it goes, a wave lands when its pull request merges, and lcw merge says this then
       out(note, ...lacking, ...(merges(s) ? [] : [queuedLine(s, wave.n)]))
@@ -1780,8 +1815,15 @@ const commands = {
     if (w.prs !== 'merged') {
       // LCW merges nothing in such a sweep, but what was merged on GitHub has landed and is recorded
       const landed = w.waves.find((x) => x.n === n && !x.empty && !x.merged)
-      if (landed && mergedOnGitHub(run, landed)) return recordLanded(run, w, landed)
-      fail(`The charter's pull request choice is ${PR_CHOICES[w.prs] ?? 'not made yet'}, not merged as it goes, so the sweep merges nothing. If the person asked to merge as it goes: lcw set sweep.prs=merged, then lcw merge ${n} again; a pull request merged by hand on GitHub is recorded with lcw merge ${n} --pr <number>. Nothing was changed.`)
+      const state = landed ? stateOnGitHub(run, landed) : null
+      if (state === 'MERGED') return recordLanded(run, w, landed)
+      const merging = 'lcw set sweep.prs=merged'
+      const choice = `The charter's pull request choice is ${PR_CHOICES[w.prs] ?? 'not made yet'}, not merged as it goes, so the sweep merges nothing.`
+      if (state === 'OPEN') {
+        const pr = flags.pr === undefined ? landed.pr : prOf(String(flags.pr)).number
+        fail(`GitHub shows #${pr} is not merged yet: once people have merged it, lcw merge ${n}${pr === landed.pr ? '' : ` --pr ${pr}`} records it. ${choice} If the person asked to merge as it goes: ${merging}, then lcw merge ${n} again. Nothing was changed.`)
+      }
+      fail(`${choice} If the person asked to merge as it goes: ${merging}, then lcw merge ${n} again; a pull request merged by hand on GitHub is recorded with lcw merge ${n} --pr <number>. Nothing was changed.`)
     }
     const wave = w.waves.find((x) => x.n === n) || fail(`No wave ${n}. ${wavesOf(w, n)} Nothing was changed.`)
     if (wave.empty) fail(`Wave ${n} shipped with no commits, so it has no pull request to merge. Nothing was changed.`)
@@ -1808,7 +1850,12 @@ const commands = {
       // what the person agreed to for merging never gives way: no reason gets past these
       const names = checkNames(w.checks)
       if (!names.length) {
-        if (wave.unchecked && !passedHead) fail(`Wave ${n} has no passed final checks on record, and the person's charter decides when Claude may merge. Record what it names as conditions for merging, for example lcw set sweep.checks="Core tests; make check" (GitHub where it says all checks, none only where it names none), then lcw merge ${n} again. Nothing was merged.`)
+        const { stale } = passesOf(run.state, wave, view.headRefOid)
+        if ((wave.unchecked || stale) && !passedHead) {
+          const why = wave.unchecked ? `Wave ${n} has no passed final checks on record` : `Wave ${n}'s final checks ran on ${stale}, so they are no pass for this head`
+          const fetch = view.headRefOid && !hasCommit(run.state, view.headRefOid) ? `git fetch origin ${wave.branch} brings the head here. ` : ''
+          fail(`${why}, and the person's charter decides when Claude may merge. ${fetch}Record what it names as conditions for merging, for example lcw set sweep.checks="Core tests; make check" (GitHub where it says all checks, none only where it names none), then lcw merge ${n} again. Nothing was merged.`)
+        }
       } else if (!namesNone(names) && !passedHead) {
         const look = lookAtChecks(root, repo, pr)
         if (!look.checks || !look.head) fail(`gh could not read the checks of #${pr}${look.error ? `: ${firstLine(look.error)}` : ''}. Nothing was merged.`)
@@ -1869,7 +1916,9 @@ const commands = {
 function recordLanded(run, w, wave) {
   const n = wave.n
   const said = `Wave ${n} is ${wave.status}${wave.pr ? '' : ' with no pull request'}; LCW merges only a shipped wave's pull request.`
+  const shipped = wave.status === 'shipped'
   const ref = flags.pr === undefined ? wave.pr : prOf(String(flags.pr)).number || fail(`--pr takes the pull request's number, not ${flags.pr}. Nothing was changed.`)
+  if (!ref && shipped) fail(`Wave ${n} shipped with no pull request on record. Record it with lcw wave pr ${n} <number>, then lcw merge ${n} again. Nothing was changed.`)
   if (!ref) fail(`${said} If GitHub has merged its pull request already, name it: lcw merge ${n} --pr <number>. Nothing was changed.`)
   const root = run.state.repoRoot
   const repo = githubRepo(root) || fail(`${said} Nothing was changed.`)
@@ -1879,7 +1928,11 @@ function recordLanded(run, w, wave) {
     view = JSON.parse(gh(root, 'pr', 'view', pr, '-R', repo, '--json', 'state,baseRefName,headRefOid,mergeCommit'))
     main = landsOn(run.state, root, repo)
   } catch (e) { fail(`gh could not read #${pr}: ${firstLine(e)}. Nothing was recorded.`) }
-  if (view.state !== 'MERGED') fail(wave.status === 'shipped' ? `GitHub shows #${pr} ${view.state === 'CLOSED' ? 'was closed without being merged' : 'is not merged yet'}, so there is nothing to record. Nothing was changed.` : `${said} Nothing was changed.`)
+  if (view.state !== 'MERGED') {
+    if (!shipped) fail(`${said} Nothing was changed.`)
+    const record = wave.pr ? '' : ` Record it on the wave with lcw wave pr ${n} ${view.state === 'CLOSED' ? '<a new number>' : pr}, then lcw merge ${n}.`
+    fail(`GitHub shows #${pr} ${view.state === 'CLOSED' ? 'was closed without being merged' : 'is not merged yet'}, so there is nothing to record.${record} Nothing was changed.`)
+  }
   if (view.baseRefName !== main) fail(mergedAside(run.state, wave, pr, view.baseRefName, main))
   // a wave branch deleted after its merge holds nothing more; one moved on since must hold nothing the merge lacks
   let tip = null
@@ -1926,6 +1979,8 @@ const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase()
 /** The names in a list separated by ";", each once. */
 const checkNames = (text) => String(text ?? '').split(';').map((x) => x.trim()).filter((x, i, all) => x && all.findIndex((y) => sameName(x, y)) === i)
 const namesNone = (names) => names.length === 1 && sameName(names[0], 'none')
+// kept as said, lcw merge would look for one check of that name and take a pass recorded for it over one that failed
+const EVERY_CHECK = /^(all|github checks?|(passing )?(all|every)( github)? checks?)$/i
 /** The passes recorded on this machine, which count only beside the final checks they belong to, and why they are not of `head`, or null. */
 const passesOf = (s, wave, head) => (wave.checked ? { names: wave.passed ?? [], stale: passStale(s, wave, head) } : { names: [], stale: null })
 const keepPassed = (wave, passing) => { wave.passed = checkNames([...(wave.passed ?? []), ...passing].join(';')) }
@@ -2352,6 +2407,8 @@ function landedUnrecorded(s, w, commit) {
 }
 
 const landsNothing = (s, w) => ownCount(s, w, tipOf(s, w)) === 0
+/** A wave with every fix dropped or parked and no commit of its own, which has nothing to land however long it stays open. */
+const willLandNothing = (s, w) => (w.dropped ?? 0) + (w.requirements ?? []).filter((r) => r.status === 'parked').length >= fixesIn(w) && landsNothing(s, w)
 
 /** Whether a wave that was empty when it got to merging holds work now, which no checks on its record ran on. */
 const unrecorded = (s, w) => tipOf(s, w) !== w.mergingAt && !landsNothing(s, w) && !(w.checked && ranOnItsWork(s, w, w.checked))
@@ -2424,11 +2481,11 @@ const isDocument = (file) => DOCUMENT.test(file) && !/(^|\/)(requirements|CMakeL
 function sinceChecks(s, w) {
   if (!w.checked) return null
   // a commit only a throwaway worktree held goes once git prunes it
-  if (![w.checked, w.covered].filter(Boolean).every((c) => hasCommit(s, c))) return `Wave ${w.n}'s final checks ran on ${w.checked}, which is gone from the repository, so what changed since cannot be listed. Run them again if code changed; a comment or a merge is no reason.`
+  if (![w.checked, w.covered].filter(Boolean).every((c) => hasCommit(s, c))) return `Wave ${w.n}'s final checks ran on ${w.checked}, which is gone from the repository, so what changed since cannot be listed. Run them again if code changed; a comment, or a merge that needed no hand, is no reason.`
   const tip = tipOf(s, w)
   const files = changedSince(s, w, tip)
   if (!files.length) return null
-  return `Wave ${w.n}'s final checks ran on ${w.checked}, and ${listed(s, w, files, tip)} changed since. Run them again if code changed; a comment or a merge is no reason.`
+  return `Wave ${w.n}'s final checks ran on ${w.checked}, and ${listed(s, w, files, tip)} changed since. Run them again if code changed; a comment, or a merge that needed no hand, is no reason.`
 }
 
 /** The files `tip` holds changes of that wave w's final checks did not run on, as sinceChecks says, code first: five documents named must not hide the one code file behind them. */
@@ -2728,8 +2785,11 @@ function showItems(run, cmd, field, id) {
   moveOldWave(s)
   const here = flags.wave === undefined && isSweep(s) ? waveHere(s) : null
   const waves = Array.isArray(here) ? here : [waveOf(s, { shipped: true })]
-  const lines = waves.flatMap((w) => ((w ?? s)[field] ?? []).filter((x) => id === undefined || x.id === id)
-    .map((x) => `${waves.length > 1 ? `wave ${w.n}: ` : ''}${itemLine(x)}`))
+  const linesOf = (of, named) => of.flatMap((w) => ((w ?? s)[field] ?? []).filter((x) => id === undefined || x.id === id)
+    .map((x) => `${named ? `wave ${w.n}: ` : ''}${itemLine(x)}`))
+  let lines = linesOf(waves, waves.length > 1)
+  // a shipped wave is no longer among the open ones, and its lists are still asked for
+  if (!lines.length && flags.wave === undefined && isSweep(s)) lines = linesOf(s.sweep.waves.filter((w) => w.status === 'shipped'), true)
   if (!lines.length && id !== undefined) fail(`No such item: ${id}`)
   out(...(lines.length ? lines : [`no ${field}`]))
 }
@@ -3017,13 +3077,13 @@ function recordMerge(run, { wave, pr }) {
   }
 }
 
-/** Whether GitHub shows a wave's pull request, or the one --pr names, merged already; false when it cannot be asked. */
-function mergedOnGitHub(run, wave) {
+/** What GitHub shows of a wave's pull request, or the one --pr names; null when it cannot be asked. */
+function stateOnGitHub(run, wave) {
   const pr = flags.pr === undefined ? wave.pr : prOf(String(flags.pr)).number
   const root = run.state.repoRoot
   const repo = pr && githubRepo(root)
-  if (!repo) return false
-  try { return JSON.parse(gh(root, 'pr', 'view', String(pr), '-R', repo, '--json', 'state')).state === 'MERGED' } catch { return false }
+  if (!repo) return null
+  try { return JSON.parse(gh(root, 'pr', 'view', String(pr), '-R', repo, '--json', 'state')).state } catch { return null }
 }
 
 Object.assign(commands, {

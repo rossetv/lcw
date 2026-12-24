@@ -250,7 +250,7 @@ test('commits after the checked one do not hold a wave back: it merges and ships
   commit(t.wt, 'README.md', 'a corrected line\n')
   const merging = await t.cli('wave', 'step', 'merging')
   assert.equal(merging.code, 0, merging.out)
-  assert.match(merging.out, new RegExp(`^went ahead: Wave 1's final checks ran on ${checked}, and README\\.md changed since\\. .*a comment or a merge is no reason`, 'm'))
+  assert.match(merging.out, new RegExp(`^went ahead: Wave 1's final checks ran on ${checked}, and README\\.md changed since\\. .*a comment, or a merge that needed no hand, is no reason`, 'm'))
   assert.equal(t.state().sweep.waves[0].checked, checked)
   const ledger = () => fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
   assert.match(ledger(), new RegExp(`wave 1 step: merging at ${checked}$`, 'm'))
@@ -992,12 +992,13 @@ test('a fix added to a queued wave, or ids given where wave add takes counts, ar
   assert.equal(JSON.stringify(t.state()), before)
 })
 
-test('wave start says it ignored a number typed after it, since it started the front wave', async () => {
+test('a stacked sweep refuses a bare number past the front wave, and starts no other in its place', async () => {
   const t = await hunting()
   await t.cli('wave', 'add', '1', '1')
   const r = await t.start('2')
-  assert.match(r.out, /^ignored.*"2"$/m)
-  assert.equal(t.state().sweep.waves[0].status, 'running')
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /they start in order.*Nothing was changed\./)
+  assert.deepEqual(t.state().sweep.waves.map((x) => x.status), ['queued', 'queued'])
 })
 
 test('merging from Build names the tasks still marked running, since the push comes before wave shipped', async () => {
@@ -1011,4 +1012,81 @@ test('merging from Build names the tasks still marked running, since the push co
   const r = await t.cli('wave', 'step', 'merging')
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /Wave 1's task T1 is still marked running/)
+})
+
+test('a bare wave number names the wave to act on, and no other wave is touched', async () => {
+  const t = await hunting()
+  await t.cli('set', 'sweep.prs=end')
+  await t.cli('wave', 'add', '1', '1', '1', '1')
+  assert.equal((await t.start('3')).code, 0)
+  const w = (n) => t.state().sweep.waves[n - 1]
+  assert.deepEqual(t.state().sweep.waves.map((x) => x.status), ['queued', 'queued', 'running', 'queued'])
+  commit(t.wt, 'c.txt', 'three\n')
+  await t.ship('3')
+  await t.start('2')
+  commit(t.wt, 'b.txt', 'two\n')
+  const landed = git(t.repo, 'rev-parse', 'lcw/tidy')
+  const again = await t.cli('wave', 'shipped', '3')
+  assert.equal(again.code, 1, again.out)
+  assert.match(again.out, /Wave 3 has shipped\. Nothing was changed\./)
+  assert.deepEqual([w(2).status, git(t.repo, 'rev-parse', 'lcw/tidy')], ['running', landed])
+  await t.start('1')
+  for (const a of [['stage', 'Build', '2'], ['wave', 'take', '2'], ['wave', 'step', 'final checks', '2'], ['wave', 'step', '2', 'closures']]) {
+    const r = await t.cli(...a)
+    assert.equal(r.code, 0, `${a.join(' ')}: ${r.out}`)
+    assert.doesNotMatch(r.out, /ignored/, a.join(' '))
+  }
+  assert.deepEqual([w(2).stage, w(2).step, w(1).stage], ['Build', 'closures', 'Plan'])
+  assert.ok(w(2).checked)
+})
+
+test('two numbers that could each be the wave, or two that differ, change nothing and are told how to write it', async () => {
+  const t = await hunting()
+  await t.cli('set', 'sweep.prs=end')
+  await t.cli('wave', 'add', '2', '2')
+  await t.start()
+  const before = JSON.stringify(t.state().sweep)
+  for (const a of [['wave', 'start', '2', '--wave', '1'], ['wave', 'shipped', '1', '2'], ['wave', 'take', '2', '--wave', '1'], ['wave', 'round', '2', '1'], ['wave', 'defer', '1', '2'], ['wave', 'step', 'merging', '1', '2'], ['stage', 'Ship', '2', '--wave', '1']]) {
+    const r = await t.cli(...a)
+    assert.equal(r.code, 1, `${a.join(' ')}: ${r.out}`)
+    assert.match(r.out, /--wave <n>.*Nothing was changed\./, a.join(' '))
+  }
+  assert.equal(JSON.stringify(t.state().sweep), before)
+  // a round's own number stays the round
+  await t.cli('stage', 'Review')
+  assert.equal((await t.cli('wave', 'round', '2')).code, 0)
+  assert.equal(t.state().sweep.waves[0].round, 2)
+})
+
+test('a fix or a task of a shipped wave is still shown, by its id or in the list, with its wave', async () => {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F1', 'rows')
+  await t.cli('task', 'add', 'T1', 'Build it')
+  await t.cli('req', 'F1', 'pass')
+  await t.cli('task', 'T1', 'done')
+  await t.ship()
+  assert.equal((await t.cli('req', 'F1')).out, 'wave 1: F1 [pass] rows\n')
+  assert.equal((await t.cli('task', 'T1')).out, 'wave 1: T1 [done] Build it\n')
+  assert.equal((await t.cli('req')).out, 'wave 1: F1 [pass] rows\n')
+  assert.equal((await t.cli('req', 'F9')).code, 1)
+})
+
+test('a wave that will land nothing is not told to take in what another wave landed', async () => {
+  const t = await hunting()
+  await t.cli('set', 'sweep.prs=end')
+  await t.cli('wave', 'add', '1', '2', '1')
+  await t.start()
+  commit(t.wt, 'b.txt', 'one\n')
+  const wt1 = t.wt
+  await t.start()
+  await t.cli('req', 'add', 'F1', 'rows', '--wave', '2')
+  await t.cli('req', 'add', 'F2', 'columns', '--wave', '2')
+  await t.cli('req', 'F1', 'drop', '--wave', '2')
+  await t.cli('req', 'F2', 'park', '--wave', '2')
+  await t.start()
+  await t.cli('wave', 'step', 'final checks', '--wave', '1')
+  await t.cli('wave', 'step', 'merging', '--wave', '1')
+  const r = await cli(['wave', 'shipped'], { ...t.o, cwd: wt1 })
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /^Wave 3 now lacks what wave 1 landed/m)
 })

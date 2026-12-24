@@ -92,12 +92,12 @@ test('a wave with no commits ships empty with no pull request, and the waves aft
   await t.cli('wave', 'add', '1')
   await t.start()
   await t.cli('stage', 'Ship')
-  commit(t.wt, 'b.txt', 'fix\n')
+  const head = commit(t.wt, 'b.txt', 'fix\n')
   assert.equal((await t.ship('--pr', '9')).code, 0)
-  const gh = fakeGh()
+  const gh = fakeGh({ GH_HEAD: head })
   const r = await cli(['merge', '2'], { ...t.o, env: gh.env })
   assert.equal(r.code, 0, r.out)
-  assert.ok(gh.calls().includes('pr merge 9 -R acme/widgets --merge --match-head-commit abc123'))
+  assert.ok(gh.calls().includes(`pr merge 9 -R acme/widgets --merge --match-head-commit ${head}`))
 })
 
 test('a wave that was empty at merging and gained a commit since is one with no checks on record', async () => {

@@ -569,14 +569,14 @@ test('the refusal of a sweep not merged as it goes names two ways out, and both 
   const t = await shippedWaves('stacked')
   const refused = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
   const gh = fakeGh() // a log of its own, so that its first look shows the pull request open
-  assert.match(refused.out, /lcw set sweep\.prs=merged.*lcw merge 1 again.*lcw merge 1 --pr <number>/)
+  assert.match(refused.out, /#12 is not merged yet.*lcw merge 1 records it.*lcw set sweep\.prs=merged.*lcw merge 1 again/)
   assert.equal((await t.cli('set', 'sweep.prs=merged')).code, 0)
   const r = await cli(['merge', '1'], { ...t.o, env: gh.env })
   assert.equal(r.code, 0, r.out)
   assert.ok(gh.calls().includes('pr merge 12 -R acme/widgets --merge --match-head-commit abc123'), gh.calls().join('\n'))
   const u = await shippedWaves('stacked')
   const byHand = fakeGh({ GH_STATE: 'MERGED' })
-  const recorded = await cli(['merge', '1', '--pr', '12'], { ...u.o, env: byHand.env })
+  const recorded = await cli(['merge', '1'], { ...u.o, env: byHand.env })
   assert.equal(recorded.code, 0, recorded.out)
   assert.equal(u.state().sweep.waves[0].merged, true)
 })
@@ -624,12 +624,12 @@ test('GitHub checks passed while lcw merge waited meet the condition', async () 
 test('final checks recorded after a wave was marked shipped meet the condition', async () => {
   const t = await shipping(1)
   await t.cli('set', 'sweep.prs=merged')
-  commit(t.wt, 'b.txt', 'fix\n')
+  const head = commit(t.wt, 'b.txt', 'fix\n')
   await t.cli('wave', 'shipped', '--pr', '12')
-  assert.equal((await cli(['merge', '1'], { ...t.o, env: fakeGh().env })).code, 1)
+  assert.equal((await cli(['merge', '1'], { ...t.o, env: fakeGh({ GH_HEAD: head }).env })).code, 1)
   await t.cli('wave', 'step', 'final checks', '--wave', '1')
   await t.cli('wave', 'step', 'merging', '--wave', '1')
-  const r = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
+  const r = await cli(['merge', '1'], { ...t.o, env: fakeGh({ GH_HEAD: head }).env })
   assert.equal(r.code, 0, r.out)
   assert.equal(t.state().sweep.waves[0].merged, true)
 })
@@ -899,3 +899,69 @@ test('with one pull request at the end, a wave with no final checks is told noth
   assert.doesNotMatch(r.out, /go live/)
 })
 
+
+test('merge and wave pr take --wave for the wave\'s number, and two numbers that differ change nothing', async () => {
+  const t = await shippedWaves()
+  const gh = fakeGh()
+  for (const a of [['merge', '1', '--wave', '2'], ['merge', '--wave', '2', '1'], ['wave', 'pr', '1', '57', '--wave', '2']]) {
+    const r = await cli(a, { ...t.o, env: gh.env })
+    assert.equal(r.code, 1, `${a.join(' ')}: ${r.out}`)
+    assert.match(r.out, /Nothing was changed\./)
+  }
+  assert.deepEqual(gh.calls(), [])
+  for (const a of [['wave', 'pr', '--wave', '2', '57'], ['wave', 'pr', '2', '58', '--wave', '2']]) {
+    const r = await cli(a, { ...t.o, env: fakeGh({ GH_STATE: 'CLOSED' }).env })
+    assert.equal(r.code, 0, `${a.join(' ')}: ${r.out}`)
+  }
+  assert.equal(t.state().sweep.waves[1].pr, 58)
+  for (const [n, a] of [[1, ['merge', '--wave', '1']], [2, ['merge', '2', '--wave', '2']]]) {
+    const r = await cli(a, { ...t.o, env: fakeGh().env })
+    assert.equal(r.code, 0, `${a.join(' ')}: ${r.out}`)
+    assert.equal(t.state().sweep.waves[n - 1].merged, true)
+    assert.doesNotMatch(r.out, /ignored/)
+  }
+})
+
+test('every plain way of saying every check is taken as GitHub, so a check that failed there stops the merge', async () => {
+  for (const said of ['all', 'all checks', 'All GitHub checks', 'every check', 'GitHub checks', 'passing all checks']) {
+    const t = await shippedWaves()
+    const r = await t.cli('set', `sweep.checks=${said}`)
+    assert.equal(t.state().sweep.checks, 'GitHub', said)
+    assert.match(r.out, /taken as GitHub/, said)
+  }
+  const t = await namedWave('Core tests; all checks', ['Core tests', 'all checks'])
+  assert.equal(t.state().sweep.checks, 'Core tests; GitHub')
+  await stops(t, shown({ unit: 'fail' }), /GitHub \(failed: unit\)/)
+})
+
+test('a wave shipped with no pull request on record is told the command that records one, which works', async () => {
+  const t = await shippedWaves()
+  t.edit((s) => { s.sweep.waves[0].pr = null })
+  const unnamed = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
+  assert.equal(unnamed.code, 1, unnamed.out)
+  assert.match(unnamed.out, /lcw wave pr 1 <number>/)
+  const open = await cli(['merge', '1', '--pr', '57'], { ...t.o, env: fakeGh({ GH_STATE: 'OPEN' }).env })
+  assert.equal(open.code, 1, open.out)
+  assert.match(open.out, /#57 is not merged yet.*lcw wave pr 1 57/)
+  assert.equal((await t.cli('wave', 'pr', '1', '57')).code, 0)
+  const r = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.state().sweep.waves[0].merged, true)
+})
+
+test('with no checks ever named, a pass on older code is no pass, and documents alone do not end it', async () => {
+  for (const [file, goesOn] of [['b.js', false], ['notes.md', true]]) {
+    const t = await shipping(1)
+    await t.cli('set', 'sweep.prs=merged')
+    commit(t.wt, 'b.txt', 'fix\n')
+    await t.ship('--pr', '12')
+    const head = commit(t.wt, file, 'pushed after the checks\n')
+    const gh = fakeGh({ GH_HEAD: head })
+    const r = await cli(['merge', '1'], { ...t.o, env: gh.env })
+    assert.equal(r.code, goesOn ? 0 : 1, r.out)
+    assert.equal(t.state().sweep.waves[0].merged, goesOn)
+    if (goesOn) continue
+    assert.match(r.out, /b\.js changed since.*charter.*lcw set sweep\.checks=".*Nothing was merged\./s)
+    assert.deepEqual(merges(gh), [])
+  }
+})

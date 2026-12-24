@@ -125,4 +125,5 @@ test('a command that records names the options and words it ignored, and says no
   assert.equal(await ignored('checkpoint', 'write', 'the', 'plan'), undefined)
   assert.equal(await ignored('ask', 'two?', '--waiting', '1'), undefined)
   assert.equal(await ignored('set', 'health=ok', 'spec.requirements=2'), undefined)
+  assert.equal(await ignored('tidy', '--check'), undefined)
 })
