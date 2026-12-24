@@ -56,9 +56,11 @@ test('merge --wait merges nothing once a check fails or is cancelled, whatever e
   for (const [list, said] of [[checks('pending', 'fail'), /did not pass: job1/], [checks('pass', 'cancel'), /did not pass: job1/], [checks('skipping'), /all skipped/]]) {
     const t = await shippedWaves()
     const gh = waiting(list)
+    await t.cli('set', 'waits=the tests on GitHub', '--wave', '1,2')
     const r = await cli(['merge', '1', '--wait', '5'], { ...t.o, env: gh.env })
     assert.equal(r.code, 1, r.out)
     assert.match(r.out, said)
+    assert.deepEqual(t.state().sweep.waves.map((w) => w.waits), [undefined, 'the tests on GitHub'], 'the wait is over for this wave alone')
     assert.equal(gh.calls().filter((c) => c.startsWith('pr checks')).length, 1, 'settled at the first look')
     assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /wave 1:.*#12.*no merge/)
     assert.ok(!wrote(gh), gh.calls().join('\n'))
