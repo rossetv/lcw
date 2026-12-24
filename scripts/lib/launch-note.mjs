@@ -34,7 +34,7 @@ export function foreignLaunch(input) {
 }
 
 // Claude Code takes "remote" from any launch and, where cloud agents are not turned on, runs the agent here in silence.
-const REMOTE = 'This launch asks for a cloud agent (isolation "remote"). Where cloud agents are not turned on, Claude Code runs the agent on this machine and reports no error. Count it as an agent on this machine, one that tests or drives a browser included, unless it shows it ran elsewhere: send it a message to print `printenv CLAUDE_CODE_REMOTE` before anything heavy, which prints true only in the cloud, and to stop there if it is on this machine.'
+const REMOTE = 'This launch asks for a cloud agent (isolation "remote"). Unless the person asked for one, launch it again without isolation. Where cloud agents are not turned on, Claude Code runs the agent on this machine and reports no error, so count this one as an agent here until it ends.'
 
 /** What to say about a launch: a cloud agent that may run here, and an LCW agent's model and effort. '' when there is nothing to say. It never refuses one. */
 export function launchNote(input) {

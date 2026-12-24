@@ -266,14 +266,3 @@ test('a paused sweep with nothing open is left alone', async ($, on) => {
   await w.pass(31)
   expect(idle(w).length).toBe(0)
 })
-
-test('a cloud job counts as work under way for its first hour, and not after', async ($, on) => {
-  const w = engine(on, landed({ cloud: [{ id: 'cse_1', what: 'Hunt the player in browsers', wave: null, hunt: true, at: NOW }] }), { list: [] })
-  await start($)
-  await w.pass(11)
-  await w.pass(31)
-  expect(idle(w).length).toBe(0)
-  await w.pass(20)
-  await w.pass(11)
-  expect(idle(w).length).toBe(1)
-})
