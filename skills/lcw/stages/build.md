@@ -21,7 +21,7 @@ A worker never saw the brainstorm, so its brief is all it knows of the intent. G
 - its task id, the full `lcw` command line and the commit convention from plan.md, because a worker commits its own files and marks its own task done;
 - whether the repository is public, as brainstorm.md says, and that nothing personal goes in what it commits unless the work needs it (SKILL.md);
 - the path of spec.md for reference;
-- what you settled for it: the approach, what must never happen, and for a screen the approved picture or the exact values. For a worker on Opus, a line `Why Opus: <what is still open>` (models.md).
+- what you settled for it: the approach, what the spec says must never happen (never one of your own), and for a screen the approved picture or the exact values. For a worker on Opus, a line `Why Opus: <what is still open>` (models.md).
 
 ## Workstreams with their own orchestrator
 
