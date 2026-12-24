@@ -810,6 +810,8 @@ const commands = {
         value = checkNames(checkNames(value).map((x) => (EVERY_CHECK.test(x) ? 'GitHub' : x)).join(';')).join('; ')
         taken.push(`"${every.join('", "')}" is taken as GitHub, which means every check the pull request has there`)
       }
+      const single = key === 'sweep.checks' ? oneByOne(checkNames(value)) : []
+      if (single.length) taken.push(`recorded as the name of one check each: "${single.join('", "')}". GitHub means every check the pull request has there`)
       if (top === 'sweep') checkSweepSetting(run.state, key, value)
       return [key, value]
     })
@@ -2021,8 +2023,15 @@ const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase()
 /** The names in a list separated by ";", each once. */
 const checkNames = (text) => String(text ?? '').split(';').map((x) => x.trim()).filter((x, i, all) => x && all.findIndex((y) => sameName(x, y)) === i)
 const namesNone = (names) => names.length === 1 && sameName(names[0], 'none')
+/** The names that stand for one check each, on GitHub or on this machine. */
+const oneByOne = (names) => names.filter((x) => !sameName(x, 'GitHub') && !sameName(x, 'none'))
 // kept as said, lcw merge would look for one check of that name and take a pass recorded for it over one that failed
 const EVERY_CHECK = /^(all|github checks?|(passing )?(all|every)( github)? checks?)$/i
+/** Whether lcw merge looks for a pass recorded on this machine: of a check the charter names, or, with none recorded, of the final checks. */
+function mergeNeedsPass(s) {
+  const names = checkNames(s.sweep.checks)
+  return merges(s) && (!names.length || oneByOne(names).length > 0)
+}
 /** The passes recorded on this machine, which count only beside the final checks they belong to, and why they are not of `head`, or null. */
 const passesOf = (s, wave, head) => (wave.checked ? { names: wave.passed ?? [], stale: passStale(s, wave, head) } : { names: [], stale: null })
 const keepPassed = (wave, passing) => { wave.passed = checkNames([...(wave.passed ?? []), ...passing].join(';')) }
@@ -2052,7 +2061,7 @@ const leftOutOf = (names, why) => ({ passing: null, leftOut: `the pass of "${nam
 /** The names --passed gives, as the charter spells them; one it does not have is a mistake. */
 function passingNames(s) {
   const named = checkNames(s.sweep.checks)
-  const here = named.filter((x) => !sameName(x, 'GitHub') && !sameName(x, 'none'))
+  const here = oneByOne(named)
   const given = checkNames(flags.passed)
   const unknown = given.find((g) => !here.some((x) => sameName(x, g)))
   if (!given.length || unknown !== undefined) fail(`--passed takes the charter's checks run on this machine, and "${unknown ?? flags.passed}" is not one: the charter names ${named.join('; ') || 'nothing on record (lcw set sweep.checks="<names>")'}. Nothing was changed.`)
@@ -2570,12 +2579,14 @@ const isDocument = (file) => DOCUMENT.test(file) && !/(^|\/)(requirements|CMakeL
  */
 function sinceChecks(s, w) {
   if (!w.checked) return null
+  const again = mergeNeedsPass(s) ? 'lcw merge counts no pass recorded here for them now, whatever changed: run again those that run on this machine; those GitHub runs are read from the pull request by lcw merge --wait.'
+    : 'Run them again if code changed; a comment, or a merge that needed no hand, is no reason.'
   // a commit only a throwaway worktree held goes once git prunes it
-  if (![w.checked, w.covered].filter(Boolean).every((c) => hasCommit(s, c))) return `Wave ${w.n}'s final checks ran on ${w.checked}, which is gone from the repository, so what changed since cannot be listed. Run them again if code changed; a comment, or a merge that needed no hand, is no reason.`
+  if (![w.checked, w.covered].filter(Boolean).every((c) => hasCommit(s, c))) return `Wave ${w.n}'s final checks ran on ${w.checked}, which is gone from the repository, so what changed since cannot be listed. ${again}`
   const tip = tipOf(s, w)
   const files = changedSince(s, w, tip)
   if (!files.length) return null
-  return `Wave ${w.n}'s final checks ran on ${w.checked}, and ${listed(s, w, files, tip)} changed since. Run them again if code changed; a comment, or a merge that needed no hand, is no reason.`
+  return `Wave ${w.n}'s final checks ran on ${w.checked}, and ${listed(s, w, files, tip)} changed since. ${again}`
 }
 
 /** The files `tip` holds changes of that wave w's final checks did not run on, as sinceChecks says, code first: five documents named must not hide the one code file behind them. */

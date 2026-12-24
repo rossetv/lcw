@@ -684,6 +684,29 @@ test('a pass recorded on this machine meets a name, but not beside a GitHub chec
   await goes(await namedWave('Make Check; lint', ['make check', 'LINT']), 'NONE')
 })
 
+test('after any later change, the advice on running the checks again is what lcw merge will hold the wave to', async () => {
+  const t = await shipping(1)
+  await t.cli('set', 'sweep.prs=merged')
+  const checked = commit(t.wt, 'a.js', 'one\n')
+  commit(t.wt, 'backlog.md', 'a row closed\n')
+  const advice = async (names, ...step) => {
+    await t.cli('set', `sweep.checks=${names}`)
+    const r = await t.cli('wave', 'step', ...step)
+    assert.equal(r.code, 0, r.out)
+    return r.out
+  }
+  const needed = /lcw merge counts no pass.*run again those that run on this machine; .*GitHub runs.*lcw merge --wait/
+  for (const names of ['make check', 'GitHub; make check', '']) {
+    const said = await advice(names, 'final checks', '--at', checked)
+    assert.match(said, /backlog\.md changed since/)
+    assert.match(said, needed, names)
+    assert.doesNotMatch(said, /is no reason/, names)
+  }
+  for (const names of ['GitHub', 'none']) assert.match(await advice(names, 'final checks', '--at', checked), /backlog\.md changed since.*is no reason/, names)
+  t.edit((s) => { s.sweep.waves[0].checked = '0123456789012345678901234567890123456789' })
+  assert.match(await advice('make check', 'merging'), new RegExp(`gone from the repository.*${needed.source}`))
+})
+
 test('a name stands for every job GitHub shows of it, and all of them have to pass, whatever was recorded here', async () => {
   for (const passed of [undefined, ['Core tests']]) {
     const t = await namedWave('Core tests', passed)
@@ -1055,6 +1078,14 @@ test('every plain way of saying every check is taken as GitHub, so a check that 
   const t = await namedWave('Core tests; all checks', ['Core tests', 'all checks'])
   assert.equal(t.state().sweep.checks, 'Core tests; GitHub')
   await stops(t, shown({ unit: 'fail' }), /GitHub \(failed: unit\)/)
+})
+
+test('set says which names are taken for one check each, and what GitHub means, so that words meant as every check are put right', async () => {
+  const t = await shippedWaves()
+  const set = async (names) => (await t.cli('set', `sweep.checks=${names}`)).out
+  assert.match(await set('all checks must pass; GitHub; make check'), /one check each: "all checks must pass", "make check"\. GitHub means every check/)
+  assert.equal(t.state().sweep.checks, 'all checks must pass; GitHub; make check', 'recorded as said')
+  for (const names of ['GitHub', 'none', '']) assert.doesNotMatch(await set(names), /one check each/, names)
 })
 
 test('a wave shipped with no pull request on record is told the command that records one, which works', async () => {
