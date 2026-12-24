@@ -61,9 +61,9 @@ export function nudgeable(state: any): boolean
 export function stallNudges(agents: readonly CardAgent[] | undefined, nudged: Nudged | undefined, now: number, stalledMs?: number, againMs?: number):
   { due: (CardAgent & { times: number; why: 'still' | 'held' })[]; nudged: Nudged }
 export type Told = Record<string, 1>
-export function longNudges(agents: readonly CardAgent[] | undefined, told: Told | undefined, longMs?: number, stalledMs?: number):
-  { due: (CardAgent & { why: 'long' })[]; told: Told }
-export function stallPrompt(due: readonly (CardAgent & { times?: number; why?: 'still' | 'held' | 'long' })[], all: readonly CardAgent[] | undefined): string
+export function longNudges(agents: readonly CardAgent[] | undefined, told: Told | undefined, agreeing?: boolean, longMs?: number, stalledMs?: number):
+  { due: (CardAgent & { why: 'long' | 'unseen' })[]; told: Told }
+export function stallPrompt(due: readonly (CardAgent & { times?: number; why?: 'still' | 'held' | 'long' | 'unseen' })[], all: readonly CardAgent[] | undefined): string
 export type Idle = { since: number | null; told?: number; count: number }
 export type Sat = { run?: string; waves?: Record<string, { since: number; queued: boolean; told?: number; mark?: string; land?: string }>; last?: number; again?: number; idle?: Idle | null }
 export type SittingWave = { n: number; queued: boolean; stage: string; waits: string; ms: number; behind?: number[]; again: boolean }

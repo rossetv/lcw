@@ -817,7 +817,7 @@ async function pollAgents($: EngineInterface) {
     const was = S.nudged
     const stall = stallNudges(S.agents, S.nudged, now)
     S.nudged = stall.nudged
-    const long = longNudges(S.agents, S.told)
+    const long = longNudges(S.agents, S.told, ['Brainstorm', 'Charter'].includes(run.state.stage))
     S.told = long.told
     const due = [...stall.due, ...long.due]
     // Recorded before it is sent, since the next poll may come first; taken off the record later if it was not sent.
