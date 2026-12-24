@@ -100,7 +100,7 @@ test('the first message brings the others\' lines and the rules once, with their
   assert.match(said, /colleagues to know of, not a reason to join up or to wait/)
   assert.match(said, /name-other: its task, in the person's words there: "fix the flaky login test"; waits on the person for leave to use Bash/)
   assert.match(said, RULES)
-  assert.match(said, /before you change them \(`lcw line --files a,b`\).*about to land \(`lcw line --landing`\)/)
+  for (const command of ['lcw line --files a,b', 'lcw line --waits', 'lcw line --landing', 'lcw sessions']) assert.ok(said.includes(`\`${command}`), command)
   assert.doesNotMatch(said, /token-123|private matter|name-far/)
   assert.equal(await prompt(m, 'mine', repo), '', 'told once')
 
