@@ -171,28 +171,64 @@ test('the person\'s words go from the sessions longest still, leaving one row wi
   assert.equal(rows.includes('  “Luke was asked to tidy the whole of the thing”'), true)
 })
 
-test('only when one row for each does not fit are sessions counted away, no more than the room needs', () => {
-  const rows = nine(11)
-  assert.equal(rows.length, 11)
-  assert.match(rows.join('\n'), /Pia[^]*and \d more/)
-  assert.equal(rows.some((r) => r.includes('Omar') && r.includes('Wen')), true)
-})
-
 test('in a pane of few rows a waiting session is still named', () => {
   const rows = nine(4)
   assert.equal(rows.length, 4)
-  assert.match(rows.join('\n'), /Waits on you\n  Pia/)
-})
-
-test('goals are counted away before any session at work is', () => {
-  const lines = ['Luke', 'Ada', 'Kit'].map((name) => worker(name.toLowerCase(), name, 0))
-  const rows = text(draw(lines, { goals: [GOAL] }, COLS, 5))
-  assert.deepEqual(named(rows), ['Luke', 'Ada', 'Kit'])
-  assert.equal(rows.some((r) => r.startsWith('On one goal')), false)
+  assert.match(rows.join('\n'), /Waits on you: Pia/)
 })
 
 test('a goal names its members and speaker without the repository, except two who would then read the same', () => {
   const who = (members, speaker) => text(draw([], { goals: [{ title: 'login', members, speaker }] }, 100)).find((r) => r.startsWith('On one goal'))
   assert.equal(who(['Shop: Ada', 'App: Tom'], 'Shop: Ada'), 'On one goal: login   Ada, Tom · Ada speaks to you')
   assert.equal(who(['Shop: Ada', 'App: Ada', 'App: Tom'], 'App: Ada'), 'On one goal: login   Shop: Ada, App: Ada, Tom · App: Ada speaks to you')
+})
+
+const FOUR = [
+  line('luke', 'Shop: Luke', 'waits', { words: 'let people pay later', asks: { kind: 'question', text: 'which date?' } }),
+  line('mika', 'Shop: Mika', 'work', { words: login, files: { list: ['src/cart.js'], more: 0 } }),
+  line('ada', 'Shop: Ada', 'work', { words: login, files: { list: ['src/cart.js'], more: 0 } }),
+  line('noor', 'Blog: Noor', 'quiet'),
+]
+
+test('at any size a heading has an entry under it, nothing overflows and everyone is named', () => {
+  for (const [lines, goals] of [[FOUR, [GOAL]], [NINE, TWO]]) {
+    for (let cols = 60; cols <= 100; cols++) {
+      for (let max = 5; max <= 40; max++) {
+        const rows = text(draw(lines, { goals, me: 'mika' }, cols, max))
+        const where = `${lines.length} sessions at ${cols} by ${max}:\n${rows.join('\n')}`
+        assert.equal(rows.length <= max && rows.every((r) => len(r) <= cols), true, where)
+        rows.forEach((r, i) => {
+          if (/^\S (Waits on you|At work|Quiet)$/.test(r)) assert.match(rows[i + 1] ?? '', /^  (?!and \d)\S/, where)
+        })
+        for (const l of lines) assert.match(rows.join('\n'), new RegExp(`\\b${l.name.split(': ').pop()}\\b`), where)
+      }
+    }
+  }
+})
+
+test('a pane too low for one row each names each group on one line, asks the question and says what is left out', () => {
+  assert.deepEqual(text(draw(FOUR, { goals: [GOAL], me: 'mika' }, 76, 7)), [
+    spread('◆ Sessions', '4 open', 76),
+    '⚑ Waits on you: Luke',
+    '  asks: which date?',
+    '● At work: Mika (this tab), Ada',
+    '○ Quiet: Noor',
+    'On one goal: the new login   Ada, Tom · Ada speaks to you',
+    'More in a taller window',
+  ])
+  assert.equal(text(draw(FOUR, { goals: TWO, me: 'mika' }, 76, 6)).at(-1), '2 goals more: make the window taller')
+})
+
+test('more names than a low pane holds are wrapped, then counted, quiet ones first', () => {
+  const lines = Array.from({ length: 30 }, (_, i) => line(`s${i}`, `Session-${i}`, i ? (i < 20 ? 'work' : 'quiet') : 'waits'))
+  const rows = text(draw(lines, {}, 60, 5))
+  assert.equal(rows.length, 5)
+  assert.match(rows.join('\n'), /At work: Session-1,[^]*\n  Session-/)
+  assert.match(rows.join('\n'), /Quiet: Session-20 and 9 more/)
+})
+
+test('a list that dropped files or announcements says so where a row is left, and a whole one does not', () => {
+  const last = (max) => text(draw(FOUR, { goals: [GOAL], me: 'mika' }, 76, max)).at(-1)
+  assert.equal(last(12), 'More in a taller window')
+  assert.notEqual(last(40), 'More in a taller window')
 })
