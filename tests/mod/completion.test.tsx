@@ -258,3 +258,14 @@ for (const ending of [{}, { reason: 'error' }, { isAborted: true }, { agentId: '
     expect(w.prompts).toHaveLength(1)
   })
 }
+
+test('a build in Ship with a cloud job out is not asked to assess finishing until the job is closed', async ($, on) => {
+  const w = engine(on, { state: { cloud: [{ id: 'cse_1', what: 'Use the page once more', wave: null, hunt: false, at: NOW }] } })
+  await start($)
+  await end($)
+  await w.clock.advance(40000)
+  expect(w.prompts).toHaveLength(0)
+  w.set({ cloud: [] })
+  await w.clock.advance(40000)
+  expect(w.prompts).toHaveLength(1)
+})

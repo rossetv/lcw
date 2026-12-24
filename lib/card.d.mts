@@ -13,6 +13,8 @@ export interface AgentInput {
   movedAt?: number | null;
   wave?: number | null;         // the wave of a sweep it works for, where known: it is listed under that wave's lane
   held?: boolean;               // its turn has ended and it is still listed: not at work
+  hunt?: boolean;
+  cloud?: boolean; late?: boolean;   // a cloud job, and one open for an hour or more: no longer counted as at work
 }
 export interface AgentNode {
   id: string; desc: string; model: string; effort: string; tokens: number | null; spark: number[] | null; elapsed: string;
@@ -20,6 +22,8 @@ export interface AgentNode {
   chip: 'quiet' | 'stalled' | 'held' | null; expanded: boolean; kids: AgentNode[]; wave: number | null;
   /** Why a worker is not at work, said in its sparkline's place: it has reported and not ended, or it waits. */
   rest: 'reported' | 'waiting' | null;
+  /** A cloud job: it says so where the tokens stand, and a press opens nothing. */
+  cloud: boolean;
 }
 /** One open wave as its lane draws it: running, or shipped and waiting on its merge while the charter merges as it goes (then at Ship, step 'merging'). */
 export interface OpenWave {
@@ -105,6 +109,8 @@ export interface BuildInput {
 }
 
 export function buildView(input?: BuildInput): View;
+/** The run's cloud jobs (lcw cloud) as agents of the card. */
+export function cloudAgents(state: Record<string, any> | null | undefined, now: number): AgentInput[];
 /** The name a folded wave is kept under in ui.folded. */
 export function foldKey(runId: string | undefined, wave: number): string;
 /** The name a folded hunt round's lane is kept under in ui.folded. */
