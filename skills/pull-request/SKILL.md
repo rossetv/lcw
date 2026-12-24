@@ -1,6 +1,6 @@
 ---
 name: pull-request
-description: How to write a pull request, one that ends an LCW run or one for a small change - What, Why, How and Scope, in that order, each short, with pictures that mark what is new and play how it works, and nothing private in any of it. Load before writing or changing any pull request's title or text, in an LCW run or not.
+description: How to write a pull request, one that ends an LCW run or one for a small change - What, Why, How and Scope, in that order, each short, with pictures that mark what is new and play how it works, and nothing private in any of it. Load before pushing a branch for a pull request, opening one, or changing its title or text, in an LCW run or not.
 user-invocable: false
 ---
 
@@ -15,7 +15,7 @@ The human comes back to this page after hours away. It has to convince them of f
 | Does it look the way I wanted? | the What picture |
 | Does it behave correctly? | the How picture |
 
-Nobody reviews the code from this page: Review has done that. And a noisy page is not read at all. So keep a line, or a part of a picture, only if it helps them answer one of the four. They should have their answers in a minute, and mostly from the pictures.
+Nobody reviews the code from this page: in a run, Review has done that. And a noisy page is not read at all. So keep a line, or a part of a picture, only if it helps them answer one of the four. They should have their answers in a minute, and mostly from the pictures.
 
 ## The title
 
@@ -25,9 +25,9 @@ One clause that names the main change, in the run's commit convention, short eno
 
 A pull request is published the moment it is opened. In a public repository anyone can read it, and an edit keeps the old text in its history; a private repository may become public one day. The session's start says which this one is; where it is unknown, treat it as public.
 
-So before you open it, and again before each later edit, comment or picture, read all that goes out: the title, the text, every picture and its alt text, the branch's name, the commit messages, and the change itself (`git diff <base>...HEAD`), its tests, fixtures and captures included. Look for:
+So before the first push, and again before each later push, edit, comment or picture, read all that goes out: the title, the text, every picture and its alt text, the branch's name, the commit messages, and the change itself (`git diff <base>...HEAD`), its tests, fixtures and captures included. Look for:
 
-- **The person's own:** names, emails, phone numbers, addresses, accounts and ids, real amounts, orders, documents, messages and dates, what they own, watch or buy, and what they said in the conversation.
+- **The person's own:** names, emails, phone numbers, addresses, accounts and ids, real amounts, orders, documents, messages and dates, what they own, watch or buy, and what they told you about themselves or other people. The goals and reasons they gave for the change are what the page is for, in words that fit a stranger.
 - **Their machines and services:** host names, IPs, local paths, private domains and links, other repositories of theirs, and how their network or servers are laid out.
 - **Secrets:** a token, a key, a password, a cookie. Never in any repository, private ones too.
 - **A real case behind the change.** "Fails for a list with no owner", never whose list it was. A screenshot or a log is the usual way real data gets out: capture made-up data instead of covering up the real.
@@ -107,7 +107,7 @@ The worker saves each picture as one SVG file in the run folder's `artifacts/`, 
 
 - at most 830 wide, with no text under 12px at that width;
 - its own background, GitHub's greys and one blue in a light and a dark palette inside the file (`prefers-color-scheme`), and the system's fonts, because GitHub shows it as an image that takes neither the page's colours nor its fonts;
-- real content from this change, never placeholders;
+- the real names and wording of this change, never placeholders, with made-up data in them, never a real person's;
 - passing the visuals skill's check, which from this skill's folder is `node ../visuals/picture.mjs check <file.svg>`.
 
 Then look at the PNGs once yourself, and run that check yourself. A picture passes when the check finds nothing to fix, it shows what your brief said, and a person would get it at a glance. If one does not, send it back once and say what is wrong. A picture that fails the check never goes in the pull request.

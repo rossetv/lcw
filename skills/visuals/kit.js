@@ -14,9 +14,17 @@
 //   enter(second, () => { ... })                    what the function draws comes in at that second
 //   during(from, to, () => { ... })                 what it draws is seen only between the two
 //   finish(height, 'what the picture shows, for a reader who cannot see it')
+//   put('<svg markup>')                             anything else, drawn by hand
+//
+// Colours: grey blue orange purple green yellow pink teal red; for text also ink, quiet and white.
+// Fonts: title sub head bold text small label code file. Icons: person claude robot chat page folder list hammer pen eye
+// search check cross question clock bell send gauge switches lock shield globe phone terminal blocks database image merge.
+// Classes for put(), right in light and dark: card (a white box), tint-blue (a tinted one), solid-blue (a full fill),
+// l-blue (a line's colour), line (a thin grey line), dash, f-small with c-ink, c-quiet or c-blue (a text).
 //
 // The picture is 830 wide. The loop's length is worked out from what plays in it. At its start, and for a reader who
-// asked for less motion, everything is there and still.
+// asked for less motion, everything but what during() draws is there and still. The check does not see what during()
+// draws, so look at a moment inside it.
 
 const WIDTH = 830, REST = 1.5, FADE = 0.4
 const SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'
@@ -81,7 +89,7 @@ const known = (table, name, what) => (name in table ? name : stop(`no ${what} "$
 
 // ---- layers: the still picture, what plays over it, and the labels in borders, which nothing may strike through
 const still = [], playing = [], labels = []
-let layer = still, clock = REST + 0.5, longest = 0, heading = null
+let lowest = 0, layer = still, clock = REST + 0.5, longest = 0, heading = null
 const keyframes = [], corners = new Map(), told = []
 const put = (s) => layer.push(s)
 function on(which, draw) { const before = layer; layer = which; draw(); layer = before }
@@ -113,15 +121,19 @@ function wrap(s, font, room) {
 }
 const ink = (color) => (['ink', 'quiet', 'white'].includes(color) ? color : known(COLORS, color, 'color'))
 function line(x, y, s, font = 'text', color = 'ink', anchor = 'start') {
+  lowest = Math.max(lowest, y + 4)
   put(`<text x="${round(x)}" y="${round(y)}"${anchor === 'start' ? '' : ` text-anchor="${anchor}"`} textLength="${round(measure(s, font))}" class="f-${font} c-${ink(color)}">${escaped(s)}</text>`)
 }
-const leading = (font) => FONTS[font][1] + 4.5
+const leading = (font) => FONTS[known(FONTS, font, 'font')][1] + 4.5
 function note(x, y, s, { width, font = 'small', color = 'quiet', anchor } = {}) {
   (width ? wrap(s, font, width) : [s]).forEach((l, i) => line(x, y + i * leading(font), l, font, color, anchor))
 }
 
 // ---- shapes
-const rect = (x, y, w, h, r, cls) => put(`<rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(h)}" rx="${r}" class="${cls}"/>`)
+function rect(x, y, w, h, r, cls) {
+  lowest = Math.max(lowest, y + h)
+  put(`<rect x="${round(x)}" y="${round(y)}" width="${round(w)}" height="${round(h)}" rx="${r}" class="${cls}"/>`)
+}
 const icon = (x, y, size, name, color) => put(`<g transform="translate(${round(x)} ${round(y)}) scale(${+(size / 24).toFixed(3)})" class="icon s-${ink(color)}">${ICONS[known(ICONS, name, 'icon')]}</g>`)
 function tile(x, y, size, name, color) {
   put(`<rect x="${round(x)}" y="${round(y)}" width="${size}" height="${size}" rx="${round(size * 0.28)}" class="solid-${known(COLORS, color, 'color')}"/>`)
@@ -147,7 +159,8 @@ function panel([x, y, w, h], label, { color = 'grey', num, tint = 'grey' } = {})
   rect(x, y, w, h, 14, `tint-${known(COLORS, tint, 'color')}`)
   inBorder(x + 16, y, label, known(COLORS, color, 'color'), { num })
 }
-function node([x, y, w, h], { icon: name, color = 'grey', title: head, text = '', tint, dash, mono, mark }) {
+function node([x, y, w, h], { icon: name, color = 'grey', title: head, text = '', tint, dash, mono, mark } = {}) {
+  if (!head) stop('a node needs a title')
   if (mark && mark !== 'new' && mark !== 'changed') stop(`mark is 'new' or 'changed', not "${mark}"`)
   const fill = mark === 'new' ? 'tint-blue marked' : mark ? 'card marked' : tint ? `tint-${known(COLORS, color, 'color')}` : 'card'
   box([x, y, w, h], dash ? `${fill} dash` : fill)
@@ -169,7 +182,7 @@ function chip(x, y, name, { icon: shape = 'page', color = 'yellow' } = {}) {
   line(x + 26, y + 16.2, name, 'file', color)
   return w
 }
-function bubble(side, x, y, words, { icon: name = 'person', color = 'blue' } = {}) {
+function bubble(side, x, y, words, { icon: name = 'person', color = 'grey' } = {}) {
   const w = measure(words, 'text') * 1.12 + 28, left = side === 'left' ? x + 34 : x - 34 - w
   tile(side === 'left' ? x : x - 26, y + 3, 26, name, color)
   rect(left, y, w, 32, 12, `tint-${color}`)
@@ -209,16 +222,22 @@ function arrow(points, { label, at, side = 'right', dash, both } = {}) {
 // ---- motion: every animation has the loop's length and no delay; a time is written as a share of the loop at the end
 const when = (t) => { longest = Math.max(longest, t); return `«${round(t * 100) / 100}»` }
 function moving(frames) { let i = keyframes.indexOf(frames); if (i < 0) i = keyframes.push(frames) - 1; return `k${i}` }
+/** What draw() draws, in a group that plays; the labels it sets into borders go in a group of their own that plays alike. */
+function group(open, draw) {
+  const before = labels.length
+  put(open)
+  draw()
+  put('</g>')
+  if (layer === labels) return
+  const own = labels.splice(before)
+  if (own.length) labels.push(open, ...own, '</g>')
+}
 function enter(t, draw, from = 'translateY(6px)') {
   if (t < REST + 2 * FADE) stop(`the picture stands still for its first ${REST + 2 * FADE} seconds: enter later than ${t}`)
-  put(`<g class="play" style="animation-name:${moving(`0%,${when(REST)}{opacity:1;transform:none}${when(REST + FADE)}{opacity:0;transform:none}${when(REST + FADE + 0.05)},${when(t)}{opacity:0;transform:${from}}${when(t + FADE)},100%{opacity:1;transform:none}`)}">`)
-  draw()
-  put('</g>')
+  group(`<g class="play" style="animation-name:${moving(`0%,${when(REST)}{opacity:1;transform:none}${when(REST + FADE)}{opacity:0;transform:none}${when(REST + FADE + 0.05)},${when(t)}{opacity:0;transform:${from}}${when(t + FADE)},100%{opacity:1;transform:none}`)}">`, draw)
 }
 function during(a, b, draw) {
-  put(`<g class="play off" style="animation-name:${moving(`0%,${when(a)}{opacity:0}${when(a + 0.2)},${when(b - 0.2)}{opacity:1}${when(b)},100%{opacity:0}`)}">`)
-  draw()
-  put('</g>')
+  group(`<g class="play off" style="animation-name:${moving(`0%,${when(a)}{opacity:0}${when(a + 0.2)},${when(b - 0.2)}{opacity:1}${when(b)},100%{opacity:0}`)}">`, draw)
 }
 function light([x, y, w, h], color, a, b) {
   const r = corners.get([x, y, w, h].join())
@@ -258,6 +277,7 @@ function story(caption, color, steps) {
   clock += 0.1
 }
 function title(words, sub) {
+  if (!words || !sub) stop('title takes two texts: the title, and the line under it')
   if (measure(words, 'title') > (WIDTH - 48) * 0.9 || measure(sub, 'sub') > (WIDTH - 48) * 0.9) stop('the title, or the line under it, is too long')
   heading = { words, sub }
 }
@@ -277,6 +297,8 @@ function css() {
 }
 function finish(height, shows) {
   if (!heading) stop('a picture needs title(words, line)')
+  if (!shows) stop('finish takes the height, and what the picture shows')
+  if (lowest + 12 > height) stop(`the picture needs to be ${Math.ceil(lowest + 12)} tall or more, and is ${height}`)
   line(24, 40, heading.words, 'title')
   if (told.length) {
     const from = told[0][0] - 0.25, to = told.at(-1)[1]
@@ -289,4 +311,9 @@ function finish(height, shows) {
   left.id = 'picture'
   left.textContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${escaped(shows)}"><style>${css()}</style>\n<rect x=".5" y=".5" width="${WIDTH - 1}" height="${height - 1}" rx="14" class="page"/>\n${[...still, ...playing, ...labels].join('\n')}\n</svg>\n`
   document.documentElement.append(left)
+}
+
+// A browser hides what went wrong inside a file it loaded, so each function tells it itself.
+for (const f of [title, panel, node, arrow, bubble, chip, note, story, enter, during, finish]) {
+  globalThis[f.name] = (...given) => { try { return f(...given) } catch (e) { report(`${f.name}(): ${e.message}`); throw e } }
 }

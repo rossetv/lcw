@@ -75,3 +75,12 @@ test('a mistake in a page drawn with the kit is told, and no picture is written'
   assert.match(r.stdout + r.stderr, /no icon "nope"/)
   assert.ok(!fs.existsSync(r.file))
 })
+
+test('a label set into a border comes in with its box, never before it', { skip: browserless }, () => {
+  const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); enter(3, () => node([24, 90, 200, 60], { mark: 'new', title: 'x' })); finish(180, 'x')</script></body>`)
+  assert.equal(r.status, 0, r.stderr)
+  const svg = fs.readFileSync(r.file, 'utf8')
+  const [box, label] = [/class="tint-blue marked"/, />new</].map((what) => [...svg.slice(0, svg.search(what)).matchAll(/<g class="play" style="([^"]+)"/g)].at(-1)[1])
+  assert.equal(label, box)
+  assert.equal(svg.match(/<g /g).length, svg.match(/<\/g>/g).length)
+})

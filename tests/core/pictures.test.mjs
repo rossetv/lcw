@@ -101,6 +101,18 @@ test('with no run, pictures go out from the folder lcw runs in, named after its 
   assert.match(wave.out, /No LCW run/)
 })
 
+test('a run in another repository never gets the pictures of the one lcw runs in', async () => {
+  const t = await begin('pics')
+  const theirs = pictureKit(t)
+  const repo = makeRepo()
+  const k = pictureKit({ repo })
+  const r = await cli(['pictures', k.file], { home: t.home, cwd: repo, session: 's1' })
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /note: pushed to the repository you are in/)
+  assert.equal(k.pushed().length, 1)
+  assert.deepEqual(theirs.pushed(), [])
+})
+
 const keygen = spawnSync('ssh-keygen', ['-?']).error ? 'this machine has no ssh-keygen' : false
 test('the pictures\' commit is signed where the repository signs its commits, and nothing is pushed when signing fails', { skip: keygen }, async () => {
   const t = await begin('pics')

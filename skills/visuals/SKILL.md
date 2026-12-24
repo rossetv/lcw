@@ -22,7 +22,7 @@ Whenever the human would otherwise have to imagine it. Draw it before you ask th
 
 One picture per question. Keep it and update it as the intent moves, so the human has one link and not five. A picture has to earn its place: do not draw what one sentence says as well.
 
-Who draws: in the brainstorm, the session that is talking with the human. For a document or the pull request, a worker draws from a brief that says exactly what the picture must show. A picture drawn with no such brief shows the wrong thing well. Probes can fetch the facts a picture needs.
+Who draws: in the brainstorm, the session that is talking with the human. In a run, for a document or the pull request, a worker draws from a brief that says exactly what the picture must show. A picture drawn with no such brief shows the wrong thing well. Probes can fetch the facts a picture needs.
 
 ## A first look comes first
 
@@ -117,7 +117,7 @@ A diagram for a document or a pull request has one look. It is never for a first
 - **A scene where there is one.** Real things said, as bubbles; a real basket, card or bill filling up; a night with its moon. A flow of boxes is for what has no scene.
 - **Named stories play in it**, as "Make it play" says.
 
-`kit.js`, in this skill's folder, draws all of this: it measures and wraps the text, sizes the loop, and holds both palettes and the still picture. Its first lines list every function. A picture is a page like this one, built and checked with the tool:
+`kit.js`, in this skill's folder, draws all of this: it measures and wraps the text, sizes the loop, and holds both palettes and the still picture. Its first lines list every function, colour, icon and class. A picture is a page like this one, built and checked with the tool:
 
 ```html
 <!doctype html><meta charset="utf-8"><body><script src="<this skill's folder>/kit.js"></script><script>
@@ -133,7 +133,7 @@ finish(190, 'A scan is read and filed in the archive')
 </script></body>
 ```
 
-`node <this skill's folder>/picture.mjs build <page.html> <file.svg>` says what is wrong when the page has a mistake. Draw what the kit has no function for (a basket, a phone) as SVG with `put('...')`.
+`node <this skill's folder>/picture.mjs build <page.html> <file.svg>` says what is wrong when the page has a mistake. Draw what the kit has no function for (a basket, a phone) as SVG with `put('...')`, coloured by the kit's classes so that it is right in the dark too.
 
 ## Nothing out of place
 
@@ -172,7 +172,7 @@ They sit on a GitHub page and a human judges the change from them, so they diffe
 | a box's border | `#d1d9e0` | `#3d444d` |
 | text, and quiet text | `#1f2328`, `#59636e` | `#f0f6fc`, `#9198a1` |
 | lines and arrows | `#6e7781` | `#7d8590` |
-| blue, and its tint | `#0969da`, `#ddf4ff` | `#4493f8`, `#121d2f` |
+| blue, and its tint | `#0969da`, `#ddf4ff` | `#1f6feb` (as text `#79c0ff`), `#121d2f` |
 | a failure | `#cf222e` | `#f85149` |
 
 **Blue means this change touched it**, and nothing else. What the change adds has the tint as its fill, a blue border and a small "new" label set into that border. What it alters has a blue border, the plain fill and a "changed" label. What was already there is grey with no label, so the human sees at once what there is to judge. In the kit that is `mark: 'new'` or `mark: 'changed'` on a node, and grey for every other node, with grey as the colour of a step that lights one up. The actors' colours are for documents: here they would hide what is new. The icons, the stories and the lines that draw themselves are the same. In a mock of a screen, the product's own colours stay as they are.
@@ -199,4 +199,4 @@ These hold for every picture. For a local page they are all you have, so follow 
 
 ## After they approve
 
-An approved picture is part of the intent. Write the approval in brainstorm.md with the name of its file or folder, since what no record names may be cleared once the run is over, and keep the approved version unchanged in `artifacts/`; if it changes later, say so there. An approved mock, terminal transcript or table of answers is an approved example, and Review compares the build with it, so also save each approved state on its own, named after it: a PNG rendered as the section above says for a mock (`<example>-<state>.png`), a text file for a transcript, a Markdown table for a table of answers. Each must show exactly what was approved. The spec then says in words what the picture shows and names its file, because the blind reviewer sees only the spec's text.
+An approved picture is part of the intent. In a run, write the approval in brainstorm.md with the name of its file or folder, since what no record names may be cleared once the run is over, and keep the approved version unchanged in `artifacts/`; if it changes later, say so there. An approved mock, terminal transcript or table of answers is an approved example, and Review compares the build with it, so also save each approved state on its own, named after it: a PNG rendered as the section above says for a mock (`<example>-<state>.png`), a text file for a transcript, a Markdown table for a table of answers. Each must show exactly what was approved. The spec then says in words what the picture shows and names its file, because the blind reviewer sees only the spec's text.

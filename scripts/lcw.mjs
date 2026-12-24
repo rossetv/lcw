@@ -581,6 +581,11 @@ function pushPictures(root, from, name) {
   git(from, 'push', '-q', 'origin', `${commit}:refs/lcw/pictures/${name}-${commit.slice(0, 12)}`)
   return { names, urls: names.map((n) => `https://github.com/${repo}/raw/${commit}/${encodeURIComponent(n)}`) }
 }
+/** Whether cwd is in a git repository other than the one at root. */
+function inOtherRepo(root) {
+  try { git(cwd, 'rev-parse', '--show-toplevel') } catch { return false }
+  return fs.realpathSync(mainCheckout(cwd)) !== fs.realpathSync(mainCheckout(root))
+}
 const topLevel = () => { try { return git(cwd, 'rev-parse', '--show-toplevel') } catch { return fail('lcw pictures runs inside a git repository. Nothing was pushed.') } }
 const currentBranch = () => git(topLevel(), 'branch', '--show-current') || 'a-small-change'
 
@@ -1229,9 +1234,15 @@ const commands = {
   // It goes out from the worktree of the run, or of the wave: a pre-push hook judges the files of the tree it runs in.
   // With no run, the pictures are for a small change's pull request, and go out from the folder lcw runs in.
   pictures() {
-    const run = flags.wave !== undefined ? need() : held || findRun({ sessionId, cwd })
+    const mine = held || findRun({ sessionId, cwd })
+    // a run elsewhere is not this change's: its repository may be public and this one private
+    const elsewhere = mine && inOtherRepo(mine.state.repoRoot)
+    const run = flags.wave !== undefined ? need() : elsewhere ? null : mine
     if (!rest.length) fail('Usage: lcw pictures <file>... [--wave <n>]')
-    if (!run) return out(...pushPictures(topLevel(), topLevel(), currentBranch()).urls)
+    if (!run) {
+      const { urls } = pushPictures(topLevel(), topLevel(), currentBranch())
+      return out(...urls, ...(elsewhere ? [`note: pushed to the repository you are in, not to that of the run ${mine.state.name}`] : []))
+    }
     const s = run.state
     const root = s.repoRoot
     // the pictures of one pull request for the whole sweep: its work is what has landed, in the last wave to ship
