@@ -171,7 +171,7 @@ test('a wave marked shipped from Build with no final checks goes ahead, says so,
   const r = await t.cli('wave', 'shipped')
   assert.equal(r.code, 0, r.out)
   assert.deepEqual([t.wave().status, t.wave().stage, t.wave().unchecked], ['shipped', 'Build', 'none'])
-  for (const said of [/ships in Ship; wave 1 is in Build/, /no final checks are on record for wave 1\. .*run them first/, /has had no review round/]) {
+  for (const said of [/ships in Ship; wave 1 is in Build/, /no final checks are on record for wave 1\. Nothing else tests this code/, /has had no review round/]) {
     assert.match(r.out, said)
     assert.match(t.ledger(), said)
   }
