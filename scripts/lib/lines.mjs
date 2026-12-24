@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { activityFile, idName, sessionFile } from '../../lib/key.mjs'
+import { activityFile, idName, runPaths, sessionFile } from '../../lib/key.mjs'
 import { openWaves, workOf } from '../../lib/banner.mjs'
 import { projectName } from './names.mjs'
 import { scrub } from './outside-file.mjs'
@@ -12,7 +12,7 @@ import { saysNothing } from './peers.mjs'
 import { open } from './runs.mjs'
 import { menuOpen } from './session-record.mjs'
 import { claudeStarts, envSession, folders, liveSessions, marksOf, owners, processes, psEnvironments, runFolders } from './share.mjs'
-import { home, readJson, removeFile, writeJson } from './store.mjs'
+import { home, loadState, readJson, readText, removeFile, writeJson } from './store.mjs'
 import { added, eachLine, PASTES, saidOn } from './transcript.mjs'
 
 const MIN = 60_000
@@ -64,6 +64,12 @@ function placeOf(dir) {
     }
     if (at === path.dirname(at)) return { checkout: dir, repo: null }
   }
+}
+
+/** The branch a linked worktree has checked out, read without git. */
+function headOf(tree) {
+  const gitDir = /^gitdir: (.*)$/m.exec(readText(`${tree}/.git`) ?? '')?.[1]
+  return gitDir ? /^ref: refs\/heads\/(.+)$/m.exec(readText(`${path.resolve(tree, gitDir)}/HEAD`) ?? '')?.[1] : undefined
 }
 
 // ---- transcripts
@@ -234,7 +240,7 @@ function mainRefs(repo) {
   return refsSeen.get(repo)
 }
 
-/** Of the files, each { rel, tree }, those whose present content is nowhere in the main branch's history of that path. */
+/** Of the files, each { rel, tree } or { rel, ref } for one read from a branch, those whose present content is nowhere in the main branch's history of that path. */
 function unlanded(repo, files) {
   const refs = files.length ? mainRefs(repo) : []
   if (!refs.length) return files
@@ -248,21 +254,33 @@ function unlanded(repo, files) {
       if (meta) seen.set(tokens[i + 1], (seen.get(tokens[i + 1]) ?? new Set()).add(meta[1]))
     }
   }
-  const isFile = (f) => fs.statSync(`${f.tree}/${f.rel}`, { throwIfNoEntry: false })?.isFile()
+  const isFile = (f) => f.tree && fs.statSync(`${f.tree}/${f.rel}`, { throwIfNoEntry: false })?.isFile()
   const landed = new Set()
   for (const [tree, here] of byTree(files.filter(isFile))) {
     const hashes = git(tree, ['hash-object', '--stdin-paths'], here.map((f) => `${f.rel}\n`).join('')).split('\n')
     here.forEach((f, i) => { if (seen.get(f.rel)?.has(hashes[i])) landed.add(f) })
   }
   // a file that is gone has landed once the main branch has it no longer either
-  const gone = files.filter((f) => !fs.existsSync(`${f.tree}/${f.rel}`))
-  if (gone.length) {
+  const asked = files.filter((f) => f.ref || !fs.existsSync(`${f.tree}/${f.rel}`))
+  if (asked.length) {
     // what was last fetched is newer than a local branch nobody pulled
     const tip = refs.find((r) => r.startsWith('refs/remotes/')) ?? refs[0]
-    const found = git(repo, ['cat-file', '--batch-check'], gone.map((f) => `${tip}:${f.rel}\n`).join('')).split('\n')
-    gone.forEach((f, i) => { if (found[i].endsWith(' missing')) landed.add(f) })
+    const found = git(repo, ['cat-file', '--batch-check'], asked.map((f) => `${tip}:${f.rel}\n${f.ref ?? tip}:${f.rel}\n`).join('')).split('\n')
+    asked.forEach((f, i) => {
+      const [onMain, here] = [found[2 * i], found[2 * i + 1]]
+      if (here.endsWith(' missing') ? onMain.endsWith(' missing') : f.ref && seen.get(f.rel)?.has(here.split(' ')[0])) landed.add(f)
+    })
   }
   return files.filter((f) => !landed.has(f))
+}
+
+/** The files of the commits `tip` has that the main branch lacks; after a `base`, only what is not a merge's or below it. */
+function committedIn(cwd, tip, base, refs, paths) {
+  const its = base ? ['--first-parent', '--no-merges', '--ignore-missing'] : []
+  const not = [...(base ? [base] : []), ...refs]
+  if (!not.length) return []
+  const log = ['--literal-pathspecs', 'log', ...its, tip, '--not', ...not, '--no-renames', '--full-history', '--format=', '--name-only', '-z', ...paths]
+  return git(cwd, log).split('\0').map((l) => l.replace(/^\n+/, '')).filter(Boolean)
 }
 
 /**
@@ -273,11 +291,32 @@ function changedIn(tree, repo, only, base) {
   const refs = mainRefs(repo)
   const paths = only ? ['--', only] : []
   const dirty = git(tree, ['--literal-pathspecs', 'status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', ...paths]).split('\0').filter(Boolean).map((l) => l.slice(3))
-  const its = base ? ['--first-parent', '--no-merges', '--ignore-missing'] : []
-  const not = [...(base ? [base] : []), ...refs]
-  const log = ['--literal-pathspecs', 'log', ...its, 'HEAD', '--not', ...not, '--no-renames', '--full-history', '--format=', '--name-only', '-z', ...paths]
-  const committed = not.length && !(only && dirty.length) ? git(tree, log).split('\0').map((l) => l.replace(/^\n+/, '')).filter(Boolean) : []
+  const committed = only && dirty.length ? [] : committedIn(tree, 'HEAD', base, refs, paths)
   return [...new Set([...dirty, ...committed])].map((rel) => ({ rel, tree }))
+}
+
+/**
+ * What the session's branches with no worktree left hold that the main branch lacks, each { rel, ref }. A run's branch,
+ * the one with a base, is all its session's; of another only what the session edited.
+ */
+function branchFiles(s, standing, only) {
+  const { repo } = s
+  const edits = Object.keys(s.kept.edits)
+  const edited = (rel) => edits.some((file) => file.endsWith(`/${rel}`))
+  const wanted = Object.entries(s.kept.branches ?? {}).filter(([name, base]) => !standing.has(name) && (base || !only || edited(only)))
+  if (!repo || !wanted.length) return []
+  const found = git(repo, ['for-each-ref', '--format=%(refname)%00%(upstream:track)%00%(worktreepath)',
+    ...wanted.flatMap(([name]) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`])])
+  const refs = new Map(found.split('\n').filter(Boolean).map((l) => l.split('\0')).map(([ref, track, tree]) => [ref, { track, tree }]))
+  return wanted.flatMap(([name, base]) => {
+    const local = refs.get(`refs/heads/${name}`)
+    // pushed and then gone from the remote is done with; one in another worktree is read there, if it is this session's
+    if (local && (local.track === '[gone]' || (local.tree && local.tree !== repo && fs.existsSync(`${local.tree}/.git`)))) return []
+    const ref = local ? `refs/heads/${name}` : `refs/remotes/origin/${name}`
+    if (!local && !refs.has(ref)) return []
+    const files = committedIn(repo, ref, base, mainRefs(repo), only ? ['--', only] : [])
+    return files.filter((rel) => base || edited(rel)).map((rel) => ({ rel, ref }))
+  })
 }
 
 /** The recorded edits as files of the repository, newest first; those of another one, or ignored, are left out. */
@@ -309,13 +348,35 @@ function filesOf(s, shared, only) {
   const trees = repo ? [...new Set(worktrees)].filter((t) => t && fs.existsSync(`${t}/.git`) && !shared(t)) : []
   const all = editedFiles(s.kept.edits, repo, s.cwd, trees, only)
   for (const tree of trees) all.push(...changedIn(tree, repo, only, bases.get(tree)))
+  const gone = branchFiles(s, new Set(trees.map(headOf)), only)
+  all.push(...gone)
   const left = [...new Set((repo ? unlanded(repo, all) : all).map((f) => f.rel))]
-  return { left, from: trees.length ? 'git' : 'edits' }
+  return { left, from: trees.length || gone.length ? 'git' : 'edits' }
+}
+
+/**
+ * Remembers the branches the session's work is on, by name with the commit a run started it from, since the worktree
+ * and the run's binding may both be gone while the branch still waits to be merged.
+ */
+function remember(s) {
+  if (!s.repo) return
+  const branches = (s.kept.branches ??= {})
+  for (const dir of s.runDirs) {
+    const state = loadState(runPaths(dir))
+    if (!state || !s.ids.includes(state.driver) || state.repoRoot !== s.repo) continue
+    for (const { branch, base } of [state, ...(state.sweep?.waves ?? [])]) if (branch && base) branches[branch] = base
+  }
+  for (const dir of new Set(Object.keys(s.kept.edits).map((file) => path.dirname(file)))) {
+    const at = placeOf(dir)
+    const branch = at.repo === s.repo && at.checkout !== at.repo && headOf(at.checkout)
+    if (branch) branches[branch] ??= null
+  }
 }
 
 /** The edits of a session's agents are in transcripts of their own. */
 function readAgents(s, deadline) {
   if (s.transcript) for (const { file } of agentFiles(s.transcript)) readNew(s.kept, file, false, deadline)
+  remember(s)
   save(s)
 }
 
@@ -413,6 +474,7 @@ function look(s, deadline, full) {
   const saved = readJson(posFile(s.id))
   // a read cut short by the budget is done again by a caller that has all the time it needs
   if (saved?.read && saved.edits && !(saved.partial && full)) s.kept = saved
+  else if (saved?.branches) s.kept.branches = saved.branches
   s.saved = saved ? JSON.stringify(saved) : ''
   s.transcript = transcriptOf(s.current, s.ids)
   if (s.transcript) readNew(s.kept, s.transcript, true, deadline)
@@ -426,6 +488,7 @@ function look(s, deadline, full) {
   const place = s.cwd ? placeOf(s.cwd) : { checkout: null, repo: null }
   s.checkout = place.checkout
   s.repo = repo ?? place.repo
+  remember(s)
   save(s)
 }
 

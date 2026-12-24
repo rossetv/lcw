@@ -424,3 +424,58 @@ test('a permission box never shows a call that was answered, although a later ro
   write(name, { ...JSON.parse(fs.readFileSync(name, 'utf8')), ...record })
   assert.deepEqual(only().asks, { kind: 'permission', text: 'touch demo.flag', tool: 'Bash' })
 })
+
+const commit = (cwd, name) => {
+  fs.writeFileSync(`${cwd}/${name}`, `${name}\n`)
+  git(cwd, 'add', name)
+  git(cwd, 'commit', '-qm', name)
+}
+
+test('files stay on the line after their worktree is removed, until their branch is merged or gone', () => {
+  machine()
+  const repo = makeRepo()
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  session('s1', repo, { rows: [edit(tree, 'cart.txt', 1)] })
+  commit(tree, 'cart.txt')
+  commit(tree, 'unedited.txt')
+  const files = () => only({ want: ['files'] }).files.list
+  only()
+  git(repo, 'worktree', 'remove', tree)
+  assert.deepEqual(files(), ['cart.txt'])
+  assert.equal(whoHolds('cart.txt', { lines: [only()] }).holders.length, 1)
+
+  git(repo, 'update-ref', 'refs/remotes/origin/side', 'side')
+  git(repo, 'branch', '-qD', 'side')
+  assert.deepEqual(files(), ['cart.txt'])
+
+  git(repo, 'merge', '-q', '--squash', 'origin/side')
+  git(repo, 'commit', '-qm', 'squashed')
+  assert.deepEqual(files(), [])
+  git(repo, 'reset', '-q', '--hard', 'HEAD~1')
+  assert.deepEqual(files(), ['cart.txt'])
+  git(repo, 'merge', '-q', '--no-ff', '-m', 'merged', 'origin/side')
+  assert.deepEqual(files(), [])
+  git(repo, 'reset', '-q', '--hard', 'HEAD~1')
+  git(repo, 'update-ref', '-d', 'refs/remotes/origin/side')
+  assert.deepEqual(files(), [])
+})
+
+test('a finished run keeps its whole branch on the line, stacked as it was, though its worktree and local branch are gone', () => {
+  const root = machine()
+  const repo = makeRepo()
+  git(repo, 'checkout', '-qb', 'lower')
+  commit(repo, 'lower.txt')
+  const base = git(repo, 'rev-parse', 'HEAD').trim()
+  git(repo, 'checkout', '-q', '-')
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'upper', tree, base)
+  commit(tree, 'own.txt')
+  git(repo, 'worktree', 'remove', tree)
+  git(repo, 'update-ref', 'refs/remotes/origin/upper', 'upper')
+  git(repo, 'branch', '-qD', 'upper')
+  const runDir = `${root}/lcw/repos/r/runs/one`
+  write(`${runDir}/state.json`, { driver: 's1', repoRoot: repo, stage: 'Ship', status: 'finished', tasks: [], branch: 'upper', base })
+  session('s1', repo, { lcw: { runDir } })
+  assert.deepEqual(only({ want: ['files'] }).files.list, ['own.txt'])
+})
