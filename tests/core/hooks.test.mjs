@@ -696,7 +696,7 @@ test('session start on a per-token sign-in states the mark in dollars, asks for 
   const repo = makeRepo()
   const out = await startNote(home, repo, { ...KEY, CLAUDE_CONFIG_DIR: installedConfig() })
   assert.match(out, /billed per token/)
-  assert.ok(out.includes('A spend command, set with lcw spend-command, can supply the 7-day figure; set, change or turn it off only on the user\'s explicit words, as with the mark.'), 'the spend command clause')
+  assert.ok(out.includes('lcw spend-command sets a command for the 7-day figure; set, change or turn it off only on their explicit words, as with the mark.'), 'the spend command clause')
   assert.ok(out.includes('$3,000 (75% of the $4,000 weekly cap, assumed)'), 'the mark in dollars')
   assert.ok(out.includes('an LCW banner above the prompt asks them. When they say "Set my weekly cap for LCW."'), 'the banner asks; Claude takes the figure')
   assert.ok(out.includes('When they say "Set up my LCW spend check."'), 'and the spend check')
@@ -997,19 +997,51 @@ test('with a Whip open and many other runs\' scopes it still fits, keeping the r
   assert.match(out, /`lcw status` prints the rest/)
 })
 
-test('a session with no run, billed per token, public and watched by a Whip, gets every rule whole within the limit', async (ctx) => {
-  const t = await begin('multi')
-  fs.rmSync(t.dir, { recursive: true })
-  const whip = fakeClaude()
-  ctx.after(() => whip.kill())
-  fs.writeFileSync(`${t.home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
-  const { out } = await hookIn(START_HOOK, { home: t.home, cwd: t.repo, env: { ...KEY, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: 's2', cwd: t.repo }) })
-  assert.ok(out.length < 9500, `${out.length} characters`)
-  assert.match(out, /billed per token/)
-  assert.match(out, /Memory notes hold only particulars/)
-  assert.match(out, /Clean up what you leave behind/)
-  assert.match(out, /"The Whip here"/)
-})
+// each rule by words of its own, so one that drops out or loses its reason is missed
+const RULES = [
+  /load the lcw:lcw skill with the Skill tool before any other tool call/, /nothing is changed without the user's go-ahead/, /answer it and change nothing/,
+  /one you ask again keeps its number/, /No AI attribution, ever/, /local path or anything only this machine holds/, /names a spec, a brainstorm, a plan/, /only for a why the code cannot show/,
+  /lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/,
+  /not done while a page or picture still shows the old way[^\n]*name the pages changed, or the names you searched/,
+  /treat them as colleagues/, /human name/, /never a private label/, /never by itself the user's yes/, /Publish no session's name/,
+  /Memory notes hold only particulars/, /how and when it was found/, /never the user's word/, /Never copy a note into a brief/,
+  /answer you recommend and why[^\n]*work it out/, /Inside work the user approved[^\n]*after/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
+  /share this computer[^\n]*only the tests your change can break[^\n]*whole suites[^\n]*repository's own checks/, /No cloud agents unless the user asks/,
+  /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files/,
+  /is public on GitHub/, /Never volunteer personal information/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
+  /"set up LCW"[^\n]*setup\.mjs'? install/, /uninstall[^\n]*setup\.mjs'? uninstall[^\n]*\/plugin uninstall lcw@lcw/,
+]
+
+for (const [billing, env] of [['on a subscription', SUB], ['billed per token', KEY]]) {
+  for (const watched of [false, true]) {
+    test(`a public session with no run, ${billing}, ${watched ? 'watched by a Whip, ' : ''}gets every rule within the limit, also beside other sessions`, async (ctx) => {
+      const repo = makeRepo()
+      const config = installedConfig()
+      const start = async (others) => {
+        const home = tmp('home')
+        if (watched) {
+          const whip = fakeClaude()
+          ctx.after(() => whip.kill())
+          fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
+        }
+        for (let n = 1; n <= others; n++) {
+          const other = `${runsDir(home, repoKey(mainCheckout(repo)))}/other-${n}`
+          fs.mkdirSync(other, { recursive: true })
+          fs.writeFileSync(`${other}/state.json`, JSON.stringify({ id: `other-${n}`, status: 'running', title: 'Another long title of a run '.repeat(4), scope: { area: 'the whole of a very wide area '.repeat(8), folders: ['src/some/deep/folder'], since: new Date(NOW).toISOString(), with: [] } }))
+        }
+        return (await hookIn(START_HOOK, { home, cwd: repo, env: { ...env, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: config }, input: JSON.stringify({ session_id: 's2', cwd: repo }) })).out
+      }
+      for (const others of [0, 20]) {
+        const out = await start(others)
+        ctx.diagnostic(`${others} other runs: ${out.length} characters`)
+        assert.ok(out.length < 9500, `${out.length} characters`)
+        for (const rule of RULES) assert.match(out, rule)
+        assert.equal(/billed per token/.test(out), env === KEY)
+        assert.equal(/"The Whip here"/.test(out), watched)
+      }
+    })
+  }
+}
 
 test('a run too long to tell in full is cut to fit, its rules kept, and points to lcw status', async () => {
   const t = await begin('multi')

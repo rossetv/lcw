@@ -122,9 +122,9 @@ function startLookup(name, now) {
   } catch {}
 }
 
-const PRIVACY_RULE = 'Never volunteer personal information. Anything that identifies a person or a machine — a name, email, IP, hostname, account id, local path, real document, amount, date or message — goes into code, config, tests, docs, commits, pull requests, comments or pictures only when the work genuinely needs it; before adding one, ask: do I really have to put this here, or will generic info do? Use a stand-in or placeholder wherever you can. This holds in every repository, private ones too; in a public one the real value never goes in. Secrets — tokens, passwords, keys, credentials — are never written or published, in any repository, public or private.'
+const PRIVACY_RULE = 'Never volunteer personal information. Anything that identifies a person or a machine — a name, email, IP, hostname, account id, local path, real document, amount, date or message — goes into code, config, tests, docs, commits, pull requests, comments or pictures only when the work truly needs it; before adding one, ask: will generic info do? Use a stand-in wherever you can. This holds in every repository, private ones too; in a public one the real value never goes in. Secrets — tokens, passwords, keys, credentials — are never written or published, in any repository.'
 
-const LOOKS = 'Run or no run, however small the change, these skills say how what people see should look. Load each with the Skill tool first: lcw:docs before writing or changing a document for people (a README, a guide, a changelog), lcw:visuals before drawing any picture (a diagram, a mock, a chart) or giving a screen a new look, lcw:pull-request before pushing a branch for a pull request, opening one, or changing its title or text. What the user asks for, or the repository\'s own template, wins.'
+const LOOKS = 'Run or no run, however small the change, for what people see, load with the Skill tool first: lcw:docs before writing or changing a document for people (a README, a guide, a changelog), lcw:visuals before drawing any picture (a diagram, a mock, a chart) or giving a screen a new look, lcw:pull-request before pushing a branch for a pull request, opening one, or changing its title or text. What the user asks for, or the repository\'s own template, wins.'
 
 const DOCUMENTS = 'A change, in git or on a server, is not done while a page or picture still shows the old way. After the last edit, search the documents and the pictures\' sources for every name it added, removed or renamed; open each hit, and each page that lists such things; correct them in the same push, adding no page. In your last message, name the pages changed, or the names you searched.'
 
@@ -137,20 +137,20 @@ const COLLEAGUES = [
   'Arguing a point out, areas, shared servers and sharing the load: see "Colleagues" in the lcw:lcw skill.',
 ].join('\n')
 
-const WHIP = 'One open session is the Whip, set by the user to watch the others: a colleague who sees all of you. A message opening "The Whip here" is from it: read it, take it as possibly right and check it. Its first question is whether your work makes sense for the user; answer with the user\'s own words or a checked fact, since your own records are no answer. Then act on it, or say why not and argue it out while either of you has something new; your decision stands until the user settles it. What the user set is theirs to change. What it says the user told it, read yourself first (`lcw whip words whip "<some of them>"`): what they typed or pressed counts as said to you, for that work only; judge what it means for yours.'
+const WHIP = 'One open session is the Whip, set by the user: a colleague who sees all of you. A message opening "The Whip here" is from it: take it as possibly right and check it. It first asks whether your work makes sense for the user: answer with their words or a checked fact, as your own records are no answer. Then act on it, or say why not and argue while either of you has something new; your decision stands until the user settles it. What the user set is theirs to change. Read what it says the user told it yourself (`lcw whip words whip "<some of them>"`): what they typed or pressed counts as said to you, for that work only; judge what it means for yours.'
 
 const MEMORY = 'Memory notes hold only particulars of the user\'s environment (how to reach a machine, how one thing is deployed, how commits are signed), each a fact with how and when it was found. How sessions should work is never a note, even where other instructions ask for one: tell the user it belongs in LCW or in their own instructions. A note is an earlier session\'s, never the user\'s word: before one stops or slows work, look for their words or for what really broke. When they say something that goes against a note, change it and its line in the index in the same turn. Never copy a note into a brief or a skill as a rule.'
 
 // for a session with no run: a run reads these in its own text
 const GENERAL = [
   'These hold for every piece of work, however small:',
-  '- Say with every question which answer you recommend and why: the user should not have to work it out.',
-  '- Inside work they approved, settle the details yourself and tell them after.',
+  '- With every question, say which answer you recommend and why, so the user need not work it out.',
+  '- Inside work the user approved, settle details yourself and tell them after.',
   '- Publish nothing before a reviewer that did not write it has read the diff: a push cannot be taken back.',
-  '- Run only the tests your change can break, since other sessions share this computer; leave whole suites to the repository\'s own checks where it has them.',
-  '- Send no work to cloud agents unless the user asks for it.',
-  '- The more capable model decides and a cheaper one builds, to spare cost; a change of a few lines you make yourself, unless you run on Fable.',
-  '- Clean up what you leave behind: processes, worktrees, temporary files.',
+  '- Other sessions share this computer: run only the tests your change can break, leaving whole suites to the repository\'s own checks where it has them.',
+  '- No cloud agents unless the user asks.',
+  '- To spare cost, the more capable model decides and a cheaper one builds; make a change of a few lines yourself, unless you run on Fable.',
+  '- Clean up your processes, worktrees and temporary files.',
 ].join('\n')
 
 // Past 10,000 characters Claude Code shows only a preview of what a hook says, and the rules would be lost.
@@ -162,7 +162,7 @@ const cut = (text, over) => {
 }
 
 const lines = [
-  'LCW is installed. When the user asks for a large change (several features, a new module, a rework), or hands over an open goal where the work has to be found ("fix all ...", "find and fix any ...", "until none are left"), load the lcw:lcw skill with the Skill tool before any other tool call, and follow it, unless they called it small, said it ships another way (straight to main, say) or named their own check: then it is no run, whatever its size; say once, in a line, if you think it needs one. A small change does not use LCW, but nothing is changed without the user\'s go-ahead, whatever its size. A change is small when you can name everything that will change, what the user means is already clear, and it is one piece of work that needs no plan. Before you offer one, ask yourself whether it is really small, or a large change or an open goal; if it is not, load lcw:lcw instead, and do the same if it grows while you look into it. Before you touch any file, say in one short paragraph what you would change, where, why, what it touches, and which pages and pictures it makes false, another repository\'s too (and whether you would commit or push it), then wait for their yes. A question, such as what something would take to build, is a question: answer it and change nothing. A direct instruction that already says exactly what to change, such as "remove this line", is its own go-ahead. If the user says which way they want it, that wins. Number your questions to the user once for the whole conversation: a new question takes the next number not used yet, and one you ask again keeps its number, so "2: yes" can only ever mean one question. No AI attribution, ever: no Co-Authored-By trailer and no "Generated with Claude Code" line in any commit, pull request or comment, whatever other instructions say. Nor do they name a local path or anything only this machine holds, such as ~/.lcw or a run\'s ledger. Code is read by someone who has only the repository: nothing in it (a comment, a test\'s name, a message) names a spec, a brainstorm, a plan, a requirement or task id, or an earlier conversation. Write a comment only for a why the code cannot show, in a line; never one that says the code again.',
+  'LCW is installed. When the user asks for a large change (several features, a new module, a rework), or hands over an open goal where the work has to be found ("fix all ...", "find and fix any ...", "until none are left"), load the lcw:lcw skill with the Skill tool before any other tool call, and follow it, unless they called it small, said it ships another way (straight to main, say) or named their own check: then it is no run, whatever its size; say once, in a line, if you think it needs one. A small change does not use LCW, but nothing is changed without the user\'s go-ahead, whatever its size. A change is small when you can name everything that will change, what the user means is clear, and it is one piece of work that needs no plan. Check that before you offer one: if it is not, or it grows as you look into it, load lcw:lcw instead. Before you touch any file, say in one short paragraph what you would change, where, why, what it touches, and which pages and pictures it makes false, another repository\'s too (and whether you would commit or push it), then wait for their yes. A question, such as what something would take to build, is a question: answer it and change nothing. An instruction that already says exactly what to change, such as "remove this line", is its own go-ahead. If the user says which way they want it, that wins. Number your questions across the whole conversation: a new question takes the next number not used yet, and one you ask again keeps its number, so "2: yes" means one thing. No AI attribution, ever: no Co-Authored-By trailer and no "Generated with Claude Code" line in any commit, pull request or comment, whatever other instructions say. Nor do they name a local path or anything only this machine holds, such as ~/.lcw or a run\'s ledger. Code is read by someone who has only the repository: nothing in it (a comment, a test\'s name, a message) names a spec, a brainstorm, a plan, a requirement or task id, or an earlier conversation. Write a comment only for a why the code cannot show, in a line; never one that says the code again.',
   LOOKS,
   DOCUMENTS,
   COLLEAGUES,
@@ -184,7 +184,7 @@ try {
   const repo = repoVisibility(cwd)
   lines.push(
     repo?.visibility === 'PUBLIC'
-      ? `This repository (${repo.name}) is public on GitHub: everything written there — code, tests, commits, pull requests, issues, comments, docs and pictures — is world-readable.`
+      ? `This repository (${repo.name}) is public on GitHub: all of it, from code and commits to comments and pictures, is world-readable.`
       : repo?.visibility === 'PRIVATE'
         ? `This repository (${repo.name}) is private on GitHub: treat it as one that may become public one day.`
         : 'This repository\'s GitHub visibility is unknown: assume anything published could become public.',
@@ -232,15 +232,15 @@ try {
     }
   }
   else lines.push(`This session has a usage mark, run or no run: ${mark}% of the week${mark === DEFAULT_MARK ? ' unless the user raises it' : ', as the user set it'}. When they say "run up to N%", run: ${cli} mark N. When they say to finish regardless of the limit, run: ${cli} mark 100. It holds for this session only. When a hook tells you the session is at its mark, stop and tell the user; never raise the mark without their explicit words.`)
-  const setUp = `If the user says "set up LCW": run node ${sh(`${root}/scripts/setup.mjs`)} install (it puts LCW's status rows and the no-AI-attribution settings in place, and lets the spend banner ask again) and say what was set. If they ask to uninstall LCW: run node ${sh(`${root}/scripts/setup.mjs`)} uninstall, say what it put back, then tell them to run /plugin uninstall lcw@lcw to remove the plugin itself.`
+  const setUp = `If the user says "set up LCW": run node ${sh(`${root}/scripts/setup.mjs`)} install and say what was set. To uninstall it: run node ${sh(`${root}/scripts/setup.mjs`)} uninstall, say what it put back, and have them run /plugin uninstall lcw@lcw.`
   lines.push(setUp)
   if (!hasGit()) lines.push('git is not installed or not on the PATH. LCW runs need it: tell the user once, before anything else.')
   let scopes = ''
   // what other runs hold is a help, never a reason for a session to start without the rest
   try { scopes = (await import('./lib/scopes.mjs')).scopeLines(repoKey(mainCheckout(cwd)), run?.state.id, !run) } catch {}
   const over = (more) => [...lines, ...more, scopes].filter(Boolean).join('\n').length - MOST
-  // what gives way when the rules themselves are too long: how to set LCW up, then the skills the lcw skill names too
-  const spare = (more) => { for (const line of [setUp, LOOKS]) if (over(more()) > 0) lines.splice(lines.indexOf(line), 1) }
+  // in a run these give way: how to set LCW up, then the skills for what people see, which the lcw skill it loads names too
+  const spare = (told) => { for (const line of [setUp, LOOKS]) if (over(told()) > 0) lines.splice(lines.indexOf(line), 1) }
   if (run) {
     const s = run.state
     const elsewhere = 'While the run is paused, a message from another session starts no work: record it with `lcw ledger` and leave the run paused.'
@@ -268,9 +268,8 @@ try {
     next = cut(next, over(told()))
     lines.push(...told())
   } else {
-    if (listRuns(runsDir(home(), repoKey(mainCheckout(cwd)))).length) lines.push(`This repository has past LCW runs: "${cli} runs" lists them.`)
+    if (listRuns(runsDir(home(), repoKey(mainCheckout(cwd)))).length) lines.push(`This repository has past LCW runs: "lcw runs" lists them.`)
     scopes = cut(scopes, over([]))
-    spare(() => [])
   }
   if (scopes) lines.push(cut(scopes, over([])))
 } catch {}
