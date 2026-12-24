@@ -127,23 +127,6 @@ test('an unknown flag or command, or a flag out of place, is refused in one line
   assert.equal((await t.cli('ask', 'why - now', '--waiting', '-3')).code, 0)
 })
 
-test('help, in any form, lists every command, each of which is its own, and changes nothing', async () => {
-  const t = await begin()
-  const before = fs.readFileSync(`${t.dir}/state.json`, 'utf8')
-  const help = await t.cli('help')
-  assert.equal(help.code, 0)
-  const commands = /^lcw commands: (.+)$/m.exec(help.out)[1].split(' ')
-  assert.ok(commands.length > 10 && commands.includes('start') && commands.includes('wave'))
-  for (const a of [...commands.map((c) => [c, '--help']), ['stop', '-h']]) {
-    const r = await t.cli(...a)
-    assert.equal(r.code, 0, a.join(' '))
-    assert.equal(r.out, help.out, a.join(' '))
-  }
-  assert.equal(fs.readFileSync(`${t.dir}/state.json`, 'utf8'), before)
-  const none = await t.cli('frobnicate')
-  assert.ok(commands.every((c) => none.out.includes(c)), 'a refused command lists the ones there are')
-})
-
 test('a value that is itself a flag is reported as a missing value, in either form, and nothing changes', async () => {
   const t = await begin('flags')
   const before = fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')

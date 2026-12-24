@@ -943,3 +943,72 @@ test('files changed after the final checks are named code first, with the comman
   assert.ok(command, out)
   assert.equal(git(t.wt, 'diff', '--name-only', command[1]).split('\n').length, 6)
 })
+
+test('a wave is shown by its number, on status and on wave, shipped and queued ones too, and wave alone lists them', async () => {
+  const t = await overlapping()
+  await t.cli('wave', 'add', '3')
+  const one = await t.cli('status', '--wave', '1')
+  assert.equal(one.code, 0, one.out)
+  assert.match(one.out, /^ {2}1 \[running\] /m)
+  assert.match(one.out, /^wave 1: Review/m)
+  assert.doesNotMatch(one.out, /^wave 2:|ledger \(last/m)
+  for (const a of [['status', '1'], ['wave', '1'], ['wave', '--wave', '1'], ['--wave', '1', 'status']]) assert.equal((await t.cli(...a)).out, one.out, a.join(' '))
+  assert.match((await t.cli('status', '--wave', '3')).out, /^ {2}3 \[queued\] 3 fixes/m)
+  for (const a of [['wave'], ['wave', 'list']]) {
+    const r = await t.cli(...a)
+    assert.equal(r.code, 0, r.out)
+    assert.deepEqual([...r.out.matchAll(/^ {2}(\d) \[(\w+)\]/gm)].map((m) => m.slice(1).join(' ')), ['1 running', '2 running', '3 queued'])
+  }
+  assert.match((await t.cli('status', '9')).out, /ledger \(last 15\)/, 'a number that is no wave changes nothing')
+})
+
+test('a wave\'s task is shown without --wave, and with several waves open the list says whose each is', async () => {
+  const t = await overlapping()
+  await t.at(1, 'task', 'add', 'T1', 'first')
+  await t.at(2, 'task', 'add', 'T1', 'second')
+  assert.equal((await t.cli('task')).out, 'wave 1: T1 [todo] first\nwave 2: T1 [todo] second\n')
+  assert.equal((await t.cli('task', 'T1', '--wave', '2')).out, 'T1 [todo] second\n')
+})
+
+test('a queued wave takes a ledger line, and keeps it when it starts', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '2')
+  const r = await t.cli('ledger', 'waits for the branch', '--wave', '1')
+  assert.equal(r.code, 0, r.out)
+  await t.start()
+  assert.match(fs.readFileSync(`${t.dir}/waves/1/ledger.md`, 'utf8'), /waits for the branch/)
+})
+
+test('a fix added to a queued wave, or ids given where wave add takes counts, are answered with the ways to say it', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '2')
+  const before = JSON.stringify(t.state())
+  const req = await t.cli('req', 'add', 'F1', 'x', '--wave', '1')
+  assert.equal(req.code, 1)
+  assert.match(req.out, /queued.*lcw wave start.*lcw wave size/)
+  const add = await t.cli('wave', 'add', 'F1,F2')
+  assert.equal(add.code, 1)
+  assert.match(add.out, /lcw wave add 2.*lcw wave add 1 1.*lcw req add/)
+  assert.equal(JSON.stringify(t.state()), before)
+})
+
+test('wave start says it ignored a number typed after it, since it started the front wave', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1')
+  const r = await t.start('2')
+  assert.match(r.out, /^ignored.*"2"$/m)
+  assert.equal(t.state().sweep.waves[0].status, 'running')
+})
+
+test('merging from Build names the tasks still marked running, since the push comes before wave shipped', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  await t.cli('stage', 'Build')
+  await t.cli('task', 'add', 'T1', 'x')
+  await t.cli('task', 'T1', 'running')
+  commit(t.wt, 'b.txt', 'one\n')
+  const r = await t.cli('wave', 'step', 'merging')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /Wave 1's task T1 is still marked running/)
+})

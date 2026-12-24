@@ -577,7 +577,8 @@ test('a charter that names no checks lets the merge through, with the note', asy
   const r = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /went ahead: no final checks are on record for wave 1\./)
-  assert.doesNotMatch(r.out, /condition of merging/)
+  assert.match(r.out, /run them now/)
+  assert.doesNotMatch(r.out, /run them first|condition of merging/)
   assert.equal(t.state().sweep.waves[0].merged, true)
 })
 
