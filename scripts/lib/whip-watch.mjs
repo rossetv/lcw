@@ -91,7 +91,7 @@ export function others(me) {
 /** What Claude Code says a session is doing: busy in a turn, idle, waiting on a box, or shell: only a command is left running. */
 function stateOf(pid) {
   const { status, waitingFor, statusUpdatedAt } = readJson(`${claudeDir()}/sessions/${pid}.json`) ?? {}
-  return { status, waitingFor, busySince: statusUpdatedAt }
+  return { status, waitingFor, statusSince: statusUpdatedAt }
 }
 
 const agentFiles = (file) => {
@@ -395,7 +395,7 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
     trips.push({ kind: 'twice', text: again.text })
   }
   // a turn that began after a long rest, or a box approved late, has been silent only since then
-  const quiet = now - Math.max(was.wroteAt ?? now, (!s.run && s.busySince) || 0)
+  const quiet = now - Math.max(was.wroteAt ?? now, (!s.run && s.statusSince) || 0)
   const silent = (atWork(s.run) || midTurn(s)) && !at.asks.length && quiet >= SILENT_MS && !polling(procs, s.pid)
   trip('silent', silent, quiet < SILENT_MS || (!s.run && !midTurn(s)), () => {
     const kids = childrenOf(procs, s.pid)
@@ -405,7 +405,8 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   const stands = now - (doing?.at ?? now) >= STANDS_MS
   if (doing?.state === 'failed' && stands) calls.push({ key: `failed:${s.id}:${doing.at}`, text: `It stopped on an error ${duration(now - doing.at)} ago (${doing.error ?? 'kind unknown'}) and has not carried on.` })
   // the record outlives the answer: with no run Claude Code says whether the box is open, else a conversation that has gone on since waits on nobody
-  if (doing?.state === 'needs' && stands && boxOpen(s) && (!s.run || (was.mainAt ?? 0) <= doing.at + 10_000)) calls.push({ key: `prompt:${s.id}:${doing.at}`, text: `It has waited ${duration(now - doing.at)} for you to approve or answer something in its own window.` })
+  const boxSince = Math.max(doing?.at ?? now, (!s.run && s.statusSince) || 0)
+  if (doing?.state === 'needs' && now - boxSince >= STANDS_MS && boxOpen(s) && (!s.run || (was.mainAt ?? 0) <= doing.at + 10_000)) calls.push({ key: `prompt:${s.id}:${boxSince}`, text: `It has waited ${duration(now - boxSince)} for you to approve or answer something in its own window.` })
   const ask = at.asks.find((a) => now - (Date.parse(a.at) || Number(a.at) || now) >= ASKED_MS)
   if (ask && running(s.run)) calls.push({ key: `ask:${s.run.state.id}:${ask.at}`, waits: true, phone: 'Work waits on your answer.', text: `Work waits on your answer: ${quoted(ask.text, 220)}` })
   return { trips, calls, hour, share, silent: silent || !!was.told.silent }

@@ -84,15 +84,15 @@ test('with no run, a hang that ended is not told as silence for ever, and the ne
   const was = { wroteAt: NOON }
   assert.equal(judge(was, loose(), NOON + 50 * MIN).silent, true)
   assert.equal(judge(was, loose({ status: 'idle' }), NOON + 60 * MIN).silent, false)
-  const again = loose({ busySince: NOON + 61 * MIN })
+  const again = loose({ statusSince: NOON + 61 * MIN })
   assert.deepEqual(judge(was, again, NOON + 70 * MIN).trips, [], 'it has only just begun')
   assert.equal(judge(was, again, NOON + 107 * MIN).trips.length, 1)
 })
 
 test('with no run, a box approved after an hour is not told as an hour of silence', () => {
   const was = { wroteAt: NOON }
-  assert.deepEqual(judge(was, loose({ status: 'waiting', busySince: NOON }), NOON + 60 * MIN).trips, [])
-  assert.deepEqual(judge(was, loose({ busySince: NOON + 60 * MIN }), NOON + 61 * MIN).trips, [])
+  assert.deepEqual(judge(was, loose({ status: 'waiting', statusSince: NOON }), NOON + 60 * MIN).trips, [])
+  assert.deepEqual(judge(was, loose({ statusSince: NOON + 60 * MIN }), NOON + 61 * MIN).trips, [])
 })
 
 test('with no run, a box left open calls the person; a menu they opened themselves does not, nor a box long gone', () => {
@@ -101,6 +101,9 @@ test('with no run, a box left open calls the person; a menu they opened themselv
   assert.match(calls({ status: 'waiting', waitingFor: 'permission prompt' })[0], /waited 20m for you to approve or answer something/)
   assert.deepEqual(calls({ status: 'waiting', waitingFor: 'dialog open' }), [])
   assert.deepEqual(calls({ status: 'idle' }), [])
+  const second = (after) => judge({ wroteAt: NOON, mainAt: NOON }, loose({ status: 'waiting', statusSince: NOON + 40 * MIN }), NOON + (40 + after) * MIN).calls.map((c) => c.text)
+  assert.deepEqual(second(1), [], 'a second box is not as old as the first')
+  assert.match(second(16)[0], /waited 16m/)
   assert.equal(judge({ wroteAt: NOON, mainAt: NOON + 3 * MIN }, loose({ status: 'waiting' }), NOON + 20 * MIN).calls.length, 1, 'a row written while the box is open does not hide it')
   fs.rmSync(activityFile(process.env.LCW_HOME, 's'))
 })
