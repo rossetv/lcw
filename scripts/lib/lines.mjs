@@ -435,15 +435,21 @@ function save(s) {
   s.saved = text
 }
 
+const real = (dir) => { try { return fs.realpathSync(dir) } catch { return dir } }
+
 /** Of the files a session named, those neither it nor its agents have edited since. */
 function stillPlanned(s, files, since, deadline) {
   if (!files.length) return files
   try { readAgents(s, deadline) } catch {}
   const later = Object.entries(s.kept.edits).filter(([, at]) => at > since).map(([file]) => file)
+  const repo = s.repo && real(s.repo)
   return files.filter((rel) => !later.some((file) => {
     if (!file.endsWith(`/${rel}`)) return false
+    // by the path alone: a task's worktree is gone once its work has landed
+    const [main, tree] = file.slice(0, -rel.length - 1).split('/.claude/worktrees/')
+    if (tree !== undefined && !tree.includes('/')) return real(main) === repo
     const at = placeOf(path.dirname(file))
-    return at.repo === s.repo && path.relative(s.repo ? at.checkout : s.cwd, file) === rel
+    return (at.repo && real(at.repo)) === repo && path.relative(s.repo ? at.checkout : s.cwd, file) === rel
   }))
 }
 

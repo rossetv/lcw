@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
-import { cli, makeRepo, tmp, LIMIT_HOOK } from './helpers.mjs'
+import { cli, git, makeRepo, tmp, LIMIT_HOOK } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { sessionFile, tellFile } from '../../lib/key.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
@@ -168,6 +168,36 @@ test('a named file is off the line once the session or its agent has edited it, 
   assert.deepEqual(await planned(), ['before.txt'])
   await ok(near, 'line', '--files', 'main.txt')
   assert.deepEqual(await planned(), ['main.txt'])
+})
+
+test('a named file edited in a worktree stays off the line once that worktree is landed and removed', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const other = makeRepo()
+  open(m, 'mine', repo)
+  open(m, 'near', repo)
+  const near = as(m, 'near', repo)
+  await ok(near, 'line', '--files', 'c.txt,d.txt')
+  await new Promise((done) => setTimeout(done, 5))
+
+  const tree = `${repo}/.claude/worktrees/agent-1`
+  git(repo, 'worktree', 'add', '-q', '-b', 'agent-1', tree)
+  fs.writeFileSync(`${tree}/c.txt`, 'by an agent\n')
+  // a path may reach the transcript through a link, as /tmp does for /private/tmp
+  const link = `${tmp('link')}/repo`
+  fs.symlinkSync(repo, link)
+  const edits = [`${link}/.claude/worktrees/agent-1/c.txt`, `${other}/.claude/worktrees/agent-1/d.txt`].map((file) => (
+    { type: 'assistant', timestamp: new Date().toISOString(), cwd: repo, message: { content: [{ type: 'tool_use', id: file, name: 'Edit', input: { file_path: file } }] } }))
+  const to = `${m.env.CLAUDE_CONFIG_DIR}/projects/p/near/subagents/agent-a.jsonl`
+  fs.mkdirSync(path.dirname(to), { recursive: true })
+  fs.writeFileSync(to, edits.map((row) => `${JSON.stringify(row)}\n`).join(''))
+  git(tree, 'add', 'c.txt')
+  git(tree, 'commit', '-qm', 'c')
+  git(repo, 'merge', '-q', '--no-ff', '-m', 'land', 'agent-1')
+  git(repo, 'worktree', 'remove', '--force', tree)
+
+  const line = JSON.parse(await ok(as(m, 'mine', repo), 'sessions', '--pane')).lines.find((l) => l.id === 'near')
+  assert.deepEqual(line.own.files, ['d.txt'])
 })
 
 test('a landing is told once however often the line is written, and a new one is told again', async () => {
