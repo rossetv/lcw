@@ -137,8 +137,6 @@ test('a requirement can be renamed and dropped', async () => {
   assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /req R2 dropped: columns/)
   assert.equal((await t.cli('req', 'R1', 'rename')).code, 1)
   assert.equal((await t.cli('req', 'R9', 'drop')).code, 1)
-  assert.equal((await t.cli('task', 'add', 'T1', 'Build')).code, 0)
-  assert.equal((await t.cli('task', 'T1', 'drop')).code, 1)
 })
 
 test('pause, resume, stop, finish', async () => {

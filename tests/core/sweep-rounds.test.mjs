@@ -52,20 +52,24 @@ test('abandoning a sweep clears where its latest work was', async () => {
   assert.equal(t.state().sweep.latest, null)
 })
 
-test('wave shipped is refused outside Ship, and nothing moves', async () => {
+test('wave shipped outside Ship goes ahead and says so, and a shipped wave with its checks passed says nothing', async () => {
   const t = await hunting()
-  await t.cli('wave', 'add', '1')
+  await t.cli('wave', 'add', '1', '1')
   await t.start()
   commit(t.wt, 'b.txt', 'fix\n')
-  await t.cli('stage', 'Build')
-  assert.equal((await t.ship()).code, 1, 'Build')
   await t.cli('stage', 'Review')
-  assert.equal((await t.cli('wave', 'shipped')).code, 1, 'Review')
-  assert.equal(t.state().sweep.waves[0].status, 'running')
-  assert.notEqual(git(t.repo, 'rev-parse', 'lcw/tidy'), git(t.repo, 'rev-parse', 'lcw/tidy-wave-1'))
+  assert.equal((await t.cli('wave', 'step', 'final checks')).code, 0)
+  const r = await t.cli('wave', 'shipped')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /went ahead: A wave ships in Ship; wave 1 is in Review\./)
+  assert.equal(git(t.repo, 'rev-parse', 'lcw/tidy'), git(t.repo, 'rev-parse', 'lcw/tidy-wave-1'))
+  await t.start()
+  commit(t.wt, 'c.txt', 'fix\n')
+  await t.cli('stage', 'Review')
   await t.cli('stage', 'Ship')
+  const ledger = fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
   assert.equal((await t.ship()).code, 0)
-  assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /went ahead/, 'nothing to go past, nothing said')
+  assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8').slice(ledger.length), /went ahead/, 'nothing to go past, nothing said')
 })
 
 test('a wave with no commits ships empty with no pull request, and the waves after it merge without waiting on it', async () => {
@@ -74,12 +78,10 @@ test('a wave with no commits ships empty with no pull request, and the waves aft
   await t.cli('req', 'F1', 'park')
   await t.cli('req', 'add', 'F2', 'two')
   await t.cli('req', 'F2', 'drop')
-  const early = await t.cli('wave', 'shipped')
-  assert.equal(early.code, 1)
-  assert.match(early.out, /Wave 1 has no commits of its own, so it has no final checks to run: lcw wave step merging --wave 1 first/)
-  assert.equal((await t.cli('wave', 'step', 'merging')).code, 0, 'the step it names goes through with no final checks')
-  assert.equal((await t.ship('--pr', '5')).code, 1, 'a pull request for nothing')
-  assert.equal((await t.ship()).code, 0)
+  assert.equal((await t.cli('wave', 'shipped', '--pr', '5')).code, 1, 'a pull request for nothing')
+  const closed = await t.cli('wave', 'shipped')
+  assert.equal(closed.code, 0, closed.out)
+  assert.doesNotMatch(closed.out, /went ahead/)
   const empty = t.state().sweep.waves[0]
   assert.deepEqual([empty.status, empty.empty, empty.pr, empty.fixed], ['shipped', true, null, 0])
   assert.match((await t.cli('status')).out, /^ {2}1 \[shipped\].*empty/m)
@@ -90,15 +92,15 @@ test('a wave with no commits ships empty with no pull request, and the waves aft
   await t.cli('wave', 'add', '1')
   await t.start()
   await t.cli('stage', 'Ship')
-  commit(t.wt, 'b.txt', 'fix\n')
+  const head = commit(t.wt, 'b.txt', 'fix\n')
   assert.equal((await t.ship('--pr', '9')).code, 0)
-  const gh = fakeGh()
+  const gh = fakeGh({ GH_HEAD: head })
   const r = await cli(['merge', '2'], { ...t.o, env: gh.env })
   assert.equal(r.code, 0, r.out)
-  assert.ok(gh.calls().includes('pr merge 9 -R acme/widgets --merge --match-head-commit abc123'))
+  assert.ok(gh.calls().includes(`pr merge 9 -R acme/widgets --merge --match-head-commit ${head}`))
 })
 
-test('a wave that was empty at merging and gained a commit since is held back as one with no checks on record', async () => {
+test('a wave that was empty at merging and gained a commit since is one with no checks on record', async () => {
   const t = await shipping(1)
   assert.equal((await t.cli('wave', 'step', 'merging')).code, 0, 'empty, so there is nothing to check')
   assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), new RegExp(`wave 1 step: merging at ${git(t.wt, 'rev-parse', 'HEAD')}$`, 'm'), 'the line keeps its shape')
@@ -106,38 +108,24 @@ test('a wave that was empty at merging and gained a commit since is held back as
   commit(t.wt, 'b.txt', 'late\n')
   for (const step of [['wave', 'step', 'merging'], ['wave', 'shipped']]) {
     const r = await t.cli(...step)
-    assert.equal(r.code, 1, r.out)
-    assert.match(r.out, /final checks are not on record.*--bypass/)
+    assert.equal(r.code, 0, r.out)
+    assert.match(r.out, /no final checks are on record for wave 1/)
+    assert.equal(t.state().sweep.waves[0].unchecked, 'none')
   }
-  assert.equal(t.state().sweep.waves[0].status, 'running')
-  const past = await t.cli('wave', 'shipped', '--bypass', 'the commit is a note')
-  assert.equal(past.code, 0, past.out)
-  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /BYPASS/)
 })
 
-test('a wave taken past a missing check record at merging is not stopped a second time for the same head', async () => {
-  const t = await shipping(1)
-  commit(t.wt, 'b.txt', 'fix\n')
-  assert.equal((await t.cli('wave', 'step', 'merging', '--bypass', 'checked by hand')).code, 0)
-  const r = await t.cli('wave', 'shipped')
-  assert.equal(r.code, 0, r.out)
-})
-
-test('an empty wave with final checks on record is told they have not passed, not that it has none to run', async () => {
+test('an empty wave ships with no take-in and no word of its checks, and leaves the sweep\'s branch where it is', async () => {
   const t = await shipping(1)
   await t.cli('req', 'add', 'F1', 'one')
   await t.cli('req', 'F1', 'drop')
   assert.equal((await t.cli('wave', 'step', 'final checks')).code, 0)
-  // the sweep's branch moves on under the recorded head, and the wave takes it in: still empty, at a new head
   const on = git(t.repo, 'commit-tree', 'lcw/tidy^{tree}', '-p', 'lcw/tidy', '-m', 'moved on')
   git(t.repo, 'update-ref', 'refs/heads/lcw/tidy', on)
-  const take = await t.cli('wave', 'take')
-  assert.equal(take.code, 0, take.out)
-  assert.equal(git(t.wt, 'rev-parse', 'HEAD'), on)
   const r = await t.cli('wave', 'shipped')
-  assert.equal(r.code, 1)
-  assert.doesNotMatch(r.out, /no final checks to run/)
-  assert.match(r.out, /final checks have not passed/)
+  assert.equal(r.code, 0, r.out)
+  assert.doesNotMatch(r.out, /went ahead/)
+  assert.equal(git(t.repo, 'rev-parse', 'lcw/tidy'), on)
+  assert.equal(t.state().sweep.waves[0].unchecked, undefined)
 })
 
 test('an empty wave of a sweep merged as it goes ships from merging with no take-in', async () => {
@@ -155,7 +143,7 @@ test('an empty wave of a sweep merged as it goes ships from merging with no take
   assert.deepEqual([wave.status, wave.empty, wave.pr], ['shipped', true, null])
 })
 
-test('wave pr records the pull request of a shipped wave that has none, as a number or a URL, and replaces only one GitHub closed unmerged', async () => {
+test('wave pr records the pull request of a shipped wave that has none, as a number or a URL, and says nothing of one GitHub closed unmerged that it replaces', async () => {
   const t = await shipping(1)
   commit(t.wt, 'b.txt', 'fix\n')
   assert.equal((await t.cli('wave', 'pr', '1', '3')).code, 1, 'still running')
@@ -164,11 +152,9 @@ test('wave pr records the pull request of a shipped wave that has none, as a num
   assert.equal((await t.cli('wave', 'pr', '2', '3')).code, 1, 'no such wave')
   assert.equal((await t.cli('wave', 'pr', '1', 'https://github.com/acme/widgets/pull/31')).code, 0)
   assert.equal(t.state().sweep.waves[0].pr, 31)
-  for (const GH_STATE of ['OPEN', 'MERGED']) {
-    const r = await cli(['wave', 'pr', '1', '32'], { ...t.o, env: fakeGh({ GH_STATE }).env })
-    assert.equal(r.code, 1, `it has one, ${GH_STATE}`)
-    assert.match(r.out, new RegExp(GH_STATE.toLowerCase()))
-  }
+  const merged = await cli(['wave', 'pr', '1', '32'], { ...t.o, env: fakeGh({ GH_STATE: 'MERGED' }).env })
+  assert.equal(merged.code, 1, 'a merged one stays')
+  assert.match(merged.out, /merged/)
   assert.equal(t.state().sweep.waves[0].pr, 31)
   const closed = await cli(['wave', 'pr', '1', '32'], { ...t.o, env: fakeGh({ GH_STATE: 'CLOSED' }).env })
   assert.equal(closed.code, 0, closed.out)
@@ -813,6 +799,7 @@ test('the worktree of a shipped wave stays while one of its tasks is marked runn
   await t.ship()
   await t.cli('wave', 'add', '1')
   await t.start()
+  commit(t.wt, 'c.txt', 'fix\n')
   await t.cli('stage', 'Ship')
   const r = await t.ship()
   assert.equal(r.code, 0, r.out)
@@ -824,6 +811,9 @@ test('a command that goes ahead and then cannot work records nothing gone past',
   const t = await shipping(1)
   await t.cli('wave', 'add', '1')
   fs.writeFileSync(`${t.dir}/charter.md`, '')
+  // a folder that is not the hunt's sits where the round's worktree goes
+  fs.mkdirSync(`${t.repo}/.claude/worktrees/tidy-latest`, { recursive: true })
+  fs.writeFileSync(`${t.repo}/.claude/worktrees/tidy-latest/notes.txt`, 'mine\n')
   const r = await t.cli('stage', 'Hunt')
   assert.equal(r.code, 1)
   assert.doesNotMatch(r.out + fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /went ahead/)

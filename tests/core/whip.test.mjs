@@ -616,19 +616,18 @@ test('start ends with a first look: what the person said to each session and wha
   assert.doesNotMatch(wake(), /film files/, 'and it is not woken with the same again')
 })
 
-test('what the first look of a start printed as stuck does not wake it again, until it is marked anew', () => {
+test('a stuck mark waits for the regular look, which brings its idle session once for each time it is marked', () => {
   const since = NOON - 4 * 60 * MIN
   world({ shop: { createdAt: since, stageSince: since } })
   const mark = (when) => write(`${runDir(SHOP)}/stuck.json`, { marks: [{ key: `run:staying:Build:${since}`, kind: 'staying', at: at(when), text: 'This run has been in Build for 4 h.' }] })
   mark(NOON)
   run('stop')
-  assert.match(run('start').out, /Stuck or old: "This run has been in Build for 4 h\."/)
-  assert.doesNotMatch(wake(), /in Build for 4 h/)
-  lookAt(1)
-  assert.doesNotMatch(wake(), /in Build for 4 h/)
+  assert.match(run('start').out, /Stuck or old .*"This run has been in Build for 4 h\."/)
   mark(NOON + 2 * MIN)
   lookAt(3)
-  assert.match(wake(), /marks it as stuck or old: "This run has been in Build for 4 h\."/)
+  assert.doesNotMatch(wake(), /in Build for 4 h/)
+  lookAt(46)
+  assert.match(wake(), /Stuck or old .*"This run has been in Build for 4 h\."/)
 })
 
 test('a wake left waiting stops growing, and names a file that still holds all of it', () => {
@@ -643,16 +642,6 @@ test('a wake left waiting stops growing, and names a file that still holds all o
   assert.match(wake(), /Nudge 1 [\s\S]*Nudge 2 /)
   const file = /in (\S+wake\.txt)\)/.exec(wake())[1]
   assert.match(fs.readFileSync(file, 'utf8'), /^first of all[\s\S]*Nudge 1 [\s\S]*Nudge 2 /)
-})
-
-test('a stuck line in a first look too long to be shown whole wakes it all the same', () => {
-  const since = NOON - 4 * 60 * MIN
-  world({ shop: { createdAt: since, stageSince: since } })
-  write(`${runDir(SHOP)}/stuck.json`, { marks: [{ key: `run:staying:Build:${since}`, kind: 'staying', at: at(NOON), text: 'This run has been in Build for 4 h.' }] })
-  for (const id of [SHOP, NOTES]) for (let i = 0; i < 6; i++) person(id, 'a kite '.repeat(600), NOON - (10 - i) * MIN)
-  run('stop')
-  assert.ok(run('start').out.length > 30_000)
-  assert.match(wake(), /marks it as stuck or old: "This run has been in Build for 4 h\."/)
 })
 
 test('the words of a session are shown with no password, and all of them only inside one\'s own repository', () => {

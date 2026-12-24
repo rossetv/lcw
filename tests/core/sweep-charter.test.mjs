@@ -36,12 +36,14 @@ test('each shape takes only its own stages', async () => {
   for (const stage of ['Charter', 'Hunt']) assert.equal((await cli(['stage', stage], b)).code, 1, stage)
 })
 
-test('Hunt is refused until the charter was put to the person in Charter and written down', async () => {
+test('Hunt is refused until the charter was put to the person in Charter, and with it not written down goes ahead and says so', async () => {
   const t = await sweep()
   assert.equal((await t.cli('approval')).code, 0)
   assert.ok(Number.isFinite(t.state().sweep.approvedAt))
-  assert.equal((await t.cli('stage', 'Hunt')).code, 1, 'charter.md is still empty')
-  assert.equal(t.state().stage, 'Charter')
+  const empty = await t.cli('stage', 'Hunt')
+  assert.equal(empty.code, 0, empty.out)
+  assert.match(empty.out, /went ahead: charter\.md is empty/)
+  assert.equal(t.state().stage, 'Hunt')
 
   const u = await sweep('other')
   fs.writeFileSync(`${u.dir}/charter.md`, 'goals: fix the backlog\n')

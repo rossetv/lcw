@@ -183,6 +183,7 @@ test('a shipped wave\'s worktree goes with the files it ignores, and stays while
   for (const [stray, gone] of [[null, true], ['notes.txt', false]]) {
     const t = await bothShipping()
     commit(t.wt1, '.gitignore', 'cache/\n')
+    commit(t.wt2, 'w2.txt', 'two\n')
     fs.mkdirSync(`${t.wt1}/cache`)
     fs.writeFileSync(`${t.wt1}/cache/built`, 'made again by a build\n')
     await t.at(1, 'wave', 'step', 'final checks')
@@ -379,24 +380,22 @@ test('a wave that lands with nothing queued says so, since a fix held for its fi
   assert.match(landed.out, /nothing is queued.*wave 1.*lcw wave add/)
 })
 
-const bypassLines = (t) => fs.readFileSync(`${t.dir}/ledger.md`, 'utf8').split('\n').filter((l) => l.includes('BYPASS, not standard LCW')).length
-
-test('where git cannot use the repository\'s own folder, wave start\'s refusal names --in, and once lcw worktree --in names a folder the waves start there with no flag and no second bypass', async () => {
+test('where git cannot use the repository\'s own folder, wave start\'s refusal names --in, and once lcw worktree --in names a folder the waves start there with no flag', async () => {
   const t = await hunting()
   await t.cli('wave', 'add', '1', '1')
   fs.mkdirSync(`${t.repo}/.claude`, { recursive: true })
   fs.writeFileSync(`${t.repo}/.claude/worktrees`, 'a file where the folder would go\n')
   const refused = await t.start()
   assert.equal(refused.code, 1)
-  assert.match(refused.out, /--in <folder> --bypass/)
+  assert.match(refused.out, /--in <folder>/)
   const trees = tmp('trees')
-  const named = await t.cli('worktree', '--in', trees, '--bypass', 'git cannot write under .claude here')
+  const named = await t.cli('worktree', '--in', trees)
   assert.equal(named.code, 0, named.out)
   assert.equal((await t.start()).code, 0)
   assert.equal(t.wt, `${trees}/tidy-wave-1`)
   assert.equal((await t.start()).code, 0)
   assert.equal(t.wt, `${trees}/tidy-wave-2`)
-  assert.equal(bypassLines(t), 1)
+  assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /BYPASS/)
 })
 
 test('wave start --in moves only the worktrees made from then on: the open wave stays, and the hunt\'s worktree follows and goes when the sweep stops', async () => {
@@ -411,7 +410,7 @@ test('wave start --in moves only the worktrees made from then on: the open wave 
   await t.cli('hunt', '--fix', '1')
   await t.cli('wave', 'add', '1')
   const trees = tmp('trees')
-  const moved = await t.start('--in', trees, '--bypass', 'git cannot write under .claude here')
+  const moved = await t.start('--in', trees)
   assert.equal(moved.code, 0, moved.out)
   assert.equal(t.wt, `${trees}/tidy-wave-2`)
   assert.ok(fs.existsSync(`${wt1}/a.txt`), 'the wave already open keeps its worktree')

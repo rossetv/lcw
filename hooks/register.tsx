@@ -1786,8 +1786,8 @@ async function tellOutside($: EngineInterface, run: Run, o: Outside, now: number
     }
     if (o.kept.stuck.length) {
       const holds = holding({ state: run.state, ledger: await readText($, run.paths.ledger), now }).map((m) => m.key)
-      // With a Whip watching, its look reads the marks and it raises them.
-      const left = (await whipWatching($, now)) ? [] : o.kept.stuck.filter((m) => !m.key || holds.includes(m.key))
+      // A Whip hears of a mark only at its next regular look, so the session is told whether or not one is open.
+      const left = o.kept.stuck.filter((m) => !m.key || holds.includes(m.key))
       if (left.length !== o.kept.stuck.length) { o.kept.stuck = left; await saveOutside($, o) }
       // A recorded merge wakes nobody: it goes along with the next stuck work.
       if (left.some((m) => m.key)) {
