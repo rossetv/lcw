@@ -342,3 +342,23 @@ test('a session keeps the repository it started in wherever its shell has moved,
   session('s2', root, { rows: [said(repo, 'work from outside')] })
   assert.deepEqual([openLines({ now: NOW }).find((l) => l.id === 's2').repo, repositoryOf('s2')], [repo, null])
 })
+
+test('an agent that was interrupted or stopped is not at work, until it writes again', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, { rows: [said(repo, 'look everywhere', 90)], record: { startedAt: Date.now() - MIN } })
+  const agents = transcriptFile('s1').replace('.jsonl', '/subagents')
+  const stop = (content, more) => ({ type: 'user', ...more, message: { role: 'user', content } })
+  const ends = {
+    pressed: [stop([{ type: 'text', text: '[Request interrupted by user]' }])],
+    midTool: [call(repo, 't1', 'Bash', { command: 'sleep 1' }), stop('[Request interrupted by user for tool use]', { interruptedBySystem: true }), { type: 'api-request' }],
+    running: [call(repo, 't2', 'Bash', { command: 'npm run build' })],
+  }
+  for (const [name, rows] of Object.entries(ends)) {
+    write(`${agents}/agent-${name}.meta.json`, {})
+    append(`${agents}/agent-${name}.jsonl`, rows)
+  }
+  assert.equal(only({ want: ['agents'] }).agents, 1)
+  append(`${agents}/agent-pressed.jsonl`, [call(repo, 't3', 'Read', {})])
+  assert.equal(only({ want: ['agents'] }).agents, 2)
+})

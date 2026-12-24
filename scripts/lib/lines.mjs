@@ -19,6 +19,7 @@ const MIN = 60_000
 const LATELY_MS = 30 * MIN
 const LANDING_MS = 120 * MIN
 const TAIL = 2 * 1024 * 1024 // of a transcript, all that is read once the budget is spent
+const END = 64 * 1024 // of an agent's transcript, to see how it ends
 const MOST_FILES = 40
 const WORDS_MOST = 120
 const DAY = 1440 * MIN
@@ -140,10 +141,23 @@ function agentFiles(transcript) {
 
 const mtime = (file) => fs.statSync(file, { throwIfNoEntry: false })?.mtimeMs ?? 0
 
-/** The agents at work: not finished, and written since this process of the session started. */
+/** Whether an agent's transcript ends in the row an interrupt or a stop writes. */
+function interrupted(file) {
+  for (const line of added(file, 0, END).lines.reverse()) {
+    const row = parsed(line)
+    if (row?.type === 'assistant') return false
+    if (row?.type !== 'user') continue
+    const content = row.message?.content
+    const text = Array.isArray(content) ? content.find((b) => b?.type === 'text')?.text : content
+    return String(text).startsWith('[Request interrupted by user')
+  }
+  return false
+}
+
+/** The agents at work: not finished or stopped, and written since this process of the session started. */
 const agentsAtWork = (transcript, startedAt) => agentFiles(transcript).filter(({ file, meta }) => {
   const record = readJson(meta)
-  return record && record.finished !== true && !record.isWholeTurn && Math.max(mtime(meta), mtime(file)) >= startedAt
+  return record && record.finished !== true && !record.isWholeTurn && Math.max(mtime(meta), mtime(file)) >= startedAt && !interrupted(file)
 })
 
 // ---- what a waiting session asks
