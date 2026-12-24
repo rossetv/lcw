@@ -142,6 +142,8 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
     const next = clear ? null : {
       on: on ?? was.on ?? '',
       files: files === undefined ? was.files ?? [] : files.split(',').map((f) => f.trim()).filter(Boolean).map((f) => path.normalize(f)),
+      // when the files were named: what is edited after that is no longer planned
+      filesAt: files === undefined ? was.filesAt ?? was.at : now,
       waits: waits === undefined ? was.waits ?? '' : clean(waits),
       // a new wait says anew who it is for
       forPerson: !!person || (waits === undefined && !!was.forPerson),

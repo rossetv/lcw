@@ -627,3 +627,33 @@ test('a permission box whose call is not written yet is told as leave for a tool
   await start(m, 'second', repo)
   assert.match(await prompt(m, 'second', repo), /leave to use a tool/)
 })
+
+/** An edit one of the session's agents made, in a transcript of its own, with the file on disk. */
+function agentChanged(m, id, cwd, file) {
+  fs.writeFileSync(`${cwd}/${file}`, `by an agent of ${id}\n`)
+  const row = { type: 'assistant', timestamp: new Date().toISOString(), cwd, message: { content: [{ type: 'tool_use', id: file, name: 'Edit', input: { file_path: `${cwd}/${file}` } }] } }
+  write(`${m.env.CLAUDE_CONFIG_DIR}/projects/p/${id}/subagents/agent-${file}.jsonl`, `${JSON.stringify(row)}\n`)
+}
+
+test('a named file that was since edited and landed, by the session or its agent, is no longer planned at another\'s edit', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const tree = worktree(repo, 'mine')
+  open(m, 'first', repo)
+  open(m, 'second', tree)
+  writeOwn('first', { files: ['a.txt', 'agents.txt', 'kept.txt'], at: Date.now() - MIN })
+  await start(m, 'second', tree)
+  await prompt(m, 'second', tree)
+
+  changed(m, 'first', repo, 'a.txt')
+  agentChanged(m, 'first', repo, 'agents.txt')
+  git(repo, 'add', 'a.txt', 'agents.txt')
+  git(repo, 'commit', '-qm', 'land')
+  changed(m, 'first', repo, 'kept.txt')
+  for (const file of ['a.txt', 'agents.txt']) {
+    fs.writeFileSync(`${tree}/${file}`, 'mine\n')
+    assert.equal(await step(m, 'second', tree, file), '', file)
+  }
+  fs.writeFileSync(`${tree}/kept.txt`, 'mine\n')
+  assert.match(await step(m, 'second', tree, 'kept.txt'), /name-first has changed kept\.txt too/)
+})

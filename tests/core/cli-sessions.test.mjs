@@ -135,6 +135,41 @@ test('a session writes its own words, changes only what it gives, and clears the
   }
 })
 
+test('a named file is off the line once the session or its agent has edited it, until a line names it again', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  open(m, 'near', repo)
+  const mine = as(m, 'mine', repo)
+  const near = as(m, 'near', repo)
+  const transcript = `${m.env.CLAUDE_CONFIG_DIR}/projects/p/near`
+  const later = () => new Promise((done) => setTimeout(done, 5))
+  /** An edit of the file made at `at`, written to the given transcript. */
+  const edit = (to, file, at = Date.now()) => {
+    const row = { type: 'assistant', timestamp: new Date(at).toISOString(), cwd: repo, message: { content: [{ type: 'tool_use', id: file, name: 'Edit', input: { file_path: `${repo}/${file}` } }] } }
+    fs.mkdirSync(path.dirname(to), { recursive: true })
+    fs.appendFileSync(to, `${JSON.stringify(row)}\n`)
+  }
+  const planned = async (...more) => JSON.parse(await ok(mine, 'sessions', '--pane', ...more)).lines.find((l) => l.id === 'near').own.files
+
+  edit(`${transcript}.jsonl`, 'before.txt', Date.now() - 60_000)
+  await ok(near, 'line', '--files', 'main.txt,agent.txt,before.txt')
+  await later()
+  edit(`${transcript}/subagents/agent-a.jsonl`, 'agent.txt')
+  assert.deepEqual(await planned('--quick'), ['main.txt', 'before.txt'])
+  edit(`${transcript}.jsonl`, 'main.txt')
+  // an agent's older edit, read later, must not undo the newer one of the session
+  edit(`${transcript}/subagents/agent-b.jsonl`, 'main.txt', Date.now() - 60_000)
+  assert.deepEqual(await planned(), ['before.txt'])
+  assert.match(await ok(mine, 'sessions'), /about to change: before\.txt\n/)
+
+  await later()
+  await ok(near, 'line', '--waits', 'the build')
+  assert.deepEqual(await planned(), ['before.txt'])
+  await ok(near, 'line', '--files', 'main.txt')
+  assert.deepEqual(await planned(), ['main.txt'])
+})
+
 test('a landing is told once however often the line is written, and a new one is told again', async () => {
   const m = machine()
   const repo = makeRepo()

@@ -33,11 +33,11 @@ const ownFile = (id) => `${home()}/lines/own/${idName(id)}.json`
 const posFile = (id) => `${home()}/lines/pos/${idName(id)}.json`
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
-/** What a session says of itself: { on, files, waits, forPerson, landing, landingAt, at }. Nothing to say removes it. */
+/** What a session says of itself: { on, files, filesAt, waits, forPerson, landing, landingAt, at }. Nothing to say removes it. */
 export function writeOwn(id, own) {
   if (!own) return removeFile(ownFile(id))
-  const { on = '', files = [], waits = '', forPerson = false, landing = false, at = Date.now(), landingAt = at } = own
-  writeJson(ownFile(id), { on, files, waits, forPerson, landing, landingAt: landing ? landingAt : undefined, at })
+  const { on = '', files = [], waits = '', forPerson = false, landing = false, at = Date.now(), filesAt = at, landingAt = at } = own
+  writeJson(ownFile(id), { on, files, filesAt, waits, forPerson, landing, landingAt: landing ? landingAt : undefined, at })
 }
 
 const oneLine = (text, most = WORDS_MOST) => {
@@ -96,7 +96,8 @@ function keep(kept, line, main, last) {
   const edited = content.map((b) => ['Edit', 'Write', 'NotebookEdit'].includes(b?.name) && (b.input?.file_path ?? b.input?.notebook_path))
   const diff = row?.toolUseResult?.bashEditDiff?.files
   if (Array.isArray(diff)) edited.push(...diff.map((f) => f?.filePath))
-  for (const file of edited) if (typeof file === 'string' && path.isAbsolute(file)) kept.edits[file] = at
+  // an agent's transcript may be read after one with a later edit of the same file
+  for (const file of edited) if (typeof file === 'string' && path.isAbsolute(file)) kept.edits[file] = Math.max(kept.edits[file] ?? 0, at)
 }
 
 /** Reads what a transcript gained since last time into `kept`; past the deadline only its tail. */
@@ -434,6 +435,18 @@ function save(s) {
   s.saved = text
 }
 
+/** Of the files a session named, those neither it nor its agents have edited since. */
+function stillPlanned(s, files, since, deadline) {
+  if (!files.length) return files
+  try { readAgents(s, deadline) } catch {}
+  const later = Object.entries(s.kept.edits).filter(([, at]) => at > since).map(([file]) => file)
+  return files.filter((rel) => !later.some((file) => {
+    if (!file.endsWith(`/${rel}`)) return false
+    const at = placeOf(path.dirname(file))
+    return at.repo === s.repo && path.relative(s.repo ? at.checkout : s.cwd, file) === rel
+  }))
+}
+
 function lineOf(s, { now, want, deadline, shared, shells }) {
   const line = {
     id: s.id, name: s.name, repo: s.repo ?? null, checkout: s.checkout ?? null, project: s.repo || s.cwd ? projectName(s.repo ?? s.cwd) : null,
@@ -466,6 +479,7 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
     if (nothingLeft && own.landing && !s.kept.partial) writeOwn(id, { ...own, landing: false })
     line.own = {
       ...own,
+      files: stillPlanned(s, own.files ?? [], own.filesAt ?? own.at, deadline),
       forPerson: !!own.forPerson && !(s.kept.personAt > own.at),
       landing: !!own.landing && now - own.at < LANDING_MS && !nothingLeft,
     }
