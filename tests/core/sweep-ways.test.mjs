@@ -237,3 +237,22 @@ test('a wave sent back to Build keeps none of the final checks it had recorded',
   await t.on(1, 'stage', 'Build')
   assert.deepEqual([t.w(1).step, t.w(1).checked], [null, null])
 })
+
+for (const prs of ['merged', 'end', 'stacked']) {
+  test(`a wave whose commits the sweep's branch already holds, merged by hand, is not recorded as empty (${prs})`, async () => {
+    const t = await sweeping(prs, '1', '1')
+    t.o.env = { GIT_ALLOW_PROTOCOL: 'file' }
+    const one = await t.wave('x.txt')
+    await t.checks(1)
+    if (prs === 'merged') {
+      git(t.repo, 'merge', '-q', '--no-ff', '--no-edit', 'lcw/tidy-wave-1')
+      git(t.repo, 'update-ref', 'refs/remotes/origin/main', 'main')
+      await t.wave('y.txt')
+      await t.on(1, 'wave', 'take')
+    } else git(t.repo, 'branch', '-f', 'lcw/tidy', one.at)
+    assert.deepEqual(t.holds([one.at]), [], 'the sweep\'s branch holds its work')
+    const out = await t.on(1, 'wave', 'shipped', ...(prs === 'merged' ? ['--pr', '12'] : []))
+    assert.doesNotMatch(out, /empty|no commits|no final checks/)
+    assert.equal(t.w(1).empty, undefined)
+  })
+}
