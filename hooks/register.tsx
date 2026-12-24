@@ -8,7 +8,7 @@ import {
 import { bannerFor, bannerRows, limitsShort } from '../lib/banner.mjs'
 import type { Banner, BannerFacts } from '../lib/banner.mjs'
 import { moneyFrom, readingOf, spendFileCounts } from '../lib/spend.mjs'
-import { buildView, cloudAgents, foldKey, roundFoldKey, renderCard } from '../lib/card.mjs'
+import { buildView, cloudAgents, foldKey, roundFoldKey, sharedKey, renderCard } from '../lib/card.mjs'
 import { hex, thresholds as TH } from '../lib/theme.mjs'
 import { mergeUsage } from '../lib/usage.mjs'
 import { atMark, stopTexts, toldFile } from '../lib/mark.mjs'
@@ -91,7 +91,7 @@ const S = {
   totalsChanged: false,
   totalsAt: 0,
   theme: 'dark' as 'dark' | 'light',
-  ui: { expanded: {} as Record<string, true>, moreOpen: false, folded: {} as Record<string, true> },
+  ui: { expanded: {} as Record<string, true>, moreOpen: false, folded: {} as Record<string, true>, opened: {} as Record<string, true> },
   hideRows: false,
   collapsed: false,
   // The box's last answer held the run's card; the status line draws the card itself while mod-alive is stale.
@@ -2215,6 +2215,10 @@ export const register: Register = (on) => {
           const round = roundFoldKey(run?.state.id, Number(id.slice(6)))
           if (S.ui.folded[round]) delete S.ui.folded[round]
           else S.ui.folded[round] = true
+        } else if (id.startsWith('shared:')) {
+          const lane = sharedKey(run?.state.id, id.slice(7))
+          if (S.ui.opened[lane]) delete S.ui.opened[lane]
+          else S.ui.opened[lane] = true
         } else if (id === 'more') S.ui.moreOpen = !S.ui.moreOpen
         S.dirty = true
       }
