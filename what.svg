@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="480" viewBox="0 0 830 480" role="img" aria-label="Every session is told to load the skills for documents, pictures and pull requests, whatever the size of the change; a pull request is read for private things before it goes out"><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:18.8s linear infinite}
+@keyframes k0{0%,10.64%{opacity:0}11.7%,17.02%{opacity:1}18.09%,100%{opacity:0}}@keyframes k1{0%,16.49%{opacity:0;stroke-dashoffset:37}16.6%{opacity:1;stroke-dashoffset:37}18.85%,21.51%{opacity:1;stroke-dashoffset:0}23.1%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,16.49%{transform:translate(260px,129px);opacity:0}16.65%{transform:translate(260px,129px);opacity:1}18.84%{transform:translate(297px,129px);opacity:1}19.91%,100%{transform:translate(297px,129px);opacity:0}}@keyframes k3{0%,18.85%{opacity:0}19.91%,25.23%{opacity:1}26.29%,100%{opacity:0}}@keyframes k4{0%,24.7%{opacity:0;stroke-dashoffset:335.5}24.8%{opacity:1;stroke-dashoffset:335.5}31.12%,33.78%{opacity:1;stroke-dashoffset:0}35.37%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,24.7%{transform:translate(415px,162px);opacity:0}24.86%{transform:translate(415px,162px);opacity:1}25.34%{transform:translate(415px,188px);opacity:1}25.47%{transform:translate(412.8px,194.8px);opacity:1}25.61%{transform:translate(406px,197px);opacity:1}30.37%{transform:translate(151px,197px);opacity:1}30.5%{transform:translate(144.3px,199.3px);opacity:1}30.63%{transform:translate(142px,206px);opacity:1}31.12%{transform:translate(142px,232px);opacity:1}32.18%,100%{transform:translate(142px,232px);opacity:0}}@keyframes k6{0%,31.12%{opacity:0}32.18%,37.5%{opacity:1}38.56%,100%{opacity:0}}@keyframes k7{0%,36.97%{opacity:0;stroke-dashoffset:70}37.07%{opacity:1;stroke-dashoffset:70}39.63%,42.29%{opacity:1;stroke-dashoffset:0}43.88%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,36.97%{transform:translate(415px,162px);opacity:0}37.13%{transform:translate(415px,162px);opacity:1}39.63%{transform:translate(415px,232px);opacity:1}40.69%,100%{transform:translate(415px,232px);opacity:0}}@keyframes k9{0%,39.63%{opacity:0}40.69%,46.01%{opacity:1}47.07%,100%{opacity:0}}@keyframes k10{0%,45.48%{opacity:0;stroke-dashoffset:70}45.59%{opacity:1;stroke-dashoffset:70}48.27%,50.93%{opacity:1;stroke-dashoffset:0}52.53%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k11{0%,45.48%{transform:translate(415px,316px);opacity:0}45.64%{transform:translate(415px,316px);opacity:1}48.27%{transform:translate(415px,386px);opacity:1}49.34%,100%{transform:translate(415px,386px);opacity:0}}@keyframes k12{0%,48.27%{opacity:0}49.34%,54.65%{opacity:1}55.72%,100%{opacity:0}}@keyframes k13{0%,57.85%{opacity:0}58.91%,64.23%{opacity:1}65.29%,100%{opacity:0}}@keyframes k14{0%,63.7%{opacity:0;stroke-dashoffset:335.5}63.8%{opacity:1;stroke-dashoffset:335.5}70.12%,72.78%{opacity:1;stroke-dashoffset:0}74.37%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k15{0%,63.7%{transform:translate(415px,162px);opacity:0}63.86%{transform:translate(415px,162px);opacity:1}64.34%{transform:translate(415px,188px);opacity:1}64.47%{transform:translate(417.3px,194.8px);opacity:1}64.61%{transform:translate(424px,197px);opacity:1}69.37%{transform:translate(679px,197px);opacity:1}69.5%{transform:translate(685.8px,199.3px);opacity:1}69.63%{transform:translate(688px,206px);opacity:1}70.12%{transform:translate(688px,232px);opacity:1}71.18%,100%{transform:translate(688px,232px);opacity:0}}@keyframes k16{0%,70.12%{opacity:0}71.18%,76.5%{opacity:1}77.56%,100%{opacity:0}}@keyframes k17{0%,75.97%{opacity:0;stroke-dashoffset:70}76.07%{opacity:1;stroke-dashoffset:70}78.76%,81.42%{opacity:1;stroke-dashoffset:0}83.02%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k18{0%,75.97%{transform:translate(688px,316px);opacity:0}76.13%{transform:translate(688px,316px);opacity:1}78.76%{transform:translate(688px,386px);opacity:1}79.82%,100%{transform:translate(688px,386px);opacity:0}}@keyframes k19{0%,78.76%{opacity:0}79.82%,85.14%{opacity:1}86.21%,100%{opacity:0}}@keyframes k20{0%,84.61%{opacity:0;stroke-dashoffset:37}84.72%{opacity:1;stroke-dashoffset:37}86.97%,89.63%{opacity:1;stroke-dashoffset:0}91.22%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k21{0%,84.61%{transform:translate(570px,419px);opacity:0}84.77%{transform:translate(570px,419px);opacity:1}86.97%{transform:translate(533px,419px);opacity:1}88.03%,100%{transform:translate(533px,419px);opacity:0}}@keyframes k22{0%,86.97%{opacity:0}88.03%,93.35%{opacity:1}94.41%,100%{opacity:0}}@keyframes k23{0%,9.31%{opacity:1}10.37%,96.01%{opacity:0}97.34%,100%{opacity:1}}@keyframes k24{0%,10.64%{opacity:0}11.7%,56.25%{opacity:1}57.31%,100%{opacity:0}}@keyframes k25{0%,57.85%{opacity:0}58.91%,94.95%{opacity:1}96.01%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="479" rx="14" class="page"/>
+<rect x="24" y="97.5" width="236" height="66" rx="10" class="shade"/>
+<rect x="24" y="96" width="236" height="66" rx="10" class="card"/>
+<rect x="36" y="114" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 119.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="76" y="125.3" textLength="48.9" class="f-bold c-ink">You ask</text>
+<text x="76" y="141.8" textLength="134.5" class="f-small c-quiet">for a change of any size</text>
+<rect x="297" y="97.5" width="236" height="66" rx="10" class="shade"/>
+<rect x="297" y="96" width="236" height="66" rx="10" class="tint-blue marked"/>
+<rect x="309" y="114" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(314.4 119.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="349" y="117" textLength="86.8" class="f-bold c-ink">Every session</text>
+<text x="349" y="133.5" textLength="109.5" class="f-small c-quiet">is told to load three</text>
+<text x="349" y="150" textLength="53.8" class="f-small c-quiet">skills first</text>
+<rect x="570" y="97.5" width="236" height="66" rx="10" class="shade"/>
+<rect x="570" y="96" width="236" height="66" rx="10" class="card"/>
+<rect x="582" y="114" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(587.4 119.4) scale(0.8)" class="icon s-white"><path d="M9.6 6.2H20M9.6 12H20M9.6 17.8H20M4 6.2l1.2 1.2L7.4 5M4 12l1.2 1.2 2.2-2.4M4 17.8L5.2 19l2.2-2.4"/></g>
+<text x="622" y="125.3" textLength="69" class="f-bold c-ink">A large run</text>
+<text x="622" y="141.8" textLength="115.2" class="f-small c-quiet">loaded them already</text>
+<rect x="24" y="233.5" width="236" height="84" rx="10" class="shade"/>
+<rect x="24" y="232" width="236" height="84" rx="10" class="card marked"/>
+<rect x="36" y="259" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 264.4) scale(0.8)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="76" y="262" textLength="72.1" class="f-bold c-ink">Documents</text>
+<text x="76" y="278.5" textLength="142.1" class="f-small c-quiet">made-up data only, small</text>
+<text x="76" y="295" textLength="123.9" class="f-small c-quiet">corrections stay small</text>
+<rect x="297" y="233.5" width="236" height="84" rx="10" class="shade"/>
+<rect x="297" y="232" width="236" height="84" rx="10" class="tint-blue marked"/>
+<rect x="309" y="259" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(314.4 264.4) scale(0.8)" class="icon s-white"><rect x="3.4" y="4.6" width="17.2" height="14.8" rx="2.2"/><circle cx="8.8" cy="9.6" r="1.6"/><path d="M4 17.4l4.8-4.2 3.2 2.8 3.8-4 4.6 4.6"/></g>
+<text x="349" y="262" textLength="52.4" class="f-bold c-ink">Pictures</text>
+<text x="349" y="278.5" textLength="141.7" class="f-small c-quiet">a kit draws the lively look</text>
+<text x="349" y="295" textLength="80.2" class="f-small c-quiet">and its motion</text>
+<rect x="570" y="233.5" width="236" height="84" rx="10" class="shade"/>
+<rect x="570" y="232" width="236" height="84" rx="10" class="card marked"/>
+<rect x="582" y="259" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(587.4 264.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
+<text x="622" y="262" textLength="82.5" class="f-bold c-ink">Pull requests</text>
+<text x="622" y="278.5" textLength="151.6" class="f-small c-quiet">all that goes out is read for</text>
+<text x="622" y="295" textLength="102.9" class="f-small c-quiet">private things first</text>
+<rect x="297" y="387.5" width="236" height="66" rx="10" class="shade"/>
+<rect x="297" y="386" width="236" height="66" rx="10" class="card"/>
+<rect x="309" y="404" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(314.4 409.4) scale(0.8)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="349" y="415.3" textLength="62.6" class="f-bold c-ink">Published</text>
+<text x="349" y="431.8" textLength="150" class="f-small c-quiet">clear, and fit for a stranger</text>
+<rect x="570" y="387.5" width="236" height="66" rx="10" class="shade"/>
+<rect x="570" y="386" width="236" height="66" rx="10" class="tint-blue marked"/>
+<rect x="582" y="404" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(587.4 409.4) scale(0.8)" class="icon s-white"><path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2"/></g>
+<text x="622" y="407" textLength="87.5" class="f-bold c-ink">Private things</text>
+<text x="622" y="423.5" textLength="69.8" class="f-small c-quiet">swapped for</text>
+<text x="622" y="440" textLength="108.1" class="f-small c-quiet">made-up stand-ins</text>
+<path d="M260 129L297 129" class="line"/>
+<path d="M292.2 125.4L297 129L292.2 132.6" class="line"/>
+<path d="M570 129L533 129" class="line"/>
+<path d="M537.8 125.4L533 129L537.8 132.6" class="line"/>
+<path d="M415 162L415 232" class="line"/>
+<path d="M411.4 227.2L415 232L418.6 227.2" class="line"/>
+<path d="M415 162L415 188Q415 197 406 197L151 197Q142 197 142 206L142 232" class="line"/>
+<path d="M138.4 227.2L142 232L145.6 227.2" class="line"/>
+<path d="M415 162L415 188Q415 197 424 197L679 197Q688 197 688 206L688 232" class="line"/>
+<path d="M684.4 227.2L688 232L691.6 227.2" class="line"/>
+<path d="M415 316L415 386" class="line"/>
+<path d="M411.4 381.2L415 386L418.6 381.2" class="line"/>
+<path d="M142 316L142 410Q142 419 151 419L297 419" class="line"/>
+<path d="M292.2 415.4L297 419L292.2 422.6" class="line"/>
+<path d="M570 419L533 419" class="line"/>
+<path d="M537.8 415.4L533 419L537.8 422.6" class="line"/>
+<path d="M688 316L688 386" class="line"/>
+<path d="M684.4 381.2L688 386L691.6 381.2" class="line"/>
+<text x="700" y="355" textLength="30.6" class="f-small c-quiet">if any</text>
+<text x="24" y="40" textLength="385.3" class="f-title c-ink">Every change now gets the same care</text>
+<g class="play" style="animation-name:k23">
+<text x="24" y="63" textLength="258.2" class="f-sub c-quiet">Blue is what this change adds or alters.</text>
+</g>
+<g class="play off" style="animation-name:k0">
+<rect x="23" y="95" width="238" height="68" rx="11" class="ring l-grey"/>
+</g>
+<path d="M260 129L297 129" stroke-dasharray="37" class="play off hot l-blue" style="animation-name:k1"/>
+<g class="play off" style="animation-name:k2"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k3">
+<rect x="296" y="95" width="238" height="68" rx="11" class="ring l-blue"/>
+</g>
+<path d="M415 162L415 188Q415 197 406 197L151 197Q142 197 142 206L142 232" stroke-dasharray="335.5" class="play off hot l-blue" style="animation-name:k4"/>
+<g class="play off" style="animation-name:k5"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k6">
+<rect x="23" y="231" width="238" height="86" rx="11" class="ring l-blue"/>
+</g>
+<path d="M415 162L415 232" stroke-dasharray="70" class="play off hot l-blue" style="animation-name:k7"/>
+<g class="play off" style="animation-name:k8"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k9">
+<rect x="296" y="231" width="238" height="86" rx="11" class="ring l-blue"/>
+</g>
+<path d="M415 316L415 386" stroke-dasharray="70" class="play off hot l-blue" style="animation-name:k10"/>
+<g class="play off" style="animation-name:k11"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k12">
+<rect x="296" y="385" width="238" height="68" rx="11" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k13">
+<rect x="296" y="95" width="238" height="68" rx="11" class="ring l-blue"/>
+</g>
+<path d="M415 162L415 188Q415 197 424 197L679 197Q688 197 688 206L688 232" stroke-dasharray="335.5" class="play off hot l-red" style="animation-name:k14"/>
+<g class="play off" style="animation-name:k15"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
+<g class="play off" style="animation-name:k16">
+<rect x="569" y="231" width="238" height="86" rx="11" class="ring l-blue"/>
+</g>
+<path d="M688 316L688 386" stroke-dasharray="70" class="play off hot l-red" style="animation-name:k17"/>
+<g class="play off" style="animation-name:k18"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
+<g class="play off" style="animation-name:k19">
+<rect x="569" y="385" width="238" height="68" rx="11" class="ring l-red"/>
+</g>
+<path d="M570 419L533 419" stroke-dasharray="37" class="play off hot l-grey" style="animation-name:k20"/>
+<g class="play off" style="animation-name:k21"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k22">
+<rect x="296" y="385" width="238" height="68" rx="11" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k24">
+<text x="24" y="63" textLength="325.7" class="f-sub c-blue">A small change: a line in the guide, with a picture.</text>
+</g>
+<g class="play off" style="animation-name:k25">
+<text x="24" y="63" textLength="408.5" class="f-sub c-red">A pull request with a real name in it: caught before it goes out.</text>
+</g>
+<rect x="471.9" y="85" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="481.9" y="100.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="168.9" y="221" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="178.9" y="236.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="471.9" y="221" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="481.9" y="236.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="714.9" y="221" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="724.9" y="236.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="744.9" y="375" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="390.2" textLength="24.2" class="f-label c-blue">new</text>
+</svg>
