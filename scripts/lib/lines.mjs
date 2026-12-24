@@ -296,8 +296,8 @@ function changedIn(tree, repo, only, base) {
 }
 
 /**
- * What the session's branches with no worktree left hold that the main branch lacks, each { rel, ref }. A run's branch,
- * the one with a base, is all its session's; of another only what the session edited.
+ * What the session's branches hold that the main branch lacks, each { rel, ref }, leaving out those of the worktrees
+ * git is already asked in. A run's branch, the one with a base, is all its session's; of another only what it edited.
  */
 function branchFiles(s, standing, only) {
   const { repo } = s
@@ -305,15 +305,15 @@ function branchFiles(s, standing, only) {
   const edited = (rel) => edits.some((file) => file.endsWith(`/${rel}`))
   const wanted = Object.entries(s.kept.branches ?? {}).filter(([name, base]) => !standing.has(name) && (base || !only || edited(only)))
   if (!repo || !wanted.length) return []
-  const found = git(repo, ['for-each-ref', '--format=%(refname)%00%(upstream:track)%00%(worktreepath)',
+  const found = git(repo, ['for-each-ref', '--format=%(refname)%00%(upstream:track)',
     ...wanted.flatMap(([name]) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`])])
-  const refs = new Map(found.split('\n').filter(Boolean).map((l) => l.split('\0')).map(([ref, track, tree]) => [ref, { track, tree }]))
+  const refs = new Map(found.split('\n').filter(Boolean).map((l) => l.split('\0')))
   return wanted.flatMap(([name, base]) => {
     const local = refs.get(`refs/heads/${name}`)
-    // pushed and then gone from the remote is done with; one in another worktree is read there, if it is this session's
-    if (local && (local.track === '[gone]' || (local.tree && local.tree !== repo && fs.existsSync(`${local.tree}/.git`)))) return []
-    const ref = local ? `refs/heads/${name}` : `refs/remotes/origin/${name}`
-    if (!local && !refs.has(ref)) return []
+    // pushed and then gone from the remote is done with
+    if (local === '[gone]') return []
+    const ref = local === undefined ? `refs/remotes/origin/${name}` : `refs/heads/${name}`
+    if (local === undefined && !refs.has(ref)) return []
     const files = committedIn(repo, ref, base, mainRefs(repo), only ? ['--', only] : [])
     return files.filter((rel) => base || edited(rel)).map((rel) => ({ rel, ref }))
   })

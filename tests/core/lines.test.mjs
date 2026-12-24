@@ -471,11 +471,12 @@ test('a finished run keeps its whole branch on the line, stacked as it was, thou
   const tree = `${repo}/.claude/worktrees/w`
   git(repo, 'worktree', 'add', '-q', '-b', 'upper', tree, base)
   commit(tree, 'own.txt')
-  git(repo, 'worktree', 'remove', tree)
-  git(repo, 'update-ref', 'refs/remotes/origin/upper', 'upper')
-  git(repo, 'branch', '-qD', 'upper')
   const runDir = `${root}/lcw/repos/r/runs/one`
   write(`${runDir}/state.json`, { driver: 's1', repoRoot: repo, stage: 'Ship', status: 'finished', tasks: [], branch: 'upper', base })
   session('s1', repo, { lcw: { runDir } })
+  assert.deepEqual(only({ want: ['files'] }).files.list, ['own.txt'], 'its worktree still stands')
+  git(repo, 'worktree', 'remove', tree)
+  git(repo, 'update-ref', 'refs/remotes/origin/upper', 'upper')
+  git(repo, 'branch', '-qD', 'upper')
   assert.deepEqual(only({ want: ['files'] }).files.list, ['own.txt'])
 })
