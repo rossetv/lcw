@@ -225,3 +225,34 @@ test('a session in several goals says which, and only so many announcements stan
   assert.equal(gone.code, 1)
   assert.match(gone.out, /lcw goal open/)
 })
+
+test('opening a title already in use says how old the goal is, who is in it and how to start another', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  const a = as(m, 'a', repo)
+  const b = as(m, 'b', repo)
+  const warning = /opened 26h ago[^\n]*name-a[^\n]*\d+ (min|h|d) ago[\s\S]*another name: lcw goal leave parser[^\n]*lcw goal open/
+
+  assert.doesNotMatch(await ok(a, 'goal', 'open', 'Parser'), /another name/)
+  const file = `${m.home}/goals/parser.json`
+  const goal = JSON.parse(fs.readFileSync(file, 'utf8'))
+  write(file, { ...goal, openedAt: new Date(Date.now() - 26 * 36e5).toISOString() })
+
+  const out = await ok(b, 'goal', 'open', 'Parser')
+  assert.match(out.split('You are in the goal')[0], warning)
+  assert.match(out, /You are in the goal "Parser"/)
+  assert.doesNotMatch(await ok(b, 'goal', 'open', 'Parser'), /another name/)
+})
+
+test('an announcement that leaves more than 15 holding says to strike those that are done', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  const a = as(m, 'a', repo)
+  await ok(a, 'goal', 'open', 'first')
+  for (let i = 1; i < 15; i++) await ok(a, 'goal', 'announce', `fact ${i}`)
+  assert.doesNotMatch(await ok(a, 'goal', 'announce', 'fact 15'), /lcw goal strike/)
+  assert.match(await ok(a, 'goal', 'announce', 'fact 16'), /16 announcements hold[^\n]*lcw goal strike <n>/)
+})

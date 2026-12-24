@@ -9,6 +9,7 @@ import { sessionIdentity } from './quota-session.mjs'
 import { forgetReads, home, mainCheckout, readJson } from './store.mjs'
 
 const LANDING_MS = 120 * 60_000
+const MANY_ANNOUNCEMENTS = 15
 const FILES_SHOWN = 5
 const GROUPS = [['waits', 'Waits on the person'], ['work', 'At work'], ['quiet', 'Quiet']]
 
@@ -197,6 +198,16 @@ const find = (list, name) => {
   return list.find((g) => g.slug === wanted) ?? list.find((g) => g.title.toLowerCase() === wanted)
 }
 
+/** What a session is told before it joins a goal it may have meant to open afresh. */
+function inUse(goal, seen, now) {
+  const { name, members } = goalFacts(goal, seen)
+  const last = Math.max(...goal.members.map((m) => seen.open.get(m.who.id)?.at ?? 0))
+  return [
+    `This goal was already open: opened ${ago(Date.parse(goal.openedAt), now)}, in it: ${members.join(', ')}${last ? `; last activity ${ago(last, now)}` : ''}.`,
+    `For a new piece of work, leave it and open one under another name: lcw goal leave ${name}, then lcw goal open "<another title>"`,
+  ].join('\n')
+}
+
 /** The goal a command is about: the one named, else the only one this session is in. */
 function target(name, seen, fail) {
   if (name !== undefined) {
@@ -233,7 +244,13 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   }
 
   const who = needWho(seen, fail)
-  if (what === 'open') return welcome(openGoal(text, who, { live }), seen, now)
+  if (what === 'open') {
+    const before = goals({ live })
+    const opened = openGoal(text, who, { live })
+    const was = before.find((g) => g.slug === opened.slug)
+    const out = await welcome(opened, seen, now)
+    return was && !was.members.some((m) => m.who.id === who.id) ? `${inUse(was, seen, now)}\n\n${out}` : out
+  }
   if (what === 'join') {
     const name = find(goals({ live }), rest[0])?.slug ?? rest[0]
     try {
@@ -262,8 +279,10 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   forgetReads()
   const after = find(goals({ live }), name)
   const gone = what === 'announce' && after ? found.announcements.filter((a) => !after.announcements.some((b) => b.n === a.n)) : []
+  const holding = what === 'announce' ? after?.announcements.length ?? 0 : 0
   return [
     `${what === 'say' ? 'said' : 'announced'} as line ${n} of ${name}`,
     ...gone.map((a) => `pushed out by it, as only so many stand: ${a.n}. ${clean(a.by.name, 40)}: "${clean(a.text, Infinity)}"`),
+    ...(holding > MANY_ANNOUNCEMENTS ? [`${holding} announcements hold, and everyone who joins reads them all: strike those that are done (lcw goal strike <n>${named === undefined ? '' : ` --goal ${name}`})`] : []),
   ].join('\n')
 }
