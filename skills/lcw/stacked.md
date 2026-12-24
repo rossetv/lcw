@@ -63,10 +63,12 @@ One run can cover several waves that are ready together: a run on the last of th
 
 Each pull request's first line says which one goes first, that it is merged with a merge commit, and that its branch is deleted once merged. Tell the person the same when the first one opens. Deleting the branch matters: with it still there, the next pull request merges into the earlier wave's branch and not into the default one.
 
-LCW does not see people merge. Once they have, `lcw merge <n>` for each, in order, records it from GitHub; until then the card says the wave waits for people. It merges nothing itself. Where it says a pull request was not merged into the default branch, that work has not landed, and the person needs to know.
+LCW does not see people merge. While the sweep is still open, `lcw merge <n>` for each one they have merged, in order, records it from GitHub; until then the card says the wave waits for people. It merges nothing itself. Where it says a pull request was merged into another branch, that work has not landed, and the person needs to know.
 
 ## Ending the sweep
 
 A wave held on the human's answer about its push, and each wave after it at merging, is recorded shipped with no pull request, best in wave order, since a later wave landed first takes the earlier one's commits with it. They stay unpushed, and the report names each.
 
 There is nothing else to settle before `lcw finish`. The report says which pull requests still wait for people, in the order to merge them, and that each merged branch is deleted.
+
+People usually merge after that, and once the sweep has finished nothing more is recorded: `lcw merge` finds no run. If the person asks whether their merges landed, look on GitHub that each was merged into the default branch: `gh pr view <number> --json state,baseRefName`.

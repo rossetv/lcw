@@ -255,6 +255,38 @@ test('merge is refused under another choice, and for a wave with no pull request
   assert.ok(gh.calls().every((c) => c.startsWith('pr view') || c.startsWith('repo view')), gh.calls().join('\n'))
 })
 
+test('a pull request people merged into another branch is told apart from one not merged, and says how to land its work', async () => {
+  for (const prs of ['stacked', 'merged']) {
+    const t = await shippedWaves(prs)
+    const gh = fakeGh({ GH_STATE: 'MERGED', GH_BASE: 'lcw/tidy-wave-1' })
+    const r = await cli(['merge', '2'], { ...t.o, env: gh.env })
+    assert.equal(r.code, 1, r.out)
+    assert.match(r.out, /#13 was merged into lcw\/tidy-wave-1, not into main.*has not reached main.*Do not delete lcw\/tidy-wave-1.*pull request from lcw\/tidy-wave-1 into main.*Nothing was recorded/s)
+    // merged as it goes, lcw merge takes no other number for a shipped wave, so none is offered
+    assert.equal(r.out.includes('lcw merge 2 --pr <its number>'), prs === 'stacked', r.out)
+    assert.doesNotMatch(r.out, /merges only a shipped wave/)
+    assert.equal(t.state().sweep.waves[1].merged, false)
+  }
+  // the command the stacked answer names does record the wave, once its work has landed through another pull request
+  const { t, merge } = await landedOutOfOrder()
+  t.edit((s) => { s.sweep.prs = 'stacked' })
+  const landed = await merge('2', '--pr', '14')
+  assert.equal(landed.code, 0, landed.out)
+  assert.deepEqual([t.state().sweep.waves[1].pr, t.state().sweep.waves[1].merged], [14, true])
+})
+
+test('a shipped wave whose named pull request is not merged is told what GitHub shows, not that it has not shipped', async () => {
+  const t = await shippedWaves('stacked')
+  t.edit((s) => { s.sweep.waves[1].pr = null })
+  for (const [state, said] of [['OPEN', /GitHub shows #15 is not merged yet/], ['CLOSED', /GitHub shows #15 was closed without being merged/]]) {
+    t.edit((s) => { s.sweep.prs = 'merged' })
+    const r = await cli(['merge', '2', '--pr', '15'], { ...t.o, env: fakeGh({ GH_STATE: state }).env })
+    assert.equal(r.code, 1, r.out)
+    assert.match(r.out, said)
+    assert.doesNotMatch(r.out, /merges only a shipped wave/)
+  }
+})
+
 /** Shipped waves 1 and 2, wave 2's branch in the repository, and a gh that shows its pull request merged into main at the given head. */
 async function landedOutOfOrder(head) {
   const t = await shippedWaves()

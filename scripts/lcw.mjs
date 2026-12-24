@@ -1796,7 +1796,7 @@ const commands = {
       main = landsOn(run.state, root, repo)
     } catch (e) { fail(`gh could not read #${pr}: ${firstLine(e)}. Nothing was recorded.`) }
     // merged into an earlier wave's branch whose delete failed, so GitHub never retargeted it
-    if (view.state === 'MERGED' && view.baseRefName !== main) fail(`#${pr} was merged into ${view.baseRefName}, not the sweep's target branch ${main}, so its changes have not landed; it needs you. Nothing was recorded and its branch is kept.`)
+    if (view.state === 'MERGED' && view.baseRefName !== main) fail(mergedAside(run.state, wave, pr, view.baseRefName, main))
     // merged earlier but never recorded: go on to the branch, do not merge twice
     if (view.state !== 'MERGED') {
       if (view.state === 'CLOSED') fail(`#${pr} was closed without being merged. Open a new pull request for ${wave.branch} and record it with lcw wave pr ${n} <number>. Or, only if its base branch ${view.baseRefName} still exists, reopen #${pr} and run lcw merge ${n} again; there is nothing to record then. Nothing was merged or recorded.`)
@@ -1879,7 +1879,8 @@ function recordLanded(run, w, wave) {
     view = JSON.parse(gh(root, 'pr', 'view', pr, '-R', repo, '--json', 'state,baseRefName,headRefOid,mergeCommit'))
     main = landsOn(run.state, root, repo)
   } catch (e) { fail(`gh could not read #${pr}: ${firstLine(e)}. Nothing was recorded.`) }
-  if (view.state !== 'MERGED' || view.baseRefName !== main) fail(`${said} Nothing was changed.`)
+  if (view.state !== 'MERGED') fail(wave.status === 'shipped' ? `GitHub shows #${pr} ${view.state === 'CLOSED' ? 'was closed without being merged' : 'is not merged yet'}, so there is nothing to record. Nothing was changed.` : `${said} Nothing was changed.`)
+  if (view.baseRefName !== main) fail(mergedAside(run.state, wave, pr, view.baseRefName, main))
   // a wave branch deleted after its merge holds nothing more; one moved on since must hold nothing the merge lacks
   let tip = null
   try { tip = tipOf(run.state, wave) } catch {}
@@ -1909,6 +1910,13 @@ function recordLanded(run, w, wave) {
   }, wave)
   out(`recorded wave ${n} as merged: #${pr}`, queuedLine(run.state, n))
   tellPeers(run, 'landed')
+}
+
+/** A pull request GitHub shows merged, into another branch than the sweep lands on: GitHub says "Merged", so what has not landed and how to land it are said. */
+function mergedAside(s, wave, pr, base, main) {
+  // merged as it goes, lcw merge reads only the pull request on record for a shipped wave, so there is no other to name
+  const then = s.sweep.prs === 'merged' ? '' : ` Once that is merged, git fetch origin, then lcw merge ${wave.n} --pr <its number> records it.`
+  return `#${pr} was merged into ${base}, not into ${main}, so wave ${wave.n}'s work has not reached ${main} through it. Do not delete ${base}: to land the work, open a pull request from ${base} into ${main}, or use the one already open for it.${then} Nothing was recorded.`
 }
 
 let passedHead = null // the pull request's head when its checks were read and passed, for lcw merge to pin
