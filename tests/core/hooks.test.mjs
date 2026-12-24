@@ -140,6 +140,8 @@ test('every session start, and one whose input cannot be read, names the skills 
   for (const input of [...payloads, 'garbage']) {
     const { out } = await hookIn(START_HOOK, { home: tmp('home'), cwd: repo, input, env: { CLAUDE_CONFIG_DIR: config, LCW_AUTH_STATUS_JSON: 'fail' } })
     assert.match(out, /Run or no run[^\n]*lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/, input)
+    assert.match(out, /which pages and pictures it makes false, another repository's too/, input)
+    assert.match(out, /not done while a page or picture still shows the old way[^\n]*every name it added, removed or renamed[^\n]*name the pages changed, or the names you searched/, input)
     const at = out.indexOf('treat them as colleagues')
     const command = out.indexOf('LCW command line:')
     assert.ok(at > 0 && (command < 0 || at < command), input)

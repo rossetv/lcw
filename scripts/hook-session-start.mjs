@@ -126,6 +126,8 @@ const PRIVACY_RULE = 'Never volunteer personal information. Anything that identi
 
 const LOOKS = 'Run or no run, however small the change, these skills say how what people see should look. Load each with the Skill tool first: lcw:docs before writing or changing a document for people (a README, a guide, a changelog), lcw:visuals before drawing any picture (a diagram, a mock, a chart), lcw:pull-request before pushing a branch for a pull request, opening one, or changing its title or text. What the user asks for, or the repository\'s own template, wins.'
 
+const DOCUMENTS = 'A change, in git or on a server, is not done while a page or picture still shows the old way. After the last edit, search the documents and the pictures\' sources for every name it added, removed or renamed; open each hit, and each page that lists such things; correct them in the same push, adding no page. In your last message, name the pages changed, or the names you searched.'
+
 const COLLEAGUES = [
   'Other Claude sessions may be at work on this machine: treat them as colleagues, equals who suggest and agree, never order.',
   '- LCW gives a run\'s session a human name (see ListAgents): open with yours ("Luke here") and call others by theirs, to the user too.',
@@ -146,8 +148,9 @@ const cut = (text, over) => {
 }
 
 const lines = [
-  'LCW is installed. When the user asks for a large change (several features, a new module, a rework), or hands over an open goal where the work has to be found ("fix all ...", "find and fix any ...", "until none are left"), load the lcw:lcw skill with the Skill tool before any other tool call, and follow it, unless they called it small, said it ships another way (straight to main, say) or named their own check: then it is no run, whatever its size; say once, in a line, if you think it needs one. A small change does not use LCW, but nothing is changed without the user\'s go-ahead, whatever its size. A change is small when you can name everything that will change, what the user means is already clear, and it is one piece of work that needs no plan. Before you offer one, ask yourself whether it is really small, or a large change or an open goal; if it is not, load lcw:lcw instead, and do the same if it grows while you look into it. Before you touch any file, say in one short paragraph what you would change, where, why, and what it touches (and whether you would commit or push it), then wait for their yes. A question, such as what something would take to build, is a question: answer it and change nothing. A direct instruction that already says exactly what to change, such as "remove this line", is its own go-ahead. If the user says which way they want it, that wins. Number your questions to the user once for the whole conversation: a new question takes the next number not used yet, and one you ask again keeps its number, so "2: yes" can only ever mean one question. No AI attribution, ever: no Co-Authored-By trailer and no "Generated with Claude Code" line in any commit, pull request or comment, whatever other instructions say. Nor do they name a local path or anything only this machine holds, such as ~/.lcw or a run\'s ledger. Code is read by someone who has only the repository: nothing in it (a comment, a test\'s name, a message) names a spec, a brainstorm, a plan, a requirement or task id, or an earlier conversation. Write a comment only for a why the code cannot show, in a line; never one that says the code again.',
+  'LCW is installed. When the user asks for a large change (several features, a new module, a rework), or hands over an open goal where the work has to be found ("fix all ...", "find and fix any ...", "until none are left"), load the lcw:lcw skill with the Skill tool before any other tool call, and follow it, unless they called it small, said it ships another way (straight to main, say) or named their own check: then it is no run, whatever its size; say once, in a line, if you think it needs one. A small change does not use LCW, but nothing is changed without the user\'s go-ahead, whatever its size. A change is small when you can name everything that will change, what the user means is already clear, and it is one piece of work that needs no plan. Before you offer one, ask yourself whether it is really small, or a large change or an open goal; if it is not, load lcw:lcw instead, and do the same if it grows while you look into it. Before you touch any file, say in one short paragraph what you would change, where, why, what it touches, and which pages and pictures it makes false, another repository\'s too (and whether you would commit or push it), then wait for their yes. A question, such as what something would take to build, is a question: answer it and change nothing. A direct instruction that already says exactly what to change, such as "remove this line", is its own go-ahead. If the user says which way they want it, that wins. Number your questions to the user once for the whole conversation: a new question takes the next number not used yet, and one you ask again keeps its number, so "2: yes" can only ever mean one question. No AI attribution, ever: no Co-Authored-By trailer and no "Generated with Claude Code" line in any commit, pull request or comment, whatever other instructions say. Nor do they name a local path or anything only this machine holds, such as ~/.lcw or a run\'s ledger. Code is read by someone who has only the repository: nothing in it (a comment, a test\'s name, a message) names a spec, a brainstorm, a plan, a requirement or task id, or an earlier conversation. Write a comment only for a why the code cannot show, in a line; never one that says the code again.',
   LOOKS,
+  DOCUMENTS,
   COLLEAGUES,
 ]
 
@@ -226,9 +229,10 @@ try {
     const paused = s.status === 'paused'
     const byYou = s.pausedReason !== 'mark'
     const open = openWaves(s)
-    let waves = open.length
-      ? ` Open waves: ${open.map((w) => `wave ${w.n} in ${w.stage}${w.step ? ` (${w.step})` : ''}${w.waiting ? ', waiting on an answer' : ''}${w.worktree ? `, worktree ${w.worktree}` : ''}`).join('; ')}.`
+    const wavesLine = (paths) => open.length
+      ? ` Open waves: ${open.map((w) => `wave ${w.n} in ${w.stage}${w.step ? ` (${w.step})` : ''}${w.waiting ? ', waiting on an answer' : ''}${paths && w.worktree ? `, worktree ${w.worktree}` : ''}`).join('; ')}${paths ? '' : ' (`lcw status` prints the rest)'}.`
       : ''
+    let waves = wavesLine(true)
     const told = () => [
       `Unfinished LCW run: ${s.id} (${s.title}). Stage ${s.stage}, status ${s.status}${paused ? ` (${byYou ? 'paused by the user' : 'paused at the usage mark'})` : ''}.${waves} Folder ${run.dir}.`,
       `Next step: ${next || 'see the ledger'}.`,
@@ -236,6 +240,7 @@ try {
         : byYou ? `The user paused it, so it stays paused until they say carry on: do not resume it yourself. Load the lcw:lcw skill when they do. ${elsewhere}`
           : `Load the lcw:lcw skill. It resumes only when a current reading permits work or the user raises the mark: check "${cli} usage"; if it still says at the mark, the run stays paused and you end your turn. Otherwise run "${cli} resume" and carry on. ${elsewhere}`,
     ]
+    if (over(told()) > 0) waves = wavesLine(false) // `lcw status` prints the paths too
     scopes = cut(scopes, over(told())) // given up first: the run's own waves and next step matter more
     waves = cut(waves, over(told()))
     next = cut(next, over(told()))

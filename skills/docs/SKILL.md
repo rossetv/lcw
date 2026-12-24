@@ -10,7 +10,7 @@ A person reads a document to do something: decide, install, use, fix. Write what
 
 ## When
 
-Write or change a document for people only when the intent asks for it, or when the change makes an existing one false. A document that lies is a defect; a document nobody asked for is clutter. Match the voice and layout of the project's other documents. For a small correction, change the lines it needs and leave the rest of the page as it is.
+Write or change a document for people only when the intent asks for it, or when the change makes an existing one false. A document that lies is a defect, and so is a list that lacks the new thing or a picture that shows the old way; a document nobody asked for is clutter. Match the voice and layout of the project's other documents. For a small correction, change the lines it needs and leave the rest of the page as it is.
 
 ## How
 
