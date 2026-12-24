@@ -1,0 +1,282 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="848" viewBox="0 0 830 848" role="img" aria-label="Four Claude Code sessions in four tabs. The person is in the tab Shop: Mika. In another tab App: Luke stops on a question. The status line of the tab in front says: Luke waits on you. The person types /sessions and a list opens beside the conversation: App: Luke waits on you and what it asks, Shop: Mika and Shop: Ada at work with their files, Site: Noor quiet, and the shared goal, the new login, with its two announcements. New are the list and the words on the status line."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-mono{font:400 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-monob{font:700 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:7.3s linear infinite}
+@keyframes k0{0%,14.38%{opacity:0}17.12%,23.97%{opacity:1}26.71%,100%{opacity:0}}@keyframes k1{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,25.34%{opacity:0;transform:translateY(6px)}28.77%,100%{opacity:1;transform:none}}@keyframes k2{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,62.33%{opacity:0;transform:none}65.75%,100%{opacity:1;transform:none}}@keyframes k3{0%,14.38%{opacity:0}17.12%,61.64%{opacity:1}64.38%,100%{opacity:0}}@keyframes k4{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,63.01%{opacity:0;transform:translateX(26px)}66.44%,100%{opacity:1;transform:none}}@keyframes k5{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,47.95%{opacity:0;transform:none}51.37%,100%{opacity:1;transform:none}}@keyframes k6{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,49.04%{opacity:0;transform:none}52.47%,100%{opacity:1;transform:none}}@keyframes k7{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,50.14%{opacity:0;transform:none}53.56%,100%{opacity:1;transform:none}}@keyframes k8{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,51.23%{opacity:0;transform:none}54.66%,100%{opacity:1;transform:none}}@keyframes k9{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,52.33%{opacity:0;transform:none}55.75%,100%{opacity:1;transform:none}}@keyframes k10{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,53.42%{opacity:0;transform:none}56.85%,100%{opacity:1;transform:none}}@keyframes k11{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,54.52%{opacity:0;transform:none}57.95%,100%{opacity:1;transform:none}}@keyframes k12{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,55.62%{opacity:0;transform:none}59.04%,100%{opacity:1;transform:none}}@keyframes k13{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,56.71%{opacity:0;transform:none}60.14%,100%{opacity:1;transform:none}}@keyframes k14{0%,13.7%{opacity:1;transform:none}17.12%{opacity:0;transform:none}17.81%,36.99%{opacity:0;transform:none}40.41%,100%{opacity:1;transform:none}}@keyframes k15{0%,37.67%{opacity:0}40.41%,43.15%{opacity:1}45.89%,100%{opacity:0}}@keyframes k16{0%,26.03%{opacity:0}28.77%,34.25%{opacity:1}36.99%,100%{opacity:0}}@keyframes k17{0%,65.07%{opacity:0}67.81%,75.34%{opacity:1}78.08%,100%{opacity:0}}@keyframes k18{0%,15.75%{opacity:1}18.49%,87.67%{opacity:0}91.1%,100%{opacity:1}}@keyframes k19{0%,19.18%{opacity:0}21.92%,32.88%{opacity:1}35.62%,100%{opacity:0}}@keyframes k20{0%,36.99%{opacity:0}39.73%,45.21%{opacity:1}47.95%,100%{opacity:0}}@keyframes k21{0%,49.32%{opacity:0}52.05%,84.93%{opacity:1}87.67%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="847" rx="14" class="page"/>
+<defs><filter id="lift" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="7" flood-color="#000" flood-opacity=".28"/></filter></defs>
+<g filter="url(#lift)">
+<rect x="224.5" y="92" width="185.5" height="148" rx="9" fill="#141312" stroke="#4a4742"/>
+</g>
+<path d="M236.1 106.4l3.2 3.6-3.2 3.6" fill="none" stroke="#afafaf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="248.9" y="114" textLength="108.4" class="f-mono" fill="#ffffff">the queue loses</text>
+<text x="248.9" y="130.5" textLength="115.6" class="f-mono" fill="#ffffff">orders when two…</text>
+<circle cx="238.1" cy="151.25" r="3.4" fill="#afd7af"/>
+<text x="248.9" y="155.25" textLength="43.3" class="f-monob" fill="#e9e6df">Update</text>
+<text x="292.3" y="155.25" textLength="72.2" class="f-mono" fill="#e9e6df">(queue.js)</text>
+<rect x="229.5" y="159.8" width="175.5" height="16.5" rx="0" fill="#5f1a22" />
+<text x="234.5" y="171.75" textLength="108.4" class="f-mono" fill="#ffd7d7">8 - push(order)</text>
+<rect x="229.5" y="176.3" width="175.5" height="16.5" rx="0" fill="#005f00" />
+<text x="234.5" y="188.25" textLength="144.5" class="f-mono" fill="#e4ffe0">8 + await add(order)</text>
+<path d="M238.1 205.4v7.2M235 207.2l6.2 3.6M241.2 207.2l-6.2 3.6" stroke="#ffaf87" stroke-width="1.2" stroke-linecap="round"/>
+<text x="248.9" y="213" textLength="101.1" class="f-mono" fill="#ffaf87">Working… (26s)</text>
+<g filter="url(#lift)">
+<rect x="420" y="92" width="185.5" height="148" rx="9" fill="#141312" stroke="#4a4742"/>
+</g>
+<path d="M431.6 106.4l3.2 3.6-3.2 3.6" fill="none" stroke="#afafaf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="444.4" y="114" textLength="151.7" class="f-mono" fill="#ffffff">let people pay with a</text>
+<text x="444.4" y="130.5" textLength="72.2" class="f-mono" fill="#ffffff">saved card</text>
+<g class="play off" style="animation-name:k0">
+<circle cx="433.6" cy="151.25" r="3.4" fill="#afd7af"/>
+<text x="444.4" y="155.25" textLength="28.9" class="f-monob" fill="#e9e6df">Read</text>
+<text x="473.3" y="155.25" textLength="72.2" class="f-mono" fill="#e9e6df">(cards.js)</text>
+<path d="M433.6 172.4v7.2M430.5 174.2l6.2 3.6M436.7 174.2l-6.2 3.6" stroke="#ffaf87" stroke-width="1.2" stroke-linecap="round"/>
+<text x="444.4" y="180" textLength="101.1" class="f-mono" fill="#ffaf87">Working… (12s)</text>
+</g>
+<g class="play" style="animation-name:k1">
+<path d="M430 141.225H595.5" stroke="#afafff"/>
+<text x="430" y="157.725" textLength="158.9" class="f-monob" fill="#ffffff">Which card should come</text>
+<text x="430" y="174.225" textLength="158.9" class="f-monob" fill="#ffffff">first when someone has</text>
+<text x="430" y="190.72500000000002" textLength="28.9" class="f-monob" fill="#ffffff">two?</text>
+<path d="M431.6 200.45000000000002l3.2 3.6-3.2 3.6" fill="none" stroke="#afafff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="444.4" y="208.05" textLength="122.8" class="f-mono" fill="#afafff">1. The newest one</text>
+<text x="444.4" y="224.55" textLength="144.5" class="f-mono" fill="#e9e6df">2. The last one used</text>
+</g>
+<g filter="url(#lift)">
+<rect x="615.5" y="92" width="185.5" height="148" rx="9" fill="#141312" stroke="#4a4742"/>
+</g>
+<path d="M627.1 106.4l3.2 3.6-3.2 3.6" fill="none" stroke="#afafaf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="639.9" y="114" textLength="130" class="f-mono" fill="#ffffff">shorten the footer</text>
+<circle cx="629.1" cy="134.75" r="3.4" fill="#ffffff"/>
+<text x="639.9" y="138.75" textLength="122.8" class="f-mono" fill="#e9e6df">The footer is two</text>
+<text x="639.9" y="155.25" textLength="72.2" class="f-mono" fill="#e9e6df">lines now.</text>
+<path d="M629.1 172.4v7.2M626 174.2l6.2 3.6M632.2 174.2l-6.2 3.6" stroke="#afafaf" stroke-width="1.2" stroke-linecap="round"/>
+<text x="639.9" y="180" textLength="72.2" class="f-mono" fill="#afafaf">done 12:40</text>
+<path d="M627.1 205.4l3.2 3.6-3.2 3.6" fill="none" stroke="#afafaf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="38" y="106" width="40" height="40" rx="11.2" class="solid-grey"/>
+<g transform="translate(45.2 113.2) scale(1.067)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="88" y="123" textLength="26.9" class="f-head c-ink">You</text>
+<text x="88" y="140" textLength="84.1" class="f-small c-quiet">look at one tab</text>
+<text x="38" y="172" textLength="117.8" class="f-small c-quiet">Three more are open</text>
+<text x="38" y="188.5" textLength="52.9" class="f-small c-quiet">behind it.</text>
+<path d="M58 198L58 230" class="line"/>
+<path d="M54.4 225.2L58 230L61.6 225.2" class="line"/>
+<g filter="url(#lift)">
+<rect x="24" y="232" width="782" height="548" rx="10" fill="#141312" stroke="#4a4742"/>
+</g>
+<path d="M219.5 232.5H796a9.5 9.5 0 0 1 9.5 9.5V262H219.5z" fill="#2c2a27"/>
+<path d="M219.5 262H806M219.5 233v29M415 239v16M610.5 239v16" stroke="#4a4742"/>
+<circle cx="41" cy="247" r="4.6" fill="#ff5f57"/>
+<circle cx="56" cy="247" r="4.6" fill="#febc2e"/>
+<circle cx="71" cy="247" r="4.6" fill="#28c840"/>
+<text x="141.8" y="251.5" text-anchor="middle" class="f-bold" fill="#ffffff">Shop: Mika</text>
+<text x="317.3" y="251.5" text-anchor="middle" class="f-small" fill="#a8a39a">Shop: Ada</text>
+<text x="512.8" y="251.5" text-anchor="middle" class="f-small" fill="#a8a39a">App: Luke</text>
+<text x="708.3" y="251.5" text-anchor="middle" class="f-small" fill="#a8a39a">Site: Noor</text>
+<g class="play" style="animation-name:k2">
+<path d="M46.5 281.5h252.9v34h-252.9z" fill="#303030"/>
+<path d="M48.1 286.4l3.2 3.6-3.2 3.6" fill="none" stroke="#afafaf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="61" y="294" textLength="209.5" class="f-mono" fill="#ffffff">the importer is slow, make it</text>
+<text x="61" y="311" textLength="28.9" class="f-mono" fill="#ffffff">fast</text>
+<circle cx="50.1" cy="341" r="3.4" fill="#afd7af"/>
+<text x="61" y="345" textLength="28.9" class="f-monob" fill="#e9e6df">Read</text>
+<text x="89.9" y="345" textLength="93.9" class="f-mono" fill="#e9e6df">(importer.js)</text>
+<path d="M62.4 353v7.6h5" fill="none" stroke="#afafaf" stroke-width="1.1"/>
+<text x="82.7" y="362" textLength="93.9" class="f-mono" fill="#afafaf">Read 84 lines</text>
+<circle cx="50.1" cy="392" r="3.4" fill="#ffffff"/>
+<text x="61" y="396" textLength="209.5" class="f-mono" fill="#e9e6df">It asks the database once for</text>
+<text x="61" y="413" textLength="216.7" class="f-mono" fill="#e9e6df">each row. One question for the</text>
+<text x="61" y="430" textLength="137.3" class="f-mono" fill="#e9e6df">whole file will do.</text>
+<circle cx="50.1" cy="460" r="3.4" fill="#afd7af"/>
+<text x="61" y="464" textLength="43.3" class="f-monob" fill="#e9e6df">Update</text>
+<text x="104.3" y="464" textLength="93.9" class="f-mono" fill="#e9e6df">(importer.js)</text>
+<path d="M62.4 472v7.6h5" fill="none" stroke="#afafaf" stroke-width="1.1"/>
+<text x="82.7" y="481" textLength="173.4" class="f-mono" fill="#afafaf">Added 2 lines, removed 1</text>
+<path d="M75.4 485.5h224v17h-224z" fill="#5f1a22"/>
+<text x="82.7" y="498" textLength="28.9" class="f-mono" fill="#ff9d9d">21 -</text>
+<text x="111.6" y="498" textLength="166.2" class="f-mono" fill="#ffd7d7">for (const row of rows)</text>
+<path d="M75.4 502.5h224v34h-224z" fill="#005f00"/>
+<text x="82.7" y="515" textLength="28.9" class="f-mono" fill="#87d787">21 +</text>
+<text x="111.6" y="515" textLength="36.1" class="f-mono" fill="#5fd7ff">const</text>
+<text x="154.9" y="515" textLength="115.6" class="f-mono" fill="#ffffff">all = read(rows)</text>
+<text x="82.7" y="532" textLength="28.9" class="f-mono" fill="#87d787">22 +</text>
+<text x="111.6" y="532" textLength="65" class="f-mono" fill="#ffffff">save(all)</text>
+<circle cx="50.1" cy="562" r="3.4" fill="#afd7af"/>
+<text x="61" y="566" textLength="28.9" class="f-monob" fill="#e9e6df">Bash</text>
+<text x="89.9" y="566" textLength="72.2" class="f-mono" fill="#e9e6df">(npm test)</text>
+<path d="M62.4 574v7.6h5" fill="none" stroke="#afafaf" stroke-width="1.1"/>
+<text x="82.7" y="583" textLength="65" class="f-mono" fill="#afafaf">42 passed</text>
+<circle cx="50.1" cy="613" r="3.4" fill="#ffffff"/>
+<text x="61" y="617" textLength="209.5" class="f-mono" fill="#e9e6df">The import takes 2 s, not 40.</text>
+<text x="61" y="634" textLength="209.5" class="f-mono" fill="#e9e6df">I look at the last slow part.</text>
+<path d="M50.1 660.4v7.2M47 662.2l6.2 3.6M53.2 662.2l-6.2 3.6" stroke="#ffaf87" stroke-width="1.2" stroke-linecap="round"/>
+<text x="61" y="668" textLength="101.1" class="f-mono" fill="#ffaf87">Working… (48s)</text>
+</g>
+<g class="play off" style="animation-name:k3">
+<path d="M46.5 281.5h736.9v17h-736.9z" fill="#303030"/>
+<path d="M48.1 286.4l3.2 3.6-3.2 3.6" fill="none" stroke="#afafaf" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="61" y="294" textLength="245.6" class="f-mono" fill="#ffffff">the importer is slow, make it fast</text>
+<circle cx="50.1" cy="324" r="3.4" fill="#afd7af"/>
+<text x="61" y="328" textLength="28.9" class="f-monob" fill="#e9e6df">Read</text>
+<text x="89.9" y="328" textLength="93.9" class="f-mono" fill="#e9e6df">(importer.js)</text>
+<path d="M62.4 336v7.6h5" fill="none" stroke="#afafaf" stroke-width="1.1"/>
+<text x="82.7" y="345" textLength="93.9" class="f-mono" fill="#afafaf">Read 84 lines</text>
+<circle cx="50.1" cy="375" r="3.4" fill="#ffffff"/>
+<text x="61" y="379" textLength="578" class="f-mono" fill="#e9e6df">It asks the database once for each row. One question for the whole file will do.</text>
+<circle cx="50.1" cy="409" r="3.4" fill="#afd7af"/>
+<text x="61" y="413" textLength="43.3" class="f-monob" fill="#e9e6df">Update</text>
+<text x="104.3" y="413" textLength="93.9" class="f-mono" fill="#e9e6df">(importer.js)</text>
+<path d="M62.4 421v7.6h5" fill="none" stroke="#afafaf" stroke-width="1.1"/>
+<text x="82.7" y="430" textLength="173.4" class="f-mono" fill="#afafaf">Added 2 lines, removed 1</text>
+<text x="82.7" y="447" textLength="14.4" class="f-mono" fill="#afafaf">20</text>
+<text x="111.6" y="447" textLength="173.4" class="f-mono" fill="#e9e6df">const rows = lines(file)</text>
+<path d="M75.4 451.5h708v17h-708z" fill="#5f1a22"/>
+<text x="82.7" y="464" textLength="28.9" class="f-mono" fill="#ff9d9d">21 -</text>
+<text x="111.6" y="464" textLength="166.2" class="f-mono" fill="#ffd7d7">for (const row of rows)</text>
+<path d="M75.4 468.5h708v34h-708z" fill="#005f00"/>
+<text x="82.7" y="481" textLength="28.9" class="f-mono" fill="#87d787">21 +</text>
+<text x="111.6" y="481" textLength="36.1" class="f-mono" fill="#5fd7ff">const</text>
+<text x="154.9" y="481" textLength="115.6" class="f-mono" fill="#ffffff">all = read(rows)</text>
+<text x="82.7" y="498" textLength="28.9" class="f-mono" fill="#87d787">22 +</text>
+<text x="111.6" y="498" textLength="65" class="f-mono" fill="#ffffff">save(all)</text>
+<text x="82.7" y="515" textLength="14.4" class="f-mono" fill="#afafaf">23</text>
+<text x="111.6" y="515" textLength="180.6" class="f-mono" fill="#e9e6df">log(`${all.length} rows`)</text>
+<circle cx="50.1" cy="545" r="3.4" fill="#afd7af"/>
+<text x="61" y="549" textLength="28.9" class="f-monob" fill="#e9e6df">Bash</text>
+<text x="89.9" y="549" textLength="72.2" class="f-mono" fill="#e9e6df">(npm test)</text>
+<path d="M62.4 557v7.6h5" fill="none" stroke="#afafaf" stroke-width="1.1"/>
+<text x="82.7" y="566" textLength="65" class="f-mono" fill="#afafaf">42 passed</text>
+<circle cx="50.1" cy="596" r="3.4" fill="#ffffff"/>
+<text x="61" y="600" textLength="426.3" class="f-mono" fill="#e9e6df">The import takes 2 s, not 40. I look at the last slow part.</text>
+<path d="M50.1 626.4v7.2M47 628.2l6.2 3.6M53.2 628.2l-6.2 3.6" stroke="#ffaf87" stroke-width="1.2" stroke-linecap="round"/>
+<text x="61" y="634" textLength="101.1" class="f-mono" fill="#ffaf87">Working… (48s)</text>
+</g>
+<g class="play" style="animation-name:k4">
+<rect x="304.9" y="277" width="492.1" height="403" rx="4" fill="#262626" />
+<rect x="304.9" y="277" width="492.1" height="403" rx="4" fill="none" class="marked"/>
+<text x="776.2" y="294" textLength="7.2" class="f-mono" fill="#afafaf">✕</text>
+<path d="M317.5 303l3.6 4-3.6 4-3.6-4z" fill="#ffafd7"/>
+<text x="328.3" y="311" textLength="57.8" class="f-monob" fill="#ffafd7">Sessions</text>
+<text x="740.1" y="311" textLength="43.3" class="f-mono" fill="#afafaf">4 open</text>
+<path d="M315.29999999999995 346.2V336.4M315.29999999999995 336.4h6l-1.8 2.6 1.8 2.6h-6z" fill="#ffaf87" stroke="#ffaf87" stroke-width="1.1" stroke-linejoin="round"/>
+<text x="328.3" y="345" textLength="86.7" class="f-mono" fill="#ffaf87">Waits on you</text>
+<text x="328.3" y="362" textLength="65" class="f-monob" fill="#ffffd7">App: Luke</text>
+<text x="704" y="362" textLength="79.5" class="f-mono" fill="#afafaf">since 14:02</text>
+<text x="328.3" y="379" textLength="245.6" class="f-mono" fill="#d7afaf">“let people pay with a saved card”</text>
+<text x="328.3" y="396" textLength="36.1" class="f-mono" fill="#ffaf87">asks:</text>
+<text x="371.7" y="396" textLength="361.2" class="f-mono" fill="#ffffd7">Which card should come first when someone has two?</text>
+<circle cx="317.5" cy="426" r="3.4" fill="#afd7af"/>
+<text x="328.3" y="430" textLength="50.6" class="f-mono" fill="#afd7af">At work</text>
+<text x="328.3" y="447" textLength="72.2" class="f-monob" fill="#ffffd7">Shop: Mika</text>
+<text x="415" y="447" textLength="57.8" class="f-mono" fill="#afafaf">this tab</text>
+<text x="328.3" y="464" textLength="260.1" class="f-mono" fill="#d7afaf">“the importer is slow, make it fast”</text>
+<text x="328.3" y="481" textLength="79.5" class="f-mono" fill="#afafaf">importer.js</text>
+<text x="328.3" y="515" textLength="65" class="f-monob" fill="#ffffd7">Shop: Ada</text>
+<text x="328.3" y="532" textLength="346.8" class="f-mono" fill="#d7afaf">“the queue loses orders when two arrive at once”</text>
+<text x="328.3" y="549" textLength="57.8" class="f-mono" fill="#afafaf">queue.js</text>
+<text x="400.6" y="549" textLength="93.9" class="f-mono" fill="#ffd787">about to land</text>
+<circle cx="317.5" cy="579" r="3" fill="none" stroke="#afafaf" stroke-width="1.2"/>
+<text x="328.3" y="583" textLength="36.1" class="f-mono" fill="#afafaf">Quiet</text>
+<text x="328.3" y="600" textLength="72.2" class="f-monob" fill="#ffffd7">Site: Noor</text>
+<text x="415" y="600" textLength="79.5" class="f-mono" fill="#afafaf">since 12:40</text>
+<text x="313.9" y="634" textLength="86.7" class="f-mono" fill="#ffafd7">On one goal:</text>
+<text x="407.8" y="634" textLength="93.9" class="f-mono" fill="#ffffd7">the new login</text>
+<text x="523.4" y="634" textLength="224" class="f-mono" fill="#afafaf">Mika, Luke · Mika speaks to you</text>
+<text x="328.3" y="651" textLength="36.1" class="f-mono" fill="#afafaf">13:51</text>
+<text x="378.9" y="651" textLength="339.6" class="f-mono" fill="#ffffd7">The old login stays until the phone app is out.</text>
+<text x="328.3" y="668" textLength="36.1" class="f-mono" fill="#afafaf">13:47</text>
+<text x="378.9" y="668" textLength="260.1" class="f-mono" fill="#ffffd7">The new login is on the test server.</text>
+</g>
+<path d="M46.5 698H682.3M776.2 698H783.5M46.5 725H783.5" stroke="#808080"/>
+<text x="693.1" y="702" textLength="72.2" class="f-mono" fill="#808080">Shop: Mika</text>
+<path d="M48.1 708.4l3.2 3.6-3.2 3.6" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="play" style="animation-name:k5">
+<text x="61" y="716" textLength="7.2" class="f-mono" fill="#ffffff">/</text>
+</g>
+<g class="play" style="animation-name:k6">
+<text x="68.2" y="716" textLength="7.2" class="f-mono" fill="#ffffff">s</text>
+</g>
+<g class="play" style="animation-name:k7">
+<text x="75.4" y="716" textLength="7.2" class="f-mono" fill="#ffffff">e</text>
+</g>
+<g class="play" style="animation-name:k8">
+<text x="82.7" y="716" textLength="7.2" class="f-mono" fill="#ffffff">s</text>
+</g>
+<g class="play" style="animation-name:k9">
+<text x="89.9" y="716" textLength="7.2" class="f-mono" fill="#ffffff">s</text>
+</g>
+<g class="play" style="animation-name:k10">
+<text x="97.1" y="716" textLength="7.2" class="f-mono" fill="#ffffff">i</text>
+</g>
+<g class="play" style="animation-name:k11">
+<text x="104.3" y="716" textLength="7.2" class="f-mono" fill="#ffffff">o</text>
+</g>
+<g class="play" style="animation-name:k12">
+<text x="111.6" y="716" textLength="7.2" class="f-mono" fill="#ffffff">n</text>
+</g>
+<g class="play" style="animation-name:k13">
+<text x="118.8" y="716" textLength="7.2" class="f-mono" fill="#ffffff">s</text>
+</g>
+<g fill="#ffd787"><rect x="61" y="739" width="22" height="7"/><rect x="65" y="734" width="14" height="6"/></g>
+<text x="89.9" y="745" textLength="57.8" class="f-monob" fill="#b6a0f2">Opus 5.6</text>
+<text x="154.9" y="745" textLength="7.2" class="f-mono" fill="#afafaf">·</text>
+<text x="169.4" y="745" textLength="28.9" class="f-mono" fill="#d7afaf">high</text>
+<rect x="212.7" y="734" width="144.5" height="13" rx="0" fill="#5f5f5f" />
+<rect x="212.7" y="734" width="41.9" height="13" rx="0" fill="#afafaf" />
+<text x="364.4" y="745" textLength="21.7" class="f-mono" fill="#ffffd7">29%</text>
+<text x="393.3" y="745" textLength="36.1" class="f-mono" fill="#afafaf">of 1M</text>
+<path d="M61.4 756.6l4.6 3.4-4.6 3.4zM67.4 756.6l4.6 3.4-4.6 3.4z" fill="#afafff"/>
+<text x="82.7" y="764" textLength="108.4" class="f-mono" fill="#afafff">accept edits on</text>
+<text x="198.3" y="764" textLength="144.5" class="f-mono" fill="#afafaf">(shift+tab to cycle)</text>
+<text x="487.2" y="745" textLength="28.9" class="f-mono" fill="#ffffd7">shop</text>
+<text x="523.4" y="745" textLength="7.2" class="f-mono" fill="#afafaf">·</text>
+<text x="537.8" y="745" textLength="28.9" class="f-mono" fill="#d7afaf">main</text>
+<text x="747.3" y="745" textLength="7.2" class="f-mono" fill="#5f5f5f">│</text>
+<text x="761.8" y="745" textLength="7.2" class="f-mono" fill="#afd7af">+</text>
+<text x="769" y="745" textLength="7.2" class="f-mono" fill="#ffffd7">2</text>
+<text x="747.3" y="764" textLength="7.2" class="f-mono" fill="#5f5f5f">│</text>
+<text x="761.8" y="764" textLength="7.2" class="f-mono" fill="#ffaf87">−</text>
+<text x="769" y="764" textLength="7.2" class="f-mono" fill="#ffffd7">1</text>
+<g class="play" style="animation-name:k14">
+<path d="M589.8 746.2V736.4M589.8 736.4h6l-1.8 2.6 1.8 2.6h-6z" fill="#ffaf87" stroke="#ffaf87" stroke-width="1.1" stroke-linejoin="round"/>
+<text x="602.8" y="745" textLength="122.8" class="f-mono" fill="#ffaf87">Luke waits on you</text>
+<rect x="582.4" y="731" width="156.5" height="20" rx="5" fill="none" class="marked"/>
+<path d="M660.6 751V799" class="marked" fill="none"/>
+</g>
+<g class="play off" style="animation-name:k15">
+<rect x="579.4" y="728" width="162.5" height="26" rx="8" fill="none" stroke="#ffaf87" stroke-width="2"/>
+</g>
+<g class="play off" style="animation-name:k16">
+<rect x="417" y="89" width="191.5" height="143" rx="11" fill="none" stroke="#ffaf87" stroke-width="2"/>
+</g>
+<g class="play off" style="animation-name:k17">
+<rect x="305.9" y="332" width="3" height="68" rx="0" fill="#ffaf87" />
+</g>
+<text x="24" y="814.5" textLength="264.8" class="f-small c-quiet">Type /sessions to open it, and again to close it.</text>
+<text x="24" y="832" textLength="115.8" class="f-small c-quiet">No model runs for it.</text>
+<text x="24" y="40" textLength="469" class="f-title c-ink">The tab in front of you knows about the others</text>
+<g class="play" style="animation-name:k18">
+<text x="24" y="63" textLength="520" class="f-sub c-quiet">Four sessions are open. One stops on a question, and you see it where you are.</text>
+</g>
+<g class="play off" style="animation-name:k19">
+<text x="24" y="63" textLength="268.3" class="f-sub c-ink">In another tab, Luke stops on a question.</text>
+</g>
+<g class="play off" style="animation-name:k20">
+<text x="24" y="63" textLength="142.9" class="f-sub c-ink">Your own tab says so.</text>
+</g>
+<g class="play off" style="animation-name:k21">
+<text x="24" y="63" textLength="254.9" class="f-sub c-ink">You type /sessions, and Luke is on top.</text>
+</g>
+<g class="play" style="animation-name:k4">
+<rect x="318.9" y="266" width="279.5" height="22" rx="11" class="tint-blue marked"/>
+<text x="337.5" y="281.2" textLength="24.2" class="f-label c-blue">new</text>
+<text x="370.7" y="281.4" textLength="190" class="f-bold c-ink">Every open session, in one list</text>
+</g>
+<g class="play" style="animation-name:k14">
+<rect x="469.8" y="799" width="336.2" height="22" rx="11" class="tint-blue marked"/>
+<text x="490.3" y="814.2" textLength="24.2" class="f-label c-blue">new</text>
+<text x="523.6" y="814.4" textLength="238.4" class="f-bold c-ink">The tab in front of you says who waits</text>
+</g>
+</svg>

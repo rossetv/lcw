@@ -1,0 +1,374 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="952" viewBox="0 0 830 952" role="img" aria-label="Three Claude Code sessions, App: Luke in one repository, Shop: Ada and Shop: Mika in another. New: a board with a line for each session, read from its own work: its name, your words, its files, whether it waits. New: two boards for each shared goal, announcements that hold until struck, and chatter. Changed: a hook that already ran at a message now adds what is new when a session starts beside others, at its next message, and when it edits a file another changed. New: your list and status line, fed from the lines and the boards."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-mono{font:400 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-monob{font:700 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:9.4s linear infinite}
+@keyframes k0{0%,69.15%{opacity:1}71.28%,91.49%{opacity:0}94.15%,100%{opacity:1}}@keyframes k1{0%,10.64%{opacity:1;transform:none}13.3%{opacity:0;transform:none}13.83%,54.26%{opacity:0;transform:none}56.91%,100%{opacity:1;transform:none}}@keyframes k2{0%,53.72%{opacity:1}55.85%,91.49%{opacity:0}94.15%,100%{opacity:1}}@keyframes k3{0%,10.64%{opacity:1;transform:none}13.3%{opacity:0;transform:none}13.83%,62.77%{opacity:0;transform:translateY(6px)}65.43%,100%{opacity:1;transform:none}}@keyframes k4{0%,10.64%{opacity:1;transform:none}13.3%{opacity:0;transform:none}13.83%,23.4%{opacity:0;transform:none}26.06%,100%{opacity:1;transform:none}}@keyframes k5{0%,10.64%{opacity:1;transform:none}13.3%{opacity:0;transform:none}13.83%,34.04%{opacity:0;transform:translateY(6px)}36.7%,100%{opacity:1;transform:none}}@keyframes k6{0%,69.15%{opacity:0}71.28%,90.43%{opacity:1}92.55%,100%{opacity:0}}@keyframes k7{0%,76.6%{opacity:1;transform:none}81.91%,91.49%{opacity:0;transform:translateY(34px)}92.02%{opacity:0;transform:none}94.68%,100%{opacity:1;transform:none}}@keyframes k8{0%,10.64%{opacity:1;transform:none}13.3%{opacity:0;transform:none}13.83%,27.13%{opacity:0;transform:translateY(-10px)}29.79%,100%{opacity:1;transform:none}}@keyframes k9{0%,10.64%{opacity:1;transform:none}13.3%{opacity:0;transform:none}13.83%,21.28%{opacity:0;transform:translateY(-10px)}23.94%,100%{opacity:1;transform:none}}@keyframes k10{0%,76.6%{opacity:1}78.72%,91.49%{opacity:0}94.15%,100%{opacity:1}}@keyframes k11{0%,77.66%{opacity:0}79.79%,90.43%{opacity:1}92.55%,100%{opacity:0}}@keyframes k12{0%,85.64%{opacity:0}87.77%,90.43%{opacity:1}92.55%,100%{opacity:0}}@keyframes k13{0%,10.64%{opacity:1;transform:none}13.3%{opacity:0;transform:none}13.83%,50%{opacity:0;transform:translateY(-14px)}52.66%,100%{opacity:1;transform:none}}@keyframes k14{0%,77.66%{opacity:1}79.79%,91.49%{opacity:0}94.15%,100%{opacity:1}}@keyframes k15{0%,78.19%{opacity:0}80.32%,90.43%{opacity:1}92.55%,100%{opacity:0}}@keyframes k16{0%,78.72%{transform:none}81.38%,91.49%{transform:translateY(-39px)}93.62%,100%{transform:none}}@keyframes k17{0%,10.64%{opacity:1;transform:none}13.3%{opacity:0;transform:none}13.83%,52.66%{opacity:0;transform:none}55.32%,100%{opacity:1;transform:none}}@keyframes k18{0%,11.7%{opacity:0}13.83%,51.06%{opacity:1}53.19%,100%{opacity:0}}@keyframes k19{0%,14.36%{opacity:0}16.49%,17.55%{opacity:1}19.68%,100%{opacity:0}}@keyframes k20{0%,17.02%{opacity:0;stroke-dashoffset:72}17.23%{opacity:1;stroke-dashoffset:72}20.74%,23.94%{opacity:1;stroke-dashoffset:0}27.13%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k21{0%,17.02%{transform:translate(596px,366px);opacity:0}17.34%{transform:translate(596px,366px);opacity:1}20.74%{transform:translate(596px,438px);opacity:1}22.87%,100%{transform:translate(596px,438px);opacity:0}}@keyframes k22{0%,22.87%{opacity:0}25%,26.06%{opacity:1}28.19%,100%{opacity:0}}@keyframes k23{0%,23.94%{opacity:0;stroke-dashoffset:72}24.15%{opacity:1;stroke-dashoffset:72}27.13%,30.32%{opacity:1;stroke-dashoffset:0}33.51%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k24{0%,23.94%{transform:translate(400px,366px);opacity:0}24.26%{transform:translate(400px,366px);opacity:1}27.13%{transform:translate(400px,438px);opacity:1}29.26%,100%{transform:translate(400px,438px);opacity:0}}@keyframes k25{0%,25%{opacity:0;stroke-dashoffset:374.2}25.21%{opacity:1;stroke-dashoffset:374.2}30.32%,33.51%{opacity:1;stroke-dashoffset:0}36.7%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k26{0%,25%{transform:translate(100px,490px);opacity:0}25.32%{transform:translate(100px,490px);opacity:1}26.03%{transform:translate(47px,490px);opacity:1}26.12%{transform:translate(40.3px,487.8px);opacity:1}26.21%{transform:translate(38px,481px);opacity:1}30.32%{transform:translate(38px,174px);opacity:1}32.45%,100%{transform:translate(38px,174px);opacity:0}}@keyframes k27{0%,29.79%{opacity:0}31.91%,33.51%{opacity:1}35.64%,100%{opacity:0}}@keyframes k28{0%,31.38%{opacity:0;stroke-dashoffset:60}31.6%{opacity:1;stroke-dashoffset:60}34.04%,37.23%{opacity:1;stroke-dashoffset:0}40.43%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k29{0%,31.38%{transform:translate(449px,174px);opacity:0}31.7%{transform:translate(449px,174px);opacity:1}34.04%{transform:translate(449px,234px);opacity:1}36.17%,100%{transform:translate(449px,234px);opacity:0}}@keyframes k30{0%,34.04%{opacity:0}36.17%,38.83%{opacity:1}40.96%,100%{opacity:0}}@keyframes k31{0%,42.02%{opacity:0}44.15%,44.15%{opacity:1}46.28%,100%{opacity:0}}@keyframes k32{0%,44.15%{opacity:0;stroke-dashoffset:260}44.36%{opacity:1;stroke-dashoffset:260}50%,53.19%{opacity:1;stroke-dashoffset:0}56.38%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k33{0%,44.15%{transform:translate(732px,366px);opacity:0}44.47%{transform:translate(732px,366px);opacity:1}50%{transform:translate(732px,626px);opacity:1}52.13%,100%{transform:translate(732px,626px);opacity:0}}@keyframes k34{0%,49.47%{opacity:0}51.6%,52.66%{opacity:1}54.79%,100%{opacity:0}}@keyframes k35{0%,53.72%{opacity:0}55.85%,56.91%{opacity:1}59.04%,100%{opacity:0}}@keyframes k36{0%,54.79%{opacity:0;stroke-dashoffset:452}55%{opacity:1;stroke-dashoffset:452}59.57%,62.77%{opacity:1;stroke-dashoffset:0}65.96%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k37{0%,54.79%{transform:translate(790px,626px);opacity:0}55.11%{transform:translate(790px,626px);opacity:1}59.57%{transform:translate(790px,174px);opacity:1}61.7%,100%{transform:translate(790px,174px);opacity:0}}@keyframes k38{0%,59.04%{opacity:0}61.17%,62.23%{opacity:1}64.36%,100%{opacity:0}}@keyframes k39{0%,60.11%{opacity:0;stroke-dashoffset:60}60.32%{opacity:1;stroke-dashoffset:60}62.77%,65.96%{opacity:1;stroke-dashoffset:0}69.15%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k40{0%,60.11%{transform:translate(202px,174px);opacity:0}60.43%{transform:translate(202px,174px);opacity:1}62.77%{transform:translate(202px,234px);opacity:1}64.89%,100%{transform:translate(202px,234px);opacity:0}}@keyframes k41{0%,62.77%{opacity:0}64.89%,67.02%{opacity:1}69.15%,100%{opacity:0}}@keyframes k42{0%,84.57%{opacity:0}86.7%,88.3%{opacity:1}90.43%,100%{opacity:0}}@keyframes k43{0%,11.7%{opacity:1}13.83%,91.49%{opacity:0}94.15%,100%{opacity:1}}@keyframes k44{0%,14.36%{opacity:0}16.49%,38.83%{opacity:1}40.96%,100%{opacity:0}}@keyframes k45{0%,42.02%{opacity:0}44.15%,64.36%{opacity:1}66.49%,100%{opacity:0}}@keyframes k46{0%,67.55%{opacity:0}69.68%,89.36%{opacity:1}91.49%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="951" rx="14" class="page"/>
+<defs><filter id="lift" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2.5" stdDeviation="3" flood-color="#000" flood-opacity=".18"/></filter></defs>
+<rect x="24" y="89.5" width="782" height="86" rx="12" class="shade"/>
+<rect x="24" y="88" width="782" height="86" rx="12" class="card marked"/>
+<rect x="38" y="100" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(43.4 105.4) scale(0.8)" class="icon s-white"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
+<text x="80" y="112" textLength="209.6" class="f-head c-ink">The moment a session is told</text>
+<text x="80" y="129" textLength="441.2" class="f-small c-quiet">A hook that already ran at every message. Now it also adds what is new, once.</text>
+<g transform="translate(103.9 151) scale(0.667)" class="icon s-grey"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
+<text x="125.9" y="163.5" textLength="114.3" class="f-label c-ink">at its next message</text>
+<g transform="translate(302.8 151) scale(0.667)" class="icon s-grey"><path d="M4 20l1-4.2L16.2 4.6l3.2 3.2L8.2 19zM14 6.8l3.2 3.2"/></g>
+<text x="324.8" y="163.5" textLength="210.5" class="f-label c-ink">when it edits a file another changed</text>
+<g transform="translate(561.6 151) scale(0.667)" class="icon s-grey"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="583.6" y="163.5" textLength="164.7" class="f-label c-ink">when it starts beside others</text>
+<rect x="54" y="212" width="236" height="166" rx="14" class="tint-grey"/>
+<rect x="300" y="212" width="474" height="166" rx="14" class="tint-grey"/>
+<path d="M38 142.500H792" class="line" style="stroke:var(--edge);stroke-width:1"/>
+<path d="M202 174L202 234" class="line"/>
+<path d="M198.4 229.2L202 234L205.6 229.2" class="line"/>
+<text x="212" y="192" textLength="105.6" class="f-small c-quiet">the announcement</text>
+<path d="M449 174L449 234" class="line"/>
+<path d="M445.4 229.2L449 234L452.6 229.2" class="line"/>
+<text x="459" y="192" textLength="106.4" class="f-small c-quiet">the other’s change</text>
+<g class="play" style="animation-name:k0">
+<path d="M685 174L685 234" class="line"/>
+<path d="M681.4 229.2L685 234L688.6 229.2" class="line"/>
+<text x="695" y="192" textLength="64.6" class="f-small c-quiet">who is here</text>
+</g>
+<rect x="63" y="235.5" width="218" height="132" rx="9" class="shade"/>
+<rect x="63" y="234" width="218" height="132" rx="9" class="card"/>
+<path d="M63.7 258V243a8.300 8.300 0 0 1 8.300-8.300H272a8.300 8.300 0 0 1 8.300 8.300V258z" class="solid-grey" opacity=".16"/>
+<circle cx="76" cy="246.5" r="3.300" class="solid-grey" opacity=".55"/>
+<circle cx="87" cy="246.5" r="3.300" class="solid-grey" opacity=".55"/>
+<circle cx="98" cy="246.5" r="3.300" class="solid-grey" opacity=".55"/>
+<text x="172" y="251" text-anchor="middle" textLength="59.1" class="f-label c-ink">App: Luke</text>
+<path d="M76.6 267.4l3.2 3.6-3.2 3.6" fill="none" style="stroke:var(--quiet)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="89.4" y="275" textLength="122.8" class="f-mono c-ink">use the new login</text>
+<g class="play" style="animation-name:k1">
+<path d="M76.6 284.4l3.2 3.6-3.2 3.6" fill="none" style="stroke:var(--quiet)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="89.4" y="292" textLength="57.8" class="f-mono c-ink">carry on</text>
+</g>
+<g class="play" style="animation-name:k2">
+<path d="M241.5 241a6 6 0 1 0 4.500 9.500a5.200 5.200 0 0 1-4.500-9.500z" class="solid-grey"/>
+<text x="250" y="251" textLength="16.6" class="f-label c-quiet">z z</text>
+</g>
+<g class="play" style="animation-name:k3">
+<rect x="71" y="303" width="202" height="55" rx="7" class="tint-blue"/>
+<g transform="translate(79 322.5) scale(0.667)" class="icon s-blue"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
+<text x="102" y="319.5" textLength="132.1" class="f-small c-ink">Shop: Mika announced:</text>
+<text x="102" y="334.5" textLength="127.3" class="f-small c-ink">the new login is on the</text>
+<text x="102" y="349.5" textLength="60.5" class="f-small c-ink">test server</text>
+</g>
+<rect x="310" y="235.5" width="218" height="132" rx="9" class="shade"/>
+<rect x="310" y="234" width="218" height="132" rx="9" class="card"/>
+<path d="M310.7 258V243a8.300 8.300 0 0 1 8.300-8.300H519a8.300 8.300 0 0 1 8.300 8.300V258z" class="solid-grey" opacity=".16"/>
+<circle cx="323" cy="246.5" r="3.300" class="solid-grey" opacity=".55"/>
+<circle cx="334" cy="246.5" r="3.300" class="solid-grey" opacity=".55"/>
+<circle cx="345" cy="246.5" r="3.300" class="solid-grey" opacity=".55"/>
+<text x="419" y="251" text-anchor="middle" textLength="60.3" class="f-label c-ink">Shop: Ada</text>
+<path d="M323.6 267.4l3.2 3.6-3.2 3.6" fill="none" style="stroke:var(--quiet)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="336.4" y="275" textLength="101.1" class="f-mono c-ink">show the total</text>
+<g class="play" style="animation-name:k4">
+<circle cx="325.6" cy="288" r="3.4" style="fill:var(--line)"/>
+<text x="336.4" y="292" textLength="43.3" class="f-monob c-ink">Update</text>
+<text x="379.8" y="292" textLength="65" class="f-mono c-ink">(cart.js)</text>
+</g>
+<g class="play" style="animation-name:k5">
+<rect x="318" y="318" width="202" height="40" rx="7" class="tint-blue"/>
+<g transform="translate(326 330) scale(0.667)" class="icon s-blue"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
+<text x="349" y="334.5" textLength="138.1" class="f-small c-ink">Shop: Mika has changed</text>
+<text x="349" y="349.5" textLength="57" class="f-small c-ink">cart.js too</text>
+</g>
+<rect x="546" y="235.5" width="218" height="132" rx="9" class="shade"/>
+<rect x="546" y="234" width="218" height="132" rx="9" class="card"/>
+<path d="M546.7 258V243a8.300 8.300 0 0 1 8.300-8.300H755a8.300 8.300 0 0 1 8.300 8.300V258z" class="solid-grey" opacity=".16"/>
+<circle cx="559" cy="246.5" r="3.300" class="solid-grey" opacity=".55"/>
+<circle cx="570" cy="246.5" r="3.300" class="solid-grey" opacity=".55"/>
+<circle cx="581" cy="246.5" r="3.300" class="solid-grey" opacity=".55"/>
+<text x="655" y="251" text-anchor="middle" textLength="65.2" class="f-label c-ink">Shop: Mika</text>
+<path d="M559.6 267.4l3.2 3.6-3.2 3.6" fill="none" style="stroke:var(--quiet)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="572.4" y="275" textLength="158.9" class="f-mono c-ink">keep the cart at login</text>
+<circle cx="561.6" cy="288" r="3.4" style="fill:var(--line)"/>
+<text x="572.4" y="292" textLength="43.3" class="f-monob c-ink">Update</text>
+<text x="615.8" y="292" textLength="65" class="f-mono c-ink">(cart.js)</text>
+<rect x="554" y="318" width="202" height="40" rx="7" class="tint-blue"/>
+<g transform="translate(562 330) scale(0.667)" class="icon s-blue"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
+<text x="585" y="334.5" textLength="142.7" class="f-small c-ink">Other sessions at work in</text>
+<text x="585" y="349.5" textLength="146.2" class="f-small c-ink">this repository: Shop: Ada</text>
+<g class="play off" style="animation-name:k6">
+<rect x="546" y="234" width="218" height="132" rx="9" class="page"/>
+<rect x="546" y="234" width="218" height="132" rx="9" class="l-red dash" fill="none" stroke-width="1.600"/>
+<rect x="639" y="270" width="32" height="32" rx="9" class="solid-red"/>
+<g transform="translate(644.8 275.8) scale(0.853)" class="icon s-white"><path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2"/></g>
+<text x="655" y="251" text-anchor="middle" textLength="65.2" class="f-label c-quiet">Shop: Mika</text>
+<text x="655" y="322" text-anchor="middle" textLength="38.9" class="f-head c-red">killed</text>
+</g>
+<rect x="100" y="417.5" width="600" height="154" rx="12" class="shade"/>
+<rect x="100" y="416" width="600" height="154" rx="12" class="tint-blue marked"/>
+<g filter="url(#lift)">
+<rect x="112" y="438" width="184" height="88" rx="5" class="card"/>
+</g>
+<text x="124" y="462" textLength="63.3" class="f-bold c-ink">App: Luke</text>
+<circle cx="228" cy="440.2" r="4.200" fill="#000" opacity=".18"/><circle cx="228" cy="439" r="4.200" class="solid-blue"/><circle cx="226.7" cy="437.7" r="1.200" fill="#fff" opacity=".8"/>
+<circle cx="246.105859375" cy="458" r="3" fill="none" style="stroke:var(--quiet)" stroke-width="1.2"/>
+<text x="284" y="462" text-anchor="end" textLength="28.5" class="f-small c-quiet">quiet</text>
+<text x="124" y="480" textLength="109.8" class="f-small c-quiet">“use the new login”</text>
+<rect x="123" y="492" width="108.8" height="24" rx="6" class="tint-grey"/>
+<g transform="translate(130 496.5) scale(0.625)" class="icon s-grey"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="149" y="508.2" textLength="65" class="f-file c-grey">signin.js</text>
+<g filter="url(#lift)">
+<rect x="308" y="438" width="184" height="88" rx="5" class="card"/>
+</g>
+<text x="320" y="462" textLength="64.6" class="f-bold c-ink">Shop: Ada</text>
+<circle cx="424" cy="440.2" r="4.200" fill="#000" opacity=".18"/><circle cx="424" cy="439" r="4.200" class="solid-blue"/><circle cx="422.7" cy="437.7" r="1.200" fill="#fff" opacity=".8"/>
+<path d="M397.95859375 463.2V453.4M397.95859375 453.4h6l-1.8 2.6 1.8 2.6h-6z" style="fill:var(--quiet);stroke:var(--quiet)" stroke-width="1.1" stroke-linejoin="round"/>
+<text x="480" y="462" text-anchor="end" textLength="70.4" class="f-small c-quiet">waits on you</text>
+<text x="320" y="480" textLength="90.4" class="f-small c-quiet">“show the total”</text>
+<g class="play" style="animation-name:k8">
+<rect x="319" y="492" width="92.6" height="24" rx="6" class="tint-grey"/>
+<g transform="translate(326 496.5) scale(0.625)" class="icon s-grey"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="345" y="508.2" textLength="50.6" class="f-file c-grey">cart.js</text>
+</g>
+<g class="play" style="animation-name:k7">
+<g filter="url(#lift)">
+<rect x="504" y="438" width="184" height="88" rx="5" class="card"/>
+</g>
+<text x="516" y="462" textLength="69.9" class="f-bold c-ink">Shop: Mika</text>
+<circle cx="620" cy="440.2" r="4.200" fill="#000" opacity=".18"/><circle cx="620" cy="439" r="4.200" class="solid-blue"/><circle cx="618.7" cy="437.7" r="1.200" fill="#fff" opacity=".8"/>
+<circle cx="625.01015625" cy="458" r="3.4" style="fill:var(--quiet)"/>
+<text x="676" y="462" text-anchor="end" textLength="41.6" class="f-small c-quiet">at work</text>
+<text x="516" y="480" textLength="130.8" class="f-small c-quiet">“keep the cart at login”</text>
+<g class="play" style="animation-name:k9">
+<rect x="515" y="492" width="92.6" height="24" rx="6" class="tint-grey"/>
+<g transform="translate(522 496.5) scale(0.625)" class="icon s-grey"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="541" y="508.2" textLength="50.6" class="f-file c-grey">cart.js</text>
+</g>
+</g>
+<text x="400" y="545.5" text-anchor="middle" textLength="455.1" class="f-small c-quiet">LCW reads each from the session’s own work. A session can add what it is about</text>
+<text x="400" y="560.5" text-anchor="middle" textLength="310.8" class="f-small c-quiet">to change, what it waits for, and that it is about to land.</text>
+<path d="M150 366L150 438" class="line"/>
+<path d="M146.4 433.2L150 438L153.6 433.2" class="line"/>
+<text x="160" y="396" textLength="117.2" class="f-small c-quiet">its name, your words</text>
+<path d="M400 366L400 438" class="line"/>
+<path d="M396.4 433.2L400 438L403.6 433.2" class="line"/>
+<text x="410" y="396" textLength="89.4" class="f-small c-quiet">whether it waits</text>
+<g class="play" style="animation-name:k0">
+<path d="M596 366L596 438" class="line"/>
+<path d="M592.4 433.2L596 438L599.6 433.2" class="line"/>
+<text x="606" y="396" textLength="108.1" class="f-small c-quiet">the files it changed</text>
+</g>
+<path d="M100 490L47 490Q38 490 38 481L38 174" class="line"/>
+<path d="M34.4 178.8L38 174L41.6 178.8" class="line"/>
+<text x="48" y="509" textLength="27.3" class="f-small c-quiet">what</text>
+<text x="48" y="524" textLength="36.1" class="f-small c-quiet">others</text>
+<text x="48" y="539" textLength="14.5" class="f-small c-quiet">do</text>
+<rect x="398" y="627.5" width="408" height="262" rx="12" class="shade"/>
+<rect x="398" y="626" width="408" height="262" rx="12" class="tint-blue marked"/>
+<text x="414" y="662" textLength="84.4" class="f-bold c-ink">the new login</text>
+<g class="play" style="animation-name:k10">
+<text x="510.4" y="662" textLength="60.2" class="f-small c-quiet">Mika, Luke</text>
+</g>
+<g class="play off" style="animation-name:k11">
+<text x="510.4" y="662" textLength="26.9" class="f-small c-quiet">Luke</text>
+</g>
+<g class="play" style="animation-name:k10">
+<rect x="624.1" y="647" width="165.9" height="22" rx="11" class="card"/>
+<g transform="translate(633.1 650) scale(0.667)" class="icon s-blue"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="654.1" y="662.2" textLength="112.3" class="f-label c-ink">Mika speaks to you</text>
+</g>
+<g class="play off" style="animation-name:k12">
+<rect x="623.7" y="647" width="166.3" height="22" rx="11" class="card"/>
+<g transform="translate(632.7 650) scale(0.667)" class="icon s-blue"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="653.7" y="662.2" textLength="112.7" class="f-label c-ink">Luke speaks to you</text>
+</g>
+<g filter="url(#lift)">
+<rect x="412" y="680" width="204" height="160" rx="8" class="solid-blue"/>
+</g>
+<rect x="418" y="686" width="192" height="148" rx="4" class="on-page"/>
+<text x="428" y="704" textLength="103" class="f-bold c-ink">Announcements</text>
+<text x="602" y="704" text-anchor="end" textLength="24.6" class="f-small c-quiet">hold</text>
+<g filter="url(#lift)">
+<rect x="628" y="680" width="164" height="160" rx="8" class="solid-blue"/>
+</g>
+<rect x="634" y="686" width="152" height="148" rx="4" class="on-page"/>
+<text x="644" y="704" textLength="47.9" class="f-bold c-ink">Chatter</text>
+<text x="778" y="704" text-anchor="end" textLength="31.3" class="f-small c-quiet">fades</text>
+<g class="play" style="animation-name:k13">
+<g transform="rotate(-0.8 514 716)">
+<g filter="url(#lift)">
+<rect x="426" y="716" width="176" height="48" rx="5" class="card"/>
+</g>
+<circle cx="514" cy="718.2" r="4.200" fill="#000" opacity=".18"/><circle cx="514" cy="717" r="4.200" class="solid-blue"/><circle cx="512.7" cy="715.7" r="1.200" fill="#fff" opacity=".8"/>
+<text x="436" y="735" textLength="108.9" class="f-small c-ink">The new login is on</text>
+<text x="436" y="750.5" textLength="85" class="f-small c-ink">the test server.</text>
+<text x="593" y="757" text-anchor="end" textLength="27.7" class="f-label c-quiet">Mika</text>
+</g>
+</g>
+<g transform="rotate(0.8 514 774)">
+<g filter="url(#lift)">
+<rect x="426" y="774" width="176" height="48" rx="5" class="card"/>
+</g>
+<circle cx="514" cy="776.2" r="4.200" fill="#000" opacity=".18"/><circle cx="514" cy="775" r="4.200" class="solid-blue"/><circle cx="512.7" cy="773.7" r="1.200" fill="#fff" opacity=".8"/>
+<text x="436" y="793" textLength="133.9" class="f-small c-ink">The old login stays until</text>
+<text x="436" y="808.5" textLength="119.6" class="f-small c-ink">the phone app is out.</text>
+<text x="593" y="815" text-anchor="end" textLength="28.1" class="f-label c-quiet">Luke</text>
+</g>
+<g transform="rotate(0.9 710 716)">
+<g filter="url(#lift)">
+<rect x="641" y="716" width="138" height="48" rx="5" class="card"/>
+</g>
+<circle cx="710" cy="718.2" r="4.200" fill="#000" opacity=".18"/><circle cx="710" cy="717" r="4.200" class="solid-blue"/><circle cx="708.7" cy="715.7" r="1.200" fill="#fff" opacity=".8"/>
+<text x="651" y="735" textLength="79.1" class="f-small c-ink">Who can try it</text>
+<text x="651" y="750.5" textLength="68.9" class="f-small c-ink">on a phone?</text>
+<text x="770" y="757" text-anchor="end" textLength="27.7" class="f-label c-quiet">Mika</text>
+</g>
+<g transform="rotate(-0.8 710 774)">
+<g filter="url(#lift)">
+<rect x="641" y="774" width="138" height="48" rx="5" class="card"/>
+</g>
+<circle cx="710" cy="776.2" r="4.200" fill="#000" opacity=".18"/><circle cx="710" cy="775" r="4.200" class="solid-blue"/><circle cx="708.7" cy="773.7" r="1.200" fill="#fff" opacity=".8"/>
+<text x="651" y="793" textLength="78.1" class="f-small c-ink">I can. It works</text>
+<text x="651" y="808.5" textLength="28.7" class="f-small c-ink">here.</text>
+<text x="770" y="815" text-anchor="end" textLength="28.1" class="f-label c-quiet">Luke</text>
+</g>
+<text x="602" y="859" text-anchor="middle" textLength="345.8" class="f-small c-quiet">Any member writes. An announcement holds until it is struck.</text>
+<text x="602" y="875" text-anchor="middle" textLength="292.1" class="f-small c-quiet">Each goal has its own two, outside every repository.</text>
+<path d="M790 626L790 174" class="line"/>
+<path d="M786.4 178.8L790 174L793.6 178.8" class="line"/>
+<g class="play" style="animation-name:k0">
+<path d="M732 366L732 626" class="line"/>
+<path d="M728.4 621.2L732 626L735.6 621.2" class="line"/>
+<text x="722" y="596" text-anchor="end" textLength="100.9" class="f-small c-quiet">an announcement</text>
+</g>
+<text x="782" y="588" text-anchor="end" textLength="23.2" class="f-small c-quiet">new</text>
+<text x="782" y="603" text-anchor="end" textLength="31.5" class="f-small c-quiet">notes</text>
+<g filter="url(#lift)">
+<rect x="24" y="626" width="294" height="262" rx="12" fill="#141312" class="marked"/>
+</g>
+<path d="M41.6 650l3.6 4-3.6 4-3.6-4z" fill="#ffafd7"/>
+<text x="52.4" y="658" textLength="57.8" class="f-monob" fill="#ffafd7">Sessions</text>
+<g class="play" style="animation-name:k14">
+<text x="254.7" y="658" textLength="43.3" class="f-mono" fill="#afafaf">3 open</text>
+</g>
+<g class="play off" style="animation-name:k15">
+<text x="254.7" y="658" textLength="43.3" class="f-mono" fill="#afafaf">2 open</text>
+</g>
+<path d="M39.4 682.0200000000001V672.22M39.4 672.22h6l-1.8 2.6 1.8 2.6h-6z" fill="#ffaf87" stroke="#ffaf87" stroke-width="1.1" stroke-linejoin="round"/>
+<text x="52.4" y="680.82" textLength="86.7" class="f-mono" fill="#ffaf87">Waits on you</text>
+<text x="52.4" y="697.12" textLength="65" class="f-monob" fill="#ffffd7">Shop: Ada</text>
+<text x="52.4" y="713.42" textLength="36.1" class="f-mono" fill="#ffaf87">asks:</text>
+<text x="95.8" y="713.42" textLength="144.5" class="f-mono" fill="#ffffd7">With tax or without?</text>
+<g class="play" style="animation-name:k14">
+<circle cx="41.6" cy="732.24" r="3.4" fill="#afd7af"/>
+<text x="52.4" y="736.24" textLength="50.6" class="f-mono" fill="#afd7af">At work</text>
+<text x="52.4" y="752.54" textLength="72.2" class="f-monob" fill="#ffffd7">Shop: Mika</text>
+</g>
+<g class="play" style="animation-name:k16">
+<circle cx="41.6" cy="771.36" r="3" fill="none" stroke="#afafaf" stroke-width="1.2"/>
+<text x="52.4" y="775.36" textLength="36.1" class="f-mono" fill="#afafaf">Quiet</text>
+<text x="52.4" y="791.66" textLength="65" class="f-monob" fill="#ffffd7">App: Luke</text>
+<text x="131.9" y="791.66" textLength="79.5" class="f-mono" fill="#afafaf">since 13:58</text>
+<text x="38" y="814.48" textLength="86.7" class="f-mono" fill="#ffafd7">On one goal:</text>
+<text x="131.9" y="814.48" textLength="93.9" class="f-mono" fill="#ffffd7">the new login</text>
+<g class="play" style="animation-name:k17">
+<text x="52.4" y="830.78" textLength="36.1" class="f-mono" fill="#afafaf">13:55</text>
+<text x="103" y="830.78" textLength="144.5" class="f-mono" fill="#ffffd7">The new login is on…</text>
+</g>
+<g class="play off" style="animation-name:k18">
+<text x="52.4" y="830.78" textLength="36.1" class="f-mono" fill="#afafaf">13:51</text>
+<text x="103" y="830.78" textLength="144.5" class="f-mono" fill="#ffffd7">The old login stays…</text>
+</g>
+</g>
+<path d="M38 844H304" stroke="#5f5f5f"/>
+<text x="38" y="865" textLength="28.9" class="f-mono" fill="#ffffd7">shop</text>
+<text x="74.1" y="865" textLength="7.2" class="f-mono" fill="#afafaf">·</text>
+<text x="88.6" y="865" textLength="28.9" class="f-mono" fill="#d7afaf">main</text>
+<path d="M140.5 866.2V856.4M140.5 856.4h6l-1.8 2.6 1.8 2.6h-6z" fill="#ffaf87" stroke="#ffaf87" stroke-width="1.1" stroke-linejoin="round"/>
+<text x="153.6" y="865" textLength="115.6" class="f-mono" fill="#ffaf87">Ada waits on you</text>
+<path d="M294 570L294 626" class="line"/>
+<path d="M290.4 621.2L294 626L297.6 621.2" class="line"/>
+<text x="304" y="602" textLength="54.2" class="f-small c-quiet">every line</text>
+<path d="M398 756L318 756" class="line"/>
+<path d="M322.8 752.4L318 756L322.8 759.6" class="line"/>
+<text x="358" y="730" text-anchor="middle" textLength="53" class="f-small c-quiet">the latest</text>
+<text x="358" y="745" text-anchor="middle" textLength="31.5" class="f-small c-quiet">notes</text>
+<g transform="translate(24 909) scale(0.917)" class="icon s-grey"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="56" y="917" textLength="118.3" class="f-small c-ink">A session alone in its</text>
+<text x="56" y="932.5" textLength="144.9" class="f-small c-ink">repository is told nothing.</text>
+<g transform="translate(294 909) scale(0.917)" class="icon s-grey"><rect x="5" y="10.8" width="14" height="9.6" rx="2.2"/><path d="M8.2 10.8V7.7a3.8 3.8 0 0 1 7.6 0v3.1M12 14.6v2.2"/></g>
+<text x="326" y="917" textLength="145" class="f-small c-ink">No other session gets the</text>
+<text x="326" y="932.5" textLength="162.6" class="f-small c-ink">text of a question put to you.</text>
+<g transform="translate(564 909) scale(0.917)" class="icon s-grey"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="596" y="917" textLength="102.8" class="f-small c-ink">Small files, all of it</text>
+<text x="596" y="932.5" textLength="98.6" class="f-small c-ink">on this computer.</text>
+<text x="24" y="40" textLength="341.5" class="f-title c-ink">How sessions know of each other</text>
+<g class="play" style="animation-name:k43">
+<text x="24" y="63" textLength="600.2" class="f-sub c-quiet">Small files on this computer say who does what. Each is told what is new; nobody is woken.</text>
+</g>
+<g class="play off" style="animation-name:k19">
+<rect x="545" y="233" width="220" height="134" rx="10" class="ring l-grey"/>
+</g>
+<path d="M596 366L596 438" stroke-dasharray="72" class="play off hot l-blue" style="animation-name:k20"/>
+<g class="play off" style="animation-name:k21"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k22">
+<rect x="309" y="233" width="220" height="134" rx="10" class="ring l-grey"/>
+</g>
+<path d="M400 366L400 438" stroke-dasharray="72" class="play off hot l-blue" style="animation-name:k23"/>
+<g class="play off" style="animation-name:k24"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<path d="M100 490L47 490Q38 490 38 481L38 174" stroke-dasharray="374.2" class="play off hot l-blue" style="animation-name:k25"/>
+<g class="play off" style="animation-name:k26"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k27">
+<rect x="23" y="87" width="784" height="88" rx="13" class="ring l-blue"/>
+</g>
+<path d="M449 174L449 234" stroke-dasharray="60" class="play off hot l-blue" style="animation-name:k28"/>
+<g class="play off" style="animation-name:k29"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k30">
+<rect x="309" y="233" width="220" height="134" rx="10" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k31">
+<rect x="545" y="233" width="220" height="134" rx="10" class="ring l-grey"/>
+</g>
+<path d="M732 366L732 626" stroke-dasharray="260" class="play off hot l-blue" style="animation-name:k32"/>
+<g class="play off" style="animation-name:k33"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k34">
+<rect x="397" y="625" width="410" height="264" rx="13" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k35">
+<rect x="62" y="233" width="220" height="134" rx="10" class="ring l-grey"/>
+</g>
+<path d="M790 626L790 174" stroke-dasharray="452" class="play off hot l-blue" style="animation-name:k36"/>
+<g class="play off" style="animation-name:k37"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k38">
+<rect x="23" y="87" width="784" height="88" rx="13" class="ring l-blue"/>
+</g>
+<path d="M202 174L202 234" stroke-dasharray="60" class="play off hot l-blue" style="animation-name:k39"/>
+<g class="play off" style="animation-name:k40"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k41">
+<rect x="62" y="233" width="220" height="134" rx="10" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k42">
+<rect x="397" y="625" width="410" height="264" rx="13" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k44">
+<text x="24" y="63" textLength="261.3" class="f-sub c-ink">One file, two sessions: Ada is told once.</text>
+</g>
+<g class="play off" style="animation-name:k45">
+<text x="24" y="63" textLength="406.9" class="f-sub c-ink">Written once, nobody woken: Luke hears at its next message.</text>
+</g>
+<g class="play off" style="animation-name:k46">
+<text x="24" y="63" textLength="395.7" class="f-sub c-ink">A session dies: its line goes, the notes stay, Luke takes over.</text>
+</g>
+<rect x="714.9" y="77" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="724.9" y="92.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="70" y="201" width="116.5" height="22" rx="11" class="on-page"/>
+<text x="80" y="216.2" textLength="86.2" class="f-label c-grey">repository app</text>
+<rect x="316" y="201" width="124.2" height="22" rx="11" class="on-page"/>
+<text x="326" y="216.2" textLength="93" class="f-label c-grey">repository shop</text>
+<rect x="163.5" y="405" width="223" height="22" rx="11" class="tint-blue marked"/>
+<text x="180.2" y="420.2" textLength="24.2" class="f-label c-blue">new</text>
+<text x="213.4" y="420.4" textLength="141.7" class="f-bold c-ink">A line for each session</text>
+<rect x="414" y="615" width="298.1" height="22" rx="11" class="tint-blue marked"/>
+<text x="433.2" y="630.2" textLength="24.2" class="f-label c-blue">new</text>
+<text x="466.5" y="630.4" textLength="205.8" class="f-bold c-ink">Two boards for each shared goal</text>
+<rect x="40" y="615" width="229.5" height="22" rx="11" class="tint-blue marked"/>
+<text x="56.9" y="630.2" textLength="24.2" class="f-label c-blue">new</text>
+<text x="90.1" y="630.4" textLength="147.2" class="f-bold c-ink">Your list and status line</text>
+</svg>
