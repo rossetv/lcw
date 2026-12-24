@@ -70,6 +70,8 @@ export interface SweepView {
   fixed: number; parked: number; dropped: number;
   /** Waves that landed with no passed final checks on record and hold no lane. */
   unchecked: number;
+  /** Of the shipped waves, in a stacked sweep, those whose pull request waits for people to merge it. */
+  theirs: number;
   /** The waves' pull requests, oldest first, or the run's one pull request when no wave has its own. */
   prs: { number: number; merged: boolean }[];
 }
