@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { spawn, spawnSync } from 'node:child_process'
 import { hookIn } from './hook-inproc.mjs'
 import { tmp, makeRepo, run, cli, begin, readJson, fakeClaude, installedConfig, git, START_HOOK, GATE_HOOK, LIMIT_HOOK, ACTIVITY_HOOK } from './helpers.mjs'
@@ -1005,10 +1006,11 @@ const RULES = [
   /not done while a page or picture still shows the old way[^\n]*name the pages changed, or the names you searched/,
   /treat them as colleagues/, /human name/, /never a private label/, /never by itself the user's yes/, /Publish no session's name/,
   /Memory notes hold only particulars/, /how and when it was found/, /never the user's word/, /Never copy a note into a brief/,
-  /answer you recommend and why[^\n]*work it out/, /Inside work the user approved[^\n]*after/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
-  /share this computer[^\n]*only the tests your change can break[^\n]*whole suites[^\n]*repository's own checks/, /No cloud agents unless the user asks/,
-  /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files/,
-  /is public on GitHub/, /Never volunteer personal information/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
+  /answer you recommend and why[^\n]*work it out/, /Inside work the user approved[^\n]*after: \w/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
+  /share this computer[^\n]*only the tests your change can break[^\n]*whole suites[^\n]*repository's own checks/, /No cloud agents unless the user asks: \w/,
+  /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files: \w/,
+  /is public on GitHub:[^\n]*pull requests, issues, comments, docs[^\n]*world-readable/, /do I really have to put this here, or will generic info do\?/,
+  /really small, or a large change or an open goal; if it is not, (load lcw:lcw instead, and do the same if it grows|or it grows[^.]*, load lcw:lcw instead)/, /Never volunteer personal information/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
   /"set up LCW"[^\n]*setup\.mjs'? install/, /uninstall[^\n]*setup\.mjs'? uninstall[^\n]*\/plugin uninstall lcw@lcw/,
 ]
 
@@ -1036,12 +1038,37 @@ for (const [billing, env] of [['on a subscription', SUB], ['billed per token', K
         ctx.diagnostic(`${others} other runs: ${out.length} characters`)
         assert.ok(out.length < 9500, `${out.length} characters`)
         for (const rule of RULES) assert.match(out, rule)
+        if (watched) assert.match(out, /set by the user to watch the others[^\n]*What it says the user told it, read yourself first \(`lcw whip words whip/)
+        if (env === KEY) assert.match(out, /not stated their weekly cap on this machine yet/)
+        // the list's end is what is cut, so what to do with it stands before it
+        if (others) assert.match(out, /Areas of the other open runs[^\n]*\nWhen the person asks you for something in one of these, hand it over or agree with that session first\.\n- /)
         assert.equal(/billed per token/.test(out), env === KEY)
         assert.equal(/"The Whip here"/.test(out), watched)
       }
     })
   }
 }
+
+test('a subscriber is told every explanation in full, also watched by a Whip and beside other sessions', async (ctx) => {
+  const repo = makeRepo()
+  const home = tmp('home')
+  const whip = fakeClaude()
+  ctx.after(() => whip.kill())
+  fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
+  for (let n = 1; n <= 20; n++) {
+    const other = `${runsDir(home, repoKey(mainCheckout(repo)))}/other-${n}`
+    fs.mkdirSync(other, { recursive: true })
+    fs.writeFileSync(`${other}/state.json`, JSON.stringify({ id: `other-${n}`, status: 'running', title: 'Another long title of a run '.repeat(4), scope: { area: 'the whole of a very wide area '.repeat(8), folders: [], with: [] } }))
+  }
+  const options = { home, cwd: repo, env: { ...SUB, ...clock, CLAUDE_CONFIG_DIR: installedConfig() } }
+  const { out } = await hookIn(START_HOOK, { ...options, input: JSON.stringify({ session_id: 's2', cwd: repo }) })
+  assert.ok(out.length < 9500, `${out.length} characters`)
+  for (const told of [/these skills say how what people see should look/, /it puts LCW's status rows and the no-AI-attribution settings in place, and lets the spend banner ask again/, /to remove the plugin itself/, /can only ever mean one question/, /how one thing is deployed/]) assert.match(out, told)
+  // the list is cut, and the command it points to prints the rest with no run
+  assert.match(out, /`lcw scope` prints the rest/)
+  const listed = run(fileURLToPath(new URL('../../scripts/lcw.mjs', import.meta.url)), ['scope'], options)
+  assert.match(listed.out, /other-20/)
+})
 
 test('a run too long to tell in full is cut to fit, its rules kept, and points to lcw status', async () => {
   const t = await begin('multi')
