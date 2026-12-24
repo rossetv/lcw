@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { git, makeRepo, tmp } from './helpers.mjs'
-import { lately, openLines, whoHolds, writeOwn } from '../../scripts/lib/lines.mjs'
+import { lately, openLines, repositoryOf, whoHolds, writeOwn } from '../../scripts/lib/lines.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
 
 const NOW = Date.parse('2026-01-15T12:00:00Z')
@@ -320,4 +320,25 @@ test('what an ended session wrote about itself is removed once it is a day old',
   }
   openLines({ now: NOW })
   assert.deepEqual(Object.keys(written).filter((id) => fs.existsSync(file(id))), ['live', 'fresh'])
+})
+
+test('a session keeps the repository it started in wherever its shell has moved, and a worktree of it stays its checkout', () => {
+  const root = machine()
+  const repo = makeRepo()
+  const other = makeRepo()
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  fs.writeFileSync(`${repo}/mine.txt`, 'm\n')
+  fs.writeFileSync(`${other}/theirs.txt`, 't\n')
+  session('s1', repo, { rows: [edit(repo, 'mine.txt', 1), edit(other, 'theirs.txt', 2), said(root, 'read my notes', 1)] })
+  let line = only({ want: ['files'] })
+  assert.deepEqual([line.repo, line.checkout, line.files.list, repositoryOf('s1')], [repo, repo, ['mine.txt'], repo])
+  append(transcriptFile('s1'), [said(other, 'look next door', 1)])
+  line = only({ want: ['files'] })
+  assert.deepEqual([line.repo, line.checkout, line.files.list], [repo, repo, ['mine.txt']])
+  append(transcriptFile('s1'), [said(tree, 'now the worktree', 1)])
+  assert.deepEqual([only().repo, only().checkout], [repo, tree])
+
+  session('s2', root, { rows: [said(repo, 'work from outside')] })
+  assert.deepEqual([openLines({ now: NOW }).find((l) => l.id === 's2').repo, repositoryOf('s2')], [repo, null])
 })

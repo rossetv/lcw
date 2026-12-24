@@ -358,6 +358,21 @@ function shellCounts(listed, records, sessions) {
   return counts
 }
 
+/**
+ * The repository a session is of: its run's, else the one it was started in, which is that of its line wherever its
+ * shell has moved since. null where its records name none. Starts no process.
+ */
+export function repositoryOf(id) {
+  if (!id) return null
+  const own = readJson(sessionFile(home(), id))
+  const pid = own?.claudePid
+  const run = typeof own?.runDir === 'string' ? open(own.runDir) : null
+  const driver = run?.state.driver
+  if (driver && (driver === id || readJson(sessionFile(home(), driver))?.claudePid === pid) && run.state.repoRoot) return run.state.repoRoot
+  const record = pid > 0 ? readJson(`${claudeDir()}/sessions/${pid}.json`) : null
+  return record?.sessionId === id && typeof record.cwd === 'string' ? placeOf(record.cwd).repo : null
+}
+
 const holdsWork = (run) => (run?.state.asks ?? []).find((a) => !a.nowait)
 
 /** What is known of one session without its transcript. */
@@ -376,11 +391,16 @@ function look(s, deadline, full) {
   s.saved = saved ? JSON.stringify(saved) : ''
   s.transcript = transcriptOf(s.current, s.ids)
   if (s.transcript) readNew(s.kept, s.transcript, true, deadline)
-  s.cwd = s.kept.cwd ?? s.cwd
   s.run = [...s.runDirs].map((dir) => open(dir)).find((r) => r && s.ids.includes(r.state.driver)) ?? null
+  // the shell may be anywhere: it says which checkout, never which repository, unless the session started in none
+  const started = s.cwd ? placeOf(s.cwd).repo : null
+  const repo = s.run?.state.repoRoot ?? started
+  const moved = s.kept.cwd
+  if (moved && (!repo || placeOf(moved).repo === repo)) s.cwd = moved
+  else if (repo && started !== repo) s.cwd = repo
   const place = s.cwd ? placeOf(s.cwd) : { checkout: null, repo: null }
   s.checkout = place.checkout
-  s.repo = s.run?.state.repoRoot ?? place.repo
+  s.repo = repo ?? place.repo
   save(s)
 }
 
