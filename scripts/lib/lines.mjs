@@ -472,7 +472,8 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
   let box = null
   if (record.status === 'waiting' || activity?.state === 'needs') part(() => { box = boxAsks(record.waitingFor, s.transcript, startedAt) })
   const boxed = menuOpen(record) ? ASKING_TOOLS.includes(box?.tool) : record.status === 'waiting' || activity?.state === 'needs'
-  const busy = record.status ? !['idle', 'waiting'].includes(record.status) : activity?.state === 'working'
+  // 'shell' is only a command left running in the background, a dev server say, which may run for days
+  const busy = record.status ? !['idle', 'waiting', 'shell'].includes(record.status) : activity?.state === 'working'
   const changed = Number(record.statusUpdatedAt) || activity?.at || 0
   line.at = busy ? now : Math.max(s.kept.rowAt ?? 0, boxed ? changed : 0) || activity?.at || startedAt
   let ask

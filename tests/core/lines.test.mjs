@@ -393,3 +393,11 @@ test('a run on a stacked branch lists only its own files, also after it merged t
   state({ shape: 'sweep', sweep: { waves: [{ n: 1, status: 'running', stage: 'Build', worktree: tree, base }] } })
   assert.deepEqual(only({ want: ['files'] }).files.list, ['own.txt'])
 })
+
+test('a command left running in the background does not keep an idle session at work', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, { rows: [said(repo, 'start the dev server', 90)], status: 'shell', record: { statusUpdatedAt: NOW - 90 * MIN } })
+  const line = only()
+  assert.deepEqual([line.state, line.since, lately(line, NOW)], ['quiet', NOW - 90 * MIN, false])
+})
