@@ -1049,25 +1049,54 @@ for (const [billing, env] of [['on a subscription', SUB], ['billed per token', K
   }
 }
 
-test('a subscriber is told every explanation in full, also watched by a Whip and beside other sessions', async (ctx) => {
+test('a subscriber is told every explanation in full, also watched by a Whip', async (ctx) => {
   const repo = makeRepo()
   const home = tmp('home')
   const whip = fakeClaude()
   ctx.after(() => whip.kill())
   fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
-  for (let n = 1; n <= 20; n++) {
-    const other = `${runsDir(home, repoKey(mainCheckout(repo)))}/other-${n}`
-    fs.mkdirSync(other, { recursive: true })
-    fs.writeFileSync(`${other}/state.json`, JSON.stringify({ id: `other-${n}`, status: 'running', title: 'Another long title of a run '.repeat(4), scope: { area: 'the whole of a very wide area '.repeat(8), folders: [], with: [] } }))
-  }
   const options = { home, cwd: repo, env: { ...SUB, ...clock, CLAUDE_CONFIG_DIR: installedConfig() } }
   const { out } = await hookIn(START_HOOK, { ...options, input: JSON.stringify({ session_id: 's2', cwd: repo }) })
   assert.ok(out.length < 9500, `${out.length} characters`)
   for (const told of [/these skills say how what people see should look/, /it puts LCW's status rows and the no-AI-attribution settings in place, and lets the spend banner ask again/, /to remove the plugin itself/, /can only ever mean one question/, /how one thing is deployed/]) assert.match(out, told)
-  // the list is cut, and the command it points to prints the rest with no run
+})
+
+// an area of each other run, whole where its line says what that run has on
+const wholeAreas = (out) => out.split('\n').filter((l) => /^- .*other-\d+ .*tasks? /.test(l) && !l.includes('prints the rest')).length
+const areas = (home, repo, count) => {
+  for (let n = 1; n <= count; n++) {
+    const other = `${runsDir(home, repoKey(mainCheckout(repo)))}/other-${n}`
+    fs.mkdirSync(other, { recursive: true })
+    fs.writeFileSync(`${other}/state.json`, JSON.stringify({ id: `other-${n}`, status: 'running', title: 'Rework the login page', scope: { area: 'the login page and its tests', folders: ['src/some/deep/folder'], since: new Date(NOW).toISOString(), with: [] } }))
+  }
+}
+
+for (const [billing, env, watched, count] of [['billed per token', KEY, false, 1], ['on a subscription, watched by a Whip', SUB, true, 6]]) {
+  test(`explanations give way before an area of another run does: ${billing}, ${count} other`, async (ctx) => {
+    const home = tmp('home')
+    const repo = makeRepo()
+    if (watched) {
+      const whip = fakeClaude()
+      ctx.after(() => whip.kill())
+      fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
+    }
+    areas(home, repo, count)
+    const { out } = await hookIn(START_HOOK, { home, cwd: repo, env: { ...env, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: 's2', cwd: repo }) })
+    assert.equal(wholeAreas(out), count, out)
+    assert.ok(out.length < 9500, `${out.length} characters`)
+    for (const rule of RULES) assert.match(out, rule)
+  })
+}
+
+test('with more areas than fit, the list is cut and the command it points to prints the rest with no run', async () => {
+  const home = tmp('home')
+  const repo = makeRepo()
+  areas(home, repo, 60)
+  const options = { home, cwd: repo, env: { ...SUB, ...clock, CLAUDE_CONFIG_DIR: installedConfig() } }
+  const { out } = await hookIn(START_HOOK, { ...options, input: JSON.stringify({ session_id: 's2', cwd: repo }) })
   assert.match(out, /`lcw scope` prints the rest/)
   const listed = run(fileURLToPath(new URL('../../scripts/lcw.mjs', import.meta.url)), ['scope'], options)
-  assert.match(listed.out, /other-20/)
+  assert.match(listed.out, /other-60/)
 })
 
 test('a run too long to tell in full is cut to fit, its rules kept, and points to lcw status', async () => {
