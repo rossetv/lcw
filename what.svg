@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="354" viewBox="0 0 830 354" role="img" aria-label="You write the first message in a session in the Shop project. LCW picks a name no other open session has, and the session is called Shop: Omar although it has no run. When it starts a run later it keeps that name. A name you gave stays, and a session opened and left without a word gets none."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:6.5s linear infinite}
+@keyframes k0{0%,19.89%{opacity:0}22.96%,30.61%{opacity:1}33.67%,100%{opacity:0}}@keyframes k1{0%,29.08%{opacity:0;stroke-dashoffset:52}29.38%{opacity:1;stroke-dashoffset:52}33.02%,37.62%{opacity:1;stroke-dashoffset:0}42.21%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,29.08%{transform:translate(250px,142px);opacity:0}29.54%{transform:translate(250px,142px);opacity:1}33.02%{transform:translate(302px,142px);opacity:1}36.09%,100%{transform:translate(302px,142px);opacity:0}}@keyframes k3{0%,33.02%{opacity:0}36.09%,43.74%{opacity:1}46.8%,100%{opacity:0}}@keyframes k4{0%,42.21%{opacity:0;stroke-dashoffset:52}42.51%{opacity:1;stroke-dashoffset:52}46.16%,50.75%{opacity:1;stroke-dashoffset:0}55.34%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,42.21%{transform:translate(528px,142px);opacity:0}42.67%{transform:translate(528px,142px);opacity:1}46.16%{transform:translate(580px,142px);opacity:1}49.22%,100%{transform:translate(580px,142px);opacity:0}}@keyframes k6{0%,46.16%{opacity:0}49.22%,56.87%{opacity:1}59.93%,100%{opacity:0}}@keyframes k7{0%,61.46%{opacity:0}64.52%,72.17%{opacity:1}75.23%,100%{opacity:0}}@keyframes k8{0%,70.64%{opacity:0;stroke-dashoffset:62}70.95%{opacity:1;stroke-dashoffset:62}74.74%,79.33%{opacity:1;stroke-dashoffset:0}83.92%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k9{0%,70.64%{transform:translate(693px,184px);opacity:0}71.1%{transform:translate(693px,184px);opacity:1}74.74%{transform:translate(693px,246px);opacity:1}77.8%,100%{transform:translate(693px,246px);opacity:0}}@keyframes k10{0%,74.74%{opacity:0}77.8%,85.45%{opacity:1}88.52%,100%{opacity:0}}@keyframes k11{0%,16.07%{opacity:1}19.13%,88.52%{opacity:0}92.34%,100%{opacity:1}}@keyframes k12{0%,19.89%{opacity:0}22.96%,56.87%{opacity:1}59.93%,100%{opacity:0}}@keyframes k13{0%,61.46%{opacity:0}64.52%,85.45%{opacity:1}88.52%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="353" rx="14" class="page"/>
+<rect x="24" y="101.5" width="226" height="84" rx="10" class="shade"/>
+<rect x="24" y="100" width="226" height="84" rx="10" class="card"/>
+<rect x="36" y="127" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 132.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="76" y="130" textLength="23.5" class="f-bold c-ink">You</text>
+<text x="76" y="146.5" textLength="142.6" class="f-small c-quiet">write the first message in</text>
+<text x="76" y="163" textLength="98.5" class="f-small c-quiet">a session in Shop</text>
+<rect x="302" y="101.5" width="226" height="84" rx="10" class="shade"/>
+<rect x="302" y="100" width="226" height="84" rx="10" class="card marked"/>
+<rect x="314" y="127" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(319.4 132.4) scale(0.8)" class="icon s-white"><path d="M4 20l1-4.2L16.2 4.6l3.2 3.2L8.2 19zM14 6.8l3.2 3.2"/></g>
+<text x="354" y="130" textLength="29.6" class="f-bold c-ink">LCW</text>
+<text x="354" y="146.5" textLength="124.6" class="f-small c-quiet">picks a name no other</text>
+<text x="354" y="163" textLength="97.6" class="f-small c-quiet">open session has</text>
+<rect x="580" y="101.5" width="226" height="84" rx="10" class="shade"/>
+<rect x="580" y="100" width="226" height="84" rx="10" class="tint-blue marked"/>
+<rect x="592" y="127" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(597.4 132.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="632" y="138.3" textLength="74.7" class="f-bold c-ink">Shop: Omar</text>
+<text x="632" y="154.8" textLength="119.1" class="f-small c-quiet">a session with no run</text>
+<rect x="580" y="247.5" width="226" height="84" rx="10" class="shade"/>
+<rect x="580" y="246" width="226" height="84" rx="10" class="tint-blue marked"/>
+<rect x="592" y="273" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(597.4 278.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="632" y="276" textLength="74.7" class="f-bold c-ink">Shop: Omar</text>
+<text x="632" y="292.5" textLength="117.5" class="f-small c-quiet">starts a run later and</text>
+<text x="632" y="309" textLength="84.7" class="f-small c-quiet">keeps its name</text>
+<rect x="24" y="247.5" width="226" height="84" rx="10" class="shade"/>
+<rect x="24" y="246" width="226" height="84" rx="10" class="card"/>
+<rect x="36" y="273" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 278.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="76" y="276" textLength="92.6" class="f-bold c-ink">Night importer</text>
+<text x="76" y="292.5" textLength="144.1" class="f-small c-quiet">a name you gave stays as</text>
+<text x="76" y="309" textLength="19.9" class="f-small c-quiet">it is</text>
+<rect x="302" y="247.5" width="226" height="84" rx="10" class="shade"/>
+<rect x="302" y="246" width="226" height="84" rx="10" class="card"/>
+<rect x="314" y="273" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(319.4 278.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="354" y="276" textLength="55.7" class="f-bold c-ink">No name</text>
+<text x="354" y="292.5" textLength="144.8" class="f-small c-quiet">a session opened and left</text>
+<text x="354" y="309" textLength="83.4" class="f-small c-quiet">without a word</text>
+<path d="M250 142L302 142" class="line"/>
+<path d="M297.2 138.4L302 142L297.2 145.6" class="line"/>
+<path d="M528 142L580 142" class="line"/>
+<path d="M575.2 138.4L580 142L575.2 145.6" class="line"/>
+<path d="M693 184L693 246" class="line"/>
+<path d="M689.4 241.2L693 246L696.6 241.2" class="line"/>
+<text x="24" y="40" textLength="261.2" class="f-title c-ink">Every session has a name</text>
+<g class="play" style="animation-name:k11">
+<text x="24" y="63" textLength="483.9" class="f-sub c-quiet">With a run or without one, you and the other sessions can tell who is who.</text>
+</g>
+<g class="play off" style="animation-name:k0">
+<rect x="23" y="99" width="228" height="86" rx="11" class="ring l-grey"/>
+</g>
+<path d="M250 142L302 142" stroke-dasharray="52" class="play off hot l-grey" style="animation-name:k1"/>
+<g class="play off" style="animation-name:k2"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k3">
+<rect x="301" y="99" width="228" height="86" rx="11" class="ring l-blue"/>
+</g>
+<path d="M528 142L580 142" stroke-dasharray="52" class="play off hot l-blue" style="animation-name:k4"/>
+<g class="play off" style="animation-name:k5"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k6">
+<rect x="579" y="99" width="228" height="86" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k7">
+<rect x="579" y="99" width="228" height="86" rx="11" class="ring l-blue"/>
+</g>
+<path d="M693 184L693 246" stroke-dasharray="62" class="play off hot l-blue" style="animation-name:k8"/>
+<g class="play off" style="animation-name:k9"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k10">
+<rect x="579" y="245" width="228" height="86" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k12">
+<text x="24" y="63" textLength="262.3" class="f-sub c-blue">No run: named after your first message.</text>
+</g>
+<g class="play off" style="animation-name:k13">
+<text x="24" y="63" textLength="181.3" class="f-sub c-blue">A run later: the same name.</text>
+</g>
+<rect x="436.9" y="89" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="446.9" y="104.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="744.9" y="89" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="104.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="744.9" y="235" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="250.2" textLength="24.2" class="f-label c-blue">new</text>
+</svg>
