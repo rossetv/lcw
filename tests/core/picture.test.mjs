@@ -76,6 +76,7 @@ if (png) fs.writeFileSync(png.slice(13), '')
   assert.ok(calls.some((a) => a.includes('--dump-dom')) && calls.some((a) => a.some((x) => x.startsWith('--screenshot='))))
   for (const args of calls) {
     assert.ok(args.includes('--use-mock-keychain'), args.join(' '))
+    assert.ok(args.includes('--disable-features=MacAppCodeSignClone'), args.join(' '))
     const profile = args.find((a) => a.startsWith('--user-data-dir='))?.slice(16)
     assert.ok(profile && !fs.existsSync(profile), args.join(' '))
   }

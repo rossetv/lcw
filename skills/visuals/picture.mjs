@@ -118,11 +118,12 @@ function inTemp(name, content, use) {
   }
 }
 
+// Without its feature switch, Chrome on macOS copies itself at each start and leaves the copy when it is ended from outside.
 // Never the person's own profile or keychain: under a throwaway HOME, macOS puts a "Keychain Not Found" box on their screen.
 function browse(browser, args) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lcw-browser-'))
   try {
-    return spawnSync(browser, ['--headless=new', '--use-mock-keychain', '--no-first-run', `--user-data-dir=${profile}`, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+    return spawnSync(browser, ['--headless=new', '--use-mock-keychain', '--no-first-run', '--disable-features=MacAppCodeSignClone', `--user-data-dir=${profile}`, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
   } finally {
     try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) } catch {} // a file the browser still holds
   }

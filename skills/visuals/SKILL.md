@@ -196,7 +196,7 @@ These hold for every picture. For a local page they are all you have, so follow 
 - **Charts.** Choose the form from the question: a line for change over time, bars for comparing, a table for exact values. Name the axes and their units, label the lines directly, start bars at zero, and no 3D.
 - **Motion.** Wherever something moves or happens over time, as "Make it play" says, and a still picture for a reader who has asked for less motion.
 - **Any width.** It works on a narrow window and a wide one, and the page never scrolls sideways.
-- **Look before they do.** Render what you made and look at the picture (a browser run headless can take a screenshot of a page, where one is installed): clipped text, things overlapping, a colour unreadable in the dark. Fix what you see before you send the link. If you could not look, say so.
+- **Look before they do.** Render what you made and look at the picture (a browser run headless can take a screenshot of a page, where one is installed; give an installed Chrome `--disable-features=MacAppCodeSignClone`, or on macOS it leaves a copy of itself, 1,300 files, each time it is ended from outside): clipped text, things overlapping, a colour unreadable in the dark. Fix what you see before you send the link. If you could not look, say so.
 
 ## After they approve
 
