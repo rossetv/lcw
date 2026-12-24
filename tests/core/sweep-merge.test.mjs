@@ -1069,17 +1069,23 @@ test('merge and wave pr take --wave for the wave\'s number, and two numbers that
 })
 
 test('every plain way of saying every check is taken as GitHub, so a check that failed there stops the merge', async () => {
-  for (const said of ['all', 'all checks', 'All GitHub checks', 'every check', 'GitHub checks', 'passing all checks', 'all checks must pass', 'All GitHub checks pass', 'every check on GitHub', 'GitHub checks must pass']) {
+  for (const said of ['all', 'all checks', 'All GitHub checks', 'every check', 'GitHub checks', 'passing all checks']) {
     const t = await shippedWaves()
     const r = await t.cli('set', `sweep.checks=${said}`)
     assert.equal(t.state().sweep.checks, 'GitHub', said)
     assert.match(r.out, /taken as GitHub/, said)
   }
-  const real = await namedWave('Check all links; Install checks; GitHub check lint')
-  assert.equal(real.state().sweep.checks, 'Check all links; Install checks; GitHub check lint', 'names of real checks stay')
-  const t = await namedWave('Core tests; all checks must pass', ['Core tests', 'all checks must pass'])
+  const t = await namedWave('Core tests; all checks', ['Core tests', 'all checks'])
   assert.equal(t.state().sweep.checks, 'Core tests; GitHub')
   await stops(t, shown({ unit: 'fail' }), /GitHub \(failed: unit\)/)
+})
+
+test('set says which names are taken for one check each, and what GitHub means, so that words meant as every check are put right', async () => {
+  const t = await shippedWaves()
+  const set = async (names) => (await t.cli('set', `sweep.checks=${names}`)).out
+  assert.match(await set('all checks must pass; GitHub; make check'), /one check each: "all checks must pass", "make check"\. GitHub means every check/)
+  assert.equal(t.state().sweep.checks, 'all checks must pass; GitHub; make check', 'recorded as said')
+  for (const names of ['GitHub', 'none', '']) assert.doesNotMatch(await set(names), /one check each/, names)
 })
 
 test('a wave shipped with no pull request on record is told the command that records one, which works', async () => {

@@ -810,6 +810,8 @@ const commands = {
         value = checkNames(checkNames(value).map((x) => (EVERY_CHECK.test(x) ? 'GitHub' : x)).join(';')).join('; ')
         taken.push(`"${every.join('", "')}" is taken as GitHub, which means every check the pull request has there`)
       }
+      const single = key === 'sweep.checks' ? oneByOne(checkNames(value)) : []
+      if (single.length) taken.push(`recorded as the name of one check each: "${single.join('", "')}". GitHub means every check the pull request has there`)
       if (top === 'sweep') checkSweepSetting(run.state, key, value)
       return [key, value]
     })
@@ -2021,12 +2023,14 @@ const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase()
 /** The names in a list separated by ";", each once. */
 const checkNames = (text) => String(text ?? '').split(';').map((x) => x.trim()).filter((x, i, all) => x && all.findIndex((y) => sameName(x, y)) === i)
 const namesNone = (names) => names.length === 1 && sameName(names[0], 'none')
+/** The names that stand for one check each, on GitHub or on this machine. */
+const oneByOne = (names) => names.filter((x) => !sameName(x, 'GitHub') && !sameName(x, 'none'))
 // kept as said, lcw merge would look for one check of that name and take a pass recorded for it over one that failed
-const EVERY_CHECK = /^all$|^github checks?( (must )?pass)?$|\b(all|every)\b.*\bchecks?\b/i
+const EVERY_CHECK = /^(all|github checks?|(passing )?(all|every)( github)? checks?)$/i
 /** Whether lcw merge looks for a pass recorded on this machine: of a check the charter names, or, with none recorded, of the final checks. */
 function mergeNeedsPass(s) {
   const names = checkNames(s.sweep.checks)
-  return merges(s) && (!names.length || names.some((x) => !sameName(x, 'GitHub') && !sameName(x, 'none')))
+  return merges(s) && (!names.length || oneByOne(names).length > 0)
 }
 /** The passes recorded on this machine, which count only beside the final checks they belong to, and why they are not of `head`, or null. */
 const passesOf = (s, wave, head) => (wave.checked ? { names: wave.passed ?? [], stale: passStale(s, wave, head) } : { names: [], stale: null })
@@ -2057,7 +2061,7 @@ const leftOutOf = (names, why) => ({ passing: null, leftOut: `the pass of "${nam
 /** The names --passed gives, as the charter spells them; one it does not have is a mistake. */
 function passingNames(s) {
   const named = checkNames(s.sweep.checks)
-  const here = named.filter((x) => !sameName(x, 'GitHub') && !sameName(x, 'none'))
+  const here = oneByOne(named)
   const given = checkNames(flags.passed)
   const unknown = given.find((g) => !here.some((x) => sameName(x, g)))
   if (!given.length || unknown !== undefined) fail(`--passed takes the charter's checks run on this machine, and "${unknown ?? flags.passed}" is not one: the charter names ${named.join('; ') || 'nothing on record (lcw set sweep.checks="<names>")'}. Nothing was changed.`)
