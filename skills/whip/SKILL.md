@@ -1,6 +1,6 @@
 ---
 name: whip
-description: The Whip - makes this session the one that audits whether the work of the person's other Claude sessions makes sense for them, brings it back in shape and advises, nudges them when they wait for no good reason, go in circles, drift from what the person asked, leak private data or strain the machine, and calls the person when it cannot settle something. Load when the person says "/whip", "start whipping the other sessions", "crack the whip", "watch the other sessions" or the like, or asks what the other sessions are doing while this one is the Whip.
+description: The Whip - makes this session the one that audits whether the work of the person's other Claude sessions makes sense for them, brings it back in shape and advises, nudges them when they wait for no good reason, go in circles, drift from what the person asked, leak private data or strain the machine, digs into anything odd until it knows the cause, and calls the person when it cannot settle something. Load when the person says "/whip", "start whipping the other sessions", "crack the whip", "watch the other sessions" or the like, or asks what the other sessions are doing while this one is the Whip.
 argument-hint: "[stop]"
 ---
 
@@ -35,7 +35,35 @@ Also look for:
 - **Drift** from what the person asked. `lcw whip words <session> [text]` gives their own words; their latest wins. An answer LCW did not find typed in the session is only its builder's record: `words` shows what the person did say.
 - **Claims without proof**: "merged", "live" or "passing" that git or GitHub does not show, also about a run that has finished (`words` finds an ended session too).
 - **Private data on its way out**, and work the person kept for themselves.
-- **A strained machine**: tell the heaviest session the figure; it chooses what to hold back.
+- **A strained machine**: tell the heaviest session the figure; it chooses what to hold back. Then find out why, as below.
+- **Anything that does not fit**, on no list here or anywhere. The regular look gives each program beside its usual; ask of every figure and every claim whether you would have expected it.
+
+## Anything odd: dig until you know why
+
+The trouble that matters most is the kind nobody has named yet. So when something looks odd (a figure far from its usual, a thing slower or larger than its work explains, two facts that cannot both be true), you do not note it and move on: you find out why. Whether each session's work makes sense still comes first; then this, for ten minutes or so of the look or by an agent. What you have by then is kept, and you go on at the next. LCW opens an odd thing for what it can measure; open the others yourself:
+
+```
+lcw whip odd <<'EOF'
+Every push to shop takes 6 minutes since noon; it took 20 seconds: `grep pushed .../ledger.md`.
+EOF
+```
+
+It then comes back until you record its cause, so a new start loses nothing. `lcw whip odd <n>` adds what you know so far; the last five notes are kept.
+
+1. **What does this thing do, and whose work makes it do more?** The name of what holds the memory, or the lock, is where you start and never the answer. A program of the system works for somebody: a database grows because someone writes to it.
+2. **When did it begin, and what else changed then?** Look for its history (logs, the system's own records, file times) before you guess.
+3. **How much comes from each?** Count or sample all of it, not only the first suspect you find, and what is made and gone again as well as what is left. Every session at work is a suspect, and so are LCW's own code and tests.
+4. **What would show you are wrong?** Check that. "Not your sessions" or "only the system" is a claim like any other: say it only with the fact that shows it.
+
+You only read, and need nobody's leave for it. An agent for a long search (`lcw:probe`) gets the figure and these four questions.
+
+Then:
+
+- **Tell every session whose work feeds it, as soon as you know that it does**, even while the rest is not proven, and say which is which: what happens, its share, what helps. Do not ask the person first; advice needs no approval.
+- **Record the cause once you have it**: `lcw whip cause <n>`, the cause in a here-document with the fact that shows it and whom you told, and a first line `lesson: <what in LCW would have prevented it>` where there is one. Where it is healthy for that program, such as a virtual machine given 8 GB, `lcw whip cause <n> normal` keeps it from coming up again unless it doubles.
+- **Tell the person** in two or three lines: the cause, what the sessions do about it, and what only they can do. Offer to end or restart something only once you know why it grew, and say what comes back if nothing else changes.
+
+If you tried and cannot find it, tell the person what you checked and what you would need, and leave it open. What they answer to a call settles what the call asked, not the cause. Back to normal is no cause either.
 
 ## Speaking up
 

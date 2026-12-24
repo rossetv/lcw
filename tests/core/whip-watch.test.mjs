@@ -279,7 +279,7 @@ test('the heaviest names what no session started, the memory free, and a session
   const proc = (pid, ppid, cpu, command, seconds = 900) => ({ pid, ppid, cpu, command, seconds })
   const procs = [proc(50, 1, 0.1, 'claude'), proc(61, 50, 0.9, '/bin/zsh -c spin'), proc(62, 1, 2, '/usr/bin/com.docker.backend'), proc(63, 1, 1, '/x/chrome --headless')]
   const out = heaviest([{ pid: 50, name: 'Shop importer' }], procs, new Map([[50, { ids: ['s'], runDirs: new Set() }]])).join('; ')
-  assert.match(out, /Docker \(no session's\) 2\.0 cores.*a test browser \(no session's\)/)
+  assert.match(out, /Docker \(started by no session\) 2\.0 cores.*a test browser \(started by no session\)/)
   assert.match(out, /GB of memory free/)
   assert.match(out, /"Shop importer" has a lone shell, pid 61, at 0\.9 cores for 15m/)
 })

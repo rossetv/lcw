@@ -12,7 +12,14 @@ export const GATE_HOOK = `${root}/scripts/hook-agent-gate.mjs`
 export const LIMIT_HOOK = `${root}/scripts/hook-limit.mjs`
 export const ACTIVITY_HOOK = `${root}/scripts/hook-activity.mjs`
 
-export const tmp = (label) => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `lcw-${label}-`)))
+const made = []
+process.on('exit', () => { for (const dir of made) try { fs.rmSync(dir, { recursive: true, force: true }) } catch {} })
+/** A temporary folder that goes when this test file ends. */
+export function tmp(label) {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `lcw-${label}-`)))
+  made.push(dir)
+  return dir
+}
 
 // No test may reach the real home. Every process a test starts inherits this throwaway HOME, so code that
 // loses LCW_HOME falls back to a temporary folder and not to the person's own ~/.lcw.
@@ -35,7 +42,8 @@ let template = null
 export function makeRepo() {
   if (!template) {
     template = tmp('repo-template')
-    git(template, 'init', '-q', '-b', 'main')
+    git(template, 'init', '-q', '--template=', '-b', 'main') // without git's sample hooks, which every copy would hold
+    fs.mkdirSync(`${template}/.git/info`)
     fs.writeFileSync(`${template}/a.txt`, 'one\n')
     git(template, 'add', '.')
     git(template, 'commit', '-q', '-m', 'init')

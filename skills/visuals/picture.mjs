@@ -17,7 +17,20 @@ const BROWSERS = [
   'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge',
 ]
 
-export function findBrowser(env = process.env, known = BROWSERS) {
+/**
+ * The headless browser that comes with Playwright, newest first: it starts faster than an installed Chrome, which on
+ * macOS copies itself, over a thousand files, at every start. Looked for in the real home, whatever HOME says.
+ */
+export function testBrowsers(env = process.env, home = os.userInfo().homedir) {
+  const caches = [env.PLAYWRIGHT_BROWSERS_PATH, `${home}/Library/Caches/ms-playwright`, `${home}/.cache/ms-playwright`]
+  const names = (dir) => { try { return fs.readdirSync(dir) } catch { return [] } }
+  return caches.filter(Boolean).flatMap((cache) => names(cache).filter((n) => n.startsWith('chromium_headless_shell-'))
+    .sort((a, b) => b.split('-')[1] - a.split('-')[1])
+    .flatMap((n) => names(path.join(cache, n)).map((system) => path.join(cache, n, system, 'chrome-headless-shell'))))
+    .filter((file) => fs.existsSync(file))
+}
+
+export function findBrowser(env = process.env, known = [...testBrowsers(env), ...BROWSERS]) {
   for (const name of [env.LCW_BROWSER, ...known]) {
     if (!name) continue
     if (name.includes(path.sep)) {
@@ -193,7 +206,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const [command, ...rest] = process.argv.slice(2)
   const refuse = (msg) => { console.log(msg); process.exit(2) }
   if (!['build', 'check', 'render'].includes(command) || !rest.length || (command !== 'check' && rest.length < 2) || (command === 'build' && rest.length > 2)) refuse(USAGE)
-  const browser = findBrowser() || refuse('No Chromium-family browser was found (Chrome, Chromium, Edge). Set LCW_BROWSER to one. Nothing was checked.')
+  const browser = findBrowser() || refuse('No Chromium-family browser was found (Playwright, Chrome, Chromium, Edge). Set LCW_BROWSER to one. Nothing was checked.')
   try {
     if (command === 'check') process.exit(check(browser, rest) ? 1 : 0)
     if (command === 'build') build(browser, rest[0], rest[1])

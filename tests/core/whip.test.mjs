@@ -330,7 +330,7 @@ test('a machine too busy to list its processes is still watched, and no run is t
     process.env.LCW_MACHINE = JSON.stringify({ load: 90, cores: 10, idle: 0, memory: 1 })
     lookAt(2, 8, 13)
   } finally { process.env.PATH = path; process.env.LCW_MACHINE = calm }
-  assert.match(wake(), /The machine: load 90 on 10 cores, 0% idle for over ten minutes/)
+  assert.match(wake(), /Odd thing 1, .*load 90 on 10 cores, 0% idle for over ten minutes/)
   assert.deepEqual(calls(), [])
   assert.equal(readJson(nextFile(home)).card.sessions.length, 2)
 })
@@ -544,7 +544,7 @@ test('a strained machine seen while the Whip rests is told after the rest', () =
     rested()
     lookAt(13)
   } finally { process.env.LCW_MACHINE = calm }
-  assert.match(wake(), /The machine: load 90/)
+  assert.match(wake(), /Odd thing 1, .*load 90/)
 })
 
 test('a huge message reaches the Whip as its beginning and its end, from the person or a session', () => {
@@ -593,7 +593,7 @@ test('its memory says what the person answered to each call, and keeps a left on
   run('answer', { args: ['1', 'leave'], now: NOON + 5 * MIN })
   run('answer', { args: ['2', 'got'], now: NOON + 6 * MIN })
   const soon = section(memoryAt(20), 'Calls the person answered', 'Readings')
-  assert.match(soon, /2026-12-01 12:05.*"Shop importer".*May the old exports go.*leave it/)
+  assert.match(soon, /2026-12-01 12:05.*"Shop importer".*May the old exports go.*"Leave it"/)
   assert.match(soon, /2026-12-01 12:06.*"Notes app".*second font.*on it/)
   assert.doesNotMatch(soon, /disk|kites/)
   assert.match(section(memoryAt(20), 'Calls open with the person', 'Calls the person answered'), /3: 2026-12-01 12:00[^\n]*disk[\s\S]*4: 2026-12-01 12:00[^\n]*"Shop importer"[^\n]*kites/)
@@ -673,4 +673,104 @@ test('a quote of a letter or two does not print what the person told the Whip, t
   for (const quote of ['e', 'y...y']) assert.equal(run('words', { args: ['whip', quote], as: SHOP }).code, 1, quote)
   assert.doesNotMatch(run('words', { args: ['whip', 'yes'], as: SHOP }).out, /holiday/)
   assert.match(run('words', { args: ['whip', 'holiday is'], as: SHOP }).out, /holiday/)
+})
+
+const machine = process.env.LCW_MACHINE
+/** One program's memory in gigabytes, as the next looks find it. */
+const holding = (gb) => { process.env.LCW_MACHINE = JSON.stringify({ ...JSON.parse(machine), programs: [{ pid: 7, name: 'watcherd', bytes: gb * 1024 ** 3, seconds: 5 }] }) }
+const cause = (n, input, now) => run('cause', { args: [n], input, now })
+const part = (title, now) => run('memory', { now }).out.split(`# ${title}`)[1].split('\n# ')[0]
+
+test('a program out of line wakes the Whip, and comes back at every regular look until its cause is recorded', (t) => {
+  t.after(() => { process.env.LCW_MACHINE = machine })
+  holding(6)
+  world()
+  lookAt(5)
+  assert.equal(wake(), '', 'five minutes are no trouble yet')
+  lookAt(11)
+  assert.match(wake(), /Odd thing 1, .*watcherd process holds 6\.0 GB/)
+  run('woke', { args: [String(readJson(nextFile(home)).wake.id)], now: NOON + 11 * MIN })
+  lookAt(16, 21)
+  assert.equal(wake(), '', 'it is told once between two regular looks')
+  lookAt(46)
+  assert.match(wake(), /Odd thing 1, /)
+  run('woke', { args: [String(readJson(nextFile(home)).wake.id)], now: NOON + 46 * MIN })
+  assert.equal(cause('1', 'lesson: tests that clean up\nEvery test run writes 80,000 files, and it records each.', NOON + 50 * MIN).code, 0)
+  lookAt(92)
+  assert.equal(wake(), '')
+  assert.match(part('Causes found', NOON + 95 * MIN), /holds 6\.0 GB.*80,000 files/)
+  assert.match(run('brief', { args: ['3'], now: NOON + 95 * MIN }).out, /Causes found:[\s\S]*What LCW itself should do better:\n- tests that clean up/)
+  holding(13)
+  lookAt(98, 110)
+  assert.match(wake(), /Odd thing 2, .*holds 13 GB/, 'it doubled since its cause was found')
+})
+
+test('neither "Leave it" on a call nor a figure back to normal closes an odd thing', (t) => {
+  t.after(() => { process.env.LCW_MACHINE = machine })
+  holding(6)
+  world()
+  lookAt(5, 11)
+  run('call', { args: ['machine'], input: 'May I ask you to restart watcherd?', now: NOON + 12 * MIN })
+  run('answer', { args: ['1', 'leave'], now: NOON + 13 * MIN })
+  holding(0.1)
+  lookAt(17)
+  const open = part('Odd things', NOON + 20 * MIN)
+  assert.match(open, /watcherd process holds 6\.0 GB/)
+  assert.match(open, /back to its usual at 2026-12-01 12:17/)
+})
+
+test('an odd thing nobody can explain wakes the Whip by itself ever less often, and always comes along when there is more', () => {
+  world()
+  run('odd', { input: 'The clock is a minute fast.' })
+  const woken = []
+  for (let m = 46; m < 24 * 60; m += 46) {
+    lookAt(m)
+    if (!wake()) continue
+    woken.push(m)
+    run('woke', { args: [String(readJson(nextFile(home)).wake.id)], now: NOON + m * MIN })
+    run('odd', { args: ['1'], input: 'Looked again, nothing new.', now: NOON + m * MIN })
+  }
+  assert.ok(woken.length >= 4 && woken.length <= 6, String(woken))
+  add(log(SHOP), { type: 'assistant', timestamp: at(NOON + 24 * 60 * MIN), message: { content: [{ type: 'text', text: 'Added the euro column.' }] } })
+  lookAt(24 * 60 + 46)
+  assert.match(wake(), /Odd thing 1, .*a minute fast/)
+})
+
+test('an explained leak that comes back is told again, and what was found normal for a program is not', (t) => {
+  t.after(() => { process.env.LCW_MACHINE = machine })
+  const DAY = 24 * 60
+  for (const [as, open] of [[[], true], [['normal'], false]]) {
+    holding(8)
+    world()
+    lookAt(5, 11)
+    run('cause', { args: ['1', ...as], input: 'What it holds and why.', now: NOON + 12 * MIN })
+    holding(0.1)
+    lookAt(17, 80, 140, 200)
+    holding(9)
+    lookAt(DAY + 20, DAY + 25, DAY + 31)
+    assert.equal(/holds 9\.0 GB/.test(part('Odd things', NOON + (DAY + 32) * MIN)), open, as.join())
+  }
+})
+
+test('a machine too busy to list its programs says nothing about them', (t) => {
+  t.after(() => { process.env.LCW_MACHINE = machine })
+  holding(6)
+  world()
+  lookAt(5, 11)
+  process.env.LCW_MACHINE = machine
+  lookAt(17)
+  assert.doesNotMatch(part('Odd things', NOON + 20 * MIN), /back to its usual/)
+})
+
+test('what the Whip finds odd itself is kept with what it found so far, and a wrong cause can be opened again', () => {
+  world()
+  assert.equal(run('odd', { input: '' }).code, 1)
+  run('odd', { input: 'Every push takes 6 minutes since noon.' })
+  run('odd', { args: ['1'], input: 'The hook runs the whole suite.', now: NOON + 5 * MIN })
+  lookAt(46)
+  assert.match(wake(), /Odd thing 1, .*Every push takes 6 minutes.*Found so far.*the whole suite/i)
+  cause('1', 'The network is slow.', NOON + 47 * MIN)
+  assert.doesNotMatch(part('Odd things', NOON + 48 * MIN), /push/)
+  run('odd', { args: ['1'], input: 'A download at the same time took 2 seconds.', now: NOON + 49 * MIN })
+  assert.match(part('Odd things', NOON + 50 * MIN), /it was not: The network is slow.*A download/)
 })

@@ -68,7 +68,7 @@ test('stop and finish still mark a sweep whose repository folder is gone', async
   for (const end of ['stop', 'finish']) {
     const t = await holdingWithClosure()
     assert.equal((await t.cli('stage', 'Hunt')).code, 0)
-    fs.renameSync(t.repo, `${t.repo}-gone`)
+    fs.renameSync(t.repo, `${tmp('gone')}/repo`)
     const r = await cli([end], { ...t.o, cwd: tmp('elsewhere') })
     assert.equal(r.code, 0, r.out)
     assert.equal(t.state().status, end === 'stop' ? 'stopped' : 'finished')
