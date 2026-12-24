@@ -1,71 +1,265 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 1230" width="830" height="1230" role="img"><title>How LCW works</title><desc>How LCW works. You say what you want. A Build, one change: Brainstorm with you, where Claude plays your intent back and you approve once; then the Spec, read cold by a reviewer that saw nothing else. A Sweep, an open goal: a Charter with you, approved once; then a Hunt where probes find problems and nothing is fixed until a recipe shows it is real. Both go on their own through Plan, Build, Review and Ship: each task owns its files, each milestone is checked blind, fresh reviewers check every requirement and the suites run, and it ends at a draft pull request. A Sweep goes back to Hunt until a round finds nothing. It stops at your usage mark, 75% of the week unless you raise it.</desc><style>
-  .bg{fill:#fbf9f6;stroke:#e6dfd5}
-  .card{fill:#ffffff;stroke:#e1d9ce}
-  .card2{fill:#f6f2ec;stroke:#e1d9ce}
-  .you{fill:#fdeceb;stroke:#efb3ae}
-  .ink{fill:#24211e}
-  .mut{fill:#6b645c}
-  .yt{fill:#b8423b}
-  .pt{fill:#24211e}
-  .ok{fill:#2f7a55}
-  .okl{stroke:#2f7a55;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .okc{fill:#e5f3ea;stroke:#9fcfb3}
-  .yc{fill:#d9534c}
-  .tick{stroke:#ffffff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .num{fill:#ffffff;stroke:#b9b0a4}
-  .nt{fill:#6b645c;font-size:12.5px;font-weight:600}
-  .nw{fill:#ffffff;font-size:12.5px;font-weight:600}
-  .l{stroke:#a69d91;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .yl{stroke:#d9534c;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .gl{stroke:#2f7a55;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .rail{stroke:#d8cfc3;stroke-width:2;fill:none;stroke-linecap:round}
-  .dv{stroke:#ebe4da;stroke-width:1;fill:none}
-  .dd{stroke:#d8cfc3;stroke-width:1;fill:none;stroke-dasharray:4 4}
-  .fi{stroke:#8a6a2c;stroke-width:1.2;fill:none;stroke-linejoin:round}
-  .chip{fill:#fbf4e6;stroke:#e2cf9f}
-  .ct{fill:#7a5a1c}
-  .mF{fill:#a8388c}.mO{fill:#6a48c0}.mS{fill:#2f5fb8}.mH{fill:#0f6f82}
-  .glow{fill:none;stroke:#d9534c;stroke-width:2}
-  .lab{fill:#fbf9f6}
-  .ag{fill:#ffffff;stroke:#cfc6ba}
-  .agd{fill:#ffffff;stroke:#cfc6ba;stroke-dasharray:4 3}
-  .h1{font-size:26px;font-weight:700;letter-spacing:-0.01em}
-  .h2{font-size:19px;font-weight:700}
-  .h3{font-size:16px;font-weight:650}
-  .b{font-size:13.5px}
-  .s{font-size:12.5px}
-  .bold{font-weight:650}
-  .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
-  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
-  .cap{fill:#f0807a}.spot{fill:#f2efe8}.stem{fill:#ead9b8}.face{fill:#141312}.facel{stroke:#141312;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .d0{opacity:0;animation:d0 20s linear infinite}@keyframes d0{0%,1.9%{transform:translate(415px,154px);opacity:0}2%{transform:translate(415px,154px);opacity:1}2.45%{transform:translate(415px,176px);opacity:1}6.39%{transform:translate(222px,176px);opacity:1}7%{transform:translate(222px,206px);opacity:1}7.1%,to{transform:translate(222px,206px);opacity:0}}.g1{opacity:0;animation:g1 20s linear infinite}@keyframes g1{0%,6.95%{opacity:0}8.5%,20%{opacity:1}22%,to{opacity:0}}.d2{opacity:0;animation:d2 20s linear infinite}@keyframes d2{0%,8.9%{transform:translate(69px,303px);opacity:0}9%{transform:translate(69px,303px);opacity:1}18%{transform:translate(69px,425px);opacity:1}18.1%,to{transform:translate(69px,425px);opacity:0}}.d3{opacity:0;animation:d3 20s linear infinite}@keyframes d3{0%,19.9%{transform:translate(222px,542px);opacity:0}20%{transform:translate(222px,542px);opacity:1}24%{transform:translate(222px,606px);opacity:1}24.1%,to{transform:translate(222px,606px);opacity:0}}.d4{opacity:0;animation:d4 20s linear infinite}@keyframes d4{0%,24.9%{transform:translate(69px,709px);opacity:0}25%{transform:translate(69px,709px);opacity:1}38%{transform:translate(69px,961px);opacity:1}38.1%,to{transform:translate(69px,961px);opacity:0}}.d5{opacity:0;animation:d5 20s linear infinite}@keyframes d5{0%,38.9%{transform:translate(415px,1100px);opacity:0}39%{transform:translate(415px,1100px);opacity:1}42%{transform:translate(415px,1146px);opacity:1}42.1%,to{transform:translate(415px,1146px);opacity:0}}.g6{opacity:0;animation:g6 20s linear infinite}@keyframes g6{0%,41.95%{opacity:0}43.5%,47%{opacity:1}49%,to{opacity:0}}.d7{opacity:0;animation:d7 20s linear infinite}@keyframes d7{0%,49.9%{transform:translate(415px,154px);opacity:0}50%{transform:translate(415px,154px);opacity:1}50.45%{transform:translate(415px,176px);opacity:1}54.39%{transform:translate(608px,176px);opacity:1}55%{transform:translate(608px,206px);opacity:1}55.1%,to{transform:translate(608px,206px);opacity:0}}.g8{opacity:0;animation:g8 20s linear infinite}@keyframes g8{0%,54.95%{opacity:0}56.5%,63%{opacity:1}65%,to{opacity:0}}.d9{opacity:0;animation:d9 20s linear infinite}@keyframes d9{0%,55.9%{transform:translate(455px,303px);opacity:0}56%{transform:translate(455px,303px);opacity:1}62%{transform:translate(455px,425px);opacity:1}62.1%,to{transform:translate(455px,425px);opacity:0}}.d10{opacity:0;animation:d10 20s linear infinite}@keyframes d10{0%,62.9%{transform:translate(608px,542px);opacity:0}63%{transform:translate(608px,542px);opacity:1}66%{transform:translate(608px,606px);opacity:1}66.1%,to{transform:translate(608px,606px);opacity:0}}.d11{opacity:0;animation:d11 20s linear infinite}@keyframes d11{0%,66.9%{transform:translate(69px,709px);opacity:0}67%{transform:translate(69px,709px);opacity:1}75%{transform:translate(69px,961px);opacity:1}75.1%,to{transform:translate(69px,961px);opacity:0}}.d12{opacity:0;animation:d12 20s linear infinite}@keyframes d12{0%,75.9%{transform:translate(794px,961px);opacity:0}76%{transform:translate(794px,961px);opacity:1}76.32%{transform:translate(814px,961px);opacity:1}84.69%{transform:translate(814px,442px);opacity:1}85%{transform:translate(795px,442px);opacity:1}85.1%,to{transform:translate(795px,442px);opacity:0}}.g13{opacity:0;animation:g13 20s linear infinite}@keyframes g13{0%,84.95%{opacity:0}86.5%,90%{opacity:1}92%,to{opacity:0}}.d14{opacity:0;animation:d14 20s linear infinite}@keyframes d14{0%,89.9%{transform:translate(415px,1100px);opacity:0}90%{transform:translate(415px,1100px);opacity:1}93%{transform:translate(415px,1146px);opacity:1}93.1%,to{transform:translate(415px,1146px);opacity:0}}.g15{opacity:0;animation:g15 20s linear infinite}@keyframes g15{0%,92.95%{opacity:0}94.5%,97%{opacity:1}99%,to{opacity:0}}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-  @media (prefers-color-scheme: dark){
-    .bg{fill:#1b1a18;stroke:#3a3631}
-    .card{fill:#23211f;stroke:#3d3934}
-    .card2{fill:#1f1d1b;stroke:#3d3934}
-    .you{fill:#3a2422;stroke:#8a4a45}
-    .ink,.pt{fill:#ede8e1}
-    .mut{fill:#aaa197}
-    .yt{fill:#f39a94}
-    .ok{fill:#7fcf9f}
-    .okl,.gl{stroke:#7fcf9f}
-    .okc{fill:#1f3a2b;stroke:#3f7a59}
-    .yc{fill:#e0665f}
-    .tick{stroke:#1b1a18}
-    .num{fill:#23211f;stroke:#6b645c}
-    .nt{fill:#c9c1b6}
-    .l{stroke:#8a8278}
-    .yl{stroke:#f0807a}
-    .rail{stroke:#4a453f}
-    .dv{stroke:#36322e}
-    .dd{stroke:#4a453f}
-    .fi{stroke:#e0c27a}
-    .chip{fill:#2e2817;stroke:#6e5b2c}
-    .ct{fill:#ecd193}
-    .mF{fill:#ef8fd3}.mO{fill:#b9a2ff}.mS{fill:#8fb4ff}.mH{fill:#6fd0e2}
-    .glow{stroke:#f0807a}
-    .lab{fill:#1b1a18}
-    .ag,.agd{fill:#23211f;stroke:#57514a}
-  }
-</style><rect class="bg" x="0.5" y="0.5" width="829" height="1229" rx="14"/><g transform="translate(40 30)"><rect class="cap" x="6" y="0" width="48" height="12" rx="0"/><rect class="cap" x="0" y="12" width="60" height="12" rx="0"/><rect class="stem" x="12" y="24" width="36" height="24" rx="0"/><circle class="spot" cx="18" cy="12" r="2.4000000000000004"/><circle class="spot" cx="42" cy="12" r="2.4000000000000004"/><circle class="face" cx="18" cy="36" r="2.4000000000000004"/><circle class="face" cx="42" cy="36" r="2.4000000000000004"/><path class="facel" stroke-width="1.4" d="M24.900000000000002 34.8q0 3 2.52 3q2.58 0 2.58 -2.4000000000000004q0 2.4000000000000004 2.58 2.4000000000000004q2.52 0 2.52 -3"/></g><text class="ink h1" x="118" y="58" textLength="194.1">How LCW works</text><text class="mut b" x="118" y="84" textLength="435.3">Two ways in, one way through. Beside each step: why you can trust it.</text><rect class="you" x="305" y="118" width="220" height="36" rx="18"/><text class="yt b bold" x="415" y="141" text-anchor="middle" textLength="150.0">You say what you want</text><path class="l" d="M415 154V168Q415 176 407 176H232Q222 176 222 186V205"/><path class="l" d="M217.5 199.5L222 205L226.5 199.5"/><path class="l" d="M415 168Q415 176 423 176H598Q608 176 608 186V205"/><path class="l" d="M603.5 199.5L608 205L612.5 199.5"/><text class="mut s" x="36" y="135" textLength="162.4">A small change gets no run:</text><text class="mut s" x="36" y="152" textLength="196.3">Claude just makes it, on your yes.</text><text class="mut s" x="232" y="198" textLength="68.3">one change</text><text class="mut s" x="598" y="198" text-anchor="end" textLength="75.3">an open goal</text><rect class="card" x="36" y="206" width="372" height="336" rx="12"/><text class="ink h2" x="58" y="240" textLength="63.6">A Build</text><text class="mut s" x="58" y="261" textLength="213.1">such as shared lists in the to-do app</text><path class="dv" d="M58 278H386"/><circle class="yc" cx="69" cy="303" r="11.5"/><text class="nw" x="69" y="307.5" text-anchor="middle">1</text><text class="ink h3" x="90" y="308" textLength="85.1">Brainstorm</text><text class="yt s bold" x="386" y="308" text-anchor="end" textLength="52.3">with you</text><text class="mut b" x="90" y="330" textLength="277.7">Claude works out what you really mean, with</text><text class="mut b" x="90" y="349" textLength="263.4">mocks and diagrams, and plays it all back.</text><circle class="yc" cx="98" cy="371.5" r="8"/><path class="tick" d="M94.5 371.7L97 374.3L101.8 368.9"/><text class="yt b bold" x="114" y="376" textLength="226.9">You approve the playback: the one</text><text class="yt b bold" x="114" y="395" textLength="176.4">approval a run asks of you.</text><circle class="num" cx="69" cy="424" r="11.5"/><text class="nt" x="69" y="428.5" text-anchor="middle">2</text><path class="rail" d="M69 315V412"/><text class="ink h3" x="90" y="429" textLength="38.6">Spec</text><text class="mut b" x="90" y="451" textLength="269.0">Your intent, written down: what, never how.</text><circle class="okc" cx="98" cy="473.5" r="8"/><path class="okl" d="M94.5 473.7L97 476.3L101.8 470.9"/><text class="pt b" x="114" y="478" textLength="252.6">A reviewer that saw nothing else reads it</text><text class="pt b" x="114" y="497" textLength="249.3">cold and explains back what you meant.</text><rect class="card" x="422" y="206" width="372" height="336" rx="12"/><text class="ink h2" x="444" y="240" textLength="78.8">A Sweep</text><text class="mut s" x="444" y="261" textLength="266.3">such as every bug in the API, until none is left</text><path class="dv" d="M444 278H772"/><circle class="yc" cx="455" cy="303" r="11.5"/><text class="nw" x="455" y="307.5" text-anchor="middle">1</text><text class="ink h3" x="476" y="308" textLength="58.7">Charter</text><text class="yt s bold" x="772" y="308" text-anchor="end" textLength="52.3">with you</text><text class="mut b" x="476" y="330" textLength="261.7">You agree its goals, its limits, what it must</text><text class="mut b" x="476" y="349" textLength="196.0">never touch, and when it stops.</text><circle class="yc" cx="484" cy="371.5" r="8"/><path class="tick" d="M480.5 371.7L483 374.3L487.8 368.9"/><text class="yt b bold" x="500" y="376" textLength="215.7">You approve the charter: the one</text><text class="yt b bold" x="500" y="395" textLength="196.7">approval a sweep asks of you.</text><circle class="num" cx="455" cy="424" r="11.5"/><text class="nt" x="455" y="428.5" text-anchor="middle">2</text><path class="rail" d="M455 315V412"/><text class="ink h3" x="476" y="429" textLength="37.5">Hunt</text><text class="mut b" x="476" y="451" textLength="272.2">Probes look for problems, area by area, and</text><text class="mut b" x="476" y="470" textLength="250.3">each is sorted: fix, park for you, or drop.</text><circle class="okc" cx="484" cy="492.5" r="8"/><path class="okl" d="M480.5 492.7L483 495.3L487.8 489.9"/><text class="pt b" x="500" y="497" textLength="250.3">Nothing is fixed until a recipe shows it is</text><text class="pt b" x="500" y="516" textLength="246.9">real: where, what shows it, who it hurts.</text><path class="l" d="M222 542V605"/><path class="l" d="M217.5 599.5L222 605L226.5 599.5"/><text class="mut s" x="232" y="579" textLength="86.4">the spec, once</text><path class="l" d="M608 542V605"/><path class="l" d="M603.5 599.5L608 605L612.5 599.5"/><text class="mut s" x="598" y="579" text-anchor="end" textLength="151.1">the fixes, a wave at a time</text><rect class="card" x="36" y="606" width="758" height="494" rx="12"/><text class="ink h2" x="58" y="640" textLength="217.3">Then it works on its own</text><text class="mut s" x="58" y="661" textLength="278.5">Once in a Build; once for each wave in a Sweep.</text><text class="ok s bold" x="430" y="661" letter-spacing="0.06em" textLength="168.2">WHY YOU CAN TRUST IT</text><path class="dv" d="M58 678H772"/><path class="rail" d="M69 709V961"/><circle class="num" cx="69" cy="709" r="11.5"/><text class="nt" x="69" y="713.5" text-anchor="middle">3</text><text class="ink h3" x="92" y="714" textLength="33.3">Plan</text><text class="mut b" x="92" y="736" textLength="184.9">Splits the work into tasks that</text><text class="mut b" x="92" y="755" textLength="102.6">run side by side.</text><circle class="okc" cx="438" cy="709.5" r="8"/><path class="okl" d="M434.5 709.7L437 712.3L441.8 706.9"/><text class="pt b" x="454" y="714" textLength="249.2">Each task owns its own files and its own</text><text class="pt b" x="454" y="733" textLength="258.9">tests, so no two parts step on each other.</text><path class="dv" d="M92 770H772"/><circle class="num" cx="69" cy="793" r="11.5"/><text class="nt" x="69" y="797.5" text-anchor="middle">4</text><text class="ink h3" x="92" y="798" textLength="38.8">Build</text><text class="mut b" x="92" y="820" textLength="190.3">Workers write the code and its</text><text class="mut b" x="92" y="839" textLength="185.9">tests, milestone by milestone.</text><circle class="okc" cx="438" cy="793.5" r="8"/><path class="okl" d="M434.5 793.7L437 796.3L441.8 790.9"/><text class="pt b" x="454" y="798" textLength="290.1">Each milestone is checked blind, by a reviewer</text><text class="pt b" x="454" y="817" textLength="255.8">that sees only its code and runs its tests.</text><path class="dv" d="M92 854H772"/><circle class="num" cx="69" cy="877" r="11.5"/><text class="nt" x="69" y="881.5" text-anchor="middle">5</text><text class="ink h3" x="92" y="882" textLength="54.6">Review</text><text class="mut b" x="92" y="904" textLength="204.1">Fresh reviewers check the whole</text><text class="mut b" x="92" y="923" textLength="146.0">result against the spec.</text><circle class="okc" cx="438" cy="877.5" r="8"/><path class="okl" d="M434.5 877.7L437 880.3L441.8 874.9"/><text class="pt b" x="454" y="882" textLength="264.9">Reviewers that built none of it check every</text><text class="pt b" x="454" y="901" textLength="250.0">requirement, and the full test suites run.</text><path class="dv" d="M92 938H772"/><circle class="num" cx="69" cy="961" r="11.5"/><text class="nt" x="69" y="965.5" text-anchor="middle">6</text><text class="ink h3" x="92" y="966" textLength="34.2">Ship</text><text class="mut b" x="92" y="988" textLength="183.2">Writes the pull request: what,</text><text class="mut b" x="92" y="1007" textLength="172.8">why and how, with pictures.</text><circle class="okc" cx="438" cy="961.5" r="8"/><path class="okl" d="M434.5 961.7L437 964.3L441.8 958.9"/><text class="pt b" x="454" y="966" textLength="184.5">It ends at a draft pull request,</text><text class="pt b" x="454" y="985" textLength="107.2">for you to review.</text><path class="dd" d="M58 1028H772"/><path class="l" d="M59 1068A10 10 0 0 1 79 1068"/><path class="l" d="M69 1068L75 1062"/><text class="ink h3" x="92" y="1058" textLength="208.1">It stops at your usage mark</text><text class="mut b" x="92" y="1080" textLength="540.2">75% of the week unless you raise it. Running agents finish; it carries on after the reset.</text><path class="l" d="M794 961H806Q814 961 814 953V450Q814 442 806 442H795"/><path class="l" d="M800.5 437.5L795 442L800.5 446.5"/><text class="mut s" x="806" y="564" text-anchor="end" textLength="108.5">then back to Hunt,</text><text class="mut s" x="806" y="581" text-anchor="end" textLength="153.3">until a round finds nothing</text><path class="l" d="M415 1100V1145"/><path class="l" d="M410.5 1139.5L415 1145L419.5 1139.5"/><text class="mut s" x="425" y="1128" textLength="111.2">a draft pull request</text><rect class="you" x="265" y="1146" width="300" height="52" rx="26"/><g transform="translate(287 1156)"><rect class="cap" x="4" y="0" width="32" height="8" rx="0"/><rect class="cap" x="0" y="8" width="40" height="8" rx="0"/><rect class="stem" x="8" y="16" width="24" height="16" rx="0"/><circle class="spot" cx="12" cy="8" r="1.6"/><circle class="spot" cx="28" cy="8" r="1.6"/><path class="facel" stroke-width="1.4" d="M10.4 25L12 23.2L13.6 25M26.4 25L28 23.2L29.6 25"/><path class="facel" stroke-width="1.4" d="M16.6 23.2q0 2 1.68 2q1.72 0 1.72 -1.6q0 1.6 1.72 1.6q1.68 0 1.68 -2"/></g><text class="yt b bold" x="339" y="1177" textLength="145.2">Back to you, to review</text><circle class="yc d0" r="4.5"/><path class="glow g1" d="M48 206h348a12 12 0 0 1 12 12v312a12 12 0 0 1 -12 12h-348a12 12 0 0 1 -12 -12v-312a12 12 0 0 1 12 -12z"/><circle class="yc d2" r="4.5"/><circle class="yc d3" r="4.5"/><circle class="yc d4" r="4.5"/><circle class="yc d5" r="4.5"/><path class="glow g6" d="M291 1146h248a26 26 0 0 1 26 26v0a26 26 0 0 1 -26 26h-248a26 26 0 0 1 -26 -26v-0a26 26 0 0 1 26 -26z"/><circle class="yc d7" r="4.5"/><path class="glow g8" d="M434 206h348a12 12 0 0 1 12 12v312a12 12 0 0 1 -12 12h-348a12 12 0 0 1 -12 -12v-312a12 12 0 0 1 12 -12z"/><circle class="yc d9" r="4.5"/><circle class="yc d10" r="4.5"/><circle class="yc d11" r="4.5"/><circle class="yc d12" r="4.5"/><path class="glow g13" d="M434 206h348a12 12 0 0 1 12 12v312a12 12 0 0 1 -12 12h-348a12 12 0 0 1 -12 -12v-312a12 12 0 0 1 12 -12z"/><circle class="yc d14" r="4.5"/><path class="glow g15" d="M291 1146h248a26 26 0 0 1 26 26v0a26 26 0 0 1 -26 26h-248a26 26 0 0 1 -26 -26v-0a26 26 0 0 1 26 -26z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="860" viewBox="0 0 830 860" role="img" aria-label="How LCW works: a Build or a Sweep, each approved once, then Plan, Build, Review and Ship on their own, ending at a draft pull request"><style>:root{--page:#ffffff;--card:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--soft:#eaeef2;--net-t:#f6f8fa;--net-e:#d1d9e0;--net-i:#59636e;--net-s:#6e7781;--you-t:#ddf4ff;--you-e:#a5d8ff;--you-i:#0969da;--you-s:#0969da;--cl-t:#fff1e5;--cl-e:#ffcfa3;--cl-i:#bc4c00;--cl-s:#d4622a;--sv-t:#fbefff;--sv-e:#e2c5ff;--sv-i:#8250df;--sv-s:#8250df;--ok-t:#e6fbeb;--ok-e:#9fe3b0;--ok-i:#1a7f37;--ok-s:#1f883d;--wa-t:#fff8d6;--wa-e:#ecd47e;--wa-i:#7d4e00;--wa-s:#bf8700;--wh-t:#ffeff7;--wh-e:#ffadda;--wh-i:#a8388c;--wh-s:#bf3989;--re-t:#ffebe9;--re-e:#ffc1bc;--re-i:#cf222e;--re-s:#cf222e;--fa-t:#fff;--fa-e:#fff;--fa-i:#a8388c;--fa-s:#a8388c;--op-t:#fff;--op-e:#fff;--op-i:#6a48c0;--op-s:#6a48c0;--so-t:#fff;--so-e:#fff;--so-i:#2f5fb8;--so-s:#2f5fb8;--ha-t:#fff;--ha-e:#fff;--ha-i:#0f6f82;--ha-s:#0f6f82}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--card:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--soft:#212830;--net-t:#151b23;--net-e:#3d444d;--net-i:#9198a1;--net-s:#656c76;--you-t:#121d2f;--you-e:#25487a;--you-i:#79c0ff;--you-s:#1f6feb;--cl-t:#241810;--cl-e:#70401d;--cl-i:#ffa657;--cl-s:#bd561d;--sv-t:#1d1530;--sv-e:#4b3480;--sv-i:#d2a8ff;--sv-s:#8957e5;--ok-t:#11231a;--ok-e:#245c35;--ok-i:#56d364;--ok-s:#238636;--wa-t:#211b0c;--wa-e:#5f4a14;--wa-i:#e3b341;--wa-s:#9e6a03;--wh-t:#2a1322;--wh-e:#6e2d53;--wh-i:#f778ba;--wh-s:#bf4b8a;--re-t:#2a1517;--re-e:#6e2b2e;--re-i:#f85149;--re-s:#da3633;--fa-t:#000;--fa-e:#000;--fa-i:#ee9bd6;--fa-s:#ee9bd6;--op-t:#000;--op-e:#000;--op-i:#b6a0f2;--op-s:#b6a0f2;--so-t:#000;--so-e:#000;--so-i:#8db4f5;--so-s:#8db4f5;--ha-t:#000;--ha-e:#000;--ha-i:#7fd3e0;--ha-s:#7fd3e0}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-h{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-b{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-p{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-s{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sb{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-total{font:700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-m{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-ms{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-white{stroke:#fff}.page{fill:var(--page);stroke:var(--edge)}.card{fill:var(--card);stroke:var(--edge)}.shade{fill:var(--shade)}.soft{fill:var(--soft)}.on-page{fill:var(--page)}
+.t-net{fill:var(--net-t);stroke:var(--net-e)}.c-net{fill:var(--net-i)}.s-net{stroke:var(--net-i)}.b-net{fill:var(--net-s)}.l-net{stroke:var(--net-s)}.t-you{fill:var(--you-t);stroke:var(--you-e)}.c-you{fill:var(--you-i)}.s-you{stroke:var(--you-i)}.b-you{fill:var(--you-s)}.l-you{stroke:var(--you-s)}.t-cl{fill:var(--cl-t);stroke:var(--cl-e)}.c-cl{fill:var(--cl-i)}.s-cl{stroke:var(--cl-i)}.b-cl{fill:var(--cl-s)}.l-cl{stroke:var(--cl-s)}.t-sv{fill:var(--sv-t);stroke:var(--sv-e)}.c-sv{fill:var(--sv-i)}.s-sv{stroke:var(--sv-i)}.b-sv{fill:var(--sv-s)}.l-sv{stroke:var(--sv-s)}.t-ok{fill:var(--ok-t);stroke:var(--ok-e)}.c-ok{fill:var(--ok-i)}.s-ok{stroke:var(--ok-i)}.b-ok{fill:var(--ok-s)}.l-ok{stroke:var(--ok-s)}.t-wa{fill:var(--wa-t);stroke:var(--wa-e)}.c-wa{fill:var(--wa-i)}.s-wa{stroke:var(--wa-i)}.b-wa{fill:var(--wa-s)}.l-wa{stroke:var(--wa-s)}.t-wh{fill:var(--wh-t);stroke:var(--wh-e)}.c-wh{fill:var(--wh-i)}.s-wh{stroke:var(--wh-i)}.b-wh{fill:var(--wh-s)}.l-wh{stroke:var(--wh-s)}.t-re{fill:var(--re-t);stroke:var(--re-e)}.c-re{fill:var(--re-i)}.s-re{stroke:var(--re-i)}.b-re{fill:var(--re-s)}.l-re{stroke:var(--re-s)}.t-fa{fill:var(--fa-t);stroke:var(--fa-e)}.c-fa{fill:var(--fa-i)}.s-fa{stroke:var(--fa-i)}.b-fa{fill:var(--fa-s)}.l-fa{stroke:var(--fa-s)}.t-op{fill:var(--op-t);stroke:var(--op-e)}.c-op{fill:var(--op-i)}.s-op{stroke:var(--op-i)}.b-op{fill:var(--op-s)}.l-op{stroke:var(--op-s)}.t-so{fill:var(--so-t);stroke:var(--so-e)}.c-so{fill:var(--so-i)}.s-so{stroke:var(--so-i)}.b-so{fill:var(--so-s)}.l-so{stroke:var(--so-s)}.t-ha{fill:var(--ha-t);stroke:var(--ha-e)}.c-ha{fill:var(--ha-i)}.s-ha{stroke:var(--ha-i)}.b-ha{fill:var(--ha-s)}.l-ha{stroke:var(--ha-s)}
+.i{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rule{stroke:var(--edge);fill:none}.ln{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.road{stroke:var(--ok-e);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 8;fill:none}
+.off{opacity:0}.a{animation-duration:32s;animation-iteration-count:infinite;animation-timing-function:linear}
+@keyframes k0{0%,4.69%{transform:none}5.94%,85.63%{transform:scaleX(0.4)}91.88%,100%{transform:none}}@keyframes k1{0%,6.25%{opacity:0}6.88%,9.06%{opacity:1}9.69%,100%{opacity:0}}@keyframes k2{0%,8.75%{opacity:0;stroke-dashoffset:243.5}8.81%{opacity:1;stroke-dashoffset:243.5}10.63%,12.19%{opacity:1;stroke-dashoffset:0}13.13%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k3{0%,8.75%{transform:translate(415px,138px);opacity:0}8.84%{transform:translate(415px,138px);opacity:1}8.91%{transform:translate(415px,147px);opacity:1}8.96%{transform:translate(412.8px,153.8px);opacity:1}9.01%{transform:translate(406px,156px);opacity:1}10.38%{transform:translate(219px,156px);opacity:1}10.43%{transform:translate(212.3px,158.3px);opacity:1}10.49%{transform:translate(210px,165px);opacity:1}10.62%{transform:translate(210px,184px);opacity:1}11.25%,100%{transform:translate(210px,184px);opacity:0}}@keyframes k4{0%,10.63%{opacity:0}11.25%,13.44%{opacity:1}14.06%,100%{opacity:0}}@keyframes k5{0%,13.13%{opacity:0;stroke-dashoffset:20}13.19%{opacity:1;stroke-dashoffset:20}14.06%,15.63%{opacity:1;stroke-dashoffset:0}16.56%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k6{0%,13.13%{transform:translate(210px,272px);opacity:0}13.22%{transform:translate(210px,272px);opacity:1}14.06%{transform:translate(210px,292px);opacity:1}14.69%,100%{transform:translate(210px,292px);opacity:0}}@keyframes k7{0%,14.06%{opacity:0}14.69%,16.88%{opacity:1}17.5%,100%{opacity:0}}@keyframes k8{0%,16.56%{opacity:0;stroke-dashoffset:20}16.62%{opacity:1;stroke-dashoffset:20}17.5%,19.06%{opacity:1;stroke-dashoffset:0}20%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k9{0%,16.56%{transform:translate(210px,360px);opacity:0}16.66%{transform:translate(210px,360px);opacity:1}17.5%{transform:translate(210px,380px);opacity:1}18.13%,100%{transform:translate(210px,380px);opacity:0}}@keyframes k10{0%,17.5%{opacity:0}18.13%,20.31%{opacity:1}20.94%,100%{opacity:0}}@keyframes k11{0%,20%{opacity:0;stroke-dashoffset:48}20.06%{opacity:1;stroke-dashoffset:48}21.25%,22.81%{opacity:1;stroke-dashoffset:0}23.75%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k12{0%,20%{transform:translate(210px,462px);opacity:0}20.09%{transform:translate(210px,462px);opacity:1}21.25%{transform:translate(210px,510px);opacity:1}21.88%,100%{transform:translate(210px,510px);opacity:0}}@keyframes k13{0%,21.25%{opacity:0}21.88%,23.75%{opacity:1}24.38%,100%{opacity:0}}@keyframes k14{0%,23.44%{opacity:0;stroke-dashoffset:22}23.5%{opacity:1;stroke-dashoffset:22}24.38%,25.94%{opacity:1;stroke-dashoffset:0}26.88%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k15{0%,23.44%{transform:translate(206px,620px);opacity:0}23.53%{transform:translate(206px,620px);opacity:1}24.38%{transform:translate(228px,620px);opacity:1}25%,100%{transform:translate(228px,620px);opacity:0}}@keyframes k16{0%,24.38%{opacity:0}25%,26.88%{opacity:1}27.5%,100%{opacity:0}}@keyframes k17{0%,26.56%{opacity:0;stroke-dashoffset:22}26.63%{opacity:1;stroke-dashoffset:22}27.5%,29.06%{opacity:1;stroke-dashoffset:0}30%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k18{0%,26.56%{transform:translate(396px,620px);opacity:0}26.66%{transform:translate(396px,620px);opacity:1}27.5%{transform:translate(418px,620px);opacity:1}28.13%,100%{transform:translate(418px,620px);opacity:0}}@keyframes k19{0%,27.5%{opacity:0}28.13%,30%{opacity:1}30.63%,100%{opacity:0}}@keyframes k20{0%,29.69%{opacity:0;stroke-dashoffset:22}29.75%{opacity:1;stroke-dashoffset:22}30.63%,32.19%{opacity:1;stroke-dashoffset:0}33.13%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k21{0%,29.69%{transform:translate(586px,620px);opacity:0}29.78%{transform:translate(586px,620px);opacity:1}30.63%{transform:translate(608px,620px);opacity:1}31.25%,100%{transform:translate(608px,620px);opacity:0}}@keyframes k22{0%,30.63%{opacity:0}31.25%,33.13%{opacity:1}33.75%,100%{opacity:0}}@keyframes k23{0%,32.81%{opacity:0;stroke-dashoffset:42}32.88%{opacity:1;stroke-dashoffset:42}34.06%,35.63%{opacity:1;stroke-dashoffset:0}36.56%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k24{0%,32.81%{transform:translate(603px,722px);opacity:0}32.91%{transform:translate(603px,722px);opacity:1}34.06%{transform:translate(603px,764px);opacity:1}34.69%,100%{transform:translate(603px,764px);opacity:0}}@keyframes k25{0%,34.06%{opacity:0}34.69%,37.5%{opacity:1}38.13%,100%{opacity:0}}@keyframes k26{0%,6.25%{opacity:0}6.88%,38.44%{opacity:1}39.06%,100%{opacity:0}}@keyframes k27{0%,39.38%{opacity:0}40%,41.56%{opacity:1}42.19%,100%{opacity:0}}@keyframes k28{0%,41.25%{opacity:0;stroke-dashoffset:226.5}41.31%{opacity:1;stroke-dashoffset:226.5}43.13%,44.69%{opacity:1;stroke-dashoffset:0}45.63%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k29{0%,41.25%{transform:translate(415px,138px);opacity:0}41.34%{transform:translate(415px,138px);opacity:1}41.41%{transform:translate(415px,147px);opacity:1}41.47%{transform:translate(417.3px,153.8px);opacity:1}41.53%{transform:translate(424px,156px);opacity:1}42.86%{transform:translate(594px,156px);opacity:1}42.92%{transform:translate(600.8px,158.3px);opacity:1}42.98%{transform:translate(603px,165px);opacity:1}43.13%{transform:translate(603px,184px);opacity:1}43.75%,100%{transform:translate(603px,184px);opacity:0}}@keyframes k30{0%,43.13%{opacity:0}43.75%,45.31%{opacity:1}45.94%,100%{opacity:0}}@keyframes k31{0%,45%{opacity:0;stroke-dashoffset:20}45.06%{opacity:1;stroke-dashoffset:20}45.94%,47.5%{opacity:1;stroke-dashoffset:0}48.44%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k32{0%,45%{transform:translate(603px,272px);opacity:0}45.09%{transform:translate(603px,272px);opacity:1}45.94%{transform:translate(603px,292px);opacity:1}46.56%,100%{transform:translate(603px,292px);opacity:0}}@keyframes k33{0%,45.94%{opacity:0}46.56%,48.13%{opacity:1}48.75%,100%{opacity:0}}@keyframes k34{0%,47.81%{opacity:0;stroke-dashoffset:20}47.87%{opacity:1;stroke-dashoffset:20}48.75%,50.31%{opacity:1;stroke-dashoffset:0}51.25%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k35{0%,47.81%{transform:translate(603px,360px);opacity:0}47.91%{transform:translate(603px,360px);opacity:1}48.75%{transform:translate(603px,380px);opacity:1}49.38%,100%{transform:translate(603px,380px);opacity:0}}@keyframes k36{0%,48.75%{opacity:0}49.38%,51.56%{opacity:1}52.19%,100%{opacity:0}}@keyframes k37{0%,51.25%{opacity:0;stroke-dashoffset:48}51.31%{opacity:1;stroke-dashoffset:48}52.5%,54.06%{opacity:1;stroke-dashoffset:0}55%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k38{0%,51.25%{transform:translate(603px,462px);opacity:0}51.34%{transform:translate(603px,462px);opacity:1}52.5%{transform:translate(603px,510px);opacity:1}53.12%,100%{transform:translate(603px,510px);opacity:0}}@keyframes k39{0%,52.5%{opacity:0}53.12%,55%{opacity:1}55.62%,100%{opacity:0}}@keyframes k40{0%,54.69%{opacity:0;stroke-dashoffset:22}54.75%{opacity:1;stroke-dashoffset:22}55.62%,57.19%{opacity:1;stroke-dashoffset:0}58.12%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k41{0%,54.69%{transform:translate(206px,620px);opacity:0}54.78%{transform:translate(206px,620px);opacity:1}55.62%{transform:translate(228px,620px);opacity:1}56.25%,100%{transform:translate(228px,620px);opacity:0}}@keyframes k42{0%,55.62%{opacity:0}56.25%,58.12%{opacity:1}58.75%,100%{opacity:0}}@keyframes k43{0%,57.81%{opacity:0;stroke-dashoffset:22}57.87%{opacity:1;stroke-dashoffset:22}58.75%,60.31%{opacity:1;stroke-dashoffset:0}61.25%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k44{0%,57.81%{transform:translate(396px,620px);opacity:0}57.91%{transform:translate(396px,620px);opacity:1}58.75%{transform:translate(418px,620px);opacity:1}59.37%,100%{transform:translate(418px,620px);opacity:0}}@keyframes k45{0%,58.75%{opacity:0}59.37%,61.25%{opacity:1}61.87%,100%{opacity:0}}@keyframes k46{0%,60.94%{opacity:0;stroke-dashoffset:22}61%{opacity:1;stroke-dashoffset:22}61.87%,63.44%{opacity:1;stroke-dashoffset:0}64.38%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k47{0%,60.94%{transform:translate(586px,620px);opacity:0}61.03%{transform:translate(586px,620px);opacity:1}61.87%{transform:translate(608px,620px);opacity:1}62.5%,100%{transform:translate(608px,620px);opacity:0}}@keyframes k48{0%,61.87%{opacity:0}62.5%,64.38%{opacity:1}65%,100%{opacity:0}}@keyframes k49{0%,64.06%{opacity:0;stroke-dashoffset:248.5}64.12%{opacity:1;stroke-dashoffset:248.5}67.81%,69.37%{opacity:1;stroke-dashoffset:0}70.31%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k50{0%,64.06%{transform:translate(790px,620px);opacity:0}64.16%{transform:translate(790px,620px);opacity:1}64.29%{transform:translate(799px,620px);opacity:1}64.39%{transform:translate(805.8px,617.8px);opacity:1}64.5%{transform:translate(808px,611px);opacity:1}67.26%{transform:translate(808px,423px);opacity:1}67.37%{transform:translate(805.8px,416.3px);opacity:1}67.47%{transform:translate(799px,414px);opacity:1}67.81%{transform:translate(776px,414px);opacity:1}68.44%,100%{transform:translate(776px,414px);opacity:0}}@keyframes k51{0%,67.81%{opacity:0}68.44%,70.94%{opacity:1}71.56%,100%{opacity:0}}@keyframes k52{0%,39.38%{opacity:0}40%,71.87%{opacity:1}72.5%,100%{opacity:0}}@keyframes k53{0%,72.81%{opacity:0}73.44%,81.25%{opacity:1}81.88%,100%{opacity:0}}@keyframes k54{0%,72.81%{opacity:0}73.44%,82.19%{opacity:1}82.81%,100%{opacity:0}}@keyframes k55{0%,5.47%{opacity:1}6.25%,82.81%{opacity:0}83.59%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.a{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="859" rx="14" class="page"/>
+<text x="24" y="110" textLength="156.9" class="f-s c-quiet">A small change gets no run:</text>
+<text x="24" y="127" textLength="165.7" class="f-s c-quiet">Claude makes it, on your yes.</text>
+<rect x="285" y="89.5" width="260" height="50" rx="10" class="shade"/>
+<rect x="285" y="88" width="260" height="50" rx="10" class="t-you"/>
+<rect x="297" y="98" width="30" height="30" rx="8.4" class="b-you"/>
+<g transform="translate(302.4 103.4) scale(0.8)" class="i s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="337" y="117.5" textLength="143.5" class="f-b c-ink">You say what you want</text>
+<path d="M415 138L415 147Q415 156 406 156L219 156Q210 156 210 165L210 184" class="ln "/>
+<path d="M206.4 179.2L210 184L213.6 179.2" class="ln"/>
+<path d="M415 138L415 147Q415 156 424 156L594 156Q603 156 603 165L603 184" class="ln "/>
+<path d="M599.4 179.2L603 184L606.6 179.2" class="ln"/>
+<text x="222" y="175" textLength="97.5" class="f-s c-quiet">one large change</text>
+<text x="591" y="175" text-anchor="end" textLength="72.7" class="f-s c-quiet">an open goal</text>
+<rect x="24" y="184" width="373" height="278" rx="14" class="t-net"/>
+<rect x="40" y="173" width="71.8" height="22" rx="11" class="on-page"/>
+<text x="56" y="188.2" textLength="41.6" class="f-sb c-net">A Build</text>
+<rect x="417" y="184" width="373" height="278" rx="14" class="t-net"/>
+<rect x="433" y="173" width="82.2" height="22" rx="11" class="on-page"/>
+<text x="449" y="188.2" textLength="51.1" class="f-sb c-net">A Sweep</text>
+<path d="M210 272L210 292" class="ln "/>
+<path d="M206.4 287.2L210 292L213.6 287.2" class="ln"/>
+<path d="M210 360L210 380" class="ln "/>
+<path d="M206.4 375.2L210 380L213.6 375.2" class="ln"/>
+<path d="M603 272L603 292" class="ln "/>
+<path d="M599.4 287.2L603 292L606.6 287.2" class="ln"/>
+<path d="M603 360L603 380" class="ln "/>
+<path d="M599.4 375.2L603 380L606.6 375.2" class="ln"/>
+<rect x="38" y="205.5" width="345" height="68" rx="10" class="shade"/>
+<rect x="38" y="204" width="345" height="68" rx="10" class="card"/>
+<rect x="50" y="223" width="30" height="30" rx="8.4" class="b-cl"/>
+<g transform="translate(55.4 228.4) scale(0.8)" class="i s-white"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
+<text x="90" y="226" textLength="70" class="f-b c-ink">Brainstorm</text>
+<text x="90" y="242.5" textLength="224.1" class="f-s c-quiet">Claude works out what you really mean,</text>
+<text x="90" y="259" textLength="147.4" class="f-s c-quiet">with mocks and diagrams.</text>
+<rect x="38" y="293.5" width="345" height="68" rx="10" class="shade"/>
+<rect x="38" y="292" width="345" height="68" rx="10" class="t-you"/>
+<rect x="50" y="311" width="30" height="30" rx="8.4" class="b-you"/>
+<g transform="translate(55.4 316.4) scale(0.8)" class="i s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="90" y="314" textLength="128.3" class="f-b c-ink">You approve it, once</text>
+<text x="90" y="330.5" textLength="221.1" class="f-s c-quiet">Claude plays it all back first. A run asks</text>
+<text x="90" y="347" textLength="121.9" class="f-s c-quiet">for no other approval.</text>
+<rect x="38" y="381.5" width="345" height="68" rx="10" class="shade"/>
+<rect x="38" y="380" width="345" height="68" rx="10" class="card"/>
+<rect x="50" y="399" width="30" height="30" rx="8.4" class="b-sv"/>
+<g transform="translate(55.4 404.4) scale(0.8)" class="i s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="90" y="402" textLength="31.8" class="f-b c-ink">Spec</text>
+<text x="90" y="418.5" textLength="234.7" class="f-s c-quiet">Your intent, written down. A reviewer who</text>
+<text x="90" y="435" textLength="188.8" class="f-s c-quiet">saw nothing else explains it back.</text>
+<rect x="431" y="205.5" width="345" height="68" rx="10" class="shade"/>
+<rect x="431" y="204" width="345" height="68" rx="10" class="card"/>
+<rect x="443" y="223" width="30" height="30" rx="8.4" class="b-cl"/>
+<g transform="translate(448.4 228.4) scale(0.8)" class="i s-white"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
+<text x="483" y="226" textLength="48.3" class="f-b c-ink">Charter</text>
+<text x="483" y="242.5" textLength="212.4" class="f-s c-quiet">Its goals, its limits, what it must never</text>
+<text x="483" y="259" textLength="142.5" class="f-s c-quiet">touch, and when it stops.</text>
+<rect x="431" y="293.5" width="345" height="68" rx="10" class="shade"/>
+<rect x="431" y="292" width="345" height="68" rx="10" class="t-you"/>
+<rect x="443" y="311" width="30" height="30" rx="8.4" class="b-you"/>
+<g transform="translate(448.4 316.4) scale(0.8)" class="i s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="483" y="322.3" textLength="128.3" class="f-b c-ink">You approve it, once</text>
+<text x="483" y="338.8" textLength="201.8" class="f-s c-quiet">A sweep asks for no other approval.</text>
+<rect x="431" y="381.5" width="345" height="68" rx="10" class="shade"/>
+<rect x="431" y="380" width="345" height="68" rx="10" class="card"/>
+<rect x="443" y="399" width="30" height="30" rx="8.4" class="b-sv"/>
+<g transform="translate(448.4 404.4) scale(0.8)" class="i s-white"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4l5 5"/></g>
+<text x="483" y="402" textLength="30.8" class="f-b c-ink">Hunt</text>
+<text x="483" y="418.5" textLength="221.9" class="f-s c-quiet">Probes look for problems, area by area.</text>
+<text x="483" y="435" textLength="229.7" class="f-s c-quiet">Each needs a recipe that shows it is real.</text>
+<path d="M210 462L210 510" class="ln "/>
+<path d="M206.4 505.2L210 510L213.6 505.2" class="ln"/>
+<path d="M603 462L603 510" class="ln "/>
+<path d="M599.4 505.2L603 510L606.6 505.2" class="ln"/>
+<text x="222" y="490" textLength="83.4" class="f-s c-quiet">the spec, once</text>
+<text x="591" y="490" text-anchor="end" textLength="83.3" class="f-s c-quiet">a wave of fixes</text>
+<text x="798" y="482" text-anchor="end" textLength="103.9" class="f-s c-quiet">back to Hunt, until</text>
+<text x="798" y="498" text-anchor="end" textLength="120.4" class="f-s c-quiet">a round finds nothing</text>
+<rect x="24" y="510" width="766" height="212" rx="14" class="t-sv"/>
+<rect x="40" y="499" width="94.2" height="22" rx="11" class="on-page"/>
+<text x="56" y="514.2" textLength="62" class="f-sb c-sv">On its own</text>
+<rect x="38" y="535.5" width="168" height="172" rx="10" class="shade"/>
+<rect x="38" y="534" width="168" height="172" rx="10" class="card"/>
+<rect x="50" y="546" width="30" height="30" rx="8.4" class="b-sv"/>
+<g transform="translate(55.4 551.4) scale(0.8)" class="i s-white"><path d="M9.6 6.2H20M9.6 12H20M9.6 17.8H20M4 6.2l1.2 1.2L7.4 5M4 12l1.2 1.2 2.2-2.4M4 17.8L5.2 19l2.2-2.4"/></g>
+<text x="90" y="566.5" textLength="31.4" class="f-h c-ink">Plan</text>
+<text x="50" y="596" textLength="108.5" class="f-s c-quiet">Splits the work into</text>
+<text x="50" y="612.5" textLength="101.3" class="f-s c-quiet">tasks that can run</text>
+<text x="50" y="629" textLength="70.9" class="f-s c-quiet">side by side.</text>
+<path d="M50 646h144" class="rule"/>
+<g transform="translate(49 656) scale(0.75)" class="i s-ok"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="74" y="669" textLength="73.1" class="f-s c-ink">No two tasks</text>
+<text x="74" y="685.5" textLength="80.6" class="f-s c-ink">touch one file.</text>
+<path d="M206 620L228 620" class="ln "/>
+<path d="M223.2 616.4L228 620L223.2 623.6" class="ln"/>
+<rect x="228" y="535.5" width="168" height="172" rx="10" class="shade"/>
+<rect x="228" y="534" width="168" height="172" rx="10" class="card"/>
+<rect x="240" y="546" width="30" height="30" rx="8.4" class="b-sv"/>
+<g transform="translate(245.4 551.4) scale(0.8)" class="i s-white"><path d="M12.6 8.8L4 17.4 6.6 20l8.6-8.6M10.4 6.6l3.2-3 6.8 6.8-3 3.2z"/></g>
+<text x="280" y="566.5" textLength="36.6" class="f-h c-ink">Build</text>
+<text x="240" y="596" textLength="99.5" class="f-s c-quiet">Workers write the</text>
+<text x="240" y="612.5" textLength="104.1" class="f-s c-quiet">code and its tests,</text>
+<text x="240" y="629" textLength="85.4" class="f-s c-quiet">piece by piece.</text>
+<path d="M240 646h144" class="rule"/>
+<g transform="translate(239 656) scale(0.75)" class="i s-ok"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="264" y="669" textLength="90.5" class="f-s c-ink">A blind reviewer</text>
+<text x="264" y="685.5" textLength="99.8" class="f-s c-ink">reads each piece.</text>
+<path d="M396 620L418 620" class="ln "/>
+<path d="M413.2 616.4L418 620L413.2 623.6" class="ln"/>
+<rect x="418" y="535.5" width="168" height="172" rx="10" class="shade"/>
+<rect x="418" y="534" width="168" height="172" rx="10" class="card"/>
+<rect x="430" y="546" width="30" height="30" rx="8.4" class="b-sv"/>
+<g transform="translate(435.4 551.4) scale(0.8)" class="i s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="470" y="566.5" textLength="51.6" class="f-h c-ink">Review</text>
+<text x="430" y="596" textLength="106.2" class="f-s c-quiet">The whole result is</text>
+<text x="430" y="612.5" textLength="99.5" class="f-s c-quiet">held against what</text>
+<text x="430" y="629" textLength="79" class="f-s c-quiet">you asked for.</text>
+<path d="M430 646h144" class="rule"/>
+<g transform="translate(429 656) scale(0.75)" class="i s-ok"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="454" y="669" textLength="98.7" class="f-s c-ink">By reviewers who</text>
+<text x="454" y="685.5" textLength="85.1" class="f-s c-ink">built none of it.</text>
+<path d="M586 620L608 620" class="ln "/>
+<path d="M603.2 616.4L608 620L603.2 623.6" class="ln"/>
+<rect x="608" y="535.5" width="168" height="172" rx="10" class="shade"/>
+<rect x="608" y="534" width="168" height="172" rx="10" class="card"/>
+<rect x="620" y="546" width="30" height="30" rx="8.4" class="b-sv"/>
+<g transform="translate(625.4 551.4) scale(0.8)" class="i s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="660" y="566.5" textLength="32.3" class="f-h c-ink">Ship</text>
+<text x="620" y="596" textLength="81.6" class="f-s c-quiet">Writes the pull</text>
+<text x="620" y="612.5" textLength="106.8" class="f-s c-quiet">request: what, why</text>
+<text x="620" y="629" textLength="116.6" class="f-s c-quiet">and how, in pictures.</text>
+<path d="M620 646h144" class="rule"/>
+<g transform="translate(619 656) scale(0.75)" class="i s-ok"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="644" y="669" textLength="87.6" class="f-s c-ink">A draft: the last</text>
+<text x="644" y="685.5" textLength="78.6" class="f-s c-ink">word is yours.</text>
+<path d="M790 620L799 620Q808 620 808 611L808 423Q808 414 799 414L776 414" class="ln "/>
+<path d="M780.8 410.4L776 414L780.8 417.6" class="ln"/>
+<rect x="24" y="765.5" width="372" height="72" rx="10" class="shade"/>
+<rect x="24" y="764" width="372" height="72" rx="10" class="card"/>
+<rect x="36" y="785" width="30" height="30" rx="8.4" class="b-net"/>
+<g transform="translate(41.4 790.4) scale(0.8)" class="i s-white"><path d="M4.6 18a8.8 8.8 0 1 1 14.8 0M12 14l4-5"/><circle cx="12" cy="14" r="1.4"/></g>
+<text x="76" y="785.5" textLength="172" class="f-b c-ink">It stops at your usage mark</text>
+<text x="76" y="802" textLength="202.7" class="f-s c-quiet">75% of the week, unless you raise it</text>
+<rect x="76" y="815" width="300" height="8" rx="4" class="soft"/>
+<g transform="translate(76 815)"><g class="a" style="transform-origin:0 0;animation-name:k0"><path d="M4 0h221v8h-221a4 4 0 0 1 0-8z" class="b-wa"/></g></g>
+<path d="M301 810v18" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+<path d="M603 722L603 764" class="ln "/>
+<path d="M599.4 759.2L603 764L606.6 759.2" class="ln"/>
+<text x="615" y="747" textLength="107.4" class="f-s c-quiet">a draft pull request</text>
+<rect x="417" y="765.5" width="373" height="72" rx="10" class="shade"/>
+<rect x="417" y="764" width="373" height="72" rx="10" class="t-ok"/>
+<rect x="429" y="785" width="30" height="30" rx="8.4" class="b-ok"/>
+<g transform="translate(434.4 790.4) scale(0.8)" class="i s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="469" y="796.3" textLength="139.1" class="f-b c-ink">Back to you, to review</text>
+<text x="469" y="812.8" textLength="181.7" class="f-s c-quiet">Merge it, or say what to change.</text>
+<g transform="translate(758 22)"><path d="M4.8 0h38.4v10.1h-38.4z" fill="#f0807a"/><path d="M0 9.6h48v9.6h-48z" fill="#f0807a"/><path d="M9.6 19.2h28.8v19.2h-28.8z" fill="#ead9b8"/><circle cx="14.4" cy="9.6" r="2" fill="#fff"/><circle cx="33.6" cy="9.6" r="2" fill="#fff"/><circle cx="14.4" cy="28.8" r="2" fill="#23221f"/><circle cx="33.6" cy="28.8" r="2" fill="#23221f"/><path d="M19.679999999999996 27.84q0 3.36 2.16 3.36t2.16 -2.88q0 2.88 2.16 2.88t2.16 -3.36" fill="none" stroke="#23221f" stroke-width="1" stroke-linecap="round"/></g>
+<text x="24" y="40" textLength="167" class="f-title c-ink">How LCW works</text>
+<g class="a" style="animation-name:k55">
+<text x="24" y="63" textLength="459.3" class="f-sub c-quiet">Two ways in, one way through. Beside each step: why you can trust it.</text>
+</g>
+<g class="a off" style="animation-name:k1">
+<rect x="284" y="87" width="262" height="52" rx="11" class="ring l-you"/>
+</g>
+<path d="M415 138L415 147Q415 156 406 156L219 156Q210 156 210 165L210 184" stroke-dasharray="243.5" class="a off hot l-you" style="animation-name:k2"/>
+<g class="a off" style="animation-name:k3"><circle r="9" class="b-you halo"/><circle r="4.5" class="b-you"/></g>
+<g class="a off" style="animation-name:k4">
+<rect x="37" y="203" width="347" height="70" rx="11" class="ring l-cl"/>
+</g>
+<path d="M210 272L210 292" stroke-dasharray="20" class="a off hot l-cl" style="animation-name:k5"/>
+<g class="a off" style="animation-name:k6"><circle r="9" class="b-cl halo"/><circle r="4.5" class="b-cl"/></g>
+<g class="a off" style="animation-name:k7">
+<rect x="37" y="291" width="347" height="70" rx="11" class="ring l-you"/>
+</g>
+<path d="M210 360L210 380" stroke-dasharray="20" class="a off hot l-you" style="animation-name:k8"/>
+<g class="a off" style="animation-name:k9"><circle r="9" class="b-you halo"/><circle r="4.5" class="b-you"/></g>
+<g class="a off" style="animation-name:k10">
+<rect x="37" y="379" width="347" height="70" rx="11" class="ring l-sv"/>
+</g>
+<path d="M210 462L210 510" stroke-dasharray="48" class="a off hot l-sv" style="animation-name:k11"/>
+<g class="a off" style="animation-name:k12"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<g class="a off" style="animation-name:k13">
+<rect x="37" y="533" width="170" height="174" rx="11" class="ring l-sv"/>
+</g>
+<path d="M206 620L228 620" stroke-dasharray="22" class="a off hot l-sv" style="animation-name:k14"/>
+<g class="a off" style="animation-name:k15"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<g class="a off" style="animation-name:k16">
+<rect x="227" y="533" width="170" height="174" rx="11" class="ring l-sv"/>
+</g>
+<path d="M396 620L418 620" stroke-dasharray="22" class="a off hot l-sv" style="animation-name:k17"/>
+<g class="a off" style="animation-name:k18"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<g class="a off" style="animation-name:k19">
+<rect x="417" y="533" width="170" height="174" rx="11" class="ring l-sv"/>
+</g>
+<path d="M586 620L608 620" stroke-dasharray="22" class="a off hot l-sv" style="animation-name:k20"/>
+<g class="a off" style="animation-name:k21"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<g class="a off" style="animation-name:k22">
+<rect x="607" y="533" width="170" height="174" rx="11" class="ring l-sv"/>
+</g>
+<path d="M603 722L603 764" stroke-dasharray="42" class="a off hot l-ok" style="animation-name:k23"/>
+<g class="a off" style="animation-name:k24"><circle r="9" class="b-ok halo"/><circle r="4.5" class="b-ok"/></g>
+<g class="a off" style="animation-name:k25">
+<rect x="416" y="763" width="375" height="74" rx="11" class="ring l-ok"/>
+</g>
+<g class="a off" style="animation-name:k26">
+<text x="24" y="63" textLength="415.4" class="f-sub c-you">A Build: you approve once, and it comes back as a pull request.</text>
+</g>
+<g class="a off" style="animation-name:k27">
+<rect x="284" y="87" width="262" height="52" rx="11" class="ring l-you"/>
+</g>
+<path d="M415 138L415 147Q415 156 424 156L594 156Q603 156 603 165L603 184" stroke-dasharray="226.5" class="a off hot l-you" style="animation-name:k28"/>
+<g class="a off" style="animation-name:k29"><circle r="9" class="b-you halo"/><circle r="4.5" class="b-you"/></g>
+<g class="a off" style="animation-name:k30">
+<rect x="430" y="203" width="347" height="70" rx="11" class="ring l-cl"/>
+</g>
+<path d="M603 272L603 292" stroke-dasharray="20" class="a off hot l-cl" style="animation-name:k31"/>
+<g class="a off" style="animation-name:k32"><circle r="9" class="b-cl halo"/><circle r="4.5" class="b-cl"/></g>
+<g class="a off" style="animation-name:k33">
+<rect x="430" y="291" width="347" height="70" rx="11" class="ring l-you"/>
+</g>
+<path d="M603 360L603 380" stroke-dasharray="20" class="a off hot l-you" style="animation-name:k34"/>
+<g class="a off" style="animation-name:k35"><circle r="9" class="b-you halo"/><circle r="4.5" class="b-you"/></g>
+<g class="a off" style="animation-name:k36">
+<rect x="430" y="379" width="347" height="70" rx="11" class="ring l-sv"/>
+</g>
+<path d="M603 462L603 510" stroke-dasharray="48" class="a off hot l-sv" style="animation-name:k37"/>
+<g class="a off" style="animation-name:k38"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<g class="a off" style="animation-name:k39">
+<rect x="37" y="533" width="170" height="174" rx="11" class="ring l-sv"/>
+</g>
+<path d="M206 620L228 620" stroke-dasharray="22" class="a off hot l-sv" style="animation-name:k40"/>
+<g class="a off" style="animation-name:k41"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<g class="a off" style="animation-name:k42">
+<rect x="227" y="533" width="170" height="174" rx="11" class="ring l-sv"/>
+</g>
+<path d="M396 620L418 620" stroke-dasharray="22" class="a off hot l-sv" style="animation-name:k43"/>
+<g class="a off" style="animation-name:k44"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<g class="a off" style="animation-name:k45">
+<rect x="417" y="533" width="170" height="174" rx="11" class="ring l-sv"/>
+</g>
+<path d="M586 620L608 620" stroke-dasharray="22" class="a off hot l-sv" style="animation-name:k46"/>
+<g class="a off" style="animation-name:k47"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<g class="a off" style="animation-name:k48">
+<rect x="607" y="533" width="170" height="174" rx="11" class="ring l-sv"/>
+</g>
+<path d="M790 620L799 620Q808 620 808 611L808 423Q808 414 799 414L776 414" stroke-dasharray="248.5" class="a off hot l-sv" style="animation-name:k49"/>
+<g class="a off" style="animation-name:k50"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<g class="a off" style="animation-name:k51">
+<rect x="430" y="379" width="347" height="70" rx="11" class="ring l-sv"/>
+</g>
+<g class="a off" style="animation-name:k52">
+<text x="24" y="63" textLength="413.1" class="f-sub c-sv">A Sweep: fixes in waves, then back to Hunt until nothing is left.</text>
+</g>
+<g class="a off" style="animation-name:k53">
+<rect x="23" y="763" width="374" height="74" rx="11" class="ring l-wa"/>
+</g>
+<g class="a off" style="animation-name:k54">
+<text x="24" y="63" textLength="368.3" class="f-sub c-wa">At your mark, running agents finish and new work waits.</text>
+</g>
+</svg>
