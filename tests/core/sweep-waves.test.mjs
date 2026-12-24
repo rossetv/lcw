@@ -219,7 +219,9 @@ test('merged as it goes, waves are cut from the sweep\'s branch and are reviewed
   assert.doesNotMatch((await ok('wave', 'step', 'merging', '--wave', '2')).out, /carries/)
   git(wt1, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-2')
   await ok('wave', 'step', 'final checks', '--wave', '1')
-  assert.match((await ok('wave', 'step', 'merging', '--wave', '1')).out, /Wave 1 carries 1 commit of wave 2, which has passed its review: pushing its branch publishes it/, 'another wave\'s work merged in by hand goes out with the push, whatever the numbers')
+  const passed = (await ok('wave', 'step', 'merging', '--wave', '1')).out
+  assert.doesNotMatch(passed, /Hold the push/)
+  assert.match(passed, /Wave 1 carries 1 commit of wave 2, which has passed its review: pushing its branch publishes it/, 'another wave\'s work merged in by hand goes out with the push, whatever the numbers')
   await ok('wave', 'shipped', '--wave', '2', '--pr', '20')
   assert.equal(git(t.repo, 'rev-parse', 'lcw/tidy'), base, 'the sweep\'s branch follows the default branch, not the waves')
   const ledger = fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
@@ -621,16 +623,36 @@ test('a take-in merge that is all a wave has left to land is named and recorded 
 })
 
 test('a wave going to merging says which unlanded commits of an earlier wave pushing its branch publishes', async () => {
-  const t = await chain()
+  const t = await chain('stacked')
   await t.ok(2, 'stage', 'Ship')
   await t.ok(2, 'wave', 'step', 'final checks')
-  const said = /Wave 2 carries 3 commits of wave 1, which has not passed its review \(it is in Review\): pushing its branch publishes them/
+  const said = /Wave 2 carries 3 commits of wave 1, which has not passed its review \(it is in Review\): pushing its branch publishes them.*Hold the push until wave 1's review has passed, then take in its fixes: lcw wave take --wave 2/
   assert.match((await t.ok(2, 'wave', 'step', 'merging')).out, said)
   assert.match((await t.ok(2, 'wave', 'step', 'merging')).out, said, 'a repeat says it too')
   assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /carries/)
   await t.ok(1, 'stage', 'Ship')
   await t.ok(1, 'wave', 'step', 'final checks')
   assert.doesNotMatch((await t.ok(1, 'wave', 'step', 'merging')).out, /carries/, 'wave 1 holds no other wave\'s work')
+})
+
+for (const landed of [false, true]) test(`a stacked wave is held until it has the fixes of the reviewed wave beneath it${landed ? ', which has landed' : ''}`, async () => {
+  const t = await chain('stacked')
+  await t.ok(2, 'stage', 'Ship')
+  await t.ok(2, 'wave', 'step', 'final checks')
+  await t.ok(2, 'wave', 'step', 'merging')
+  commit(t.wt1, 'a1.txt', 'review fix\n')
+  await t.ok(1, 'wave', 'round')
+  await t.ok(1, 'stage', 'Ship')
+  if (landed) {
+    await t.ok(1, 'wave', 'step', 'final checks')
+    await t.ok(1, 'wave', 'step', 'merging')
+    await t.ok(1, 'wave', 'shipped', '--pr', '10')
+  }
+  assert.match((await t.ok(2, 'wave', 'step', 'merging')).out, /Hold the push: .*lacks\. Take them in first: lcw wave take --wave 2/)
+  await t.ok(2, 'wave', 'take')
+  await t.ok(2, 'wave', 'step', 'final checks')
+  assert.doesNotMatch((await t.ok(2, 'wave', 'step', 'merging')).out, /Hold the push/)
+  assert.equal(git(t.repo, 'show', 'lcw/tidy-wave-2:a1.txt'), 'review fix')
 })
 
 test('a wave whose review has passed is named as passed when its commits go along', async () => {

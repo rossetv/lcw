@@ -10,7 +10,7 @@
 
 **Your repository stays clean.** A run keeps its records in `~/.lcw`.
 
-**An early pull request is normal.** In a public repository whose checks run the tests, a Build opens its draft early and lets GitHub run them. It says "Not ready" until the run is done.
+**Nothing unreviewed reaches GitHub.** In a public repository whose checks run the tests, a Build opens its draft once its reviewers have nothing left to change, and GitHub runs them there. The final text and pictures follow.
 
 **A second pull request may follow a Build's first.** It fixes the rare cases the review found, so the first is ready sooner. You can merge the first without waiting.
 
