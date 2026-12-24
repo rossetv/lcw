@@ -239,15 +239,21 @@ export function claudeStarts(procs, { until } = {}) {
   return new Map(pids.map((pid) => [pid, stamps.get(pid) ?? null]))
 }
 
+/** When the process with this stamp started, or, where the stamp holds no time, when the computer did. */
+const startedAt = (stamp) => (/^\w{3} \w{3} [ \d]\d /.test(stamp ?? '') ? Date.parse(`${stamp} UTC`) : Date.now() - os.uptime() * 1000)
+
 /**
  * LCW's record of a session, when the process it names is a running Claude Code; null when there is none. A record
- * with another stamp than that process's is of an earlier one that had the same pid.
+ * with another stamp than that process's is of an earlier one that had the same pid, and so is one with no stamp whose
+ * file was last written before that process started. A record with a stamp is never judged by its file's time.
  */
 export function currentRecord(path, started) {
   const row = readJson(path)
   if (!started.has(row?.claudePid)) return null
   const stamp = started.get(row.claudePid)
-  return row.claudeStart && stamp && row.claudeStart !== stamp ? null : row
+  if (row.claudeStart) return stamp && row.claudeStart !== stamp ? null : row
+  // a session writes its file soon after it starts; the minute is for a clock set back between the two
+  return fs.statSync(path, { throwIfNoEntry: false })?.mtimeMs < startedAt(stamp) - 60_000 ? null : row
 }
 
 /**

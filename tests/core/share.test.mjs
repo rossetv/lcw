@@ -378,9 +378,30 @@ test('a record is current however old or new its file is, and of an earlier proc
   }
   for (const age of [-365 * 86400_000, 0, 365 * 86400_000]) assert.equal(current({ claudePid: A, claudeStart: 'boot:100' }, age), true, `${age}`)
   assert.equal(current({ claudePid: A, claudeStart: 'boot:99' }), false)
-  assert.equal(current({ claudePid: A }, -3600_000), true) // from before stamps
   assert.equal(current({ claudePid: B, claudeStart: 'boot:99' }), true) // the process's stamp cannot be had
   assert.equal(current({ claudePid: 7, claudeStart: 'boot:100' }), false) // not a running Claude Code
+})
+
+test('a record with no stamp is of an ended session when its file was last written before the process, or the computer, started', () => {
+  const home = tmp('share')
+  fs.mkdirSync(`${home}/sessions`)
+  const path = sessionFile(home, 'aa')
+  const HOUR = 3600_000
+  const twoHoursAgo = new Date(Date.now() - 2 * HOUR).toUTCString().replace(/^(\w{3}), (\d\d) (\w{3}) (\d{4}) (\S+) GMT$/, '$1 $3 $2 $5 $4')
+  const shown = (stamp, writtenAgo) => {
+    fs.writeFileSync(path, JSON.stringify({ claudePid: A }))
+    const at = new Date(Date.now() - writtenAgo)
+    fs.utimesSync(path, at, at)
+    return currentRecord(path, new Map([[A, stamp]])) !== null
+  }
+  assert.equal(shown(twoHoursAgo, 3 * HOUR), false)
+  assert.equal(shown(twoHoursAgo, HOUR), true)
+  assert.equal(shown(twoHoursAgo, 2 * HOUR), true) // written as it started
+  // a stamp that holds no time, as on Linux, or none at all: the computer's own start tells
+  for (const stamp of ['0f1e-boot:8812', null]) {
+    assert.equal(shown(stamp, os.uptime() * 1000 + HOUR), false, `${stamp}`)
+    assert.equal(shown(stamp, 0), true, `${stamp}`)
+  }
 })
 
 test('a Linux stamp is the boot and field 22 of stat, past a command name with spaces and brackets', () => {
