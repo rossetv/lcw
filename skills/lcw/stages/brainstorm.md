@@ -119,4 +119,4 @@ and read stages/spec.md.
 
 ## When the brainstorm reopens
 
-The feasibility review can find that part of the intent cannot be built. Only the human can change the intent, so come back here: `lcw stage Brainstorm` and `lcw set health="part of it cannot be built"`. Tell them what cannot be built and the evidence, offer the alternatives you see, agree the changed intent, and get their approval again. Then go back to Spec, where both checks run again on the changed spec: `lcw set blindReview.passed=false feasibility.status=pending`.
+A feasibility review can find that part of the intent cannot be built. Only the human can change the intent, so come back: `lcw stage Brainstorm` and `lcw set health="part of it cannot be built"`. Tell them what cannot be built and the evidence, offer the alternatives you see, agree the changed intent, and get their approval. Then go back to Spec: a new blind review, and a feasibility review if worth it: `lcw set blindReview.passed=false feasibility.status=pending`.
