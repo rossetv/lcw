@@ -172,8 +172,8 @@ test('the person\'s words go from the sessions longest still, leaving one row wi
 })
 
 test('only when one row for each does not fit are sessions counted away, no more than the room needs', () => {
-  const rows = nine(12)
-  assert.equal(rows.length, 12)
+  const rows = nine(11)
+  assert.equal(rows.length, 11)
   assert.match(rows.join('\n'), /Pia[^]*and \d more/)
   assert.equal(rows.some((r) => r.includes('Omar') && r.includes('Wen')), true)
 })
@@ -182,4 +182,17 @@ test('in a pane of few rows a waiting session is still named', () => {
   const rows = nine(4)
   assert.equal(rows.length, 4)
   assert.match(rows.join('\n'), /Waits on you\n  Pia/)
+})
+
+test('goals are counted away before any session at work is', () => {
+  const lines = ['Luke', 'Ada', 'Kit'].map((name) => worker(name.toLowerCase(), name, 0))
+  const rows = text(draw(lines, { goals: [GOAL] }, COLS, 5))
+  assert.deepEqual(named(rows), ['Luke', 'Ada', 'Kit'])
+  assert.equal(rows.some((r) => r.startsWith('On one goal')), false)
+})
+
+test('a goal names its members and speaker without the repository, except two who would then read the same', () => {
+  const who = (members, speaker) => text(draw([], { goals: [{ title: 'login', members, speaker }] }, 100)).find((r) => r.startsWith('On one goal'))
+  assert.equal(who(['Shop: Ada', 'App: Tom'], 'Shop: Ada'), 'On one goal: login   Ada, Tom · Ada speaks to you')
+  assert.equal(who(['Shop: Ada', 'App: Ada', 'App: Tom'], 'App: Ada'), 'On one goal: login   Shop: Ada, App: Ada, Tom · App: Ada speaks to you')
 })
