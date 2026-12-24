@@ -262,7 +262,7 @@ export function stuckPrompt(root, marks, build = false) {
   return [
     'LCW: ' + (marks ?? []).map((m) => m.text).join(' '),
     'Find the cause, and whether the work still makes sense for what the person wants, or could be cut or done the crude way. Act on what you find, and tell the person only what they would want to know.',
-    build && `If the main things the person asked for work and they have not chosen Ship now already, let them call it good enough, and carry on until they answer: \`${cli(root)} ask "It works: <what they can do now>. Still open: <what they would notice>. I recommend <one, and why>." --no-wait --a "Ship now: <what it takes>" --b "Keep going: <what they get for it>" --recommend <a|b>\`. Take back an older box that asks the same first. If a main thing does not work yet, tell them which, and what you would cut.`,
+    build && `If the main things the person asked for work and they have not chosen Ship now already, let them call it good enough, and carry on until they answer: \`${cli(root)} ask "It works: <what they can do now>. Still open: <what they would notice>. I recommend <one, and why>." --no-wait --a "Ship now: <what it takes>" --b "Keep going: <what they get for it>" --recommend <a|b>\`. Take back an older box that asks the same first, and act on the press as stages/review.md says under "Ship now". If a main thing does not work yet, tell them which, and what you would cut.`,
     `Where something is rightly waiting, record what for in words the person would understand: \`${cli(root)} set waits="<why>"\`, with --wave <n> for a wave.`,
   ].filter(Boolean).join(' ')
 }
