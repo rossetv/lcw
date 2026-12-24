@@ -128,3 +128,26 @@ process.send('ready')
   assert.equal(new Set(texts(lines)).size, 40)
   assert.deepEqual(lines.map((l) => l.n), Array.from({ length: 40 }, (_, i) => i + 1))
 })
+
+test('whatever title opened a goal finds it again, as does the name the goal is listed under', () => {
+  const long = `${'a'.repeat(79)} and then some more words`
+  const titles = [long, 'Оплата картой', '支払いカード', '漢'.repeat(120), '𠜎'.repeat(120)]
+  for (const title of titles) {
+    const { slug } = openGoal(title, ana, at)
+    say(title, ana, 'by title', later)
+    say(slug, ana, 'by name', later)
+    joinGoal(title, bo, at)
+    assert.deepEqual(texts(the(slug).chatter), ['by title', 'by name'], title)
+  }
+  assert.equal(goals(at).length, titles.length)
+})
+
+test('two titles that differ do not share a goal, in any script or past the length of a name', () => {
+  const start = 'a'.repeat(90)
+  for (const title of ['Оплата', 'Возврат', 'Задача 1', 'Проект 1', `${start} one`, `${start} two`]) openGoal(title, ana, at)
+  assert.equal(goals(at).length, 6)
+})
+
+test('a title with no letter or digit is refused', () => {
+  assert.throws(() => openGoal('🚀 !!', ana, at), /letter or a digit/)
+})

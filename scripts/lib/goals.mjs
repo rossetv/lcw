@@ -1,7 +1,7 @@
 // A goal several sessions work on, with two boards kept outside any repository: announcements, which hold until
 // struck, and chatter, which drops off. Every member may do everything; nothing here tells anyone of a new line.
 import fs from 'node:fs'
-import { slug } from '../../lib/key.mjs'
+import { fnv1a32hex } from '../../lib/key.mjs'
 import { locked } from './outside.mjs'
 import { forgetReads, home, readJson, removeFile, writeJson } from './store.mjs'
 
@@ -10,9 +10,26 @@ const CHATTER_MS = 24 * HOUR
 const CHATTER_MOST = 40
 const ANNOUNCEMENTS_MOST = 20
 const OLD_FILE_MS = 14 * 24 * HOUR
+const NAME_CHARS = 80
+const NAME_BYTES = 200 // a file system takes 255, and the ending and a temp file's suffix need their share
 
 const folder = () => `${home()}/goals`
-const nameOf = (title) => slug(title).slice(0, 80)
+
+const cut = (text, chars, bytes) => {
+  const some = [...text].slice(0, chars)
+  while (Buffer.byteLength(some.join('')) > bytes) some.pop()
+  return some.join('').replace(/-+$/, '')
+}
+
+/** The letters and digits of a title, in any script. A name made here comes out of it unchanged. */
+function nameOf(title) {
+  const whole = String(title).normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '')
+  if (!whole) throw new Error('a goal needs a letter or a digit in its name')
+  if (cut(whole, NAME_CHARS, NAME_BYTES) === whole) return whole
+  // the hash keeps apart long titles that begin alike
+  return `${cut(whole, NAME_CHARS - 9, NAME_BYTES - 9)}-${fnv1a32hex(whole)}`
+}
+
 const fileOf = (name) => `${folder()}/${nameOf(name)}.json`
 const iso = (ms) => new Date(ms).toISOString()
 const oneLine = (text) => {
