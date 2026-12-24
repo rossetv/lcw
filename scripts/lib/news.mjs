@@ -99,8 +99,8 @@ function describe(line, most = 300) {
     const asks = line.asks
     // never the question's text, which may hold something private
     parts.push(!asks ? 'waits on the person'
-      : !asks.tool || asks.tool === 'AskUserQuestion' ? 'asks the person something'
-        : `waits on the person for leave to use ${cut(asks.tool, 40)}`)
+      : asks.kind === 'permission' || (asks.tool && asks.tool !== 'AskUserQuestion') ? `waits on the person for leave to use ${cut(asks.tool ?? 'a tool', 40)}`
+        : 'asks the person something')
   }
   const list = line.files?.list ?? []
   const more = list.length - 3 + (line.files?.more ?? 0)

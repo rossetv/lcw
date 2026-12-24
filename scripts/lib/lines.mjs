@@ -165,15 +165,18 @@ const agentsAtWork = (transcript, startedAt) => agentFiles(transcript).filter(({
 /** The last call of a transcript that has no result yet. */
 function unanswered(file) {
   const calls = new Map()
+  const answered = new Set()
   for (const line of added(file, 0, 1024 * 1024).lines) {
     if (!line.includes('"tool_use')) continue
-    const content = parsed(line)?.message?.content
+    const row = parsed(line)
+    const content = row?.message?.content
     for (const b of Array.isArray(content) ? content : []) {
-      if (b?.type === 'tool_use') calls.set(b.id, b)
-      if (b?.type === 'tool_result') calls.delete(b.tool_use_id)
+      // other rows (what was sent to the API, say) repeat a call after its result
+      if (b?.type === 'tool_use' && row.type === 'assistant') calls.set(b.id, b)
+      if (b?.type === 'tool_result') answered.add(b.tool_use_id)
     }
   }
-  return [...calls.values()].at(-1) ?? null
+  return [...calls.values()].filter((c) => !answered.has(c.id)).at(-1) ?? null
 }
 
 /** What the box of a waiting session holds; null when no call of it can be seen. */
@@ -183,7 +186,8 @@ function boxAsks(waitingFor, transcript, startedAt) {
   if (transcript && (!call || ['Agent', 'Task'].includes(call.name))) {
     call = agentsAtWork(transcript, startedAt).sort((a, b) => mtime(b.file) - mtime(a.file)).map((a) => unanswered(a.file)).find(Boolean) ?? call
   }
-  if (!call) return null
+  // the call behind a permission box may be written only once it is answered
+  if (!call) return waitingFor === 'permission prompt' ? { kind: 'permission', text: '', tool: null } : null
   const tool = call.name ?? null
   const input = call.input ?? {}
   if (tool === 'AskUserQuestion') return { kind: 'question', text: oneLine(input.questions?.[0]?.question ?? ''), tool }

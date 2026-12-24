@@ -616,3 +616,14 @@ test('a session whose shell has left its repository still hears of the others th
   assert.match(said, /name-first/)
   assert.doesNotMatch(said, /name-third/)
 })
+
+test('a permission box whose call is not written yet is told as leave for a tool, not as a question', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const child = open(m, 'first', repo)
+  open(m, 'second', repo)
+  const file = `${m.env.CLAUDE_CONFIG_DIR}/sessions/${child.pid}.json`
+  write(file, { ...JSON.parse(fs.readFileSync(file, 'utf8')), status: 'waiting', waitingFor: 'permission prompt' })
+  await start(m, 'second', repo)
+  assert.match(await prompt(m, 'second', repo), /leave to use a tool/)
+})

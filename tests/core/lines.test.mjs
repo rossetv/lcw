@@ -401,3 +401,26 @@ test('a command left running in the background does not keep an idle session at 
   const line = only()
   assert.deepEqual([line.state, line.since, lately(line, NOW)], ['quiet', NOW - 90 * MIN, false])
 })
+
+test('a permission box never shows a call that was answered, although a later row repeats it', () => {
+  machine()
+  const repo = makeRepo()
+  const resent = (id, name, input) => ({ type: 'api-request-blob', sessionId: 's1', hash: id, message: { role: 'assistant', content: [{ type: 'tool_use', id, name, input }] } })
+  session('s1', repo, {
+    rows: [
+      said(repo, 'make the demo'), call(repo, 't1', 'Edit', { file_path: `${repo}/app.js` }), result(repo, 't1'),
+      resent('t1', 'Edit', { file_path: `${repo}/app.js` }),
+    ],
+    status: 'waiting', record: { waitingFor: 'permission prompt' },
+  })
+  assert.deepEqual(only().asks, { kind: 'permission', text: '', tool: null })
+
+  const agents = transcriptFile('s1').replace('.jsonl', '/subagents')
+  write(`${agents}/agent-a.meta.json`, {})
+  append(`${agents}/agent-a.jsonl`, [call(repo, 'a1', 'Bash', { command: 'touch demo.flag' })])
+  const record = { startedAt: Date.now() - MIN }
+  const file = `${process.env.CLAUDE_CONFIG_DIR}/sessions`
+  const name = `${file}/${fs.readdirSync(file)[0]}`
+  write(name, { ...JSON.parse(fs.readFileSync(name, 'utf8')), ...record })
+  assert.deepEqual(only().asks, { kind: 'permission', text: 'touch demo.flag', tool: 'Bash' })
+})
