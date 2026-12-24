@@ -80,6 +80,16 @@ for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++
 const pre = document.createElement('pre'); pre.id = 'measured'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre)
 `
 
+const LONGEST_LOOP = 10
+
+/** The seconds of the longest animation in the file, or 0 when nothing in it plays. */
+export const loopLength = (svg) => Math.max(0, ...[...svg.matchAll(/animation(?:-duration)?:([^;}"]*)/g)].flatMap(([, value]) => [...value.matchAll(/(?<![\w.-])([\d.]+)(m?)s\b/g)].map(([, n, milli]) => (milli ? n / 1000 : +n))))
+
+function sayLoop(svg) {
+  const loop = loopLength(svg)
+  if (loop) console.log(`  Its loop takes ${loop} seconds${loop > LONGEST_LOOP ? `, too long to sit through: bring it to ${LONGEST_LOOP} or less, best 6 to 8, with fewer steps or faster ones` : ''}.`)
+}
+
 const unescape = (s) => s.replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
 // Extra rules go last in the picture's own style block, or in a new one when it has none.
 const styled = (svg, css) => (svg.includes('</style>') ? svg.replace('</style>', `${css}</style>`) : svg.replace(/<svg[^>]*>/, (open) => `${open}<style>${css}</style>`))
@@ -123,6 +133,7 @@ function build(browser, page, file) {
   const why = unreadable(browser, file)
   if (why) throw new Error(`${file} was written, and is not a valid SVG file: ${why}`)
   console.log(file)
+  sayLoop(fs.readFileSync(file, 'utf8'))
 }
 
 function measure(browser, svg, wider) {
@@ -152,6 +163,7 @@ function check(browser, files) {
     console.log(`${path.basename(file)}: ${asDrawn.texts.length} texts measured, ${inBoxes} of them in a box. ${found.length ? `${found.length} to fix:` : 'Nothing to fix.'}`)
     for (const line of found.slice(0, 20)) console.log(`  ${line}`)
     if (found.length > 20) console.log(`  and ${found.length - 20} more`)
+    sayLoop(svg)
     bad += found.length
   }
   return bad

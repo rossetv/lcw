@@ -10,7 +10,9 @@
 //   chip(x, y, 'name.md', { icon })                 a file or folder; returns its width
 //   note(x, y, 'words', { width, font, color, anchor })            loose text, wrapped when it has a width
 //   story('What happens: its caption', color, [box, path, ...])    plays the steps in turn: a box lights up, a path is
-//                                                   drawn end to end. A step may be { box | path, color, time }
+//                                                   drawn end to end. A step may be { box | path, color, time };
+//                                                   leave time out, and keep the caption to about eight words: a longer one
+//                                                   holds its story back until it is read
 //   enter(second, () => { ... })                    what the function draws comes in at that second
 //   during(from, to, () => { ... })                 what it draws is seen only between the two
 //   finish(height, 'what the picture shows, for a reader who cannot see it')
@@ -22,11 +24,11 @@
 // Classes for put(), right in light and dark: card (a white box), tint-blue (a tinted one), solid-blue (a full fill),
 // hot l-blue (a coloured line), line (a thin grey one), dash, f-small with c-ink, c-quiet or c-blue (a text).
 //
-// The picture is 830 wide. The loop's length is worked out from what plays in it. At its start, and for a reader who
+// The picture is 830 wide. The loop's length is worked out from what plays in it: 6 to 8 seconds is right. At its start, and for a reader who
 // asked for less motion, everything but what during() draws is there and still. The check does not see what during()
 // draws, so look at a moment inside it.
 
-const WIDTH = 830, REST = 1.5, FADE = 0.4
+const WIDTH = 830, REST = 1, FADE = 0.25
 const SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'
 const MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace'
 const FONTS = { title: [700, 22], sub: [500, 14], head: [650, 15], bold: [600, 13], text: [400, 13], small: [400, 12], label: [600, 12], code: [600, 13, 1], file: [500, 12, 1] }
@@ -89,7 +91,7 @@ const known = (table, name, what) => (name in table ? name : stop(`no ${what} "$
 
 // ---- layers: the still picture, what plays over it, and the labels in borders, which nothing may strike through
 const still = [], playing = [], labels = []
-let lowest = 0, layer = still, clock = REST + 0.5, longest = 0, heading = null
+let lowest = 0, layer = still, clock = REST + 0.3, longest = 0, heading = null
 const keyframes = [], corners = new Map(), told = []
 const put = (s) => layer.push(s)
 function on(which, draw) { const before = layer; layer = which; draw(); layer = before }
@@ -247,7 +249,7 @@ function light([x, y, w, h], color, a, b) {
 function travel(points, color, a, b) {
   const { d, at } = curve(points), far = [0]
   for (let i = 1; i < at.length; i++) far.push(far[i - 1] + Math.hypot(at[i][0] - at[i - 1][0], at[i][1] - at[i - 1][1]))
-  const whole = round(far.at(-1)), to = ([x, y]) => `transform:translate(${round(x)}px,${round(y)}px)`, gone = b + 0.5
+  const whole = round(far.at(-1)), to = ([x, y]) => `transform:translate(${round(x)}px,${round(y)}px)`, gone = b + 0.3
   const drawn = moving(`0%,${when(a)}{opacity:0;stroke-dashoffset:${whole}}${when(a + 0.02)}{opacity:1;stroke-dashoffset:${whole}}${when(b)},${when(gone)}{opacity:1;stroke-dashoffset:0}${when(gone + 0.3)},100%{opacity:0;stroke-dashoffset:0}`)
   const dot = moving(`0%,${when(a)}{${to(at[0])};opacity:0}${at.map((p, i) => `${when(a + 0.03 + (b - a - 0.03) * far[i] / far.at(-1))}{${to(p)};opacity:1}`).join('')}${when(b + 0.2)},100%{${to(at.at(-1))};opacity:0}`)
   on(playing, () => {
@@ -263,16 +265,16 @@ function story(caption, color, steps) {
     known(COLORS, own, 'color')
     if (path) {
       const long = path.slice(1).reduce((n, [x, y], i) => n + Math.abs(x - path[i][0]) + Math.abs(y - path[i][1]), 0)
-      const t = time ?? Math.min(1.6, 0.35 + long / 400)
+      const t = time ?? Math.min(0.7, 0.2 + long / 900)
       travel(path, own, clock, clock + t)
       clock += t
     } else {
-      const t = time ?? 1.1
+      const t = time ?? 0.6
       light(lit, own, clock, clock + t + 0.3)
       clock += t
     }
   }
-  clock += 0.6
+  clock = Math.max(clock + 0.3, from + 0.4 + 0.2 * caption.split(' ').length) // never gone before it is read
   told.push([from, clock, caption, color])
   clock += 0.1
 }
