@@ -83,9 +83,15 @@ export function others(me) {
     const found = transcriptOf(record.id && !ids.includes(record.id) ? [record.id, ...ids] : ids)
     if (!found) continue
     const run = [...runDirs].map((dir) => open(dir)).find((r) => r && ids.includes(r.state.driver)) ?? null
-    sessions.push({ id: found.id, pid, name: record.name || path.basename(run?.state.repoRoot ?? '') || found.id.slice(0, 8), file: found.file, run })
+    sessions.push({ id: found.id, pid, name: record.name || path.basename(run?.state.repoRoot ?? '') || found.id.slice(0, 8), file: found.file, run, ...stateOf(pid) })
   }
   return { sessions, procs, live }
+}
+
+/** What Claude Code says a session is doing: busy in a turn, idle, waiting on a box, or shell: only a command is left running. */
+function stateOf(pid) {
+  const { status, waitingFor } = readJson(`${claudeDir()}/sessions/${pid}.json`) ?? {}
+  return { status, waitingFor }
 }
 
 const agentFiles = (file) => {
@@ -118,7 +124,7 @@ const ODD = [
   ['a reset or clean of a checkout', /\bgit\b[^\n;&|]*(?:reset\s+--hard|clean\s+-[a-z]*f)/],
 ]
 
-const fresh = () => ({ landed: 0, done: 0, published: 0, odd: {} })
+const fresh = () => ({ landed: 0, done: 0, published: 0, commits: 0, files: {}, odd: {} })
 
 // What a command prints when another one holds what it needs. Counted, never quoted: it is text from anywhere.
 const HELD = /\banother\b[^\n]{0,60}\b(?:running|in progress|holds?)\b|\bwait(?:ing|s)? for\b[^\n]{0,40}\b(?:lock|slot|turn)\b|\block (?:is )?held\b/i
@@ -184,6 +190,8 @@ function placed(file, run, root) {
   return tree ? file.slice(tree.length + 1).replace(/^\.claude\/worktrees\/[^/]+\//, '') : file
 }
 
+const touched = (was, file) => { (was.fresh.files ??= {})[file] = 1 }
+
 /** Keeps what the person said (the last six messages) and which files a row changes. */
 function keep(was, s, row, main) {
   const at = Date.parse(row.timestamp)
@@ -191,7 +199,9 @@ function keep(was, s, row, main) {
   for (const b of row.type === 'assistant' && Array.isArray(row.message?.content) ? row.message.content : []) {
     const file = ['Edit', 'Write', 'NotebookEdit'].includes(b?.name) && (b.input?.file_path ?? b.input?.notebook_path)
     if (file) (was.changed ??= {})[placed(file, s.run, rootOf(was, s))] = at
+    if (file) touched(was, file)
   }
+  for (const f of list(row.toolUseResult?.bashEditDiff?.files)) if (typeof f?.filePath === 'string') touched(was, f.filePath)
   if (!main) return
   let said = []
   try { said = saidIn(row) } catch {}
@@ -289,7 +299,7 @@ function readCommand(was, command, cwd, { isOpen, values, trips, now }) {
   const leaked = wrongPublished(command, cwd, { values, open: isOpen })
   if (leaked) trips.push(leaked)
   const c = bare(command)
-  if (/\bgit\b[^\n;&|]*\bcommit\b/.test(c)) was.committedAt = now
+  if (/\bgit\b[^\n;&|]*\bcommit\b/.test(c)) { was.committedAt = now; was.fresh.commits = (was.fresh.commits ?? 0) + 1 }
   if (/\bgit\b[^\n;&|]*\bpush\b|\bgh\s+(pr|issue|release)\s+(create|edit|comment)\b/.test(c)) was.fresh.published++
   for (const [name, rx] of ODD) if (rx.test(c)) { was.fresh.odd[name] = (was.fresh.odd[name] ?? 0) + 1; break }
 }
@@ -350,6 +360,10 @@ export function standing(run, was, now) {
 
 const running = (run) => run?.state.status === 'running'
 const atWork = (run) => running(run) && !['Brainstorm', 'Charter'].includes(run.state.stage)
+/** With no run, silence says something only in the middle of a turn: else the session has finished, or left a server running. */
+export const midTurn = (s) => !s.run && s.status === 'busy'
+// "dialog open" is a menu the person opened themselves
+const boxOpen = (s) => !!s.run || (s.status === 'waiting' && s.waitingFor !== 'dialog open')
 
 /** The child processes of a session that have run longest, for a run that has gone silent. */
 const childrenOf = (procs, pid) => procs.filter((p) => p.ppid === pid).sort((a, b) => b.seconds - a.seconds).slice(0, 3)
@@ -380,8 +394,8 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
     trips.push({ kind: 'twice', text: again.text })
   }
   const quiet = now - (was.wroteAt ?? now)
-  const silent = atWork(s.run) && !at.asks.length && quiet >= SILENT_MS && !polling(procs, s.pid)
-  trip('silent', silent, quiet < SILENT_MS, () => {
+  const silent = (atWork(s.run) || midTurn(s)) && !at.asks.length && quiet >= SILENT_MS && !polling(procs, s.pid)
+  trip('silent', silent, quiet < SILENT_MS || (!s.run && !midTurn(s)), () => {
     const kids = childrenOf(procs, s.pid)
     return `neither it nor its agents have written anything for ${duration(quiet)}, and nothing waits on the person. ${kids.length ? `Its processes: ${kids.join('; ')}` : 'It has no process of its own running.'}`
   })
@@ -389,7 +403,7 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   const stands = now - (doing?.at ?? now) >= STANDS_MS
   if (doing?.state === 'failed' && stands) calls.push({ key: `failed:${s.id}:${doing.at}`, text: `It stopped on an error ${duration(now - doing.at)} ago (${doing.error ?? 'kind unknown'}) and has not carried on.` })
   // the record outlives the answer, but a conversation that has gone on since is waiting on nobody
-  if (doing?.state === 'needs' && stands && s.run && (was.mainAt ?? 0) <= doing.at + 10_000) calls.push({ key: `prompt:${s.id}:${doing.at}`, text: `It has waited ${duration(now - doing.at)} for you to approve something in its own window.` })
+  if (doing?.state === 'needs' && stands && boxOpen(s) && (was.mainAt ?? 0) <= doing.at + 10_000) calls.push({ key: `prompt:${s.id}:${doing.at}`, text: `It has waited ${duration(now - doing.at)} for you to approve or answer something in its own window.` })
   const ask = at.asks.find((a) => now - (Date.parse(a.at) || Number(a.at) || now) >= ASKED_MS)
   if (ask && running(s.run)) calls.push({ key: `ask:${s.run.state.id}:${ask.at}`, waits: true, phone: 'Work waits on your answer.', text: `Work waits on your answer: ${quoted(ask.text, 220)}` })
   return { trips, calls, hour, share, silent: silent || !!was.told.silent }
@@ -546,9 +560,10 @@ export function lookPart(was, s, at, hour, repo, now, first = false) {
   if (!(first || (was.workedAt ?? 0) > (was.partAt ?? 0) || n.done || n.landed || n.published || odd.length || unshown.length)) return ''
   if (unshown.length) was.stuck = [...(was.stuck ?? []), ...unshown].slice(-50)
   was.partAt = was.workedAt
-  const run = s.run ? `${s.run.state.sweep ? 'sweep' : 'build'} ${quoted(s.run.state.title ?? s.run.state.name, 80)}, ${at.stage}, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work. Records: ${s.run.dir}` : 'no LCW run'
+  const run = s.run ? `${s.run.state.sweep ? 'sweep' : 'build'} ${quoted(s.run.state.title ?? s.run.state.name, 80)}, ${at.stage}, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work. Records: ${s.run.dir}` : `no LCW run, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work`
   let pieces = []
   try { pieces = s.run ? openPieces(s.run, now) : [] } catch {}
+  const files = Object.keys(n.files ?? {}).length
   const stuck = marks.map((m) => quoted(m.text, 300))
   const share = hour.active ? hour.waiting / hour.active : 0
   return [
@@ -556,7 +571,7 @@ export function lookPart(was, s, at, hour, repo, now, first = false) {
     ...personLines(was, s, now),
     ...pieces.slice(0, 4).map((p) => `Open for ${((now - p.since) / HOUR).toFixed(1)} h: ${quoted(p.title, 160)}${p.failed ? `, failed its check ${p.failed} time${p.failed > 1 ? 's' : ''}` : ''}`),
     ...outsideLines(was, s, pieces, now),
-    `Since the last look: ${n.done} task${n.done === 1 ? '' : 's'} done, ${n.landed} landed, ${n.published} published.`,
+    `Since the last look: ${s.run ? `${n.done} task${n.done === 1 ? '' : 's'} done, ${n.landed} landed` : `${files} file${files === 1 ? '' : 's'} changed, ${n.commits ?? 0} commit${n.commits === 1 ? '' : 's'} made`}, ${n.published} published.`,
     odd.length && `Seen: ${odd.join('; ')}.`,
     stuck.length && `Stuck or old (the session is told itself, once it is idle): ${stuck.join(' ')}`,
     hour.active >= 60 && share >= 0.5 && `Waits: its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes)${hour.locked ? `, told ${hour.locked} times that another holds the lock` : ''}${hour.heads?.length ? `. Most often in: ${hour.heads.map(([h, times]) => `${quoted(h, 110)} (${times} times)`).join('; ')}` : ''}.`,
