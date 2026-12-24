@@ -84,7 +84,7 @@ Where work landed with no final checks (`lcw status` says which waves), the pull
 
 What the pull request covers follows the charter's choice:
 
-- **Stacked:** one for each wave, holding that wave's fixes only. Its first line, the one thing above What, says which pull request is to be merged first (the one it is based on, where there is one), that it is merged with a merge commit, and its branch deleted once merged so the next one retargets to the default branch.
+- **Stacked:** one for each wave, holding every fix it lands. Its first line, the one thing above What, says which pull request is to be merged first (the one it is based on, where there is one), that it is merged with a merge commit, and its branch deleted once merged so the next one retargets to the default branch.
 - **Merged as it goes:** one for each wave, holding that wave's fixes only.
 - **One at the end:** one for every wave that shipped.
 

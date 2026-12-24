@@ -55,6 +55,8 @@ One run can cover several waves that are ready together: a run on the last of th
 
 **The base** of the pull request is the branch of the last landed wave that has one, where that one is still unmerged (`gh pr view <number> --json state`), else the default branch.
 
+**Its list of fixes** covers all it lands: where a wave carries an earlier wave's work, its pull request lists those fixes too and says which came from that batch, as "from the earlier batch on <what it was about>", with no wave number.
+
 **A wave with no commits** is closed as stages/ship.md says there, with no take-in. The count that shows it has none holds only once every earlier wave has shipped: before that it counts their commits too. A wave whose work all landed with a later one, or whose pull request was merged by hand, prints 0 as well, and is not an empty one.
 
 **Where a push waits on the human's answer,** a later wave that carries commits of the held one is not pushed either until they answer: the push would publish them.
