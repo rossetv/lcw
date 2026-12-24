@@ -141,22 +141,24 @@ export function stallNudges(agents, nudged, now, stalledMs = TH.agentStalledAfte
 
 /**
  * Which agents the orchestrator is asked to look in on now: listed for longMs in one go and still at work, so not
- * held, not stalled and not waiting on an agent of its own. Each is named once, with why 'long'.
+ * held, not stalled and not waiting on an agent of its own. Each is named once, with why 'long'. While the work is
+ * still being agreed with the person (agreeing), that comes sooner, with why 'unseen': whatever takes long then is
+ * made before they have seen anything.
  * told: {id: 1} from the previous poll; the returned one holds only agents that are still listed.
  */
-export function longNudges(agents, told, longMs = TH.agentLongAfterMinutes * 6e4, stalledMs = TH.agentStalledAfterMinutes * 6e4) {
+export function longNudges(agents, told, agreeing = false, longMs = (agreeing ? TH.agentLongBeforeApprovalMinutes : TH.agentLongAfterMinutes) * 6e4, stalledMs = TH.agentStalledAfterMinutes * 6e4) {
   const due = []
   const next = {}
   for (const a of agents ?? []) {
     if (told?.[a.id]) next[a.id] = 1
-    else if (a.listedMs >= longMs && !a.held && !a.hasChild && !(a.quietMs >= stalledMs)) { next[a.id] = 1; due.push({ ...a, why: 'long' }) }
+    else if (a.listedMs >= longMs && !a.held && !a.hasChild && !(a.quietMs >= stalledMs)) { next[a.id] = 1; due.push({ ...a, why: agreeing ? 'unseen' : 'long' }) }
   }
   return { due, told: next }
 }
 
 /**
  * The prompt that tells the orchestrator about the agents due, a paragraph for each kind: stalled, held after
- * their report, long at work. Each says what to do, since the session's skill text may be older than this.
+ * their report, long at work, long at work before the person agreed to anything. Each says what to do, since the session's skill text may be older than this.
  * all is every live agent, to name a parent.
  */
 export function stallPrompt(due, all) {
@@ -166,14 +168,17 @@ export function stallPrompt(due, all) {
   }
   const mins = (ms) => Math.floor(ms / 6e4)
   const again = (a) => (a.times > 1 ? ', and this is the ' + (a.times === 2 ? 'second' : 'third and last') + ' time you are told' : '')
+  const worked = (a) => `${name(a)} has been at work for ${mins(a.listedMs)} minutes and has used ${tokenCount(a.tokens)} tokens`
   const kinds = [
     ['still', (a) => `${name(a)} has not moved for ${mins(a.quietMs)} minutes${again(a)}`, 'agents have stalled',
       // The notice waits for a turn to end, and the agent may have moved on by the time it is read.
       (n) => `If ${n === 1 ? 'it is' : 'they are'} still stalled, do not keep waiting. Act now as the lcw skill says under "When an agent stalls": ask it once what it is doing; if it has already been asked, or is going round in circles, stop it and give its work to a fresh agent.`],
     ['held', (a) => `${name(a)} gave its report ${mins(a.heldMs)} minutes ago and has not ended${again(a)}`, 'agents have reported and not ended',
       'Such an agent ended its turn with background work of its own still running, such as a command that never ended, and until that work ends it stays on LCW\'s card, though ListAgents may call it completed. Do not message it: a message would start it working again. If its report was complete, stop it now, TaskStop with its id, which ends that work too: its turn has ended, and it still needs this stop. If its report said it was waiting for that work, leave it: it will report again. You are told this once for each report.'],
-    ['long', (a) => `${name(a)} has been at work for ${mins(a.listedMs)} minutes and has used ${tokenCount(a.tokens)} tokens`, 'agents have been at work for a long time',
-      'This is a check, not a fault: long work may be going well, and then it carries on. First, whether it is moving or not, ask yourself whether the work still makes sense for what the person wants, or could be cut or done the crude way, holding it against their own words: an agent can make good progress on work nobody asked for. Then see whether it is getting somewhere from what it has produced so far, such as its commits and the files it has changed, without interrupting it. If it is, and the work makes sense, do nothing. Only if you cannot tell, ask it once where it has got to, SendMessage to its id, and tell it to carry on after it answers. If it is going round in circles, stop it, TaskStop with its id, and give its work to a fresh agent with what you learned. You are told this once.'],
+    ['long', worked, 'agents have been at work for a long time',
+      'This is a check, not a fault: long work may be going well, and then it carries on. First, whether it is moving or not, ask yourself whether the work still makes sense for what the person wants, or could be cut or done the crude way, holding it against their own words: an agent can make good progress on work nobody asked for. If it is drawing something for the person and they have seen none of it, show them now what there is. Then see whether it is getting somewhere from what it has produced so far, such as its commits and the files it has changed, without interrupting it. If it is, and the work makes sense, do nothing. Only if you cannot tell, ask it once where it has got to, SendMessage to its id, and tell it to carry on after it answers. If it is going round in circles, stop it, TaskStop with its id, and give its work to a fresh agent with what you learned. You are told this once.'],
+    ['unseen', worked, 'agents have been at work for a while, before the person agreed to anything',
+      'Has the person seen anything yet? If this work draws something for them, or prepares something to draw with, and they have not, show them now what there is, with a line on what is still rough, and let the rest wait for their answer. A first look is two or three key screens, the usual case and one path to click: it needs no copy of the product, no edge cases and no tests, so stop whatever is making those. If they have seen it and chose to have more, or the work is something else, ask yourself whether it still makes sense for what they want, or could be cut or done the crude way, and if it does, let it carry on. You are told this once.'],
   ]
   return kinds.flatMap(([why, one, many, act]) => {
     const of = due.filter((a) => (a.why ?? 'still') === why)

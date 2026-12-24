@@ -17,7 +17,7 @@ Then `lcw set health="agreeing the charter with you"`.
 
 As in Brainstorm, the human should not have to say twice what they already decided. Before your first question, run `lcw runs`. If it lists any run besides this one, launch a probe (Sonnet, medium) with their folders. It reads each run's brainstorm.md, spec.md, charter.md, parked.md and ledger.md, whichever it has, and reports, in under forty lines: what the human asked for and why; what they decided and turned down, in their own words where the record has them; what they said must never happen; what they plainly care about, run after run; and anything parked, limited or left unfinished that this sweep touches. With many runs, give it the five most recent and any whose title bears on this sweep.
 
-Tell the human in a line or two what you took from it. Play earlier decisions back as readings they can strike ("last time you kept the public API out of bounds; I am taking that to hold here") instead of asking again. If this sweep goes against one, say so and ask which stands. What the human says now wins. Write what you took under "From earlier runs" in charter.md, with each run's id.
+Tell the human in a line or two what you took from it. Play earlier decisions back as readings they can strike ("last time you kept the public API out of bounds; I am taking that to hold here") instead of asking again. If this sweep goes against one, say so and ask which stands. What the human says now wins. Carry over their words, not a rulebook or a method an earlier session built on them. Write what you took under "From earlier runs" in charter.md, with each run's id.
 
 ## Sizing up the work
 

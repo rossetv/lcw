@@ -6,7 +6,7 @@ user-invocable: false
 
 # Showing it
 
-A picture settles in a minute what a page of text leaves open. In the brainstorm the human approves the intent from what they see; in a README or a pull request they understand the change from it. So a picture has to be true, clear and good to look at. A rough picture gets a rough answer. Every picture is finished work: beautiful, exact, and with nothing off when the human looks closely. They judge the run by it.
+A picture settles in a minute what a page of text leaves open. In the brainstorm the human approves the intent from what they see; in a README or a pull request they understand the change from it. So a picture has to be true, clear and good to look at, with nothing off when the human looks closely. They judge the run by it. How much to draw is another matter: the first drawing of a design is small ("A first look comes first", below).
 
 ## When to show
 
@@ -14,7 +14,7 @@ Whenever the human would otherwise have to imagine it. Draw it before you ask th
 
 | The human is asking, or should be | Show |
 |---|---|
-| What will I see? A screen, a page, a message, a report, a status bar, terminal output | A mock, with real content, in every state that matters |
+| What will I see? A screen, a page, a message, a report, a status bar, terminal output | A mock, with real content: first in its usual state, then in those they still have to judge |
 | Can I try it? Buttons, inputs, menus, a flow to click through | A clickable local prototype, built from the product's own UI elements |
 | How does it work? Steps, states, who talks to whom, what happens when a step fails | A diagram |
 | Which way should it go? | The options side by side, drawn the same way, each with what it costs |
@@ -23,6 +23,19 @@ Whenever the human would otherwise have to imagine it. Draw it before you ask th
 One picture per question. Keep it and update it as the intent moves, so the human has one link and not five. A picture has to earn its place: do not draw what one sentence says as well.
 
 Who draws: in the brainstorm, the session that is talking with the human. For a document or the pull request, a worker draws from a brief that says exactly what the picture must show. A picture drawn with no such brief shows the wrong thing well. Probes can fetch the facts a picture needs.
+
+## A first look comes first
+
+The first mock or prototype of a design, new or redrawn, is there to settle the direction, and many a direction is changed or turned down. So draw little, and show it as soon as it is drawn:
+
+- **Two or three key screens at most** for each direction, in the usual case, at one size.
+- **One path to click**, start to end, through those screens. That is enough even where the design is about how many parts connect.
+- **Real parts.** Few screens, never ugly ones: the buttons, cards and type are the product's own, taken from its latest code for the screens being drawn. Copy, rebuild or prepare no other part of the product, not even as material to draw with.
+- **Nothing beyond that:** no edge cases, no other states or sizes, no test scripts. Look at your own render once, and tell the human in a line what is left out.
+
+Describing a direction in text is not showing it, and only the human approves one. One run built a clickable copy of a whole product and tested eleven journeys at two sizes before the human had seen anything. That took over two hours, and they turned the direction down at first sight.
+
+Once they like a direction, draw only what they still have to choose. The rest is said in words and built in the product, where the work is kept: a prototype never grows into a copy of the product.
 
 ## Where it goes
 
@@ -48,7 +61,7 @@ Before you write either kind, load the skills your client lists for designing ar
 
 **2. A local page, for a prototype, or when there are no artifact tools, or a publish has failed or been refused.**
 
-- For a prototype, build it from the product's real UI elements: its shared styles and parts such as buttons, inputs and cards where the repository has them, and wire the controls so they work, with states that change, menus that open and forms that take input. It is not a picture of controls; it is the controls.
+- For a prototype, build it from the product's real UI elements: its shared styles and parts such as buttons, inputs and cards where the repository has them, and wire the controls on the path the human will click, so that states change, menus open and forms take input. Those are not a picture of controls; they are the controls. Leave out what is off the path, or say in a line that it does nothing yet.
 - One HTML file with everything inside it, or for a prototype a folder with an index page and the styles, scripts and parts it reuses: nothing fetched from the network, so it opens anywhere.
 - Open it in the human's browser with the system's opener (`open` on macOS, `xdg-open` on Linux, `wslview`, or `explorer.exe` with the path from `wslpath -w`, on WSL, `start` on Windows) and give them the full path. Where nothing can open it, such as a remote session, give the path and say so.
 - Where the page is a fallback rather than a prototype, say why it is a local page, in a few words.
@@ -144,7 +157,7 @@ They sit on a GitHub page and a human judges the change from them, so they diffe
 These hold for every picture. For a local page they are all you have, so follow each one.
 
 - **Real content.** The project's real names, the words the product would really use, numbers that could be true. Never "Lorem ipsum" or "Item 1".
-- **Every state that matters.** Empty, usual, full, gone wrong, and the awkward one: the very long name, the narrow window.
+- **The states that matter.** In a first look, the usual one. In a pull request, a document, or a direction the human already likes, also those they have to judge: empty, full, gone wrong, and the awkward one, such as the very long name or the narrow window.
 - **Frame it.** A mock of a screen sits in a frame of its real shape and size (a browser window, a phone, a terminal, a sheet of paper), with a caption, on a quiet page. The human must see at a glance what is the product and what is your note about it.
 - **One idea per picture.** A title that says what it is, one line on what to look at, and nothing that does not serve the question. Label parts in the human's words, not the code's.
 - **Type.** One typeface for text, at most one more for headings, and a monospaced one only for code and terminals. A clear scale of a few sizes. Lines of text about 65 characters wide. For a local page use the system's fonts, which need no network.
