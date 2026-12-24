@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { faults, findBrowser } from '../../skills/visuals/picture.mjs'
+import { faults, findBrowser, loopLength } from '../../skills/visuals/picture.mjs'
 import { tmp } from './helpers.mjs'
 
 const roomy = { left: 40, right: 40 }
@@ -105,4 +105,24 @@ test('a label set into a border comes in with its box, never before it', { skip:
   const [box, label] = [/class="tint-blue marked"/, />new</].map((what) => [...svg.slice(0, svg.search(what)).matchAll(/<g class="play" style="([^"]+)"/g)].at(-1)[1])
   assert.equal(label, box)
   assert.equal(svg.match(/<g /g).length, svg.match(/<\/g>/g).length)
+})
+
+test('the loop of a picture is its longest animation, however the time is written', () => {
+  assert.equal(loopLength('<svg><style>.a{animation:k0 8.5s linear infinite}.b{animation-duration:12s}.c{animation:blink 900ms steps(1) infinite;animation-delay:-20s}</style></svg>'), 12)
+  assert.equal(loopLength('<svg><style>.a{animation:none}</style><text>30s</text></svg>'), 0)
+})
+
+test('a loop too long to sit through is said, and still builds', { skip: browserless }, () => {
+  const page = (late) => `<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); enter(${late}, () => node([24, 90, 200, 60], { title: 'x' })); finish(180, 'x')</script></body>`
+  const [slow, brisk] = [draw(page(14)), draw(page(3))]
+  assert.equal(slow.status, 0, slow.stderr)
+  assert.match(slow.stdout, /too long to sit through/)
+  assert.match(brisk.stdout, /Its loop takes/)
+  assert.doesNotMatch(brisk.stdout, /too long/)
+})
+
+test('a story holds a long caption until it can be read', { skip: browserless }, () => {
+  const page = (caption) => `<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); const at = [24, 90, 200, 60]; node(at, { title: 'x' }); story('${caption}', 'blue', [at]); finish(180, 'x')</script></body>`
+  const [short, long] = ['Two words', 'Fourteen words in one caption take a good while longer to read than two'].map((c) => loopLength(fs.readFileSync(draw(page(c)).file, 'utf8')))
+  assert.ok(long > short + 2, `${short} and ${long}`)
 })
