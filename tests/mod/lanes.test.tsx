@@ -195,6 +195,25 @@ test('a press on a wave folds its agents away and says how many it holds; a seco
   await band.unmount()
 })
 
+test('a press on the lane that waiting waves share lists them, and a second press puts them together again', async ($, on) => {
+  const w = engine(on, [])
+  const ship = (n: number) => ({ ...wave(n, 'Ship'), step: 'merging', waits: "GitHub's tests on #9" })
+  const sweep = JSON.parse(SWEEP)
+  w.files[RUN + '/state.json'] = JSON.stringify({ ...sweep, sweep: { ...sweep.sweep, waves: [ship(1), ship(2), wave(3, 'Build')] } })
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  const band = await $.ui.mount(BAND)
+  await w.advance(2100)
+  const waves = async () => [...new Set((await band.findAll({ type: 'Button' })).map((b: any) => b.key).filter((k: string | undefined) => k?.startsWith('wave:')))]
+  expect(await waves()).toEqual(['wave:3'])
+  await band.press({ key: "shared:GitHub's tests on #9" })
+  await w.advance(1100)
+  expect(await waves()).toEqual(['wave:1', 'wave:2', 'wave:3'])
+  await band.press({ key: "shared:GitHub's tests on #9" })
+  await w.advance(1100)
+  expect(await waves()).toEqual(['wave:3'])
+  await band.unmount()
+})
+
 test("with every wave folded the card still holds the agents, so Claude Code's own rows stay hidden", async ($, on) => {
   const w = engine(on, [agent('a1', 'Build the importer')])
   let hidden: unknown = 'not asked'

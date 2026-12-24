@@ -233,6 +233,23 @@ test('set waits records why a wave has no agent at work: on the wave named, in i
   assert.equal(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8').split('\n').length, lines)
 })
 
+test('set waits gives several waves one reason, each with a line in its own ledger and the time it began, kept while the reason stays', async () => {
+  const t = await twoOpen()
+  const at = (ms, ...more) => cli(['set', ...more], { ...t.o, env: { ...t.o.env, LCW_NOW: String(ms) } })
+  const first = await at(1e12, 'waits=the tests on GitHub', '--wave', '1, 2')
+  assert.equal(first.code, 0, first.out)
+  for (const n of [1, 2]) {
+    assert.deepEqual([t.wave(n).waits, t.wave(n).waitsAt], ['the tests on GitHub', 1e12])
+    assert.match(fs.readFileSync(`${t.dir}/waves/${n}/ledger.md`, 'utf8'), new RegExp(`wave ${n} waits: the tests on GitHub`))
+  }
+  await at(2e12, 'waits=the tests on GitHub', '--wave', '1')
+  await at(2e12, 'waits=the first wave to land', '--wave', '2')
+  assert.deepEqual([t.wave(1).waitsAt, t.wave(2).waitsAt], [1e12, 2e12])
+  // one wave that is not there, or a key only one wave can take, and nothing is recorded for any
+  for (const bad of [['waits=another reason', '--wave', '1,9'], ['plan.tasks=3', 'waits=another reason', '--wave', '1,2']]) assert.equal((await t.cli('set', ...bad)).code, 1, bad.join(' '))
+  assert.equal(t.wave(1).waits, 'the tests on GitHub')
+})
+
 test('what a wave waited for is over once work starts for it: a task that starts, a stage, a step or a review round takes the reason away', async () => {
   const two = await twoOpen()
   await two.cli('set', 'waits=the screens need the player files', '--wave', '2')
@@ -253,6 +270,25 @@ test('what a wave waited for is over once work starts for it: a task that starts
     assert.equal((await t.cli(...moves)).code, 0, moves.join(' '))
     assert.equal(waits(), undefined, moves.join(' '))
   }
+})
+
+test('a shipped wave held for its merge has left its old reason behind and can be given a new one, but no plan', async () => {
+  const t = await hunting()
+  await t.cli('set', 'sweep.prs=merged')
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  commit(t.wt, 'b.txt', 'one\n')
+  await t.cli('stage', 'Ship')
+  await t.cli('wave', 'step', 'final checks')
+  await t.cli('wave', 'step', 'merging')
+  const wave = () => t.state().sweep.waves[0]
+  await t.cli('set', 'waits=its pull request to open', '--wave', '1')
+  const r = await t.cli('wave', 'shipped', '--pr', '12')
+  assert.equal(r.code, 0, r.out)
+  assert.deepEqual([wave().status, wave().waits], ['shipped', undefined])
+  assert.equal((await t.cli('set', 'waits=the tests on GitHub', '--wave', '1')).code, 0)
+  assert.equal(wave().waits, 'the tests on GitHub')
+  assert.equal((await t.cli('set', 'plan.tasks=3', '--wave', '1')).code, 1)
 })
 
 test('set waits is refused in a sweep that is hunting, where no wave is open', async () => {

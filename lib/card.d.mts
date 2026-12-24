@@ -36,16 +36,22 @@ export interface OpenWave {
   folded?: boolean;
   /** Why the wave has no agent at work, as the orchestrator recorded it, else ''; and whether none is at work for it now. */
   waits?: string; sits?: boolean;
+  /** True for a wave that shares a lane with others waiting for the same thing, and while that lane is not opened. */
+  shared?: boolean; tucked?: boolean;
   /** True once it has had no agent at work for waveSitsAfterMinutes with no reason recorded: its lane says so. */
   idle?: boolean;
   /** Its figure while at work: tasks in Build, fixes in Review, the plan in Plan; null otherwise. */
   d: { k: 'tasks' | 'reqs' | 'plan'; [key: string]: unknown } | null;
-  /** How long it has stood at its stage. */
+  /** How long it has stood at its stage, or in Ship, with no agent at work, how long it has waited for what waits says. */
   since: string;
   /** Running tasks, passing fixes counted once at Ship (0 for a wave shipped already), and dropped fixes (0 likewise). */
   running: number; passing: number; dropped: number;
   /** Its pull request's number, else 0; and, while merging, the open wave before it that it lands after, else 0. */
   pr: number; after: number;
+}
+/** The one lane of several waves in Ship that wait for the same thing. */
+export interface SharedLane {
+  waves: OpenWave[]; reason: string; opened: boolean; stage: 'Ship'; step: string; waits: string; since: string; prs: number[];
 }
 export interface SweepView {
   /** Waves that have merged, and waves still queued. */
@@ -56,6 +62,8 @@ export interface SweepView {
   next: { n: number; fixes: number } | null;
   /** The open waves, in wave order: each has a lane while there is one. */
   open: OpenWave[];
+  /** The lanes as they are drawn: a wave's own, or one that several waiting waves share, followed by them once opened. */
+  lanes: (OpenWave | SharedLane)[];
   /** How long the sweep's hunt has stood at Hunt, else ''. */
   huntAge: string;
   /** Totals so far: fixed counts each open wave's passing fixes once it is in Ship, dropped its dropped fixes at once. */
@@ -102,8 +110,8 @@ export interface BuildInput {
   now?: number;
   /** The whole run's line from an outside check, shown under the health sentence. */
   longRun?: string | null;
-  /** folded: the waves whose agents the person folded away, by foldKey. */
-  ui?: { expanded?: Record<string, boolean>; moreOpen?: boolean; folded?: Record<string, boolean> };
+  /** folded: the waves whose agents the person folded away, by foldKey; opened: the shared lanes they opened, by sharedKey. */
+  ui?: { expanded?: Record<string, boolean>; moreOpen?: boolean; folded?: Record<string, boolean>; opened?: Record<string, boolean> };
   /** The mod's record of the waves with no agent at work, for the run it names: since when, by wave number. */
   sat?: { run?: string; waves?: Record<string, { since: number }> } | null;
 }
@@ -115,6 +123,8 @@ export function cloudAgents(state: Record<string, any> | null | undefined, now: 
 export function foldKey(runId: string | undefined, wave: number): string;
 /** The name a folded hunt round's lane is kept under in ui.folded. */
 export function roundFoldKey(runId: string | undefined, round: number): string;
+/** The name an opened shared lane is kept under in ui.opened. */
+export function sharedKey(runId: string | undefined, reason: string): string;
 export interface WeekFigures { shareBefore: number; weekAtStart: number | null; weekResetsAt: string | null; weekUsed: number | null }
 /** The run's week figures for this reading: a week that has ended since weekResetsAt is folded into shareBefore. */
 export function weekOf(state: Record<string, any>, week?: { percentUsed?: number; resetsAt?: string | null } | null): WeekFigures;

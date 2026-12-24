@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildView, foldKey, roundFoldKey, renderCard, weekOf, weekShare } from '../../lib/card.mjs';
+import { buildView, foldKey, roundFoldKey, sharedKey, renderCard, weekOf, weekShare } from '../../lib/card.mjs';
 import { renderStatusRows } from '../../lib/status.mjs';
 import { toPlain, toAnsi } from '../../lib/paint.mjs';
 import { glyphs as G, hex } from '../../lib/theme.mjs';
@@ -866,8 +866,8 @@ test('a wave closing its review says closures, with its track still in Review', 
   assert.match(lane, / {2}▰{8} {2}▱{6} {4}closures +34m$/);
 });
 
-test('a wave at Ship says merging once its checks passed, and that its final checks are next before they start', () => {
-  assert.match(laneOf(laneRows(withWave1({ stage: 'Ship', step: 'merging' })), 1), /▰{6} {4}merging +34m$/);
+test('a wave at Ship says it is waiting to merge once its checks passed, and that its final checks are next before they start', () => {
+  assert.match(laneOf(laneRows(withWave1({ stage: 'Ship', step: 'merging' })), 1), /▰{6} {4}waiting to merge +34m$/);
   assert.match(laneOf(laneRows(withWave1({ stage: 'Ship', step: null })), 1), /▰{6} {4}final checks next +34m$/);
 });
 
@@ -895,7 +895,7 @@ test('a built wave with parked and dropped tasks reads finished and still names 
 test('a wave shipped and waiting on its merge keeps its lane at Ship while the charter merges as it goes', () => {
   const held = { status: 'shipped', merged: false, pr: 41, stage: 'Review', step: null };
   const rows = laneRows(withWave1(held, { prs: 'merged' }));
-  assert.match(laneOf(rows, 1), /▰{6} {4}merging/);
+  assert.match(laneOf(rows, 1), /▰{6} {4}waiting to merge/);
   assert.match(headOf(rows), /Ship {4}▰▰▱ {2}1 queued/);
   // With stacked pull requests it has merged, and no lane stands for it.
   const stacked = laneRows(withWave1(held, { prs: 'stacked' }));
@@ -978,7 +978,7 @@ test('a hunt round beside open waves has its lane before any area is recorded', 
 
 test('a wave whose stage has no start time draws no clock', () => {
   const held = { status: 'shipped', merged: false, pr: 41, stage: 'Review', step: null, stageSince: undefined };
-  assert.match(laneOf(laneRows(withWave1(held, { prs: 'merged' })), 1), /▰{6} {4}merging #41$/);
+  assert.match(laneOf(laneRows(withWave1(held, { prs: 'merged' })), 1), /▰{6} {4}waiting to merge #41$/);
 });
 
 test("a sweep's waves row keeps to 24 cells however many waves are queued", () => {
@@ -1103,7 +1103,7 @@ test("the lanes' heading keeps its wave cells to the room left, so none is cut w
     const rows = laneRows({ state, now: NOW }, width);
     assert.match(headOf(rows), /^ {2}waves {3}✓ Plan {2}✓ Build {2}✓ Review {2}› Ship {4}▰+▱+ {2}1 done · 20 queued(?: +…)?$/, width + ': ' + rows.join('\n'));
     assert.equal(headOf(rows).length, width);
-    assert.match(laneOf(rows, 2), / {4}merging +10m$/);
+    assert.match(laneOf(rows, 2), / {4}waiting to merge +10m$/);
   }
 });
 
@@ -1761,17 +1761,52 @@ test('the bar of a progress row never grows as the card gets narrower', () => {
   }
 });
 
-test('a merging wave names its pull request, and no earlier wave to wait for, since waves land in any order', () => {
-  const i = inputsOf('25-lanes-review-and-build');
-  const [w1, w2, w3] = i.state.sweep.waves;
-  i.state.sweep.waves = [{ ...w1, status: 'shipped', merged: false, pr: 41 }, { ...w2, stage: 'Ship', step: 'merging' }, w3];
-  const rows = laneRows(i);
-  assert.match(laneOf(rows, 1), /▰{6} {4}merging #41 +34m$/);
-  assert.match(laneOf(rows, 2), /▰{6} {4}merging +22m$/, 'merged as it goes, it waits for no other wave');
-  const stacked = structuredClone(i);
-  stacked.state.sweep.prs = 'stacked';
-  Object.assign(stacked.state.sweep.waves[0], { status: 'running', stage: 'Ship', step: 'merging' });
-  assert.match(laneOf(laneRows(stacked), 2), /▰{6} {4}merging +22m$/);
+test('a wave waiting to merge names its pull request', () => {
+  const i = withWave1({ status: 'shipped', merged: false, pr: 41 }, { prs: 'merged' });
+  assert.match(laneOf(laneRows(i), 1), /▰{6} {4}waiting to merge #41 +34m$/);
+});
+
+// Three waves in Ship with a fourth being built, all with no agent at work; each wave takes what is given for it.
+const inShip = (patches = [], agents = [], ui = undefined) => {
+  const ship = (n) => ({ n, status: 'running', stage: 'Ship', step: 'merging', stageSince: NOW - n * 6e5, requirements: [], tasks: [], ...patches[n - 1] });
+  const waves = [ship(1), ship(2), ship(3), { n: 4, status: 'running', stage: 'Build', stageSince: NOW - 6e4, requirements: [], tasks: [{ id: 'T1', title: 'a', status: 'todo' }] }];
+  return { now: NOW, agents, ui, state: { id: 'r1', name: 'sweep-x', shape: 'sweep', stage: 'Build', status: 'running', createdAt: NOW - 3e6, stageSince: NOW - 1e6, sweep: { round: 1, prs: 'merged', waves } } };
+};
+const lanesOf = (i, width) => laneRows(i, width).slice(2).map(l => l.replace(/ {2,}/g, '  ').replace(/[▰▱]+ */g, ''));
+const TESTS = "GitHub's tests on #649";
+
+test('waves in Ship that wait for the same thing share one lane, with the reason once and the clock of the wait', () => {
+  const waits = { waits: TESTS, waitsAt: NOW - 18 * 6e4 };
+  assert.deepEqual(lanesOf(inShip([waits, { ...waits, step: 'final checks' }, waits])).slice(1),
+    ['▸ 3 waves  waiting to merge  18m', '  waits: ' + TESTS, '▾ wave 4  0 of 1 tasks done  1m']);
+  // with no reason recorded there is nothing to tell them apart either, and the lane still names their pull requests
+  assert.deepEqual(lanesOf(inShip([{ status: 'shipped', pr: 41 }, {}, { status: 'shipped', pr: 43 }])).slice(1),
+    ['▸ 3 waves  waiting to merge #41 #43  30m', '▾ wave 4  0 of 1 tasks done  1m']);
+  assert.match(laneRows(inShip([waits, waits, waits]), 35).join('\n'), /^3 waves .*to merge$/m);
+});
+
+test('a wave that waits for something else, waits on the person or has an agent at work keeps a lane of its own', () => {
+  const names = i => lanesOf(i).filter(l => /^[▾▸]/.test(l)).map(l => l.split('  ')[0].slice(2));
+  const waits = { waits: TESTS };
+  assert.deepEqual(names(inShip([waits, { waits: 'the first one to land' }, waits])), ['2 waves', 'wave 2', 'wave 4']);
+  assert.deepEqual(names(inShip([waits, { ...waits, waiting: true }, waits])), ['2 waves', 'wave 2', 'wave 4']);
+  const at = [{ id: 'a', description: 'Draw the pictures', status: 'running', tokens: 1, startTime: NOW, wave: 3 }];
+  assert.deepEqual(names(inShip([waits, waits, waits], at)), ['2 waves', 'wave 3', 'wave 4']);
+  assert.deepEqual(names(inShip([waits, { waits: 'the first one to land' }, {}])), ['wave 1', 'wave 2', 'wave 3', 'wave 4']);
+});
+
+test('a shared lane is a button that opens to the waves it holds, with the reason said once, and their agents are out of sight till then', () => {
+  const waits = { waits: TESTS }, reported = [{ id: 'a', description: 'Run the checks', status: 'running', held: true, tokens: 1, startTime: NOW, wave: 2 }];
+  const shut = inShip([waits, waits, waits], reported);
+  assert.doesNotMatch(laneRows(shut).join('\n'), /Run the checks/);
+  assert.match(laneRows(shut).find(l => l.startsWith('▸ 3 waves')), / 1 agent +\S+$/);
+  assert.ok(renderCard(buildView(shut), { width: 115 }).flat().some(s => s.id === 'shared:' + TESTS));
+  // with only agents out of sight, a card with no row to spare keeps the run's words whole
+  shut.state.health = 'Three clean-ups are in their last test run on GitHub, then they go live together, and after them comes the database clean-up.';
+  const free = laneRows(shut);
+  assert.deepEqual(strip(toAnsi(renderCard(buildView(shut), { width: 115, maxRows: free.length }), 'dark', 115)).split('\n').map(l => l.trimEnd()), free);
+  const open = laneRows(inShip([waits, waits, waits], reported, { opened: { [sharedKey('r1', TESTS)]: true } })).slice(3);
+  assert.deepEqual(open.map(l => l.match(/^(?:[▾▸] )?\w+ \w+|^ +\S+ \w+/)[0]), ['▾ 3 waves', '  waits: GitHub', '▾ wave 1', '▾ wave 2', '  → Run', '▾ wave 3', '▾ wave 4']);
 });
 
 test("an early hunt round says so beside its name at every width the lanes are drawn, and why where there is room", () => {
