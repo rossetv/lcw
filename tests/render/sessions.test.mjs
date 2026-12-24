@@ -99,22 +99,6 @@ test('a group with nothing in it is left out, and alone it says no other session
   ])
 })
 
-test('over the row limit quiet ones go first, then whole entries from the bottom of At work, and a waiting one stays', () => {
-  const lines = [
-    line('w', 'Waiting', 'waits', { words: 'a' }),
-    ...[1, 2, 3].map((n) => line(`a${n}`, `Worker ${n}`, 'work', { words: 'b' })),
-    ...[1, 2, 3, 4].map((n) => line(`q${n}`, `A quiet session ${n}`, 'quiet')),
-  ]
-  const whole = draw(lines).length
-  const less = text(draw(lines, {}, COLS, whole - 1))
-  assert.equal(less.filter((r) => r.includes('Worker')).length, 3)
-  assert.match(less.join('\n'), /and [1-4] more/)
-
-  const tight = text(draw(lines, {}, COLS, 14))
-  assert.equal(tight.length <= 14, true)
-  assert.match(tight.join('\n'), /Waiting[\s\S]*Worker 1\n  “b”\n  and 2 more[\s\S]*and 4 more/)
-})
-
 test('no row passes the width, with wide characters and long text everywhere', () => {
   const long = '漢字の長い文章です '.repeat(12)
   const lines = ['waits', 'work', 'quiet'].map((state) => line(state, long, state, {
@@ -122,8 +106,10 @@ test('no row passes the width, with wide characters and long text everywhere', (
     files: { list: [long, long], more: 3 }, agents: 12, shells: 4, run: { stage: 'Brainstorm', progress: '10 of 12' }, landing: true,
   }))
   for (const cols of [40, 68, 120]) {
-    const rows = draw(lines, { goals: [{ ...GOAL, title: long, members: [long, long] }] }, cols)
-    assert.equal(Math.max(...rows.map((r) => r.reduce((n, s) => n + len(s.t), 0))) <= cols, true, `at ${cols}`)
+    for (const max of [Infinity, 9]) {
+      const rows = draw(lines, { goals: [{ ...GOAL, title: long, members: [long, long] }] }, cols, max)
+      assert.equal(Math.max(...rows.map((r) => r.reduce((n, s) => n + len(s.t), 0))) <= cols, true, `at ${cols} by ${max}`)
+    }
   }
 })
 
@@ -142,13 +128,58 @@ test('a session that waits with nothing known of what it asks says only that it 
   }
 })
 
+// One waits, six are at work (Kit did something longest ago, then Ada, Noor, ...) and two are quiet, on two goals.
+const worker = (id, name, minute, more = {}) => line(id, name, 'work', {
+  since: at(14, minute), words: `${name} was asked to tidy the whole of the thing`, own: { on: `${name} is on its part`, at: NOW },
+  files: { list: [`src/${id}.js`], more: 0 }, ...more,
+})
+const NINE = [
+  line('pia', 'Pia', 'waits', { since: at(14, 2), words: 'let people pay later', asks: { kind: 'question', text: 'which date?' } }),
+  worker('luke', 'Luke', 25), worker('ada', 'Ada', 5, { run: { stage: 'Build', progress: '4 of 9' }, agents: 2 }),
+  worker('kit', 'Kit', 1), worker('noor', 'Noor', 10), worker('tom', 'Tom', 15), worker('eve', 'Eve', 20),
+  line('omar', 'Omar', 'quiet'), line('wen', 'Wen', 'quiet'),
+]
+const TWO = [GOAL, { ...GOAL, title: 'faster imports', members: ['Kit', 'Noor'], speaker: 'Kit' }]
+const nine = (maxRows) => text(draw(NINE, { goals: TWO }, COLS, maxRows))
+const NAMES = NINE.map((l) => l.name)
+const named = (rows) => NAMES.filter((n) => new RegExp(`\\b${n}\\b`).test(rows.filter((r) => !r.startsWith('On one goal')).join('\n')))
+
+test('a list taller than the pane gets shorter before any session is counted away', () => {
+  assert.equal(nine().length, 48)
+  for (const max of [48, 36, 24, 14]) {
+    const rows = nine(max)
+    assert.equal(rows.length <= max, true, `${rows.length} rows of ${max}`)
+    assert.deepEqual(named(rows), NAMES, `at ${max}`)
+    assert.doesNotMatch(rows.join('\n'), /\d more/, `at ${max}`)
+    assert.match(rows.join('\n'), /Pia[^]*which date\?/, `at ${max}`)
+  }
+  assert.deepEqual(nine(48), nine())
+})
+
+test('older announcements go first, then all of them, then changed files of those longest still', () => {
+  const lost = (max) => nine().filter((r) => !nine(max).includes(r))
+  assert.deepEqual(lost(46), ['  13:55  The old login stays until the phone app is out.', '  13:55  The old login stays until the phone app is out.'])
+  assert.equal(nine(43).some((r) => r.includes('14:20')), false)
+  assert.equal(nine(43).includes('  kit.js'), false)
+  assert.equal(nine(43).includes('  ada.js'), true)
+})
+
+test('the person\'s words go from the sessions longest still, leaving one row with the stage or the start of the words', () => {
+  const rows = nine(30)
+  assert.equal(rows.includes('  Ada  LCW · Build, 4 of 9  2 agents'), true)
+  assert.match(rows.join('\n'), /\n  Kit  “Kit was asked/)
+  assert.equal(rows.includes('  “Luke was asked to tidy the whole of the thing”'), true)
+})
+
+test('only when one row for each does not fit are sessions counted away, no more than the room needs', () => {
+  const rows = nine(12)
+  assert.equal(rows.length, 12)
+  assert.match(rows.join('\n'), /Pia[^]*and \d more/)
+  assert.equal(rows.some((r) => r.includes('Omar') && r.includes('Wen')), true)
+})
+
 test('in a pane of few rows a waiting session is still named', () => {
-  const lines = [
-    line('w', 'Waiting', 'waits', { words: 'a' }),
-    ...[1, 2, 3].map((n) => line(`a${n}`, `Worker ${n}`, 'work', { words: 'b' })),
-    line('q', 'A quiet session', 'quiet'),
-  ]
-  const rows = text(draw(lines, {}, COLS, 9))
-  assert.equal(rows.length, 9)
-  assert.match(rows.join('\n'), /Waits on you\n  Waiting/)
+  const rows = nine(4)
+  assert.equal(rows.length, 4)
+  assert.match(rows.join('\n'), /Waits on you\n  Pia/)
 })
