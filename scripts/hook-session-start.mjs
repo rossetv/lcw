@@ -240,8 +240,8 @@ try {
         : byYou ? `The user paused it, so it stays paused until they say carry on: do not resume it yourself. Load the lcw:lcw skill when they do. ${elsewhere}`
           : `Load the lcw:lcw skill. It resumes only when a current reading permits work or the user raises the mark: check "${cli} usage"; if it still says at the mark, the run stays paused and you end your turn. Otherwise run "${cli} resume" and carry on. ${elsewhere}`,
     ]
-    if (over(told()) > 0) waves = wavesLine(false) // `lcw status` prints the paths too
     scopes = cut(scopes, over(told())) // given up first: the run's own waves and next step matter more
+    if (over(told()) > 0) waves = wavesLine(false) // `lcw status` prints the paths too
     waves = cut(waves, over(told()))
     next = cut(next, over(told()))
     lines.push(...told())
