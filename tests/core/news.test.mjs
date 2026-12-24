@@ -311,7 +311,7 @@ test('the 60th changed file of another session is told at an edit and at a messa
   assert.match(all, /changed f68\.txt too/)
 })
 
-test('an edit asks git about that file alone, never about the session\'s own, and lists processes once', async () => {
+test('an edit asks git about that file alone, never about the session\'s own, and lists processes at most once', async () => {
   const m = machine()
   const calls = counted(m)
   const repo = makeRepo()
@@ -322,7 +322,8 @@ test('an edit asks git about that file alone, never about the session\'s own, an
   await start(m, 'mine', tree)
 
   const made = await calls.during(() => step(m, 'mine', tree, 'a.txt'))
-  assert.equal(made.filter((l) => l.startsWith('ps ')).length, 1, made.join('\n'))
+  // Linux reads the processes from /proc
+  assert.equal(made.filter((l) => l.startsWith('ps ')).length, process.platform === 'linux' ? 0 : 1, made.join('\n'))
   const asked = made.filter((l) => l.startsWith('git '))
   assert.ok(asked.length <= 1 + 2 * 3, asked.join('\n'))
   assert.deepEqual(asked.filter((l) => l.startsWith(`git ${tree} `)), [])
