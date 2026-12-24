@@ -1986,3 +1986,16 @@ test('lanes too tight for the heading to keep its stages keep its counts and tot
     assert.ok(rows.every(l => cols(l) <= width), width + '\n' + rows.join('\n'));
   }
 });
+
+test('the line for a long run stands on its own row under the health sentence, quiet, and only when there is one', () => {
+  const i = inputsOf('RunningA');
+  const line = 'Day 3: good work, two pieces left.';
+  const card = (extra, health = 'on track') => renderCard(buildView({ ...i, state: { ...i.state, health }, ...extra }), { width: 100 });
+  const rows = (...a) => toPlain(card(...a)).split('\n').map(l => l.split('   ||   ')[0]);
+  const said = rows({ longRun: line });
+  assert.deepEqual(said.slice(1, 3), ['● on track', '  ' + line]);
+  assert.equal(said.length, rows({}).length + 1, 'nothing when there is none');
+  assert.equal(card({ longRun: line }).flat().find(s => s.t.includes(line)).c, 'dim');
+  const two = rows({ longRun: line }, 'The importer is built, but its review found the progress bar wrong on nine points, which are being fixed now.');
+  assert.equal(two[3].trim(), line, 'under a sentence that takes two rows');
+});

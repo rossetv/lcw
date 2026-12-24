@@ -4,6 +4,8 @@ The draft pull request is what the human comes back to, so you write its text yo
 
 `lcw set health="opening the draft pull request"`, or `health="leaving the branch for your review"` when there is no GitHub remote. The review has run the tests. Check with `git -C <worktree> status` that everything is committed and the worktree is clean; if it is not, launch a worker to sort it out.
 
+Where the change is to a product that is running for the person, each main thing they asked for is used for real before the work is called done: the way they would, on things the run itself added, ahead of any rare case. Tell them how many of how many were. Never where using it would pay for something or write to somebody: name those to them instead. Never deploy or merge for this: where the change is not live, use it in a local copy, without their data or accounts, and tell them which were used there and which were not tried in the live product.
+
 ## The text
 
 Load the `lcw:pull-request` skill with the Skill tool and write the pull request as it says, from the brainstorm, the spec and the ledger: What, Why, How and Scope, in that order, each short, What and How each with its picture, then Check, only when a decision is risky or one they might regret, as the skill says. The worker drawing the pictures was launched as the review ended (stages/review.md). Unless the ledger says they are ready, wait for its report; launch one now only if the ledger names none, or the one it names is gone.

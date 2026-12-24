@@ -51,3 +51,5 @@ export const N = { ...base, cleanup: {
 // A sweep's Charter, waiting for the one approval.
 export const P = { ...base, run: { id: '20241121-backlog-sweep', title: 'backlog-sweep', stage: 'Charter', status: 'with-you', shape: 'sweep', asks: [],
   approval: { go: ['Go'], meaning: 'starts the hunt', at: at(21, 15, 50) } } }
+export const Q = { ...base, run, saidTwice: { id: 'P4', text: 'Stop building questions. They told you to block the release and download another, not to ask them.' } }
+export const R = { ...base, run: { ...run, shape: 'sweep' }, offer: { reason: 'long', shape: 'sweep', runs: 1, canOpen: true } }

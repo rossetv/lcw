@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { tmp, fakeClaude } from './helpers.mjs'
-import { peers } from '../../scripts/lib/peers.mjs'
+import { peers, roomHint } from '../../scripts/lib/peers.mjs'
 
 const lcwHome = tmp('home')
 const claudeDir = tmp('claude')
@@ -139,17 +139,78 @@ test('quotes a session name and a title, cut short, so neither reads as LCW\'s o
   fs.rmSync(`${claudeDir}/sessions/${live[2].pid}.json`)
 })
 
-test('leaves out a run whose session record is older than the process that now holds its pid', () => {
-  session('abandoned', live[1].pid)
-  const anHourAgo = new Date(Date.now() - 3600_000)
-  fs.utimesSync(`${lcwHome}/sessions/abandoned.json`, anHourAgo, anHourAgo)
+test('leaves out a run whose session record is of an earlier process that had the same pid', () => {
+  fs.writeFileSync(`${lcwHome}/sessions/abandoned.json`, JSON.stringify({ claudePid: live[1].pid, claudeStart: 'Mon Jan  1 00:00:00 2001' }))
   const { run } = repo(['left', { driver: 'abandoned' }])
   assert.equal(ask(run), '')
 })
 
-test('at the start of a run only points to planning, and at planning asks for no second message', () => {
+test('at the start of a run only points to planning, and at planning limits no messages between sessions', () => {
   const { run } = repo(['tidy', { driver: 'other' }])
   assert.match(ask(run, 'start'), /look (at them )?again (at|when you) plan/i)
-  assert.doesNotMatch(ask(run, 'start'), /write to that session/)
-  assert.match(ask(run), /write to that session now, unless your ledger already holds a message or an agreement about it/)
+  assert.doesNotMatch(ask(run, 'start'), /talk it over/)
+  assert.match(ask(run), /talk it over with that session for as long as each message brings something new/)
+  for (const moment of ['start', 'plan', 'landed']) assert.doesNotMatch(ask(run, moment), /one message|already holds a message|\bonce\b/)
+})
+
+const scope = (area) => ({ area, folders: [], since: '2026-03-04T09:30:00.000Z', with: [] })
+
+test('gives each open session\'s area on its own line, or that it has not said, and says to state one\'s own', () => {
+  const { run } = repo(['tidy', { driver: 'other', scope: scope('Exports') }], ['bugs', { driver: 'third' }])
+  const out = ask(run)
+  assert.match(out, /"tidy", .*Its area: "Exports", since 2026-03-04 09:30 UTC\./)
+  assert.match(out, /"bugs", .*It has not said its area\./)
+  assert.equal(out.match(/Exports/g).length, 1)
+  assert.match(out, /lcw scope "<area>"/)
+})
+
+test('keeps showing the area of an open run no session is at, but not that of a finished one', () => {
+  const { run } = repo(
+    ['closed', { driver: 'gone', status: 'paused', scope: scope('Billing') }],
+    ['done', { driver: 'other', status: 'finished', scope: scope('Mail') }],
+    ['quiet', { driver: null }],
+  )
+  const out = ask(run, 'start')
+  assert.match(out, /"closed", paused, no session at it now\. Its area: "Billing"/)
+  assert.doesNotMatch(out, /Mail|quiet|at work here/)
+  assert.match(out, /lcw scope "<area>"/)
+})
+
+const tasks = (todo, running = 0) => [...Array(todo).fill('todo'), ...Array(running).fill('running'), 'done'].map((status, i) => ({ id: `T${i}`, status }))
+const waves = (running, queued) => ({ waves: [...Array(running).fill('running'), ...Array(queued).fill('queued'), 'shipped'].map((status, i) => ({ n: i + 1, status, stage: 'Build' })) })
+const NOON = Date.parse('2026-03-04T12:00:00Z')
+const hint = (run, mine, now = NOON) => {
+  run.state = { ...run.state, ...mine }
+  return roomHint({ run, sessionId: 'me', now })
+}
+
+test('says who has room when this run has at least three and another at most half as much, the least busy first, two at most', () => {
+  const { run } = repo(
+    ['half', { driver: 'other', tasks: tasks(2, 1) }],
+    ['idle', { driver: 'third', sweep: waves(1, 0) }],
+  )
+  const said = hint(run, { tasks: tasks(4, 2) })
+  assert.match(said, /^.+ has 1 wave open and none queued; "Quiet otter" has 1 task at work and 2 to come\. Offer what you cannot start soon \(Colleagues, in the skill\); if nobody has room, carry on\.$/)
+  assert.equal(said.split('\n').length, 1)
+})
+
+test('offers no room that is not there: a gone session, a paused or marked run, one nearly as busy, or too little here', () => {
+  const { run } = repo(
+    ['gone', { driver: 'gone' }],
+    ['held', { driver: 'other', status: 'paused' }],
+    ['marked', { driver: 'third', status: 'paused', pausedReason: 'mark' }],
+  )
+  assert.equal(hint(run, { tasks: tasks(6) }), '')
+  const near = repo(['near', { driver: 'other', tasks: tasks(3) }])
+  assert.equal(hint(near.run, { tasks: tasks(5) }), '')
+  const free = repo(['free', { driver: 'other' }])
+  assert.equal(hint(free.run, { tasks: tasks(2) }), '')
+  assert.notEqual(hint(free.run, { tasks: tasks(3) }), '')
+})
+
+test('says it at most once in half an hour', () => {
+  const { run } = repo(['free', { driver: 'other' }])
+  assert.notEqual(hint(run, { sweep: waves(1, 2) }), '')
+  assert.equal(hint(run, {}, NOON + 29 * 60000), '')
+  assert.notEqual(hint(run, {}, NOON + 30 * 60000), '')
 })

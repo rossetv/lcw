@@ -68,7 +68,7 @@ export interface View {
   /** The colour of the frame: 'needsYou' with open asks, 'caution' paused, 'ok' finished, else 'hairline'. */
   frame: 'needsYou' | 'caution' | 'ok' | 'hairline';
   /** share is a percent of the week, or on pay-per-token billing of the weekly cap (it colours the row); runUsd, when not null, is what the row says: "≈ $86 this run". */
-  health: string; share: number | null; runUsd: number | null; mark: number | null;
+  health: string; longRun: string; share: number | null; runUsd: number | null; mark: number | null;
   /** The week's figure, and how many times the run went past a rule of LCW's process with --bypass (state.bypasses). */
   used: number; bypasses: number;
   /** Pay-per-token billing, else null: the mark and the "run up to" figure as text, and when a paused run tries again ("08:00", or '' when unknown). */
@@ -96,6 +96,8 @@ export interface BuildInput {
   quota?: import('./quota.mjs').QuotaView | null;
   money?: Money | null;
   now?: number;
+  /** The whole run's line from an outside check, shown under the health sentence. */
+  longRun?: string | null;
   /** folded: the waves whose agents the person folded away, by foldKey. */
   ui?: { expanded?: Record<string, boolean>; moreOpen?: boolean; folded?: Record<string, boolean> };
   /** The mod's record of the waves with no agent at work, for the run it names: since when, by wave number. */

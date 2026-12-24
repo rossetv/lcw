@@ -21,3 +21,7 @@ test('after a tool call a shell gate starts Node only when something is to be to
   assert.deepEqual(scripts('PostToolUse', '*'), ['hook-limit.mjs'])
   assert.deepEqual(hooks.PostToolUseFailure.flatMap((group) => group.hooks.map((h) => h.command)), ['node "${CLAUDE_PLUGIN_ROOT}/scripts/hook-activity.mjs"'])
 })
+
+test('the person\'s words come back by a hook of their own, only after a compaction', () => {
+  assert.deepEqual(scripts('SessionStart', 'compact'), ['hook-words.mjs'])
+})

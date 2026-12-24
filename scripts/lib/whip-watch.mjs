@@ -7,12 +7,17 @@ import { execFileSync } from 'node:child_process'
 import { activityFile } from '../../lib/key.mjs'
 import { isOpenWave } from '../../lib/banner.mjs'
 import { duration } from '../../lib/format.mjs'
+import { saidTwice } from '../../lib/outside.mjs'
+import { holding } from '../../lib/stuck.mjs'
 import { newCommits, wrongPublished } from './leaks.mjs'
+import { placeOf } from './outside.mjs'
+import { openPieces, scrub, sweepWords } from './outside-file.mjs'
 import { open } from './runs.mjs'
+import { areaSaid } from './scopes.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { claudeStarts, liveSessions, owners, processes, runFolders } from './share.mjs'
-import { home, mainCheckout, readJson } from './store.mjs'
-import { added, bare, claudeSaid, commandsOf, personSaid, resultsOf, waits } from './transcript.mjs'
+import { home, mainCheckout, readJson, readText } from './store.mjs'
+import { added, bare, commandsOf, eachLine, eachSaid, matcher, resultsOf, saidIn, saidOn, waits } from './transcript.mjs'
 
 const MIN = 60_000
 const HOUR = 60 * MIN
@@ -21,6 +26,10 @@ const GONE_MS = 10 * MIN
 const STANDS_MS = 15 * MIN // a failed session, or one at a permission prompt
 const ASKED_MS = 30 * MIN
 const BUCKET_MS = 10 * MIN
+const UNREAD_MS = 2 * HOUR // of work with no outside reading
+const SHARED_MS = 4 * HOUR // how long a changed file counts as being worked on, and a session as at work
+const TAIL = 4 * 1024 * 1024 // of a conversation, read at first sight for what was changed before the Whip saw it
+const MOST = 8 * 1024 * 1024 // of what it has added since the last look, the part read in full
 
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
@@ -29,6 +38,19 @@ export const quoted = (text, most = 200) => {
   const all = [...String(text).replace(/[\s\p{Cc}]+/gu, ' ').replaceAll('"', "'").trim()]
   return `"${all.length > most ? `${all.slice(0, most - 1).join('')}…` : all.join('')}"`
 }
+
+/** A long text as its beginning and its end, saying how much is left out between them. */
+export function bothEnds(text, most) {
+  const all = [...String(text)]
+  if (all.length <= most) return String(text)
+  const head = Math.ceil(most / 2)
+  return `${all.slice(0, head).join('')} [... ${all.length - most} characters left out ...] ${all.slice(head - most).join('')}`
+}
+
+// characters of one message in the look: the person's latest to a session, and any other of theirs
+const LATEST = 10_000
+const SAID = 4000
+const theirs = (text, most = SAID) => quoted(bothEnds(text, most), Infinity)
 
 function transcriptOf(ids) {
   let best = null
@@ -46,11 +68,10 @@ function transcriptOf(ids) {
 
 /** The other open sessions: [{ id, pid, name, file, run }], and the machine's processes they were found in; null when those could not be listed. */
 export function others(me) {
-  const listed = Date.now()
   let procs = []
   // nobody waits for the look, and the list comes slowest when the machine is overloaded: when the look matters most
   try { procs = processes(Date.now() + 20_000) } catch { return null }
-  const live = liveSessions(claudeStarts(procs, listed))
+  const live = liveSessions(claudeStarts(procs))
   const sessions = []
   for (const [pid, { ids, runDirs }] of live) {
     const record = sessionRecord(pid)
@@ -93,7 +114,7 @@ const ODD = [
   ['a reset or clean of a checkout', /\bgit\b[^\n;&|]*(?:reset\s+--hard|clean\s+-[a-z]*f)/],
 ]
 
-const fresh = () => ({ person: [], told: '', decided: [], landed: 0, done: 0, published: 0, odd: {} })
+const fresh = () => ({ landed: 0, done: 0, published: 0, odd: {} })
 
 // What a command prints when another one holds what it needs. Counted, never quoted: it is text from anywhere.
 const HELD = /\banother\b[^\n]{0,60}\b(?:running|in progress|holds?)\b|\bwait(?:ing|s)? for\b[^\n]{0,40}\b(?:lock|slot|turn)\b|\block (?:is )?held\b/i
@@ -152,6 +173,51 @@ export function tallyRow(was, name, row, now) {
 /** How long after a commit command its commit is looked for: a repository's hooks may take minutes. */
 export const COMMIT_MS = 10 * MIN
 
+/** A changed file by its place in the repository, whichever worktree it is in; else by its full path. */
+function placed(file, run, root) {
+  const trees = [run?.state.worktree, ...(run?.state.sweep?.waves ?? []).map((w) => w.worktree), root].filter(Boolean)
+  const tree = trees.sort((a, b) => b.length - a.length).find((t) => file.startsWith(`${t}/`))
+  return tree ? file.slice(tree.length + 1).replace(/^\.claude\/worktrees\/[^/]+\//, '') : file
+}
+
+/** Keeps what the person said (the last six messages) and which files a row changes. */
+function keep(was, s, row, main) {
+  const at = Date.parse(row.timestamp)
+  if (!Number.isFinite(at)) return
+  for (const b of row.type === 'assistant' && Array.isArray(row.message?.content) ? row.message.content : []) {
+    const file = ['Edit', 'Write', 'NotebookEdit'].includes(b?.name) && (b.input?.file_path ?? b.input?.notebook_path)
+    if (file) (was.changed ??= {})[placed(file, s.run, rootOf(was, s))] = at
+  }
+  if (!main) return
+  let said = []
+  try { said = saidIn(row) } catch {}
+  for (const m of said) {
+    (was.said ??= []).push({ at, text: scrub(m.text), pressed: m.pressed, question: scrub(m.question ?? ''), offered: m.offered ?? '' })
+    was.personAt = Math.max(was.personAt ?? 0, at)
+  }
+  if (was.said?.length > 6) was.said = was.said.slice(-6)
+}
+
+// a session in a folder that is no checkout, such as the home folder, is in no repository
+const checkout = (dir) => (dir && fs.existsSync(`${dir}/.git`) ? dir : null)
+const rootOf = (was, s) => s.run?.state.repoRoot ?? checkout(was.repo?.root)
+
+const parsed = (line) => { try { return JSON.parse(line) } catch { return null } }
+
+/**
+ * The whole lines of a session's own conversation up to `size`: those in its last `most` bytes, and of all before them
+ * only those with the person's words, however long ago. { ok, next }: the byte to read from next.
+ */
+function span(file, from, size, most, each) {
+  let next = from
+  const ok = eachLine(file, (line, end) => {
+    if (end > size) return
+    next = end
+    if (end > size - most || saidOn(line).length) each(line)
+  }, from)
+  return { ok, next }
+}
+
 /** Reads what a session has added since `was`, into it; gives the trips its commands made: [{ kind, text }]. */
 export function readSession(was, s, now, { open: isOpen, values }) {
   const first = !was.files
@@ -160,6 +226,7 @@ export function readSession(was, s, now, { open: isOpen, values }) {
   was.hours ??= {}
   was.fresh ??= fresh()
   const trips = []
+  let workedAt = 0
   const files = [s.file, ...agentFiles(s.file)]
   const ledgers = s.run ? [s.run.paths.ledger, ...waveLedgers(s.run.dir)] : []
   for (const file of [...files, ...ledgers]) {
@@ -170,29 +237,43 @@ export function readSession(was, s, now, { open: isOpen, values }) {
     if (was.files[file] === undefined && first) {
       // the past is not judged, but where things stand is read from it
       was.files[file] = stat.size
+      if (file === s.file) {
+        const { ok, next } = span(file, 0, stat.size, TAIL, (line) => { const row = parsed(line); if (row) keep(was, s, row, true) })
+        if (ok) was.files[file] = next
+      }
       if (ledgers.includes(file)) added(file, 0).lines.forEach((l) => readLedger(was, l))
       else if (file !== s.file && now - stat.mtimeMs < 10 * MIN) was.agents[path.basename(file, '.jsonl')] = { at: stat.mtimeMs, calls: {} }
       was.fresh = fresh()
       continue
     }
     if (stat.size === was.files[file]) continue
-    const { lines, next } = added(file, was.files[file] ?? 0)
-    was.files[file] = next
+    let lines = []
+    if (file === s.file) {
+      const from = stat.size < was.files[file] ? 0 : was.files[file] ?? 0
+      was.files[file] = span(file, from, stat.size, MOST, (line) => lines.push(line)).next
+    } else ({ lines, next: was.files[file] } = added(file, was.files[file] ?? 0))
     if (ledgers.includes(file)) { lines.forEach((l) => readLedger(was, l)); continue }
     const agent = file === s.file ? null : path.basename(file, '.jsonl')
     for (const line of lines) {
-      let row
-      try { row = JSON.parse(line) } catch { continue }
+      const row = parsed(line)
+      if (!row) continue
       if (agent) tallyRow(was, agent, row, now)
-      else {
-        for (const text of personSaid(row)) { was.fresh.person.push({ at: Date.parse(row.timestamp), text: text.slice(0, 400) }); was.personAt = Math.max(was.personAt ?? 0, Date.parse(row.timestamp) || 0) }
-        was.fresh.told = claudeSaid(row).at(-1)?.slice(0, 600) ?? was.fresh.told
-      }
+      if (agent || row.type === 'assistant') workedAt = Math.max(workedAt, Date.parse(row.timestamp) || 0)
+      keep(was, s, row, !agent)
       for (const { command } of commandsOf(row)) readCommand(was, command, row.cwd, { isOpen, values, trips, now })
     }
   }
   for (const bucket of Object.keys(was.hours)) if (Number(bucket) * BUCKET_MS < now - 2 * HOUR) delete was.hours[bucket]
   for (const [name, a] of Object.entries(was.agents)) if (now - a.at > 2 * HOUR) delete was.agents[name]
+  for (const [file, at] of Object.entries(was.changed ?? {})) if (now - at > SHARED_MS) delete was.changed[file]
+  if (workedAt > (was.workedAt ?? 0)) {
+    // the time between two looks that found work; a long gap is not work
+    if (was.workedAt) was.workedMs = (was.workedMs ?? 0) + Math.min(workedAt - was.workedAt, STANDS_MS)
+    was.workedAt = workedAt
+  }
+  s.changed = was.changed ?? {}
+  s.root = rootOf(was, s)
+  s.wroteAt = was.wroteAt
   return trips
 }
 
@@ -209,7 +290,7 @@ function readCommand(was, command, cwd, { isOpen, values, trips, now }) {
   for (const [name, rx] of ODD) if (rx.test(c)) { was.fresh.odd[name] = (was.fresh.odd[name] ?? 0) + 1; break }
 }
 
-/** A ledger line's part in the look: a task done, something landed, or a decision worth reading. */
+/** A ledger line's part in the look: a task done, something landed, a review round, or an answer of the person's. */
 export function readLedger(was, line) {
   const [, stamp, text] = /^- (\S+Z) (.*)$/.exec(line) ?? []
   if (!text) return
@@ -219,7 +300,14 @@ export function readLedger(was, line) {
   const round = /\bround (\d+)\b/.exec(text)
   if (round) was.round = Number(round[1])
   if (/^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(text)) { was.fresh.landed++; landed() }
-  if (/^(check:|BYPASS|asked|ask \d|answer|parked|paused|resumed|stopped|finished|another session)/i.test(text)) was.fresh.decided.push(text.slice(0, 300))
+  const asked = /^ask(?:, nothing waits)?: ([\s\S]*)/.exec(text)
+  if (asked) was.asked = Object.fromEntries(Object.entries({ ...was.asked, [squash(scrub(asked[1]))]: at }).slice(-20))
+  const answered = /^answered( \(pressed\))?: (Q: ([\s\S]*))/.exec(text)
+  if (!answered) return
+  // with " A: " in the line twice, nobody can say where the question ends, so it stays whole
+  const parts = answered[3].split(' A: ')
+  const [question, words] = parts.length === 2 ? parts : ['', answered[2]]
+  was.answers = [...(was.answers ?? []), { at, question: scrub(question), text: scrub(words), ...(answered[1] ? { pressed: true } : {}) }].slice(-6)
 }
 
 /** The repository a session works in: { root, open, face }. open: GitHub says public, or nobody knows; face says it in words. */
@@ -245,15 +333,12 @@ const working = (was, now) => Object.values(was.agents ?? {}).filter((a) => now 
 
 /** Where a run stands, from its own state: what the look and the card say of it. */
 export function standing(run, was, now) {
-  if (!run) return { stage: 'no run', agents: working(was, now), todo: 0, held: [], asks: [] }
+  if (!run) return { stage: 'no run', agents: working(was, now), asks: [] }
   const s = run.state
   const waves = (s.sweep?.waves ?? []).filter((w) => isOpenWave(s, w))
-  const queued = (s.sweep?.waves ?? []).filter((w) => w.status === 'queued')
-  const tasks = [...(s.tasks ?? []), ...waves.flatMap((w) => w.tasks ?? [])]
   return {
     stage: s.status === 'paused' ? 'paused' : waves.length ? `${waves.length} wave${waves.length > 1 ? 's' : ''} open` : s.stage,
-    agents: working(was, now), todo: tasks.filter((t) => t.status === 'todo').length + queued.length,
-    held: queued.filter((w) => w.waits).map((w) => ({ n: w.n, why: w.waits })),
+    agents: working(was, now),
     asks: (s.asks ?? []).filter((a) => !a.nowait),
     round: Math.max(0, was.round ?? 0, ...waves.map((w) => w.round ?? 0)),
   }
@@ -268,18 +353,34 @@ const childrenOf = (procs, pid) => procs.filter((p) => p.ppid === pid).sort((a, 
 
 /**
  * What a session's figures call for: trips to wake the Whip with, each once until it clears, and calls for the person
- * that need no judgment, which stand while what caused them does. was.told holds the trips given.
+ * that need no judgment, which stand while what caused them does. was.told holds the trips given: while the Whip
+ * rests, none is given or noted.
  */
-export function judgeSession(was, s, at, procs, now) {
+export function judgeSession(was, s, at, procs, now, resting = false) {
   const trips = []
   const calls = []
   was.told ??= {}
   const trip = (kind, on, off, say) => {
-    if (on && !was.told[kind]) { was.told[kind] = now; trips.push({ kind, text: say() }) }
+    if (on && !resting && !was.told[kind]) { was.told[kind] = now; trips.push({ kind, text: say() }) }
     if (off) delete was.told[kind]
   }
   const hour = hourOf(was, now)
   const share = hour.active ? hour.waiting / hour.active : 0
+  // an ask's choices go with it once answered, and whether they named a price is asked afterwards
+  for (const a of s.run?.state.asks ?? []) {
+    if (a.options?.length) was.offered = Object.fromEntries(Object.entries({ ...was.offered, [squash(a.text)]: a.options.map((o) => `${o.label} ${o.meaning}`).join(' ') }).slice(-6))
+  }
+  for (const m of resting ? [] : marksNow(s, now)) {
+    const key = `${m.key}@${m.at}`
+    if (was.stuck?.includes(key)) continue
+    was.stuck = [...(was.stuck ?? []), key].slice(-50)
+    trips.push({ kind: 'stuck', text: `LCW marks it as stuck or old: ${quoted(m.text, 300)}` })
+  }
+  const again = !resting && twiceSaid(s)
+  if (again && !again.ids.some((id) => was.twice?.includes(id))) {
+    was.twice = [...(was.twice ?? []), again.first].slice(-50)
+    trips.push({ kind: 'twice', text: again.text })
+  }
   const quiet = now - (was.wroteAt ?? now)
   const silent = atWork(s.run) && !at.asks.length && quiet >= SILENT_MS && !polling(procs, s.pid)
   trip('silent', silent, quiet < SILENT_MS, () => {
@@ -293,7 +394,7 @@ export function judgeSession(was, s, at, procs, now) {
   if (doing?.state === 'needs' && stands && s.run && (was.mainAt ?? 0) <= doing.at + 10_000) calls.push({ key: `prompt:${s.id}:${doing.at}`, text: `It has waited ${duration(now - doing.at)} for you to approve something in its own window.` })
   const ask = at.asks.find((a) => now - (Date.parse(a.at) || Number(a.at) || now) >= ASKED_MS)
   if (ask && running(s.run)) calls.push({ key: `ask:${s.run.state.id}:${ask.at}`, waits: true, phone: 'Work waits on your answer.', text: `Work waits on your answer: ${quoted(ask.text, 220)}` })
-  return { trips, calls, hour, share }
+  return { trips, calls, hour, share, silent: silent || !!was.told.silent }
 }
 
 /**
@@ -322,51 +423,181 @@ export function aboutRuns(runs, sessions, said, now) {
   return calls
 }
 
-/** The flags that stand on a session at a look, each new once: the poor reasons and loops no single figure proves. */
-export function flagsOf(was, s, at, hour, now) {
-  const flags = {}
-  const share = hour.active ? hour.waiting / hour.active : 0
-  // not an alarm: an agent also waits like this for a long build of its own
-  if (hour.agents >= 3 && hour.active >= 60 && share >= 0.5) {
-    flags[`${hour.locked ? 'queue' : 'builds'}-${Math.floor(now / (4 * HOUR))}`] = `its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes), ${hour.locked ? `and were told ${hour.locked} times that another holds the lock` : 'with no word of a lock, so perhaps each for a build of its own'}. Most often in: ${hour.heads.map(([h, n]) => `${quoted(h, 110)} (${n} times)`).join('; ')}`
+const squash = (text) => String(text).replace(/\s+/g, ' ').trim()
+const list = (v) => (Array.isArray(v) ? v : [])
+
+const clock = (t, now) => {
+  const d = new Date(t)
+  const day = d.toDateString() === new Date(now).toDateString() ? '' : `${d.toLocaleDateString('sv')} `
+  return `${day}${d.toTimeString().slice(0, 5)}`
+}
+
+/** The marks of the run's stuck.json that still hold. */
+function marksNow(s, now) {
+  if (!s.run) return []
+  try {
+    const marks = list(readJson(`${s.run.dir}/stuck.json`)?.marks)
+    if (!marks.length) return []
+    const holds = new Set(holding({ state: s.run.state, ledger: readText(s.run.paths.ledger) ?? '', now }).map((m) => m.key))
+    return marks.filter((m) => holds.has(m?.key))
+  } catch { return [] }
+}
+
+const outsideOf = (s) => {
+  try { return readJson(`${placeOf({ run: s.run, sessionId: s.id })}/outside.json`) ?? {} } catch { return {} }
+}
+
+const HOW = { acted: 'it says it acted', words: 'with the person\'s words', fact: 'with a fact', own: 'with a reason of its own' }
+const answered = (a) => (a ? `It answered ${HOW[a.how] ?? ''}: ${a.how === 'words' ? theirs(a.text) : quoted(a.text, 300)}` : 'It has not answered')
+
+/** A point an outside reader made again that the person never settled, in words for the Whip: { id, text }, or null. */
+function twiceSaid(s) {
+  try {
+    const record = outsideOf(s)
+    const point = saidTwice(record)
+    if (!point) return null
+    const a = point.answer ?? list(record.points).find((p) => p?.id === point.again)?.answer
+    const shown = a?.found ? `the person's words of ${a.found.at.slice(0, 10)}, ${theirs(a.found.text)}` : a?.shown ? quoted(a.shown, 200) : 'nothing'
+    return { first: point.first, ids: point.ids, text: `an outside reader made a point again (${point.id}, after ${point.again}), and the person has not settled it: ${quoted(point.text, 500)}. ${answered(a)}. Shown by: ${shown}. The readings: lcw outside show --session ${s.id.slice(0, 8)}` }
+  } catch { return null }
+}
+
+// words that say nothing of which problem a title or a point is about
+const COMMON = new Set('about add added adds after again all also and any are back backlog before being bug bugs build change changes check code does done every feature file files find fix fixes fixing for from have improve into items large make more new not old only open other out over page plan polish review run same should some sweep tests test that the their them then there these this those update use used when where which with work working'.split(' '))
+const uncommon = (text) => new Set((String(text).toLowerCase().match(/\p{L}[\p{L}\p{N}]{2,}/gu) ?? []).filter((w) => !COMMON.has(w)))
+const sharedWords = (a, b) => { const other = uncommon(b); return [...uncommon(a)].filter((w) => other.has(w)) }
+
+/** What the last outside reading said and what became of it; a session long at work with no reading is offered one. */
+function outsideLines(was, s, pieces, now) {
+  const record = outsideOf(s)
+  const last = list(record.checks).filter((c) => c?.kind === 'check' && c.ok).at(-1)
+  if (last && was.readAt !== last.startedAt) {
+    if (Date.parse(last.startedAt) > (was.seenAt ?? 0)) was.workedMs = 0
+    was.readAt = last.startedAt
   }
-  if (atWork(s.run)) {
-    const landed = Math.max(was.landedAt ?? 0, was.seenAt ?? now)
-    if (at.agents && now - landed > HOUR && s.run.state.stage !== 'Plan') flags.landing = `nothing finished for ${duration(now - landed)}, with ${at.agents} agent${at.agents > 1 ? 's' : ''} at work`
-    if (at.agents <= 1 && at.todo) flags.thin = `${at.agents ? 'one agent' : 'no agent'} at work while ${at.todo} task${at.todo > 1 ? 's or waves wait' : ' or wave waits'}`
-    if (at.round >= 4) flags[`round-${at.round}`] = `review round ${at.round}`
-    for (const w of at.held) flags[`held-${w.n}-${w.why}`] = `wave ${w.n} waits: ${quoted(w.why, 200)}`
+  const lines = []
+  if (last) {
+    const points = list(record.points).filter((p) => p?.n === last.n && p.text).slice(0, 4)
+    lines.push(`A fresh reader last saw this ${clock(Date.parse(last.startedAt), now)}${points.length ? ':' : ' and raised nothing.'}`)
+    for (const p of points) {
+      const piece = p.answer?.how !== 'acted' && pieces.find((x) => sharedWords(p.text, x.title).length >= 2)
+      const person = p.person && `The person ${{ stop: 'said to stop that work', carry: 'said to carry on', words: 'answered' }[p.person.how] ?? 'answered'}.`
+      lines.push(`- ${p.id} ${quoted(p.text, 400)}. ${answered(p.answer)}.${person ? ` ${person}` : ''}${piece ? ` Perhaps still being worked on: ${quoted(piece.title, 100)}.` : ''}`)
+    }
   }
-  was.flagged ??= {}
-  // long builds alone make no look due; they are said when there is something else to say
-  const news = Object.keys(flags).some((k) => !was.flagged[k] && !k.startsWith('builds-'))
-  was.flagged = Object.fromEntries(Object.keys(flags).map((k) => [k, was.flagged[k] ?? now]))
-  return { lines: Object.values(flags), news }
+  if ((was.workedMs ?? 0) > UNREAD_MS) lines.push(`No fresh reader has seen this for ${Math.floor(was.workedMs / HOUR)} h of its work: lcw outside check --session ${s.id.slice(0, 8)} --wait`)
+  return lines
+}
+
+// whether a question, with its choices, put a time or a cost before the person
+const PRICE = /\b\d+(?:[.,]\d+)?\s*(?:s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|days?|weeks?)\b|\b(?:an?|half an|a few)\s+(?:minute|hour|day|week)s?\b|[$£€]\s?\d|\b\d+\s?(?:dollars|euros|USD)\b|\bcosts? (?:nothing|about)\b|\bfree of charge\b/i
+
+/** Which of these recorded answers the person typed into the session themselves after being asked: a record alone is the builder's. */
+function typedByThem(was, s, records) {
+  const open = records.filter((a) => !a.pressed && a.question)
+  if (!open.length) return new Set()
+  const found = new Set()
+  eachSaid(s.file, (w) => {
+    if (w.pressed) return
+    const said = { text: scrub(w.text), pressed: false }
+    for (const a of open) if (w.at >= (a.since ?? was.asked?.[squash(a.question)] ?? 0) && w.at <= a.at && matcher(a.text, { answers: true })(said)) found.add(a)
+  })
+  return found
+}
+
+/** The person's last messages, and the recorded answers to questions that these do not already show. */
+function personLines(was, s, now) {
+  const state = s.run?.state
+  const short = (text, most = SAID) => `${theirs(text, most)}${[...text].length > most ? ` (whole: lcw whip words ${s.id.slice(0, 8)})` : ''}`
+  const shown = new Set()
+  const lines = list(was.said).map((m, i) => {
+    // the approval box's press says only the button
+    const question = m.question || (m.pressed && list(state?.approval?.go ? [state.approval] : []).some((a) => a.go.includes(m.text)) ? `Is this what you want built? ${state.approval.meaning ?? ''}`.trim() : '')
+    if (question) shown.add(squash(question))
+    const offered = [question, m.offered, m.text, was.offered?.[squash(question)], ...list(state?.questions).filter((q) => squash(q.text) === squash(question)).flatMap((q) => list(q.options).map((o) => `${o.label} ${o.meaning}`))].join(' ')
+    const on = question && `, ${m.pressed ? 'on' : 'to'} the question ${quoted(bothEnds(question, 600), Infinity)}`
+    return `The person ${m.pressed ? 'pressed' : 'said'}, ${clock(m.at, now)}: ${short(m.text, i === was.said.length - 1 ? LATEST : SAID)}${on || ''}${m.pressed && question && !PRICE.test(offered) ? ' (the question showed no price)' : ''}`
+  })
+  let swept = []
+  try { swept = list(state?.questions).flatMap((q) => sweepWords([{ state: { questions: [q] } }]).map((a) => ({ ...a, since: q.at }))) } catch {}
+  const answers = new Map()
+  for (const a of [...list(was.answers), ...swept].sort((x, y) => x.at - y.at)) answers.set(squash(a.question || a.text), a)
+  const rest = [...answers].filter(([q]) => !shown.has(q)).map(([, a]) => a).slice(-6)
+  const typed = typedByThem(was, s, rest)
+  return [...lines, ...rest.map((a) => {
+    const how = a.pressed ? `They answered (pressed) ${short(a.text)}` : typed.has(a) ? `They answered ${short(a.text)}` : `The builder's record of an answer: ${theirs(a.text)}`
+    return `${how}${a.question ? ` to ${quoted(bothEnds(a.question, 600), Infinity)}` : ''}`
+  })]
 }
 
 /**
- * One session's part of the regular look, or '' when it did nothing to judge: the person's words alone are kept for the
- * next one, since what matters is what the session makes of them.
+ * One session's part of the regular look, or '' when it has not worked since the last one: the person's words are then
+ * kept for the next, since what matters is what the session makes of them. first: the look a start ends with, which
+ * shows every session.
  */
-export function lookPart(was, s, at, hour, repo, now) {
+export function lookPart(was, s, at, hour, repo, now, first = false) {
   const n = was.fresh ?? fresh()
-  const { lines: flags, news } = flagsOf(was, s, at, hour, now)
   const odd = Object.entries(n.odd).map(([name, times]) => `${name}${times > 1 ? ` (${times} times)` : ''}`)
-  if (!(n.decided.length || n.landed || odd.length || news || (n.published && repo.open))) return ''
-  const clock = (t) => new Date(t).toTimeString().slice(0, 5)
+  if (!(first || (was.workedAt ?? 0) > (was.partAt ?? 0) || n.done || n.landed || n.published || odd.length)) return ''
+  was.partAt = was.workedAt
   const run = s.run ? `${s.run.state.sweep ? 'sweep' : 'build'} ${quoted(s.run.state.title ?? s.run.state.name, 80)}, ${at.stage}, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work. Records: ${s.run.dir}` : 'no LCW run'
-  const lines = [
-    `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)}), ${repo.root ? `${path.basename(repo.root)}, ${repo.face}` : 'no repository'}: ${run}`,
-    ...n.person.slice(-6).map((p) => `The person said, ${clock(p.at)}: ${quoted(p.text, 260)}`),
-    n.told && `It last said: ${quoted(n.told, 300)}`,
-    s.run?.state.health && `Its card says: ${quoted(s.run.state.health, 160)}`,
-    ...n.decided.slice(-6).map((d) => `Its ledger: ${quoted(d, 220)}`),
+  let pieces = []
+  try { pieces = s.run ? openPieces(s.run, now) : [] } catch {}
+  const stuck = marksNow(s, now).map((m) => quoted(m.text, 300))
+  const share = hour.active ? hour.waiting / hour.active : 0
+  return [
+    `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)}), ${repo.root && (s.run || checkout(repo.root)) ? `${path.basename(repo.root)}, ${repo.face}` : 'no repository'}: ${run}`,
+    ...personLines(was, s, now),
+    ...pieces.slice(0, 4).map((p) => `Open for ${((now - p.since) / HOUR).toFixed(1)} h: ${quoted(p.title, 160)}${p.failed ? `, failed its check ${p.failed} time${p.failed > 1 ? 's' : ''}` : ''}`),
+    ...outsideLines(was, s, pieces, now),
     `Since the last look: ${n.done} task${n.done === 1 ? '' : 's'} done, ${n.landed} landed, ${n.published} published.`,
     odd.length && `Seen: ${odd.join('; ')}.`,
-    flags.length && `Worth a thought: ${flags.join('. ')}.`,
-  ]
-  return lines.filter(Boolean).join('\n').slice(0, 2600)
+    stuck.length && `Stuck or old: ${stuck.join(' ')}`,
+    hour.active >= 60 && share >= 0.5 && `Waits: its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes)${hour.locked ? `, told ${hour.locked} times that another holds the lock` : ''}${hour.heads?.length ? `. Most often in: ${hour.heads.map(([h, times]) => `${quoted(h, 110)} (${times} times)`).join('; ')}` : ''}.`,
+  ].filter(Boolean).join('\n')
 }
+
+/**
+ * Sessions that work on similar things, each pair once and again only when what they share grows: [{ key, sessions,
+ * text }]. known: the keys already told.
+ */
+export function alike(sessions, known, now) {
+  const told = new Set(known)
+  const found = []
+  const titleOf = (s) => s.run?.state.title ?? s.name
+  const who = (s) => `${quoted(s.name, 60)} (${s.id.slice(0, 8)})`
+  const recent = (s) => Object.entries(s.changed ?? {}).filter(([, at]) => now - at <= SHARED_MS).map(([file]) => file)
+  // writing to an idle session wakes it to read its whole conversation again
+  const all = sessions.filter((s) => now - s.wroteAt <= SHARED_MS).sort((a, b) => a.id.localeCompare(b.id))
+  for (const [i, a] of all.entries()) {
+    for (const b of all.slice(i + 1)) {
+      const repo = !!a.root && a.root === b.root
+      const theirs = new Set(recent(b))
+      // a place inside a repository means another file in another one
+      const files = recent(a).filter((f) => theirs.has(f) && (repo || path.isAbsolute(f)))
+      const words = !repo && a.root && b.root ? sharedWords(titleOf(a), titleOf(b)) : []
+      const pair = `${a.id}+${b.id}`
+      const key = files.length ? `${pair}:files` : repo ? `${pair}:repo` : words.length >= 2 ? `${pair}:words` : null
+      if (!key || told.has(key) || (key.endsWith(':repo') && told.has(`${pair}:files`))) continue
+      const changed = files.length && `both changed ${files.slice(0, 4).map((f) => quoted(f, 100)).join(', ')}${files.length > 4 ? ` and ${files.length - 4} more` : ''} in the last hours`
+      const text = repo
+        ? `${who(a)} and ${who(b)} are open in the same repository, ${path.basename(a.root)}. ${[a, b].map((s) => `The area of ${quoted(s.name, 60)}: ${s.run ? areaSaid(s.run.state.scope) : 'no LCW run'}`).join('. ')}${changed ? `. They ${changed}` : ''}`
+        : changed ? `${who(a)} and ${who(b)} ${changed}`
+          : `${who(a)} and ${who(b)} are perhaps on the same kind of problem: their titles share ${words.slice(0, 5).map((w) => quoted(w, 30)).join(', ')}`
+      found.push({ key, sessions: [a.id, b.id], text })
+    }
+  }
+  return found
+}
+
+// what a process no session started is, by its command; the first that fits
+const KINDS = [
+  ['Docker', /docker|qemu|com\.apple\.Virtualization/i],
+  ['a test browser', /--headless|ms-playwright|chrome-headless-shell|--remote-debugging/],
+  ['the Claude app', /\/Claude\.app\//],
+  ['a browser', /Google Chrome|Safari|WebKit|Firefox|Arc\.app|Brave|Microsoft Edge|Chromium/],
+]
+const SHELL = /^(?:\S*\/)?-?(?:zsh|bash|sh|dash|fish)(?=\s|$)/
 
 /** Who holds the machine's cores and memory, largest first, for a machine that is strained. */
 export function heaviest(sessions, procs, live) {
@@ -380,13 +611,22 @@ export function heaviest(sessions, procs, live) {
       if (pid) rss.set(pid, kb)
     }
   } catch {}
+  const nameOf = (pid) => sessions.find((s) => s.pid === pid)?.name ?? 'this session'
   const used = new Map()
   for (const p of procs) {
-    const u = used.get(owner.get(p.pid)) ?? { cores: 0, kb: 0 }
+    const by = owner.get(p.pid) ?? KINDS.find(([, rx]) => rx.test(p.command))?.[0] ?? 'other'
+    const u = used.get(by) ?? { cores: 0, kb: 0 }
     u.cores += p.cpu
     u.kb += rss.get(p.pid) ?? 0
-    used.set(owner.get(p.pid), u)
+    used.set(by, u)
   }
-  return [...used].map(([pid, u]) => ({ ...u, name: sessions.find((s) => s.pid === pid)?.name ?? (pid === undefined ? 'no session' : 'this session') }))
-    .sort((a, b) => b.cores - a.cores).slice(0, 5).map((u) => `${quoted(u.name, 40)} ${u.cores.toFixed(1)} cores, ${(u.kb / 1024 ** 2).toFixed(1)} GB`)
+  const parents = new Set(procs.map((p) => p.ppid))
+  const lone = procs.filter((p) => owner.has(p.pid) && !claudes.has(p.pid) && !parents.has(p.pid) && SHELL.test(p.command) && p.cpu >= 0.5 && p.seconds > 10 * 60)
+  return [
+    ...[...used].sort(([, a], [, b]) => b.cores - a.cores).slice(0, 5)
+      .map(([by, u]) => `${typeof by === 'number' ? quoted(nameOf(by), 40) : `${by} (no session's)`} ${u.cores.toFixed(1)} cores, ${(u.kb / 1024 ** 2).toFixed(1)} GB`),
+    // Node's free memory on macOS counts only unused pages; what can be had is what matters
+    `${((process.availableMemory?.() ?? os.freemem()) / 1024 ** 3).toFixed(1)} GB of memory free`,
+    ...lone.map((p) => `${quoted(nameOf(owner.get(p.pid)), 40)} has a lone shell, pid ${p.pid}, at ${p.cpu.toFixed(1)} cores for ${duration(p.seconds * 1000)} with no process under it`),
+  ]
 }

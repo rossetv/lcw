@@ -2,7 +2,7 @@ import type { Row } from '../hooks/lcw-mod.mjs'
 
 export type BannerKind =
   | 'answer' | 'approve' | 'mark' | 'spendfail' | 'unfinished' | 'awake' | 'restart' | 'update' | 'whatsnew' | 'guide' | 'cleanup' | 'statusline' | 'limits'
-  | 'cap' | 'spend' | 'question' | 'proxyquota' | 'whip'
+  | 'cap' | 'spend' | 'question' | 'proxyquota' | 'whip' | 'saidtwice' | 'whipoffer'
 
 /** One box: its kind, the occurrence key (a dismissal is "kind:key"), the title, plain lines, bullets, and [id, label] options. */
 export interface Banner {
@@ -22,6 +22,10 @@ export interface Banner {
   questionId?: string
   /** The answer box drawing an ask's options: that ask's number. */
   askN?: number
+  /** The said-twice box: the point it puts. */
+  pointId?: string
+  /** The offer of a Whip: why it is made. */
+  reason?: 'long' | 'several'
   /** True on the answer box of asks that hold nothing (lcw ask --no-wait). */
   forYou?: boolean
   /** The option drawn filled as the one recommended: its id, or null for none. Absent on a box whose first option is the one filled. */
@@ -59,6 +63,10 @@ export interface BannerFacts {
   run?: BannerRun | null
   /** The Whip's open calls, oldest first, in the Whip's own session. */
   calls?: { n: number; name?: string; text: string }[]
+  /** A point an outside check made twice, for the person; left out while a Whip is open. */
+  saidTwice?: { id: string; text: string } | null
+  /** The offer of a Whip, due now in this session; canOpen false where LCW cannot open it in a tab of its own. */
+  offer?: { reason: 'long' | 'several'; runs?: number; shape?: string; canOpen?: boolean } | null
   /** since: when this session saw the week reach the mark, cleared once it has been below it for a minute. */
   usage?: { quota?: import('./quota.mjs').QuotaView | null; usedPercent?: number; resetsAt?: Time; markPercent?: number; atMark?: boolean; spentUsd?: number; capUsd?: number; markUsd?: number; since?: number }
   /** lastError: the stored phrase for what went wrong ('printed "401 Unauthorized"', 'took longer than 30 s'). */

@@ -48,8 +48,11 @@ export type Plan = {
   fillText?: string
   proxyQuotaChoice?: { host: string; choice: string }
   dismiss?: boolean
+  /** answer 'start' opens the Whip; 'later' is remembered for this run, and for reason 'several' until fewer than three are at work. */
+  whipOffer?: { answer: 'start' | 'later'; reason: 'long' | 'several' }
   toast?: string | ((result: { stdout?: string; stderr?: string } | null) => string)
 }
 export function pressPlan(banner: Banner | null | undefined, option: string, facts: BannerFacts | null | undefined,
   ctx: { root: string; sessionId: string; repoKey?: string; cleanupPath?: string }): Plan | null
 export function said(result: { stdout?: string; stderr?: string } | null | undefined): string
+export function openWhipCommand(terminal: string | null | undefined, folder: string | null | undefined): string[] | null

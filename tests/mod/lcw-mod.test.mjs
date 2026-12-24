@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {
   addTotals, addUsage, agentTokens, buttons, cardMotion, cardPace, countsTurn, compactInstructions, gateFor, isShown, layout, reopenDue, reopenPrompt, resumePrompt,
   idleBuild, idleBuildPrompt, idlePrompt, idleSweep, longNudges, quietCounts, replacesGate, sittingPrompt, sittingWaves, stallNudges, stallPrompt, themeFrom, trackAgents, usageFrom, wakeDue, wakePrompt, waveOfBrief, isHuntBrief, briefOf,
-  measureStep, usdWakePrompt, carryDue, carryFailed, carryPrompt,
+  measureStep, usdWakePrompt, carryDue, carryFailed, carryPrompt, stuckPrompt,
 } from '../../hooks/lcw-mod.mjs'
 import { buildView, renderCard } from '../../lib/card.mjs'
 import { inputsOf } from '../render/boards.mjs'
@@ -821,4 +821,20 @@ test('an agent\'s brief is the first line of its transcript, as text or as block
   assert.equal(briefOf(first(undefined)), '')
   assert.equal(briefOf(''), '')
   assert.equal(briefOf(null), '')
+})
+
+test('the notices about long work and waiting work ask whether it still makes sense', () => {
+  const asks = /still makes sense for what the person wants, or could be cut or done the crude way/
+  assert.match(stallPrompt([{ ...stalling('w1', 0, { listedMs: 61 * MIN }), why: 'long' }], []), asks)
+  assert.doesNotMatch(stallPrompt([{ ...stalling('w1', 16), times: 1 }], []), asks)
+  assert.match(sittingPrompt([{ n: 2, queued: false, stage: 'Build', waits: '', ms: 12 * MIN, again: false }]), asks)
+})
+
+test('the notice of stuck work says each mark, asks for the cause and the sense of it, and orders no stop', () => {
+  const p = stuckPrompt('/plug', [{ text: 'Wave 2 has been landing for 1 hour.' }, { text: 'This run has been going for 5 hours.' }])
+  assert.match(p, /^LCW: Wave 2 has been landing for 1 hour\. This run has been going for 5 hours\./)
+  assert.match(p, /Find the cause, and whether the work still makes sense/)
+  assert.match(p, /tell the person only what they would want to know/)
+  assert.match(p, /node "\/plug\/scripts\/lcw\.mjs" set waits="<why>"/)
+  assert.doesNotMatch(p, /\b(stop|halt|end) /i)
 })

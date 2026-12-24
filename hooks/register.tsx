@@ -12,6 +12,9 @@ import { buildView, foldKey, roundFoldKey, renderCard } from '../lib/card.mjs'
 import { hex, thresholds as TH } from '../lib/theme.mjs'
 import { mergeUsage } from '../lib/usage.mjs'
 import { atMark, stopTexts, toldFile } from '../lib/mark.mjs'
+import { failedTwice, isComplaint, longRunLine, offerDue, outsideDue, readingPrompt, saidTwice, SEVERAL } from '../lib/outside.mjs'
+import type { OutsideState } from '../lib/outside.mjs'
+import { holding, marks, runningFor } from '../lib/stuck.mjs'
 import { isWhip, LOOK_MS as WHIP_LOOK_MS, nextFile, openCalls, phoneText, RESET, resetDue, whipFile, whipRows } from '../lib/whip.mjs'
 import type { Whip, WhipNext } from '../lib/whip.mjs'
 import { aliasRows, anchorName, rowsBilling, runMark, sessionPick } from '../lib/session.mjs'
@@ -19,12 +22,12 @@ import { activeQuota, CLAIM_MS, evaluateQuota, quotaOff, REFRESH_MS } from '../l
 import type { QuotaView } from '../lib/quota.mjs'
 import {
   addTotals, addUsage, buttons, carryDue, carryFailed, carryPrompt, completionPrompt, countsTurn, compactInstructions, cardMotion, cardPace, gateFor, isShown, layout, measureStep,
-  idleBuild, idleBuildPrompt, idlePrompt, idleSweep, longNudges, nudgeable, quietCounts, reopenDue, reopenPrompt, replacesGate, resumePrompt, sittingPrompt, sittingWaves, stallNudges, stallPrompt, themeFrom, trackAgents, usageFrom, usdWakePrompt,
+  idleBuild, idleBuildPrompt, idlePrompt, idleSweep, longNudges, nudgeable, quietCounts, reopenDue, reopenPrompt, replacesGate, resumePrompt, sittingPrompt, sittingWaves, stallNudges, stallPrompt, stuckPrompt, themeFrom, trackAgents, usageFrom, usdWakePrompt,
   wakeable, wakeDue, wakePrompt, quotaWakeEvidence, quotaBilling, gateIdentity, waveOfBrief, isHuntBrief, briefOf,
 } from './lcw-mod.mjs'
 import type { CardAgent, Carry, Idle, Nudged, Row, Sat, Seen, Span, Told, Totals } from './lcw-mod.mjs'
 import {
-  AWAKE_EVERY_MS, RUNS_EVERY_MS, awakeApplies, awakeCheckWanted, claudeCommand, dismissKeys, markSpell, pressPlan, ringKey, proxyQuotaEndpoint, proxyQuotaHost, runFact, said, sameBox, spendFailingFact,
+  AWAKE_EVERY_MS, RUNS_EVERY_MS, awakeApplies, awakeCheckWanted, claudeCommand, dismissKeys, markSpell, openWhipCommand, pressPlan, ringKey, proxyQuotaEndpoint, proxyQuotaHost, runFact, said, sameBox, spendFailingFact,
   statusLineFact, unfinishedCandidates, unfinishedFact, usageFact, weeklyDue, weeklyIdle,
 } from './boxes.mjs'
 import type { Plan, RunSeen } from './boxes.mjs'
@@ -53,6 +56,20 @@ const keptOwed = atom({ plugin: 'lcw', key: 'owed' } as const, null, { shape: KE
 
 // session is the session's file (the binding, its billing and its mark); money is the pay-per-token view, else null.
 type Run = { runDir: string; paths: ReturnType<typeof runPaths>; state: any; gate: any; usage: any; session: any; money: any; quota: QuotaView | null }
+
+// What the outside checks of the run this session drives need. kept is what a restart must not lose: the time at work
+// since check n started, when the person last complained and when a check was last asked for, the readings submitted
+// already, the stuck work still to be told, and whether this run's offer of a Whip was answered.
+type Outside = {
+  runDir: string
+  record: OutsideState | null
+  kept: { ms: number; n?: number; complaintAt?: number; triedAt?: number; given: number[]; stuck: { key?: string; text: string }[]; offered?: boolean }
+  tickAt: number; savedAt: number; savedMs: number
+  failed: { of: string; name: string | null }
+  checking: boolean
+  stuckAt: number; stuckRetryAt: number; sticking: boolean
+  sayAt: number; saying: boolean
+}
 
 const S = {
   started: false,
@@ -179,9 +196,22 @@ const S = {
   whipLookedAt: -Infinity,
   whipBusy: false,
   whipHeld: false,
-  // What the Whip's context is reset to, held only while its own /compact runs; the tokens it held after the last reset, -1 until read.
+  // The naming of this session for the run it drives: which run, whether it is over, the tries that failed and when the next may go.
+  naming: { of: '', done: false, tries: 0, retryAt: 0 },
+  // What the Whip's context is reset to, held only while its own /compact runs; whether nothing was said since the last reset; when the person last sent anything here, a command included.
   whipMemory: '',
-  whipFloor: 0,
+  whipFresh: false,
+  personAt: 0,
+  // The driven run's outside checks, null in any other session; whether the check that looks if an old Claude Code was updated has been tried.
+  outside: null as Outside | null,
+  outsideBusy: false,
+  offTried: false,
+  // Whether the Whip's Claude Code was running, by its pid, and until when that holds.
+  whipSeen: { pid: 0, until: 0, open: false },
+  // The offer of a Whip while this session is the one to show it, when that was last looked at, and false once opening one has failed.
+  offer: null as BannerFacts['offer'],
+  offerAt: -Infinity,
+  whipOpens: true,
   // What an earlier copy of this code kept has been read: nothing is written over it before then.
   restored: false,
 }
@@ -682,7 +712,7 @@ async function recoverQuota($: EngineInterface, run: Run, now: number) {
 function cardView(run: Run, now: number) {
   // The mod's totals are newer than the run's copy: the turn that ran lcw finish is counted after it.
   const state = Number.isFinite(S.totals.tokens) ? { ...run.state, totals: { ...run.state.totals, agents: S.totals.agents, tokens: S.totals.tokens } } : run.state
-  return buildView({ state, agents: S.agents, usage: run.usage, gate: run.gate, money: run.money, quota: run.quota, now, ui: S.ui, sat: S.sat })
+  return buildView({ state, agents: S.agents, usage: run.usage, gate: run.gate, money: run.money, quota: run.quota, now, ui: S.ui, sat: S.sat, longRun: longRunLine(S.outside?.runDir === run.runDir ? S.outside.record : null, now) })
 }
 
 // An agent that waits (at a permission prompt, say), or has finished and is still listed, leaves the run waiting on the person.
@@ -919,11 +949,14 @@ async function gather($: EngineInterface, now: number): Promise<BannerFacts> {
   } : null
   // When the week reached the mark, until it has been below it for a minute: a climb back is another occurrence of the mark box.
   S.mark = markSpell(S.mark, week.atMark, now)
+  const twice = saidTwice(S.outside?.record)
   return {
     now, mac: S.mac, billing: quotaBilling(run?.session ?? session, quota), capSet: Number(cap?.usd) > 0,
     spendCommandSet: !!command?.command, notices, proxyQuota, dismissed: S.banner.dismissed, repoKey: S.repoKey ?? undefined,
     run: runF,
     calls: S.whip ? openCalls(S.whip) : undefined,
+    saidTwice: twice && !(await whipWatching($, now)) ? twice : null,
+    offer: S.outside ? S.offer : null,
     usage: { ...week, since: S.mark.since || undefined },
     spendFailing: spendFailingFact(readingOf(command, reading)),
     unfinished: run ? null : S.unfinished,
@@ -987,6 +1020,7 @@ async function slowFacts($: EngineInterface) {
       const occurrence = run.runDir + ':' + (run.state.runningSince ?? '')
       if (S.sleepFor !== occurrence || now - S.sleepAt >= AWAKE_EVERY_MS) { S.sleepFor = occurrence; S.sleepAt = now; await checkSleep($) }
     } else S.sleep = null
+    await offerPass($, now)
     await weekly($, now)
   } finally {
     S.slowBusy = false
@@ -1038,6 +1072,10 @@ async function driverOpen($: EngineInterface, driver: unknown) {
   const pid = Number((await readJson($, sessionFile(home, driver)))?.claudePid)
   if (!Number.isInteger(pid) || pid <= 1) return false
   if (pid === Number((await readJson($, sessionFile(home, id)))?.claudePid)) return false
+  return claudeRuns($, pid)
+}
+
+async function claudeRuns($: EngineInterface, pid: number) {
   const r = await $.process.run(['ps', '-ww', '-o', 'args=', '-p', String(pid)]).catch(() => null)
   return r?.exitCode === 0 && claudeCommand(String(r.stdout ?? ''))
 }
@@ -1233,6 +1271,7 @@ async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
       }).catch(() => {})
     } else if (!(await sending)) return notSent()
   }
+  if (plan.whipOffer && !(await answerOffer($, plan.whipOffer))) { S.dirty = true; return }
   if (plan.notices) {
     const file = noticesFile(await lcwHome($))
     await write($, file, JSON.stringify({ ...((await readJson($, file)) || {}), ...plan.notices }))
@@ -1254,7 +1293,8 @@ async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
     S.dirty = true
     return
   }
-  if (plan.dismiss) {
+  // The answer to an offer is kept by the run and the machine, and may lapse there: not by the session too.
+  if (plan.dismiss && !plan.whipOffer) {
     for (const k of dismissKeys(banner)) S.banner.dismissed.add(k)
     keepDismissed($)
   }
@@ -1495,14 +1535,38 @@ async function seekFailure($: EngineInterface) {
   if (now >= seek.until && S.seek === seek) S.seek = null
 }
 
-// One lcw whip command, as this session.
-async function whipCli($: EngineInterface, args: string[]) {
-  const r = await $.process.run(['node', lcwCli($), 'whip', ...args, '--session', await $.session.id()], { timeoutMs: 50000, env: { LCW_HOME: await lcwHome($) } }).catch(() => null)
+// One lcw command, as this session: what it printed, null when it failed.
+async function lcw($: EngineInterface, args: string[], timeoutMs: number) {
+  const r = await $.process.run(['node', lcwCli($), ...args, '--session', await $.session.id()], { timeoutMs, env: { LCW_HOME: await lcwHome($) } }).catch(() => null)
   forget()
   return r?.exitCode === 0 ? String(r.stdout ?? '') : null
 }
 
-const whipIdle = () => !S.turnRunning && !S.compacting && !S.carry && !S.owed && !S.pressing
+const whipCli = ($: EngineInterface, args: string[]) => lcw($, ['whip', ...args], 50000)
+
+const mainIdle = () => !S.turnRunning && !S.compacting && !S.carry && !S.owed && !S.pressing
+
+// The session driving a run takes the name lcw gives it, only while idle and over no draft: looked at again after the command.
+async function nameSelf($: EngineInterface) {
+  const run = S.run
+  if (!run || !['running', 'paused'].includes(run.state.status)) return
+  const id = await $.session.id()
+  if (run.state.driver !== id) return
+  const of = `${id} ${run.runDir}`
+  if (S.naming.of !== of) S.naming = { of, done: false, tries: 0, retryAt: 0 }
+  const n = S.naming
+  const quiet = async () => mainIdle() && (await draft($)) === ''
+  if (n.done || n.tries >= 3 || await $.clock.now() < n.retryAt || !(await quiet())) return
+  const title = (await lcw($, ['name'], NAME_MS))?.trim()
+  if (title === '') { n.done = true; return }
+  if (title !== undefined) {
+    if (!(await quiet())) return
+    n.done = await $.command.run({ command: 'rename', args: title }).then(() => true, () => false)
+    if (n.done) return
+  }
+  n.tries++
+  n.retryAt = await $.clock.now() + AGAIN_MS
+}
 
 // The Whip's pass, in the one session the person made the Whip. The look runs in a process and calls no model; Claude is
 // woken only with what it leaves. A nudge and a push are marked before they go, so neither is ever sent twice.
@@ -1514,7 +1578,7 @@ async function whipPass($: EngineInterface) {
     const record: Whip | null = await readJson($, whipFile(home))
     const whip = isWhip(record, await $.session.id()) ? record : null
     if (JSON.stringify(whip) !== JSON.stringify(S.whip)) { S.whip = whip; S.dirty = true }
-    if (!whip) { S.whipNext = null; return }
+    if (!whip) { S.whipNext = null; return await nameSelf($) }
     const now = await $.clock.now()
     if (now - S.whipLookedAt >= WHIP_LOOK_MS) { S.whipLookedAt = now; await whipCli($, ['look']) }
     const next: WhipNext | null = await readJson($, nextFile(home))
@@ -1534,32 +1598,289 @@ async function whipPass($: EngineInterface) {
     // what the person left unsent in the prompt holds every wake back: the card says so
     const held = typed && !!S.whipNext?.wake
     if (held !== S.whipHeld) { S.whipHeld = held; S.dirty = true }
-    if (!whipIdle() || typed) return
+    if (!mainIdle() || typed) return
     if (whip.naming && await whipCli($, ['named']) !== null) await $.command.run({ command: 'rename', args: 'The Whip' }).catch(() => null)
     const wake = S.whipNext?.wake
     if (!wake) return
     await whipReset($, now)
-    if (whipIdle() && (await draft($)) === '' && await submit($, { text: wake.text })) await whipCli($, ['woke', String(wake.id)])
+    if (mainIdle() && (await draft($)) === '' && await submit($, { text: wake.text })) await whipCli($, ['woke', String(wake.id)])
   } finally {
     S.whipBusy = false
   }
 }
 
-// Before a wake that would read a large context, or write a cold one again, the Whip starts afresh from its own records.
-// The compaction is answered by the session.compact hook below, so no model is called for it.
+// Before each wake the Whip starts afresh from its own records, but for a conversation still going on: an agent of its
+// own is out, or the person is talking to it. The compaction is answered by the session.compact hook below, so no model is called for it.
 async function whipReset($: EngineInterface, now: number) {
-  const usage: any = await $.session.usage().catch(() => null)
-  const tokens = usage?.context?.tokens
-  if (S.whipFloor < 0 && Number.isFinite(tokens)) S.whipFloor = tokens
-  if (!resetDue({ tokens, warm: usage?.promptCache?.isWarm !== false, floor: Math.max(0, S.whipFloor), repliedAt: S.repliedAt, now })) return
+  // Agents that cannot be listed may be out.
+  const agentsOut = await $.agent.list().then((all) => all.some((a) => ['pending', 'running', 'waiting'].includes(a.status)), () => true)
+  if (!resetDue({ agentsOut, personAt: Math.max(S.repliedAt, S.personAt), freshSince: S.whipFresh, now })) return
   S.whipMemory = (await whipCli($, ['memory'])) ?? ''
-  if (!S.whipMemory || !whipIdle()) { S.whipMemory = ''; return }
+  if (!S.whipMemory || !mainIdle()) { S.whipMemory = ''; return }
   try {
     await $.command.run({ command: 'compact', args: RESET })
-    S.whipFloor = -1
+    // The hook took the memory: the compaction was this one.
+    S.whipFresh = !S.whipMemory
   } finally {
     S.whipMemory = ''
   }
+}
+
+// Whether the Whip is open in some session. Asked only when there is something its answer decides; ps answers for a minute.
+async function whipOpen($: EngineInterface, now: number) {
+  const whip = await readJson($, whipFile(await lcwHome($)))
+  if (!whip?.session || whip.stoppedAt) return false
+  const pid = Number(whip.pid)
+  if (!Number.isInteger(pid) || pid <= 1) return false
+  if (S.whipSeen.pid !== pid || now >= S.whipSeen.until) S.whipSeen = { pid, until: now + 60000, open: await claudeRuns($, pid) }
+  return S.whipSeen.open
+}
+
+const OUTSIDE_MS = 5000
+const SAVE_MS = 30000
+const STUCK_MS = 60000
+// How long after a check was asked for, or a look at stuck work changed nothing, it is asked for again.
+const AGAIN_MS = 20 * 60000
+const NAME_MS = 30000
+const OUT_CHECK_MS = 30000, OUT_STUCK_MS = 120000, OUT_HANDED_MS = 30000
+
+const outsideFile = (runDir: string, name: string) => `${runDir}/outside/${name}`
+
+let saving: Promise<unknown> = Promise.resolve()
+function saveOutside($: EngineInterface, o: Outside) {
+  const text = JSON.stringify(o.kept)
+  o.savedMs = o.kept.ms
+  saving = saving.then(() => write($, outsideFile(o.runDir, 'worked.json'), text)).catch(() => {})
+  return saving
+}
+
+// The outside checks of the run this session drives: the clock of its time at work, a check when one is due, stuck work,
+// and what they left for the orchestrator. Whatever takes a process or a turn is not waited for, or the clock would stand.
+async function outsidePass($: EngineInterface) {
+  if (S.outsideBusy) return
+  const run = S.run
+  if (!run || ['finished', 'stopped'].includes(run.state.status)) { S.outside = null; return }
+  S.outsideBusy = true
+  try {
+    if (run.state.driver !== await $.session.id()) { S.outside = null; return }
+    const now = await $.clock.now()
+    let o = S.outside
+    if (o?.runDir !== run.runDir) {
+      const kept = await readJson($, outsideFile(run.runDir, 'worked.json'))
+      const list = (v: unknown) => (Array.isArray(v) ? v : [])
+      o = S.outside = {
+        runDir: run.runDir, record: null, tickAt: now, savedAt: now, savedMs: 0, failed: { of: '', name: null }, checking: false,
+        stuckAt: -Infinity, stuckRetryAt: 0, sticking: false, sayAt: 0, saying: false,
+        kept: { ...kept, ms: Number(kept?.ms) || 0, given: list(kept?.given), stuck: list(kept?.stuck) },
+      }
+    }
+    const rests = S.mode === 'paused' || usageFact({ state: run.state, session: run.session, usage: run.usage, money: run.money, quota: run.quota, now }).atMark
+    // A gap longer than a few ticks is the computer asleep, not work.
+    if (!rests && run.state.status === 'running' && working()) o.kept.ms += Math.min(Math.max(0, now - o.tickAt), 3 * OUTSIDE_MS)
+    o.tickAt = now
+    o.record = await readJson($, outsideFile(run.runDir, 'outside.json'))
+    const last = o.record?.checks?.filter((c) => c.kind === 'check').at(-1)
+    const since = last ? Date.parse(last.startedAt) : 0
+    if (last && last.n !== o.kept.n) {
+      o.kept.n = last.n
+      o.kept.ms = 0
+      if ((o.kept.complaintAt ?? 0) <= since) delete o.kept.complaintAt
+      o.savedAt = now
+      await saveOutside($, o)
+    } else if (now - o.savedAt >= SAVE_MS && o.kept.ms !== o.savedMs) {
+      o.savedAt = now
+      await saveOutside($, o)
+    }
+    if (rests || !nudgeable(run.state)) return
+    await askCheck($, run, o, since, now)
+    await askStuck($, run, o, now)
+    await tellOutside($, run, o, now)
+  } finally {
+    S.outsideBusy = false
+  }
+}
+
+async function askCheck($: EngineInterface, run: Run, o: Outside, since: number, now: number) {
+  const { triedAt = -Infinity, complaintAt, ms: workedMs } = o.kept
+  if (o.checking || (now >= triedAt && now - triedAt < AGAIN_MS)) return
+  const s = run.state
+  const ledgerBytes = (await folder($, run.runDir))?.get('ledger.md')?.size ?? 0
+  const of = since + ':' + ledgerBytes
+  if (o.failed.of !== of) {
+    const id = failedTwice(await readText($, run.paths.ledger), since)
+    const all: any[] = [...(s.requirements ?? []), ...(s.sweep?.waves ?? []).flatMap((w: any) => w.requirements ?? [])]
+    o.failed = { of, name: id && (all.find((r) => r?.id === id)?.name ?? id) }
+  }
+  const facts = { now, status: s.status, stage: s.stage, shape: s.shape, workedMs, ledgerBytes, complaint: complaintAt ? { at: complaintAt } : null, failedTwice: o.failed.name }
+  // Claude Code was too old: only a check sees that it no longer is, so each session tries one.
+  const due = o.record?.off
+    ? !S.offTried && outsideDue({ ...o.record, off: null }, { ...facts, complaint: { at: now } }) && { why: 'Claude Code may have been updated' }
+    : outsideDue(o.record, facts)
+  if (!due) return
+  S.offTried = true
+  o.checking = true
+  o.kept.triedAt = now
+  await saveOutside($, o)
+  void lcw($, ['outside', 'check', '--why', due.why], OUT_CHECK_MS).finally(() => { o.checking = false })
+}
+
+// The look that costs a process runs only when the run's own records say something is due to be raised.
+async function askStuck($: EngineInterface, run: Run, o: Outside, now: number) {
+  if (o.sticking || now - o.stuckAt < STUCK_MS || now < o.stuckRetryAt) return
+  o.stuckAt = now
+  const file = `${run.runDir}/stuck.json`
+  const due = async (state: any) => marks({ state, ledger: await readText($, run.paths.ledger), seen: (await readJson($, file))?.seen, now }).length > 0
+  if (!(await due(run.state))) return
+  o.sticking = true
+  o.stuckRetryAt = now + AGAIN_MS
+  void (async () => {
+    const said = ((await lcw($, ['stuck'], OUT_STUCK_MS)) ?? '').split('\n').map((l) => l.trim()).filter(Boolean)
+    const listed: { key: string; text: string }[] = (await readJson($, file))?.marks ?? []
+    if (said.length) {
+      // A line that is no mark tells of a merge LCW has recorded.
+      const lines = said.map((text) => ({ key: listed.find((m) => m.text === text)?.key, text }))
+      o.kept.stuck = [...o.kept.stuck.filter((m) => !lines.some((l) => (l.key ? l.key === m.key : l.text === m.text))), ...lines]
+      await saveOutside($, o)
+    }
+    if (!(await due((await readJson($, run.paths.state)) ?? run.state))) o.stuckRetryAt = 0
+  })().catch(() => {}).finally(() => { o.sticking = false })
+}
+
+// What waits for the orchestrator, one prompt at a time, once the session is idle with nothing typed. What was
+// submitted is put on record before anything else, so that neither a restart nor a command that fails sends it twice.
+async function tellOutside($: EngineInterface, run: Run, o: Outside, now: number) {
+  if (o.saying || now < o.sayAt) return
+  const say = async (text: string, sent: () => Promise<unknown>) => {
+    if ((await draft($)) !== '' || !mainIdle() || S.outside !== o) return
+    o.saying = true
+    o.sayAt = now + RETRY_MS
+    void submit($, { text }).then((ok) => (ok ? sent() : null)).catch(() => {}).finally(() => { o.saying = false })
+  }
+  const hand = (n: number) => lcw($, ['outside', 'handed', String(n)], OUT_HANDED_MS)
+  const ready = o.record?.ready ?? []
+  if (mainIdle()) {
+    for (const n of ready) {
+      if (o.kept.given.includes(n)) continue
+      const text = await readText($, outsideFile(o.runDir, `${n}.reading.md`))
+      if (text === null) continue
+      const check = o.record?.checks?.find((c) => c.n === n)
+      const points = (o.record?.points ?? []).filter((p) => p.n === n || p.id === check?.point)
+      return say(readingPrompt({ root: $.plugin.root, n, text, points, kind: check?.kind ?? 'check', wandering: check?.wandering }), async () => {
+        o.kept.given = [...o.kept.given, n].slice(-50)
+        await saveOutside($, o)
+        await hand(n)
+      })
+    }
+    if (o.kept.stuck.length) {
+      const holds = holding({ state: run.state, ledger: await readText($, run.paths.ledger), now }).map((m) => m.key)
+      // With a Whip watching, its look reads the marks and it raises them.
+      const left = (await whipWatching($, now)) ? [] : o.kept.stuck.filter((m) => !m.key || holds.includes(m.key))
+      if (left.length !== o.kept.stuck.length) { o.kept.stuck = left; await saveOutside($, o) }
+      // A recorded merge wakes nobody: it goes along with the next stuck work.
+      if (left.some((m) => m.key)) {
+        return say(stuckPrompt($.plugin.root, left), () => {
+          o.kept.stuck = o.kept.stuck.filter((m) => !left.includes(m))
+          return saveOutside($, o)
+        })
+      }
+    }
+  }
+  const unhanded = ready.find((n) => o.kept.given.includes(n))
+  if (unhanded === undefined) return
+  o.saying = true
+  o.sayAt = now + RETRY_MS
+  void hand(unhanded).finally(() => { o.saying = false })
+}
+
+// The runs at work on this computer: each one's card is drawn by an open session, which says so every few seconds.
+async function runsAtWork($: EngineInterface, now: number) {
+  const home = await lcwHome($)
+  const dirs = async (dir: string) => [...((await folder($, dir))?.values() ?? [])].filter((f) => f.kind === 'dir')
+  let n = 0
+  for (const repo of await dirs(`${home}/repos`)) {
+    for (const f of await dirs(runsDir(home, repo.name))) {
+      // A run's folder changes whenever its state is written, so an old one is passed over unread.
+      if (now - f.mtimeMs >= 24 * 3600000) continue
+      const paths = runPaths(`${runsDir(home, repo.name)}/${f.name}`)
+      const drawnAt = (await folder($, paths.dir))?.get('mod-alive')?.mtimeMs ?? 0
+      if (now - drawnAt < 60000 && (await readJson($, paths.state))?.status === 'running') n++
+    }
+  }
+  return n
+}
+
+// Whether a Whip is there to take something off this session: one resting at its usage mark wakes nobody.
+async function whipWatching($: EngineInterface, now: number) {
+  return await whipOpen($, now) && !(await readJson($, nextFile(await lcwHome($))))?.card?.resting
+}
+
+// The offer of a Whip, in one session at a time: the one whose claim stands in this file, renewed while the box shows
+// and free again soon after its session is gone. several: Not now was said to it while several runs were at work.
+const OFFER_MS = 60000
+const OFFER_HELD_MS = 3 * 60000
+const offerFile = (home: string) => `${home}/whip-offer.json`
+
+async function offerPass($: EngineInterface, now: number) {
+  const o = S.outside, run = S.run
+  if (!o || !run || o.runDir !== run.runDir) { S.offer = null; S.offerAt = -Infinity; return }
+  if (now - S.offerAt < OFFER_MS || S.pressing || !S.facts) return
+  S.offerAt = now
+  const id = await $.session.id()
+  const file = offerFile(await lcwHome($))
+  const shared: { claim?: { session: string; at: number } | null; several?: boolean } = (await readJson($, file)) ?? {}
+  const claim = shared.claim && now >= shared.claim.at && now - shared.claim.at < OFFER_HELD_MS ? shared.claim : null
+  const put = (over: object) => write($, file, JSON.stringify({ ...shared, ...over })).catch(() => {})
+  let offer: BannerFacts['offer'] = null
+  if (!o.kept.offered || shared.several) {
+    const runs = await runsAtWork($, now)
+    if (shared.several && runs < SEVERAL) { shared.several = false; await put({}) }
+    const s = run.state
+    const reason = nudgeable(s) && S.mode !== 'paused' ? offerDue({
+      shape: s.shape, stage: s.stage, approvedAt: s.sweep?.approvedAt, expectLong: s.expectHours > 5, runsAtWork: runs,
+      runningMs: runningFor(s, await readText($, run.paths.ledger), now), dismissed: [...(o.kept.offered ? ['run' as const] : []), ...(shared.several ? ['several' as const] : [])],
+    }) : null
+    if (reason && !(await whipOpen($, now))) {
+      const canOpen = S.whipOpens && S.mac && !!openWhipCommand(await $.env.get('TERM_PROGRAM'), s.repoRoot)
+      const wanted = { reason, runs, shape: s.shape, canOpen }
+      // Behind another box it is not shown, so another session may show its own.
+      if (bannerFor({ ...S.facts, offer: wanted })?.kind === 'whipoffer') offer = wanted
+    }
+  }
+  if (S.pressing) return
+  if (offer && claim?.session === id) {
+    await put({ claim: { session: id, at: now } })
+    S.offer = offer
+    return
+  }
+  S.offer = null
+  if (offer && !claim) {
+    await put({ claim: { session: id, at: now } })
+    // Shown once the next look finds the claim still this session's: two may have written it at once.
+    S.offerAt = now - OFFER_MS + 4000
+  } else if (!offer && claim?.session === id) await put({ claim: null })
+}
+
+// The press on the offer: opens the Whip, or keeps Not now. False when it could not be opened, and the box then says what to type.
+async function answerOffer($: EngineInterface, { answer, reason }: { answer: 'start' | 'later'; reason: 'long' | 'several' }) {
+  if (answer === 'start') {
+    const argv = openWhipCommand(await $.env.get('TERM_PROGRAM'), S.run?.state.repoRoot)
+    // macOS may ask the person's leave the first time, and waits for it.
+    const r = argv && await $.process.run(argv, { timeoutMs: 60000 }).catch(() => null)
+    if (!r || r.exitCode !== 0) {
+      S.whipOpens = false
+      if (S.offer) S.offer = { ...S.offer, canOpen: false }
+      return false
+    }
+  }
+  S.offer = null
+  if (S.outside) { S.outside.kept.offered = true; await saveOutside($, S.outside) }
+  // After a start the claim is left to lapse, so that no other session offers one while the Whip is still opening.
+  if (answer === 'later') {
+    const file = offerFile(await lcwHome($))
+    const shared = await readJson($, file)
+    await write($, file, JSON.stringify({ ...shared, claim: null, several: reason === 'several' || !!shared?.several })).catch(() => {})
+  }
+  return true
 }
 
 async function start($: EngineInterface) {
@@ -1581,6 +1902,7 @@ async function start($: EngineInterface) {
   $.clock.every(1000, paced(1000, () => refresh($)))
   $.clock.every(2000, quietly(() => pollAgents($)))
   $.clock.every(5000, quietly(() => heartbeat($)))
+  $.clock.every(OUTSIDE_MS, quietly(() => outsidePass($)))
   // The Whip's pass goes with it, and is not waited for: it shares the look at the files, and runs a process only in the Whip.
   $.clock.every(1000, paced(2000, () => readBanner($).finally(() => void whipPass($).catch(() => {}))))
   // Its look over the repository's runs keeps its own pace, and without a run the rest reads no file.
@@ -1649,6 +1971,7 @@ export const register: Register = (on) => {
   on('turn.start', async ($, e, next) => {
     if (!e.agentId) {
       S.turnRunning = true
+      S.whipFresh = false
       S.completionReadyAt = 0
       S.seek = null
       S.turnStartedAt = await $.clock.now().catch(() => S.turnStartedAt)
@@ -1679,8 +2002,13 @@ export const register: Register = (on) => {
     const result = await next(e)
     const kind = (e as any).origin?.kind
     if (!e.isMeta && (!kind || PERSON.includes(kind)) && !(result as any)?.drop) {
+      S.personAt = await $.clock.now().catch(() => S.personAt)
       // A slash command is no answer to the approval box; only a prompt is.
-      if (!e.command) { S.repliedAt = await $.clock.now().catch(() => S.repliedAt); keepReplied($) }
+      if (!e.command) {
+        S.repliedAt = Math.max(S.repliedAt, S.personAt)
+        keepReplied($)
+        if (S.outside && isComplaint(e.text)) { S.outside.kept.complaintAt = S.personAt; void saveOutside($, S.outside) }
+      }
       tookOver($)
       void readBanner($).catch(() => {})
     }
@@ -1726,12 +2054,6 @@ export const register: Register = (on) => {
     if (!memory || e.agentId || e.instructions !== RESET) return next(e)
     S.whipMemory = ''
     return { messages: [{ role: 'user', text: memory, toolUses: [] }] }
-  })
-
-  // The Whip writes to another session only through lcw whip nudge, which keeps its limits; its own agents it may write to.
-  on('session.send', async ($, e, next) => {
-    if (!S.whip || e.origin.kind !== 'model' || e.to === 'main' || /^a[0-9a-f]{8,}$/.test(e.to) || S.agents.some((a) => a.id === e.to)) return next(e)
-    return { isDelivered: false, reason: 'The Whip writes to another session with "lcw whip nudge", which keeps count of what it said and why. Nothing was sent.' }
   })
 
   on('session.stop', async ($, e, next) => {

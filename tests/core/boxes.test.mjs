@@ -1,10 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 
 import { DEFAULT_CAP_USD } from '../../lib/spend.mjs'
 import { dollars } from '../../lib/format.mjs'
 import {
-  LEARN_TEXT, awakeApplies, awakeCheckWanted, SHOWN_WITHIN_MS, claudeCommand, markSpell, dismissKeys, discussPrompt, fixSpendPrompt, nextStepOf, pressPlan, resumePrompt, ringKey, runFact, sameBox,
+  LEARN_TEXT, awakeApplies, awakeCheckWanted, SHOWN_WITHIN_MS, claudeCommand, markSpell, dismissKeys, discussPrompt, openWhipCommand, fixSpendPrompt, nextStepOf, pressPlan, resumePrompt, ringKey, runFact, sameBox,
   statusLineFact, unfinishedCandidates, unfinishedFact, usageFact, weeklyDue,
 } from '../../hooks/boxes.mjs'
 import { bannerFor, openWaves } from '../../lib/banner.mjs'
@@ -447,7 +451,7 @@ test('a sweep\'s open questions show one at a time, counted among all it asked, 
   assert.match(box.tag, /your call 2 of 3/)
   assert.deepEqual(box.options.map((o) => o[0]), ['a', 'b', 'park', 'other'])
   const plan = press(facts, 'a')
-  assert.deepEqual(argvs(plan), ['question Q2 pick a --session s1'])
+  assert.deepEqual(argvs(plan), ['question Q2 pick a --pressed --session s1'])
   assert.equal(plan.prompt, undefined)
   assert.equal(plan.fillText, undefined)
 })
@@ -505,7 +509,7 @@ const REMOTE = { n: 2, text: 'Which remote?', at: NOW, recommend: 'b', options: 
 
 test("an ask's option records the answer with its words and tells the run; Other puts the ask's number in the prompt", () => {
   const plan = press(choosing([REMOTE]), 'b')
-  assert.deepEqual(plan.steps.map((s) => s.argv.slice(2)), [['answer', '2', 'fork: push to your fork', '--session', 's1']])
+  assert.deepEqual(plan.steps.map((s) => s.argv.slice(2)), [['answer', '2', 'fork: push to your fork', '--pressed', '--session', 's1']])
   assert.match(plan.owe, /ask 2/)
   assert.match(plan.owe, /fork: push to your fork/)
   assert.equal(plan.dismiss, undefined, 'the next open ask shows once this one is answered')
@@ -533,7 +537,7 @@ test("Later on a question shown before an ask brings up the ask's buttons, and t
   assert.equal(pressOn(asked, 'later').box.kind, 'question')
   const { box, plan } = pressOn(asked, 'b')
   assert.equal(box.kind, 'answer')
-  assert.deepEqual(argvs(plan), ['answer 2 fork: push to your fork --session s1'])
+  assert.deepEqual(argvs(plan), ['answer 2 fork: push to your fork --pressed --session s1'])
   assert.equal(bannerFor({ ...sweep([]), dismissed })?.kind, 'question')
 })
 
@@ -548,4 +552,52 @@ test("a press on the box of asks that hold nothing answers its own ask, not the 
   assert.deepEqual(pressPlan(holds, 'a', facts, CTX).steps[0].argv.slice(2, 4), ['answer', '1'])
   const plain = { ...facts, run: { ...run, asks: run.asks.map(({ options: _, recommend: __, ...a }) => a) } }
   assert.equal(pressPlan(bannerFor({ ...plain, dismissed: new Set(['answer:' + holds.key]) }), 'now', plain, CTX).fill, 2)
+})
+
+const twice = { now: NOW, run: runFact({ id: 'r1', name: 'export-csv', status: 'running', stage: 'Build' }), saidTwice: { id: 'P4', text: 'Stop building   questions.' } }
+
+test('Stop that work records it and sends the reply as the person; Carry on only records it', () => {
+  const stop = press(twice, 'stop')
+  assert.deepEqual(argvs(stop), ['outside settle P4 stop --pressed --session s1'])
+  assert.equal(stop.prompt.asUser, true)
+  assert.match(stop.prompt.text, /^Stop that work\..*P4.*"Stop building questions\."/)
+  assert.match(stop.prompt.consent, /Stop that work/)
+  assert.ok(stop.promptFailed)
+  const carry = press(twice, 'carry')
+  assert.deepEqual(argvs(carry), ['outside settle P4 carry --pressed --session s1'])
+  assert.equal(carry.prompt, undefined)
+  assert.equal(carry.dismiss, true)
+})
+
+test('Other on a point made twice only fills the prompt, and the box stays', () => {
+  const plan = press(twice, 'other')
+  assert.deepEqual(plan, { fillText: 'Your call on P4 of the outside check: ' })
+})
+
+test('the offer of a Whip hands the choice to the mod, and Not now keeps its reason', () => {
+  const facts = { offer: { reason: 'several', runs: 3 } }
+  assert.deepEqual(press(facts, 'start'), { working: 'Opening the Whip.', whipOffer: { answer: 'start', reason: 'several' }, dismiss: true })
+  assert.deepEqual(press(facts, 'later'), { whipOffer: { answer: 'later', reason: 'several' }, dismiss: true })
+  assert.deepEqual(press({ offer: { reason: 'long', canOpen: false } }, 'later').whipOffer, { answer: 'later', reason: 'long' })
+  assert.equal(press(facts, 'stop'), null)
+})
+
+test('the Whip opens in the repository whatever its folder is called, and only in a terminal LCW knows', () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), `it's a "shop" $HOME \\ `))
+  try {
+    for (const terminal of ['Apple_Terminal', 'iTerm.app']) {
+      const argv = openWhipCommand(terminal, folder)
+      assert.equal(argv[0], 'osascript')
+      const said = execFileSync('sh', ['-c', `claude() { pwd -P; echo "$1"; }\n${argv.at(-1)}`], { encoding: 'utf8' })
+      assert.equal(said, `${fs.realpathSync(folder)}\n/lcw:whip\n`)
+    }
+  } finally { fs.rmSync(folder, { recursive: true }) }
+  assert.equal(openWhipCommand('vscode', folder), null)
+  assert.equal(openWhipCommand(undefined, folder), null)
+  assert.equal(openWhipCommand('Apple_Terminal', undefined), null)
+})
+
+test('a point made twice rings the terminal, an offer does not', () => {
+  assert.equal(ringKey(bannerFor(twice)), 'saidtwice:r1:P4')
+  assert.equal(ringKey(bannerFor({ offer: { reason: 'several', runs: 3 } })), null)
 })
