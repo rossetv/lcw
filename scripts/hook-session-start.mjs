@@ -152,7 +152,7 @@ const GENERAL = [
   '- Inside work the user approved, settle details yourself and tell them after: asking would stall the work.',
   '- Publish nothing before a reviewer that did not write it has read the diff: a push cannot be taken back.',
   '- Other sessions share this computer: run only the tests your change can break, leaving whole suites to the repository\'s own checks where it has them.',
-  '- No cloud agents unless the user asks: they cost money.',
+  `- No cloud agents unless the user asks: ${why('nothing says when one ends, its log is cut and its code does not come back', 'no end notice, cut logs, no code back')}.`,
   '- To spare cost, the more capable model decides and a cheaper one builds; make a change of a few lines yourself, unless you run on Fable.',
   '- Clean up your processes, worktrees and temporary files: left behind, they load the machine.',
 ].join('\n')

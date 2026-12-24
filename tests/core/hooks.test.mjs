@@ -1007,7 +1007,7 @@ const RULES = [
   /treat them as colleagues/, /human name/, /never a private label/, /never by itself the user's yes/, /Publish no session's name/,
   /Memory notes hold only particulars/, /how and when it was found/, /never the user's word/, /Never copy a note into a brief/,
   /answer you recommend and why[^\n]*work it out/, /Inside work the user approved[^\n]*after: \w/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
-  /share this computer[^\n]*only the tests your change can break[^\n]*whole suites[^\n]*repository's own checks/, /No cloud agents unless the user asks: \w/,
+  /share this computer[^\n]*only the tests your change can break[^\n]*whole suites[^\n]*repository's own checks/, /No cloud agents unless the user asks:[^\n]*(when one ends[^\n]*log is cut[^\n]*code does not come back|no end notice, cut logs, no code back)/,
   /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files: \w/,
   /is public on GitHub:[^\n]*pull requests, issues, comments, docs[^\n]*world-readable/, /do I really have to put this here, or will generic info do\?/,
   /really small, or a large change or an open goal; if it is not, (load lcw:lcw instead, and do the same if it grows|or it grows[^.]*, load lcw:lcw instead)/, /Never volunteer personal information/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
