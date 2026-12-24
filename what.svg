@@ -1,0 +1,646 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="536" viewBox="0 0 830 536" role="img" aria-label="The card of a sweep: eleven waves share one lane that says waiting to merge, for 18 minutes, with the line: waits: GitHub's tests on #212, one run for all eleven, done about 15:20. A press on its arrow lists the eleven waves; another closes it. Waves 12 and 13 keep lanes of their own."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--t-hairline:#d6cfc2;--t-insight:#2f5fb8;--t-accent:#b5532f;--t-ok:#2f7d45;--t-mid:#55524c;--t-dim:#6f6b63;--t-text:#23221f;--t-bg:#f6f3ec;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--t-hairline:#3a3732;--t-insight:#8db4f5;--t-accent:#e0906f;--t-ok:#8fce8b;--t-mid:#b3aea4;--t-dim:#8c8880;--t-text:#e9e6df;--t-bg:#141312;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termb{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:15.8s linear infinite}
+@keyframes k0{0%,52.06%{opacity:1}52.19%,82.54%{opacity:0}82.67%,100%{opacity:1}}@keyframes k1{0%,52.06%{opacity:0}52.19%,82.54%{opacity:1}82.67%,100%{opacity:0}}@keyframes k2{0%,13.97%{opacity:0}15.24%,25.4%{opacity:1}26.67%,100%{opacity:0}}@keyframes k3{0%,27.3%{opacity:0}28.57%,38.73%{opacity:1}40%,100%{opacity:0}}@keyframes k4{0%,51.3%{opacity:0}52.57%,54.16%{opacity:1}55.43%,100%{opacity:0}}@keyframes k5{0%,81.78%{opacity:0}83.05%,84.63%{opacity:1}85.9%,100%{opacity:0}}@keyframes k6{0%,41.27%{transform:translate(32px,255px) scale(1);opacity:0}42.54%{transform:translate(32px,255px) scale(1);opacity:1}48.89%,50.79%{transform:translate(67.7px,205.5px) scale(1);opacity:1}51.56%{transform:translate(67.7px,205.5px) scale(0.86);opacity:1}52.7%,55.24%{transform:translate(67.7px,205.5px) scale(1);opacity:1}59.68%,76.19%{transform:translate(32px,255px) scale(1);opacity:1}80.32%,81.27%{transform:translate(67.7px,205.5px) scale(1);opacity:1}82.03%{transform:translate(67.7px,205.5px) scale(0.86);opacity:1}83.17%,86.98%{transform:translate(67.7px,205.5px) scale(1);opacity:1}92.06%{transform:translate(32px,255px) scale(1);opacity:1}93.33%,100%{transform:translate(32px,255px) scale(1);opacity:0}}@keyframes k7{0%,11.11%{opacity:1}12.38%,95.24%{opacity:0}96.83%,100%{opacity:1}}@keyframes k8{0%,12.7%{opacity:0}13.97%,38.73%{opacity:1}40%,100%{opacity:0}}@keyframes k9{0%,40.63%{opacity:0}41.9%,76.19%{opacity:1}77.46%,100%{opacity:0}}@keyframes k10{0%,78.1%{opacity:0}79.37%,93.97%{opacity:1}95.24%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="535" rx="14" class="page"/>
+<g class="play" style="animation-name:k0">
+<rect x="24" y="84" width="782" height="219" rx="12" style="fill:var(--t-bg);stroke:var(--edge)"/>
+<circle cx="42" cy="101" r="5" fill="#ff5f57"/>
+<circle cx="59" cy="101" r="5" fill="#febc2e"/>
+<circle cx="76" cy="101" r="5" fill="#28c840"/>
+<rect x="51.1" y="127.5" width="727.9" height="152" rx="6" style="fill:none;stroke:var(--t-hairline);stroke-width:1.2"/>
+</g>
+<g class="play off" style="animation-name:k1">
+<rect x="24" y="84" width="782" height="428" rx="12" style="fill:var(--t-bg);stroke:var(--edge)"/>
+<circle cx="42" cy="101" r="5" fill="#ff5f57"/>
+<circle cx="59" cy="101" r="5" fill="#febc2e"/>
+<circle cx="76" cy="101" r="5" fill="#28c840"/>
+<rect x="51.1" y="127.5" width="727.9" height="361" rx="6" style="fill:none;stroke:var(--t-hairline);stroke-width:1.2"/>
+</g>
+<rect x="62.8" y="119" width="228.5" height="17" style="fill:var(--t-bg)"/>
+<rect x="704.6" y="119" width="62.6" height="17" style="fill:var(--t-bg)"/>
+<path d="M51.1 165.5H778.9" style="stroke:var(--t-hairline);stroke-width:1.2"/>
+<rect x="55.8" y="194" width="720.2" height="38" rx="6" class="tint-blue marked"/>
+<text x="70.6" y="131.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">◆</text>
+<text x="86.3" y="131.8" textLength="86.1" class="f-term" style="fill:var(--t-dim)">LCW Sweep ·</text>
+<text x="180.2" y="131.8" textLength="101.7" class="f-termb" style="fill:var(--t-text)">backlog-sweep</text>
+<text x="759.4" y="131.8" text-anchor="end" textLength="47" class="f-term" style="fill:var(--t-dim)">2h 08m</text>
+<text x="62.8" y="150.8" textLength="7.8" class="f-term" style="fill:var(--t-ok)">●</text>
+<text x="78.5" y="150.8" textLength="641.8" class="f-term" style="fill:var(--t-insight)">Eleven clean-ups are in their last test run on GitHub, then they go live together.</text>
+<text x="78.5" y="188.8" textLength="39.1" class="f-term" style="fill:var(--t-dim)">waves</text>
+<text x="156.7" y="188.8" textLength="7.8" class="f-term" style="fill:var(--t-ok)">✓</text>
+<text x="172.4" y="188.8" textLength="31.3" class="f-term" style="fill:var(--t-mid)">Plan</text>
+<text x="219.3" y="188.8" textLength="7.8" class="f-termb" style="fill:var(--t-accent)">›</text>
+<text x="235" y="188.8" textLength="39.1" class="f-termb" style="fill:var(--t-text)">Build</text>
+<text x="289.8" y="188.8" textLength="7.8" class="f-termb" style="fill:var(--t-accent)">›</text>
+<text x="305.4" y="188.8" textLength="47" class="f-termb" style="fill:var(--t-text)">Review</text>
+<text x="368" y="188.8" textLength="7.8" class="f-termb" style="fill:var(--t-accent)">›</text>
+<text x="383.7" y="188.8" textLength="31.3" class="f-termb" style="fill:var(--t-text)">Ship</text>
+<path d="M449.2 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M457 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M464.9 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M472.7 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M480.5 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M488.3 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M496.2 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M504 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M511.8 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M519.6 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M527.5 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M535.3 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M543.1 180.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="626.3" y="188.8" textLength="54.8" class="f-term" style="fill:var(--t-text)">round 1</text>
+<text x="688.9" y="188.8" textLength="7.8" class="f-term" style="fill:var(--t-dim)">·</text>
+<text x="767.2" y="188.8" text-anchor="end" textLength="62.6" class="f-term" style="fill:var(--t-text)">22 fixed</text>
+<text x="78.5" y="207.8" textLength="15.7" class="f-term" style="fill:var(--t-text)">11</text>
+<text x="101.9" y="207.8" textLength="39.1" class="f-term" style="fill:var(--t-dim)">waves</text>
+<path d="M159.6 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 199.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="207.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="207.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="78.5" y="226.8" textLength="47" class="f-term" style="fill:var(--t-dim)">waits:</text>
+<text x="133.2" y="226.8" textLength="500.9" class="f-term" style="fill:var(--t-mid)">GitHub's tests on #212, one run for all eleven, done about 15:20</text>
+<g class="play" style="animation-name:k0">
+<text x="62.8" y="207.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▸</text>
+<text x="62.8" y="245.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="245.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="245.8" textLength="15.7" class="f-term" style="fill:var(--t-text)">12</text>
+<path d="M159.6 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M324 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M331.8 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M339.6 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M347.5 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M370.9 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M378.8 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M386.6 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M394.4 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M402.2 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M410.1 237.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<text x="446.3" y="245.8" textLength="47" class="f-term" style="fill:var(--t-text)">1 of 3</text>
+<text x="501.1" y="245.8" textLength="78.3" class="f-term" style="fill:var(--t-mid)">fixes pass</text>
+<text x="767.2" y="245.8" text-anchor="end" textLength="15.7" class="f-term" style="fill:var(--t-dim)">6m</text>
+<text x="62.8" y="264.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="264.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="264.8" textLength="15.7" class="f-term" style="fill:var(--t-text)">13</text>
+<path d="M159.6 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M261.4 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M269.2 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M292.7 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M300.5 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M308.3 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M316.2 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M324 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M331.8 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M339.6 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M347.5 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M370.9 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M378.8 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M386.6 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M394.4 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M402.2 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M410.1 256.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<text x="446.3" y="264.8" textLength="47" class="f-term" style="fill:var(--t-text)">2 of 4</text>
+<text x="501.1" y="264.8" textLength="78.3" class="f-term" style="fill:var(--t-mid)">tasks done</text>
+<text x="587.2" y="264.8" textLength="7.8" class="f-term" style="fill:var(--t-dim)">·</text>
+<text x="602.8" y="264.8" textLength="70.4" class="f-term" style="fill:var(--t-accent)">1 running</text>
+<text x="767.2" y="264.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">11m</text>
+</g>
+<g class="play off" style="animation-name:k1">
+<text x="62.8" y="207.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="62.8" y="245.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="245.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="245.8" textLength="7.8" class="f-term" style="fill:var(--t-text)">1</text>
+<path d="M159.6 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 237.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="245.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="245.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="264.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="264.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="264.8" textLength="7.8" class="f-term" style="fill:var(--t-text)">2</text>
+<path d="M159.6 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 256.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="264.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="264.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="283.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="283.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="283.8" textLength="7.8" class="f-term" style="fill:var(--t-text)">3</text>
+<path d="M159.6 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 275.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="283.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="283.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="302.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="302.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="302.8" textLength="7.8" class="f-term" style="fill:var(--t-text)">4</text>
+<path d="M159.6 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 294.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="302.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="302.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="321.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="321.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="321.8" textLength="7.8" class="f-term" style="fill:var(--t-text)">5</text>
+<path d="M159.6 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 313.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="321.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="321.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="340.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="340.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="340.8" textLength="7.8" class="f-term" style="fill:var(--t-text)">6</text>
+<path d="M159.6 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 332.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="340.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="340.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="359.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="359.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="359.8" textLength="7.8" class="f-term" style="fill:var(--t-text)">7</text>
+<path d="M159.6 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 351.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="359.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="359.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="378.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="378.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="378.8" textLength="7.8" class="f-term" style="fill:var(--t-text)">8</text>
+<path d="M159.6 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 370.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="378.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="378.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="397.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="397.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="397.8" textLength="7.8" class="f-term" style="fill:var(--t-text)">9</text>
+<path d="M159.6 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 389.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="397.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="397.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="416.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="416.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="416.8" textLength="15.7" class="f-term" style="fill:var(--t-text)">10</text>
+<path d="M159.6 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 408.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="416.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="416.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="435.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="435.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="435.8" textLength="15.7" class="f-term" style="fill:var(--t-text)">11</text>
+<path d="M159.6 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M324 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M331.8 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M339.6 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M347.5 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M370.9 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M378.8 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M386.6 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M394.4 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M402.2 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M410.1 427.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<text x="446.3" y="435.8" textLength="125.2" class="f-term" style="fill:var(--t-text)">waiting to merge</text>
+<text x="767.2" y="435.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">18m</text>
+<text x="62.8" y="454.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="454.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="454.8" textLength="15.7" class="f-term" style="fill:var(--t-text)">12</text>
+<path d="M159.6 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M261.4 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M269.2 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M292.7 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M300.5 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M308.3 446.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M316.2 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M324 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M331.8 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M339.6 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M347.5 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M370.9 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M378.8 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M386.6 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M394.4 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M402.2 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M410.1 446.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<text x="446.3" y="454.8" textLength="47" class="f-term" style="fill:var(--t-text)">1 of 3</text>
+<text x="501.1" y="454.8" textLength="78.3" class="f-term" style="fill:var(--t-mid)">fixes pass</text>
+<text x="767.2" y="454.8" text-anchor="end" textLength="15.7" class="f-term" style="fill:var(--t-dim)">6m</text>
+<text x="62.8" y="473.8" textLength="7.8" class="f-term" style="fill:var(--t-accent)">▾</text>
+<text x="78.5" y="473.8" textLength="31.3" class="f-term" style="fill:var(--t-dim)">wave</text>
+<text x="117.6" y="473.8" textLength="15.7" class="f-term" style="fill:var(--t-text)">13</text>
+<path d="M159.6 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M167.4 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M175.3 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M183.1 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M190.9 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M198.8 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M222.2 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M230.1 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M237.9 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M245.7 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-ok)"/>
+<path d="M253.5 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M261.4 465.4h3.9l-2.2 8.4h-3.9z" style="fill:var(--t-accent)"/>
+<path d="M269.2 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M292.7 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M300.5 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M308.3 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M316.2 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M324 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M331.8 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M339.6 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M347.5 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M370.9 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M378.8 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M386.6 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M394.4 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M402.2 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<path d="M410.1 465.4h3.9l-2.2 8.4h-3.9z" style="fill:none;stroke:var(--t-dim);stroke-width:.9"/>
+<text x="446.3" y="473.8" textLength="47" class="f-term" style="fill:var(--t-text)">2 of 4</text>
+<text x="501.1" y="473.8" textLength="78.3" class="f-term" style="fill:var(--t-mid)">tasks done</text>
+<text x="587.2" y="473.8" textLength="7.8" class="f-term" style="fill:var(--t-dim)">·</text>
+<text x="602.8" y="473.8" textLength="70.4" class="f-term" style="fill:var(--t-accent)">1 running</text>
+<text x="767.2" y="473.8" text-anchor="end" textLength="23.5" class="f-term" style="fill:var(--t-dim)">11m</text>
+</g>
+<rect x="441.3" y="195.5" width="135.2" height="16" rx="5" style="fill:none;stroke:var(--blue-solid);stroke-width:1.3"/>
+<rect x="734.7" y="195.5" width="37.5" height="16" rx="5" style="fill:none;stroke:var(--blue-solid);stroke-width:1.3"/>
+<path d="M576.5 203.5H734.7" style="stroke:var(--blue-solid);stroke-width:1.2"/>
+<g class="play" style="animation-name:k0">
+<path d="M55.8 222.5L22 222.5Q13 222.5 13 231.5L13 406Q13 415 22 415L38 415" class="line" style="stroke:var(--blue-solid)"/>
+<path d="M772.2 203.5L808 203.5Q817 203.5 817 212.5L817 406Q817 415 808 415L792 415" class="line" style="stroke:var(--blue-solid)"/>
+<rect x="38" y="364.5" width="404" height="104" rx="10" class="shade"/>
+<rect x="38" y="363" width="404" height="104" rx="10" class="tint-blue marked"/>
+<rect x="50" y="400" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(55.4 405.4) scale(0.8)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="90" y="394.8" textLength="191.1" class="f-bold c-ink">One lane, and what it waits for</text>
+<text x="90" y="411.3" textLength="285.7" class="f-small c-quiet">Eleven waves that wait for the same thing take one</text>
+<text x="90" y="427.8" textLength="274.1" class="f-small c-quiet">lane, with the reason under it. Press the arrow to</text>
+<text x="90" y="444.3" textLength="52.2" class="f-small c-quiet">list them.</text>
+<rect x="474" y="364.5" width="318" height="104" rx="10" class="shade"/>
+<rect x="474" y="363" width="318" height="104" rx="10" class="card marked"/>
+<rect x="486" y="400" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(491.4 405.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="12" r="8.6"/><path d="M12 7v5.2l3.4 2"/></g>
+<text x="526" y="403" textLength="204.2" class="f-bold c-ink">“waiting to merge”, and its clock</text>
+<text x="526" y="419.5" textLength="181.6" class="f-small c-quiet">The clock counts from when the</text>
+<text x="526" y="436" textLength="65.2" class="f-small c-quiet">wait began.</text>
+</g>
+<text x="24" y="40" textLength="449.2" class="f-title c-ink">Waves that wait for one thing share one lane</text>
+<g class="play" style="animation-name:k7">
+<text x="24" y="63" textLength="501.7" class="f-sub c-quiet">A sweep's card while GitHub's tests run on eleven waves that passed review</text>
+</g>
+<g class="play off" style="animation-name:k2">
+<rect x="52.8" y="191" width="726.2" height="44" rx="8" style="fill:none;stroke:var(--blue-solid);stroke-width:5;opacity:.4"/>
+</g>
+<g class="play off" style="animation-name:k3">
+<rect x="438.3" y="192.5" width="141.2" height="22" rx="8" style="fill:none;stroke:var(--blue-solid);stroke-width:5;opacity:.4"/>
+</g>
+<g class="play off" style="animation-name:k3">
+<rect x="731.7" y="192.5" width="43.5" height="22" rx="8" style="fill:none;stroke:var(--blue-solid);stroke-width:5;opacity:.4"/>
+</g>
+<g class="play off" style="animation-name:k4">
+<circle cx="66.7" cy="203.5" r="12" style="fill:var(--blue-solid);opacity:.3"/>
+</g>
+<g class="play off" style="animation-name:k5">
+<circle cx="66.7" cy="203.5" r="12" style="fill:var(--blue-solid);opacity:.3"/>
+</g>
+<g class="play off" style="animation-name:k6"><path d="M0 0V17L4.2 13.2L7 19.4L9.8 18.1L7.1 12.1H12.6Z" style="fill:var(--ink);stroke:var(--page);stroke-width:1.4;stroke-linejoin:round"/></g>
+<g class="play off" style="animation-name:k8">
+<text x="24" y="63" textLength="435.2" class="f-sub c-ink">Eleven waves wait for one thing: one lane, and the reason under it.</text>
+</g>
+<g class="play off" style="animation-name:k9">
+<text x="24" y="63" textLength="287.4" class="f-sub c-ink">A press on the arrow lists the eleven waves.</text>
+</g>
+<g class="play off" style="animation-name:k10">
+<text x="24" y="63" textLength="285.9" class="f-sub c-ink">Another press, and they are one lane again.</text>
+</g>
+<rect x="620.1" y="195.5" width="71.1" height="16" rx="8" style="fill:var(--page);stroke:var(--blue-solid);stroke-width:1"/>
+<text x="655.6" y="207.7" text-anchor="middle" textLength="51" class="f-label c-blue">changed</text>
+<rect x="660.5" y="224" width="41.1" height="16" rx="8" style="fill:var(--page);stroke:var(--blue-solid);stroke-width:1"/>
+<text x="681.1" y="236.2" text-anchor="middle" textLength="24.2" class="f-label c-blue">new</text>
+<g class="play" style="animation-name:k0">
+<rect x="380.9" y="352" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="390.9" y="367.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="700.9" y="352" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="710.9" y="367.2" textLength="51" class="f-label c-blue">changed</text>
+</g>
+</svg>
