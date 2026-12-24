@@ -684,6 +684,29 @@ test('a pass recorded on this machine meets a name, but not beside a GitHub chec
   await goes(await namedWave('Make Check; lint', ['make check', 'LINT']), 'NONE')
 })
 
+test('after any later change, the advice on running the checks again is what lcw merge will hold the wave to', async () => {
+  const t = await shipping(1)
+  await t.cli('set', 'sweep.prs=merged')
+  const checked = commit(t.wt, 'a.js', 'one\n')
+  commit(t.wt, 'backlog.md', 'a row closed\n')
+  const advice = async (names, ...step) => {
+    await t.cli('set', `sweep.checks=${names}`)
+    const r = await t.cli('wave', 'step', ...step)
+    assert.equal(r.code, 0, r.out)
+    return r.out
+  }
+  const needed = /lcw merge counts no pass.*run them again/
+  for (const names of ['make check', 'GitHub; make check', '']) {
+    const said = await advice(names, 'final checks', '--at', checked)
+    assert.match(said, /backlog\.md changed since/)
+    assert.match(said, needed, names)
+    assert.doesNotMatch(said, /is no reason/, names)
+  }
+  for (const names of ['GitHub', 'none']) assert.match(await advice(names, 'final checks', '--at', checked), /backlog\.md changed since.*is no reason/, names)
+  t.edit((s) => { s.sweep.waves[0].checked = '0123456789012345678901234567890123456789' })
+  assert.match(await advice('make check', 'merging'), new RegExp(`gone from the repository.*${needed.source}`))
+})
+
 test('a name stands for every job GitHub shows of it, and all of them have to pass, whatever was recorded here', async () => {
   for (const passed of [undefined, ['Core tests']]) {
     const t = await namedWave('Core tests', passed)
@@ -1046,13 +1069,15 @@ test('merge and wave pr take --wave for the wave\'s number, and two numbers that
 })
 
 test('every plain way of saying every check is taken as GitHub, so a check that failed there stops the merge', async () => {
-  for (const said of ['all', 'all checks', 'All GitHub checks', 'every check', 'GitHub checks', 'passing all checks']) {
+  for (const said of ['all', 'all checks', 'All GitHub checks', 'every check', 'GitHub checks', 'passing all checks', 'all checks must pass', 'All GitHub checks pass', 'every check on GitHub', 'GitHub checks must pass']) {
     const t = await shippedWaves()
     const r = await t.cli('set', `sweep.checks=${said}`)
     assert.equal(t.state().sweep.checks, 'GitHub', said)
     assert.match(r.out, /taken as GitHub/, said)
   }
-  const t = await namedWave('Core tests; all checks', ['Core tests', 'all checks'])
+  const real = await namedWave('Check all links; Install checks; GitHub check lint')
+  assert.equal(real.state().sweep.checks, 'Check all links; Install checks; GitHub check lint', 'names of real checks stay')
+  const t = await namedWave('Core tests; all checks must pass', ['Core tests', 'all checks must pass'])
   assert.equal(t.state().sweep.checks, 'Core tests; GitHub')
   await stops(t, shown({ unit: 'fail' }), /GitHub \(failed: unit\)/)
 })
