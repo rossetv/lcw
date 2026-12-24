@@ -84,7 +84,15 @@ test('with no run, a hang that ended is not told as silence for ever, and the ne
   const was = { wroteAt: NOON }
   assert.equal(judge(was, loose(), NOON + 50 * MIN).silent, true)
   assert.equal(judge(was, loose({ status: 'idle' }), NOON + 60 * MIN).silent, false)
-  assert.equal(judge(was, loose(), NOON + 70 * MIN).trips.length, 1)
+  const again = loose({ busySince: NOON + 61 * MIN })
+  assert.deepEqual(judge(was, again, NOON + 70 * MIN).trips, [], 'it has only just begun')
+  assert.equal(judge(was, again, NOON + 107 * MIN).trips.length, 1)
+})
+
+test('with no run, a box approved after an hour is not told as an hour of silence', () => {
+  const was = { wroteAt: NOON }
+  assert.deepEqual(judge(was, loose({ status: 'waiting', busySince: NOON }), NOON + 60 * MIN).trips, [])
+  assert.deepEqual(judge(was, loose({ busySince: NOON + 60 * MIN }), NOON + 61 * MIN).trips, [])
 })
 
 test('with no run, a box left open calls the person; a menu they opened themselves does not, nor a box long gone', () => {
@@ -93,6 +101,7 @@ test('with no run, a box left open calls the person; a menu they opened themselv
   assert.match(calls({ status: 'waiting', waitingFor: 'permission prompt' })[0], /waited 20m for you to approve or answer something/)
   assert.deepEqual(calls({ status: 'waiting', waitingFor: 'dialog open' }), [])
   assert.deepEqual(calls({ status: 'idle' }), [])
+  assert.equal(judge({ wroteAt: NOON, mainAt: NOON + 3 * MIN }, loose({ status: 'waiting' }), NOON + 20 * MIN).calls.length, 1, 'a row written while the box is open does not hide it')
   fs.rmSync(activityFile(process.env.LCW_HOME, 's'))
 })
 
@@ -434,7 +443,7 @@ test('with no run, the look says who is at work and what the session did, not ta
     typed('fix the till'),
     changes('Edit', { file_path: '/shop/till.js' }), changes('Edit', { file_path: '/shop/till.js' }),
     { type: 'user', timestamp: at(NOON), message: { content: [] }, toolUseResult: { bashEditDiff: { files: [{ filePath: '/shop/drawer.js', hunks: [] }] } } },
-    changes('Bash', { command: 'git commit -m "fix the till"' }),
+    changes('Bash', { command: 'git -C /shop commit -m "fix the till"' }), changes('Bash', { command: 'git show HEAD:docs/commit.md; git config commit.gpgsign' }),
   )
   w.read()
   w.was.agents = { a1: { at: NOON, calls: {} } }
