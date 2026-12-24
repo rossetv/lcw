@@ -25,7 +25,7 @@ const MEASURES = {
 }
 
 const print = (program, args) => {
-  try { return execFileSync(program, args, { encoding: 'utf8', timeout: 10_000, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return '' }
+  try { return execFileSync(program, args, { encoding: 'utf8', timeout: 5000, maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }) } catch { return '' }
 }
 
 const UNITS = { B: 1, K: 1024, M: 1024 ** 2, G: GB, T: 1024 * GB }
@@ -73,9 +73,9 @@ const usualOf = (past) => (past?.length >= KNOWN_AFTER ? median(past) : null)
 /**
  * Judges one reading against those before it: { keep, odd: [{ key, value, text }], calm }. keep is what the next
  * reading needs. odd is everything out of line now, whether told before or not. calm(key) says whether that is over.
- * explained(key): its cause is known, so what it holds may become its usual; what nobody has explained never does.
+ * What is out of line never becomes the usual, so a leak that comes back is seen again.
  */
-export function judgeUsual(programs, was, now, { temp = null, explained = () => false } = {}) {
+export function judgeUsual(programs, was, now, temp = null) {
   const sampling = now - (was?.sampledAt ?? 0) >= HOUR
   const keep = { at: now, sampledAt: sampling ? now : was.sampledAt, cpu: {}, programs: {}, temp: was?.temp ?? [] }
   if (temp !== null) keep.temp = [...keep.temp, { at: now, n: temp }].slice(-SAMPLES - 1)
@@ -106,7 +106,7 @@ export function judgeUsual(programs, was, now, { temp = null, explained = () => 
         const stood = out.filter(([id]) => now - since[id] >= m.standsMs).map(([, value]) => value)
         if (stood.length) odd.push({ key, value: Math.max(...stood), text: `${m.say(name, Math.max(...stood))}, ${usual === null ? 'and LCW has not watched it for long enough to know its usual' : `usually ${m.show(usual)}`}` })
       }
-      if (sampling && (measure !== 'cores' || was) && (!out.length || explained(key))) record.past[measure] = [...(record.past[measure] ?? []), most].slice(-SAMPLES)
+      if (sampling && (measure !== 'cores' || was) && !out.length) record.past[measure] = [...(record.past[measure] ?? []), most].slice(-SAMPLES)
     }
   }
   for (const [name, p] of Object.entries(was?.programs ?? {})) if (!keep.programs[name] && now - p.seen < FORGET_MS) keep.programs[name] = { ...p, now: null, since: {} }

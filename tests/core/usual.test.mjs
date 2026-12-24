@@ -67,16 +67,9 @@ test('the hours a computer slept do not count as time a program stood out', () =
   assert.deepEqual(judgeUsual(huge, keep, NOON + 8 * 60 * MIN).odd, [])
 })
 
-test('what a program holds becomes its usual once its cause is known', () => {
-  const huge = [{ pid: 5, name: 'vm', bytes: 9 * GB, seconds: 3 }]
-  let r = null
-  for (let h = 0; h < 4; h++) r = judgeUsual(huge, r?.keep, NOON + h * 60 * MIN, { explained: () => true })
-  assert.equal(r.calm('vm:memory'), true)
-})
-
 test('the largest programs are shown beside their usual, with what lies in the temporary folder', () => {
   let keep = null
-  for (let h = 0; h < 4; h++) keep = judgeUsual([{ pid: 5, name: 'shopd', bytes: 2 * GB, seconds: 9 }], keep, NOON + h * 60 * MIN, { temp: 100 + h * 50 }).keep
+  for (let h = 0; h < 4; h++) keep = judgeUsual([{ pid: 5, name: 'shopd', bytes: 2 * GB, seconds: 9 }], keep, NOON + h * 60 * MIN, 100 + h * 50).keep
   assert.match(usualLine(keep), /shopd 2\.0 GB \(usually 2\.0 GB\)/)
   assert.match(usualLine(keep), /holds 250 things, and held 100 3h.* before/)
 })

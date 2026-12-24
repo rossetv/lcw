@@ -728,11 +728,28 @@ test('an odd thing nobody can explain wakes the Whip by itself ever less often, 
     if (!wake()) continue
     woken.push(m)
     run('woke', { args: [String(readJson(nextFile(home)).wake.id)], now: NOON + m * MIN })
+    run('odd', { args: ['1'], input: 'Looked again, nothing new.', now: NOON + m * MIN })
   }
   assert.ok(woken.length >= 4 && woken.length <= 6, String(woken))
   add(log(SHOP), { type: 'assistant', timestamp: at(NOON + 24 * 60 * MIN), message: { content: [{ type: 'text', text: 'Added the euro column.' }] } })
   lookAt(24 * 60 + 46)
   assert.match(wake(), /Odd thing 1, .*a minute fast/)
+})
+
+test('an explained leak that comes back is told again, and what was found normal for a program is not', (t) => {
+  t.after(() => { process.env.LCW_MACHINE = machine })
+  const DAY = 24 * 60
+  for (const [as, open] of [[[], true], [['normal'], false]]) {
+    holding(8)
+    world()
+    lookAt(5, 11)
+    run('cause', { args: ['1', ...as], input: 'What it holds and why.', now: NOON + 12 * MIN })
+    holding(0.1)
+    lookAt(17, 80, 140, 200)
+    holding(9)
+    lookAt(DAY + 20, DAY + 25, DAY + 31)
+    assert.equal(/holds 9\.0 GB/.test(part('Odd things', NOON + (DAY + 32) * MIN)), open, as.join())
+  }
 })
 
 test('a machine too busy to list its programs says nothing about them', (t) => {

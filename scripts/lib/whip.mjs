@@ -204,10 +204,7 @@ export function look({ sessionId, now, first = false }) {
   const words = []
   let usual = readJson(usualFile())
   const programs = now - (usual?.at ?? 0) >= READ_EVERY_MS ? readPrograms() : []
-  const known = read().odd ?? []
-  const judged = programs.length ? judgeUsual(programs, usual, now, {
-    temp: now - (usual?.sampledAt ?? 0) >= HOUR ? tempItems() : null, explained: (key) => !!known.findLast((o) => o.key === key)?.cause,
-  }) : null
+  const judged = programs.length ? judgeUsual(programs, usual, now, now - (usual?.sampledAt ?? 0) >= HOUR ? tempItems() : null) : null
   if (judged) writeJson(usualFile(), usual = judged.keep)
   if (strained && found && !resting) words.push(`Heaviest: ${heaviest(sessions, procs, live).join('; ')}.`)
   if (machine.trips.some((t) => t.kind === 'disk')) words.push('Left behind on the disk:', ...leftoverLines(readJson(leftoversFile())?.places))
@@ -303,10 +300,13 @@ function openOdd(whip, { key, text, value }, now) {
   return odd
 }
 
-/** Whether a program out of line is worth a wake: not while it is open, nor within a day of its cause unless it doubled. */
+/**
+ * Whether a program out of line is worth a wake: not while it is open. Once its cause is known, when it doubled since,
+ * or when it was back for a day and is out again, unless the Whip found it normal for that program.
+ */
 function isNews(whip, { key, value }, now) {
   const last = (whip.odd ?? []).findLast((o) => o.key === key)
-  return !last || (!!last.cause && (value >= (last.value ?? 0) * 2 || (!!last.back && now - last.settledAt >= DAY)))
+  return !last || (!!last.cause && (value >= (last.value ?? 0) * 2 || (!last.normal && !!last.back && now - last.settledAt >= DAY)))
 }
 
 /** Keeps the figure of each program's odd thing up to date, and notes when it went back to its usual: that is no cause found. */
@@ -433,18 +433,17 @@ function odd({ sessionId, now, args: [n], input }) {
     const o = whip.odd?.find((x) => x.n === Number(n)) ?? refuse(`No odd thing ${n}.`)
     if (o.cause) { (o.found ??= []).push({ at: o.settledAt, text: `taken for the cause, and it was not: ${o.cause}` }); delete o.cause; delete o.settledAt }
     o.found = [...(o.found ?? []), { at: now, text }].slice(-FOUND)
-    delete o.looks
     return `odd thing ${o.n}: noted, and still open.`
   })
 }
 
-function cause({ sessionId, now, args: [n], input }) {
+function cause({ sessionId, now, args: [n, normal], input }) {
   mustBe(sessionId)
   const { lesson, text } = readParts(input, ['lesson'])
-  if (!text) refuse('Usage: lcw whip cause <n> <<\'EOF\'\nlesson: <what in LCW would have prevented it, if anything>\n<what makes it so, the fact that shows it, which sessions\' work feeds it, and whom you told>\nEOF')
+  if (!text || (normal !== undefined && normal !== 'normal')) refuse('Usage: lcw whip cause <n> [normal] <<\'EOF\'\nlesson: <what in LCW would have prevented it, if anything>\n<what makes it so, the fact that shows it, which sessions\' work feeds it, and whom you told>\nEOF')
   return change((whip) => {
     const o = whip.odd?.find((x) => x.n === Number(n)) ?? refuse(`No odd thing ${n}.`)
-    Object.assign(o, { cause: text, settledAt: now, ...(lesson ? { lesson } : {}) })
+    Object.assign(o, { cause: text, settledAt: now, normal: normal === 'normal', ...(lesson ? { lesson } : {}) })
     noteUseful(whip)
     return `odd thing ${o.n}: its cause is recorded. If that only names what holds it, and not what makes it so and whose work feeds it, it is not the cause yet: lcw whip odd ${o.n} opens it again. If a session feeds it, tell it now.`
   })

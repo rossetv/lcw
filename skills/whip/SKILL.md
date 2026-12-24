@@ -60,7 +60,7 @@ You only read, and need nobody's leave for it. An agent for a long search (`lcw:
 Then:
 
 - **Tell every session whose work feeds it, as soon as you know that it does**, even while the rest is not proven, and say which is which: what happens, its share, what helps. Do not ask the person first; advice needs no approval.
-- **Record the cause once you have it**: `lcw whip cause <n>`, the cause in a here-document with the fact that shows it and whom you told, and a first line `lesson: <what in LCW would have prevented it>` where there is one.
+- **Record the cause once you have it**: `lcw whip cause <n>`, the cause in a here-document with the fact that shows it and whom you told, and a first line `lesson: <what in LCW would have prevented it>` where there is one. Where it is healthy for that program, such as a virtual machine given 8 GB, `lcw whip cause <n> normal` keeps it from coming up again unless it doubles.
 - **Tell the person** in two or three lines: the cause, what the sessions do about it, and what only they can do. Offer to end or restart something only once you know why it grew, and say what comes back if nothing else changes.
 
 If you tried and cannot find it, tell the person what you checked and what you would need, and leave it open. What they answer to a call settles what the call asked, not the cause. Back to normal is no cause either.
