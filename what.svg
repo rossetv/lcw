@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="700" viewBox="0 0 830 700" role="img" aria-label="The new box in LCW. It says: It works: rest the mouse on a card and it plays from where you left off. Still open: only rare cases. I recommend shipping now, since you would not meet them. The buttons are Ship now, which is recommended, Keep going, Other and Later. Work carries on until you answer."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-mono{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-monob{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:13.6s linear infinite}
+@keyframes k0{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,22.14%{opacity:0;transform:translateY(6px)}25.09%,100%{opacity:1;transform:none}}@keyframes k1{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,32.47%{opacity:0;transform:none}35.42%,100%{opacity:1;transform:none}}@keyframes k2{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,37.64%{opacity:0;transform:none}40.59%,100%{opacity:1;transform:none}}@keyframes k3{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,42.8%{opacity:0;transform:none}45.76%,100%{opacity:1;transform:none}}@keyframes k4{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,47.97%{opacity:0;transform:none}50.92%,100%{opacity:1;transform:none}}@keyframes k5{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,53.14%{opacity:0;transform:none}56.09%,100%{opacity:1;transform:none}}@keyframes k6{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,34.69%{opacity:0;transform:none}37.64%,100%{opacity:1;transform:none}}@keyframes k7{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,39.85%{opacity:0;transform:none}42.8%,100%{opacity:1;transform:none}}@keyframes k8{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,45.02%{opacity:0;transform:none}47.97%,100%{opacity:1;transform:none}}@keyframes k9{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,50.18%{opacity:0;transform:none}53.14%,100%{opacity:1;transform:none}}@keyframes k10{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,55.35%{opacity:0;transform:none}58.3%,100%{opacity:1;transform:none}}@keyframes k11{0%,11.07%{opacity:1;transform:none}14.02%{opacity:0;transform:none}14.39%,66.42%{opacity:0;transform:translateY(6px)}69.37%,100%{opacity:1;transform:none}}@keyframes k12{0%,22.14%{opacity:0}23.62%,34.69%{opacity:1}36.16%,100%{opacity:0}}@keyframes k13{0%,39.11%{opacity:0}40.59%,61.99%{opacity:1}63.47%,100%{opacity:0}}@keyframes k14{0%,66.42%{opacity:0}67.9%,77.49%{opacity:1}78.97%,100%{opacity:0}}@keyframes k15{0%,76.75%{opacity:0}78.23%,90.77%{opacity:1}92.25%,100%{opacity:0}}@keyframes k16{0%,20.3%{opacity:1}21.77%,94.46%{opacity:0}96.31%,100%{opacity:1}}@keyframes k17{0%,22.14%{opacity:0}23.62%,36.9%{opacity:1}38.38%,100%{opacity:0}}@keyframes k18{0%,39.11%{opacity:0}40.59%,64.21%{opacity:1}65.68%,100%{opacity:0}}@keyframes k19{0%,66.42%{opacity:0}67.9%,92.99%{opacity:1}94.46%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="699" rx="14" class="page"/>
+<style>.m-pink{fill:#a8388c}.o-pink{fill:none;stroke:#a8388c;stroke-width:1.3}.m-term{fill:#f6f8fa}.m-key{fill:#d1d9e0}.o-edge{fill:none;stroke:#d1d9e0;stroke-width:1.1}.m-mid{fill:#424a53}.m-ok{fill:#2f7d45}.m-run{fill:#b5532f}.m-model{fill:#2f5fb8}@media (prefers-color-scheme:dark){.m-pink{fill:#ee9bd6}.o-pink{stroke:#ee9bd6}.m-term{fill:#151b23}.m-key{fill:#3d444d}.o-edge{stroke:#3d444d}.m-mid{fill:#c3cbd4}.m-ok{fill:#8fce8b}.m-run{fill:#e0906f}.m-model{fill:#8db4f5}}</style>
+<rect x="24" y="82" width="782" height="566" rx="12" class="tint-grey"/>
+<circle cx="46" cy="103" r="5.5" fill="#ff5f57"/>
+<circle cx="64" cy="103" r="5.5" fill="#febc2e"/>
+<circle cx="82" cy="103" r="5.5" fill="#28c840"/>
+<style>.gap{stroke:#f6f8fa}@media (prefers-color-scheme:dark){.gap{stroke:#151b23}}</style>
+<g class="play" style="animation-name:k0">
+<rect x="44" y="132" width="742" height="286" rx="6" class="o-pink"/>
+<text x="66" y="160" textLength="657.4" class="f-monob c-ink">It works: rest the mouse on a card and it plays from where you left off. Still open:</text>
+<text x="66" y="180" textLength="571.3" class="f-monob c-ink">only rare cases. I recommend shipping now, since you would not meet them.</text>
+<text x="66" y="200" textLength="328.7" class="f-mono c-quiet">Nothing waits on this; the run carries on.</text>
+<rect x="66" y="228" width="98" height="24" rx="0" class="m-pink"/>
+<text x="73.8" y="244.5" textLength="62.6" class="f-monob m-term">Ship now</text>
+<text x="183.6" y="244.5" textLength="516.6" class="f-mono m-mid">20 minutes, I finish the fixes under way and open the pull request</text>
+<rect x="66" y="264" width="98" height="24" rx="0" class="m-key"/>
+<text x="73.8" y="280.5" textLength="78.3" class="f-monob c-ink">Keep going</text>
+<text x="183.6" y="280.5" textLength="258.3" class="f-mono m-mid">about 60 more, for the rare cases</text>
+<rect x="66" y="300" width="98" height="24" rx="0" class="m-key"/>
+<text x="73.8" y="316.5" textLength="47" class="f-monob c-ink">Other…</text>
+<text x="183.6" y="316.5" textLength="281.8" class="f-mono m-mid">your own answer, typed in the prompt</text>
+<rect x="66" y="336" width="98" height="24" rx="0" class="m-key"/>
+<text x="73.8" y="352.5" textLength="39.1" class="f-monob c-ink">Later</text>
+<text x="183.6" y="352.5" textLength="305.2" class="f-mono m-mid">hides this until another question comes</text>
+<text x="66" y="396" textLength="320.9" class="f-mono c-quiet">A press answers at once; the run is told.</text>
+</g>
+<rect x="44" y="446" width="742" height="126" rx="6" class="o-edge"/>
+<text x="66" y="474" textLength="7.8" class="f-mono m-ok">✓</text>
+<text x="81.7" y="474" textLength="78.3" class="f-mono m-mid">Brainstorm</text>
+<text x="175.6" y="474" textLength="7.8" class="f-mono m-ok">✓</text>
+<text x="191.2" y="474" textLength="31.3" class="f-mono m-mid">Spec</text>
+<text x="238.2" y="474" textLength="7.8" class="f-mono m-ok">✓</text>
+<text x="253.8" y="474" textLength="31.3" class="f-mono m-mid">Plan</text>
+<text x="300.8" y="474" textLength="7.8" class="f-mono m-ok">✓</text>
+<text x="316.5" y="474" textLength="39.1" class="f-mono m-mid">Build</text>
+<text x="371.2" y="474" textLength="7.8" class="f-monob m-run">›</text>
+<text x="386.9" y="474" textLength="47" class="f-monob c-ink">Review</text>
+<text x="449.5" y="474" textLength="47" class="f-mono c-quiet">○ Ship</text>
+<path d="M44 492H786" class="o-edge"/>
+<text x="66" y="520" textLength="7.8" class="f-mono m-run">→</text>
+<text x="81.7" y="520" textLength="305.2" class="f-mono c-ink">Fix the jump when the mouse leaves fast</text>
+<text x="440" y="520" textLength="78.3" class="f-mono m-model">Sonnet 5.6</text>
+<rect x="570" y="514" width="7" height="9" rx="0" class="m-run"/>
+<rect x="579" y="511" width="7" height="12" rx="0" class="m-run"/>
+<rect x="588" y="516" width="7" height="7" rx="0" class="m-run"/>
+<g class="play" style="animation-name:k1">
+<rect x="597" y="510" width="7" height="13" rx="0" class="m-run"/>
+</g>
+<g class="play" style="animation-name:k2">
+<rect x="606" y="513" width="7" height="10" rx="0" class="m-run"/>
+</g>
+<g class="play" style="animation-name:k3">
+<rect x="615" y="509" width="7" height="14" rx="0" class="m-run"/>
+</g>
+<g class="play" style="animation-name:k4">
+<rect x="624" y="512" width="7" height="11" rx="0" class="m-run"/>
+</g>
+<g class="play" style="animation-name:k5">
+<rect x="633" y="510" width="7" height="13" rx="0" class="m-run"/>
+</g>
+<text x="740.5" y="520" textLength="23.5" class="f-mono c-quiet">14m</text>
+<text x="66" y="548" textLength="7.8" class="f-mono m-run">→</text>
+<text x="81.7" y="548" textLength="242.6" class="f-mono c-ink">Check the fix for a paused film</text>
+<text x="440" y="548" textLength="78.3" class="f-mono m-model">Sonnet 5.6</text>
+<rect x="570" y="546" width="7" height="5" rx="0" class="m-run"/>
+<rect x="579" y="543" width="7" height="8" rx="0" class="m-run"/>
+<rect x="588" y="539" width="7" height="12" rx="0" class="m-run"/>
+<g class="play" style="animation-name:k6">
+<rect x="597" y="542" width="7" height="9" rx="0" class="m-run"/>
+</g>
+<g class="play" style="animation-name:k7">
+<rect x="606" y="538" width="7" height="13" rx="0" class="m-run"/>
+</g>
+<g class="play" style="animation-name:k8">
+<rect x="615" y="543" width="7" height="8" rx="0" class="m-run"/>
+</g>
+<g class="play" style="animation-name:k9">
+<rect x="624" y="539" width="7" height="12" rx="0" class="m-run"/>
+</g>
+<g class="play" style="animation-name:k10">
+<rect x="633" y="541" width="7" height="10" rx="0" class="m-run"/>
+</g>
+<text x="748.3" y="548" textLength="15.7" class="f-mono c-quiet">6m</text>
+<path d="M44 590H786M44 630H786" class="o-edge"/>
+<text x="52" y="615" textLength="7.8" class="f-monob c-ink">></text>
+<g class="play" style="animation-name:k11">
+<text x="67.7" y="615" textLength="125.2" class="f-mono c-ink">are we done yet?</text>
+</g>
+<text x="24" y="677" textLength="536" class="f-sub c-quiet">Work carries on until you answer. Asking “are we done yet?” brings the same box.</text>
+<text x="24" y="40" textLength="323.4" class="f-title c-ink">LCW asks if this is good enough</text>
+<g class="play" style="animation-name:k16">
+<text x="24" y="63" textLength="404.1" class="f-sub c-quiet">In a Build, the box comes up as soon as the main things work.</text>
+</g>
+<g class="play off" style="animation-name:k12">
+<rect x="43" y="131" width="744" height="288" rx="7" class="ring l-pink"/>
+</g>
+<g class="play off" style="animation-name:k13">
+<rect x="43" y="445" width="744" height="128" rx="7" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k14">
+<rect x="43" y="589" width="744" height="42" rx="7" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k15">
+<rect x="43" y="131" width="744" height="288" rx="7" class="ring l-pink"/>
+</g>
+<g class="play off" style="animation-name:k17">
+<text x="24" y="63" textLength="289.5" class="f-sub c-grey">The main things work, so the box comes up.</text>
+</g>
+<g class="play off" style="animation-name:k18">
+<text x="24" y="63" textLength="325.6" class="f-sub c-grey">Nothing stops for it: the fixes under way carry on.</text>
+</g>
+<g class="play off" style="animation-name:k19">
+<text x="24" y="63" textLength="327.6" class="f-sub c-grey">Ask whether it is done, and you get the same box.</text>
+</g>
+<g class="play" style="animation-name:k0">
+<path d="M60 132H412.2" style="stroke-width:7" class="gap"/>
+<text x="67.8" y="136.5" textLength="336.5" class="f-monob m-pink">◆ LCW · Hover to play for you, when you can</text>
+<path d="M716 132H766" style="stroke-width:7" class="gap"/>
+<rect x="720" y="121" width="42" height="22" rx="11" class="tint-blue marked"/>
+<text x="741" y="136.2" text-anchor="middle" textLength="24.2" class="f-label c-blue">new</text>
+</g>
+<path d="M60 446H287" style="stroke-width:7" class="gap"/>
+<text x="67.8" y="450.5" textLength="7.8" class="f-mono m-run">◆</text>
+<text x="83.5" y="450.5" textLength="86.1" class="f-mono c-quiet">LCW Build ·</text>
+<text x="177.4" y="450.5" textLength="101.7" class="f-monob c-ink">hover-to-play</text>
+</svg>

@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="534" viewBox="0 0 830 534" role="img" aria-label="How a finding is handled in review. Already there: reviewers use the thing and raise what they find; a fix goes back to the reviewer who raised it; a draft pull request, then a second one for the rare cases. Changed: only three things hold up the work: what you would meet in normal use, harm to money, data or privacy, and what breaks within months. New: a box, once the main things work, where you choose Ship now or Keep going."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:19.2s linear infinite}
+@keyframes k0{0%,10.42%{opacity:0}11.46%,14.32%{opacity:1}15.36%,100%{opacity:0}}@keyframes k1{0%,13.8%{opacity:0;stroke-dashoffset:72}13.91%{opacity:1;stroke-dashoffset:72}16.41%,19.01%{opacity:1;stroke-dashoffset:0}20.57%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,13.8%{transform:translate(234px,229px);opacity:0}13.96%{transform:translate(234px,229px);opacity:1}16.41%{transform:translate(306px,229px);opacity:1}17.45%,100%{transform:translate(306px,229px);opacity:0}}@keyframes k3{0%,16.41%{opacity:0}17.45%,22.66%{opacity:1}23.7%,100%{opacity:0}}@keyframes k4{0%,22.14%{opacity:0;stroke-dashoffset:334.5}22.24%{opacity:1;stroke-dashoffset:334.5}27.86%,30.47%{opacity:1;stroke-dashoffset:0}32.03%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,22.14%{transform:translate(448px,328px);opacity:0}22.29%{transform:translate(448px,328px);opacity:1}22.78%{transform:translate(448px,357px);opacity:1}22.9%{transform:translate(450.3px,363.8px);opacity:1}23.01%{transform:translate(457px,366px);opacity:1}27.15%{transform:translate(705px,366px);opacity:1}27.26%{transform:translate(711.8px,368.3px);opacity:1}27.38%{transform:translate(714px,375px);opacity:1}27.86%{transform:translate(714px,404px);opacity:1}28.91%,100%{transform:translate(714px,404px);opacity:0}}@keyframes k6{0%,27.86%{opacity:0}28.91%,31.77%{opacity:1}32.81%,100%{opacity:0}}@keyframes k7{0%,34.9%{opacity:0}35.94%,38.8%{opacity:1}39.84%,100%{opacity:0}}@keyframes k8{0%,38.28%{opacity:0;stroke-dashoffset:72}38.39%{opacity:1;stroke-dashoffset:72}40.89%,43.49%{opacity:1;stroke-dashoffset:0}45.05%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k9{0%,38.28%{transform:translate(234px,229px);opacity:0}38.44%{transform:translate(234px,229px);opacity:1}40.89%{transform:translate(306px,229px);opacity:1}41.93%,100%{transform:translate(306px,229px);opacity:0}}@keyframes k10{0%,40.89%{opacity:0}41.93%,47.14%{opacity:1}48.18%,100%{opacity:0}}@keyframes k11{0%,46.61%{opacity:0;stroke-dashoffset:60}46.72%{opacity:1;stroke-dashoffset:60}49.22%,51.82%{opacity:1;stroke-dashoffset:0}53.39%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k12{0%,46.61%{transform:translate(590px,229px);opacity:0}46.77%{transform:translate(590px,229px);opacity:1}49.22%{transform:translate(650px,229px);opacity:1}50.26%,100%{transform:translate(650px,229px);opacity:0}}@keyframes k13{0%,49.22%{opacity:0}50.26%,53.13%{opacity:1}54.17%,100%{opacity:0}}@keyframes k14{0%,52.6%{opacity:0;stroke-dashoffset:751.5}52.71%{opacity:1;stroke-dashoffset:751.5}58.33%,60.94%{opacity:1;stroke-dashoffset:0}62.5%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k15{0%,52.6%{transform:translate(728px,184px);opacity:0}52.76%{transform:translate(728px,184px);opacity:1}53.29%{transform:translate(728px,113px);opacity:1}53.34%{transform:translate(725.8px,106.3px);opacity:1}53.39%{transform:translate(719px,104px);opacity:1}57.7%{transform:translate(138px,104px);opacity:1}57.76%{transform:translate(131.3px,106.3px);opacity:1}57.81%{transform:translate(129px,113px);opacity:1}58.33%{transform:translate(129px,184px);opacity:1}59.38%,100%{transform:translate(129px,184px);opacity:0}}@keyframes k16{0%,58.33%{opacity:0}59.38%,62.24%{opacity:1}63.28%,100%{opacity:0}}@keyframes k17{0%,65.36%{opacity:0}66.41%,71.61%{opacity:1}72.66%,100%{opacity:0}}@keyframes k18{0%,71.09%{opacity:0}72.14%,75%{opacity:1}76.04%,100%{opacity:0}}@keyframes k19{0%,74.48%{opacity:0;stroke-dashoffset:751.5}74.58%{opacity:1;stroke-dashoffset:751.5}80.21%,82.81%{opacity:1;stroke-dashoffset:0}84.38%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k20{0%,74.48%{transform:translate(728px,184px);opacity:0}74.64%{transform:translate(728px,184px);opacity:1}75.16%{transform:translate(728px,113px);opacity:1}75.21%{transform:translate(725.8px,106.3px);opacity:1}75.27%{transform:translate(719px,104px);opacity:1}79.58%{transform:translate(138px,104px);opacity:1}79.63%{transform:translate(131.3px,106.3px);opacity:1}79.68%{transform:translate(129px,113px);opacity:1}80.21%{transform:translate(129px,184px);opacity:1}81.25%,100%{transform:translate(129px,184px);opacity:0}}@keyframes k21{0%,80.21%{opacity:0}81.25%,84.11%{opacity:1}85.16%,100%{opacity:0}}@keyframes k22{0%,83.59%{opacity:0}84.64%,87.5%{opacity:1}88.54%,100%{opacity:0}}@keyframes k23{0%,86.98%{opacity:0;stroke-dashoffset:96}87.08%{opacity:1;stroke-dashoffset:96}89.58%,92.19%{opacity:1;stroke-dashoffset:0}93.75%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k24{0%,86.98%{transform:translate(274px,457px);opacity:0}87.14%{transform:translate(274px,457px);opacity:1}89.58%{transform:translate(370px,457px);opacity:1}90.63%,100%{transform:translate(370px,457px);opacity:0}}@keyframes k25{0%,89.58%{opacity:0}90.63%,93.49%{opacity:1}94.53%,100%{opacity:0}}@keyframes k26{0%,9.11%{opacity:1}10.16%,96.09%{opacity:0}97.4%,100%{opacity:1}}@keyframes k27{0%,10.42%{opacity:0}11.46%,33.33%{opacity:1}34.38%,100%{opacity:0}}@keyframes k28{0%,34.9%{opacity:0}35.94%,63.8%{opacity:1}64.84%,100%{opacity:0}}@keyframes k29{0%,65.36%{opacity:0}66.41%,95.05%{opacity:1}96.09%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="533" rx="14" class="page"/>
+<rect x="24" y="185.5" width="210" height="90" rx="10" class="shade"/>
+<rect x="24" y="184" width="210" height="90" rx="10" class="card"/>
+<rect x="36" y="214" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 219.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="76" y="217" textLength="64.6" class="f-bold c-ink">Reviewers</text>
+<text x="76" y="233.5" textLength="128.9" class="f-small c-quiet">use the thing and raise</text>
+<text x="76" y="250" textLength="80.4" class="f-small c-quiet">what they find</text>
+<rect x="650" y="185.5" width="156" height="90" rx="10" class="shade"/>
+<rect x="650" y="184" width="156" height="90" rx="10" class="card"/>
+<rect x="662" y="214" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(667.4 219.4) scale(0.8)" class="icon s-white"><path d="M12.6 8.8L4 17.4 6.6 20l8.6-8.6M10.4 6.6l3.2-3 6.8 6.8-3 3.2z"/></g>
+<text x="702" y="217" textLength="63.2" class="f-bold c-ink">Fixed now</text>
+<text x="702" y="233.5" textLength="72.2" class="f-small c-quiet">and checked</text>
+<text x="702" y="250" textLength="30.5" class="f-small c-quiet">again</text>
+<rect x="24" y="405.5" width="250" height="106" rx="10" class="shade"/>
+<rect x="24" y="404" width="250" height="106" rx="10" class="tint-blue marked"/>
+<rect x="36" y="442" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 447.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="76" y="436.8" textLength="143.4" class="f-bold c-ink">Good enough? You say</text>
+<text x="76" y="453.3" textLength="156.9" class="f-small c-quiet">A box, once the main things</text>
+<text x="76" y="469.8" textLength="150.7" class="f-small c-quiet">work. Work carries on until</text>
+<text x="76" y="486.3" textLength="66.8" class="f-small c-quiet">you answer.</text>
+<rect x="370" y="405.5" width="190" height="106" rx="10" class="shade"/>
+<rect x="370" y="404" width="190" height="106" rx="10" class="card"/>
+<rect x="382" y="442" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(387.4 447.4) scale(0.8)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="422" y="436.8" textLength="110.9" class="f-bold c-ink">Draft pull request</text>
+<text x="422" y="453.3" textLength="86.7" class="f-small c-quiet">on Ship now, or</text>
+<text x="422" y="469.8" textLength="108" class="f-small c-quiet">once nothing holds</text>
+<text x="422" y="486.3" textLength="25" class="f-small c-quiet">it up</text>
+<rect x="622" y="405.5" width="184" height="106" rx="10" class="shade"/>
+<rect x="622" y="404" width="184" height="106" rx="10" class="card"/>
+<rect x="634" y="442" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(639.4 447.4) scale(0.8)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="674" y="436.8" textLength="85.4" class="f-bold c-ink">A second one</text>
+<text x="674" y="453.3" textLength="73.9" class="f-small c-quiet">fixes the rare</text>
+<text x="674" y="469.8" textLength="79.6" class="f-small c-quiet">cases straight</text>
+<text x="674" y="486.3" textLength="26.7" class="f-small c-quiet">after</text>
+<rect x="306" y="131.5" width="284" height="198" rx="10" class="shade"/>
+<rect x="306" y="130" width="284" height="198" rx="10" class="card marked"/>
+<rect x="318" y="144" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(323.4 149.4) scale(0.8)" class="icon s-white"><path d="M8.6 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.6 1.2-1.6 2.5M12 18.4h.01"/></g>
+<text x="358" y="163.5" textLength="159.8" class="f-bold c-ink">Does it hold up the work?</text>
+<text x="320" y="194" textLength="118.5" class="f-small c-quiet">Only three things do:</text>
+<g transform="translate(319 203) scale(0.583)" class="icon s-blue"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="340" y="214" textLength="179.6" class="f-small c-ink">You would meet it in normal use</text>
+<g transform="translate(319 222) scale(0.583)" class="icon s-blue"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="340" y="233" textLength="177" class="f-small c-ink">Harm to money, data or privacy</text>
+<g transform="translate(319 241) scale(0.583)" class="icon s-blue"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="340" y="252" textLength="131.4" class="f-small c-ink">It breaks within months</text>
+<path d="M320 266H576" class="line" style="stroke:var(--edge)"/>
+<text x="320" y="286" textLength="199.5" class="f-small c-quiet">Everything else waits, even a “must</text>
+<text x="320" y="302.5" textLength="175.6" class="f-small c-quiet">never” that Claude wrote itself.</text>
+<path d="M234 229L306 229" class="line"/>
+<path d="M301.2 225.4L306 229L301.2 232.6" class="line"/>
+<text x="270" y="220" text-anchor="middle" textLength="49" class="f-small c-quiet">a finding</text>
+<path d="M590 229L650 229" class="line"/>
+<path d="M645.2 225.4L650 229L645.2 232.6" class="line"/>
+<text x="620" y="220" text-anchor="middle" textLength="19.4" class="f-small c-quiet">yes</text>
+<path d="M728 184L728 113Q728 104 719 104L138 104Q129 104 129 113L129 184" class="line"/>
+<path d="M125.4 179.2L129 184L132.6 179.2" class="line"/>
+<text x="332" y="95" textLength="190.5" class="f-small c-quiet">back to the reviewer who raised it</text>
+<path d="M448 328L448 357Q448 366 457 366L705 366Q714 366 714 375L714 404" class="line"/>
+<path d="M710.4 399.2L714 404L717.6 399.2" class="line"/>
+<text x="460" y="357" textLength="60.8" class="f-small c-quiet">no, it waits</text>
+<path d="M52 274L52 404" class="line"/>
+<path d="M48.4 399.2L52 404L55.6 399.2" class="line"/>
+<text x="64" y="322" textLength="117.6" class="f-small c-quiet">the main things work</text>
+<path d="M190 404L190 274" class="line"/>
+<path d="M186.4 278.8L190 274L193.6 278.8" class="line"/>
+<text x="202" y="364" textLength="63.5" class="f-small c-quiet">Keep going</text>
+<path d="M274 457L370 457" class="line"/>
+<path d="M365.2 453.4L370 457L365.2 460.6" class="line"/>
+<text x="322" y="448" text-anchor="middle" textLength="51.5" class="f-small c-quiet">Ship now</text>
+<path d="M560 457L622 457" class="line"/>
+<path d="M617.2 453.4L622 457L617.2 460.6" class="line"/>
+<text x="591" y="448" text-anchor="middle" textLength="25.3" class="f-small c-quiet">then</text>
+<text x="24" y="40" textLength="374.7" class="f-title c-ink">Only what matters holds up the work</text>
+<g class="play" style="animation-name:k26">
+<text x="24" y="63" textLength="506" class="f-sub c-quiet">Rare cases wait for a second pull request, and you can say it is good enough.</text>
+</g>
+<g class="play off" style="animation-name:k0">
+<rect x="23" y="183" width="212" height="92" rx="11" class="ring l-grey"/>
+</g>
+<path d="M234 229L306 229" stroke-dasharray="72" class="play off hot l-grey" style="animation-name:k1"/>
+<g class="play off" style="animation-name:k2"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k3">
+<rect x="305" y="129" width="286" height="200" rx="11" class="ring l-blue"/>
+</g>
+<path d="M448 328L448 357Q448 366 457 366L705 366Q714 366 714 375L714 404" stroke-dasharray="334.5" class="play off hot l-grey" style="animation-name:k4"/>
+<g class="play off" style="animation-name:k5"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k6">
+<rect x="621" y="403" width="186" height="108" rx="11" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k7">
+<rect x="23" y="183" width="212" height="92" rx="11" class="ring l-grey"/>
+</g>
+<path d="M234 229L306 229" stroke-dasharray="72" class="play off hot l-grey" style="animation-name:k8"/>
+<g class="play off" style="animation-name:k9"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k10">
+<rect x="305" y="129" width="286" height="200" rx="11" class="ring l-blue"/>
+</g>
+<path d="M590 229L650 229" stroke-dasharray="60" class="play off hot l-grey" style="animation-name:k11"/>
+<g class="play off" style="animation-name:k12"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k13">
+<rect x="649" y="183" width="158" height="92" rx="11" class="ring l-grey"/>
+</g>
+<path d="M728 184L728 113Q728 104 719 104L138 104Q129 104 129 113L129 184" stroke-dasharray="751.5" class="play off hot l-grey" style="animation-name:k14"/>
+<g class="play off" style="animation-name:k15"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k16">
+<rect x="23" y="183" width="212" height="92" rx="11" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k17">
+<rect x="23" y="403" width="252" height="108" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k18">
+<rect x="649" y="183" width="158" height="92" rx="11" class="ring l-grey"/>
+</g>
+<path d="M728 184L728 113Q728 104 719 104L138 104Q129 104 129 113L129 184" stroke-dasharray="751.5" class="play off hot l-grey" style="animation-name:k19"/>
+<g class="play off" style="animation-name:k20"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k21">
+<rect x="23" y="183" width="212" height="92" rx="11" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k22">
+<rect x="621" y="403" width="186" height="108" rx="11" class="ring l-grey"/>
+</g>
+<path d="M274 457L370 457" stroke-dasharray="96" class="play off hot l-grey" style="animation-name:k23"/>
+<g class="play off" style="animation-name:k24"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k25">
+<rect x="369" y="403" width="192" height="108" rx="11" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k27">
+<text x="24" y="63" textLength="314.3" class="f-sub c-grey">A rare case: it waits for the second pull request.</text>
+</g>
+<g class="play off" style="animation-name:k28">
+<text x="24" y="63" textLength="460.3" class="f-sub c-grey">A real problem: fixed now, then checked by the reviewer who raised it.</text>
+</g>
+<g class="play off" style="animation-name:k29">
+<text x="24" y="63" textLength="534" class="f-sub c-grey">You press Ship now: fixes under way are checked, the rest waits, the draft opens.</text>
+</g>
+<rect x="212.9" y="393" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="222.9" y="408.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="498.9" y="119" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="508.9" y="134.2" textLength="51" class="f-label c-blue">changed</text>
+</svg>
