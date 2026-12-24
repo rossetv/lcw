@@ -2,6 +2,7 @@
 // PostToolUse command hook, which the shell gate in hooks/hooks.json starts only while some session's after-call
 // marker is up, and always on native Windows). It only adds a line for Claude to read. It never blocks a prompt
 // or a tool, and whatever goes wrong it exits 0. On a prompt it also records that the session is working, for the mascot.
+// It also tells what concerns this session of the others (lib/news.mjs), for which the shell gates start it too.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,6 +30,8 @@ try {
       } catch {}
     }
     noteQuotaSession(ids)
+    const news = await import('./lib/news.mjs').catch(() => null)
+    if (event === 'UserPromptSubmit') try { await news.answered(input, ids) } catch {}
     let run = null
     for (const id of ids.length ? ids : [undefined]) {
       run = findRun({ sessionId: id, cwd: input.cwd })
@@ -64,6 +67,7 @@ try {
       }
     }
     const texts = stopTexts({ event, lcwCall, hasRun: !!run, cli, money, quota, heldQuota, mark, usage, now, driverHeld, driverMoney, driverMark: run ? driverMark(run.state) : null })
+    try { const told = await news.newsFor(input, ids, { now, hasRun: !!run }); if (told) texts.push(told) } catch {}
     if (texts.length) said = JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: texts.join('\n') } })
   }
 } catch {}

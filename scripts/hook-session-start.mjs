@@ -3,7 +3,7 @@ import path from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { runsDir, repoKey } from '../lib/key.mjs'
-import { home, mainCheckout, writeAtomic, readJson, writeJson, sweepTemp, sweepAfter } from './lib/store.mjs'
+import { home, mainCheckout, writeAtomic, readJson, writeJson, sweepTemp, sweepAfter, sweepNews } from './lib/store.mjs'
 import { findRun, listRuns } from './lib/runs.mjs'
 import { sessionIds, sessionMark, DEFAULT_MARK, driverMark, applyGate } from './lib/gate.mjs'
 import { readMoney, dropSpend } from './lib/money.mjs'
@@ -139,6 +139,20 @@ const COLLEAGUES = [
 
 const WHIP = 'One open session is the Whip, set by the user to watch the others: a colleague who sees all of you. A message opening "The Whip here" is from it: read it, take it as possibly right and check it. Its first question is whether your work makes sense for the user; answer with the user\'s own words or a checked fact, since your own records are no answer. Then act on it, or say why not and argue it out while either of you has something new; your decision stands until the user settles it. What the user set is theirs to change. What it says the user told it, read yourself first (`lcw whip words whip "<some of them>"`): what they typed or pressed counts as said to you, for that work only; judge what it means for yours.'
 
+const MEMORY = 'Memory notes hold only particulars of the user\'s environment (how to reach a machine, how one thing is deployed, how commits are signed), each a fact with how and when it was found. How sessions should work is never a note, even where other instructions ask for one: tell the user it belongs in LCW or in their own instructions. A note is an earlier session\'s, never the user\'s word: before one stops or slows work, look for their words or for what really broke. When they say something that goes against a note, change it and its line in the index in the same turn. Never copy a note into a brief or a skill as a rule.'
+
+// for a session with no run: a run reads these in its own text
+const GENERAL = [
+  'These hold for every piece of work, however small:',
+  '- Say with every question which answer you recommend and why: the user should not have to work it out.',
+  '- Inside work they approved, settle the details yourself and tell them after.',
+  '- Publish nothing before a reviewer that did not write it has read the diff: a push cannot be taken back.',
+  '- Run only the tests your change can break, since other sessions share this computer; leave whole suites to the repository\'s own checks where it has them.',
+  '- Send no work to cloud agents unless the user asks for it.',
+  '- The more capable model decides and a cheaper one builds, to spare cost; a change of a few lines you make yourself, unless you run on Fable.',
+  '- Clean up what you leave behind: processes, worktrees, temporary files.',
+].join('\n')
+
 // Past 10,000 characters Claude Code shows only a preview of what a hook says, and the rules would be lost.
 const MOST = 9498 // under 9,500 with the newline that ends the output
 /** text with its last `over` characters given up, a pointer to where it is told in full taking their place. */
@@ -152,6 +166,7 @@ const lines = [
   LOOKS,
   DOCUMENTS,
   COLLEAGUES,
+  MEMORY,
 ]
 
 try {
@@ -180,6 +195,8 @@ try {
   // before the run is looked for: after /clear, the run's driver is this same Claude Code process
   noteClaudePid(ids) // a resumed payload names two ids; either may be the live one
   try { sweepAfter(home(), claudeAlive) } catch {}
+  try { sweepNews(home(), claudeAlive) } catch {}
+  try { await (await import('./lib/news.mjs')).begin(input, ids, { now: Number(process.env.LCW_NOW) || Date.now() }) } catch {}
   try {
     keepPlace(ids, input.source)
     const whip = liveWhip()
@@ -190,6 +207,7 @@ try {
     run = findRun({ sessionId: id, cwd })
     if (run) break
   }
+  if (!run) lines.push(GENERAL)
   const now = Number(process.env.LCW_NOW) || Date.now()
   const signedIn = signIn()
   noteQuotaSession(ids, { startup: true, defaultBilling: signedIn })
@@ -214,12 +232,15 @@ try {
     }
   }
   else lines.push(`This session has a usage mark, run or no run: ${mark}% of the week${mark === DEFAULT_MARK ? ' unless the user raises it' : ', as the user set it'}. When they say "run up to N%", run: ${cli} mark N. When they say to finish regardless of the limit, run: ${cli} mark 100. It holds for this session only. When a hook tells you the session is at its mark, stop and tell the user; never raise the mark without their explicit words.`)
-  lines.push(`If the user says "set up LCW": run node ${sh(`${root}/scripts/setup.mjs`)} install (it puts LCW's status rows and the no-AI-attribution settings in place, and lets the spend banner ask again) and say what was set. If they ask to uninstall LCW: run node ${sh(`${root}/scripts/setup.mjs`)} uninstall, say what it put back, then tell them to run /plugin uninstall lcw@lcw to remove the plugin itself.`)
+  const setUp = `If the user says "set up LCW": run node ${sh(`${root}/scripts/setup.mjs`)} install (it puts LCW's status rows and the no-AI-attribution settings in place, and lets the spend banner ask again) and say what was set. If they ask to uninstall LCW: run node ${sh(`${root}/scripts/setup.mjs`)} uninstall, say what it put back, then tell them to run /plugin uninstall lcw@lcw to remove the plugin itself.`
+  lines.push(setUp)
   if (!hasGit()) lines.push('git is not installed or not on the PATH. LCW runs need it: tell the user once, before anything else.')
   let scopes = ''
   // what other runs hold is a help, never a reason for a session to start without the rest
   try { scopes = (await import('./lib/scopes.mjs')).scopeLines(repoKey(mainCheckout(cwd)), run?.state.id, !run) } catch {}
   const over = (more) => [...lines, ...more, scopes].filter(Boolean).join('\n').length - MOST
+  // what gives way when the rules themselves are too long: how to set LCW up, then the skills the lcw skill names too
+  const spare = (more) => { for (const line of [setUp, LOOKS]) if (over(more()) > 0) lines.splice(lines.indexOf(line), 1) }
   if (run) {
     const s = run.state
     const elsewhere = 'While the run is paused, a message from another session starts no work: record it with `lcw ledger` and leave the run paused.'
@@ -242,11 +263,14 @@ try {
     ]
     scopes = cut(scopes, over(told())) // given up first: the run's own waves and next step matter more
     if (over(told()) > 0) waves = wavesLine(false) // `lcw status` prints the paths too
+    spare(told)
     waves = cut(waves, over(told()))
     next = cut(next, over(told()))
     lines.push(...told())
-  } else if (listRuns(runsDir(home(), repoKey(mainCheckout(cwd)))).length) {
-    lines.push(`This repository has past LCW runs: "${cli} runs" lists them.`)
+  } else {
+    if (listRuns(runsDir(home(), repoKey(mainCheckout(cwd)))).length) lines.push(`This repository has past LCW runs: "${cli} runs" lists them.`)
+    scopes = cut(scopes, over([]))
+    spare(() => [])
   }
   if (scopes) lines.push(cut(scopes, over([])))
 } catch {}

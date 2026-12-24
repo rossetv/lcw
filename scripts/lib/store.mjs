@@ -66,7 +66,7 @@ export const writeJson = (file, value) => writeAtomic(file, JSON.stringify(value
  * each session start would cost more with every run.
  */
 export function sweepTemp(lcwHome, now = Date.now()) {
-  for (const dir of [lcwHome, ...['bin', 'cache', 'sessions', 'spend', 'activity', 'places', 'told'].map((d) => `${lcwHome}/${d}`)]) {
+  for (const dir of [lcwHome, ...['bin', 'cache', 'sessions', 'spend', 'activity', 'places', 'told', 'news'].map((d) => `${lcwHome}/${d}`)]) {
     let names = []
     try { names = fs.readdirSync(dir) } catch { continue }
     for (const name of names) {
@@ -112,6 +112,26 @@ export function sweepAfter(lcwHome, isAlive) {
       }
       fs.rmSync(file, { force: true })
     } catch {}
+  }
+}
+
+/**
+ * Removes what was kept to tell sessions of each other once theirs has ended: the two markers and the record of what
+ * it was told. One with no recorded process goes by its age, as above.
+ */
+export function sweepNews(lcwHome, isAlive) {
+  const now = Date.now()
+  for (const [folder, ending, maxAgeMs] of [['tell', '', 600_000], ['company', '', 600_000], ['news', '.json', 86400_000]]) {
+    let names = []
+    try { names = fs.readdirSync(`${lcwHome}/${folder}`) } catch { continue }
+    for (const name of names) {
+      try {
+        if (!name.endsWith(ending) || name === 'lock') continue
+        const file = `${lcwHome}/${folder}/${name}`
+        const pid = readJson(sessionFile(lcwHome, name.slice(0, name.length - ending.length)))?.claudePid
+        if (pid ? !isAlive(pid) : now - fs.statSync(file).mtimeMs >= maxAgeMs) fs.rmSync(file, { force: true })
+      } catch {}
+    }
   }
 }
 

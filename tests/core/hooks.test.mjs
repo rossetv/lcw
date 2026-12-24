@@ -971,6 +971,7 @@ test('session start stays well under the preview limit at its longest: billed pe
   const { out } = await hookIn(START_HOOK, { home: t.home, cwd: t.repo, env: { ...KEY, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: 's1', cwd: t.repo }) })
   assert.match(out, /billed per token/)
   assert.match(out, /wave 6 in Build/)
+  assert.doesNotMatch(out, /These hold for every piece of work/, 'a run reads those rules in its own text')
   assert.match(out, /Next step: what comes next/)
   assert.ok(out.length < 9500, `${out.length} characters`)
 })
@@ -994,6 +995,20 @@ test('with a Whip open and many other runs\' scopes it still fits, keeping the r
   assert.match(out, /"The Whip here"/)
   assert.match(out, /Next step: what comes next/)
   assert.match(out, /`lcw status` prints the rest/)
+})
+
+test('a session with no run, billed per token, public and watched by a Whip, gets every rule whole within the limit', async (ctx) => {
+  const t = await begin('multi')
+  fs.rmSync(t.dir, { recursive: true })
+  const whip = fakeClaude()
+  ctx.after(() => whip.kill())
+  fs.writeFileSync(`${t.home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
+  const { out } = await hookIn(START_HOOK, { home: t.home, cwd: t.repo, env: { ...KEY, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: 's2', cwd: t.repo }) })
+  assert.ok(out.length < 9500, `${out.length} characters`)
+  assert.match(out, /billed per token/)
+  assert.match(out, /Memory notes hold only particulars/)
+  assert.match(out, /Clean up what you leave behind/)
+  assert.match(out, /"The Whip here"/)
 })
 
 test('a run too long to tell in full is cut to fit, its rules kept, and points to lcw status', async () => {
