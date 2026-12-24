@@ -12,6 +12,10 @@ try {
   const input = JSON.parse(fs.readFileSync(0, 'utf8'))
   const event = input.hook_event_name
   const inAgent = !!input.agent_id // a subagent finishes its task; the main loop is the one to stop
+  if (event === 'PostToolUse' && inAgent) {
+    const { sessionIds } = await import('./lib/gate.mjs')
+    await (await import('./lib/news.mjs')).agentEdit(input, sessionIds(input))
+  }
   if ((event === 'UserPromptSubmit' || event === 'PostToolUse') && !inAgent) {
     const { findRun } = await import('./lib/runs.mjs')
     const { readUsage, sessionIds, sessionMark, driverMark, applyGate } = await import('./lib/gate.mjs')

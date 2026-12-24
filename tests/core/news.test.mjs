@@ -539,3 +539,24 @@ test('a member is told in one line who joined after it, once, and one that joins
   assert.equal(await step(m, 'a', repo), '')
   assert.doesNotMatch(await prompt(m, 'b', repo), /joined/)
 })
+
+test('a shared file an agent edits is told to the session itself at its next step, once, and nothing to the agent', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'first', repo)
+  open(m, 'second', repo)
+  await start(m, 'first', repo)
+  await start(m, 'second', repo)
+  await prompt(m, 'second', repo)
+  const byAgent = (file) => hook(LIMIT_HOOK, m, 'second', repo,
+    { hook_event_name: 'PostToolUse', agent_id: 'helper', tool_name: 'Edit', tool_input: { file_path: `${repo}/${file}` } })
+  for (const file of ['a.txt', 'b.txt']) {
+    changed(m, 'first', repo, file)
+    assert.equal(await byAgent(file), '')
+  }
+  const said = await step(m, 'second', repo)
+  assert.match(said, /name-first has changed a\.txt too/)
+  assert.match(said, /name-first has changed b\.txt too/)
+  assert.equal(await byAgent('a.txt'), '')
+  assert.ok(!marker(m, 'tell', 'second'))
+})

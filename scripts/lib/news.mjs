@@ -160,6 +160,34 @@ function sharedItems(files, others, has, unknown) {
   }))
 }
 
+/** Which of these sessions hold this one file, and which gave no answer about it. */
+async function holding(file, others, until) {
+  const { whoHolds } = await import('./lines.mjs')
+  const found = whoHolds(file, { lines: others, until })
+  const holders = new Set(found.holders)
+  return { has: (line) => holders.has(line), unknown: (line) => found.missed.includes(line), missed: found.missed.length > 0 }
+}
+
+/**
+ * A file one of the session's agents edited. The agent is told nothing, as the file is the session's to settle: when
+ * another has or plans it, it is noted for the session, which hears at its own next step or message.
+ */
+export async function agentEdit(input, ids, { now = Date.now() } = {}) {
+  const sid = input.session_id
+  if (!ids.length || !sid || headless() || !EDITS.includes(input.tool_name) || !there(companyFile(home(), sid))) return
+  const until = Date.now() + lookMs(EDIT_MS)
+  const { mine, others } = await company(input, ids, now, { files: false, until })
+  const file = edited(input, mine)
+  if (!file || !others.length) return
+  const { has, unknown, missed } = await holding(file, others, until)
+  const identity = sessionIdentity(ids[0])
+  const kept = readJson(newsFile(home(), identity)) ?? {}
+  if (!missed && sharedItems([file], others, has, unknown).every((item) => item.told(kept))) return
+  const noted = await record(identity, (r) => { r.due = [...new Set([...(r.due ?? []), file])]; return true })
+  // the marker itself names the file when the record is locked
+  writeAtomic(tellFile(home(), sid), noted ? '1' : file)
+}
+
 const goalKey = (goal) => `${goal.slug}@${goal.openedAt}`
 /** The numbers of a goal's board lines that a record holds as read. */
 const readOf = (r, goal) => ((r.read ??= {})[goalKey(goal)] ??= [])
@@ -298,18 +326,11 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false } =
   const file = editing ? edited(input, mine) : null
   // at a prompt, the files changed since the last look: those a shell command or an agent changed
   const changed = prompt && others.length ? (mine?.changed ?? []).filter((f) => !kept.seen?.includes(f)) : []
-  const files = [...new Set([file, waiting, ...changed].filter(Boolean))]
+  const files = [...new Set([file, waiting, ...(kept.due ?? []), ...changed].filter(Boolean))]
   let has = (line, f) => line.changed?.includes(f)
   let unknown = (line) => !line.files
   let missed = full && others.some(unknown)
-  if (!full && file && others.length) {
-    const { whoHolds } = await import('./lines.mjs')
-    const found = whoHolds(file, { lines: others, until })
-    const holders = new Set(found.holders)
-    has = (line) => holders.has(line)
-    unknown = (line) => found.missed.includes(line)
-    missed = found.missed.length > 0
-  }
+  if (!full && file && others.length) ({ has, unknown, missed } = await holding(file, others, until))
   const first = prompt && !kept.met
   // the lines go first: only a prompt tells them, so they must not wait behind anything that fills the room
   if (first && others.length) items.push(linesItem(others))
@@ -335,6 +356,7 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false } =
       // a file whose notice did not fit is looked at again
       const done = files.filter((f) => shared.every((item) => item.file !== f || item.told(r)))
       if (done.length) r.seen = [...new Set([...(r.seen ?? []), ...done])]
+      if (r.due) r.due = r.due.filter((f) => !done.includes(f))
     }
     return claimed
   })
