@@ -99,7 +99,7 @@ test('a wave cut from a built wave goes on to Review while an older wave is stil
   assert.equal(early.code, 0, early.out)
   assert.match(early.out, /^went ahead: Wave 3 has not taken in the latest of wave 1,/m)
   assert.doesNotMatch(early.out, /not its own/, 'it holds nothing that wave 2 lacks')
-  assert.match((await at(3, 'wave', 'take')).out, /lcw wave take --wave 2 first/)
+  assert.match((await at(3, 'wave', 'take')).out, /lcw wave take --wave 2, then lcw wave take --wave 3/)
   assert.equal((await at(2, 'wave', 'take')).code, 0)
   assert.equal((await at(3, 'wave', 'take')).code, 0)
   assert.equal(fs.existsSync(`${t.wt}/c.txt`), true)
@@ -457,7 +457,6 @@ test('a shipped wave\'s worktree stays as the latest work until a later wave shi
 /** Waves 1, 2 and 3, each cut from the one before: wave 1 holds three commits when wave 2 is cut, and one more (d.txt) after. */
 async function chain(prs) {
   const t = await hunting()
-  if (prs) await t.cli('set', `sweep.prs=${prs}`)
   await t.cli('wave', 'add', '1', '1', '1')
   await t.start()
   const wt1 = t.wt
@@ -471,6 +470,8 @@ async function chain(prs) {
   const wt3 = t.wt
   commit(wt3, 'c.txt', 'three\n')
   commit(wt1, 'd.txt', 'one, later\n')
+  // one at the end no longer cuts a wave from another: such a chain is one begun before it stopped
+  if (prs) await t.cli('set', `sweep.prs=${prs}`)
   const at = async (n, ...a) => await t.cli(...a, '--wave', String(n))
   const ok = async (n, ...a) => { const r = await at(n, ...a); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`); return r }
   const land = async (n) => {

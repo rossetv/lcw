@@ -22,7 +22,8 @@ export async function hunting(name) {
   await t.cli('approval')
   await t.cli('stage', 'Hunt')
   await t.cli('worktree')
-  t.edit((s) => { s.sweep.sorted = true })
+  // stacked, so that waves build on one another; a test of another choice sets it
+  t.edit((s) => { s.sweep.sorted = true; s.sweep.prs = 'stacked' })
   t.start = async (...a) => {
     const r = await t.cli('wave', 'start', ...a)
     if (r.code === 0) t.wt = /^worktree: (.+)$/m.exec(r.out)[1]

@@ -227,7 +227,7 @@ test('a wave takes in a fix an earlier wave got after the wave it was cut from, 
   assert.equal(git(t.wt, 'rev-parse', 'HEAD'), fix, 'a wave with no commits of its own fast-forwards')
 })
 
-test('a wave takes in only the wave before it, once that wave holds every earlier one, so its review range and files are its own', async () => {
+test('a wave takes in only the wave before it, saying what it still lacks of an earlier one, so its review range and files are its own', async () => {
   const t = await three()
   await t.start()
   await t.ok('stage', 'Ship', '--wave', '1')
@@ -240,9 +240,9 @@ test('a wave takes in only the wave before it, once that wave holds every earlie
   await t.ok('stage', 'Build', '--wave', '1')
   commit(t.wt1, 'f.txt', 'checks fix\n')
   const r = await t.cli('wave', 'take', '--wave', '3')
-  assert.equal(r.code, 1)
-  assert.match(r.out, /lcw wave take --wave 2\b/)
-  assert.equal(git(t.wt, 'rev-parse', 'HEAD'), had)
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /still lacks the latest of wave 1,.*lcw wave take --wave 2\b/)
+  assert.equal(git(t.wt, 'rev-parse', 'HEAD'), had, 'nothing of wave 1 comes past wave 2')
   await t.ok('wave', 'take', '--wave', '2')
   await t.ok('wave', 'take', '--wave', '3')
   const range = /^wave 3: .*\n {2}review range: git diff (\S+)$/m.exec((await t.cli('status')).out)[1]

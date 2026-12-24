@@ -548,13 +548,14 @@ test('the front queued wave is named once it has been queued ten minutes, not wh
   // only the front one: a second queued wave waits its turn
   const two = { id: 'run-1', sweep: { waves: [...s.sweep.waves, { n: 4, status: 'queued' }] } }
   assert.deepEqual(looks([[0, two, on(1, 2)], [10, two, on(1, 2)]]).due, [[], ['queued 3']])
-  // merged as it goes, the one behind may start first, so the prompt names it
+  // unless stacked, the one behind may start first, so the prompt names it
   const asked = (prs) => {
     const s = { ...two, sweep: { ...two.sweep, prs } }
     const { sat } = sittingWaves(s, on(1, 2), {}, NOW)
     return sittingPrompt(sittingWaves(s, on(1, 2), sat, NOW + 10 * MIN).due)
   }
   assert.match(asked('merged'), /Wave 3 has been queued.*queued behind it \(wave 4: lcw wave start --wave <n>\)/)
+  assert.match(asked('end'), /queued behind it/)
   assert.doesNotMatch(asked('stacked'), /queued behind it/)
   // started at minute 12 with no agent yet: its ten minutes run from there
   const started = sweepOf({ 3: { status: 'running', stage: 'Plan' } })
