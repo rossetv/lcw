@@ -95,7 +95,17 @@ function inTemp(name, content, use) {
   }
 }
 
-const dump = (browser, url) => spawnSync(browser, ['--headless=new', '--virtual-time-budget=2000', '--dump-dom', url], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout || ''
+// Never the person's own profile or keychain: under a throwaway HOME, macOS puts a "Keychain Not Found" box on their screen.
+function browse(browser, args) {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lcw-browser-'))
+  try {
+    return spawnSync(browser, ['--headless=new', '--use-mock-keychain', '--no-first-run', `--user-data-dir=${profile}`, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  } finally {
+    try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) } catch {} // a file the browser still holds
+  }
+}
+
+const dump = (browser, url) => browse(browser, ['--virtual-time-budget=2000', '--dump-dom', url]).stdout || ''
 
 /** Why the browser cannot read the file as an SVG, or null when it can. GitHub shows such a file as a broken image. */
 function unreadable(browser, file) {
@@ -159,8 +169,8 @@ function render(browser, file, folder, seconds) {
     const still = at === null ? svg : styled(svg, `*{animation-play-state:paused!important;animation-delay:-${at}s!important}`)
     for (const [scheme, flag] of [['light', 1], ['dark', 0]]) {
       const png = path.join(out, `${name}${at === null ? '' : `-${at}s`}-${scheme}.png`)
-      inTemp(`${name}.svg`, still, (tmp) => spawnSync(browser, ['--headless=new', '--hide-scrollbars', '--force-device-scale-factor=2', `--window-size=${Math.ceil(size[1])},${Math.ceil(size[2])}`,
-        `--blink-settings=preferredColorScheme=${flag}`, `--screenshot=${png}`, pathToFileURL(tmp).href], { encoding: 'utf8' }))
+      inTemp(`${name}.svg`, still, (tmp) => browse(browser, ['--hide-scrollbars', '--force-device-scale-factor=2', `--window-size=${Math.ceil(size[1])},${Math.ceil(size[2])}`,
+        `--blink-settings=preferredColorScheme=${flag}`, `--screenshot=${png}`, pathToFileURL(tmp).href]))
       if (!fs.existsSync(png)) throw new Error(`the browser did not draw ${png}`)
       console.log(png)
     }

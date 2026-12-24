@@ -49,6 +49,28 @@ test('the browser is the one LCW_BROWSER names, else the first known one on the 
 })
 
 const TOOL = path.resolve(import.meta.dirname, '../../skills/visuals/picture.mjs')
+
+test('the browser never uses the person\'s keychain or profile, to read a picture or to draw one, and leaves no profile behind', () => {
+  const dir = tmp('fake-browser'), log = path.join(dir, 'log'), fake = path.join(dir, 'browser')
+  fs.writeFileSync(fake, `#!${process.execPath}
+const fs = require('node:fs'), args = process.argv.slice(2)
+fs.appendFileSync(${JSON.stringify(log)}, JSON.stringify(args) + '\\n')
+const png = args.find((a) => a.startsWith('--screenshot='))
+if (png) fs.writeFileSync(png.slice(13), '')
+`, { mode: 0o755 })
+  fs.writeFileSync(path.join(dir, 'a.svg'), '<svg viewBox="0 0 10 10"></svg>')
+  const run = (...args) => spawnSync(process.execPath, [TOOL, ...args], { encoding: 'utf8', env: { ...process.env, LCW_BROWSER: fake } })
+  run('check', path.join(dir, 'a.svg'))
+  assert.equal(run('render', path.join(dir, 'a.svg'), dir).status, 0)
+  const calls = fs.readFileSync(log, 'utf8').trim().split('\n').map((line) => JSON.parse(line))
+  assert.ok(calls.some((a) => a.includes('--dump-dom')) && calls.some((a) => a.some((x) => x.startsWith('--screenshot='))))
+  for (const args of calls) {
+    assert.ok(args.includes('--use-mock-keychain'), args.join(' '))
+    const profile = args.find((a) => a.startsWith('--user-data-dir='))?.slice(16)
+    assert.ok(profile && !fs.existsSync(profile), args.join(' '))
+  }
+})
+
 const browserless = findBrowser() ? false : 'this machine has no browser to draw with'
 const draw = (script) => {
   const dir = tmp('kit')
