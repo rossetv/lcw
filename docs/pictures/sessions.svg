@@ -1,71 +1,140 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 830 916" width="830" height="916" role="img"><title>Several sessions, one computer</title><desc>Two sessions in one repository, named Shop: Hana and Shop: Omar by LCW, talk as equals, for as long as each message brings something new. Before they build they agree who takes what: one takes lists and export, the other dates and search. Every session there sees it; it is an agreement, not a lock. When one finds a bug in the other's work they argue, back and forth, until a test settles it. When they only repeat themselves, a fresh reader hears both and says who is right on what. When the computer is busy, the session over its share of the cores is advised to hold back agents that test or drive a browser; nothing is refused.</desc><style>
-  .bg{fill:#fbf9f6;stroke:#e6dfd5}
-  .card{fill:#ffffff;stroke:#e1d9ce}
-  .card2{fill:#f6f2ec;stroke:#e1d9ce}
-  .you{fill:#fdeceb;stroke:#efb3ae}
-  .ink{fill:#24211e}
-  .mut{fill:#6b645c}
-  .yt{fill:#b8423b}
-  .pt{fill:#24211e}
-  .ok{fill:#2f7a55}
-  .okl{stroke:#2f7a55;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .okc{fill:#e5f3ea;stroke:#9fcfb3}
-  .yc{fill:#d9534c}
-  .tick{stroke:#ffffff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .num{fill:#ffffff;stroke:#b9b0a4}
-  .nt{fill:#6b645c;font-size:12.5px;font-weight:600}
-  .nw{fill:#ffffff;font-size:12.5px;font-weight:600}
-  .l{stroke:#a69d91;stroke-width:1.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .yl{stroke:#d9534c;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .gl{stroke:#2f7a55;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .rail{stroke:#d8cfc3;stroke-width:2;fill:none;stroke-linecap:round}
-  .dv{stroke:#ebe4da;stroke-width:1;fill:none}
-  .dd{stroke:#d8cfc3;stroke-width:1;fill:none;stroke-dasharray:4 4}
-  .fi{stroke:#8a6a2c;stroke-width:1.2;fill:none;stroke-linejoin:round}
-  .chip{fill:#fbf4e6;stroke:#e2cf9f}
-  .ct{fill:#7a5a1c}
-  .mF{fill:#a8388c}.mO{fill:#6a48c0}.mS{fill:#2f5fb8}.mH{fill:#0f6f82}
-  .glow{fill:none;stroke:#d9534c;stroke-width:2}
-  .lab{fill:#fbf9f6}
-  .ag{fill:#ffffff;stroke:#cfc6ba}
-  .agd{fill:#ffffff;stroke:#cfc6ba;stroke-dasharray:4 3}
-  .h1{font-size:26px;font-weight:700;letter-spacing:-0.01em}
-  .h2{font-size:19px;font-weight:700}
-  .h3{font-size:16px;font-weight:650}
-  .b{font-size:13.5px}
-  .s{font-size:12.5px}
-  .bold{font-weight:650}
-  .mono{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
-  text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
-  .cap{fill:#f0807a}.spot{fill:#f2efe8}.stem{fill:#ead9b8}.face{fill:#141312}.facel{stroke:#141312;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  .g0{opacity:0;animation:g0 20s linear infinite}@keyframes g0{0%,1.95%{opacity:0}3.5%,7.5%{opacity:1}9.5%,to{opacity:0}}.d1{opacity:0;animation:d1 20s linear infinite}@keyframes d1{0%,7.4%{transform:translate(511px,298px);opacity:0}7.5%{transform:translate(511px,298px);opacity:1}10.5%{transform:translate(685px,298px);opacity:1}10.6%,to{transform:translate(685px,298px);opacity:0}}.g2{opacity:0;animation:g2 20s linear infinite}@keyframes g2{0%,11.45%{opacity:0}13%,17%{opacity:1}19%,to{opacity:0}}.d3{opacity:0;animation:d3 20s linear infinite}@keyframes d3{0%,16.9%{transform:translate(319px,344px);opacity:0}17%{transform:translate(319px,344px);opacity:1}20%{transform:translate(145px,344px);opacity:1}20.1%,to{transform:translate(145px,344px);opacity:0}}.g4{opacity:0;animation:g4 20s linear infinite}@keyframes g4{0%,20.95%{opacity:0}22.5%,28%{opacity:1}30%,to{opacity:0}}.g5{opacity:0;animation:g5 20s linear infinite}@keyframes g5{0%,20.95%{opacity:0}22.5%,28%{opacity:1}30%,to{opacity:0}}.g6{opacity:0;animation:g6 20s linear infinite}@keyframes g6{0%,30.45%{opacity:0}32%,36%{opacity:1}38%,to{opacity:0}}.d7{opacity:0;animation:d7 20s linear infinite}@keyframes d7{0%,35.9%{transform:translate(319px,428px);opacity:0}36%{transform:translate(319px,428px);opacity:1}39%{transform:translate(145px,428px);opacity:1}39.1%,to{transform:translate(145px,428px);opacity:0}}.g8{opacity:0;animation:g8 20s linear infinite}@keyframes g8{0%,39.95%{opacity:0}41.5%,45.5%{opacity:1}47.5%,to{opacity:0}}.d9{opacity:0;animation:d9 20s linear infinite}@keyframes d9{0%,45.4%{transform:translate(511px,474px);opacity:0}45.5%{transform:translate(511px,474px);opacity:1}48.5%{transform:translate(685px,474px);opacity:1}48.6%,to{transform:translate(685px,474px);opacity:0}}.g10{opacity:0;animation:g10 20s linear infinite}@keyframes g10{0%,49.45%{opacity:0}51%,55%{opacity:1}57%,to{opacity:0}}.d11{opacity:0;animation:d11 20s linear infinite}@keyframes d11{0%,54.9%{transform:translate(319px,520px);opacity:0}55%{transform:translate(319px,520px);opacity:1}58%{transform:translate(145px,520px);opacity:1}58.1%,to{transform:translate(145px,520px);opacity:0}}.g12{opacity:0;animation:g12 20s linear infinite}@keyframes g12{0%,58.95%{opacity:0}60.5%,64.5%{opacity:1}66.5%,to{opacity:0}}.d13{opacity:0;animation:d13 20s linear infinite}@keyframes d13{0%,64.4%{transform:translate(511px,566px);opacity:0}64.5%{transform:translate(511px,566px);opacity:1}67.5%{transform:translate(685px,566px);opacity:1}67.6%,to{transform:translate(685px,566px);opacity:0}}.d14{opacity:0;animation:d14 20s linear infinite}@keyframes d14{0%,68.4%{transform:translate(145px,664px);opacity:0}68.5%{transform:translate(145px,664px);opacity:1}72%{transform:translate(250px,664px);opacity:1}72.1%,to{transform:translate(250px,664px);opacity:0}}.d15{opacity:0;animation:d15 20s linear infinite}@keyframes d15{0%,68.4%{transform:translate(685px,664px);opacity:0}68.5%{transform:translate(685px,664px);opacity:1}72%{transform:translate(580px,664px);opacity:1}72.1%,to{transform:translate(580px,664px);opacity:0}}.g16{opacity:0;animation:g16 20s linear infinite}@keyframes g16{0%,71.95%{opacity:0}73.5%,79.5%{opacity:1}81.5%,to{opacity:0}}.g17{opacity:0;animation:g17 20s linear infinite}@keyframes g17{0%,82.45%{opacity:0}84%,97%{opacity:1}99%,to{opacity:0}}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-  @media (prefers-color-scheme: dark){
-    .bg{fill:#1b1a18;stroke:#3a3631}
-    .card{fill:#23211f;stroke:#3d3934}
-    .card2{fill:#1f1d1b;stroke:#3d3934}
-    .you{fill:#3a2422;stroke:#8a4a45}
-    .ink,.pt{fill:#ede8e1}
-    .mut{fill:#aaa197}
-    .yt{fill:#f39a94}
-    .ok{fill:#7fcf9f}
-    .okl,.gl{stroke:#7fcf9f}
-    .okc{fill:#1f3a2b;stroke:#3f7a59}
-    .yc{fill:#e0665f}
-    .tick{stroke:#1b1a18}
-    .num{fill:#23211f;stroke:#6b645c}
-    .nt{fill:#c9c1b6}
-    .l{stroke:#8a8278}
-    .yl{stroke:#f0807a}
-    .rail{stroke:#4a453f}
-    .dv{stroke:#36322e}
-    .dd{stroke:#4a453f}
-    .fi{stroke:#e0c27a}
-    .chip{fill:#2e2817;stroke:#6e5b2c}
-    .ct{fill:#ecd193}
-    .mF{fill:#ef8fd3}.mO{fill:#b9a2ff}.mS{fill:#8fb4ff}.mH{fill:#6fd0e2}
-    .glow{stroke:#f0807a}
-    .lab{fill:#1b1a18}
-    .ag,.agd{fill:#23211f;stroke:#57514a}
-  }
-</style><rect class="bg" x="0.5" y="0.5" width="829" height="915" rx="14"/><path class="dd" d="M145 236V716"/><path class="dd" d="M685 236V716"/><g transform="translate(40 30)"><rect class="cap" x="6" y="0" width="48" height="12" rx="0"/><rect class="cap" x="0" y="12" width="60" height="12" rx="0"/><rect class="stem" x="12" y="24" width="36" height="24" rx="0"/><circle class="spot" cx="18" cy="12" r="2.4000000000000004"/><circle class="spot" cx="42" cy="12" r="2.4000000000000004"/><circle class="face" cx="18" cy="36" r="2.4000000000000004"/><circle class="face" cx="42" cy="36" r="2.4000000000000004"/><path class="facel" stroke-width="1.4" d="M24.900000000000002 34.8q0 3 2.52 3q2.58 0 2.58 -2.4000000000000004q0 2.4000000000000004 2.58 2.4000000000000004q2.52 0 2.52 -3"/></g><text class="ink h1" x="118" y="58" textLength="373.7">Several sessions, one computer</text><text class="mut b" x="118" y="84" textLength="541.3">LCW names each one. They talk as equals, while each message brings something new.</text><rect class="card" x="36" y="122" width="218" height="114" rx="12"/><text class="ink h3" x="54" y="156" textLength="88.3">Shop: Hana</text><text class="mut s" x="236" y="156" text-anchor="end" textLength="26.8">todo</text><text class="mut b" x="54" y="180" textLength="121.3">a Build: shared lists</text><rect class="okc" x="54" y="194" width="182" height="26" rx="13"/><text class="ok s bold" x="145" y="211.5" text-anchor="middle" textLength="132.5">takes lists and export</text><rect class="card" x="576" y="122" width="218" height="114" rx="12"/><text class="ink h3" x="594" y="156" textLength="90.7">Shop: Omar</text><text class="mut s" x="776" y="156" text-anchor="end" textLength="26.8">todo</text><text class="mut b" x="594" y="180" textLength="122.6">a Sweep: every bug</text><rect class="okc" x="594" y="194" width="182" height="26" rx="13"/><text class="ok s bold" x="685" y="211.5" text-anchor="middle" textLength="142.7">takes dates and search</text><text class="mut s" x="415" y="204" text-anchor="middle" textLength="279.2">Every session in the project sees who has what.</text><text class="mut s" x="415" y="222" text-anchor="middle" textLength="172.8">It is an agreement, not a lock.</text><text class="mut s bold" x="415" y="266" text-anchor="middle" textLength="278.3">Before they build, they agree who takes what</text><rect class="card2" x="171" y="280" width="340" height="36" rx="12"/><text class="ink b" x="341" y="303" text-anchor="middle" textLength="147.7">“I take lists and export.”</text><path class="l" d="M145 298H171"/><path class="l" d="M511 298H685"/><path class="l" d="M678.5 293.5L684 298L678.5 302.5"/><rect class="card2" x="319" y="326" width="340" height="36" rx="12"/><text class="ink b" x="489" y="349" text-anchor="middle" textLength="214.4">“Then dates and search are mine.”</text><path class="l" d="M145 344H319"/><path class="l" d="M659 344H685"/><path class="l" d="M151.5 339.5L146 344L151.5 348.5"/><text class="mut s bold" x="415" y="396" text-anchor="middle" textLength="215.8">One finds a bug in the other’s work</text><rect class="card2" x="319" y="410" width="340" height="36" rx="12"/><text class="ink b" x="489" y="433" text-anchor="middle" textLength="201.5">“Your export drops the last row.”</text><path class="l" d="M145 428H319"/><path class="l" d="M659 428H685"/><path class="l" d="M151.5 423.5L146 428L151.5 432.5"/><rect class="card2" x="171" y="456" width="340" height="36" rx="12"/><text class="ink b" x="341" y="479" text-anchor="middle" textLength="215.4">“On purpose: that row is the total.”</text><path class="l" d="M145 474H171"/><path class="l" d="M511 474H685"/><path class="l" d="M678.5 469.5L684 474L678.5 478.5"/><rect class="card2" x="319" y="502" width="340" height="36" rx="12"/><text class="ink b" x="489" y="525" text-anchor="middle" textLength="237.3">“Not in a short list. This test shows it.”</text><path class="l" d="M145 520H319"/><path class="l" d="M659 520H685"/><path class="l" d="M151.5 515.5L146 520L151.5 524.5"/><rect class="card2" x="171" y="548" width="340" height="36" rx="12"/><text class="ink b" x="341" y="571" text-anchor="middle" textLength="149.9">“You are right. Fixing it.”</text><path class="l" d="M145 566H171"/><path class="l" d="M511 566H685"/><path class="l" d="M678.5 561.5L684 566L678.5 570.5"/><text class="mut s bold" x="415" y="618" text-anchor="middle" textLength="213.0">When they only repeat themselves</text><rect class="agd" x="250" y="632" width="330" height="64" rx="12"/><text class="ink b bold" x="415" y="659" text-anchor="middle" textLength="168.5">A fresh reader hears both</text><text class="mut b" x="415" y="679" text-anchor="middle" textLength="188.4">and says who is right on what.</text><path class="l" d="M145 664H249"/><path class="l" d="M243.5 659.5L249 664L243.5 668.5"/><path class="l" d="M685 664H581"/><path class="l" d="M586.5 659.5L581 664L586.5 668.5"/><rect class="card" x="36" y="730" width="758" height="154" rx="12"/><text class="ink h3" x="58" y="764" textLength="209.1">When the computer is busy</text><text class="mut s" x="772" y="764" text-anchor="end" textLength="118.8">its cores, by session</text><rect class="ag" x="60" y="782" width="210.2" height="34" rx="6"/><text class="mut s" x="165.1" y="804" text-anchor="middle" textLength="67.6">Shop: Hana</text><rect class="you" x="274.2" y="782" width="495.8" height="34" rx="6"/><text class="yt s bold" x="522.1" y="804" text-anchor="middle" textLength="162.7">Shop: Omar, over its share</text><text class="mut b" x="58" y="842" textLength="507.1">The one over its share is advised to hold back agents that test or drive a browser.</text><text class="mut b" x="58" y="862" textLength="185.3">It decides: nothing is refused.</text><path class="glow g0" d="M183 280h316a12 12 0 0 1 12 12v12a12 12 0 0 1 -12 12h-316a12 12 0 0 1 -12 -12v-12a12 12 0 0 1 12 -12z"/><circle class="yc d1" r="4.5"/><path class="glow g2" d="M331 326h316a12 12 0 0 1 12 12v12a12 12 0 0 1 -12 12h-316a12 12 0 0 1 -12 -12v-12a12 12 0 0 1 12 -12z"/><circle class="yc d3" r="4.5"/><path class="glow g4" d="M67 194h156a13 13 0 0 1 13 13v0a13 13 0 0 1 -13 13h-156a13 13 0 0 1 -13 -13v-0a13 13 0 0 1 13 -13z"/><path class="glow g5" d="M607 194h156a13 13 0 0 1 13 13v0a13 13 0 0 1 -13 13h-156a13 13 0 0 1 -13 -13v-0a13 13 0 0 1 13 -13z"/><path class="glow g6" d="M331 410h316a12 12 0 0 1 12 12v12a12 12 0 0 1 -12 12h-316a12 12 0 0 1 -12 -12v-12a12 12 0 0 1 12 -12z"/><circle class="yc d7" r="4.5"/><path class="glow g8" d="M183 456h316a12 12 0 0 1 12 12v12a12 12 0 0 1 -12 12h-316a12 12 0 0 1 -12 -12v-12a12 12 0 0 1 12 -12z"/><circle class="yc d9" r="4.5"/><path class="glow g10" d="M331 502h316a12 12 0 0 1 12 12v12a12 12 0 0 1 -12 12h-316a12 12 0 0 1 -12 -12v-12a12 12 0 0 1 12 -12z"/><circle class="yc d11" r="4.5"/><path class="glow g12" d="M183 548h316a12 12 0 0 1 12 12v12a12 12 0 0 1 -12 12h-316a12 12 0 0 1 -12 -12v-12a12 12 0 0 1 12 -12z"/><circle class="yc d13" r="4.5"/><circle class="yc d14" r="4.5"/><circle class="yc d15" r="4.5"/><path class="glow g16" d="M262 632h306a12 12 0 0 1 12 12v40a12 12 0 0 1 -12 12h-306a12 12 0 0 1 -12 -12v-40a12 12 0 0 1 12 -12z"/><path class="glow g17" d="M280.2 782h483.8a6 6 0 0 1 6 6v22a6 6 0 0 1 -6 6h-483.8a6 6 0 0 1 -6 -6v-22a6 6 0 0 1 6 -6z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="612" viewBox="0 0 830 612" role="img" aria-label="Two sessions agree who takes what, settle a bug with a test, ask a fresh reader when stuck, and share the computer"><style>:root{--page:#ffffff;--card:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--soft:#eaeef2;--net-t:#f6f8fa;--net-e:#d1d9e0;--net-i:#59636e;--net-s:#6e7781;--you-t:#ddf4ff;--you-e:#a5d8ff;--you-i:#0969da;--you-s:#0969da;--cl-t:#fff1e5;--cl-e:#ffcfa3;--cl-i:#bc4c00;--cl-s:#d4622a;--sv-t:#fbefff;--sv-e:#e2c5ff;--sv-i:#8250df;--sv-s:#8250df;--ok-t:#e6fbeb;--ok-e:#9fe3b0;--ok-i:#1a7f37;--ok-s:#1f883d;--wa-t:#fff8d6;--wa-e:#ecd47e;--wa-i:#7d4e00;--wa-s:#bf8700;--wh-t:#ffeff7;--wh-e:#ffadda;--wh-i:#a8388c;--wh-s:#bf3989;--re-t:#ffebe9;--re-e:#ffc1bc;--re-i:#cf222e;--re-s:#cf222e;--fa-t:#fff;--fa-e:#fff;--fa-i:#a8388c;--fa-s:#a8388c;--op-t:#fff;--op-e:#fff;--op-i:#6a48c0;--op-s:#6a48c0;--so-t:#fff;--so-e:#fff;--so-i:#2f5fb8;--so-s:#2f5fb8;--ha-t:#fff;--ha-e:#fff;--ha-i:#0f6f82;--ha-s:#0f6f82}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--card:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--soft:#212830;--net-t:#151b23;--net-e:#3d444d;--net-i:#9198a1;--net-s:#656c76;--you-t:#121d2f;--you-e:#25487a;--you-i:#79c0ff;--you-s:#1f6feb;--cl-t:#241810;--cl-e:#70401d;--cl-i:#ffa657;--cl-s:#bd561d;--sv-t:#1d1530;--sv-e:#4b3480;--sv-i:#d2a8ff;--sv-s:#8957e5;--ok-t:#11231a;--ok-e:#245c35;--ok-i:#56d364;--ok-s:#238636;--wa-t:#211b0c;--wa-e:#5f4a14;--wa-i:#e3b341;--wa-s:#9e6a03;--wh-t:#2a1322;--wh-e:#6e2d53;--wh-i:#f778ba;--wh-s:#bf4b8a;--re-t:#2a1517;--re-e:#6e2b2e;--re-i:#f85149;--re-s:#da3633;--fa-t:#000;--fa-e:#000;--fa-i:#ee9bd6;--fa-s:#ee9bd6;--op-t:#000;--op-e:#000;--op-i:#b6a0f2;--op-s:#b6a0f2;--so-t:#000;--so-e:#000;--so-i:#8db4f5;--so-s:#8db4f5;--ha-t:#000;--ha-e:#000;--ha-i:#7fd3e0;--ha-s:#7fd3e0}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-h{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-b{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-p{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-s{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sb{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-total{font:700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-m{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-ms{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-white{stroke:#fff}.page{fill:var(--page);stroke:var(--edge)}.card{fill:var(--card);stroke:var(--edge)}.shade{fill:var(--shade)}.soft{fill:var(--soft)}.on-page{fill:var(--page)}
+.t-net{fill:var(--net-t);stroke:var(--net-e)}.c-net{fill:var(--net-i)}.s-net{stroke:var(--net-i)}.b-net{fill:var(--net-s)}.l-net{stroke:var(--net-s)}.t-you{fill:var(--you-t);stroke:var(--you-e)}.c-you{fill:var(--you-i)}.s-you{stroke:var(--you-i)}.b-you{fill:var(--you-s)}.l-you{stroke:var(--you-s)}.t-cl{fill:var(--cl-t);stroke:var(--cl-e)}.c-cl{fill:var(--cl-i)}.s-cl{stroke:var(--cl-i)}.b-cl{fill:var(--cl-s)}.l-cl{stroke:var(--cl-s)}.t-sv{fill:var(--sv-t);stroke:var(--sv-e)}.c-sv{fill:var(--sv-i)}.s-sv{stroke:var(--sv-i)}.b-sv{fill:var(--sv-s)}.l-sv{stroke:var(--sv-s)}.t-ok{fill:var(--ok-t);stroke:var(--ok-e)}.c-ok{fill:var(--ok-i)}.s-ok{stroke:var(--ok-i)}.b-ok{fill:var(--ok-s)}.l-ok{stroke:var(--ok-s)}.t-wa{fill:var(--wa-t);stroke:var(--wa-e)}.c-wa{fill:var(--wa-i)}.s-wa{stroke:var(--wa-i)}.b-wa{fill:var(--wa-s)}.l-wa{stroke:var(--wa-s)}.t-wh{fill:var(--wh-t);stroke:var(--wh-e)}.c-wh{fill:var(--wh-i)}.s-wh{stroke:var(--wh-i)}.b-wh{fill:var(--wh-s)}.l-wh{stroke:var(--wh-s)}.t-re{fill:var(--re-t);stroke:var(--re-e)}.c-re{fill:var(--re-i)}.s-re{stroke:var(--re-i)}.b-re{fill:var(--re-s)}.l-re{stroke:var(--re-s)}.t-fa{fill:var(--fa-t);stroke:var(--fa-e)}.c-fa{fill:var(--fa-i)}.s-fa{stroke:var(--fa-i)}.b-fa{fill:var(--fa-s)}.l-fa{stroke:var(--fa-s)}.t-op{fill:var(--op-t);stroke:var(--op-e)}.c-op{fill:var(--op-i)}.s-op{stroke:var(--op-i)}.b-op{fill:var(--op-s)}.l-op{stroke:var(--op-s)}.t-so{fill:var(--so-t);stroke:var(--so-e)}.c-so{fill:var(--so-i)}.s-so{stroke:var(--so-i)}.b-so{fill:var(--so-s)}.l-so{stroke:var(--so-s)}.t-ha{fill:var(--ha-t);stroke:var(--ha-e)}.c-ha{fill:var(--ha-i)}.s-ha{stroke:var(--ha-i)}.b-ha{fill:var(--ha-s)}.l-ha{stroke:var(--ha-s)}
+.i{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rule{stroke:var(--edge);fill:none}.ln{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.road{stroke:var(--ok-e);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 8;fill:none}
+.off{opacity:0}.a{animation-duration:26s;animation-iteration-count:infinite;animation-timing-function:linear}
+@keyframes k0{0%,5.77%{opacity:1;transform:none}7.31%{opacity:0;transform:none}7.5%,16.15%{opacity:0;transform:none}17.69%,100%{opacity:1;transform:none}}@keyframes k1{0%,5.77%{opacity:1;transform:none}7.31%{opacity:0;transform:none}7.5%,20.77%{opacity:0;transform:none}22.31%,100%{opacity:1;transform:none}}@keyframes k2{0%,5.77%{opacity:1;transform:none}7.31%{opacity:0;transform:none}7.5%,11.54%{opacity:0;transform:translateY(7px)}13.08%,100%{opacity:1;transform:none}}@keyframes k3{0%,5.77%{opacity:1;transform:none}7.31%{opacity:0;transform:none}7.5%,16.92%{opacity:0;transform:translateY(7px)}18.46%,100%{opacity:1;transform:none}}@keyframes k4{0%,5.77%{opacity:1;transform:none}7.31%{opacity:0;transform:none}7.5%,23.08%{opacity:0;transform:translateY(5px)}24.62%,100%{opacity:1;transform:none}}@keyframes k5{0%,5.77%{opacity:1;transform:none}7.31%{opacity:0;transform:none}7.5%,30.77%{opacity:0;transform:translateY(7px)}32.31%,100%{opacity:1;transform:none}}@keyframes k6{0%,5.77%{opacity:1;transform:none}7.31%{opacity:0;transform:none}7.5%,36.92%{opacity:0;transform:translateY(7px)}38.46%,100%{opacity:1;transform:none}}@keyframes k7{0%,5.77%{opacity:1;transform:none}7.31%{opacity:0;transform:none}7.5%,43.08%{opacity:0;transform:translateY(7px)}44.62%,100%{opacity:1;transform:none}}@keyframes k8{0%,5.77%{opacity:1;transform:none}7.31%{opacity:0;transform:none}7.5%,49.23%{opacity:0;transform:translateY(7px)}50.77%,100%{opacity:1;transform:none}}@keyframes k9{0%,5.77%{opacity:1;transform:none}7.31%{opacity:0;transform:none}7.5%,53.85%{opacity:0;transform:translateY(5px)}55.38%,100%{opacity:1;transform:none}}@keyframes k10{0%,59.23%{opacity:0}60%,67.69%{opacity:1}68.46%,100%{opacity:0}}@keyframes k11{0%,74.62%{opacity:0}75.38%,93.85%{opacity:1}94.62%,100%{opacity:0}}@keyframes k12{0%,10%{opacity:0}10.77%,28.46%{opacity:1}29.23%,100%{opacity:0}}@keyframes k13{0%,29.62%{opacity:0}30.38%,57.31%{opacity:1}58.08%,100%{opacity:0}}@keyframes k14{0%,58.46%{opacity:0}59.23%,70.77%{opacity:1}71.54%,100%{opacity:0}}@keyframes k15{0%,71.92%{opacity:0}72.69%,96.15%{opacity:1}96.92%,100%{opacity:0}}@keyframes k16{0%,11.54%{opacity:0;stroke-dashoffset:122}11.62%{opacity:1;stroke-dashoffset:122}14.62%,16.54%{opacity:1;stroke-dashoffset:0}17.69%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k17{0%,11.54%{transform:translate(354px,122px);opacity:0}11.65%{transform:translate(354px,122px);opacity:1}14.62%{transform:translate(476px,122px);opacity:1}15.38%,100%{transform:translate(476px,122px);opacity:0}}@keyframes k18{0%,16.92%{opacity:0;stroke-dashoffset:122}17%{opacity:1;stroke-dashoffset:122}20%,21.92%{opacity:1;stroke-dashoffset:0}23.08%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k19{0%,16.92%{transform:translate(476px,122px);opacity:0}17.04%{transform:translate(476px,122px);opacity:1}20%{transform:translate(354px,122px);opacity:1}20.77%,100%{transform:translate(354px,122px);opacity:0}}@keyframes k20{0%,30.77%{opacity:0;stroke-dashoffset:122}30.85%{opacity:1;stroke-dashoffset:122}33.85%,35.77%{opacity:1;stroke-dashoffset:0}36.92%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k21{0%,30.77%{transform:translate(476px,122px);opacity:0}30.88%{transform:translate(476px,122px);opacity:1}33.85%{transform:translate(354px,122px);opacity:1}34.62%,100%{transform:translate(354px,122px);opacity:0}}@keyframes k22{0%,36.92%{opacity:0;stroke-dashoffset:122}37%{opacity:1;stroke-dashoffset:122}40%,41.92%{opacity:1;stroke-dashoffset:0}43.08%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k23{0%,36.92%{transform:translate(354px,122px);opacity:0}37.04%{transform:translate(354px,122px);opacity:1}40%{transform:translate(476px,122px);opacity:1}40.77%,100%{transform:translate(476px,122px);opacity:0}}@keyframes k24{0%,43.08%{opacity:0;stroke-dashoffset:122}43.15%{opacity:1;stroke-dashoffset:122}46.15%,48.08%{opacity:1;stroke-dashoffset:0}49.23%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k25{0%,43.08%{transform:translate(476px,122px);opacity:0}43.19%{transform:translate(476px,122px);opacity:1}46.15%{transform:translate(354px,122px);opacity:1}46.92%,100%{transform:translate(354px,122px);opacity:0}}@keyframes k26{0%,49.23%{opacity:0;stroke-dashoffset:122}49.31%{opacity:1;stroke-dashoffset:122}52.31%,54.23%{opacity:1;stroke-dashoffset:0}55.38%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k27{0%,49.23%{transform:translate(354px,122px);opacity:0}49.35%{transform:translate(354px,122px);opacity:1}52.31%{transform:translate(476px,122px);opacity:1}53.08%,100%{transform:translate(476px,122px);opacity:0}}@keyframes k28{0%,9.04%{opacity:1}10%,96.92%{opacity:0}97.88%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.a{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="611" rx="14" class="page"/>
+<rect x="24" y="93.5" width="330" height="60" rx="10" class="shade"/>
+<rect x="24" y="92" width="330" height="60" rx="10" class="t-cl"/>
+<rect x="36" y="107" width="30" height="30" rx="8.4" class="b-cl"/>
+<g transform="translate(41.4 112.4) scale(0.8)" class="i s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="76" y="118.3" textLength="72.8" class="f-b c-ink">Shop: Hana</text>
+<text x="76" y="134.8" textLength="109.9" class="f-s c-quiet">a Build: shared lists</text>
+<rect x="476" y="93.5" width="330" height="60" rx="10" class="shade"/>
+<rect x="476" y="92" width="330" height="60" rx="10" class="t-sv"/>
+<rect x="488" y="107" width="30" height="30" rx="8.4" class="b-sv"/>
+<g transform="translate(493.4 112.4) scale(0.8)" class="i s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="528" y="118.3" textLength="74.7" class="f-b c-ink">Shop: Omar</text>
+<text x="528" y="134.8" textLength="110.7" class="f-s c-quiet">a Sweep: every bug</text>
+<text x="415" y="112" text-anchor="middle" textLength="53.4" class="f-s c-quiet">as equals</text>
+<path d="M354 122L476 122" class="ln "/>
+<path d="M471.2 118.4L476 122L471.2 125.6" class="ln"/>
+<path d="M476 122L354 122" class="ln "/>
+<path d="M358.8 118.4L354 122L358.8 125.6" class="ln"/>
+<g class="a" style="animation-name:k0">
+<rect x="219.8" y="110" width="122.2" height="24" rx="12" class="b-cl"/>
+<text x="280.9" y="126.3" text-anchor="middle" textLength="91.3" class="f-sb c-white">lists and export</text>
+</g>
+<g class="a" style="animation-name:k1">
+<rect x="660.7" y="110" width="133.3" height="24" rx="12" class="b-sv"/>
+<text x="727.3" y="126.3" text-anchor="middle" textLength="101.2" class="f-sb c-white">dates and search</text>
+</g>
+<rect x="24" y="186" width="382" height="144" rx="14" class="t-net"/>
+<rect x="40" y="175" width="149.4" height="22" rx="11" class="on-page"/>
+<circle cx="58" cy="186" r="9" class="b-ok"/>
+<text x="55" y="190.2" textLength="5.9" class="f-sb c-white">1</text>
+<text x="77" y="190.2" textLength="94" class="f-sb c-ok">Who takes what</text>
+<g class="a" style="animation-name:k2">
+<rect x="38" y="215" width="26" height="26" rx="7.3" class="b-cl"/>
+<g transform="translate(42.7 219.7) scale(0.693)" class="i s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<rect x="72" y="212" width="185.4" height="32" rx="12" class="t-cl"/>
+<text x="164.7" y="232.5" text-anchor="middle" textLength="143.1" class="f-p c-ink">“I take lists and export.”</text>
+</g>
+<g class="a" style="animation-name:k3">
+<rect x="366" y="255" width="26" height="26" rx="7.3" class="b-sv"/>
+<g transform="translate(370.7 259.7) scale(0.693)" class="i s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<rect x="101.8" y="252" width="256.2" height="32" rx="12" class="t-sv"/>
+<text x="229.9" y="272.5" text-anchor="middle" textLength="207.5" class="f-p c-ink">“Then dates and search are mine.”</text>
+</g>
+<g class="a" style="animation-name:k4">
+<text x="215" y="311" text-anchor="middle" textLength="298.1" class="f-s c-quiet">Every session here sees it. An agreement, not a lock.</text>
+</g>
+<rect x="424" y="186" width="382" height="250" rx="14" class="t-net"/>
+<rect x="440" y="175" width="208.9" height="22" rx="11" class="on-page"/>
+<circle cx="458" cy="186" r="9" class="b-re"/>
+<text x="454.2" y="190.2" textLength="7.6" class="f-sb c-white">2</text>
+<text x="477" y="190.2" textLength="148.1" class="f-sb c-re">A bug in the other’s work</text>
+<g class="a" style="animation-name:k5">
+<rect x="766" y="215" width="26" height="26" rx="7.3" class="b-sv"/>
+<g transform="translate(770.7 219.7) scale(0.693)" class="i s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<rect x="515.4" y="212" width="242.6" height="32" rx="12" class="t-sv"/>
+<text x="636.7" y="232.5" text-anchor="middle" textLength="195.1" class="f-p c-ink">“Your export drops the last row.”</text>
+</g>
+<g class="a" style="animation-name:k6">
+<rect x="438" y="257" width="26" height="26" rx="7.3" class="b-cl"/>
+<g transform="translate(442.7 261.7) scale(0.693)" class="i s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<rect x="472" y="254" width="257.4" height="32" rx="12" class="t-cl"/>
+<text x="600.7" y="274.5" text-anchor="middle" textLength="208.5" class="f-p c-ink">“On purpose: that row is the total.”</text>
+</g>
+<g class="a" style="animation-name:k7">
+<rect x="766" y="299" width="26" height="26" rx="7.3" class="b-sv"/>
+<g transform="translate(770.7 303.7) scale(0.693)" class="i s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<rect x="477.2" y="296" width="280.8" height="32" rx="12" class="t-sv"/>
+<text x="617.6" y="316.5" text-anchor="middle" textLength="229.8" class="f-p c-ink">“Not in a short list. This test shows it.”</text>
+</g>
+<g class="a" style="animation-name:k8">
+<rect x="438" y="341" width="26" height="26" rx="7.3" class="b-cl"/>
+<g transform="translate(442.7 345.7) scale(0.693)" class="i s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<rect x="472" y="338" width="187.7" height="32" rx="12" class="t-cl"/>
+<text x="565.8" y="358.5" text-anchor="middle" textLength="145.2" class="f-p c-ink">“You are right. Fixing it.”</text>
+</g>
+<g class="a" style="animation-name:k9">
+<g transform="translate(439 389) scale(0.833)" class="i s-ok"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="472" y="404" textLength="168.9" class="f-sb c-ok">settled by a test, not by rank</text>
+</g>
+<rect x="24" y="364" width="382" height="72" rx="14" class="t-net"/>
+<g class="a off" style="animation-name:k10"><rect x="24" y="364" width="382" height="72" rx="14" class="ring l-sv"/></g>
+<rect x="40" y="353" width="179" height="22" rx="11" class="on-page"/>
+<circle cx="58" cy="364" r="9" class="b-sv"/>
+<text x="54.1" y="368.2" textLength="7.9" class="f-sb c-white">3</text>
+<text x="77" y="368.2" textLength="120.9" class="f-sb c-sv">When they are stuck</text>
+<text x="76" y="394" textLength="161.3" class="f-b c-ink">A fresh reader hears both</text>
+<text x="76" y="412" textLength="170.5" class="f-s c-quiet">and says who is right on what.</text>
+<rect x="38" y="385" width="28" height="28" rx="7.8" class="b-sv"/>
+<g transform="translate(43 390) scale(0.747)" class="i s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<rect x="24" y="470" width="782" height="118" rx="14" class="t-net"/>
+<rect x="40" y="459" width="223.2" height="22" rx="11" class="on-page"/>
+<circle cx="58" cy="470" r="9" class="b-wa"/>
+<text x="54" y="474.2" textLength="8.1" class="f-sb c-white">4</text>
+<text x="77" y="474.2" textLength="161.1" class="f-sb c-wa">When the computer is busy</text>
+<rect x="40" y="494" width="214" height="36" rx="9" class="t-cl"/>
+<text x="147" y="516.8" text-anchor="middle" textLength="69.9" class="f-p c-ink">Shop: Hana</text>
+<rect x="260" y="494" width="530" height="36" rx="9" class="t-sv"/>
+<text x="525" y="516.8" text-anchor="middle" textLength="235.7" class="f-p c-ink">Shop: Omar, over its share of the cores</text>
+<text x="42" y="552" textLength="491" class="f-p c-quiet">The one over its share is advised to hold back agents that test or drive a browser.</text>
+<text x="42" y="570" textLength="179.4" class="f-p c-quiet">It decides: nothing is refused.</text>
+<g transform="translate(758 22)"><path d="M4.8 0h38.4v10.1h-38.4z" fill="#f0807a"/><path d="M0 9.6h48v9.6h-48z" fill="#f0807a"/><path d="M9.6 19.2h28.8v19.2h-28.8z" fill="#ead9b8"/><circle cx="14.4" cy="9.6" r="2" fill="#fff"/><circle cx="33.6" cy="9.6" r="2" fill="#fff"/><circle cx="14.4" cy="28.8" r="2" fill="#23221f"/><circle cx="33.6" cy="28.8" r="2" fill="#23221f"/><path d="M19.679999999999996 27.84q0 3.36 2.16 3.36t2.16 -2.88q0 2.88 2.16 2.88t2.16 -3.36" fill="none" stroke="#23221f" stroke-width="1" stroke-linecap="round"/></g>
+<text x="24" y="40" textLength="324.4" class="f-title c-ink">Several sessions, one computer</text>
+<g class="a" style="animation-name:k28">
+<text x="24" y="63" textLength="499.9" class="f-sub c-quiet">LCW names each one. They talk while each message brings something new.</text>
+</g>
+<g class="a off" style="animation-name:k11">
+<rect x="259" y="493" width="532" height="38" rx="10" class="ring l-wa"/>
+</g>
+<g class="a off" style="animation-name:k12">
+<text x="24" y="63" textLength="230.4" class="f-sub c-ok">Before they build: who takes what?</text>
+</g>
+<g class="a off" style="animation-name:k13">
+<text x="24" y="63" textLength="227.9" class="f-sub c-re">Omar finds a bug in Hana’s export.</text>
+</g>
+<g class="a off" style="animation-name:k14">
+<text x="24" y="63" textLength="243.6" class="f-sub c-sv">Stuck? Someone new listens to both.</text>
+</g>
+<g class="a off" style="animation-name:k15">
+<text x="24" y="63" textLength="165.3" class="f-sub c-wa">One laptop, shared fairly.</text>
+</g>
+<path d="M354 122L476 122" stroke-dasharray="122" class="a off hot l-cl" style="animation-name:k16"/>
+<g class="a off" style="animation-name:k17"><circle r="9" class="b-cl halo"/><circle r="4.5" class="b-cl"/></g>
+<path d="M476 122L354 122" stroke-dasharray="122" class="a off hot l-sv" style="animation-name:k18"/>
+<g class="a off" style="animation-name:k19"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<path d="M476 122L354 122" stroke-dasharray="122" class="a off hot l-sv" style="animation-name:k20"/>
+<g class="a off" style="animation-name:k21"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<path d="M354 122L476 122" stroke-dasharray="122" class="a off hot l-cl" style="animation-name:k22"/>
+<g class="a off" style="animation-name:k23"><circle r="9" class="b-cl halo"/><circle r="4.5" class="b-cl"/></g>
+<path d="M476 122L354 122" stroke-dasharray="122" class="a off hot l-sv" style="animation-name:k24"/>
+<g class="a off" style="animation-name:k25"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
+<path d="M354 122L476 122" stroke-dasharray="122" class="a off hot l-cl" style="animation-name:k26"/>
+<g class="a off" style="animation-name:k27"><circle r="9" class="b-cl halo"/><circle r="4.5" class="b-cl"/></g>
+</svg>
