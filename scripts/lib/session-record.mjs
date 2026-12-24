@@ -28,6 +28,9 @@ function runAsks(home, id, pid, runDir) {
   return !!driver && (driver === id || peek(sessionFile(home, driver))?.claudePid === pid) && state.asks.some((a) => a && !a.nowait)
 }
 
+// "dialog open" is also what Claude Code's own menus give, which the person opened themselves
+export const menuOpen = (row) => row?.status === 'waiting' && row.waitingFor === 'dialog open'
+
 /**
  * The names of the other open sessions that wait on the person, '' for one with no name: an interactive session
  * that LCW has on record, leaving out the caller's own processes. Starts no process.
@@ -44,7 +47,7 @@ export function waitingOnPerson({ home, pids }) {
       if (row?.kind !== 'interactive' || !id || !running(pid)) return []
       const own = peek(sessionFile(home, id))
       if (own?.claudePid !== pid) return []
-      const waits = row.status === 'waiting' || peek(`${home}/lines/own/${id}.json`)?.forPerson === true || runAsks(home, id, pid, own.runDir)
+      const waits = (row.status === 'waiting' && !menuOpen(row)) || peek(`${home}/lines/own/${id}.json`)?.forPerson === true || runAsks(home, id, pid, own.runDir)
       // "Shop: Priya" goes by Priya
       return waits ? [oneLine(row.name).split(': ').pop()] : []
     } catch {

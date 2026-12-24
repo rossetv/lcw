@@ -10,6 +10,7 @@ import { projectName } from './names.mjs'
 import { scrub } from './outside-file.mjs'
 import { saysNothing } from './peers.mjs'
 import { open } from './runs.mjs'
+import { menuOpen } from './session-record.mjs'
 import { claudeStarts, envSession, folders, liveSessions, marksOf, owners, processes, psEnvironments, runFolders } from './share.mjs'
 import { home, readJson, removeFile, writeJson } from './store.mjs'
 import { added, eachLine, PASTES, saidOn } from './transcript.mjs'
@@ -20,6 +21,8 @@ const LANDING_MS = 120 * MIN
 const TAIL = 2 * 1024 * 1024 // of a transcript, all that is read once the budget is spent
 const MOST_FILES = 40
 const WORDS_MOST = 120
+const DAY = 1440 * MIN
+const ASKING_TOOLS = ['AskUserQuestion', 'ExitPlanMode']
 
 /** Whether a line's session did something in the recent past, or has agents at work. */
 export const lately = (line, now) => now - line.at <= LATELY_MS || line.agents > 0
@@ -158,15 +161,16 @@ function unanswered(file) {
   return [...calls.values()].at(-1) ?? null
 }
 
-/** What the box of a waiting session holds. */
+/** What the box of a waiting session holds; null when no call of it can be seen. */
 function boxAsks(waitingFor, transcript, startedAt) {
   let call = transcript && unanswered(transcript)
   // a box raised by an agent leaves the session's own transcript waiting on the launch, or on nothing
   if (transcript && (!call || ['Agent', 'Task'].includes(call.name))) {
     call = agentsAtWork(transcript, startedAt).sort((a, b) => mtime(b.file) - mtime(a.file)).map((a) => unanswered(a.file)).find(Boolean) ?? call
   }
-  const tool = call?.name ?? null
-  const input = call?.input ?? {}
+  if (!call) return null
+  const tool = call.name ?? null
+  const input = call.input ?? {}
   if (tool === 'AskUserQuestion') return { kind: 'question', text: oneLine(input.questions?.[0]?.question ?? ''), tool }
   const what = input.command ?? (input.file_path && path.basename(input.file_path)) ?? input.description ?? input.url ?? ''
   return { kind: waitingFor === 'input needed' ? 'question' : 'permission', text: oneLine(what, 60), tool }
@@ -379,13 +383,15 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
   part(() => { line.landing = !!line.own?.landing || s.run?.state.stage === 'Ship' || openWaves(s.run?.state).some((w) => w.stage === 'Ship') })
 
   const activity = record.status ? null : s.ids.map((id) => readJson(activityFile(home(), id))).filter(Boolean).sort((a, b) => b.at - a.at)[0]
-  const boxed = record.status === 'waiting' || activity?.state === 'needs'
+  let box = null
+  if (record.status === 'waiting' || activity?.state === 'needs') part(() => { box = boxAsks(record.waitingFor, s.transcript, startedAt) })
+  const boxed = menuOpen(record) ? ASKING_TOOLS.includes(box?.tool) : record.status === 'waiting' || activity?.state === 'needs'
   const busy = record.status ? !['idle', 'waiting'].includes(record.status) : activity?.state === 'working'
   const changed = Number(record.statusUpdatedAt) || activity?.at || 0
   line.at = busy ? now : Math.max(s.kept.rowAt ?? 0, boxed ? changed : 0) || activity?.at || startedAt
   let ask
   part(() => { ask = holdsWork(s.run) })
-  if (boxed) part(() => { line.asks = boxAsks(record.waitingFor, s.transcript, startedAt) })
+  if (boxed) line.asks = box
   if (!line.asks && ask) line.asks = { kind: 'question', text: oneLine(ask.text), tool: null }
   if (!line.asks && line.own?.forPerson) line.asks = { kind: 'question', text: oneLine(line.own.waits), tool: null }
 
@@ -399,12 +405,17 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
   return line
 }
 
-/** Saved positions of sessions that have ended are of no more use. */
-function forget(sessions, listed) {
+/** Saved positions of sessions that have ended are of no more use, nor, after a day, is what they wrote of themselves. */
+function forget(sessions, listed, now) {
   const alive = new Set([...[...sessions.values()].flatMap(({ ids }) => ids), ...listed.map((s) => s.id)].map(idName))
-  let names = []
-  try { names = fs.readdirSync(`${home()}/lines/pos`) } catch {}
-  for (const name of names) if (name.endsWith('.json') && !alive.has(name.slice(0, -'.json'.length))) removeFile(`${home()}/lines/pos/${name}`)
+  for (const [folder, age] of [['pos', 0], ['own', DAY]]) {
+    let names = []
+    try { names = fs.readdirSync(`${home()}/lines/${folder}`) } catch {}
+    for (const name of names) {
+      const file = `${home()}/lines/${folder}/${name}`
+      if (name.endsWith('.json') && !alive.has(name.slice(0, -'.json'.length)) && (!age || now - mtime(file) >= age)) removeFile(file)
+    }
+  }
 }
 
 /**
@@ -426,7 +437,7 @@ export function openLines({ now = Date.now(), repo, want = [], budget } = {}) {
     try { look(s, deadline, budget === undefined) } catch {}
     listed.push(s)
   }
-  forget(sessions, listed)
+  forget(sessions, listed, now)
 
   let shells = null
   if (want.includes('shells')) try { shells = shellCounts(listed, records, sessions) } catch {}

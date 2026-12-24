@@ -29,8 +29,8 @@ function world() {
 }
 
 /** Claude Code's record of a session and LCW's own, as both stand for an open one. */
-function session(w, pid, id, { title = 'Shop: Priya', status = 'waiting', kind = 'interactive', lcw = {} } = {}) {
-  write(`${w.user}/.claude/sessions/${pid}.json`, { pid, sessionId: id, kind, status, name: title })
+function session(w, pid, id, { title = 'Shop: Priya', status = 'waiting', kind = 'interactive', waitingFor, lcw = {} } = {}) {
+  write(`${w.user}/.claude/sessions/${pid}.json`, { pid, sessionId: id, kind, status, waitingFor, name: title })
   if (lcw) write(`${w.home}/sessions/${id}.json`, { claudePid: pid, ...lcw })
 }
 
@@ -122,4 +122,18 @@ test('another session moving does not draw this tab\'s saved frames again', asyn
   for (const theirs of [`${w.user}/.claude/sessions`, `${w.home}/sessions/a.json`, `${w.home}/lines/`, run]) assert.ok(!key.includes(theirs), theirs)
   const tag = key.split('\n')[2]
   assert.match(fs.readFileSync(`${w.home}/frames/me/${tag}/${now / 1000}`, 'utf8'), /Priya waits on you/)
+})
+
+test('a menu the person opened is not waiting on them, though what the session wrote or its run asks still is', async () => {
+  const w = world()
+  const menu = (title) => ({ title, waitingFor: 'dialog open', status: 'waiting' })
+  session(w, A, 'a', menu('Shop: Priya'))
+  assert.doesNotMatch(await plain(w), /⚑/)
+  write(`${w.home}/lines/own/a.json`, { forPerson: true })
+  assert.match(await plain(w), /⚑ Priya waits on you/)
+  const runDir = `${w.t}/run`
+  write(`${runDir}/state.json`, { status: 'open', driver: 'b', asks: [{ n: 1 }] })
+  session(w, B, 'b', { ...menu('Shop: Ada'), lcw: { runDir } })
+  session(w, C, 'c', { title: 'Shop: Luke', waitingFor: 'permission prompt' })
+  assert.match(await plain(w), /⚑ 3 sessions wait on you/)
 })

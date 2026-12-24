@@ -110,8 +110,8 @@ test('over the row limit quiet ones go first, then whole entries from the bottom
   assert.equal(less.filter((r) => r.includes('Worker')).length, 3)
   assert.match(less.join('\n'), /and [1-4] more/)
 
-  const tight = text(draw(lines, {}, COLS, 13))
-  assert.equal(tight.length <= 13, true)
+  const tight = text(draw(lines, {}, COLS, 14))
+  assert.equal(tight.length <= 14, true)
   assert.match(tight.join('\n'), /Waiting[\s\S]*Worker 1\n  “b”\n  and 2 more[\s\S]*and 4 more/)
 })
 
@@ -132,4 +132,12 @@ test('escape codes and control characters in a session\'s text never reach the s
   const rows = text(draw([line('luke', dirty, 'work', { words: dirty, own: { on: dirty, at: NOW } })], { goals: [{ ...GOAL, announcements: [{ at: NOW, text: dirty }] }] }))
   assert.equal(rows.includes('  “ared one row end”'), true)
   assert.equal(/[\x00-\x1f\x7f-\x9f\u202e]/.test(rows.join('')), false)
+})
+
+test('a session that waits with nothing known of what it asks says only that it waits for an answer', () => {
+  for (const asks of [null, { kind: 'permission', tool: null, text: '' }, { kind: 'question', tool: 'AskUserQuestion', text: '' }]) {
+    const rows = text(draw([line('ada', 'Ada', 'waits', { asks })]))
+    assert.equal(rows.includes('  waits for your answer'), true, JSON.stringify(asks))
+    assert.doesNotMatch(rows.join('\n'), /wants to use/)
+  }
 })

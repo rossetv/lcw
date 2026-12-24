@@ -250,3 +250,46 @@ test('saved positions of an ended session are removed, and repo keeps only its s
   openLines({ now: NOW })
   assert.equal(fs.existsSync(saved), false)
 })
+
+test('a menu the person opened does not make a session wait, unless something is asking them', () => {
+  const root = machine()
+  const repo = makeRepo()
+  const menu = { status: 'waiting', record: { waitingFor: 'dialog open' } }
+  session('s1', repo, { ...menu, rows: [said(repo, 'run the build'), call(repo, 't1', 'Bash', { command: 'npm run build' })] })
+  assert.deepEqual([only().state, only().asks], ['work', null])
+
+  append(transcriptFile('s1'), [result(repo, 't1'), call(repo, 't2', 'AskUserQuestion', { questions: [{ question: 'Which colour?' }] })])
+  assert.deepEqual([only().state, only().asks.text], ['waits', 'Which colour?'])
+  append(transcriptFile('s1'), [result(repo, 't2')])
+
+  writeOwn('s1', { waits: 'your go-ahead', forPerson: true, at: NOW })
+  assert.deepEqual([only().state, only().asks.text], ['waits', 'your go-ahead'])
+  writeOwn('s1', null)
+
+  const runDir = `${root}/lcw/repos/r/runs/one`
+  write(`${runDir}/state.json`, { driver: 's1', repoRoot: repo, stage: 'Build', status: 'running', tasks: [], asks: [{ n: 1, text: 'Which name?', at: NOW }] })
+  write(`${process.env.LCW_HOME}/sessions/s1.json`, { ...JSON.parse(fs.readFileSync(`${process.env.LCW_HOME}/sessions/s1.json`, 'utf8')), runDir })
+  assert.deepEqual([only().state, only().asks.text], ['waits', 'Which name?'])
+})
+
+test('a waiting session with no call to show claims no permission', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, { rows: [said(repo, 'sort the imports')], status: 'waiting' })
+  assert.deepEqual([only().state, only().asks], ['waits', null])
+})
+
+test('what an ended session wrote about itself is removed once it is a day old', () => {
+  machine()
+  const repo = makeRepo()
+  session('live', repo)
+  const file = (id) => `${process.env.LCW_HOME}/lines/own/${id}.json`
+  const written = { live: 25, gone: 25, fresh: 23 }
+  for (const [id, hoursAgo] of Object.entries(written)) {
+    writeOwn(id, { on: 'x' })
+    const then = new Date(NOW - hoursAgo * 60 * MIN)
+    fs.utimesSync(file(id), then, then)
+  }
+  openLines({ now: NOW })
+  assert.deepEqual(Object.keys(written).filter((id) => fs.existsSync(file(id))), ['live', 'fresh'])
+})
