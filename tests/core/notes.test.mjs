@@ -78,7 +78,7 @@ test('a lone run is listed nothing', async () => {
   assert.doesNotMatch((await t.cli('set', 'pr=https://github.com/acme/widgets/pull/7')).out, PEERS)
 })
 
-test('a wave lists the other runs as it starts, is planned, ships and gets its pull request, not when shipping is refused', async () => {
+test('a wave lists the other runs as it starts, is planned, ships and gets its pull request, not when it ships without one', async () => {
   const t = await hunting()
   await neighbour(t)
   await t.cli('wave', 'add', '1')
@@ -86,10 +86,9 @@ test('a wave lists the other runs as it starts, is planned, ships and gets its p
   assert.match((await t.cli('stage', 'Plan')).out, PLANNING)
   commit(t.wt, 'b.txt', 'one\n')
   await t.cli('stage', 'Ship')
-  const early = await t.cli('wave', 'shipped')
-  assert.equal(early.code, 1)
-  assert.doesNotMatch(early.out, PEERS)
-  assert.doesNotMatch((await t.ship()).out, PEERS)
+  const shipped = await t.cli('wave', 'shipped')
+  assert.equal(shipped.code, 0, shipped.out)
+  assert.doesNotMatch(shipped.out, PEERS)
   assert.match((await t.cli('wave', 'pr', '1', '12')).out, LANDED)
 })
 

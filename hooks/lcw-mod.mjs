@@ -218,7 +218,7 @@ export function sittingWaves(state, agents, sat, now, sitMs = TH.waveSitsAfterMi
   const busy = new Set((agents ?? []).filter((a) => !a.held && a.wave != null).map((a) => a.wave))
   const front = waves.find((w) => w.status === 'queued')
   // independent waves start in any order, so one behind the front may be free while the front is held
-  const behind = state?.sweep?.prs === 'merged' ? waves.filter((w) => w.status === 'queued' && w !== front).map((w) => w.n) : []
+  const behind = state?.sweep?.prs !== 'stacked' ? waves.filter((w) => w.status === 'queued' && w !== front).map((w) => w.n) : []
   const next = {}
   const sitting = []
   for (const w of waves) {

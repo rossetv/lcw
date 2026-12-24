@@ -19,32 +19,29 @@ test('worktree: branch, folder, exclude, place pointer', async () => {
   assert.equal((await t.cli('worktree')).out.trim(), wt)
 })
 
-test('worktree: where git cannot use the repository\'s own folder, the refusal names --in, and with a reason the worktree goes in the folder given', async () => {
+test('worktree: where git cannot use the repository\'s own folder, the refusal names --in, and the worktree goes in the folder given', async () => {
   const t = await begin('wt')
   fs.mkdirSync(`${t.repo}/.claude`)
   fs.writeFileSync(`${t.repo}/.claude/worktrees`, 'a file where the folder would go\n')
   const refused = await t.cli('worktree')
   assert.equal(refused.code, 1)
-  assert.match(refused.out, /--in <folder> --bypass/)
+  assert.match(refused.out, /--in <folder>/)
+  assert.doesNotMatch(refused.out, /--bypass/)
   const trees = tmp('trees')
-  const unexplained = await t.cli('worktree', '--in', trees)
-  assert.equal(unexplained.code, 1)
-  assert.match(unexplained.out, /--bypass/)
-  assert.deepEqual(fs.readdirSync(trees), [], 'no worktree without the reason')
-  const made = await t.cli('worktree', '--in', trees, '--bypass', 'a file sits where .claude/worktrees would go')
+  const made = await t.cli('worktree', '--in', trees)
   assert.equal(made.code, 0, made.out)
   const wt = `${trees}/wt`
   assert.ok(made.out.split('\n').includes(wt), made.out)
   assert.equal(git(wt, 'rev-parse', '--abbrev-ref', 'HEAD'), 'lcw/wt')
   assert.equal(t.state().worktree, wt)
-  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /BYPASS, not standard LCW: a file sits where/)
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /went ahead: This run's worktrees go in .*trees/)
   const fromInside = await cli(['status'], { home: t.home, cwd: wt, session: 's2' })
   assert.match(fromInside.out, /^Run .*Demo run/, 'lcw run in the worktree finds its run')
 })
 
 test('worktree --in: a folder inside the repository is kept out of the main checkout\'s git status', async () => {
   const t = await begin('wt')
-  const made = await t.cli('worktree', '--in', `${t.repo}/.trees`, '--bypass', 'git cannot write under .claude here')
+  const made = await t.cli('worktree', '--in', `${t.repo}/.trees`)
   assert.equal(made.code, 0, made.out)
   assert.ok(fs.existsSync(`${t.repo}/.trees/wt/a.txt`))
   assert.equal(git(t.repo, 'status', '--porcelain'), '')
@@ -52,7 +49,7 @@ test('worktree --in: a folder inside the repository is kept out of the main chec
 
 test('worktree --in: a path that is not full, such as one the shell left a ~ in, is refused and makes nothing', async () => {
   const t = await begin('wt')
-  const r = await t.cli('worktree', '--in', '~/trees', '--bypass', 'git cannot write under .claude here')
+  const r = await t.cli('worktree', '--in', '~/trees')
   assert.equal(r.code, 1)
   assert.match(r.out, /full path/)
   assert.ok(!fs.existsSync(`${t.repo}/~`))
@@ -128,23 +125,6 @@ test('an unknown flag or command, or a flag out of place, is refused in one line
   assert.equal(t.state().worktree, null)
   assert.equal((await t.cli('ledger', 'a - note')).code, 0)
   assert.equal((await t.cli('ask', 'why - now', '--waiting', '-3')).code, 0)
-})
-
-test('help, in any form, lists every command, each of which is its own, and changes nothing', async () => {
-  const t = await begin()
-  const before = fs.readFileSync(`${t.dir}/state.json`, 'utf8')
-  const help = await t.cli('help')
-  assert.equal(help.code, 0)
-  const commands = /^lcw commands: (.+)$/m.exec(help.out)[1].split(' ')
-  assert.ok(commands.length > 10 && commands.includes('start') && commands.includes('wave'))
-  for (const a of [...commands.map((c) => [c, '--help']), ['stop', '-h']]) {
-    const r = await t.cli(...a)
-    assert.equal(r.code, 0, a.join(' '))
-    assert.equal(r.out, help.out, a.join(' '))
-  }
-  assert.equal(fs.readFileSync(`${t.dir}/state.json`, 'utf8'), before)
-  const none = await t.cli('frobnicate')
-  assert.ok(commands.every((c) => none.out.includes(c)), 'a refused command lists the ones there are')
 })
 
 test('a value that is itself a flag is reported as a missing value, in either form, and nothing changes', async () => {

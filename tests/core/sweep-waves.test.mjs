@@ -99,7 +99,7 @@ test('a wave cut from a built wave goes on to Review while an older wave is stil
   assert.equal(early.code, 0, early.out)
   assert.match(early.out, /^went ahead: Wave 3 has not taken in the latest of wave 1,/m)
   assert.doesNotMatch(early.out, /not its own/, 'it holds nothing that wave 2 lacks')
-  assert.match((await at(3, 'wave', 'take')).out, /lcw wave take --wave 2 first/)
+  assert.match((await at(3, 'wave', 'take')).out, /lcw wave take --wave 2, then lcw wave take --wave 3/)
   assert.equal((await at(2, 'wave', 'take')).code, 0)
   assert.equal((await at(3, 'wave', 'take')).code, 0)
   assert.equal(fs.existsSync(`${t.wt}/c.txt`), true)
@@ -250,7 +250,7 @@ test('commits after the checked one do not hold a wave back: it merges and ships
   commit(t.wt, 'README.md', 'a corrected line\n')
   const merging = await t.cli('wave', 'step', 'merging')
   assert.equal(merging.code, 0, merging.out)
-  assert.match(merging.out, new RegExp(`^went ahead: Wave 1's final checks ran on ${checked}, and README\\.md changed since\\. .*a comment or a merge is no reason`, 'm'))
+  assert.match(merging.out, new RegExp(`^went ahead: Wave 1's final checks ran on ${checked}, and README\\.md changed since\\. .*a comment, or a merge that needed no hand, is no reason`, 'm'))
   assert.equal(t.state().sweep.waves[0].checked, checked)
   const ledger = () => fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
   assert.match(ledger(), new RegExp(`wave 1 step: merging at ${checked}$`, 'm'))
@@ -276,7 +276,7 @@ test('a commit that changes no file after the checked one is passed over in sile
   for (const a of [['step', 'merging'], ['shipped']]) {
     const r = await t.cli('wave', ...a)
     assert.equal(r.code, 0, r.out)
-    assert.doesNotMatch(r.out, /went ahead/, a.join(' '))
+    assert.doesNotMatch(r.out, /changed since|final checks/, a.join(' '))
   }
 })
 
@@ -408,6 +408,7 @@ test('after one run on several waves, a later wave that takes in an earlier one 
 
 test('a wave that lacks what has landed is told which wave that is, and how to take it in once git cannot fast-forward', async () => {
   const t = await bothShipping()
+  commit(t.wt2, 'w2.txt', 'two\n')
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
   assert.equal((await t.at(1, 'wave', 'shipped')).code, 0)
@@ -435,6 +436,7 @@ test('a repeat of step merging on the head that was checked says it is at mergin
 
 test('a shipped wave\'s worktree stays as the latest work until a later wave ships', async () => {
   const t = await bothShipping()
+  commit(t.wt2, 'w2.txt', 'two\n')
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
   await t.at(2, 'wave', 'take')
@@ -455,7 +457,6 @@ test('a shipped wave\'s worktree stays as the latest work until a later wave shi
 /** Waves 1, 2 and 3, each cut from the one before: wave 1 holds three commits when wave 2 is cut, and one more (d.txt) after. */
 async function chain(prs) {
   const t = await hunting()
-  if (prs) await t.cli('set', `sweep.prs=${prs}`)
   await t.cli('wave', 'add', '1', '1', '1')
   await t.start()
   const wt1 = t.wt
@@ -469,6 +470,8 @@ async function chain(prs) {
   const wt3 = t.wt
   commit(wt3, 'c.txt', 'three\n')
   commit(wt1, 'd.txt', 'one, later\n')
+  // one at the end no longer cuts a wave from another: such a chain is one begun before it stopped
+  if (prs) await t.cli('set', `sweep.prs=${prs}`)
   const at = async (n, ...a) => await t.cli(...a, '--wave', String(n))
   const ok = async (n, ...a) => { const r = await at(n, ...a); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`); return r }
   const land = async (n) => {
@@ -547,9 +550,6 @@ for (const prs of ['stacked', 'end']) {
     git(t.wt1, 'reset', '-q', '--hard', 'HEAD~1')
     assert.match((await t.land(2)).out, /3 of its commits land with wave 2\.(?! It has later)/)
     await t.ok(1, 'stage', 'Ship')
-    const early = await t.at(1, 'wave', 'shipped')
-    assert.equal(early.code, 1)
-    assert.match(early.out, /nothing left to land.*landed with wave 2.*lcw wave step merging --wave 1/)
     await t.ok(1, 'wave', 'step', 'merging')
     assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), new RegExp(`wave 1 step: merging at ${git(t.wt1, 'rev-parse', 'HEAD')}$`, 'm'))
     assert.equal(t.w(1).checked, null, 'no checks are claimed for it')
@@ -604,6 +604,7 @@ test('a take-in merge that is all a wave has left to land is named and recorded 
   commit(wt2, 'shared.txt', 'wave 2 fix\n')
   await t.ok('stage', 'Review', '--wave', '2')
   await t.start()
+  commit(t.wt, 'w3.txt', 'three\n')
   commit(t.wt1, 'shared.txt', 'wave 1 fix\n')
   assert.equal((await t.cli('wave', 'take', '--wave', '2')).code, 1, 'it conflicts')
   assert.throws(() => git(wt2, 'merge', '-q', '--no-ff', 'lcw/tidy-wave-1'))
@@ -614,6 +615,8 @@ test('a take-in merge that is all a wave has left to land is named and recorded 
   await t.ok('wave', 'shipped', '--wave', '3')
   await t.ok('wave', 'add', '1')
   await t.start()
+  commit(t.wt, 'w4.txt', 'four\n')
+  git(t.wt, 'merge', '-q', '--no-edit', 'lcw/tidy')
   await t.ok('stage', 'Ship', '--wave', '4')
   await t.ok('wave', 'step', 'final checks', '--wave', '4')
   await t.ok('wave', 'step', 'merging', '--wave', '4')
@@ -939,4 +942,151 @@ test('files changed after the final checks are named code first, with the comman
   const command = /and 1 more \(git diff --name-only (\w+\.\.\w+)\)/.exec(out)
   assert.ok(command, out)
   assert.equal(git(t.wt, 'diff', '--name-only', command[1]).split('\n').length, 6)
+})
+
+test('a wave is shown by its number, on status and on wave, shipped and queued ones too, and wave alone lists them', async () => {
+  const t = await overlapping()
+  await t.cli('wave', 'add', '3')
+  const one = await t.cli('status', '--wave', '1')
+  assert.equal(one.code, 0, one.out)
+  assert.match(one.out, /^ {2}1 \[running\] /m)
+  assert.match(one.out, /^wave 1: Review/m)
+  assert.doesNotMatch(one.out, /^wave 2:|ledger \(last/m)
+  for (const a of [['status', '1'], ['wave', '1'], ['wave', '--wave', '1'], ['--wave', '1', 'status']]) assert.equal((await t.cli(...a)).out, one.out, a.join(' '))
+  assert.match((await t.cli('status', '--wave', '3')).out, /^ {2}3 \[queued\] 3 fixes/m)
+  for (const a of [['wave'], ['wave', 'list']]) {
+    const r = await t.cli(...a)
+    assert.equal(r.code, 0, r.out)
+    assert.deepEqual([...r.out.matchAll(/^ {2}(\d) \[(\w+)\]/gm)].map((m) => m.slice(1).join(' ')), ['1 running', '2 running', '3 queued'])
+  }
+  assert.match((await t.cli('status', '9')).out, /ledger \(last 15\)/, 'a number that is no wave changes nothing')
+})
+
+test('a wave\'s task is shown without --wave, and with several waves open the list says whose each is', async () => {
+  const t = await overlapping()
+  await t.at(1, 'task', 'add', 'T1', 'first')
+  await t.at(2, 'task', 'add', 'T1', 'second')
+  assert.equal((await t.cli('task')).out, 'wave 1: T1 [todo] first\nwave 2: T1 [todo] second\n')
+  assert.equal((await t.cli('task', 'T1', '--wave', '2')).out, 'T1 [todo] second\n')
+})
+
+test('a queued wave takes a ledger line, and keeps it when it starts', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '2')
+  const r = await t.cli('ledger', 'waits for the branch', '--wave', '1')
+  assert.equal(r.code, 0, r.out)
+  await t.start()
+  assert.match(fs.readFileSync(`${t.dir}/waves/1/ledger.md`, 'utf8'), /waits for the branch/)
+})
+
+test('a fix added to a queued wave, or ids given where wave add takes counts, are answered with the ways to say it', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '2')
+  const before = JSON.stringify(t.state())
+  const req = await t.cli('req', 'add', 'F1', 'x', '--wave', '1')
+  assert.equal(req.code, 1)
+  assert.match(req.out, /queued.*lcw wave start.*lcw wave size/)
+  const add = await t.cli('wave', 'add', 'F1,F2')
+  assert.equal(add.code, 1)
+  assert.match(add.out, /lcw wave add 2.*lcw wave add 1 1.*lcw req add/)
+  assert.equal(JSON.stringify(t.state()), before)
+})
+
+test('a stacked sweep refuses a bare number past the front wave, and starts no other in its place', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1')
+  const r = await t.start('2')
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /they start in order.*Nothing was changed\./)
+  assert.deepEqual(t.state().sweep.waves.map((x) => x.status), ['queued', 'queued'])
+})
+
+test('merging from Build names the tasks still marked running, since the push comes before wave shipped', async () => {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  await t.cli('stage', 'Build')
+  await t.cli('task', 'add', 'T1', 'x')
+  await t.cli('task', 'T1', 'running')
+  commit(t.wt, 'b.txt', 'one\n')
+  const r = await t.cli('wave', 'step', 'merging')
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /Wave 1's task T1 is still marked running/)
+})
+
+test('a bare wave number names the wave to act on, and no other wave is touched', async () => {
+  const t = await hunting()
+  await t.cli('set', 'sweep.prs=end')
+  await t.cli('wave', 'add', '1', '1', '1', '1')
+  assert.equal((await t.start('3')).code, 0)
+  const w = (n) => t.state().sweep.waves[n - 1]
+  assert.deepEqual(t.state().sweep.waves.map((x) => x.status), ['queued', 'queued', 'running', 'queued'])
+  commit(t.wt, 'c.txt', 'three\n')
+  await t.ship('3')
+  await t.start('2')
+  commit(t.wt, 'b.txt', 'two\n')
+  const landed = git(t.repo, 'rev-parse', 'lcw/tidy')
+  const again = await t.cli('wave', 'shipped', '3')
+  assert.equal(again.code, 1, again.out)
+  assert.match(again.out, /Wave 3 has shipped\. Nothing was changed\./)
+  assert.deepEqual([w(2).status, git(t.repo, 'rev-parse', 'lcw/tidy')], ['running', landed])
+  await t.start('1')
+  for (const a of [['stage', 'Build', '2'], ['wave', 'take', '2'], ['wave', 'step', 'final checks', '2'], ['wave', 'step', '2', 'closures']]) {
+    const r = await t.cli(...a)
+    assert.equal(r.code, 0, `${a.join(' ')}: ${r.out}`)
+    assert.doesNotMatch(r.out, /ignored/, a.join(' '))
+  }
+  assert.deepEqual([w(2).stage, w(2).step, w(1).stage], ['Build', 'closures', 'Plan'])
+  assert.ok(w(2).checked)
+})
+
+test('two numbers that could each be the wave, or two that differ, change nothing and are told how to write it', async () => {
+  const t = await hunting()
+  await t.cli('set', 'sweep.prs=end')
+  await t.cli('wave', 'add', '2', '2')
+  await t.start()
+  const before = JSON.stringify(t.state().sweep)
+  for (const a of [['wave', 'start', '2', '--wave', '1'], ['wave', 'shipped', '1', '2'], ['wave', 'take', '2', '--wave', '1'], ['wave', 'round', '2', '1'], ['wave', 'defer', '1', '2'], ['wave', 'step', 'merging', '1', '2'], ['stage', 'Ship', '2', '--wave', '1']]) {
+    const r = await t.cli(...a)
+    assert.equal(r.code, 1, `${a.join(' ')}: ${r.out}`)
+    assert.match(r.out, /--wave <n>.*Nothing was changed\./, a.join(' '))
+  }
+  assert.equal(JSON.stringify(t.state().sweep), before)
+  // a round's own number stays the round
+  await t.cli('stage', 'Review')
+  assert.equal((await t.cli('wave', 'round', '2')).code, 0)
+  assert.equal(t.state().sweep.waves[0].round, 2)
+})
+
+test('a fix or a task of a shipped wave is still shown, by its id or in the list, with its wave', async () => {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F1', 'rows')
+  await t.cli('task', 'add', 'T1', 'Build it')
+  await t.cli('req', 'F1', 'pass')
+  await t.cli('task', 'T1', 'done')
+  await t.ship()
+  assert.equal((await t.cli('req', 'F1')).out, 'wave 1: F1 [pass] rows\n')
+  assert.equal((await t.cli('task', 'T1')).out, 'wave 1: T1 [done] Build it\n')
+  assert.equal((await t.cli('req')).out, 'wave 1: F1 [pass] rows\n')
+  assert.equal((await t.cli('req', 'F9')).code, 1)
+})
+
+test('a wave that will land nothing is not told to take in what another wave landed', async () => {
+  const t = await hunting()
+  await t.cli('set', 'sweep.prs=end')
+  await t.cli('wave', 'add', '1', '2', '1')
+  await t.start()
+  commit(t.wt, 'b.txt', 'one\n')
+  const wt1 = t.wt
+  await t.start()
+  await t.cli('req', 'add', 'F1', 'rows', '--wave', '2')
+  await t.cli('req', 'add', 'F2', 'columns', '--wave', '2')
+  await t.cli('req', 'F1', 'drop', '--wave', '2')
+  await t.cli('req', 'F2', 'park', '--wave', '2')
+  await t.start()
+  await t.cli('wave', 'step', 'final checks', '--wave', '1')
+  await t.cli('wave', 'step', 'merging', '--wave', '1')
+  const r = await cli(['wave', 'shipped'], { ...t.o, cwd: wt1 })
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /^Wave 3 now lacks what wave 1 landed/m)
 })
