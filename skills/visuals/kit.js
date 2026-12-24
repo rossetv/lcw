@@ -20,7 +20,7 @@
 // Fonts: title sub head bold text small label code file. Icons: person claude robot chat page folder list hammer pen eye
 // search check cross question clock bell send gauge switches lock shield globe phone terminal blocks database image merge.
 // Classes for put(), right in light and dark: card (a white box), tint-blue (a tinted one), solid-blue (a full fill),
-// l-blue (a line's colour), line (a thin grey line), dash, f-small with c-ink, c-quiet or c-blue (a text).
+// hot l-blue (a coloured line), line (a thin grey one), dash, f-small with c-ink, c-quiet or c-blue (a text).
 //
 // The picture is 830 wide. The loop's length is worked out from what plays in it. At its start, and for a reader who
 // asked for less motion, everything but what during() draws is there and still. The check does not see what during()
