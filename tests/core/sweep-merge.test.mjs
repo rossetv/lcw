@@ -11,7 +11,7 @@ test('merge readies a draft, merges it with a merge commit on the GitHub remote,
   const r = await cli(['merge', '1'], { ...t.o, env: gh.env })
   assert.equal(r.code, 0, r.out)
   assert.deepEqual(gh.calls(), [
-    'pr view 12 -R acme/widgets --json state,isDraft,baseRefName,headRefOid',
+    'pr view 12 -R acme/widgets --json state,isDraft,baseRefName,headRefName,headRefOid',
     'pr ready 12 -R acme/widgets',
     'pr merge 12 -R acme/widgets --merge --match-head-commit abc123',
     'pr view 12 -R acme/widgets --json state',
@@ -563,7 +563,7 @@ test('merging a wave with no final checks stops before GitHub is touched, since 
     const gh = fakeGh()
     const r = await cli(['merge', '1', ...more], { ...t.o, env: gh.env })
     assert.equal(r.code, 1, r.out)
-    assert.match(r.out, /no passed final checks on record.*charter.*lcw wave step merging --wave 1.*lcw merge 1 --wait.*sweep\.checks=none.*Nothing was merged\./s)
+    assert.match(r.out, /no passed final checks on record.*charter.*lcw set sweep\.checks=".*none.*lcw merge 1.*Nothing was merged\./s)
     assert.deepEqual(merges(gh), [])
   }
   assert.equal(t.state().sweep.waves[0].merged, false)
@@ -571,9 +571,9 @@ test('merging a wave with no final checks stops before GitHub is touched, since 
 
 test('a charter that names no checks lets the merge through, with the note', async () => {
   const t = await uncheckedWave()
-  assert.equal((await t.cli('set', 'sweep.checks=nope')).code, 1)
-  assert.equal((await t.cli('set', 'sweep.checks=none')).code, 0)
-  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /sweep\.checks: none/)
+  for (const bad of ['none; lint', ' ; ', '["lint"]']) assert.equal((await t.cli('set', `sweep.checks=${bad}`)).code, 1, bad)
+  assert.equal((await t.cli('set', 'sweep.checks=None')).code, 0)
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /sweep\.checks: None/)
   const r = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /went ahead: no final checks are on record for wave 1\./)
@@ -599,6 +599,161 @@ test('final checks recorded after a wave was marked shipped meet the condition',
   const r = await cli(['merge', '1'], { ...t.o, env: fakeGh().env })
   assert.equal(r.code, 0, r.out)
   assert.equal(t.state().sweep.waves[0].merged, true)
+})
+
+/** A shipped wave 1 whose charter names these checks, with the passes recorded for it on this machine. */
+async function namedWave(names, passed) {
+  const t = await shippedWaves()
+  assert.equal((await t.cli('set', `sweep.checks=${names}`)).code, 0)
+  if (passed) t.edit((s) => Object.assign(s.sweep.waves[0], { checked: 'abc123', passed }))
+  return t
+}
+/** The checks gh shows on the pull request, by name. */
+const shown = (byName) => JSON.stringify(Object.entries(byName).map(([name, bucket]) => ({ name, bucket })))
+const merging = (t, list, ...more) => {
+  const gh = list === undefined ? fakeGh() : waiting(list, more.includes('--wait') ? {} : { GH_STATE: 'OPEN,MERGED' })
+  return cli(['merge', '1', ...more], { ...t.o, env: gh.env }).then((r) => ({ ...r, gh }))
+}
+async function stops(t, list, said, ...more) {
+  const r = await merging(t, list, ...more)
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, said)
+  assert.match(r.out, /charter.*Nothing was merged\./s)
+  assert.deepEqual(merges(r.gh), [])
+  assert.equal(t.state().sweep.waves[0].merged, false)
+}
+async function goes(t, list, ...more) {
+  const r = await merging(t, list, ...more)
+  assert.equal(r.code, 0, r.out)
+  assert.ok(r.gh.calls().includes('pr merge 12 -R acme/widgets --merge --match-head-commit abc123'), r.gh.calls().join('\n'))
+  assert.equal(t.state().sweep.waves[0].merged, true)
+  return r
+}
+
+test('a check the charter names must have passed on the pull request, and no reason gets past that', async () => {
+  const t = await namedWave('Core tests')
+  for (const [list, why] of [
+    [shown({ 'Core tests': 'fail' }), /Core tests \(failed/], [shown({ 'Core tests': 'cancel' }), /Core tests \(failed/],
+    [shown({ 'Core tests': 'skipping' }), /Core tests \(.*skipped/], [shown({ 'Core tests': 'pending' }), /Core tests \(still running/],
+    [shown({ other: 'pass' }), /Core tests \(no pass recorded/], ['NONE', /Core tests \(no pass recorded.*--passed "Core tests"/s],
+  ]) await stops(t, list, why)
+  await stops(t, shown({ 'Core tests': 'fail' }), /Core tests/, '--bypass', 'it is flaky')
+  const unread = await merging(t, 'ERR')
+  assert.match(unread.out, /could not read the checks of #12.*Nothing was merged\./s)
+  assert.deepEqual(merges(unread.gh), [])
+  await goes(t, shown({ ' core TESTS': 'pass', unrelated: 'fail' }))
+})
+
+test('a pass recorded on this machine meets a name, but not beside a GitHub check of that name that failed', async () => {
+  await stops(await namedWave('make check; lint', ['make check']), 'NONE', /: lint \(no pass recorded/)
+  await stops(await namedWave('lint', ['lint']), shown({ lint: 'fail' }), /lint \(failed/)
+  await goes(await namedWave('Make Check; lint', ['make check', 'LINT']), 'NONE')
+})
+
+test('a charter that says GitHub takes every check of the pull request, and at least one of them passed', async () => {
+  const t = await namedWave('GitHub')
+  for (const [list, why] of [
+    [shown({ a: 'pass', b: 'fail' }), /GitHub \(failed: b/], [shown({ a: 'pass', b: 'pending' }), /GitHub \(still running/],
+    [shown({ a: 'skipping' }), /GitHub \(.*skipped/], ['NONE', /no checks yet.*lcw merge 1 --wait/s],
+  ]) await stops(t, list, why)
+  await goes(t, shown({ a: 'pass', b: 'skipping' }))
+  const u = await namedWave('github')
+  // a minute long enough that the first look comes well before the wait ends
+  const gh = waiting('NONE', { LCW_CHECKS_MINUTE_MS: '1500' })
+  const r = await cli(['merge', '1', '--wait', '1'], { ...u.o, env: gh.env })
+  assert.equal(r.code, 0, r.out)
+  assert.match(r.out, /GitHub has no checks on #12, so none failed/)
+  assert.ok(gh.calls().filter((c) => c.startsWith('pr checks')).length > 1, 'it looked for a while first')
+})
+
+test('a check run on this machine that the charter names beside GitHub still has to pass', async () => {
+  await stops(await namedWave('GitHub; make check'), shown({ a: 'pass' }), /: make check \(no pass recorded/)
+  await stops(await namedWave('GitHub; make check'), 'NONE', /make check \(no pass recorded/, '--wait', '1')
+  await goes(await namedWave('GitHub; make check', ['make check']), shown({ a: 'pass' }))
+})
+
+test('merge --wait waits for the named checks only, and ends when one fails or never shows', async () => {
+  const t = await namedWave('Core tests')
+  const r = await goes(t, [shown({ 'Core tests': 'pending', other: 'fail' }), shown({ 'Core tests': 'pass', other: 'pending' })].join('|'), '--wait', '60')
+  assert.equal(r.gh.calls().filter((c) => c.startsWith('pr checks')).length, 2)
+  await stops(await namedWave('Core tests'), shown({ 'Core tests': 'fail' }), /Core tests \(failed/, '--wait', '60')
+  await stops(await namedWave('Core tests'), shown({ other: 'pending' }), /Core tests \(no pass recorded/, '--wait', '1')
+  await stops(await namedWave('Core tests'), shown({ 'Core tests': 'pending' }), /Core tests \(still running/, '--wait', '1')
+})
+
+test('merge --wait takes a pass recorded while it waits', async () => {
+  const t = await namedWave('make check; Core tests')
+  const gh = waiting([shown({ 'Core tests': 'pending' }), shown({ 'Core tests': 'pass' })].join('|'), { GH_STATE: 'OPEN,OPEN,MERGED', LCW_CHECKS_MINUTE_MS: '2000' })
+  const p = cli(['merge', '1', '--wait', '60'], { ...t.o, env: gh.env })
+  await until(() => gh.calls().some((c) => c.startsWith('pr checks')), 'the first look')
+  t.edit((s) => Object.assign(s.sweep.waves[0], { checked: 'abc123', passed: ['make check'] }))
+  const r = await p
+  assert.equal(r.code, 0, r.out)
+})
+
+test('--passed records the charter\'s checks on the final checks\' commit, and new final checks drop them', async () => {
+  const t = await shipping(1)
+  await t.cli('set', 'sweep.prs=merged', 'sweep.checks=GitHub; make check; lint')
+  commit(t.wt, 'b.txt', 'fix\n')
+  const wave = () => t.state().sweep.waves[0]
+  const refused = async (said, ...a) => {
+    const r = await t.cli('wave', 'step', ...a)
+    assert.equal(r.code, 1, r.out)
+    assert.match(r.out, said)
+    assert.equal(wave().passed, undefined)
+  }
+  await refused(/--passed.*lcw wave step "final checks"/s, 'merging', '--passed', 'lint')
+  await t.cli('wave', 'step', 'final checks')
+  await refused(/"tests".*make check; lint/s, 'merging', '--passed', 'lint; tests')
+  await refused(/"GitHub"/, 'merging', '--passed', 'GitHub')
+  await refused(/--passed goes with lcw wave step merging/, 'final checks', '--passed', 'lint')
+  assert.equal(wave().step, 'final checks')
+  assert.equal((await t.cli('wave', 'step', 'merging', '--passed', ' LINT ')).code, 0)
+  assert.equal((await t.cli('wave', 'step', 'merging', '--passed', 'make check')).code, 0)
+  assert.deepEqual(wave().passed, ['lint', 'make check'])
+  await t.cli('stage', 'Review')
+  assert.equal(wave().passed, undefined, 'sent back')
+  await t.cli('wave', 'step', 'final checks')
+  await t.cli('wave', 'step', 'merging', '--passed', 'lint')
+  await t.cli('wave', 'step', 'final checks')
+  assert.equal(wave().passed, undefined, 'run again')
+})
+
+test('a wave that has shipped takes --passed too, with or without its final checks on record', async () => {
+  const t = await shipping(1)
+  await t.cli('set', 'sweep.prs=merged', 'sweep.checks=make check; lint')
+  commit(t.wt, 'b.txt', 'fix\n')
+  await t.cli('wave', 'shipped', '--pr', '12')
+  const step = (...a) => t.cli('wave', 'step', ...a, '--wave', '1')
+  assert.match((await step('merging', '--passed', 'lint')).out, /lcw wave step "final checks"/)
+  await step('final checks')
+  assert.equal((await step('merging', '--passed', 'make check')).code, 0)
+  assert.equal((await step('merging', '--passed', 'lint')).code, 0)
+  assert.deepEqual(t.state().sweep.waves[0].passed, ['make check', 'lint'])
+  const r = await cli(['merge', '1'], { ...t.o, env: fakeGh({ GH_CHECKS: '[]', GH_HEAD: 'abc123' }).env })
+  assert.equal(r.code, 0, r.out)
+})
+
+test('an empty value takes the named checks away, and then nothing recorded stops a wave with no final checks', async () => {
+  const t = await uncheckedWave()
+  await t.cli('set', 'sweep.checks=lint')
+  assert.equal((await t.cli('set', 'sweep.checks=')).code, 0)
+  await stops(t, undefined, /no passed final checks.*lcw set sweep\.checks="/s)
+})
+
+test('a pull request of another branch than the wave\'s is not merged, and none of its checks are waited for', async () => {
+  const t = await shippedWaves()
+  // the stand-in prints GH_HEAD inside its answer, so this one adds the branch gh reports
+  const gh = waiting(checks('pass'), { GH_STATE: 'OPEN', GH_HEAD: 'abc123","headRefName":"someone/else' })
+  for (const more of [[], ['--wait', '5']]) {
+    const r = await cli(['merge', '1', ...more], { ...t.o, env: gh.env })
+    assert.equal(r.code, 1, r.out)
+    assert.match(r.out, /someone\/else.*lcw\/tidy-wave-1.*lcw wave pr 1 <number>.*Nothing was merged\./s)
+  }
+  assert.ok(!gh.calls().some((c) => c.startsWith('pr checks')), gh.calls().join('\n'))
+  assert.deepEqual(merges(gh), [])
+  const own = fakeGh({ GH_HEAD: 'abc123","headRefName":"lcw/tidy-wave-1' })
+  assert.equal((await cli(['merge', '1'], { ...t.o, env: own.env })).code, 0)
 })
 
 test('with one pull request at the end, a wave with no final checks is told nothing else tests it before then', async () => {

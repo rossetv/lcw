@@ -47,7 +47,7 @@ Take the lines in this order, one at a time. While you ask a line, `lcw set heal
 For the PRs line, always ask: may Claude ever merge a pull request on its own, and if so, on what criteria? Then settle one of three:
 
 - **stacked**: one draft pull request for each wave, each on top of the one before; the sweep merges none of them, and people review them and merge them in order;
-- **merged as it goes**: one pull request for each wave, merged by the sweep when the wave meets the human's criteria; a wave that does not stays open until it meets them, and the others go on without it. `lcw merge` stops for a wave with no final checks on record, so where the human's criteria name no checks, record that with `lcw set sweep.checks=none`, never on your own judgment;
+- **merged as it goes**: one pull request for each wave, merged by the sweep when the wave meets the human's criteria; a wave that does not stays open until it meets them, and the others go on without it. Ask which checks those criteria need, write each by name, and record them, as `lcw set sweep.checks="Core tests; make check"`: `GitHub` where they said all checks, `none` only where their criteria name none, never on your own judgment. `lcw merge` stops until each has passed;
 - **one at the end**, an integration branch: every wave lands on one branch on this machine, nothing is opened until the sweep is over, and then that branch becomes one draft pull request for everything, for people to review.
 
 Where people must review before anything is merged, as at work, recommend stacked if one pull request would be too much to review at once, and one at the end otherwise. The human picks.
