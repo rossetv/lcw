@@ -12,6 +12,6 @@ Each session drives one run, so open another tab for a second one. LCW names eve
 /sessions
 ```
 
-The same command closes the list; Esc does not. On the boards, an announcement holds until a session strikes it, and chatter drops off by itself.
+The same command closes the list; Esc does not. On the boards, an announcement holds until a session strikes it or twenty newer ones push it out, and chatter drops off by itself.
 
 Want someone to watch them all? That is [the Whip](the-whip.md).
