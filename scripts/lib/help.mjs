@@ -38,6 +38,9 @@ const FEW = {
   scope: 'this run\'s area',
   stuck: 'LCW\'s own: find work that sits',
   name: 'LCW\'s own: the session\'s title',
+  sessions: 'the sessions open on this computer',
+  line: 'say what this session is on',
+  goal: 'a goal sessions share, and its boards',
 }
 
 export const COMMANDS = Object.keys(FEW).join(' ')
@@ -129,6 +132,9 @@ const PARAGRAPHS = [
     ['merge', 'merge --wait --pr --wave;'],
     ['where', 'where --json;'],
     ['status', 'status --wave;'],
+    ['sessions', 'sessions --json --pane --quick;'],
+    ['line', 'line --files --waits --person --landing --clear;'],
+    ['goal', 'goal --goal;'],
     ['awake', 'awake --check'],
   ],
   [
@@ -178,6 +184,11 @@ const PARAGRAPHS = [
   ],
   [
     ['set', 'set hours=<n> records how long the run is expected to take; hours= takes it away.'],
+  ],
+  [
+    ['sessions', 'sessions [--json] shows a line for every open session on this computer, waiting on the person, at work or quiet, with yours marked, and the open goals; of a session in another repository it gives the number of changed files, not their paths, and of a box it waits at only the tool\'s name. sessions --pane [--quick] is LCW\'s own, for the list the person opens, and prints it as data.'],
+    ['line', 'line ["<what I am on>"] [--files a,b] [--waits "<for what>"] [--person] [--landing] [--clear] writes this session\'s own words on its line, changing only what is given: --files names files it is about to change, --person says it waits on the person, --landing that it is about to land on the main branch, which the others in the repository are told, and --clear takes all of it off; line alone prints this session\'s line.'],
+    ['goal', 'goal open "<title>" opens a goal for sessions to share, and prints the name others join it by; goal join <name> prints its announcements, who speaks to the person and each member\'s line; goal leave [<name>] leaves it. goal announce "<line>" adds a line that holds until struck, goal say "<line>" one that drops off by itself, goal strike <n> takes either off, goal speak makes this session the one who speaks to the person, and goal show [<name>] prints both boards. Every member may do all of this; a line wakes nobody. In several goals, --goal <name> says which.'],
   ],
   [
     ['*', 'lcw help lists the commands; lcw help <command>, <command> --help and -h print what one does, lcw help all prints everything, and none of them changes anything.'],
