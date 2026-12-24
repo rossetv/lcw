@@ -18,7 +18,7 @@ lcw set closing.decisionsToCheck=<n> closing.parked=<n>
 
 `decisionsToCheck` counts the lines in Check that are choices made during the run, not every decision in the ledger.
 
-When left.md in the run folder holds anything still to fix, add one line under Scope: `<n> rare cases the review found are fixed in a follow-up.` Name one in Check only where the human might not want to merge before it is fixed.
+When left.md in the run folder holds anything still to fix, add one line under Scope: `<n> rare cases the review found are fixed in a follow-up.` Name one in Check only where the human might not want to merge before it is fixed. What left.md marks "still open", which the human would meet, is no rare case: Check names each in a line, and what this run would add beyond what was agreed is offered there too, one line in all.
 
 ## With a GitHub remote
 
