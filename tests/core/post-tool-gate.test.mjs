@@ -117,6 +117,17 @@ test('writing a memory note gets a word from the shell alone', () => {
   assert.equal(t.stubRan(), null)
 })
 
+test('the word on a memory note takes back only what was just added, in every shell, and leaves older notes to the user', () => {
+  const t = setup()
+  const input = written(`${t.home}/.claude/projects/p/memory/a.md`)
+  const said = ['/bin/sh', '/bin/bash', '/bin/dash', '/bin/zsh'].filter((shell) => fs.existsSync(shell))
+    .map((shell) => told(spawnSync(shell, ['-c', editCommand], { env: t.env, input, encoding: 'utf8' })))
+  assert.equal(new Set(said).size, 1, said.join('\n'))
+  assert.match(said[0], /what you have just added is a rule about how sessions should work, take that out again and tell the user it belongs in LCW or/)
+  assert.match(said[0], /older note is the user's to strike, so leave it[^.]*weekly list/)
+  assert.doesNotMatch(said[0], /with its line in the index/)
+})
+
 test('an edit of anything but a note gets nothing, whatever its content says', () => {
   const t = setup()
   const memory = `${t.home}/.claude/projects/p/memory`
