@@ -226,24 +226,51 @@ test('a session in several goals says which, and only so many announcements stan
   assert.match(gone.out, /lcw goal open/)
 })
 
-test('opening a title already in use says how old the goal is, who is in it and how to start another', async () => {
+test('opening a title another open goal has joins nothing and says whose it is, with both ways on', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const far = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', far)
+  const a = as(m, 'a', repo)
+  const b = as(m, 'b', far)
+
+  await ok(a, 'goal', 'open', 'Parser')
+  const file = `${m.home}/goals/parser.json`
+  const goal = JSON.parse(fs.readFileSync(file, 'utf8'))
+  write(file, { ...goal, openedAt: new Date(Date.now() - 26 * 36e5).toISOString() })
+
+  const out = await b('goal', 'open', 'Parser')
+  assert.equal(out.code, 1)
+  assert.ok(out.out.toLowerCase().includes(`name-a (${path.basename(repo).toLowerCase()})`), out.out)
+  assert.match(out.out, /26h ago[\s\S]*\d+ (min|h|d) ago[\s\S]*lcw goal join parser[\s\S]*lcw goal open "<another title>"/)
+  assert.doesNotMatch(out.out, /You are in the goal/)
+  assert.match(await ok(a, 'goal', 'show'), /\): name-a; /)
+  assert.match(await ok(a, 'goal', 'open', 'Parser'), /^You are in the goal "Parser"/)
+})
+
+test('one who joins is told how many chatter lines there are and never sent them, and those there are told of it', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'a', repo)
   open(m, 'b', repo)
   const a = as(m, 'a', repo)
   const b = as(m, 'b', repo)
-  const warning = /opened 26h ago[^\n]*name-a[^\n]*\d+ (min|h|d) ago[\s\S]*another name: lcw goal leave parser[^\n]*lcw goal open/
+  const hookOf = async (id) => (await hookIn(LIMIT_HOOK, { home: m.home, cwd: repo, env: m.env, input: JSON.stringify({ session_id: id, cwd: repo, hook_event_name: 'UserPromptSubmit', prompt: 'go on' }) })).out
+  await ok(a, 'goal', 'open', 'first')
+  for (const word of ['old one', 'old two']) await ok(a, 'goal', 'say', word)
 
-  assert.doesNotMatch(await ok(a, 'goal', 'open', 'Parser'), /another name/)
-  const file = `${m.home}/goals/parser.json`
-  const goal = JSON.parse(fs.readFileSync(file, 'utf8'))
-  write(file, { ...goal, openedAt: new Date(Date.now() - 26 * 36e5).toISOString() })
+  const joined = await ok(b, 'goal', 'join', 'first')
+  assert.match(joined, /2 chatter lines[^\n]*lcw goal show first/)
+  assert.doesNotMatch(joined, /old (one|two)/)
+  assert.doesNotMatch(await hookOf('b'), /old (one|two)/)
+  assert.ok(fs.existsSync(tellFile(m.home, 'a')))
+  assert.match(await hookOf('a'), /name-b joined the goal/)
 
-  const out = await ok(b, 'goal', 'open', 'Parser')
-  assert.match(out.split('You are in the goal')[0], warning)
-  assert.match(out, /You are in the goal "Parser"/)
-  assert.doesNotMatch(await ok(b, 'goal', 'open', 'Parser'), /another name/)
+  // a member that asks to join again has not been shown what is new to it
+  await ok(a, 'goal', 'say', 'newer word')
+  await ok(b, 'goal', 'join', 'first')
+  assert.match(await hookOf('b'), /newer word/)
 })
 
 test('an announcement that leaves more than 15 holding says to strike those that are done', async () => {

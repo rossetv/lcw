@@ -82,7 +82,10 @@ function removeOld(live, now) {
   }
 }
 
-/** Opens the goal of this title, or joins it while a member is still an open session; one with none starts afresh. */
+/**
+ * Opens the goal of this title; one with no member still an open session starts afresh. A goal that is open and
+ * that `who` is not on is left alone and given back with `taken`, since it may be other work under the same name.
+ */
 export function openGoal(title, who, { live, now = Date.now() }) {
   const line = oneLine(title)
   return locked(folder(), () => {
@@ -90,7 +93,9 @@ export function openGoal(title, who, { live, now = Date.now() }) {
     removeOld(live, now)
     const file = fileOf(line)
     const old = load(file, now)
-    const goal = old && alive(old, live) ? old
+    const open = !!old && alive(old, live)
+    if (open && !old.members.some((m) => m.who.id === who.id)) return { ...old, taken: true }
+    const goal = open ? old
       : { slug: nameOf(line), title: line, openedAt: iso(now), speaker: null, last: 0, members: [], announcements: [], chatter: [] }
     enter(goal, who, now)
     writeJson(file, goal)

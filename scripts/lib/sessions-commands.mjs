@@ -176,6 +176,14 @@ const shown = async (who, goal, lines) => { if (who && goal.members.some((m) => 
 
 const boardRows = (title, lines, now) => (lines.length ? [title, ...lines.map((l) => `  ${l.n}. ${ago(Date.parse(l.at), now)}, ${clean(l.by.name, 40)}: "${clean(l.text, Infinity)}"`)] : [`${title} none`])
 
+const chatterText = (goal) => (goal.chatter.length ? [`${many(goal.chatter.length, 'chatter line')} on the board: lcw goal show ${goal.slug}`] : [])
+
+/** For one who has just joined: the chatter there was before is not new to it, and the others are to hear of it. */
+async function joined(goal, seen) {
+  await shown(seen.who, goal, goal.chatter)
+  await tell(goal.members.map((m) => m.who.id).filter((id) => id !== seen.who.id && seen.live(id)))
+}
+
 /** What a member needs to start: the announcements that hold, who speaks, and each member's line. */
 async function welcome(goal, seen, now) {
   const { name, title, speaker } = goalFacts(goal, seen)
@@ -190,6 +198,7 @@ async function welcome(goal, seen, now) {
       const line = seen.open.get(m.who.id) ?? (m.who.id === seen.who.id ? seen.mine : null)
       return line ? describe(line, seen, now) : `- ${seen.nameOf(m.who)}`
     }),
+    ...chatterText(goal),
   ].join('\n')
 }
 
@@ -198,13 +207,14 @@ const find = (list, name) => {
   return list.find((g) => g.slug === wanted) ?? list.find((g) => g.title.toLowerCase() === wanted)
 }
 
-/** What a session is told before it joins a goal it may have meant to open afresh. */
+/** Why a title another open goal has opened nothing: whose that goal is, so that the caller can tell whether it is the same work. */
 function inUse(goal, seen, now) {
-  const { name, members } = goalFacts(goal, seen)
-  const last = Math.max(...goal.members.map((m) => seen.open.get(m.who.id)?.at ?? 0))
+  const open = goal.members.map((m) => seen.open.get(m.who.id)).filter(Boolean)
+  const last = Math.max(...open.map((l) => l.at))
   return [
-    `This goal was already open: opened ${ago(Date.parse(goal.openedAt), now)}, in it: ${members.join(', ')}${last ? `; last activity ${ago(last, now)}` : ''}.`,
-    `For a new piece of work, leave it and open one under another name: lcw goal leave ${name}, then lcw goal open "<another title>"`,
+    `the name ${goal.slug} is in use: that goal was opened ${ago(Date.parse(goal.openedAt), now)}, and in it are ${open.map((l) => `${l.name} (${l.project ?? 'no repository'})`).join(', ')}; last activity ${ago(last, now)}. Nothing was opened or joined.`,
+    `If it is the same piece of work: lcw goal join ${goal.slug}`,
+    'If it is a new one: lcw goal open "<another title>"',
   ].join('\n')
 }
 
@@ -245,16 +255,16 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
 
   const who = needWho(seen, fail)
   if (what === 'open') {
-    const before = goals({ live })
     const opened = openGoal(text, who, { live })
-    const was = before.find((g) => g.slug === opened.slug)
-    const out = await welcome(opened, seen, now)
-    return was && !was.members.some((m) => m.who.id === who.id) ? `${inUse(was, seen, now)}\n\n${out}` : out
+    return opened.taken ? fail(inUse(opened, seen, now)) : await welcome(opened, seen, now)
   }
   if (what === 'join') {
-    const name = find(goals({ live }), rest[0])?.slug ?? rest[0]
+    const before = find(goals({ live }), rest[0])
+    const name = before?.slug ?? rest[0]
     try {
-      return await welcome(joinGoal(name, who, { live }), seen, now)
+      const goal = joinGoal(name, who, { live })
+      if (!before?.members.some((m) => m.who.id === who.id)) await joined(goal, seen)
+      return await welcome(goal, seen, now)
     } catch (e) {
       if (!e.message.startsWith('there is no goal')) throw e
       return fail(`${e.message} with a member still open: lcw goal open "<title>" opens one`)
@@ -271,7 +281,11 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   if (what === 'strike') return strike(name, rest[0]) ? `struck line ${rest[0]} of ${name}` : fail(`the goal ${name} has no line ${rest[0]}`)
   if (what === 'speak') {
     speak(name, who)
-    return `you now speak to the person for ${name}`
+    const out = `you now speak to the person for ${name}`
+    if (found.members.some((m) => m.who.id === who.id)) return out
+    const goal = find(goals({ live }), name)
+    await joined(goal, seen)
+    return [out, ...chatterText(goal)].join('\n')
   }
 
   const n = (what === 'say' ? say : announce)(name, who, text)
