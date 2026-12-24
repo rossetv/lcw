@@ -113,7 +113,7 @@
 <g transform="translate(51.7 571.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
 <text x="82" y="576.5" textLength="33.2" class="f-b c-op">Opus</text>
 <text x="118.6" y="576.5" textLength="114.9" class="f-p c-ink">feasibility-reviewer</text>
-<text x="82" y="593" textLength="243" class="f-s c-quiet">only if something is untried: can it be built?</text>
+<text x="82" y="593" textLength="190" class="f-s c-quiet">only when in doubt: can it be built?</text>
 <rect x="38" y="611.5" width="345" height="44" rx="9" class="shade"/>
 <rect x="38" y="610" width="345" height="44" rx="9" class="card"/>
 <rect x="47" y="619" width="26" height="26" rx="7.3" class="b-sv"/>
