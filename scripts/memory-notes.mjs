@@ -39,17 +39,29 @@ function quote(sentence) {
   return `${from ? '…' : ''}${sentence.slice(from, from + 200)}`
 }
 
-function reading(file, text) {
+function parsed(text) {
   const front = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(text)
   const meta = front?.[1] ?? ''
   const body = text.slice(front?.[0].length ?? 0)
   const feedback = /^\s*type:\s*feedback\s*$/m.test(meta)
-  const gave = [...sentences(body), ...meta.split('\n')].find((s) => WORDS.some((w) => w.test(s)))
-    ?? (feedback ? 'type: feedback' : null)
+  const rules = [...sentences(body), ...meta.split('\n')].filter((s) => WORDS.some((w) => w.test(s)))
+  return { meta, body, feedback, rules }
+}
+
+// what a kept note is remembered by: its sentences that read as rules, so that a change of its facts does not bring it back
+const mark = (text) => {
+  const { rules } = parsed(text)
+  return hash(rules.length ? rules.join('\n') : text)
+}
+
+function reading(file, text) {
+  const { meta, body, feedback, rules } = parsed(text)
+  const gave = rules[0] ?? (feedback ? 'type: feedback' : null)
   if (!gave) return null
   const title = /^(?:title|name):\s*(.+)$/m.exec(meta)?.[1] ?? body.split('\n').find((l) => l.trim())?.replace(/^#+\s*/, '') ?? path.basename(file)
-  const score = [...WORDS, ...TOPICS].filter((w) => w.test(text)).length + (feedback ? 1 : 0)
-  return { file, title: title.trim().slice(0, 100), gave: quote(gave.trim()), score }
+  // one sentence is scored, so that the length of a note never counts
+  const score = [...WORDS, ...TOPICS].filter((w) => w.test(gave)).length
+  return { file, title: title.trim().slice(0, 100), gave: quote(gave.trim()), feedback, score }
 }
 
 export function list(lcwHome) {
@@ -62,18 +74,18 @@ export function list(lcwHome) {
       if (!isNote(file)) continue
       let text
       try { text = fs.readFileSync(file, 'utf8') } catch { continue }
-      if (kept[file] === hash(text)) continue
+      if (kept[file] === mark(text)) continue
       const note = reading(file, text)
       if (note) found.push(note)
     }
   }
   // the likeliest rules first
-  return found.sort((a, b) => b.score - a.score).map(({ score, ...note }, i) => ({ number: i + 1, ...note }))
+  return found.sort((a, b) => b.feedback - a.feedback || b.score - a.score).map(({ feedback, score, ...note }, i) => ({ number: i + 1, ...note }))
 }
 
 function keep(lcwHome, files) {
   const kept = readJson(memoryKeptFile(lcwHome)) || {}
-  for (const file of files) kept[file] = hash(fs.readFileSync(file, 'utf8'))
+  for (const file of files) kept[file] = mark(fs.readFileSync(file, 'utf8'))
   writeJson(memoryKeptFile(lcwHome), kept)
   console.log(`kept ${files.length}`)
 }

@@ -37,13 +37,13 @@ test('notes that read as a rule are listed from every project, each with what ga
   m.note('two', 'fact.md', front('project', 'The shed is mustard yellow, nevertheless dry. Found by looking.'))
   m.note('two', 'MEMORY.md', '- [never](x.md) - always\n')
   const found = m.list()
-  assert.deepEqual(found.map((n) => [n.number, n.file]), [[1, how], [2, must], [3, fed]])
-  assert.equal(found[0].title, 'Blue build')
-  assert.match(found[0].gave, /How to apply/)
-  assert.equal(found[1].title, 'Lamp note')
-  assert.equal(found[1].gave, 'You must dust it every week.')
-  assert.equal(found[2].title, 'made-up-note')
-  assert.match(found[2].gave, /type: feedback/)
+  assert.deepEqual(found.map((n) => [n.number, n.file]), [[1, fed], [2, how], [3, must]])
+  assert.equal(found[0].title, 'made-up-note')
+  assert.match(found[0].gave, /type: feedback/)
+  assert.equal(found[1].title, 'Blue build')
+  assert.match(found[1].gave, /How to apply/)
+  assert.equal(found[2].title, 'Lamp note')
+  assert.equal(found[2].gave, 'You must dust it every week.')
 })
 
 test('a note worded as do not, does not want, should, ask before or prefer is listed, quoting the words that gave it away', () => {
@@ -66,6 +66,24 @@ test('notes about how sessions work come first, ten at a time, and the number of
   assert.deepEqual(notes.slice(0, 3).map((n) => [n.number, path.basename(n.file)]), [[1, 'z-topic.md'], [2, 'z-two.md'], [3, 'a10.md']])
   assert.equal(notes.length, 10)
   assert.equal(more, 3)
+})
+
+test('feedback notes come first, and then the sentence that gave a note away counts, never the length of the note', () => {
+  const m = machine()
+  m.note('one', 'a-long.md', 'The shed must be dry.\n\nAgents, sessions, reviews, commits and tests were seen near it. It is never locked, always open. ' + 'It hums. '.repeat(50) + '\n')
+  m.note('one', 'b-short.md', 'Agents should not paint it.\n')
+  m.note('one', 'c-fed.md', front('feedback', 'The person likes green.'))
+  assert.deepEqual(m.list().map((n) => path.basename(n.file)), ['c-fed.md', 'b-short.md', 'a-long.md'])
+})
+
+test('a kept note comes back when a sentence that reads as a rule changes, not when its facts do', () => {
+  const m = machine()
+  const file = m.note('one', 'a.md', 'The shed is green. Always ring twice.\n')
+  assert.equal(m.run('keep', file).status, 0)
+  fs.writeFileSync(file, 'The shed is yellow now. Always ring twice.\n\nThe bell is brass.\n')
+  assert.deepEqual(m.list(), [])
+  fs.writeFileSync(file, 'The shed is yellow now. Always ring three times.\n')
+  assert.equal(m.list().length, 1)
 })
 
 test('a kept note is not listed again until it changes', () => {
