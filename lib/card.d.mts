@@ -45,10 +45,13 @@ export interface OpenWave {
   running: number; passing: number; dropped: number;
   /** Its pull request's number, else 0; and, while merging, the open wave before it that it lands after, else 0. */
   pr: number; after: number;
+  /** True for a wave that is landing with no passed final checks on record: its lane says so. */
+  unchecked?: boolean;
 }
 /** The one lane of several waves in Ship that wait for the same thing. */
 export interface SharedLane {
   waves: OpenWave[]; reason: string; opened: boolean; stage: 'Ship'; step: string; waits: string; since: string; prs: number[];
+  unchecked?: boolean;
 }
 export interface SweepView {
   /** Waves that have merged, and waves still queued. */
@@ -65,6 +68,8 @@ export interface SweepView {
   huntAge: string;
   /** Totals so far: fixed counts each open wave's passing fixes once it is in Ship, dropped its dropped fixes at once. */
   fixed: number; parked: number; dropped: number;
+  /** Waves that landed with no passed final checks on record and hold no lane. */
+  unchecked: number;
   /** The waves' pull requests, oldest first, or the run's one pull request when no wave has its own. */
   prs: { number: number; merged: boolean }[];
 }
