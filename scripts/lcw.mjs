@@ -2579,7 +2579,7 @@ const isDocument = (file) => DOCUMENT.test(file) && !/(^|\/)(requirements|CMakeL
  */
 function sinceChecks(s, w) {
   if (!w.checked) return null
-  const again = mergeNeedsPass(s) ? 'lcw merge counts no pass recorded here for them now, whatever changed: run them again on the wave as it stands.'
+  const again = mergeNeedsPass(s) ? 'lcw merge counts no pass recorded here for them now, whatever changed: run again those that run on this machine; those GitHub runs are read from the pull request by lcw merge --wait.'
     : 'Run them again if code changed; a comment, or a merge that needed no hand, is no reason.'
   // a commit only a throwaway worktree held goes once git prunes it
   if (![w.checked, w.covered].filter(Boolean).every((c) => hasCommit(s, c))) return `Wave ${w.n}'s final checks ran on ${w.checked}, which is gone from the repository, so what changed since cannot be listed. ${again}`

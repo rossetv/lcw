@@ -695,7 +695,7 @@ test('after any later change, the advice on running the checks again is what lcw
     assert.equal(r.code, 0, r.out)
     return r.out
   }
-  const needed = /lcw merge counts no pass.*run them again/
+  const needed = /lcw merge counts no pass.*run again those that run on this machine; .*GitHub runs.*lcw merge --wait/
   for (const names of ['make check', 'GitHub; make check', '']) {
     const said = await advice(names, 'final checks', '--at', checked)
     assert.match(said, /backlog\.md changed since/)
