@@ -72,6 +72,8 @@ export interface SweepView {
   unchecked: number;
   /** Of the shipped waves, in a stacked sweep, those whose pull request waits for people to merge it. */
   theirs: number;
+  /** Pull requests are stacked, so people merge them. */
+  stacked: boolean;
   /** The waves' pull requests, oldest first, or the run's one pull request when no wave has its own. */
   prs: { number: number; merged: boolean }[];
 }

@@ -40,31 +40,31 @@ const SWEEP = {
   "06-build-wave-2-fixes-in-parallel": [
     "╭─ ◆ LCW Sweep · backlog-sweep ─────────────────────────────────────────────────────────────────────────────────── 22m ─╮",
     "● wave 2: Billing and Panel fixes building side by side                                            ≈ 12% of your week",
-    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▱▱▱▱  1 done · 4 queued  round 1 · 27 fixed · 14 parked · 22 dropped",
+    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▱▱▱▱  1 to merge · 4 queued         round 1 · 27 fixed · 14 parked …",
     "▾ wave 2  ▰▰▰▰▰▰  ▰▰▰▰▱▱▱  ▱▱▱▱▱▱▱▱  ▱▱▱▱▱▱    9 of 28 tasks done · 7 running                                     22m",
   ],
   "07-build-a-worker-has-stalled": [
     "╭─ ◆ LCW Sweep · backlog-sweep ─────────────────────────────────────────────────────────────────────────────────── 22m ─╮",
     "● one worker stalled; asked what it needs                                                          ≈ 12% of your week",
-    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▱▱▱▱  1 done · 4 queued  round 1 · 27 fixed · 14 parked · 22 dropped",
+    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▱▱▱▱  1 to merge · 4 queued         round 1 · 27 fixed · 14 parked …",
     "▾ wave 2  ▰▰▰▰▰▰  ▰▰▰▰▱▱▱  ▱▱▱▱▱▱▱▱  ▱▱▱▱▱▱    9 of 28 tasks done · 7 running                                     22m",
   ],
   "08-build-a-very-large-wave": [
     "╭─ ◆ LCW Sweep · backlog-sweep ─────────────────────────────────────────────────────────────────────────────────── 22m ─╮",
     "● wave 2: two areas, each under its own orchestrator                                               ≈ 12% of your week",
-    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▱▱▱▱  1 done · 4 queued  round 1 · 27 fixed · 14 parked · 22 dropped",
+    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▱▱▱▱  1 to merge · 4 queued         round 1 · 27 fixed · 14 parked …",
     "▾ wave 2  ▰▰▰▰▰▰  ▰▰▰▰▱▱▱  ▱▱▱▱▱▱▱▱  ▱▱▱▱▱▱    9 of 28 tasks done · 7 running                                     22m",
   ],
   "09-review-once-for-the-whole-wave": [
     "╭─ ◆ LCW Sweep · backlog-sweep ─────────────────────────────────────────────────────────────────────────────────── 11m ─╮",
     "● reviewing wave 2’s 27 fixes                                                                      ≈ 12% of your week",
-    "  waves   ✓ Plan  ✓ Build  › Review  ○ Ship    ▰▰▱▱▱▱  1 done · 4 queued  round 1 · 27 fixed · 14 parked · 22 dropped",
+    "  waves   ✓ Plan  ✓ Build  › Review  ○ Ship    ▰▰▱▱▱▱  1 to merge · 4 queued         round 1 · 27 fixed · 14 parked …",
     "▾ wave 2  ▰▰▰▰▰▰  ▰▰▰▰▰▰▰  ▰▰▰▰▰▰▰▱  ▱▱▱▱▱▱    20 of 27 fixes pass · 1 failing                                    11m",
   ],
   "10-ship-wave-2": [
     "╭─ ◆ LCW Sweep · backlog-sweep ──────────────────────────────────────────────────────────────────────────────────── 2m ─╮",
     "● writing wave 2’s pull request                                                                    ≈ 12% of your week",
-    "  waves   ✓ Plan  ✓ Build  ✓ Review  › Ship    ▰▰▱▱▱▱  1 done · 4 queued  round 1 · 54 fixed · 14 parked · 22 dropped",
+    "  waves   ✓ Plan  ✓ Build  ✓ Review  › Ship    ▰▰▱▱▱▱  1 to merge · 4 queued         round 1 · 54 fixed · 14 parked …",
     "▾ wave 2  ▰▰▰▰▰▰  ▰▰▰▰▰▰▰  ▰▰▰▰▰▰▰▰  ▰▰▰▰▰▰    final checks next                                                   2m",
   ],
   "11-ship-when-your-charter-lets-claude-merge": [
@@ -77,7 +77,7 @@ const SWEEP = {
   "12-hunt-round-2-the-queue-ran-dry": [
     "╭─ ◆ LCW Sweep · backlog-sweep ──────────────────────────────────────────────────────────────────────────────────── 5m ─╮",
     "● hunting again, round 2                                                                           ≈ 29% of your week",
-    "waves ▰▰▰▰▰▰  6 done                                                     round 2 · 148 fixed · 14 parked · 22 dropped",
+    "waves ▰▰▰▰▰▰  6 for people to merge                                      round 2 · 148 fixed · 14 parked · 22 dropped",
     "✓ Charter  › Hunt  ○ Plan  ○ Build  ○ Review  ○ Ship",
     "areas ▰▰▰▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱  9 hunted · 5 running · 22 left                                      4 findings so far",
   ],
@@ -89,7 +89,7 @@ const SWEEP = {
     "on”, or name another remote.",
     "answer in plain words below",
     "● wave 3 waits on your answer; wave 4 is being planned                                             ≈ 12% of your week",
-    "  waves   ✓ Plan  ✓ Build  ✓ Review  › Ship    ▰▰▰▱▱▱  2 done · 3 queued  round 1 · 81 fixed · 14 parked · 22 dropped",
+    "  waves   ✓ Plan  ✓ Build  ✓ Review  › Ship    ▰▰▰▱▱▱  2 to merge · 3 queued         round 1 · 81 fixed · 14 parked …",
     "▾ wave 3  ▰▰▰▰▰▰  ▰▰▰▰▰▰▰  ▰▰▰▰▰▰▰▰  ▰▰▰▰▰▰    final checks next                                                   4m",
   ],
   "14-needs-you-two-questions": [
@@ -99,7 +99,7 @@ const SWEEP = {
     "2  The Billing fixes need a Stripe test key, and none is set. Add one, or shall I park them?                       9m",
     "answer in plain words below, e.g. “1 yes, 2 UTC”",
     "● 2 areas wait on your answers; Panel carries on                                                   ≈ 12% of your week",
-    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▰▱▱▱  2 done · 3 queued  round 1 · 54 fixed · 14 parked · 22 dropped",
+    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▰▱▱▱  2 to merge · 3 queued         round 1 · 54 fixed · 14 parked …",
     "▾ wave 3  ▰▰▰▰▰▰  ▰▰▰▰▱▱▱  ▱▱▱▱▱▱▱▱  ▱▱▱▱▱▱    11 of 27 tasks done · 4 running                                    38m",
   ],
   "15-paused-at-your-usage-mark": [
@@ -107,7 +107,7 @@ const SWEEP = {
     "▮▮ paused at your 75% mark                                                                              resumes in 2d",
     "nothing new starts · the 3 running tasks finish and merge first",
     "say “run up to 85%” to carry on now",
-    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▰▰▱▱  3 done · 2 queued  round 1 · 97 fixed · 14 parked · 22 dropped",
+    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▰▰▱▱  3 to merge · 2 queued         round 1 · 97 fixed · 14 parked …",
     "▾ wave 4  ▰▰▰▰▰▰  ▰▰▰▰▰▱▱  ▱▱▱▱▱▱▱▱  ▱▱▱▱▱▱    14 of 26 tasks done · 3 running                                    52m",
   ],
   "16-paused-by-you": [
@@ -115,7 +115,7 @@ const SWEEP = {
     "▮▮ paused by you",
     "nothing new starts · no task is running",
     "say “carry on” to resume",
-    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▰▰▱▱  3 done · 2 queued  round 1 · 97 fixed · 14 parked · 22 dropped",
+    "  waves   ✓ Plan  › Build  ○ Review  ○ Ship    ▰▰▰▰▱▱  3 to merge · 2 queued         round 1 · 97 fixed · 14 parked …",
     "▾ wave 4  ▰▰▰▰▰▰  ▰▰▰▰▱▱▱  ▱▱▱▱▱▱▱▱  ▱▱▱▱▱▱    14 of 26 tasks done                                                52m",
   ],
   "17-finished-with-stacked-pull-requests": [
@@ -149,7 +149,7 @@ const SWEEP = {
   "21-stopped": [
     "╭─ ◆ LCW Sweep · backlog-sweep ─────────────────────────────────────────────────────────────────────────────────── 12m ─╮",
     "■ stopped",
-    "waves ▰▰▰▱▱▱  3 done · 3 queued · next: wave 4, 27 fixes                  round 1 · 81 fixed · 14 parked · 22 dropped",
+    "waves ▰▰▰▱▱▱  3 for people to merge · 3 queued · next: wave 4, 27 fixes   round 1 · 81 fixed · 14 parked · 22 dropped",
     "✓ Charter  ✓ Hunt  ✓ Plan  › Build  ○ Review  ○ Ship",
     "tasks ▰▰▰▰▰▰▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱▱  6 done · 20 left",
   ],
@@ -902,10 +902,10 @@ test('a wave shipped and waiting on its merge keeps its lane at Ship while the c
   const rows = laneRows(withWave1(held, { prs: 'merged' }));
   assert.match(laneOf(rows, 1), /▰{6} {4}waiting to merge/);
   assert.match(headOf(rows), /Ship {4}▰▰▱ {2}1 queued/);
-  // With stacked pull requests it has merged, and no lane stands for it.
+  // With stacked pull requests it waits for people, and no lane stands for it.
   const stacked = laneRows(withWave1(held, { prs: 'stacked' }));
   assert.equal(laneOf(stacked, 1), undefined);
-  assert.match(headOf(stacked), /Ship {4}▰▰▱ {2}1 done · 1 queued/);
+  assert.match(headOf(stacked), /Ship {4}▰▰▱ {2}1 for people to merge · 1 queued/);
   // A run that is over holds no wave open.
   const over = withWave1(held, { prs: 'merged' });
   over.state.status = 'finished';
@@ -1059,8 +1059,10 @@ test('outside the lanes the waves row keeps its label and cells, and its counts 
   const state = { name: 'sweep-x', shape: 'sweep', stage: 'Hunt', status: 'running', createdAt: NOW - 864e5, stageSince: NOW - 6e5,
     sweep: { round: 2, fixed: 14, parked: 3, dropped: 2, prs: 'stacked', hunt: { fix: 6, park: 1, drop: 2 }, waves } };
   const row = (width, s = state) => laneRows({ state: s, now: NOW }, width).find(l => l.startsWith('waves'));
-  for (let w = 44; w <= 90; w++) assert.match(row(w), /^waves ▰▰▰▱▱(  3 done( · 2 queued( · next: wave 4)?)?)?( {2,}(round 2|\d+ (fixed|parked|dropped))( · [^·…]+)*)?( …)?$/, w + ': ' + row(w));
-  assert.match(row(80), /^waves ▰▰▰▱▱  3 done · 2 queued +round 2 · 14 fixed · 3 parked · 2 dropped$/);
+  for (let w = 44; w <= 90; w++) assert.match(row(w), /^waves ▰▰▰▱▱(  3 (for people )?to merge( · 2 queued( · next: wave 4)?)?( …)?)?( {2,}(round 2|\d+ (fixed|parked|dropped))( · [^·…]+)*)?( …)?$/, w + ': ' + row(w));
+  // The waiting waves are said in full only where the counts and totals all stay whole beside them.
+  assert.match(row(80), /^waves ▰▰▰▱▱  3 to merge · 2 queued +round 2 · 14 fixed · 3 parked · 2 dropped$/);
+  assert.match(row(90), /^waves ▰▰▰▱▱  3 for people to merge · 2 queued +round 2 · 14 fixed · 3 parked · 2 dropped$/);
   // With no wave queued yet the totals give way too.
   const none = { ...state, sweep: { ...state.sweep, waves: [] } };
   for (let w = 44; w <= 90; w++) assert.match(row(w, none), /^waves none queued yet( {2,}(round 2|\d+ (fixed|parked|dropped))( · [^·…]+)*)?( +…)?$/, w + ': ' + row(w, none));
@@ -1104,9 +1106,9 @@ test("the lanes' heading keeps its wave cells to the room left, so none is cut w
   const state = { name: 'sweep-x', shape: 'sweep', stage: 'Ship', status: 'running', createdAt: NOW - 3e6, stageSince: NOW - 1e6,
     sweep: { round: 1, fixed: 3, parked: 1, dropped: 2, prs: 'stacked', waves: [{ n: 1, status: 'shipped', pr: 5 },
       { n: 2, status: 'running', stage: 'Ship', step: 'merging', stageSince: NOW - 6e5, requirements: [], tasks: [] }, ...queued] } };
-  for (const width of [74, 76, 78, 80]) {
+  for (const width of [78, 80, 82, 84]) {
     const rows = laneRows({ state, now: NOW }, width);
-    assert.match(headOf(rows), /^ {2}waves {3}✓ Plan {2}✓ Build {2}✓ Review {2}› Ship {4}▰+▱+ {2}1 done · 20 queued(?: +…)?$/, width + ': ' + rows.join('\n'));
+    assert.match(headOf(rows), /^ {2}waves {3}✓ Plan {2}✓ Build {2}✓ Review {2}› Ship {4}▰+▱+ {2}1 to merge · 20 queued(?: +…)?$/, width + ': ' + rows.join('\n'));
     assert.equal(headOf(rows).length, width);
     assert.match(laneOf(rows, 2), / {4}waiting to merge +10m$/);
   }
@@ -1203,15 +1205,22 @@ test('a lane or heading that drops what it said ends in "…", and a row that fi
   assert.match(rows('28-lanes-a-long-sweep', 44, true).find(l => l.startsWith('│ waves ')), /2 queued …/);
 });
 
+test('the waves bar does not grow where the lanes\' heading gives way to the waves row', () => {
+  const i = inputsOf('06-build-wave-2-fixes-in-parallel');
+  i.state.sweep.waves = [...i.state.sweep.waves.filter(w => w.status !== 'queued'), ...Array.from({ length: 15 }, (_, k) => ({ n: 50 + k, status: 'queued' }))];
+  const cells = [62, 61, 60, 59].map(width => headOf(laneRows(i, width)).match(/[▰▱]/g).length);
+  assert.deepEqual(cells, [...cells].sort((a, b) => b - a));
+});
+
 test('a totals group that drops a part ends in "…", and one that fits whole has none', () => {
   const rows = (board, width, start) => strip(toAnsi(card(board, { width, frame: false }), 'dark', width)).split('\n').find(l => l.trimStart().startsWith(start));
   const wave = '06-build-wave-2-fixes-in-parallel', long = '28-lanes-a-long-sweep';
   // A shorter strip makes room for the first total and its "…" before a lone "…" stands for them all.
-  assert.match(rows(wave, 82, 'waves'), /▰▰▱ {2}1 done · 4 queued +27 fixed …$/);
+  assert.match(rows(wave, 85, 'waves'), /▰▰▱ {2}1 to merge · 4 queued +27 fixed …$/);
   // Nothing of the totals fits: a "…" stands where they were.
   assert.match(rows(long, 80, 'waves'), /5 done · 2 queued +…$/);
   // Some of them fit: the "…" follows them, even where the counts end in one too.
-  assert.match(rows(wave, 50, 'waves'), /4 queued … +27 fixed …$/);
+  assert.match(rows(wave, 51, 'waves'), /4 queued … +27 fixed …$/);
   assert.match(rows(long, 50, 'waves'), /2 queued … +61 fixed …$/);
   assert.match(rows(long, 115, 'waves'), /2 queued +round 3 · 61 fixed · 170 parked …$/);
   assert.match(rows('29-lanes-hunt-and-final-checks', 115, 'waves'), /2 done +round 2 · 43 fixed · 2 parked · 3 dropped$/);
@@ -1844,9 +1853,10 @@ test("an early hunt round says so beside its name at every width the lanes are d
 test('the waves row says which wave is next and how many fixes it holds, giving way before the totals', () => {
   const rows = (board, width) => strip(toAnsi(card(board, { width }), 'dark', width)).split('\n').map(l => l.trimEnd());
   assert.match(headOf(rows('04-hunt-sorted-the-queue-is-filled', 115)), /^waves ▱{6} {2}6 queued · next: wave 1, 27 fixes +round 1 · 14 parked · 21 dropped$/);
-  assert.match(headOf(rows('06-build-wave-2-fixes-in-parallel', 150)), /1 done · 4 queued · next: wave 3, 27 fixes +round 1 · 27 fixed · 14 parked · 22 dropped$/);
-  // Short of room it goes first, and the totals stay whole.
-  assert.match(headOf(rows('06-build-wave-2-fixes-in-parallel', 117)), /1 done · 4 queued +round 1 · 27 fixed · 14 parked · 22 dropped$/);
+  assert.match(headOf(rows('06-build-wave-2-fixes-in-parallel', 160)), /1 for people to merge · 4 queued · next: wave 3, 27 fixes +round 1 · 27 fixed · 14 parked · 22 dropped$/);
+  // Short of room it goes first, before the waiting waves are said any shorter, and the totals stay whole.
+  assert.match(headOf(rows('06-build-wave-2-fixes-in-parallel', 150)), /1 for people to merge · 4 queued +round 1 · 27 fixed · 14 parked · 22 dropped$/);
+  assert.match(headOf(rows('06-build-wave-2-fixes-in-parallel', 121)), /1 to merge · 4 queued +round 1 · 27 fixed · 14 parked · 22 dropped$/);
   const one = inputsOf('04-hunt-sorted-the-queue-is-filled');
   one.state.sweep.waves = [{ n: 7, fixes: 1, status: 'queued' }];
   assert.match(headOf(laneRows(one)), /1 queued · next: wave 7, 1 fix /);
@@ -1987,7 +1997,7 @@ test("the run's sentence alone on its row leaves the share whole on the second, 
 });
 
 test("lanes too tight for the heading's stages keep their own rows and the heading its counts, its strip never all full while waves are queued", () => {
-  for (const [board, counts] of [['28-lanes-a-long-sweep', '5 done · 2 queued'], ['06-build-wave-2-fixes-in-parallel', '1 done · 4 queued']]) {
+  for (const [board, counts] of [['28-lanes-a-long-sweep', '5 done · 2 queued'], ['06-build-wave-2-fixes-in-parallel', '1 to merge · 4 queued']]) {
     for (let width = 66; width <= 80; width++) for (const frame of [false, true]) {
       const rows = strip(toAnsi(renderCard(buildView(inputsOf(board)), { width, frame }), 'dark', width)).split('\n').map(l => l.replace(/^│ | │$/g, '').trimEnd());
       const at = board + ' ' + width + ' ' + frame + '\n' + rows.join('\n');
@@ -2030,7 +2040,7 @@ test('lanes short of room for what follows their figures keep the verb after it'
 test('lanes too tight for the heading to keep its stages keep its counts and totals', () => {
   for (const width of [61, 66, 71]) {
     const rows = laneRows(inputsOf('06-build-wave-2-fixes-in-parallel'), width);
-    assert.match(headOf(rows), /1 done · (1 in progress · )?4 queued .*27 fixed/, width + '\n' + rows.join('\n'));
+    assert.match(headOf(rows), /1 to merge · (1 in progress · )?4 queued .*27 fixed/, width + '\n' + rows.join('\n'));
     assert.ok(rows.every(l => cols(l) <= width), width + '\n' + rows.join('\n'));
   }
 });
