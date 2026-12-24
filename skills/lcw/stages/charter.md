@@ -9,7 +9,7 @@ Before the first question, check what the pull request choice will depend on, an
 - Is this a git repository (`git rev-parse --show-toplevel`)? A sweep needs git for its worktree; if it is not one, say so and offer to create one.
 - Does it have a GitHub remote (`git remote -v`) that `gh` can push to (`gh auth status`)? Without one, the only choice is one at the end, and the integration branch itself is what the human gets.
 - Is it public (`gh repo view --json visibility`)? With no remote it is not public. Otherwise only `PRIVATE` counts as private: anything else, and a remote not on GitHub, is public. Write the answer in charter.md: Hunt needs it.
-- Do its pull requests get checks that really run (`gh run list --event pull_request --limit 8 --json conclusion,createdAt,updatedAt`)? Runs that passed say yes; none, or only failures within seconds, say no, and say which of the two it is. It is your pick on the PRs line; the human confirms.
+- Do its pull requests get checks that really run (`gh run list --event pull_request --limit 8 --json conclusion,createdAt,updatedAt`, and, where there is a recent pull request, `gh pr checks <number>`, which also shows the checks of services other than GitHub Actions)? Checks that passed say yes; none, or only failures within seconds, say no, and say which of the two it is: none only where both show none. It is your pick on the PRs line; the human confirms.
 
 Then `lcw set health="agreeing the charter with you"`.
 
