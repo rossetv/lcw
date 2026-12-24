@@ -1914,6 +1914,15 @@ let waitNoted = false // this call wrote the ledger line that says a wait began
 
 /** The ledger's other half of a wait that began: it ended, nothing was merged, and why. */
 function noteNoMerge(run, wave, e) {
+  // what the wave waited for is over too: left on record it would keep a wave nobody is landing from being raised as stuck
+  const over = (s) => {
+    const x = s.sweep.waves.find((y) => y.n === wave.n)
+    if (!x?.waits) return
+    delete x.waits
+    save(run.paths, s)
+  }
+  // a lock another call holds must not hide why the wait ended
+  try { if (held) over(run.state); else withLock(run.dir, () => over(loadState(run.paths))) } catch {}
   appendLedger(run.paths, `wave ${wave.n}: the wait for the checks of #${wave.pr} ended with no merge: ${e.message.replace(/ Nothing was merged\.$/, '')}`, wave)
 }
 

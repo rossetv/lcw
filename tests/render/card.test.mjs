@@ -1785,6 +1785,14 @@ test('waves in Ship that wait for the same thing share one lane, with the reason
   assert.match(laneRows(inShip([waits, waits, waits]), 35).join('\n'), /^3 waves .*to merge$/m);
 });
 
+test('a shared lane says waiting to merge only once one of its waves is, and a shipped wave does not show a reason from before it shipped', () => {
+  const waits = { waits: 'the third to finish' };
+  assert.match(lanesOf(inShip([{ ...waits, step: 'final checks' }, { ...waits, step: null }, {}]))[1], /^▸ 2 waves  final checks  /);
+  const old = { status: 'shipped', pr: 41, waits: 'its pull request to open' };
+  assert.doesNotMatch(laneRows(inShip([old])).join('\n'), /its pull request to open/);
+  assert.match(laneRows(inShip([{ ...old, waitsAt: NOW }])).join('\n'), /waits: its pull request to open/);
+});
+
 test('a wave that waits for something else, waits on the person or has an agent at work keeps a lane of its own', () => {
   const names = i => lanesOf(i).filter(l => /^[▾▸]/.test(l)).map(l => l.split('  ')[0].slice(2));
   const waits = { waits: TESTS };
