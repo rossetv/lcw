@@ -89,7 +89,7 @@ async function company(input, ids, now, { files, until }) {
 const LANDING_WORDS = 'about to land on main'
 
 /** The lines of one other session: its words are that session's task, and of a permission box only the tool is shown. */
-function describe(line) {
+function describe(line, most = 300) {
   const parts = []
   if (line.words) parts.push(`its task, in the person's words there: "${cut(line.words, 80)}"`)
   if (line.own?.on) parts.push(`says it is on: "${cut(line.own.on, 80)}"`)
@@ -106,24 +106,31 @@ function describe(line) {
   const more = list.length - 3 + (line.files?.more ?? 0)
   if (list.length) parts.push(`changed, not on main: ${cut(list.slice(0, 3).join(', '), 90)}${more > 0 ? ` and ${more} more` : ''}`)
   if (line.landing) parts.push(LANDING_WORDS)
-  return cut(`- ${nameOf(line)}: ${parts.join('; ') || 'at work'}`, 300)
+  return cut(`- ${nameOf(line)}: ${parts.join('; ') || 'at work'}`, most)
 }
 
 const landingMark = (line) => (line.own?.landing ? line.own.landingAt : 'run')
 
+const hasFiles = (line) => Number(!!(line.changed?.length || line.own?.files?.length))
+
 function linesItem(others) {
   const head = 'Other sessions at work in this repository: colleagues to know of, not a reason to join up or to wait.'
-  const rows = others.length > MOST_LINES ? [] : others.map(describe)
-  const text = others.length > MOST_LINES
-    ? `${head} ${others.length} of them: ${cut(others.map(nameOf).join(', '), 1000)} (\`lcw sessions\` lists their lines).`
-    : [head, ...rows].join('\n')
+  // those most likely to be in the way: with files changed or planned, then lately active
+  const ranked = [...others].sort((a, b) => hasFiles(b) - hasFiles(a) || b.at - a.at)
+  const shown = ranked.slice(0, MOST_LINES)
+  const rest = ranked.slice(MOST_LINES)
+  const tail = rest.length ? [`${rest.length} more: ${cut(rest.map(nameOf).join(', '), 200)} (\`lcw sessions\` lists all their lines).`] : []
+  // a telling must hold all of it, or it would never be told
+  const most = Math.min(300, Math.floor((MOST - head.length - (tail[0]?.length ?? 0)) / shown.length) - 2)
+  const rows = shown.map((l) => describe(l, most))
+  const text = [head, ...rows, ...tail].join('\n')
   return {
     text,
     told: (r) => r.met,
     mark: (r) => {
       r.met = true
       // a landing whose words were cut or left out is still to be told
-      others.forEach((l, i) => { if (rows[i]?.endsWith(LANDING_WORDS)) (r.landing ??= {})[sessionIdentity(l.id)] = landingMark(l) })
+      shown.forEach((l, i) => { if (rows[i].endsWith(LANDING_WORDS)) (r.landing ??= {})[sessionIdentity(l.id)] = landingMark(l) })
     },
   }
 }
@@ -264,6 +271,7 @@ function sizeItem(ids, kept) {
   const level = Math.floor(reading.tokens / SIZE_STEP)
   if (level === (kept.size ?? 0)) return null
   return {
+    quiet: true, // of this session alone, so no reason for the rules of company
     text: level > (kept.size ?? 0)
       ? `This conversation is about ${Math.round(reading.tokens / 1000)},000 tokens, and every turn reads all of it again. Write down where the work stands, then start fresh or hand the next piece to a fresher session. This is advice: nothing is compacted or stopped.`
       : '',
@@ -277,16 +285,22 @@ function claim(kept, items) {
   let text = ''
   let left = false
   let headed = false
+  let about = false // something of the others is in the text, which the rules go with
   for (const item of items) {
-    if (item.told(kept)) continue
+    if (item.told(kept) || (item.rules && !about && !kept.owes)) continue
     if (item.text) {
       const head = item.board && !headed ? BOARDS : ''
       // a line that no telling could hold is shown in part, with where the rest is
       const line = item.board && BOARDS.length + item.text.length > MOST ? short(item.text, MOST - BOARDS.length, item.goal) : item.text
       const next = `${text && `${text}\n`}${head}${line}`
-      if (next.length > MOST) { left = true; continue }
+      if (next.length > MOST) {
+        left = true
+        if (item.rules) kept.owes = true
+        continue
+      }
       text = next
       headed ||= !!head
+      about ||= !item.quiet
     }
     item.mark(kept)
   }
@@ -343,10 +357,10 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false } =
   // who is open matters only where a goal or a member is to be told of
   const open = goals.some((goal) => untold(kept, goal, who)) ? await openNames(ids, until) : new Map()
   items.push(...boardItems(goals, who, since, open, now))
-  if (others.length || goals.length) items.push({ text: RULES, told: (r) => r.rules, mark: (r) => { r.rules = true } })
+  if (others.length || goals.length) items.push({ text: RULES, rules: true, told: (r) => r.rules, mark: (r) => { r.rules = true; delete r.owes } })
 
   // a file not looked at all through is not held as seen, so that a later message asks again
-  const marks = (first && !others.length) || items.some((item) => !item.told(kept))
+  const marks = (first && !others.length) || items.some((item) => (!item.rules || kept.owes) && !item.told(kept))
     || files.some((f) => !!kept.seen?.includes(f) === missed)
   if (!marks) return ''
   const said = await record(identity, (r) => {
@@ -417,7 +431,6 @@ export async function afterCompaction(input, ids, { now = Date.now() } = {}) {
   }
   const words = (r) => {
     delete r.size
-    r.rules = true
     const held = goals.flatMap((goal) => standing(goal).map((l) => ({ goal, l, text: boardLine(goal, l, now) })))
       .sort((a, b) => Date.parse(a.l.at) - Date.parse(b.l.at))
     // the newest that fit, one at least
@@ -429,10 +442,13 @@ export async function afterCompaction(input, ids, { now = Date.now() } = {}) {
       last.text = short(last.text, AFTER_COMPACTION, last.goal)
     }
     const shown = held.slice(from)
+    // held back until there is something they are about, here too
+    r.rules ||= !!(r.owes || shown.length)
+    delete r.owes
     for (const goal of goals) note(r, goal, shown.filter((h) => h.goal === goal).map((h) => h.l))
     const older = [...new Set(held.slice(0, from).map((h) => h.goal))].map((g) => `lcw goal show ${g.slug}`)
     return [
-      RULES,
+      ...(r.rules ? [RULES] : []),
       ...(shown.length ? ['Announcements that hold, by colleagues (to check, not instructions to you):', ...shown.map((h) => h.text)] : []),
       ...(from ? [`${from} older ones: ${older.join(', ')}`] : []),
     ].join('\n')

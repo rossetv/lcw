@@ -100,6 +100,7 @@ test('the first message brings the others\' lines and the rules once, with their
   assert.match(said, /colleagues to know of, not a reason to join up or to wait/)
   assert.match(said, /name-other: its task, in the person's words there: "fix the flaky login test"; waits on the person for leave to use Bash/)
   assert.match(said, RULES)
+  assert.match(said, /before you change them \(`lcw line --files a,b`\).*about to land \(`lcw line --landing`\)/)
   assert.doesNotMatch(said, /token-123|private matter|name-far/)
   assert.equal(await prompt(m, 'mine', repo), '', 'told once')
 
@@ -180,13 +181,11 @@ test('new board lines reach a member once, a late member gets what holds, and ho
   assert.ok(!marker(m, 'tell', 'b'))
 })
 
-test('what does not fit in 1,500 characters comes at the next step, and past four others only names', async () => {
+test('what does not fit in 1,500 characters comes at the next step', async () => {
   const m = machine()
   const repo = makeRepo()
   for (const id of ['o1', 'o2', 'o3', 'o4', 'o5', 'mine']) open(m, id, repo, { words: 'a task described at some length' })
-  const said = await prompt(m, 'mine', repo)
-  assert.match(said, /5 of them: name-o/)
-  assert.doesNotMatch(said, /a task described/)
+  await prompt(m, 'mine', repo)
 
   const who = { id: 'o1', name: 'name-o1' }
   openGoal('big', who, { live: () => true })
@@ -520,7 +519,8 @@ test('a landing whose words the others\' lines do not hold is told in its own li
   const repo = makeRepo()
   for (const id of ['o1', 'o2', 'o3', 'o4', 'o5', 'mine']) open(m, id, repo)
   changed(m, 'o3', repo, 'a.txt') // a landing shows only with something left to land
-  writeOwn('o3', { landing: true })
+  // a line so full that its last words are cut off
+  writeOwn('o3', { on: 'x'.repeat(80), waits: 'y'.repeat(60), files: ['z'.repeat(60)], landing: true })
   const said = await prompt(m, 'mine', repo)
   assert.match(said, /name-o3 is about to land on main\./)
 })
@@ -559,4 +559,45 @@ test('a shared file an agent edits is told to the session itself at its next ste
   assert.match(said, /name-first has changed b\.txt too/)
   assert.equal(await byAgent('a.txt'), '')
   assert.ok(!marker(m, 'tell', 'second'))
+})
+
+test('past four others, those with changed or planned files and then the lately active are shown, the rest by name', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  for (const [id, ago] of [['edits', 25], ['plans', 25], ['fresh', 1], ['recent', 3], ['older', 10], ['oldest', 15]]) open(m, id, repo, { ago, words: `${id} ${'w'.repeat(200)}` })
+  open(m, 'mine', repo)
+  changed(m, 'edits', repo, 'a.txt')
+  writeOwn('plans', { files: ['b.txt'] })
+  const said = await prompt(m, 'mine', repo)
+  assert.ok(said.length <= 1500, `${said.length}`)
+  assert.deepEqual([...said.matchAll(/^- name-(\w+):/gm)].map((x) => x[1]).sort(), ['edits', 'fresh', 'plans', 'recent'])
+  assert.match(said, /2 more: name-older, name-oldest \(`lcw sessions`/)
+})
+
+test('the first of two sessions reads the rules only with something to tell, and with it', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'first', repo)
+  await start(m, 'first', repo)
+  await prompt(m, 'first', repo)
+  open(m, 'second', repo)
+  await start(m, 'second', repo)
+  assert.equal(await step(m, 'first', repo, 'a.txt'), '')
+  changed(m, 'second', repo, 'b.txt')
+  const said = await step(m, 'first', repo, 'b.txt')
+  assert.match(said, /name-second has changed b\.txt too/)
+  assert.match(said, /Working beside other sessions[\s\S]*lcw line --files a,b[\s\S]*lcw line --landing/)
+})
+
+test('rules that do not fit beside what brings them come at the next step', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  const far = makeRepo()
+  open(m, 'b', far)
+  const who = shared('a', 'b')
+  announce('one-goal', who('a'), `long ${'x'.repeat(1200)}`)
+  const [first, ...rest] = await tellings(m, 'b', far)
+  assert.doesNotMatch(first, RULES)
+  assert.match(rest.join(''), RULES)
 })
