@@ -328,7 +328,7 @@ test('a run found wandering is told so, and only then does its card say it was',
   await band.unmount()
 })
 
-test('stuck work is looked at once and told to the orchestrator when no Whip is open', async ($, on) => {
+test('stuck work is looked at once and told to the orchestrator once', async ($, on) => {
   const e = engine(on, { files: LONG, on: marked })
   await start($)
   await e.clock.advance(3 * MIN)
@@ -338,16 +338,8 @@ test('stuck work is looked at once and told to the orchestrator when no Whip is 
   expect(e.did.prompts[0]!.text).toContain('Ship now')
 })
 
-test('with a Whip open, stuck work is recorded and the orchestrator is told nothing', async ($, on) => {
+test('with a Whip open, the orchestrator is still told of its stuck work', async ($, on) => {
   const e = engine(on, { files: { ...LONG, '/lcw/whip.json': WHIP }, on: marked })
-  await start($)
-  await e.clock.advance(3 * MIN)
-  expect(e.calls('stuck').length).toBe(1)
-  expect(e.did.prompts).toEqual([])
-})
-
-test('with a resting Whip, stuck work is told to the orchestrator', async ($, on) => {
-  const e = engine(on, { files: { ...LONG, ...RESTING }, on: marked })
   await start($)
   await e.clock.advance(3 * MIN)
   expect(e.did.prompts.length).toBe(1)

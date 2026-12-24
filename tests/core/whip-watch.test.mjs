@@ -186,18 +186,19 @@ test('waits come last and only when half the agents\' hour or more went on them'
   assert.doesNotMatch(w.part(NOON, { ...bad, waiting: 40 }), /Waits/)
 })
 
-test('a mark that holds wakes the Whip once, stands in the look, and again when raised again', () => {
+test('a mark that holds never wakes the Whip; it brings an idle session into one look, and again when raised anew', () => {
   const w = world()
   const key = `run:staying:Build:${NOON - 4 * HOUR}`
-  const mark = (raised, k = key) => json(`${w.dir}/stuck.json`, { marks: [{ key: k, text: 'This run has been in Build for 4 h.', at: at(raised) }, { key: 'run:gone', text: 'Long over.', at: at(raised) }] })
+  const mark = (raised, ...more) => json(`${w.dir}/stuck.json`, { marks: [...more, { key: 'run:gone', text: 'Long over.', at: at(raised) }] })
   mark(NOON)
-  const trips = () => judge(w.was, w.s, NOON).trips
-  assert.deepEqual(trips().map((t) => t.kind), ['stuck'])
-  assert.deepEqual(trips(), [])
-  w.was.workedAt = NOON
-  assert.match(w.part(NOON), /Stuck or old: "This run has been in Build for 4 h\."$/)
-  mark(NOON + HOUR)
-  assert.equal(trips().length, 1)
+  assert.equal(w.part(NOON), '', 'a mark that no longer holds brings nothing')
+  const holds = (raised) => ({ key, text: 'This run has been in Build for 4 h.', at: at(raised) })
+  mark(NOON, holds(NOON))
+  assert.deepEqual(judge(w.was, w.s, NOON).trips, [])
+  assert.match(w.part(NOON), /Stuck or old \(the session has been told\): "This run has been in Build for 4 h\."$/)
+  assert.equal(w.part(NOON), '')
+  mark(NOON + HOUR, holds(NOON + HOUR))
+  assert.match(w.part(NOON), /Stuck or old/)
 })
 
 test('a point made again and never settled wakes the Whip once, with what answered it', () => {
