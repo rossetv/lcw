@@ -105,7 +105,16 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo `# <#` >/dev/null; [ \"$OS\" = Windows_NT ] && exec node \"$CLAUDE_PLUGIN_ROOT/scripts/hook-limit.mjs\"; for f in \"${LCW_HOME:-$HOME/.lcw}\"/after/*; do [ -s \"$f\" ] && exec node \"$CLAUDE_PLUGIN_ROOT/scripts/hook-limit.mjs\"; done; exit 0\n#> > $null\nnode \"${CLAUDE_PLUGIN_ROOT}/scripts/hook-limit.mjs\""
+            "command": "echo `# <#` >/dev/null; [ \"$OS\" = Windows_NT ] && exec node \"$CLAUDE_PLUGIN_ROOT/scripts/hook-limit.mjs\"; h=\"${LCW_HOME:-$HOME/.lcw}\"; s=$CLAUDE_CODE_SESSION_ID; if [ -n \"$s\" ]; then { [ -s \"$h/after/$s\" ] || [ -s \"$h/tell/$s\" ]; } && exec node \"$CLAUDE_PLUGIN_ROOT/scripts/hook-limit.mjs\"; else for f in \"$h\"/after/*; do [ -s \"$f\" ] && exec node \"$CLAUDE_PLUGIN_ROOT/scripts/hook-limit.mjs\"; done; fi; exit 0\n#> > $null\nnode \"${CLAUDE_PLUGIN_ROOT}/scripts/hook-limit.mjs\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo `# <#` >/dev/null; [ \"$OS\" = Windows_NT ] && exit 0; h=\"${LCW_HOME:-$HOME/.lcw}\"; s=$CLAUDE_CODE_SESSION_ID; [ -n \"$s\" ] && [ -e \"$h/company/$s\" ] && [ ! -s \"$h/after/$s\" ] && [ ! -s \"$h/tell/$s\" ] && exec node \"$CLAUDE_PLUGIN_ROOT/scripts/hook-limit.mjs\"; exit 0\n#> > $null\nexit 0"
           }
         ]
       }

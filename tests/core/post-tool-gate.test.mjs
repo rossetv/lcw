@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { tmp } from './helpers.mjs'
 
 const { hooks } = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../../hooks/hooks.json', import.meta.url)), 'utf8'))
-const command = hooks.PostToolUse[0].hooks[0].command
+const [command, editCommand] = hooks.PostToolUse.map((group) => group.hooks[0].command)
 
 // A plugin root whose hook-limit script records its stdin, and a home to run in.
 function setup() {
@@ -22,7 +22,7 @@ function setup() {
   const env = { PATH: process.env.PATH, HOME: home, LCW_HOME: path.join(home, 'lcw'), CLAUDE_PLUGIN_ROOT: root }
   return { dir, home, env, ran, stubRan: () => (fs.existsSync(ran) ? fs.readFileSync(ran, 'utf8') : null) }
 }
-const sh = (env, input = '{"tool":"x"}') => spawnSync('/bin/sh', ['-c', command], { env, input, encoding: 'utf8' })
+const sh = (env, input = '{"tool":"x"}', cmd = command) => spawnSync('/bin/sh', ['-c', cmd], { env, input, encoding: 'utf8' })
 const silentSkip = (r) => { assert.equal(r.status, 0); assert.equal(r.stdout, ''); assert.equal(r.stderr, '') }
 
 for (const [name, prepare] of [
@@ -67,6 +67,37 @@ test('with LCW_HOME unset the gate looks in $HOME/.lcw', () => {
   fs.writeFileSync(path.join(t.home, '.lcw/after/s1'), '1')
   sh(env, 'fallback')
   assert.equal(t.stubRan(), 'fallback')
+})
+
+function marked(...files) {
+  const t = setup()
+  for (const file of files) {
+    fs.mkdirSync(path.dirname(path.join(t.env.LCW_HOME, file)), { recursive: true })
+    fs.writeFileSync(path.join(t.env.LCW_HOME, file), '1')
+  }
+  return { ...t, env: { ...t.env, CLAUDE_CODE_SESSION_ID: 'me' } }
+}
+const starts = (t, cmd) => { const r = sh(t.env, 'in', cmd); assert.equal(r.status, 0); assert.equal(r.stderr, ''); return t.stubRan() === 'in' }
+
+test('a session that has its id starts the check for its own markers only', () => {
+  assert.equal(starts(marked('after/other', 'tell/other', 'company/me'), command), false)
+  assert.equal(starts(marked('after/me'), command), true)
+  assert.equal(starts(marked('tell/me'), command), true)
+})
+
+test('after an edit the check starts only with company, and never beside the other gate', () => {
+  assert.equal(starts(marked('company/other'), editCommand), false)
+  assert.equal(starts(marked('company/me'), editCommand), true)
+  for (const up of ['after/me', 'tell/me']) assert.equal(starts(marked('company/me', up), editCommand), false, up)
+})
+
+test('without a session id, or on Windows, the gate after an edit starts nothing', () => {
+  const t = marked('company/me')
+  delete t.env.CLAUDE_CODE_SESSION_ID
+  assert.equal(starts(t, editCommand), false)
+  const w = marked('company/me')
+  w.env.OS = 'Windows_NT'
+  assert.equal(starts(w, editCommand), false)
 })
 
 const pwsh = spawnSync('pwsh', ['-NoProfile', '-Command', 'exit 0']).error ? null : 'pwsh'
