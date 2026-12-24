@@ -38,3 +38,12 @@ test('a wave held for its merge keeps its words on its lane and is not counted a
   assert.match(drawn(v, 126), /no final checks/)
   assert.equal(v.sweep.unchecked, 0)
 })
+
+test('a finished sweep still counts the waves with no final checks, and on a short row they give way last', () => {
+  const done = (waves, parked = 0, dropped = 0) => buildView({ state: { id: 'r', name: 'tidy', shape: 'sweep', stage: 'Ship', status: 'finished', sweep: { prs: 'end', round: 1, fixed: 4, parked, dropped, waves } }, now: NOW })
+  const landed = (n, more) => wave(n, { status: 'shipped', ...more })
+  const two = [landed(1, { unchecked: 'none' }), landed(2, { unchecked: 'unfinished' })]
+  assert.match(drawn(done(two, 1, 3), 126), /4 fixed · 1 parked for you, in parked\.md · 3 dropped · 2 with no final checks/)
+  assert.match(drawn(done(two, 1, 3), 72), /4 fixed .*… · 2 with no final checks/)
+  assert.doesNotMatch(drawn(done([landed(1)], 1, 3), 126), /final checks/)
+})
