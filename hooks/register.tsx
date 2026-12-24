@@ -1552,17 +1552,23 @@ const whipCli = ($: EngineInterface, args: string[]) => lcw($, ['whip', ...args]
 
 const mainIdle = () => !S.turnRunning && !S.compacting && !S.carry && !S.owed && !S.pressing
 
-// The session driving a run takes the name lcw gives it, only while idle and over no draft: looked at again after the command.
+// The session's conversation is on disk: one opened and left has none, and is not worth a name.
+async function begun($: EngineInterface) {
+  const path = await look($, 'info', () => $.session.info().then((i) => i.transcriptPath).catch(() => ''))
+  return !!path && await $.fs.exists(path).catch(() => false)
+}
+
+// The session takes the name lcw gives it, run or no run, only while idle and over no draft: looked at again after the command.
 async function nameSelf($: EngineInterface) {
-  const run = S.run
-  if (!run || !['running', 'paused', 'with-you'].includes(run.state.status)) return
   const id = await $.session.id()
-  if (run.state.driver !== id) return
-  const of = `${id} ${run.runDir}`
+  const run = S.run?.state.driver === id && ['running', 'paused', 'with-you'].includes(S.run.state.status) ? S.run : null
+  const of = `${id} ${run?.runDir ?? ''}`
   if (S.naming.of !== of) S.naming = { of, done: false, tries: 0, retryAt: 0 }
   const n = S.naming
   const quiet = async () => mainIdle() && (await draft($)) === ''
-  if (n.done || n.tries >= 3 || await $.clock.now() < n.retryAt || !(await quiet())) return
+  if (n.done || n.tries >= 3 || await $.clock.now() < n.retryAt) return
+  if (!run && !(await begun($))) return
+  if (!(await quiet())) return
   const title = (await lcw($, ['name'], NAME_MS))?.trim()
   if (title === '') { n.done = true; return }
   if (title !== undefined) {

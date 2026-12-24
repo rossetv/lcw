@@ -1,4 +1,4 @@
-// The human name of a session that drives a run, "Shop: Luke": which one it gets, and when it gets none.
+// The human name of a session, "Shop: Luke": which one it gets, and when it gets none.
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -6,7 +6,7 @@ import { sessionFile } from '../../lib/key.mjs'
 import { listRuns } from './runs.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { claudeStarts, processes } from './share.mjs'
-import { home, readJson } from './store.mjs'
+import { home, readJson, writeJson } from './store.mjs'
 import { liveWhip } from './whip.mjs'
 
 // short, from many places, and no two that sound alike
@@ -22,7 +22,9 @@ export const NAMES = [
 ]
 
 export function projectName(root) {
-  const folder = path.basename(String(root))
+  // the home folder's own name is the person's
+  if (path.resolve(String(root)) === os.homedir()) return 'Home'
+  const folder = path.basename(String(root)) || 'Home'
   return folder.length <= 3 ? folder.toUpperCase() : folder.charAt(0).toUpperCase() + folder.slice(1)
 }
 
@@ -30,21 +32,31 @@ const words = (text) => String(text ?? '').toLowerCase().match(/\p{L}+/gu) ?? []
 
 const claudeRecords = () => `${process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`}/sessions`
 
-/** The names of every other open Claude session on this computer, whether or not LCW knows it. */
+/** The names of every other open Claude session on this computer, whether or not LCW knows it, and those just picked for one and not yet on its record. */
 function openNames(myPid) {
   const running = claudeStarts(processes())
   return fs.readdirSync(claudeRecords())
     .map((file) => Number(/^(\d+)\.json$/.exec(file)?.[1]))
     .filter((pid) => pid !== myPid && running.has(pid))
-    .map((pid) => sessionRecord(pid).name)
+    .flatMap((pid) => {
+      const { name, id } = sessionRecord(pid)
+      return [name, (id && readJson(sessionFile(home(), id))?.givenNames?.at(-1)) || '']
+    })
 }
 
-/** The titles the unfinished runs of every repository keep, except the run in `mine`. */
+/** The titles the unfinished runs of every repository keep, except the run in `mine`, if any. */
 function keptElsewhere(mine) {
   const repos = `${home()}/repos`
+  if (!fs.existsSync(repos)) return []
   return fs.readdirSync(repos).flatMap((key) => listRuns(`${repos}/${key}/runs`))
-    .filter(({ dir, state }) => path.resolve(dir) !== path.resolve(mine) && state.status !== 'finished' && state.status !== 'stopped')
+    .filter(({ dir, state }) => (!mine || path.resolve(dir) !== path.resolve(mine)) && state.status !== 'finished' && state.status !== 'stopped')
     .map(({ state }) => state.sessionName)
+}
+
+/** Whether LCW made this title and another open session now goes by its name: one closed for a while may come back to that. */
+function lentOut(title, pid) {
+  const name = NAMES.find((n) => title.endsWith(`: ${n}`))
+  return !!name && openNames(pid).some((other) => other.endsWith(`: ${name}`))
 }
 
 /** Whether an open session has this title, or the name at its end as a word of its own. */
@@ -70,32 +82,40 @@ function underLock(fn) {
 
 /**
  * The title this session is to be renamed to, or '' when there is nothing to do, or anything it needs is missing.
- * `keep(title, note)` writes the title to the run's state and the note to its ledger.
+ * `run` is the run it is bound to, or null, and `root` the folder its project is named after. The session's own file
+ * lists the titles LCW gave it, the newest last; `keep(title, note)` writes the title to the run it drives, if any.
  */
-export function nameSession({ run, sessionId, keep, random = Math.random }) {
+export function nameSession({ run, root, sessionId, keep, random = Math.random }) {
   try {
-    const pid = readJson(sessionFile(home(), sessionId))?.claudePid
+    const file = sessionFile(home(), sessionId)
+    const session = readJson(file)
+    const pid = session?.claudePid
     const record = pid && readJson(`${claudeRecords()}/${pid}.json`)
-    const { state } = run
-    const drives = state.driver === sessionId || (state.driver && readJson(sessionFile(home(), state.driver))?.claudePid === pid)
-    if (!record || !drives) return ''
-    const { name } = sessionRecord(pid)
-    const kept = typeof state.sessionName === 'string' ? state.sessionName : ''
-    if (name && name === kept) return ''
     const whip = liveWhip()
-    if (whip && (whip.session === sessionId || whip.pid === pid)) return ''
-    if (record.nameSource === 'user') {
-      if (name) keep(name, `this session keeps the name it was given: ${name}`)
+    if (!record || (whip && (whip.session === sessionId || whip.pid === pid))) return ''
+    const driver = run?.state.driver
+    const own = driver && (driver === sessionId || readJson(sessionFile(home(), driver))?.claudePid === pid) ? run : null
+    const tell = (title, note) => { if (own && own.state.sessionName !== title) keep(title, `${note} ${title}`) }
+    const { name } = sessionRecord(pid)
+    const given = Array.isArray(session.givenNames) ? session.givenNames : []
+    // Claude Code records LCW's own rename as the person's too: only the titles LCW gave tell the two apart
+    const theirs = record.nameSource === 'user' && !given.includes(name)
+    const kept = given.at(-1) ?? own?.state.sessionName ?? ''
+    if (theirs || (name && name === kept && !lentOut(name, pid))) {
+      if (name) tell(name, 'this session keeps the name it was given:')
       return ''
     }
     return underLock(() => {
       const others = openNames(pid)
-      if (kept && !takenBy(kept, others)) return kept
-      const used = new Set([...others, ...keptElsewhere(run.dir)].flatMap(words))
-      const free = NAMES.filter((n) => !used.has(n.toLowerCase()))
-      if (!free.length) return ''
-      const title = `${projectName(state.repoRoot)}: ${free[Math.floor(random() * free.length)]}`
-      keep(title, `this session is now called ${title}`)
+      let title = name !== kept && kept && !takenBy(kept, others) ? kept : ''
+      if (!title) {
+        const used = new Set([...others, ...keptElsewhere(own?.dir)].flatMap(words))
+        const free = NAMES.filter((n) => !used.has(n.toLowerCase()))
+        if (!free.length) return ''
+        title = `${projectName(own?.state.repoRoot ?? root)}: ${free[Math.floor(random() * free.length)]}`
+      }
+      if (title !== given.at(-1)) writeJson(file, { ...readJson(file), givenNames: [...given.filter((t) => t !== title), title] })
+      tell(title, 'this session is now called')
       return title
     })
   } catch {
