@@ -101,3 +101,50 @@ test('a note that cannot be copied is not removed', () => {
   assert.equal(m.run('strike', file).status, 1)
   assert.equal(fs.existsSync(file), true)
 })
+
+test('striking a note keeps the other notes of its index line, whether it is linked first or second', () => {
+  const m = machine()
+  const file = m.note('one', 'a.md', 'Always ring twice.\n')
+  m.note('one', 'b.md', 'Never knock.\n')
+  m.note('one', 'c.md', 'Never shout.\n')
+  m.note('one', 'MEMORY.md', '- [A](a.md), [C](c.md): two builds\n- [B](b.md) and [A](a.md) - bells\n- [C](c.md), [A](a.md), [B](b.md)\n- [A](a.md), [gone](gone.md)\n')
+  assert.equal(m.run('strike', file).status, 0)
+  assert.equal(fs.readFileSync(`${m.memory('one')}/MEMORY.md`, 'utf8'), '- [C](c.md): two builds\n- [B](b.md) - bells\n- [C](c.md), [B](b.md)\n')
+})
+
+test('a line whose links cannot be cut apart is left whole and reported, and goes once all its notes are struck', () => {
+  const m = machine()
+  const file = m.note('one', 'a.md', 'Always ring twice.\n')
+  const other = m.note('one', 'b.md', 'Never knock.\n')
+  const index = '- [B](b.md) - see also [A](a.md)\n'
+  m.note('one', 'MEMORY.md', index)
+  const r = m.run('strike', file)
+  assert.equal(fs.readFileSync(`${m.memory('one')}/MEMORY.md`, 'utf8'), index)
+  assert.ok(r.stdout.includes('- [B](b.md) - see also [A](a.md)'), r.stdout)
+  m.note('one', 'a.md', 'Always ring twice.\n')
+  assert.equal(m.run('strike', file, other).status, 0)
+  assert.equal(fs.readFileSync(`${m.memory('one')}/MEMORY.md`, 'utf8'), '')
+})
+
+test('a link written with %20, ./ or an anchor is the struck note too', () => {
+  const m = machine()
+  const file = m.note('one', 'my note.md', 'Always ring twice.\n')
+  m.note('one', 'MEMORY.md', '- [A](my%20note.md)\n- [B](./my%20note.md#bells)\n- [C](my note.md#bells)\n- [kept](https://example.com/my%20note.md)\n')
+  assert.equal(m.run('strike', file).status, 0)
+  assert.equal(fs.readFileSync(`${m.memory('one')}/MEMORY.md`, 'utf8'), '- [kept](https://example.com/my%20note.md)\n')
+})
+
+test('a symlinked index stays a link, is written where it points, and its copy is named', () => {
+  const m = machine()
+  const file = m.note('one', 'a.md', 'Always ring twice.\n')
+  const real = `${tmp('dotfiles')}/index.md`
+  fs.writeFileSync(real, '- [A](a.md)\n- other\n')
+  fs.symlinkSync(real, `${m.memory('one')}/MEMORY.md`)
+  const r = m.run('strike', file)
+  assert.equal(r.status, 0, r.stderr)
+  assert.equal(fs.lstatSync(`${m.memory('one')}/MEMORY.md`).isSymbolicLink(), true)
+  assert.equal(fs.readFileSync(real, 'utf8'), '- other\n')
+  const [dated] = fs.readdirSync(`${m.lcw}/backup`)
+  assert.ok(r.stdout.includes(`${m.lcw}/backup/${dated}/one/MEMORY.md`), r.stdout)
+  assert.equal(fs.readFileSync(`${m.lcw}/backup/${dated}/one/MEMORY.md`, 'utf8'), '- [A](a.md)\n- other\n')
+})

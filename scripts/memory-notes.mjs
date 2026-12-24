@@ -69,20 +69,56 @@ function copy(file, to) {
   fs.copyFileSync(file, to, fs.constants.COPYFILE_EXCL)
 }
 
+const LINK = /\[(?:[^[\]]|\[[^[\]]*\])*\]\(([^)]*)\)/g
+// what may stand between two links that can be cut apart
+const BETWEEN = /^\s*(?:[,;&+/·]\s*(?:and\s)?|and\s)\s*$/
+
+// the note a link's target stands for: as written, or without its anchor and %-escapes
+function noteOf(dir, target) {
+  let plain = target.replace(/#.*$/, '')
+  try { plain = decodeURIComponent(plain) } catch {}
+  return [target, plain].map((t) => path.resolve(dir, t)).find(isNote)
+}
+
+/** The line without its links to the struck notes; null when it keeps no other note, undefined when they cannot be cut out. */
+function without(line, dir, struck) {
+  const links = (text) => [...text.matchAll(LINK)].map((m) => ({ from: m.index, to: m.index + m[0].length, note: noteOf(dir, m[1]) }))
+  const before = links(line)
+  if (!before.some((l) => struck.includes(l.note))) return line
+  if (!before.some((l) => l.note && !struck.includes(l.note))) return null
+  for (;;) {
+    const all = links(line)
+    const i = all.findIndex((l) => struck.includes(l.note))
+    if (i < 0) return line
+    const [prev, link, next] = [all[i - 1], all[i], all[i + 1]]
+    if (next && BETWEEN.test(line.slice(link.to, next.from))) line = line.slice(0, link.from) + line.slice(next.from)
+    else if (prev && BETWEEN.test(line.slice(prev.to, link.from))) line = line.slice(0, prev.to) + line.slice(link.to)
+    else return undefined
+  }
+}
+
+function unindex(index, struck, copyAt) {
+  const text = fs.readFileSync(index, 'utf8')
+  const left = []
+  for (const line of text.split('\n')) {
+    const cut = without(line, path.dirname(index), struck)
+    if (cut === undefined) console.log(`left in ${index}, as the struck link cannot be cut out of it: ${line.trim()}`)
+    if (cut !== null) left.push(cut ?? line)
+  }
+  // a symlinked index is written where it points, so that it stays a link
+  if (left.join('\n') !== text) writeAtomic(fs.realpathSync(index), left.join('\n'))
+  console.log(`copy of ${index} at ${copyAt}`)
+}
+
 function strike(lcwHome, files) {
   const dated = path.join(lcwHome, 'backup', `memory-notes-${new Date().toISOString().replace(/[:.]/g, '-')}`)
   const to = (file) => path.join(dated, path.basename(path.dirname(path.dirname(file))), path.basename(file))
   const indexes = [...new Set(files.map((f) => path.join(path.dirname(f), INDEX)))].filter((f) => fs.existsSync(f))
   // every copy is made before anything goes
   for (const file of [...files, ...indexes]) copy(file, to(file))
+  // the lines go first, while every note they link is still there to be told apart
+  for (const index of indexes) unindex(index, files.filter((f) => path.join(path.dirname(f), INDEX) === index), to(index))
   for (const file of files) {
-    const index = path.join(path.dirname(file), INDEX)
-    if (indexes.includes(index)) {
-      const lines = fs.readFileSync(index, 'utf8').split('\n')
-      // the first link of a line is the note it stands for; a later one only points at another
-      const left = lines.filter((line) => /\]\((?:\.\/)?([^)]*)\)/.exec(line)?.[1] !== path.basename(file))
-      if (left.length !== lines.length) writeAtomic(index, left.join('\n'))
-    }
     fs.rmSync(file)
     console.log(`struck ${file}, copy at ${to(file)}`)
   }
