@@ -141,3 +141,14 @@ test('a session that waits with nothing known of what it asks says only that it 
     assert.doesNotMatch(rows.join('\n'), /wants to use/)
   }
 })
+
+test('in a pane of few rows a waiting session is still named', () => {
+  const lines = [
+    line('w', 'Waiting', 'waits', { words: 'a' }),
+    ...[1, 2, 3].map((n) => line(`a${n}`, `Worker ${n}`, 'work', { words: 'b' })),
+    line('q', 'A quiet session', 'quiet'),
+  ]
+  const rows = text(draw(lines, {}, COLS, 9))
+  assert.equal(rows.length, 9)
+  assert.match(rows.join('\n'), /Waits on you\n  Waiting/)
+})
