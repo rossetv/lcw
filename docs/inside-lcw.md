@@ -14,6 +14,8 @@
 
 **A second pull request may follow a Build's first.** It fixes the rare cases the review found, so the first is ready sooner. You can merge the first without waiting.
 
+**The documents change with the work.** Every session, in a run or not, searches your pages and pictures for what its change made false, corrects them, and tells you which.
+
 **You can call it good enough.** Once the main things work, a Build asks whether to ship now or keep going, and carries on until you answer. Ask "are we done yet?" to get the same choice.
 
 ## Fresh eyes
