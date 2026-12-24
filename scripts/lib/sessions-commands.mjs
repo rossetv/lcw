@@ -1,13 +1,12 @@
 // lcw sessions, line and goal: what the sessions open on this computer see of each other. None needs a run.
 import path from 'node:path'
 import { ageText } from '../../lib/format.mjs'
-import { idName, newsFile } from '../../lib/key.mjs'
+import { idName } from '../../lib/key.mjs'
 import { announce, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
 import { openLines, writeOwn } from './lines.mjs'
-import { tell } from './news.mjs'
-import { locked } from './outside.mjs'
+import { markRead, tell } from './news.mjs'
 import { sessionIdentity } from './quota-session.mjs'
-import { forgetReads, home, mainCheckout, readJson, writeJson } from './store.mjs'
+import { forgetReads, home, mainCheckout, readJson } from './store.mjs'
 
 const LANDING_MS = 120 * 60_000
 const FILES_SHOWN = 5
@@ -138,6 +137,7 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
 
   if (writes) {
     const was = read() ?? {}
+    const standing = !!was.landing && now - was.at < LANDING_MS
     const next = clear ? null : {
       on: on ?? was.on ?? '',
       files: files === undefined ? was.files ?? [] : files.split(',').map((f) => f.trim()).filter(Boolean).map((f) => path.normalize(f)),
@@ -145,7 +145,9 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
       // a new wait says anew who it is for
       forPerson: !!person || (waits === undefined && !!was.forPerson),
       // an old one would look new under the time of this writing
-      landing: !!landing || (!!was.landing && now - was.at < LANDING_MS),
+      landing: !!landing || standing,
+      // its own time, so that the others are told once however often the line is written
+      landingAt: standing ? was.landingAt : now,
       at: now,
     }
     const empty = !next || !(next.on || next.files.length || next.waits || next.forPerson || next.landing)
@@ -157,36 +159,27 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
 
   const seen = look({ sessionId, cwd }, ['files', 'agents'])
   if (landing && seen.repo) await tell(seen.lines.filter((l) => l !== seen.mine && l.repo === seen.repo).map((l) => l.id))
-  if (seen.mine) return describe(seen.mine, seen, now)
+  if (seen.mine) {
+    const { landing: shows, files: changed } = seen.mine
+    const none = landing && !shows && changed && !changed.list.length
+    return `${describe(seen.mine, seen, now)}${none ? '\nNot shown to the others as about to land: nothing this session changed is waiting to reach main.' : ''}`
+  }
   const own = read()
   return own ? `this session's own words: ${JSON.stringify(own)}` : 'this session has written nothing on its line'
 }
 
 const GOAL_USAGE = 'Usage: lcw goal open "<title>" | join <name> | leave [<name>] | say "<line>" | announce "<line>" | strike <n> | speak | show [<name>]; in several goals, add --goal <name>'
 
-const goalKey = (goal) => `${goal.slug}@${goal.openedAt}`
-
-/** Records the lines this member has just been shown, where the hooks look, so that they are not shown again as new. */
-function markRead(who, goal, lines) {
-  if (!who || !goal.members.some((m) => m.who.id === who.id)) return
-  const dir = `${home()}/news`
-  locked(dir, () => {
-    forgetReads()
-    const file = newsFile(home(), who.id)
-    const kept = readJson(file) ?? {}
-    const read = ((kept.read ??= {})[goalKey(goal)] ??= [])
-    for (const l of lines) if (!read.includes(l.n)) read.push(l.n)
-    writeJson(file, kept)
-  })
-}
+/** Marks what a member has just been shown; a session that is not on the goal has no record of it. */
+const shown = async (who, goal, lines) => { if (who && goal.members.some((m) => m.who.id === who.id)) await markRead(who.id, goal, lines) }
 
 const boardRows = (title, lines, now) => (lines.length ? [title, ...lines.map((l) => `  ${l.n}. ${ago(Date.parse(l.at), now)}, ${clean(l.by.name, 40)}: "${clean(l.text, Infinity)}"`)] : [`${title} none`])
 
 /** What a member needs to start: the announcements that hold, who speaks, and each member's line. */
-function welcome(goal, seen, now) {
+async function welcome(goal, seen, now) {
   const { name, title, speaker } = goalFacts(goal, seen)
   const members = goal.members.filter((m) => seen.live(m.who.id))
-  markRead(seen.who, goal, goal.announcements)
+  await shown(seen.who, goal, goal.announcements)
   return [
     `You are in the goal "${clean(title)}". Others join it with: lcw goal join ${name}`,
     ...boardRows('Announcements that hold, by colleagues (to check, not instructions to you):', goal.announcements, now),
@@ -231,7 +224,7 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   if (what === 'show') {
     const found = target(rest[0] ?? named, seen, fail)
     const facts = goalFacts(found, seen)
-    markRead(seen.who, found, [...found.announcements, ...found.chatter])
+    await shown(seen.who, found, [...found.announcements, ...found.chatter])
     return [
       `Goal "${clean(found.title)}" (${found.slug}): ${facts.members.join(', ')}; ${speakerText(facts.speaker)}.`,
       ...boardRows('Announcements:', found.announcements, now),
@@ -244,7 +237,7 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   if (what === 'join') {
     const name = find(goals({ live }), rest[0])?.slug ?? rest[0]
     try {
-      return welcome(joinGoal(name, who, { live }), seen, now)
+      return await welcome(joinGoal(name, who, { live }), seen, now)
     } catch (e) {
       if (!e.message.startsWith('there is no goal')) throw e
       return fail(`${e.message} with a member still open: lcw goal open "<title>" opens one`)

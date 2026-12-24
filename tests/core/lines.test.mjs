@@ -223,6 +223,20 @@ test('what a session wrote about itself shows, and expires', () => {
   assert.equal(openLines({ now: NOW + 3 * 60 * MIN })[0].landing, false, 'two hours have passed')
 })
 
+test('a landing seen landed stays over when the session changes a file again', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, { rows: [edit(repo, 'x.txt', 1)] })
+  fs.writeFileSync(`${repo}/x.txt`, 'new\n')
+  writeOwn('s1', { landing: true, at: NOW - 10 * MIN })
+  assert.equal(only({ want: ['files'] }).landing, true)
+  git(repo, 'add', 'x.txt')
+  git(repo, 'commit', '-qm', 'x')
+  assert.equal(only({ want: ['files'] }).landing, false)
+  fs.writeFileSync(`${repo}/x.txt`, 'newer\n')
+  assert.equal(only({ want: ['files'] }).landing, false)
+})
+
 test('a run shows its stage and progress, and waits on a question that holds work up', () => {
   const root = machine()
   const repo = makeRepo()

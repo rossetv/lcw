@@ -32,11 +32,11 @@ const ownFile = (id) => `${home()}/lines/own/${idName(id)}.json`
 const posFile = (id) => `${home()}/lines/pos/${idName(id)}.json`
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
-/** What a session says of itself: { on, files, waits, forPerson, landing, at }. Nothing to say removes it. */
+/** What a session says of itself: { on, files, waits, forPerson, landing, landingAt, at }. Nothing to say removes it. */
 export function writeOwn(id, own) {
   if (!own) return removeFile(ownFile(id))
-  const { on = '', files = [], waits = '', forPerson = false, landing = false, at = Date.now() } = own
-  writeJson(ownFile(id), { on, files, waits, forPerson, landing, at })
+  const { on = '', files = [], waits = '', forPerson = false, landing = false, at = Date.now(), landingAt = at } = own
+  writeJson(ownFile(id), { on, files, waits, forPerson, landing, landingAt: landing ? landingAt : undefined, at })
 }
 
 const oneLine = (text, most = WORDS_MOST) => {
@@ -415,9 +415,11 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
     Object.defineProperty(line, 'changed', { value: left })
   })
   part(() => {
-    const own = s.ids.map((id) => readJson(ownFile(id))).filter(Boolean).sort((a, b) => b.at - a.at)[0]
+    const [id, own] = s.ids.map((id) => [id, readJson(ownFile(id))]).filter(([, o]) => o).sort((a, b) => b[1].at - a[1].at)[0] ?? []
     if (!own) return
     const nothingLeft = line.files && !line.files.list.length
+    // kept, or the next file it changes would bring back a landing that is over; a part-read transcript proves nothing
+    if (nothingLeft && own.landing && !s.kept.partial) writeOwn(id, { ...own, landing: false })
     line.own = {
       ...own,
       forPerson: !!own.forPerson && !(s.kept.personAt > own.at),

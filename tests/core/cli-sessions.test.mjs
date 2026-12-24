@@ -135,6 +135,33 @@ test('a session writes its own words, changes only what it gives, and clears the
   }
 })
 
+test('a landing is told once however often the line is written, and a new one is told again', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo, { edits: ['x.txt'] })
+  open(m, 'near', repo)
+  const mine = as(m, 'mine', repo)
+  const told = async () => (await hookIn(LIMIT_HOOK, { home: m.home, cwd: repo, env: m.env, input: JSON.stringify({ session_id: 'near', cwd: repo, hook_event_name: 'UserPromptSubmit', prompt: 'go on' }) })).out
+
+  await ok(mine, 'line', '--landing')
+  assert.match(await told(), /about to land/)
+  await ok(mine, 'line', 'still merging')
+  await ok(mine, 'line', '--landing')
+  assert.doesNotMatch(await told(), /about to land/)
+  await ok(mine, 'line', '--clear')
+  await ok(mine, 'line', '--landing')
+  assert.match(await told(), /about to land/)
+})
+
+test('about to land with nothing unlanded is written down as such, not refused', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  const out = await ok(as(m, 'mine', repo), 'line', 'the parser', '--landing')
+  assert.match(out, /on: the parser/)
+  assert.match(out, /not shown .*about to land.*nothing/i)
+})
+
 test('members share a goal: a late one gets what holds, is not shown it again, and any member strikes and speaks', async () => {
   const m = machine()
   const repo = makeRepo()
