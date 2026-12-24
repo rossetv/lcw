@@ -2,14 +2,15 @@ import { after, test } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { spawn } from 'node:child_process'
-import { makeRepo, run, tmp, LIMIT_HOOK, START_HOOK } from './helpers.mjs'
+import { execFileSync, spawn } from 'node:child_process'
+import { git, makeRepo, run, tmp, LIMIT_HOOK, START_HOOK } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { contextFile, newsFile, sessionFile } from '../../lib/key.mjs'
 import { announce, joinGoal, openGoal, say } from '../../scripts/lib/goals.mjs'
 import { writeOwn } from '../../scripts/lib/lines.mjs'
-import { tell } from '../../scripts/lib/news.mjs'
+import { begin, tell } from '../../scripts/lib/news.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
+import { sweepNews } from '../../scripts/lib/store.mjs'
 
 const WORDS_HOOK = path.join(path.dirname(START_HOOK), 'hook-words.mjs')
 const RULES = /Working beside other sessions/
@@ -28,7 +29,7 @@ function machine() {
   const root = tmp('news')
   process.env.LCW_HOME = `${root}/lcw`
   process.env.CLAUDE_CONFIG_DIR = `${root}/claude`
-  const env = { CLAUDE_CONFIG_DIR: `${root}/claude`, CLAUDE_CODE_ENTRYPOINT: 'cli', LCW_AUTH_STATUS_JSON: '{}', LCW_REPO_VISIBILITY: 'PRIVATE o/n' }
+  const env = { CLAUDE_CONFIG_DIR: `${root}/claude`, CLAUDE_CODE_ENTRYPOINT: 'cli', LCW_AUTH_STATUS_JSON: '{}', LCW_REPO_VISIBILITY: 'PRIVATE o/n', LCW_LOOK_MS: '60000' }
   return { home: `${root}/lcw`, env }
 }
 
@@ -255,4 +256,167 @@ test('a start sweeps the markers and records of sessions that have ended', async
   for (const file of left) write(file, '{}')
   run(START_HOOK, [], { home: m.home, cwd: repo, env: m.env, input: JSON.stringify({ session_id: 'mine', cwd: repo, source: 'startup' }) })
   assert.deepEqual(left.filter((file) => fs.existsSync(file)), [])
+})
+
+/** git and ps on PATH that note each call with its folder; while `slow` names a folder, git there does not answer. */
+function counted(m) {
+  const bin = tmp('bin')
+  const log = `${bin}/log`
+  const real = (name) => execFileSync('/bin/sh', ['-c', `command -v ${name}`], { encoding: 'utf8' }).trim()
+  for (const name of ['git', 'ps']) {
+    const hang = name === 'git' ? `[ -e ${bin}/slow ] && [ "$PWD" = "$(cat ${bin}/slow)" ] && exec sleep 30\n` : ''
+    fs.writeFileSync(`${bin}/${name}`, `#!/bin/sh\necho "${name} $PWD $*" >> ${log}\n${hang}exec ${real(name)} "$@"\n`, { mode: 0o755 })
+  }
+  m.env.PATH = `${bin}:${process.env.PATH}`
+  return {
+    slow: (folder) => (folder ? fs.writeFileSync(`${bin}/slow`, folder) : fs.rmSync(`${bin}/slow`)),
+    /** The calls of fn, run with these on PATH. */
+    async during(fn) {
+      fs.rmSync(log, { force: true })
+      const path = process.env.PATH
+      process.env.PATH = m.env.PATH
+      try { await fn() } finally { process.env.PATH = path }
+      return fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean) : []
+    },
+  }
+}
+
+function worktree(repo, name) {
+  const tree = `${repo}/.claude/worktrees/${name}`
+  git(repo, 'worktree', 'add', '-q', '-b', name, tree)
+  return tree
+}
+
+const sixty = (tree) => { for (let i = 10; i < 70; i++) fs.writeFileSync(`${tree}/f${i}.txt`, `${i}\n`) }
+
+test('the 60th changed file of another session is told at an edit and at a message', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const theirs = worktree(repo, 'theirs')
+  const tree = worktree(repo, 'mine')
+  sixty(theirs)
+  open(m, 'other', theirs)
+  open(m, 'mine', tree)
+  await start(m, 'mine', tree)
+  await prompt(m, 'mine', tree)
+
+  fs.writeFileSync(`${tree}/f69.txt`, 'mine\n')
+  assert.match(await step(m, 'mine', tree, 'f69.txt'), /name-other has changed f69\.txt too/)
+  sixty(tree) // as a shell command would, so no edit names them
+  const said = await prompt(m, 'mine', tree)
+  let all = said
+  // sixty notices do not fit in one
+  for (let i = 0; i < 15 && marker(m, 'tell', 'mine'); i++) all += await prompt(m, 'mine', tree)
+  assert.match(all, /changed f10\.txt too/)
+  assert.match(all, /changed f68\.txt too/)
+})
+
+test('an edit asks git about that file alone, never about the session\'s own, and lists processes once', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const tree = worktree(repo, 'mine')
+  open(m, 'mine', tree)
+  for (const id of ['o1', 'o2', 'o3']) open(m, id, worktree(repo, id))
+  sixty(tree)
+  await start(m, 'mine', tree)
+
+  const made = await calls.during(() => step(m, 'mine', tree, 'a.txt'))
+  assert.equal(made.filter((l) => l.startsWith('ps ')).length, 1, made.join('\n'))
+  const asked = made.filter((l) => l.startsWith('git '))
+  assert.ok(asked.length <= 1 + 2 * 3, asked.join('\n'))
+  assert.deepEqual(asked.filter((l) => l.startsWith(`git ${tree} `)), [])
+  assert.deepEqual(asked.filter((l) => / (status|log) /.test(l) && !l.endsWith(' -- a.txt')), [])
+})
+
+test('a session alone starts neither ps nor git at a message or a start', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  write(sessionFile(m.home, 'ended'), { claudePid: 2 ** 22 + 12345 })
+  for (const file of [`${m.home}/tell/ended`, `${m.home}/company/mine`]) write(file, '1')
+  const made = await calls.during(async () => {
+    sweepNews(m.home)
+    await begin({ session_id: 'mine', cwd: repo, source: 'startup' }, ['mine'])
+    assert.equal(await prompt(m, 'mine', repo), '')
+  })
+  assert.deepEqual(made, [])
+})
+
+test('old markers are judged by one ps for all of them, and only a Claude Code keeps its own', async () => {
+  const m = machine()
+  const calls = counted(m)
+  write(`${m.home}/claude.mjs`, 'setTimeout(() => {}, 600_000)')
+  const claude = spawn(process.execPath, [`${m.home}/claude.mjs`], { stdio: 'ignore' })
+  const reused = spawn('sleep', ['600'], { stdio: 'ignore' })
+  children.push(claude, reused)
+  const old = new Date(Date.now() - 2 * 86400_000)
+  const left = Object.fromEntries([['claude', claude], ['reused', reused]].map(([id, child]) => {
+    write(sessionFile(m.home, id), { claudePid: child.pid })
+    const files = [`${m.home}/tell/${id}`, newsFile(m.home, id)]
+    for (const file of files) { write(file, '{}'); fs.utimesSync(file, old, old) }
+    return [id, files]
+  }))
+  const made = await calls.during(() => sweepNews(m.home))
+  assert.equal(made.length, 1, made.join('\n'))
+  assert.deepEqual([left.claude.map((f) => fs.existsSync(f)), left.reused.map((f) => fs.existsSync(f))], [[true, true], [false, false]])
+})
+
+test('a lock left behind costs a moment and loses no news, and nothing to tell takes no lock', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'other', repo)
+  open(m, 'mine', repo)
+  await start(m, 'mine', repo)
+  const lock = `${m.home}/news/lock`
+
+  fs.mkdirSync(lock, { recursive: true })
+  const at = Date.now()
+  assert.equal(await prompt(m, 'mine', repo), '')
+  assert.ok(Date.now() - at < 8000, `${Date.now() - at} ms`)
+  fs.rmdirSync(lock)
+  assert.match(await prompt(m, 'mine', repo), /name-other: its task/)
+
+  const stale = new Date(Date.now() - MIN)
+  fs.mkdirSync(lock)
+  fs.utimesSync(lock, stale, stale) // taking the lock would remove it
+  assert.equal(await prompt(m, 'mine', repo), '')
+  assert.ok(fs.existsSync(lock))
+  fs.rmdirSync(lock)
+
+  changed(m, 'mine', repo, 'a.txt')
+  await step(m, 'mine', repo, 'a.txt')
+  changed(m, 'other', repo, 'a.txt')
+  fs.mkdirSync(lock)
+  assert.equal(await step(m, 'mine', repo, 'a.txt'), '')
+  fs.rmdirSync(lock)
+  assert.match(await step(m, 'mine', repo), /name-other has changed a\.txt too/)
+})
+
+test('a look that git does not answer in time says nothing, and a later message tells it', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const theirs = worktree(repo, 'theirs')
+  open(m, 'other', theirs)
+  open(m, 'mine', repo)
+  await start(m, 'mine', repo)
+  await prompt(m, 'mine', repo)
+  changed(m, 'mine', repo, 'a.txt')
+  await step(m, 'mine', repo, 'a.txt') // looked at, and nobody else had it
+  fs.writeFileSync(`${theirs}/a.txt`, 'theirs\n')
+
+  calls.slow(theirs)
+  m.env.LCW_LOOK_MS = '4000'
+  const at = Date.now()
+  await calls.during(async () => {
+    assert.equal(await step(m, 'mine', repo, 'a.txt'), '')
+    assert.equal(await prompt(m, 'mine', repo), '')
+  })
+  assert.ok(Date.now() - at < 20_000, `${Date.now() - at} ms`)
+  calls.slow(null)
+  m.env.LCW_LOOK_MS = '60000'
+  const later = await calls.during(async () => assert.match(await prompt(m, 'mine', repo), /name-other has changed a\.txt too/))
+  assert.ok(later.length)
 })

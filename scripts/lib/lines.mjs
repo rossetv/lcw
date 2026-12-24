@@ -23,6 +23,7 @@ const MOST_FILES = 40
 const WORDS_MOST = 120
 const DAY = 1440 * MIN
 const ASKING_TOOLS = ['AskUserQuestion', 'ExitPlanMode']
+const SOURCE = Symbol('what a line was made from')
 
 /** Whether a line's session did something in the recent past, or has agents at work. */
 export const lately = (line, now) => now - line.at <= LATELY_MS || line.agents > 0
@@ -181,10 +182,23 @@ function boxAsks(waitingFor, transcript, startedAt) {
 // Map.groupBy needs a newer Node than LCW asks for
 const byTree = (files) => files.reduce((map, f) => map.set(f.tree, [...(map.get(f.tree) ?? []), f]), new Map())
 
+let gitBy = Infinity
+const refsSeen = new Map()
+
+/** Runs fn with its git calls ending by `until`; past that they throw, and what they would have said stays unknown. */
+function within(until, fn) {
+  const was = gitBy
+  gitBy = until ?? Infinity
+  refsSeen.clear()
+  try { return fn() } finally { gitBy = was }
+}
+
 const git = (cwd, args, input) => {
+  const left = gitBy - Date.now()
+  if (left <= 0) throw new Error('out of time')
   try {
     return execFileSync('git', ['--no-optional-locks', ...args], {
-      cwd, input, encoding: 'utf8', timeout: 5000, maxBuffer: 1 << 26, stdio: ['pipe', 'pipe', 'ignore'],
+      cwd, input, encoding: 'utf8', timeout: Math.min(5000, Math.ceil(left)), killSignal: 'SIGKILL', maxBuffer: 1 << 26, stdio: ['pipe', 'pipe', 'ignore'],
     })
   } catch (e) {
     if (e.status === 1) return String(e.stdout ?? '') // check-ignore, when nothing is ignored
@@ -193,8 +207,13 @@ const git = (cwd, args, input) => {
 }
 
 /** The main branch's refs this repository has; a merge made on a server shows once fetched. */
-const mainRefs = (repo) => git(repo, ['for-each-ref', '--format=%(refname)', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main',
-  'refs/remotes/origin/master', 'refs/heads/main', 'refs/heads/master']).split('\n').filter(Boolean)
+function mainRefs(repo) {
+  if (!refsSeen.has(repo)) {
+    refsSeen.set(repo, git(repo, ['for-each-ref', '--format=%(refname)', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main',
+      'refs/remotes/origin/master', 'refs/heads/main', 'refs/heads/master']).split('\n').filter(Boolean))
+  }
+  return refsSeen.get(repo)
+}
 
 /** Of the files, each { rel, tree }, those whose present content is nowhere in the main branch's history of that path. */
 function unlanded(repo, files) {
@@ -227,22 +246,25 @@ function unlanded(repo, files) {
   return files.filter((f) => !landed.has(f))
 }
 
-/** What a worktree holds that the main branch may not: uncommitted files, and those of commits it lacks. */
-function changedIn(tree, repo) {
+/** What a worktree holds that the main branch may not: uncommitted files, and those of commits it lacks; `only` asks of one file. */
+function changedIn(tree, repo, only) {
   const refs = mainRefs(repo)
-  const dirty = git(tree, ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all']).split('\0').filter(Boolean).map((l) => l.slice(3))
-  const committed = refs.length ? git(tree, ['log', 'HEAD', '--not', ...refs, '--no-renames', '--format=', '--name-only', '-z']).split('\0').map((l) => l.replace(/^\n+/, '')).filter(Boolean) : []
+  const paths = only ? ['--', only] : []
+  const dirty = git(tree, ['--literal-pathspecs', 'status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', ...paths]).split('\0').filter(Boolean).map((l) => l.slice(3))
+  const log = ['--literal-pathspecs', 'log', 'HEAD', '--not', ...refs, '--no-renames', '--full-history', '--format=', '--name-only', '-z', ...paths]
+  const committed = refs.length && !(only && dirty.length) ? git(tree, log).split('\0').map((l) => l.replace(/^\n+/, '')).filter(Boolean) : []
   return [...new Set([...dirty, ...committed])].map((rel) => ({ rel, tree }))
 }
 
 /** The recorded edits as files of the repository, newest first; those of another one, or ignored, are left out. */
-function editedFiles(edits, repo, cwd, skip) {
+function editedFiles(edits, repo, cwd, skip, only) {
   const files = []
   for (const [file] of Object.entries(edits).sort((a, b) => b[1] - a[1])) {
+    if (only && !file.endsWith(`/${only}`)) continue
     const at = placeOf(path.dirname(file))
     const tree = repo ? at.checkout : cwd
     const rel = path.relative(tree, file)
-    if (at.repo !== repo || rel.startsWith('..') || path.isAbsolute(rel) || rel.startsWith('.claude/worktrees/') || skip.includes(tree)) continue
+    if (at.repo !== repo || rel.startsWith('..') || path.isAbsolute(rel) || rel.startsWith('.claude/worktrees/') || skip.includes(tree) || (only && rel !== only)) continue
     files.push({ rel, tree })
   }
   if (!repo) return files
@@ -253,16 +275,23 @@ function editedFiles(edits, repo, cwd, skip) {
   return files.filter((f) => !ignored.has(`${f.tree}/${f.rel}`))
 }
 
-function filesOf(s, shared) {
+/** The files a session has changed and not landed, `left`, newest edits first; `only` asks of one file. */
+function filesOf(s, shared, only) {
   const { repo, checkout, run } = s
   const worktrees = [run?.state.worktree, ...openWaves(run?.state).map((w) => w.worktree)]
   // a linked worktree nobody else is in holds only this session's work, so git can say all of it
   if (repo && checkout !== repo) worktrees.push(checkout)
   const trees = repo ? [...new Set(worktrees)].filter((t) => t && fs.existsSync(`${t}/.git`) && !shared(t)) : []
-  const all = editedFiles(s.kept.edits, repo, s.cwd, trees)
-  for (const tree of trees) all.push(...changedIn(tree, repo))
+  const all = editedFiles(s.kept.edits, repo, s.cwd, trees, only)
+  for (const tree of trees) all.push(...changedIn(tree, repo, only))
   const left = [...new Set((repo ? unlanded(repo, all) : all).map((f) => f.rel))]
-  return { list: left.slice(0, MOST_FILES), more: Math.max(0, left.length - MOST_FILES), from: trees.length ? 'git' : 'edits' }
+  return { left, from: trees.length ? 'git' : 'edits' }
+}
+
+/** The edits of a session's agents are in transcripts of their own. */
+function readAgents(s, deadline) {
+  if (s.transcript) for (const { file } of agentFiles(s.transcript)) readNew(s.kept, file, false, deadline)
+  save(s)
 }
 
 // ---- the sessions
@@ -283,13 +312,26 @@ function claudeRecords() {
 // claudeAlive runs a command for each pid; which process it is now, the start stamps tell
 const running = (pid) => { try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' } }
 
-/** The live sessions LCW has on record, without listing the machine's processes. */
-function live() {
+/** LCW's records of sessions that name a process, as { id, pid }. */
+function recorded() {
   let names = []
   try { names = fs.readdirSync(`${home()}/sessions`) } catch {}
-  const pids = new Set(names.map((n) => readJson(`${home()}/sessions/${n}`)?.claudePid).filter((pid) => pid > 0 && running(pid)))
+  return names.map((n) => ({ id: n.replace(/\.json$/, ''), pid: readJson(`${home()}/sessions/${n}`)?.claudePid })).filter((r) => r.pid > 0)
+}
+
+/** Whether a recorded session other than the one with these ids may be open, found out without starting a process. */
+export function othersRunning(ids) {
+  const mine = new Set(ids.filter(Boolean).map(idName))
+  const records = recorded()
+  const own = new Set(records.filter((r) => mine.has(r.id)).map((r) => r.pid))
+  return records.some((r) => !own.has(r.pid) && running(r.pid))
+}
+
+/** The live sessions LCW has on record, without listing the machine's processes. */
+function live(until) {
+  const pids = new Set(recorded().map((r) => r.pid).filter(running))
   // only the stamps of these pids are wanted of claudeStarts, which asks for processes
-  return liveSessions(claudeStarts([...pids].map((pid) => ({ pid, command: 'claude' }))))
+  return liveSessions(claudeStarts([...pids].map((pid) => ({ pid, command: 'claude' })), { until }))
 }
 
 /** Claude Code pid -> how many further sessions started from its shell are running. */
@@ -366,9 +408,11 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
   if (shells) line.shells = shells.get(s.pid) ?? 0
   part(() => {
     if (!want.includes('files')) return
-    if (s.transcript) for (const { file } of agentFiles(s.transcript)) readNew(s.kept, file, false, deadline)
-    save(s)
-    line.files = filesOf(s, shared)
+    readAgents(s, deadline)
+    const { left, from } = filesOf(s, shared)
+    line.files = { list: left.slice(0, MOST_FILES), more: Math.max(0, left.length - MOST_FILES), from }
+    // the uncut list, for comparing; not part of what is shown or handed on
+    Object.defineProperty(line, 'changed', { value: left })
   })
   part(() => {
     const own = s.ids.map((id) => readJson(ownFile(id))).filter(Boolean).sort((a, b) => b.at - a.at)[0]
@@ -402,7 +446,7 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
     line.state = busy || lately(line, now) ? 'work' : 'quiet'
     line.since = line.state === 'work' ? changed || line.at : line.at
   }
-  return line
+  return Object.defineProperty(line, SOURCE, { value: { s, now, want, deadline, shared, shells } })
 }
 
 /** Saved positions of sessions that have ended are of no more use, nor, after a day, is what they wrote of themselves. */
@@ -422,11 +466,11 @@ function forget(sessions, listed, now) {
  * A line for each open interactive session: { id, name, repo, checkout, project, state: 'waits'|'work'|'quiet', since,
  * at, words, asks, own, files, agents, shells, run, landing }. repo keeps those of that repository. want names the dear
  * parts to work out ('files', 'agents', 'shells'), each null unless named. budget (ms) is what reading transcripts
- * may take before only their ends are read.
+ * may take before only their ends are read, `until` the time past which nothing more is asked of another program.
  */
-export function openLines({ now = Date.now(), repo, want = [], budget } = {}) {
+export function openLines({ now = Date.now(), repo, want = [], budget, until } = {}) {
   const deadline = budget === undefined ? Infinity : Date.now() + budget
-  const sessions = live()
+  const sessions = live(until)
   const records = claudeRecords()
   const listed = []
   for (const [pid, entry] of sessions) {
@@ -444,8 +488,37 @@ export function openLines({ now = Date.now(), repo, want = [], budget } = {}) {
   const uses = new Map()
   for (const s of listed) if (s.checkout) uses.set(s.checkout, (uses.get(s.checkout) ?? new Set()).add(s.pid))
   const wanted = repo && (placeOf(repo).repo ?? repo)
-  return listed.filter((s) => !wanted || s.repo === wanted).map((s) => {
+  return within(until, () => listed.filter((s) => !wanted || s.repo === wanted).map((s) => {
     const shared = (tree) => [...(uses.get(tree) ?? [])].some((pid) => pid !== s.pid)
     return lineOf(s, { now, want, deadline, shared, shells })
+  }))
+}
+
+/** These lines of openLines with their files worked out too; `files` stays null where there was no time for it. */
+export function withFiles(lines, { until } = {}) {
+  return within(until, () => lines.map((line) => {
+    const { s, want, ...rest } = line[SOURCE]
+    return lineOf(s, { ...rest, want: [...want, 'files'] })
+  }))
+}
+
+/**
+ * Which of these lines' sessions have changed this file (a path from the repository's root) and not landed it:
+ * { holders, missed }, missed those that could not be looked at by `until`. git is asked about this file alone.
+ */
+export function whoHolds(file, { lines, until } = {}) {
+  return within(until, () => {
+    const looks = lines.map((line) => {
+      const { s, shared, deadline } = line[SOURCE]
+      try { readAgents(s, deadline) } catch {}
+      return { line, s, shared, recorded: Object.keys(s.kept.edits).some((f) => f.endsWith(`/${file}`)) }
+    })
+    const holders = []
+    const missed = []
+    // those that recorded an edit of it first, so that time runs out on the less likely
+    for (const { line, s, shared } of looks.sort((a, b) => b.recorded - a.recorded)) {
+      try { if (filesOf(s, shared, file).left.includes(file)) holders.push(line) } catch { missed.push(line) }
+    }
+    return { holders, missed }
   })
 }

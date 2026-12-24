@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { git, makeRepo, tmp } from './helpers.mjs'
-import { lately, openLines, writeOwn } from '../../scripts/lib/lines.mjs'
+import { lately, openLines, whoHolds, writeOwn } from '../../scripts/lib/lines.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
 
 const NOW = Date.parse('2026-01-15T12:00:00Z')
@@ -150,6 +150,20 @@ test('a file whose content reached main by a squash merge is no longer listed', 
   git(repo, 'merge', '-q', '--squash', 'side')
   git(repo, 'commit', '-q', '-m', 'squashed')
   assert.deepEqual(only({ want: ['files'] }).files.list, ['a.txt'])
+})
+
+test('a long list of changed files is cut at 40 and counted, and the rest can still be asked about', () => {
+  machine()
+  const repo = makeRepo()
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  for (let i = 10; i < 70; i++) fs.writeFileSync(`${tree}/f${i}.txt`, `${i}\n`)
+  session('s1', tree)
+  const line = only({ want: ['files'] })
+  assert.deepEqual([line.files.list.length, line.files.more], [40, 20])
+  assert.deepEqual(whoHolds('f69.txt', { lines: [line] }), { holders: [line], missed: [] })
+  assert.deepEqual(whoHolds('a.txt', { lines: [line] }), { holders: [], missed: [] })
+  assert.deepEqual(whoHolds('f69.txt', { lines: [line], until: 0 }), { holders: [], missed: [line] })
 })
 
 test('two sessions in one checkout list only the files each recorded editing', () => {
