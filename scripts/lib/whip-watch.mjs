@@ -558,7 +558,7 @@ export function lookPart(was, s, at, hour, repo, now, first = false) {
     ...outsideLines(was, s, pieces, now),
     `Since the last look: ${n.done} task${n.done === 1 ? '' : 's'} done, ${n.landed} landed, ${n.published} published.`,
     odd.length && `Seen: ${odd.join('; ')}.`,
-    stuck.length && `Stuck or old (the session has been told): ${stuck.join(' ')}`,
+    stuck.length && `Stuck or old (the session is told itself, once it is idle): ${stuck.join(' ')}`,
     hour.active >= 60 && share >= 0.5 && `Waits: its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes)${hour.locked ? `, told ${hour.locked} times that another holds the lock` : ''}${hour.heads?.length ? `. Most often in: ${hour.heads.map(([h, times]) => `${quoted(h, 110)} (${times} times)`).join('; ')}` : ''}.`,
   ].filter(Boolean).join('\n')
 }

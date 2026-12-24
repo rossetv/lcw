@@ -464,6 +464,11 @@ test('finished sweeps name PRs neutrally unless a recorded merge supports more',
     assert.doesNotMatch(text, /draft|open for your review/);
     if (board.startsWith('19-')) assert.match(text, /4 PRs merged/);
   }
+  // Stacked, people merge: once their merges are recorded, the charter is not said to have allowed them.
+  const i = inputsOf('18-finished-merged-as-it-went');
+  const theirs = toPlain(renderCard(buildView({ ...i, state: { ...i.state, sweep: { ...i.state.sweep, prs: 'stacked' } } }), { width: 126 }));
+  assert.match(theirs, /7 PRs merged by people/);
+  assert.doesNotMatch(theirs, /charter allows/);
 });
 
 test('status rows survive missing input', () => {

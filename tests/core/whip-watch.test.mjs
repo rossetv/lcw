@@ -195,7 +195,7 @@ test('a mark that holds never wakes the Whip; it brings an idle session into one
   const holds = (raised) => ({ key, text: 'This run has been in Build for 4 h.', at: at(raised) })
   mark(NOON, holds(NOON))
   assert.deepEqual(judge(w.was, w.s, NOON).trips, [])
-  assert.match(w.part(NOON), /Stuck or old \(the session has been told\): "This run has been in Build for 4 h\."$/)
+  assert.match(w.part(NOON), /Stuck or old \(the session is told itself, once it is idle\): "This run has been in Build for 4 h\."$/)
   assert.equal(w.part(NOON), '')
   mark(NOON + HOUR, holds(NOON + HOUR))
   assert.match(w.part(NOON), /Stuck or old/)
