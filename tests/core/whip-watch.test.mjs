@@ -492,6 +492,9 @@ test('with no run, what is no open question of the session wakes nobody', () => 
     ['a question that is one item of a list', [closed('Looked into:\n- why did it stop?\n- the drawer')]],
     ['a list with no question above it', [closed('Done:\n- the till\n- the drawer')]],
     ['a question it quotes', [closed('Ask the next session: "did it come up?"')]],
+    ['a question it answers itself', [closed('Should I have seen this? Yes, the test was there.')]],
+    ['a question it quotes and goes on from', [closed('The box says "Shall I publish it?" and waits. I recommend a shorter text.')]],
+    ['a question in a table or a listing', [closed('| Page | Shall I keep it? |\n|---|---|\n| Till | yes |\n\n```\nShall I go on?\n```\n\nBoth are done.')]],
     ['text between two steps', [{ ...ask, message: { ...ask.message, stop_reason: 'tool_use' } }]],
     ['an agent\'s own', [{ ...ask, isSidechain: true }]],
     ['at work again', [ask], { status: 'busy' }],
@@ -506,6 +509,19 @@ test('with no run, a question with its choices listed under it is told with them
     assert.match(trips[0]?.text ?? '', /"\*\*Which one do you want\?\*\*.*Red.*Blue"/s, list)
   }
   assert.match(plain([closed('Two things are open.\n\n1. Which colour?\n   - Red\n   - Blue')], 31).trips[0]?.text ?? '', /Which colour\?.*Blue"/s)
+})
+
+test('with no run, a question is told when a recommendation or more is said after it', () => {
+  for (const ask of [
+    '**2. Which one do you keep?** I recommend the red one, since it is newer.',
+    'Which till goes? I\u2019d keep the left one.',
+    '**Which one?**\n- **Red (recommended):** as today\n- **Blue:** new\n\nPress one in the box, or tell me.',
+    '**Which one?**\n\nI recommend the red one.',
+    '**Shall I publish till.js?** "Go" covers the drawer too.',
+    'Want me to clear it? It takes a minute.\n\n```\nrm till.log\n```\n\nThe rest is done.',
+  ]) assert.match(plain([closed(`The till is fixed.\n\n${ask}`)], 31).trips[0]?.text ?? '', /answered for 31m: "\W*(?:2\. )?(?:Which|Shall|Want)/, ask)
+  const two = plain([closed('Shall I publish it? I recommend yes.\n\nThe drawer is next.\n\nShall I paint it? I recommend no.')], 31)
+  assert.match(two.trips[0].text, /: "Shall I paint it\? I recommend no\."/, 'the last one asked')
 })
 
 test('with no run, a question stands when a background job ends after it, and not when somebody writes', () => {
