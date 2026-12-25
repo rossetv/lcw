@@ -220,7 +220,7 @@ test('what a session wrote about itself shows, and expires', () => {
   session('s1', repo, { rows: [said(repo, 'ship the page', 20)] })
   writeOwn('s1', { on: 'the landing page', waits: 'your go-ahead', forPerson: true, landing: true, at: NOW - 10 * MIN })
   let line = only()
-  assert.deepEqual([line.state, line.asks.text, line.own.on, line.landing], ['waits', 'your go-ahead', 'the landing page', true])
+  assert.deepEqual([line.state, line.asks, line.own.waits, line.own.on, line.landing], ['waits', null, 'your go-ahead', 'the landing page', true])
 
   append(transcriptFile('s1'), [said(repo, 'go', 1)])
   line = only()
@@ -249,12 +249,12 @@ test('a run shows its stage and progress, and waits on a question that holds wor
   const runDir = `${root}/lcw/repos/r/runs/one`
   const state = (asks) => ({
     driver: 's1', repoRoot: repo, stage: 'Ship', status: 'running', asks,
-    tasks: [{ id: 'T1', status: 'done' }, { id: 'T2', status: 'todo' }, { id: 'T3', status: 'dropped' }],
+    tasks: [{ id: 'T1', status: 'done' }, { id: 'T2', status: 'todo' }, { id: 'T3', status: 'dropped' }], title: 'The new till',
   })
   write(`${runDir}/state.json`, state([{ n: 1, text: 'Which name?', at: NOW - 7 * MIN }]))
   session('s1', repo, { status: 'busy', lcw: { runDir } })
   let line = only()
-  assert.deepEqual([line.run, line.landing], [{ stage: 'Ship', progress: '1 of 2' }, true])
+  assert.deepEqual([line.run, line.landing], [{ stage: 'Ship', progress: '1 of 2', title: 'The new till' }, true])
   assert.deepEqual([line.state, line.since, line.asks.text], ['waits', NOW - 7 * MIN, 'Which name?'])
   write(`${runDir}/state.json`, state([{ n: 1, text: 'Look when you can', nowait: true, at: NOW }]))
   assert.equal(only().state, 'work')
@@ -301,7 +301,7 @@ test('a menu the person opened does not make a session wait, unless something is
   append(transcriptFile('s1'), [result(repo, 't2')])
 
   writeOwn('s1', { waits: 'your go-ahead', forPerson: true, at: NOW })
-  assert.deepEqual([only().state, only().asks.text], ['waits', 'your go-ahead'])
+  assert.deepEqual([only().state, only().own.waits], ['waits', 'your go-ahead'])
   writeOwn('s1', null)
 
   const runDir = `${root}/lcw/repos/r/runs/one`

@@ -133,7 +133,7 @@ test('an idle one that says something of itself keeps a short row, and a team is
   assert.match(told, /If your goal is theirs: `lcw goal join /)
 })
 
-test('files are named once, and a colleague\'s message asks once about a wait that is not for the person', async () => {
+test('files are named once, and a colleague\'s message asks once about each wait, for the person or not', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'mine', repo)
@@ -150,7 +150,56 @@ test('files are named once, and a colleague\'s message asks once about a wait th
   assert.match(first, /Your line says you wait for "the build": change it if this was it\./)
   assert.doesNotMatch(await prompt(m, 'mine', repo, message), /Your line says you wait/)
   writeOwn('mine', { waits: 'a yes', forPerson: true })
+  assert.match(await prompt(m, 'mine', repo, message), /Your line says you wait on the person for "a yes": change it if that is done\./)
   assert.doesNotMatch(await prompt(m, 'mine', repo, message), /Your line says you wait/)
+})
+
+test('a chatter line of its goal asks a session once about each wait, for the person or not', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  open(m, 'near', repo)
+  const near = { id: 'near', name: 'name-near' }
+  openGoal('the till', { id: 'mine', name: 'name-mine' }, { live: () => true })
+  joinGoal('the-till', near, { live: () => true })
+  await prompt(m, 'mine', repo)
+  const hears = async (text) => {
+    say('the-till', near, text)
+    await tell(['mine'])
+    const told = await step(m, 'mine', repo)
+    assert.match(told, new RegExp(text))
+    return told
+  }
+  for (const [own, asked] of [
+    [{ waits: 'a review', forPerson: true }, /Your line says you wait on the person for "a review": change it if that is done\./],
+    [{ waits: 'the build' }, /Your line says you wait for "the build": change it if this was it\./],
+  ]) {
+    writeOwn('mine', own)
+    assert.match(await hears(`news of ${own.waits}`), asked)
+    assert.doesNotMatch(await hears(`more on ${own.waits}`), /Your line says you wait/)
+  }
+})
+
+test('a run\'s title stands for what a session is on, unless it wrote that itself', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'first', repo, { words: 'Read the notes' })
+  const runDir = `${m.home}/repos/r/runs/one`
+  write(`${runDir}/state.json`, { driver: 'first', repoRoot: repo, stage: 'Build', status: 'running', title: 'the new till', tasks: [], asks: [] })
+  const record = `${m.home}/sessions/first.json`
+  write(record, { ...JSON.parse(fs.readFileSync(record, 'utf8')), runDir })
+  const sessions = `${m.env.CLAUDE_CONFIG_DIR}/sessions`
+  const [claude] = fs.readdirSync(sessions)
+  write(`${sessions}/${claude}`, { ...JSON.parse(fs.readFileSync(`${sessions}/${claude}`, 'utf8')), status: 'busy' })
+  open(m, 'second', repo)
+  const told = await prompt(m, 'second', repo)
+  assert.match(told, /name-first: [^\n]*its run: "the new till"/)
+  assert.doesNotMatch(told, /Read the notes/)
+  writeOwn('first', { on: 'the receipts' })
+  open(m, 'third', repo)
+  const later = await prompt(m, 'third', repo)
+  assert.match(later, /name-first: [^\n]*says it is on: "the receipts"/)
+  assert.doesNotMatch(later, /the new till/)
 })
 
 test('a file another changed and has not landed is told at the edit, once, and an about to land in one line', async () => {
@@ -572,12 +621,16 @@ test('a member working in another repository is told of without the person\'s wo
   busy(open(m, 'near', repo, { words: 'fix the login test' }))
   open(m, 'mine', repo)
   shared('far', 'near', 'mine')
+  const runDir = `${m.home}/repos/r/runs/one`
+  write(`${runDir}/state.json`, { driver: 'far', stage: 'Build', status: 'running', title: 'a private title', tasks: [], asks: [] })
+  const record = `${m.home}/sessions/far.json`
+  write(record, { ...JSON.parse(fs.readFileSync(record, 'utf8')), runDir })
   const told = (await tellings(m, 'mine', repo)).join('\n')
   const after = await hook(WORDS_HOOK, m, 'mine', repo, { source: 'compact' })
   for (const out of [told, after]) {
     assert.match(out, /- name-far: working/)
     assert.match(out, /fix the login test/)
-    assert.doesNotMatch(out, /private matter/)
+    assert.doesNotMatch(out, /private matter|private title/)
   }
 })
 

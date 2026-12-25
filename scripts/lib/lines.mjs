@@ -1032,7 +1032,8 @@ function lineOf(s, context) {
   part(() => {
     if (!s.run) return
     const tasks = workOf(s.run.state).tasks.filter((t) => t.status !== 'dropped')
-    line.run = { stage: s.run.state.stage, progress: tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length}` : null }
+    const { stage, title } = s.run.state
+    line.run = { stage, progress: tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length}` : null, title: title ? oneLine(title) : null }
   })
   part(() => { if (want.includes('agents')) line.agents = s.transcript ? agentsAtWork(s.transcript, startedAt).length : 0 })
   // 'shell' is Claude Code's word for a command left running in the background
@@ -1078,7 +1079,6 @@ function lineOf(s, context) {
   part(() => { ask = holdsWork(s.run) })
   if (boxed) line.asks = box
   if (!line.asks && ask) line.asks = { kind: 'question', text: oneLine(ask.text), tool: null }
-  if (!line.asks && line.own?.forPerson) line.asks = { kind: 'question', text: oneLine(line.own.waits), tool: null }
 
   if (boxed || ask || line.own?.forPerson) {
     line.state = 'waits'

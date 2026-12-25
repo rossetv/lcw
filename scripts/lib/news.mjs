@@ -40,7 +40,7 @@ export const RULES = [
   '- Decide inside your own piece yourself: you know it best.',
   '- What only you and one other session need: a message straight to it, nobody in between and nobody else told. It wakes its reader and costs it a turn, so send what it can act on, once.',
   '- What several on a goal need: its chatter (`lcw goal say "..."`), not the same message to each. A chatter line wakes nobody: a member at work reads it at its next step, an idle one not until something wakes it, so what one of them must act on now goes to that one as a message too.',
-  '- The one who speaks to the person for a goal carries words both ways and helps organise. It is no boss: every member ranks the same and gives no orders.',
+  '- The one who speaks to the person for a goal talks to them for it and helps organise the work. It is no boss and gives no orders: every member ranks the same, and its view counts no more than another\'s.',
   '- `lcw sessions` shows everybody\'s lines.',
   '- On yours, for the person\'s list: `lcw line "<what you are on, in a few words>"`; when you wait, `lcw line --waits "for what"`, with `--person` if for the person.',
   '- On yours, for colleagues: `lcw line --files a,b` before you change them (no one starts on the same), `lcw line --landing` before a merge (no one builds on the old main).',
@@ -133,6 +133,7 @@ function describe(line, now) {
   const bare = state === 'idle' && saysOfItself(line) && !list.length && !own.files?.length && !line.landing
   const parts = [`${STATES[state]} for ${ageText(now - line.since)}`]
   if (own?.on) parts.push(`says it is on: "${brief(own.on, ON_MOST)}"${bare ? '' : ` (said ${ageText(now - own.onAt)} ago)`}`)
+  else if (line.run?.title) parts.push(`its run: "${brief(line.run.title, ON_MOST)}"`)
   else if (line.recap) parts.push(`its recap: "${brief(line.recap.text, ON_MOST)}" (${ageText(now - line.recap.at)} ago)`)
   else if (state === 'idle') { if (!bare) parts.push('has not said what it was on') }
   else if (line.words) parts.push(`the person last wrote there: "${gist(line.words)}"`)
@@ -333,7 +334,7 @@ function catchUp(goal, me, sessions, now, room) {
     const line = by.get(m.who.id)
     if (!line) return `- ${cut(m.who.name ?? 'a session', 40)}`
     // of another repository, neither the person's words nor what may name its files
-    const elsewhere = { ...line, words: null, recap: null, files: null, own: line.own && { ...line.own, files: [] } }
+    const elsewhere = { ...line, words: null, recap: null, files: null, run: line.run && { ...line.run, title: null }, own: line.own && { ...line.own, files: [] } }
     return describe(line.repo && line.repo === repo ? line : elsewhere, now)
   })
   const head = [team(goal, me, open), 'Members:', ...members]
@@ -359,10 +360,12 @@ const untold = (r, goal, who) => !r.read?.[goalKey(goal)] || joinedAfter(goal, w
 
 const typed = (content) => ({ type: 'user', origin: { kind: 'human' }, message: { content } })
 
-/** A colleague's message may be what the session's line still says it waits for: asked once for each wait. */
+/** What the session's line still says it waits for may be over once a colleague is heard from: asked once for each wait. */
 function waitItem(own, kept) {
-  if (!own?.waits || own.forPerson || kept.waitAsked === own.waits) return []
-  const text = `Your line says you wait for "${brief(own.waits, ON_MOST)}": change it if this was it.`
+  if (!own?.waits || kept.waitAsked === own.waits) return []
+  const wait = `"${brief(own.waits, ON_MOST)}"`
+  const text = own.forPerson ? `Your line says you wait on the person for ${wait}: change it if that is done.`
+    : `Your line says you wait for ${wait}: change it if this was it.`
   return [{ text, quiet: true, told: (r) => r.waitAsked === own.waits, mark: (r) => { r.waitAsked = own.waits } }]
 }
 
@@ -558,7 +561,14 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false } =
   if (size) items.push(size)
   if (!open.size && goals.some((goal) => untold(kept, goal, who) || (prompt && goal.speaker?.id !== identity))) await look()
   if (prompt) items.push(...await nudgeItems(input, ids, kept, { goals, open, now }))
-  items.push(...goalItems(goals, who, kept, sessions, now))
+  const chatter = goalItems(goals, who, kept, sessions, now)
+  items.push(...chatter)
+  if (chatter.some((item) => item.chatter && !item.told(kept))) {
+    const { ownOf } = await import('./lines.mjs')
+    const own = ownOf([...ids, identity])
+    // the person's own message has just answered a wait on them
+    if (!(prompt && own?.forPerson && !SENT.test(String(input.prompt ?? '')))) items.push(...waitItem(own, kept))
+  }
   if (others.length || goals.length) items.push({ text: RULES, rules: true, told: (r) => r.rules, mark: (r) => { r.rules = true; delete r.owes } })
 
   // a file not looked at all through is not held as seen, so that a later message asks again

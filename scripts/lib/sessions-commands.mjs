@@ -69,7 +69,8 @@ function describe(line, seen, now) {
   const rows = [`- ${l.name}${line === seen.mine ? ' (this session)' : ''}${project}: ${STATES[l.state]} for ${lasted(now - l.since)}`]
   const add = (text) => rows.push(`    ${text}`)
   // the person's first words say little of a session once it has stopped, or once it says itself what it is on
-  if (!l.own?.on && l.recap) add(`its recap: "${l.recap.text}" (${lasted(now - l.recap.at)} ago)`)
+  if (!l.own?.on && l.run?.title) add(`its run is titled: "${l.run.title}"`)
+  else if (!l.own?.on && l.recap) add(`its recap: "${l.recap.text}" (${lasted(now - l.recap.at)} ago)`)
   else if (!l.own?.on && l.state === 'idle') add('has not said what it was on')
   else if (!l.own?.on && l.words) add(`the person last wrote there: "${l.words}"`)
   const own = l.own && [
@@ -80,11 +81,11 @@ function describe(line, seen, now) {
   ].filter(Boolean)
   if (own?.length) add(own.join('; '))
   if (l.asks?.kind === 'permission') add(`asks leave to use ${l.asks.tool ?? 'a tool'}`)
-  else if (l.asks && !l.own?.forPerson) add('asks the person something')
+  else if (l.asks) add('asks the person something')
   if (some(l.files)) add(`changed, not on main: ${fileText(l.files)}`)
   const doing = [
     l.agents > 0 && `${many(l.agents, 'agent')} at work`,
-    l.shells > 0 && `${many(l.shells, 'shell session')} running`,
+    l.shells > 0 && 'a command is still running',
     l.run && `run: ${l.run.stage}${l.run.progress ? `, ${l.run.progress}` : ''}`,
     l.landing && 'about to land',
   ].filter(Boolean)
@@ -186,7 +187,7 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
   return own ? `this session's own words: ${JSON.stringify(own)}${long}` : 'this session has written nothing on its line'
 }
 
-const GOAL_USAGE = 'Usage: lcw goal open "<title>" | join <name> | leave [<name>] | say "<line>" | strike <n> | speak | show [<name>] [--all]; in several goals, add --goal <name>'
+const GOAL_USAGE = 'Usage: lcw goal open "<title>" | join <name> | leave [<name>] | say [<name>] "<line>" | strike <n> | speak | show [<name>] [--all]; in several goals, add --goal <name>'
 
 /** Marks what a member has just been shown, or told how to read; a session not on the goal has no record of it. */
 const shown = async (who, goal) => { if (who && goal.members.some((m) => m.who.id === who.id)) await markRead(who.id, goal, goal.chatter) }
@@ -208,7 +209,7 @@ async function welcome(goal, seen, now) {
       if (!line) return `- ${seen.nameOf(m.who)}`
       // unasked, so of another repository without the person's words
       const here = line === seen.mine || (!!line.repo && line.repo === seen.repo)
-      return describe(here ? line : { ...line, words: null }, seen, now)
+      return describe(here ? line : { ...line, words: null, run: line.run && { ...line.run, title: null } }, seen, now)
     }),
     ...latest(goal, now),
   ].join('\n')
@@ -287,7 +288,9 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
     }
   }
 
-  const found = target(rest[0] !== undefined && what === 'leave' ? rest[0] : named, seen, fail)
+  // a first argument that names a goal of its own is the goal, not the first word
+  const meant = what === 'say' && named === undefined && rest.length > 1 ? find(goalsOf(who), rest[0]) : undefined
+  const found = meant ?? target(rest[0] !== undefined && what === 'leave' ? rest[0] : named, seen, fail)
   const name = found.slug
   if (what === 'leave') {
     if (!found.members.some((m) => m.who.id === who.id)) return `you are not in the goal ${name}`
@@ -303,8 +306,10 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
     return found.members.some((m) => m.who.id === who.id) ? out : `${out}\n${await welcome(goal, seen, now)}`
   }
 
-  const n = say(name, who, text)
+  const said = meant ? rest.slice(1).join(' ').trim() : text
+  if (!said) fail(GOAL_USAGE)
+  const n = say(name, who, said)
   await others(found, seen)
-  const long = [...text].length > LONG_LINE ? '\nSaved whole; a shorter one reads better.' : ''
+  const long = [...said].length > LONG_LINE ? '\nSaved whole; a shorter one reads better.' : ''
   return `said as line ${n} of ${name}${long}`
 }

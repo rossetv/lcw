@@ -329,6 +329,38 @@ test('members share a goal: a late one gets what was said, is not told it again,
   assert.match(await ok(a, 'goal', 'show'), /: name-a; nobody speaks to the person/)
 })
 
+test('the text of the sessions gives a run\'s title for one that wrote nothing, and names a running command as the list does', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  open(m, 'driver', repo, { words: 'Read the notes' })
+  const runDir = `${m.home}/repos/r/runs/one`
+  write(`${runDir}/state.json`, { driver: 'driver', repoRoot: repo, stage: 'Build', status: 'running', title: 'the new till', tasks: [], asks: [] })
+  const record = `${m.home}/sessions/driver.json`
+  write(record, { ...JSON.parse(fs.readFileSync(record, 'utf8')), runDir })
+  const [claude] = fs.readdirSync(`${m.env.CLAUDE_CONFIG_DIR}/sessions`).map((f) => `${m.env.CLAUDE_CONFIG_DIR}/sessions/${f}`)
+    .filter((f) => JSON.parse(fs.readFileSync(f, 'utf8')).sessionId === 'driver')
+  write(claude, { ...JSON.parse(fs.readFileSync(claude, 'utf8')), status: 'shell' })
+  const text = await ok(as(m, 'mine', repo), 'sessions')
+  assert.match(text, /name-driver[^\n]*\n {4}its run is titled: "the new till"\n/)
+  assert.doesNotMatch(text, /Read the notes/)
+  assert.match(text, /a command is still running; run: Build/)
+})
+
+test('goal say takes a first argument that names a goal of the session as the goal', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  const a = as(m, 'a', repo)
+  await ok(a, 'goal', 'open', 'first')
+  await ok(a, 'goal', 'open', 'second')
+  assert.equal((await ok(a, 'goal', 'say', 'second', 'the api is frozen')).trim(), 'said as line 1 of second')
+  assert.equal((await ok(a, 'goal', 'say', 'first', 'word', '--goal', 'second')).trim(), 'said as line 2 of second')
+  const shown = await ok(a, 'goal', 'show', 'second')
+  assert.match(shown, /: "the api is frozen"/)
+  assert.match(shown, /: "first word"/)
+})
+
 test('a session in several goals says which, and what is not a command or a goal is refused', async () => {
   const m = machine()
   const repo = makeRepo()

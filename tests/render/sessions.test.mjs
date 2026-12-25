@@ -116,10 +116,25 @@ test('a session not known to be closable stands among the idle, with what it hol
     [{ shells: 1 }, '    keep it: a command is still running'],
     [{ run: { stage: 'Build' } }, '    keep it: its run is not finished'],
   ]) {
-    const rows = draw({ lines: [line('a', 'Ada', 'idle', 5, { close: null, ...more })], goals: [] })
-    assert.equal(rows.includes(spread('  ○ Ada', 'idle   5 min')), true)
+    const rows = draw({ lines: [line('a', 'Ada', 'idle', 30, { close: null, ...more })], goals: [] })
+    assert.equal(rows.includes(spread('  ○ Ada', 'idle  30 min')), true)
     assert.equal(rows.find((r) => r.includes('keep it')) ?? null, held)
   }
+})
+
+test('an idle session is told to be kept only once it has been idle for half an hour', () => {
+  const rows = draw({ lines: [line('a', 'Ada', 'idle', 29, { shells: 1 })], goals: [] })
+  assert.equal(rows.includes('    a command is still running'), true)
+  assert.equal(rows.some((r) => r.includes('keep it')), false)
+})
+
+test('a run\'s title comes before the recap and the person\'s words, and after what the session wrote', () => {
+  const run = { stage: 'Build', title: 'The new till' }
+  const more = { run, words: 'Read the notes', recap: { text: 'Fixing the drawer.', at: NOW } }
+  const rows = draw({ lines: [line('a', 'Ada', 'work', 1, more)], goals: [] })
+  assert.equal(rows.includes('    The new till'), true)
+  assert.doesNotMatch(rows.join('\n'), /Read the notes|drawer/)
+  assert.equal(draw({ lines: [line('a', 'Ada', 'work', 1, { ...more, ...on('the receipts') })], goals: [] }).includes('    The new till'), false)
 })
 
 test('an entry says what it wrote, else the words, else that it has not said, and then what stands in its way', () => {
@@ -157,9 +172,11 @@ test('a permission says what it wants to use, and a question it wrote down stand
   const rows = draw({ lines: [
     line('a', 'Ada', 'waits', 1, { asks: { kind: 'permission', tool: 'Bash', text: 'npm publish' } }),
     line('b', 'Bo', 'waits', 1, { own: { waits: 'the key', forPerson: true, at: NOW } }),
+    line('d', 'Di', 'waits', 1, { own: { waits: 'the lock', forPerson: true, at: NOW }, asks: { kind: 'question', text: 'which door?' } }),
     line('c', 'Cy', 'waits', 1),
   ], goals: [] })
-  for (const r of ['    wants to use Bash: npm publish', '    asks: the key', '    waits for your answer']) assert.equal(rows.includes(r), true, r)
+  for (const r of ['    wants to use Bash: npm publish', '    waits for you: the key', '    asks: which door?', '    waits for your answer']) assert.equal(rows.includes(r), true, r)
+  assert.equal(rows.some((r) => r.includes('the lock')), false)
 })
 
 test('a session with agents at work says how many, and a narrow pane drops that before "this tab"', () => {

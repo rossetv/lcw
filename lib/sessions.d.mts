@@ -16,7 +16,7 @@ export interface SessionLine {
   files?: { list: string[]; more: number; from?: string | null } | null
   agents?: number
   shells?: number
-  run?: { stage: string; progress?: string | null } | null
+  run?: { stage: string; progress?: string | null; title?: string | null } | null
   landing?: unknown
   /** Its pull request's number while that is not on the main branch. */
   pr?: number | null
