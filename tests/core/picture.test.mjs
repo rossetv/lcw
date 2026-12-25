@@ -245,6 +245,59 @@ test('the check finds the line that runs over the bottom of its box, and leaves 
   assert.match(r.stdout, /1 to fix:\n  "runs over" runs [\d.]+ px past the bottom of its box/)
 })
 
+/** What the check says of a picture drawn by hand with these parts, and these style rules. */
+function checkDrawn(parts, css = '') {
+  const file = `${tmp('seen')}/a.svg`
+  fs.writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" font-family="sans-serif" font-size="13"><style>${css}</style>${parts}</svg>`)
+  return spawnSync(process.execPath, [TOOL, 'check', file], { encoding: 'utf8' })
+}
+const refused = (r, lines) => {
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.deepEqual(r.stdout.split('\n').filter((line) => line.includes('cannot be seen')), lines.map((line) => `  ${line}`))
+  assert.match(r.stdout, /let the motion add a mark instead/)
+}
+const passed = (r) => {
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.match(r.stdout, /Nothing to fix\./)
+}
+
+test('a text that fades out and in is refused, with the seconds it is gone for, though it is there at rest', { skip: browserless }, () => {
+  // Two that go together share a line, and the one that only dips for a fifth of a second is not missed.
+  refused(checkDrawn('<g class="a"><text x="40" y="40">first</text><text x="40" y="60">second</text></g><text class="b" x="40" y="90">third</text>',
+    '.a{animation:a 4s linear infinite}.b{animation:b 4s linear infinite}@keyframes a{0%,24%{opacity:1}26%,49%{opacity:0}51%,100%{opacity:1}}@keyframes b{0%,75%{opacity:1}77.5%{opacity:.5}80%,100%{opacity:1}}'),
+  ['"first" and "second" cannot be seen from 1 to 2.1 s', '"third" cannot be seen from 3.1 to 3.2 s'])
+})
+
+test('a text that is hidden or faint when nothing plays is refused', { skip: browserless }, () => {
+  refused(checkDrawn('<text x="40" y="30" display="none">gone</text><g opacity="0.5"><text x="40" y="60">faint</text></g><text x="40" y="90"><tspan visibility="hidden">part</tspan> of it</text><defs><text>never drawn</text></defs>'),
+    ['"gone", "faint" and "part of it" cannot be seen at rest'])
+})
+
+test('a text that only the loop brings in is refused for the rest and for the loop', { skip: browserless }, () => {
+  refused(checkDrawn('<text class="a" x="40" y="40">late</text>', '.a{opacity:0;animation:a 2s steps(1,end) infinite}@keyframes a{50%{opacity:1}}'),
+    ['"late" cannot be seen at rest, nor from 0 to 1 s'])
+})
+
+test('a text hidden by a SMIL set or animate is refused, also when another\'s end starts it', { skip: browserless }, () => {
+  refused(checkDrawn(`<text x="40" y="40">set<set attributeName="visibility" to="hidden" begin="1s" end="2s"/></text>
+    <g><animate id="fade" attributeName="opacity" values="1;0;1" dur="2s" begin="1s"/><text x="40" y="70">animated</text></g>
+    <text x="40" y="100">chained<set attributeName="display" to="none" begin="fade.end+1s"/></text>`),
+  ['"set" cannot be seen from 1 to 2 s', '"animated" cannot be seen from 1.1 to 3 s', '"chained" cannot be seen from 4 s to the end of its loop'])
+})
+
+test('marks that come and go, and a text that only moves, are not faults', { skip: browserless }, () => {
+  passed(checkDrawn('<rect class="ring" x="20" y="20" width="100" height="30" fill="none"/><text class="move" x="40" y="40">moves</text><circle r="4"><set attributeName="display" to="none" begin="1s"/><animateMotion path="M0 0h50" dur="2s" repeatCount="indefinite"/></circle>',
+    '.ring{opacity:0;animation:ring 2s linear infinite}@keyframes ring{50%{opacity:1}}.move{animation:move 2s linear infinite}@keyframes move{50%{transform:translate(20px,0)}}'))
+})
+
+test('a picture built by the kit with two stories is not refused for its marks', { skip: browserless }, () => {
+  const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>
+    title('A', 'b'); const from = [24, 140, 200, 60], to = [400, 140, 200, 60]; node(from, { title: 'x' }); node(to, { title: 'y' }); arrow([[224, 170], [400, 170]])
+    story('It works', 'green', [from, [[224, 170], [400, 170]], to]); story('It fails', 'red', [to]); finish(240, 'x')</script></body>`)
+  assert.equal(r.status, 0, r.stderr)
+  passed(spawnSync(process.execPath, [TOOL, 'check', r.file], { encoding: 'utf8' }))
+})
+
 test('a mistake in a page drawn with the kit is told, and no picture is written', { skip: browserless }, () => {
   const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); node([24, 90, 200, 60], { icon: 'nope', title: 'x' })</script></body>`)
   assert.notEqual(r.status, 0)
