@@ -4,7 +4,7 @@ To report a hole, use the [private report form](https://github.com/rossetv/lcw/s
 
 Only the latest version on `main` gets fixes.
 
-LCW runs hooks, scripts and skills on your computer with your permissions. What [LCW on your computer](docs/your-computer.md) lists is expected behaviour. Anything LCW does beyond it is a hole, and so is any of these:
+LCW runs hooks, scripts and skills on your computer with your permissions. What [LCW on your computer](docs/your-computer.md) lists is expected behaviour. These are holes:
 
 - reading or writing outside its own folders and what that page lists
 - leaking the contents of a file, or a credential

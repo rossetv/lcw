@@ -14,12 +14,12 @@ Type this in a spare tab, and leave the tab open:
 
 It watches every other Claude Code session open on the computer, with an LCW run or without one. LCW offers you one when three or more runs are at work, or one looks like a long one, and never starts it unasked. One Whip runs at a time, and a tab that is driving an LCW run cannot be it.
 
-The tab renames itself "The Whip" and clears its conversation before each time it is woken, keeping what you told it. Text you type there and do not send holds it back.
+The tab renames itself "The Whip" and clears its conversation when it is woken, keeping what you told it, unless an agent of its own is out or you have just been talking to it. Text you type there and do not send holds it back.
 
 ## While you are away
 
 - Sessions get its advice as messages. Each checks it, then acts or says why not. The Whip stops nobody, and never edits, merges or approves anything.
-- It also looks for a question you have left unanswered, "merged" or "passing" that git or GitHub does not show, a drift from what you asked, two sessions on the same work, a strained computer and private data on its way out.
+- It also looks for a question you have left unanswered, a session waiting for no good reason or going in circles, "merged" or "passing" that git or GitHub does not show, a drift from what you asked, two sessions on the same work, a strained computer and private data on its way out. Anything odd it digs into until it knows the cause.
 - To call you it shows a box in its tab, with a ring. For your phone, turn on Remote Control in that tab and allow push notifications in `/config`. At night the phone rings only for what cannot wait.
 
 The private data it guards against starts with this computer's name and your git email. Add names, addresses and domains, one a line, to `~/.lcw/whip/private.txt`.
