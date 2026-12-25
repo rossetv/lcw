@@ -91,8 +91,8 @@ const CAPTURES = {
     [{ t: '41% ', c: 'text', b: true }, { t: '▰▰▰▰▰▰▰▰▰▰▰▰', c: 'resourceUsed' }, { t: '▰', c: 'resourceUsed@30/dim' }, { t: '▱▱▱▱▱▱▱▱▱', c: 'dim' }, { t: '|', c: 'text' }, { t: '▱▱▱▱▱▱▱', c: 'dim' }, { t: ' 75%', c: 'mid' }, { t: 'resets in 3d', c: 'dim', r: true }, { t: ' · ', c: 'dim' }, { t: '11% spare', c: 'ok' }, { t: ' ' }, { t: '│', c: 'hairline' }, { t: ' ' }, { t: ' −', c: 'needsYou' }, { t: '37', c: 'text' }],
   ],
   'sessions-pane': [
-    [{ t: '◆ ', c: 'Fable' }, { t: 'Sessions', c: 'Fable', b: true }, { t: '                                              ' }, { t: '4 open', c: 'dim' }],
-    [{ t: '1 waits on you', c: 'needsYou' }, { t: ' · ', c: 'dim' }, { t: '1 working', c: 'ok' }, { t: ' · ', c: 'dim' }, { t: '1 idle', c: 'text' }, { t: ' · ', c: 'dim' }, { t: '1 you can close', c: 'insight' }],
+    [{ t: '◆ ', c: 'Fable' }, { t: 'Sessions', c: 'Fable', b: true }, { t: '                                              ' }, { t: '3 open', c: 'dim' }],
+    [{ t: '1 waits on you', c: 'needsYou' }, { t: ' · ', c: 'dim' }, { t: '1 working', c: 'ok' }, { t: ' · ', c: 'dim' }, { t: '1 idle', c: 'text' }],
     [],
     [{ t: 'Team  ', c: 'dim' }, { t: 'Delivery times', c: 'Fable', b: true }, { t: '                                 ' }, { t: '2 members', c: 'dim' }],
     [{ t: '♛ ', c: 'caution' }, { t: 'Bakery: Ines speaks to you', c: 'dim' }],
@@ -119,10 +119,6 @@ const CAPTURES = {
     [{ t: '  ' }, { t: '○ ', c: 'dim' }, { t: 'Bakery: Otto', c: 'text', b: true }, { t: '                                  ' }, { t: 'idle', c: 'dim' }, { t: '     1 h', c: 'dim' }],
     [{ t: '    ' }, { t: 'trying a faster queue for orders', c: 'text' }],
     [{ t: '    ' }, { t: 'keep it: 2 changed files are not on main', c: 'caution' }],
-    [],
-    [{ t: '✓ ', c: 'insight' }, { t: 'You can close these', c: 'insight', b: true }, { t: '                       ' }, { t: 'no open work found', c: 'dim' }],
-    [],
-    [{ t: '  ' }, { t: 'Bakery, no name', c: 'text', b: true }, { t: '  ' }, { t: 'set up the shop’s fonts', c: 'text' }, { t: '           ' }, { t: 'idle  4 h', c: 'dim' }],
   ],
   'whip-card': [
     [{ t: '╭─', c: 'Fable' }, { t: ' ◆ LCW · The Whip ', c: 'Fable', b: true }, { t: '────────────────────────────────────────', c: 'Fable' }, { t: ' watching 3 sessions ', c: 'dim' }, { t: '─╮', c: 'Fable' }],

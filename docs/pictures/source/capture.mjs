@@ -103,8 +103,6 @@ const lines = [
   }),
   line('maeve', 'Courier: Maeve', 'work', 6, on('showing the chosen time on the driver’s list')),
   line('otto', 'Bakery: Otto', 'idle', 95, { ...on('trying a faster queue for orders'), files: { list: ['queue.js', 'cart.js'], more: 0 } }),
-  // A session nobody named goes by the start of its id.
-  line('5f0c2a91-made-up', '5f0c2a91', 'idle', 260, { project: 'Bakery', close: true, ...on('set up the shop’s fonts') }),
 ]
 const goals = [{
   title: team, speaker: 'Bakery: Ines', chatterFile: '~/.lcw/goals/delivery-times_2026-11-18_11-30-00/chatter.txt',
