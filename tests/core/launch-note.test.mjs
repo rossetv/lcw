@@ -62,6 +62,14 @@ test('a launch of a blind designer names the redesign file, in a run and out of 
   for (const other of ['designer', 'design-polisher']) assert.equal(await note(designer(other)), '', other)
 })
 
+test('a design agent off Opus is sent back to Opus, and one on it is left alone', async () => {
+  for (const name of ['designer', 'design-polisher', 'blind-designer']) {
+    const design = (more) => note({ subagent_type: `lcw:${name}`, prompt: 'Draw it.', effort: 'medium', ...more })
+    for (const model of ['sonnet', 'haiku', 'fable']) assert.match(await design({ model }), /launch it again on Opus, medium/, `${name} on ${model}`)
+    assert.doesNotMatch(await design({ model: 'opus' }), /not on Opus/, name)
+  }
+})
+
 test('a model named with no effort is told the effort the agent will get', async () => {
   assert.match(await note({ subagent_type: 'lcw:probe', model: 'opus', prompt: 'Hunt.' }), /no effort, so the agent gets medium/)
 })

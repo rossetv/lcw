@@ -42,6 +42,7 @@ const REMOTE = 'This launch asks for a cloud agent (isolation "remote"). Unless 
 
 // The types that build. visuals-worker is on Opus by its own file, so it owes no reason for it.
 const BUILDERS = new Set(['worker', 'ui-worker', 'visuals-worker'])
+const DESIGNERS = new Set(['designer', 'design-polisher', 'blind-designer'])
 
 /** What to say about a launch: a cloud agent that may run here, an LCW agent's model and effort, and a file the launch calls for. '' when there is nothing to say. It never refuses one. */
 export function launchNote(input) {
@@ -57,6 +58,9 @@ export function launchNote(input) {
       notes.push(`This worker is on Fable, and Fable never implements: it advises. Stop it and launch the task on ${type === 'visuals-worker' ? 'Opus, medium' : 'Sonnet, medium, or on Opus where models.md gives it one'}.`)
     } else if (BUILDERS.has(type) && own.model !== 'opus' && model === 'opus' && !/why opus:\s*\S/i.test(input.prompt ?? '')) {
       notes.push('This worker is on Opus with no "Why Opus:" line in its brief. What is still open that a better brief would not settle? If nothing, stop it and give the settled task to Sonnet, medium. If something is, let it run and write the reason beside the task in plan.md.')
+    }
+    if (DESIGNERS.has(type) && model !== 'opus') {
+      notes.push('This design agent is not on Opus, and design agents always are: stop it and launch it again on Opus, medium.')
     }
     if (!input.effort && own.effort && model !== own.model) {
       notes.push(`This launch names a model and no effort, so the agent gets ${own.effort}, from its own file. Name both (models.md).`)
