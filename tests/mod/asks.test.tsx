@@ -72,6 +72,21 @@ test("a session's own ask raises the box under its name, and Later holds it only
   await band.unmount()
 })
 
+test('in a low window the session\'s box takes its short form, the question and its buttons without what each means', async ($, on) => {
+  const w = engine(on, asking())
+  await start($)
+  await w.clock.advance(2000)
+  const full = await $.ui.mount(BAND)
+  expect(await full.find({ type: 'Text', text: /like the logo/ })).toBeDefined()
+  await full.unmount()
+  const low = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 8 } })
+  expect(await low.find({ type: 'Text', text: /Which colour\?/ })).toBeDefined()
+  expect(await low.find({ type: 'Text', text: /like the logo/ })).toBeUndefined()
+  await low.press({ key: 'banner:answer:a' })
+  expect(lcwRuns(w.runs)).toEqual([['answer', '1', 'Blue: like the logo', '--pressed', '--own', '--session', 's1']])
+  await low.unmount()
+})
+
 test('a press records the answer for the session and tells it which ask was answered, with what', async ($, on) => {
   const w = engine(on, asking())
   await start($)

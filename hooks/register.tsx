@@ -2286,6 +2286,12 @@ export const register: Register = (on) => {
       // Over a run's card the box is as wide as the card, which takes the whole width.
       const watching = !run && S.whip && !e.props.hasSurvey ? whipRows(S.whipNext?.card, S.whip, cols, await $.clock.now(), room, S.whipHeld) : []
       let drawn = shown && !e.props.hasSurvey ? bannerRows(shown, cols, !!run || watching.length > 0, false, S.clicks) : []
+      // With no run there is no card to make room for, but the window may still be too low for the full box: it takes its tight or short form.
+      if (!run && drawn.length > room) {
+        const wide = watching.length > 0
+        if (shown?.kind === 'approve') drawn = bannerRows(shown, cols, wide, true, S.clicks)
+        else if (shown?.kind === 'question' || (shown?.kind === 'answer' && !!shown.choices)) drawn = bannerRows({ ...shown, choices: undefined, lines: [] }, cols, wide, false, S.clicks)
+      }
       let banner = drawn
       if ((!run && !banner.length && !watching.length) || e.props.hasSurvey) {
         S.holdsCard = !!run
