@@ -37,10 +37,9 @@
   put(`<path d="M${x + 2 * CELL} ${prompt + 9}h${CELL}v14h-${CELL}z" class="t-mid"/>`)
   note(x + 4 * CELL, prompt + 20.2, 'your prompt')
 
-  // The creature takes seven columns. The last five spans count changed lines, which LCW draws only where some are counted;
-  // without them the rows are what it draws at this width.
+  // The creature takes seven columns.
   const PET = 7, status = prompt + 62
-  const rows = CAPTURES['status-rows-speaker'].map((row) => row.slice(0, -5))
+  const rows = CAPTURES['status-rows-speaker']
   terminalRows(x + PET * CELL, status, rows, { cols: COLS - PET })
   mascot(x, status, 5 * CELL)
   during(5.2, 5.8, () => mascot(x, status, 5 * CELL, { face: '--' }))

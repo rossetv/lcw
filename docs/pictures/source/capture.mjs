@@ -87,10 +87,12 @@ const question = bannerFor({
 })
 const boxRoom = bannerRows(question, COLS).length
 
-const status = (more) => renderStatusRows({
+const status = (more, width = COLS) => renderStatusRows({
   model: 'Fable 5.2', effort: 'high', contextPercent: 38, contextWindow: '1M', repo: 'bakery', branch: 'lcw/delivery-time',
   weekUsedPercent: 41, weekElapsedPercent: 46, markPercent: 75, diff: { added: 214, removed: 37 }, ...more,
-}, { width: COLS, now: NOW })
+}, { width, now: NOW })
+// A member's rows count no changed lines: beside the creature's seven columns LCW has no room for both them and the team's name.
+const member = (more) => status({ diff: null, ...more }, COLS - 7)
 const team = 'Delivery times'
 
 const line = (id, name, state, minutes, more = {}) =>
@@ -137,8 +139,8 @@ const captures = {
   'box-short': fittingRows(question, COLS, boxRoom - 1),
   'box-three-rows': fittingRows(question, COLS, 3),
   'status-rows': status(),
-  'status-rows-team': status({ repo: 'courier', branch: 'driver-times', contextPercent: 24, team: { name: team } }),
-  'status-rows-speaker': status({ team: { name: team, speaks: true } }),
+  'status-rows-team': member({ repo: 'courier', branch: 'driver-times', contextPercent: 24, team: { name: team } }),
+  'status-rows-speaker': member({ team: { name: team, speaks: true } }),
   'sessions-pane': sessionsRows({ lines, goals, me: 'ines' }, LIST_COLS, NOW),
   'whip-card': whipRows(watched, whip, WHIP_COLS, NOW),
 }
