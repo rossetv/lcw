@@ -779,6 +779,16 @@ test('goal say names the one thing it saw in a line that belongs elsewhere, and 
     ['the till rounds to two places', ''],
     ['the till is at 0.21.14', ''],
     ['the fix is merged', ''],
+    ['main is red since 3f9c2ab: do not rebase onto it', ''],
+    ['do not bump to 0.21.19 until #95 is merged', 'moved'],
+    ['PR #95 is not merged yet, it holds 0.21.18', 'moved'],
+    ['main has moved to 3f9c2ab', 'moved'],
+    ['main now at 0.21.16', 'moved'],
+    ['main is at 0.21.16', 'moved'],
+    ['main is now at 0.21.16', 'moved'],
+    ['0.21.16 is on main', 'moved'],
+    ['3f9c2ab and 9c2ab3f are on main', 'moved'],
+    ['I will not touch lib/format.mjs: it is yours', 'own'],
     ['it landed 12345678 times in the facade', ''],
     ['I am on the till', 'own'],
     ['Session A here: working on the till', 'own'],
@@ -790,4 +800,10 @@ test('goal say names the one thing it saw in a line that belongs elsewhere, and 
   // a message LCW found and kept needs no nudge to keep one, and the line is still looked at for the rest
   assert.equal(await seen('read it with lcw whip words', '--words', 'tidy the changelog'), '')
   assert.equal(await seen('I am on it, see lcw whip words', '--words', 'tidy the changelog'), 'own')
+
+  for (const [id, name] of [['d', 'Kiln: Ada'], ['e', 'Kiln: Ada Lovelace']]) {
+    open(m, id, repo, { name })
+    await ok(as(m, id, repo), 'goal', 'join', 'till')
+  }
+  assert.match(await seen('for Ada Lovelace: the glaze is dry'), /said to Kiln: Ada Lovelace alone/)
 })

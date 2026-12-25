@@ -292,22 +292,20 @@ const find = (list, name) => {
   return list.find((g) => g.slug === wanted) ?? list.find((g) => g.title.toLowerCase() === wanted)
 }
 
-const MOVED = /\b(?:merged|landed|main is|main moved)\b/i
+const MOVED = /\b(?:merged|landed|main (?:is now at|is at|now at|has moved|moved)|(?:is|are) on main)\b/i
 const VERSION_OR_COMMIT = /\d+\.\d+\.\d+|\b(?=[a-f]*\d)(?=\d*[a-f])[0-9a-f]{7,40}\b/i
 const OWN_STATE = /^(?:I am|I['’]m|I will|I['’]ll|Now on|Working on|Starting|Next for me|Nothing open)\b/i
 
 /** The one member a line is said to, of `names`; '' where it is said to none, or to more than one. */
 function saidTo(text, names) {
   const end = '(?![\\p{L}\\p{N}_])'
-  for (const name of names) {
-    const start = new RegExp(`^(?:(?:for |@)(?:${calledBy(name)})${end}|(?:${calledBy(name)})[:,])`, 'iu').exec(text)?.[0]
-    if (!start) continue
-    const others = names.filter((n) => n !== name).map(calledBy).join('|')
-    // after a colon another's name is what the line is about, not a second one it is said to
-    const second = others && !start.endsWith(':') && new RegExp(`^\\s*(?:(?:[,&]|and )\\s*)?(?:for |@)?(?:${others})${end}`, 'iu').test(text.slice(start.length))
-    return second ? '' : name
-  }
-  return ''
+  // the longest match, as one member's name may begin another's
+  const [name, start] = names.map((n) => [n, new RegExp(`^(?:(?:for |@)(?:${calledBy(n)})${end}|(?:${calledBy(n)})[:,])`, 'iu').exec(text)?.[0] ?? ''])
+    .reduce((best, one) => (one[1].length > best[1].length ? one : best), ['', ''])
+  const others = names.filter((n) => n !== name).map(calledBy).join('|')
+  // after a colon another's name is what the line is about, not a second one it is said to
+  const second = start && others && !start.endsWith(':') && new RegExp(`^\\s*(?:(?:[,&]|and )\\s*)?(?:for |@)?(?:${others})${end}`, 'iu').test(text.slice(start.length))
+  return second ? '' : name
 }
 
 /** What LCW saw in a line that belongs somewhere else, as one sentence; the first that fits, or ''. */
@@ -316,8 +314,8 @@ function nudge(line, { writer, members, kept }) {
   const body = unsigned(line, writer)
   const one = saidTo(body, members)
   if (one) return `It reads as said to ${one} alone, and a chatter line wakes nobody: what they must act on now goes to them as a message too.`
-  if (MOVED.test(line) && VERSION_OR_COMMIT.test(line)) return 'It reports that main moved: LCW tells each member whose open work that touches, with the commit, so a line is needed only for what they cannot see from that.'
-  return OWN_STATE.test(body) ? 'It says what you are on: that belongs on your line (`lcw line "..."`), which replaces itself.' : ''
+  if (MOVED.test(line) && VERSION_OR_COMMIT.test(line)) return 'If it only reports that main moved: LCW tells each member with work not landed, with the commit, so a line is needed only for what they cannot see from that, or for one who waits for it.'
+  return OWN_STATE.test(body) ? 'If it only says what you are on: that belongs on your line (`lcw line "..."`), which replaces itself.' : ''
 }
 
 /** Why a title another open goal has opened nothing: whose that goal is, so that the caller can tell whether it is the same work. */
