@@ -8,7 +8,7 @@ Where the change is to a product that is running for the person, each main thing
 
 ## The text
 
-Load the `lcw:pull-request` skill with the Skill tool and write the pull request as it says, from the brainstorm, the spec and the ledger: What, Why, How and Scope, in that order, each short, What and How each with its picture, then Check, only when a decision is risky or one they might regret, as the skill says. The worker drawing the pictures was launched as the review ended (stages/review.md). Unless the ledger says they are ready, wait for its report; launch one now only if the ledger names none, or the one it names is gone. In a Build, the same holds for the worker putting the documents right (stages/review.md): nothing ships before the ledger says "docs: checked" or "docs: none needed".
+Load the `lcw:pull-request` skill with the Skill tool and write the pull request as it says, from the brainstorm, the spec and the ledger: What, Why, How and Scope, in that order, each short, What and How each with its picture, then Check, only when a decision is risky or one they might regret, as the skill says. The agent drawing the pictures was launched as the review ended (stages/review.md). Unless the ledger says they are ready, wait for its report; launch one now only if the ledger names none, or the one it names is gone. In a Build, the same holds for the worker putting the documents right (stages/review.md): nothing ships before the ledger says "docs: checked" or "docs: none needed".
 
 Save it in a temporary file for `--body-file`, and record the counts for the status bar:
 
