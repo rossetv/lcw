@@ -198,7 +198,7 @@ test('the never buttons write the notice the box is kept off by', () => {
   assert.deepEqual(press({ now: NOW, repoKey: 'repo-1', cleanup }, 'never').notices, { 'cleanup:repo-1': 'never' })
   const updated = { running: '0.2.0', updated: { to: '0.2.0', bullets: ['x'] } }
   assert.deepEqual(press({ now: NOW, update: updated }, 'ok').notices, { 'whatsnew:0.2.0': 'never' })
-  assert.deepEqual(press({ now: NOW, statusLine: { command: 'starship', mine: false } }, 'keep').notices, { statuslineKept: 'never' })
+  assert.deepEqual(press({ now: NOW, notices: { statusline: 'moved' }, statusLine: { command: 'starship', mine: false } }, 'keep').notices, { statuslineKept: 'never' })
   const off = press({ now: NOW, billing: 'payg', spendCommandSet: true, capSet: true, spendFailing: { fails: 3, since: NOW - MIN } }, 'off')
   assert.deepEqual(off.notices, { spend: 'never' })
   assert.deepEqual(argvs(off), ['spend-command off --session s1'])

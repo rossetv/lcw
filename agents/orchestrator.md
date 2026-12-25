@@ -17,6 +17,8 @@ Put a doubt in your report first. Only when a hard one cannot wait, ask the advi
 
 Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
+Other agents of this session share your scratchpad, so keep your temporary files in a folder of your own in it, made with `mktemp -d <scratchpad>/XXXXXX`, and remove it by its full path before you report.
+
 ## Launching the tasks
 
 Record the start, which from a workstream's second milestone on is the commit the one before ended at: `lcw ledger "milestone <n> of <workstream> starts from <commit>"`. Then launch the tasks together: they own separate files. For each, `lcw task <task> running`, then a worker with a plain description, no name and no `isolation`, on the model and effort plan.md gives, both named. A task whose brief hands over a design to build, such as a `to-build.md` or an approved prototype, goes to `lcw:ui-worker`, one that draws a picture for a document to `lcw:visuals-worker` (Opus, medium), and every other to `lcw:worker`. The brief holds:

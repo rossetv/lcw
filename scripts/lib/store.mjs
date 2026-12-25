@@ -39,6 +39,23 @@ export function readText(file) {
   return text
 }
 
+// readdirSync's `recursive` is ignored without an error by Node 18.0 to 18.16
+/** Every name under a folder, as paths from it, level by level and through links to folders. Throws where one cannot be read. */
+export function namesUnder(dir) {
+  const names = []
+  const folders = ['']
+  for (const folder of folders) {
+    for (const entry of fs.readdirSync(path.join(dir, folder), { withFileTypes: true })) {
+      const name = path.join(folder, entry.name)
+      names.push(name)
+      if (entry.isDirectory() || (entry.isSymbolicLink() && leadsToFolder(path.join(dir, name)))) folders.push(name)
+    }
+  }
+  return names
+}
+
+const leadsToFolder = (link) => { try { return fs.statSync(link).isDirectory() } catch { return false } }
+
 export function readJson(file) {
   const text = readText(file)
   try { return text === null ? null : JSON.parse(text) } catch { return null }

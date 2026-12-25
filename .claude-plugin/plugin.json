@@ -6,5 +6,11 @@
     "name": "rossetv"
   },
   "license": "GPL-3.0-only",
+  "engines": {
+    "claude-code": ">=2.1.326"
+  },
+  "network": {
+    "hosts": ["github.com", "api.github.com", "api.anthropic.com"]
+  },
   "types": "./types/index.d.ts"
 }

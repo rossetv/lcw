@@ -10,7 +10,7 @@ Answer the one question in your prompt, in a few lines, with sources: file paths
 
 When your brief names a worktree, the code there is the code in question, not the copy in your working directory.
 
-Change nothing that was there before you: not the repository, not the run's worktree, not the person's settings. Use the shell for commands that only read, such as `git log`. When only trying can answer the question, run a small real test in a new temporary folder and report the command and what it printed. When the test has to sit inside the code, make a throwaway copy first, `git -C <repo or worktree> archive HEAD | tar -x -C <new temporary folder>`, and test there: a test file once landed in the repository itself. Remove the folders you made before you report.
+Change nothing that was there before you: not the repository, not the run's worktree, not the person's settings. Use the shell for commands that only read, such as `git log`. Other agents of this session share your scratchpad, so keep your temporary files in a folder of your own in it, made with `mktemp -d <scratchpad>/XXXXXX`, and remove it by its full path before you report. When only trying can answer the question, run a small real test there and report the command and what it printed. When the test has to sit inside the code, make a throwaway copy first, `git -C <repo or worktree> archive HEAD | tar -x -C <a new folder in yours>`, and test there: a test file once landed in the repository itself.
 
 Open pages in a headless browser, so that none pops up on the person's screen, unless your brief says to use theirs. Try no prompt on the person's paid API keys, since each call costs them money: report that it needs a fresh agent to stand in for the model.
 

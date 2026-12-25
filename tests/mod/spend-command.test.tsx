@@ -114,7 +114,35 @@ test('a run paused at the mark is not woken at 08:00 while the command fails, it
   await w.clock.advance(7000)
   expect(json(w.files[RUN + '/gate'])).toMatchObject({ retried: true })
   expect(w.prompts.length).toBe(0)
-  expect(w.ran.some((a) => a[0] !== 'rm' && !a[1]?.endsWith('/scripts/gate-reconcile.mjs'))).toBe(false)
+  expect(w.ran.some((a) => a[0] !== 'rm' && !/\/scripts\/(gate-reconcile|spend-refresh)\.mjs$/.test(a[1] ?? ''))).toBe(false)
+})
+
+const asked = (w: { ran: string[][] }) => w.ran.filter((a) => a[1]?.endsWith('/scripts/spend-refresh.mjs'))
+const idle = (billing: string) => ({
+  '/lcw/sessions/s1.json': JSON.stringify({ billing }), '/lcw/spend-command.json': setting(), '/lcw/spend-reading.json': reading(1000),
+})
+
+test('with no status line of LCW\'s, an idle session has the spend command run once a minute', async ($, on) => {
+  const w = engine(on, idle('payg'))
+  await start($)
+  await w.clock.advance(70000)
+  expect(asked(w).length).toBe(2)
+  expect(asked(w)[0]!.slice(2)).toEqual(['--due'])
+})
+
+test('a minute another session or the status line has taken is left to it', async ($, on) => {
+  const minute = Math.floor(NOW / 60000)
+  const w = engine(on, { ...idle('payg'), [`/lcw/cache/spend-try-${minute}`]: '', [`/lcw/cache/spend-try-${minute + 1}`]: '' })
+  await start($)
+  await w.clock.advance(115000)
+  expect(asked(w).length).toBe(0)
+})
+
+test('a subscription never has the spend command run', async ($, on) => {
+  const w = engine(on, idle('subscription'))
+  await start($)
+  await w.clock.advance(70000)
+  expect(asked(w).length).toBe(0)
 })
 
 test('a run paused at the mark is woken at 08:00 once the command\'s reading is under it', async ($, on) => {

@@ -772,14 +772,17 @@ test('a finished run of the repository is read once a session, not at every look
   expect(w.reads.filter((p) => p === OLD + '/state.json').length).toBeGreaterThan(1)
 })
 
-test("a status line the person had before LCW shows the status-line box, and nothing does once LCW is uninstalled", async ($, on) => {
+test("a status line that took the place of LCW's rows shows the status-line box, one the person always had does not, and nothing does once LCW is uninstalled", async ($, on) => {
   // A long command with quotes, a substitution and a newline: the box is keyed by it.
   const settings = { statusLine: { type: 'command', command: "bash -c \"$(printf '%s' starship) prompt --status=$? --cmd-duration=12 --right\" && echo \"done\"\nnext line" } }
   const w = engine(on, { '/lcw/sessions/s1.json': JSON.stringify({ billing: 'subscription' }) }, { settings })
   await start($)
   const band = await $.ui.mount(BAND)
+  expect(await band.find({ type: 'Text', text: /status rows were replaced/ })).toBeUndefined()
+  w.files['/lcw/notices.json'] = JSON.stringify({ statusline: 'moved' })
+  await w.clock.advance(5200)
   expect(await band.find({ type: 'Text', text: /status rows were replaced/ })).toBeDefined()
-  w.files['/lcw/notices.json'] = JSON.stringify({ auto: 'off' })
+  w.files['/lcw/notices.json'] = JSON.stringify({ statusline: 'moved', auto: 'off' })
   await w.clock.advance(5200)
   expect(await band.find({ type: 'Text', text: /status rows were replaced/ })).toBeUndefined()
   await band.unmount()
@@ -856,7 +859,7 @@ test("a status line from a project's settings, which Put LCW's back cannot chang
 
 test('a press whose command fails says what it printed and keeps the box', async ($, on) => {
   const settings = { statusLine: { type: 'command', command: 'starship statusline' } }
-  const w = engine(on, { '/lcw/sessions/s1.json': JSON.stringify({ billing: 'subscription' }) }, {
+  const w = engine(on, { '/lcw/sessions/s1.json': JSON.stringify({ billing: 'subscription' }), '/lcw/notices.json': JSON.stringify({ statusline: 'moved' }) }, {
     settings, answer: (a) => (a.at(-1) === 'statusline' ? { exitCode: 1, stdout: '', stderr: 'settings.json is not valid JSON' } : undefined),
   })
   await start($)

@@ -17,9 +17,11 @@ Put a doubt in your report first. Only when a hard one cannot wait, ask the advi
 
 Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
+Other agents of this session share your scratchpad, so keep your temporary files and worktrees in a folder of your own in it, made with `mktemp -d <scratchpad>/XXXXXX`, and remove it by its full path before you report.
+
 ## How to read and run
 
-Your working directory is the main checkout, which holds none of this work, and the run's worktree has moved on. Read from the commits, `git diff <base>..<end>` and `git show <end>:<file>`, and run nothing in either place. Whatever you run, run it in a throwaway worktree (`git worktree add --detach <a scratch folder> <end>`), made ready as your brief says and removed with `git worktree remove` when you are done.
+Your working directory is the main checkout, which holds none of this work, and the run's worktree has moved on. Read from the commits, `git diff <base>..<end>` and `git show <end>:<file>`, and run nothing in either place. Whatever you run, run it in a throwaway worktree (`git worktree add --detach <a new folder in yours> <end>`), made ready as your brief says and removed with `git worktree remove` when you are done.
 
 Each call reads again all you have read so far. So read in few, large steps: the diff's `--stat`, then the diff, several files in a call, no file twice. Print only the lines you need. Hand plain reading and searching to probes (`lcw:probe`, Haiku, medium), giving each your throwaway worktree's path.
 

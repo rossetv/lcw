@@ -24,6 +24,7 @@ const BUDGET_MS = 150 // of reading transcripts at a hook; past it only their en
 const SIZE_STEP = 200_000
 const EDITS = ['Edit', 'Write', 'NotebookEdit']
 const MOST_LINES = 4
+const KNOWN_MOST = 50 // of the sessions a session is noted as told of
 const MOVE_TRIES = 3 // messages at which git may give no answer about one commit of main
 const EDIT_MS = 1000 // the longest the others are looked at after an edit or a step
 const MESSAGE_MS = 2000
@@ -175,6 +176,34 @@ const saysOfItself = (line) => !!(line.own?.on || line.own?.waits)
 // one whose files could not be looked at may hold something
 const holdsNothing = (line) => line.state === 'idle' && line.files?.list.length === 0 && !line.own?.files?.length && !line.landing && !saysOfItself(line)
 
+// those most likely to be in the way: at work or with files changed or planned, then lately active
+const busy = (l) => Number(l.state !== 'idle' || !!hasFiles(l))
+const inTheWay = (lines) => [...lines].sort((a, b) => busy(b) - busy(a) || hasFiles(b) - hasFiles(a) || b.at - a.at)
+
+// a telling must hold all of it, or it would never be told: rows that do not fit are named instead
+function rowsThatFit(top, ranked, tail, now) {
+  const rows = []
+  for (const line of ranked.slice(0, MOST_LINES)) {
+    const row = describe(line, now)
+    if ([...top, ...rows, row, ...tail(ranked.slice(rows.length + 1))].join('\n').length > MOST) break
+    rows.push(row)
+  }
+  return rows
+}
+
+const more = (rest) => (rest.length ? [`${rest.length} more: ${listed(rest.map(nameOf), 200)} (\`lcw sessions\` lists all their lines).`] : [])
+
+/** Notes the sessions this one has been told of, the newest ones kept, and never fewer than were just named. */
+function noteKnown(r, who) {
+  const all = [...(r.known ?? []).filter((id) => !who.includes(id)), ...who]
+  r.known = all.slice(-Math.max(KNOWN_MOST, who.length))
+}
+
+/** A row that says a session is about to land stands for the line that would say so. */
+function noteLandings(r, lines) {
+  for (const l of lines) if (l.landing) (r.landing ??= {})[sessionIdentity(l.id)] = landingMark(l)
+}
+
 /** A goal in one line: who is on it and who speaks for them. `open` gives the open sessions' names. */
 function team(goal, me, open) {
   const live = (s) => s.id === me || open.has(s.id)
@@ -199,26 +228,34 @@ function linesItem(others, { teams, me, open, now }) {
   if (top.length < teams.length) top.push(`${teams.length - top.length} more goals: \`lcw sessions\` lists them.`)
   top.push(head)
   const still = others.filter(holdsNothing)
-  // those most likely to be in the way: at work or with files changed or planned, then lately active
-  const busy = (l) => Number(l.state !== 'idle' || !!hasFiles(l))
-  const ranked = others.filter((l) => !holdsNothing(l)).sort((a, b) => busy(b) - busy(a) || hasFiles(b) - hasFiles(a) || b.at - a.at)
-  const tail = (rest) => [
-    ...(rest.length ? [`${rest.length} more: ${listed(rest.map(nameOf), 200)} (\`lcw sessions\` lists all their lines).`] : []),
-    ...(still.length ? [`Idle, holding nothing: ${listed(still.map(nameOf), 200)}.`] : []),
-  ]
-  // a telling must hold all of it, or it would never be told: rows that do not fit are named instead
-  const rows = []
-  for (const line of ranked.slice(0, MOST_LINES)) {
-    const row = describe(line, now)
-    if ([...top, ...rows, row, ...tail(ranked.slice(rows.length + 1))].join('\n').length > MOST) break
-    rows.push(row)
-  }
+  const ranked = inTheWay(others.filter((l) => !holdsNothing(l)))
+  const tail = (rest) => [...more(rest), ...(still.length ? [`Idle, holding nothing: ${listed(still.map(nameOf), 200)}.`] : [])]
+  const rows = rowsThatFit(top, ranked, tail, now)
   return {
     text: [...top, ...rows, ...tail(ranked.slice(rows.length))].join('\n'),
     told: (r) => r.met,
     mark: (r) => {
       r.met = true
-      for (const l of ranked.slice(0, rows.length)) if (l.landing) (r.landing ??= {})[sessionIdentity(l.id)] = landingMark(l)
+      // one only counted as idle is still to be told of, once it says or holds something
+      noteKnown(r, ranked.map((l) => sessionIdentity(l.id)))
+      noteLandings(r, ranked.slice(0, rows.length))
+    },
+  }
+}
+
+/** Those of `others` not told of before that now say what they are on or hold a file; null where there are none. */
+function laterItem(others, known, now) {
+  const ranked = inTheWay(others.filter((l) => (saysOfItself(l) || hasFiles(l)) && !known?.includes(sessionIdentity(l.id))))
+  if (!ranked.length) return null
+  const who = ranked.map((l) => sessionIdentity(l.id))
+  const top = ['Since then at work in this repository too: colleagues to know of, not a reason to join up or to wait.']
+  const rows = rowsThatFit(top, ranked, more, now)
+  return {
+    text: [...top, ...rows, ...more(ranked.slice(rows.length))].join('\n'),
+    told: (r) => who.every((id) => r.known?.includes(id)),
+    mark: (r) => {
+      noteKnown(r, who)
+      noteLandings(r, ranked.slice(0, rows.length))
     },
   }
 }
@@ -682,6 +719,9 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false, ru
     const teams = allGoals({ live: (id) => id === identity || open.has(id) })
       .filter((g) => g.members.some((m) => colleagues.has(m.who.id)) && (!g.members.some((m) => m.who.id === identity) || kept.read?.[goalKey(g)]))
     items.push(linesItem(others, { teams, me: identity, open, now }))
+  } else if (prompt) {
+    const later = laterItem(others, kept.known, now)
+    if (later) items.push(later)
   }
   const shared = sharedItems(files, others, has, unknown)
   items.push(...shared)
@@ -761,6 +801,7 @@ export async function begin(input, ids, { now = Date.now() } = {}) {
   if (there(newsFile(home(), identity))) {
     await record(identity, (r) => {
       delete r.met
+      delete r.known
       if (input.source === 'clear') for (const key of Object.keys(r)) delete r[key]
     })
   }
