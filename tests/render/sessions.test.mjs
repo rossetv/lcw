@@ -285,6 +285,14 @@ test('a shorter pane gives up the chatter, then gaps, then the last rows of idle
   assert.deepEqual(gone(18), ['    #63 is not merged yet', ...latest, poster, keep])
 })
 
+test("the path of a team's whole chatter stands under its latest lines, cut from the left so that the file's name stays", () => {
+  const goals = [{ ...TEAM, chatterFile: '~/.lcw/goals/fitting-the-shop.chatter.txt' }]
+  const under = (cols) => { const rows = draw({ goals, cols }); return rows[rows.findIndex((r) => r.includes('#28 is merged: the')) + 1] }
+  assert.equal(under(62), '    All of it: ~/.lcw/goals/fitting-the-shop.chatter.txt')
+  assert.equal(under(46), '    All of it: …s/fitting-the-shop.chatter.txt')
+  assert.equal(draw({ goals, max: 32 }).some((r) => /All of it/.test(r)), false, 'it goes with the lines it stands under')
+})
+
 test('at 24 rows each of six on one team is named under the right heading', () => {
   const rows = draw({ cols: 80, max: 24 })
   for (const name of ['Pia', 'Ada', 'Wen']) assert.match(section(rows, 'Team', 'On their own'), new RegExp(`[⚑●] ${name}\\b`))

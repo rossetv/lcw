@@ -333,6 +333,10 @@ test('members share a goal: a late one gets what was said, is not told it again,
   const file = /^All of it: (.+)$/m.exec(joined)[1]
   assert.match(fs.readFileSync(file, 'utf8'), /line 2  name-a  \(struck [^)]* by name-a\)\n    struck soon/)
   assert.ok((await ok(a, 'sessions')).includes(`; all of it: ${file}`))
+  const inPane = async () => JSON.parse(await ok(a, 'sessions', '--pane')).goals[0].chatterFile
+  assert.equal(await inPane(), file)
+  fs.rmSync(file)
+  assert.equal(await inPane(), null, 'no path to a file that is not there')
   await ok(b, 'goal', 'leave')
   assert.match(await ok(a, 'goal', 'show'), /: name-a; nobody speaks to the person/)
 })
