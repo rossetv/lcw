@@ -38,8 +38,12 @@
     panel([KEPT, y, KEEP, end - y], label, { color: 'yellow' })
     const tall = kept.reduce((sum, { files, words }) => sum + files.length * 27 + words.length * 17 + 8, -8)
     let at = y + 5 + (end - y - tall) / 2
-    for (const { files, words } of kept) {
-      for (const file of files) { chip(KEPT + 12, at, file); at += 27 }
+    for (const { files, words, beside } of kept) {
+      for (const file of files) {
+        const wide = chip(KEPT + 12, at, file)
+        if (beside) note(KEPT + 12 + wide + 8, at + 16.2, beside)
+        at += 27
+      }
       for (const said of words) { note(KEPT + 13, at + 11, said); at += 17 }
       at += 8
     }
@@ -80,7 +84,7 @@
       { icon: 'list', title: 'planner', text: 'splits it into tasks, each for one agent', on: ['Opus'] }],
   ])
   record(second, secondEnd, 'What to do', [
-    { files: ['spec.md'], words: ['in a Build'] }, { files: ['findings.md', 'parked.md'], words: ['in a Sweep, from probes'] }, { files: ['plan.md'], words: ['in both'] }])
+    { files: ['spec.md'], words: ['in a Build'] }, { files: ['findings.md', 'parked.md'], words: ['in a Sweep, from probes'] }, { files: ['plan.md'], beside: 'in both', words: ['Sweep: by your session'] }])
   leaves((second + secondEnd) / 2)
 
   const third = secondEnd + 36

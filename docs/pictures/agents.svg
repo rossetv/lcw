@@ -148,7 +148,8 @@
 <rect x="652" y="655.5" width="92.6" height="24" rx="6" class="tint-yellow"/>
 <g transform="translate(659 660) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
 <text x="678" y="671.7" textLength="50.6" class="f-file c-yellow">plan.md</text>
-<text x="653" y="693.5" textLength="39.2" class="f-small c-quiet">in both</text>
+<text x="752.6" y="671.7" textLength="39.2" class="f-small c-quiet">in both</text>
+<text x="653" y="693.5" textLength="132.7" class="f-small c-quiet">Sweep: by your session</text>
 <path d="M614 607L640 607" class="line"/>
 <path d="M635.2 603.4L640 607L635.2 610.6" class="line"/>
 <path d="M319 704L319 740" class="line"/>
