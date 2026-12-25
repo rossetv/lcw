@@ -28,7 +28,7 @@ One SVG file, shown as an image on GitHub: no script, nothing from outside the f
 **The kit.** `kit.js` draws this look, measures and wraps the text, and sizes the loop. Its first lines list every function, colour, icon and class; draw what it has no function for as SVG with `put('...')`. A picture is a page:
 
 ```html
-<!doctype html><meta charset="utf-8"><body><script src="<this skill's folder>/kit.js"></script><script>
+<!doctype html><meta charset="utf-8"><body><script src="<this skill's folder>/kit.js"></script><script>{
 title('A scan becomes an answer', 'You drop a letter in; later you ask, and it knows.')
 const you = [24, 96, 236, 66], reader = [297, 96, 236, 66]
 node(you, { icon: 'person', color: 'blue', title: 'You', text: 'scan the electricity bill', tint: true })
@@ -37,7 +37,7 @@ const read = [[260, 129], [297, 129]]
 arrow(read)
 story('The usual case: read, and filed.', 'green', [you, read, reader])
 finish(190, 'A scan is read')
-</script></body>
+}</script></body>
 ```
 
 **Build, check, look.**

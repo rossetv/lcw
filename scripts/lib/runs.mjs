@@ -59,6 +59,18 @@ export function findRun({ sessionId, cwd }) {
   }
 }
 
+/**
+ * The finished run this session still points at, or null. Finishing makes the finishing session the driver, so a
+ * session that only visited the run never gets it.
+ */
+export function finishedRun(sessionId) {
+  const dir = sessionId && readJson(sessionFile(home(), sessionId))?.runDir
+  if (!dir) return null
+  const paths = runPaths(dir)
+  const state = loadState(paths)
+  return state?.status === 'finished' && state.driver === sessionId ? { dir, paths, state } : null
+}
+
 /** A run of a repository by its id, finished or not, or null when that repository has no such run. */
 export function runOf(runsDir, id) {
   if (!/^[\w.-]+$/.test(String(id)) || /^\.+$/.test(id)) return null

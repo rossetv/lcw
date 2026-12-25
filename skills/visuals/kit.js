@@ -1,5 +1,7 @@
 // A drawing kit for animated SVG pictures. Runs in a page: a <script src> of this file, then a script of your own that
 // calls the functions below and ends with finish(). picture.mjs build runs the page and saves the picture.
+// Put all of your script in braces, { ... }: outside them, a const or let of yours with a name this file uses (line, box,
+// head, icon, rect, title) stops the page with "has already been declared".
 //
 //   title('One clause', 'One quiet line')           the heading; stories take the quiet line's place while they play
 //   panel([x, y, w, h], 'Label', { color, num })    a box that holds others, its label set into its border
@@ -12,7 +14,8 @@
 //   story('What happens: its caption', color, [box, path, ...])    plays the steps in turn: a box lights up, a path is
 //                                                   drawn end to end. A step may be { box | path, color, time };
 //                                                   leave time out, and keep the caption to about eight words: a longer one
-//                                                   holds its story back until it is read
+//                                                   holds its story back until it is read. Returns { from, to }, the
+//                                                   seconds it plays between, for enter() and during() in step with it
 //   enter(second, () => { ... })                    what the function draws comes in at that second
 //   during(from, to, () => { ... })                 what it draws is seen only between the two
 //   finish(height, 'what the picture shows, for a reader who cannot see it')
@@ -23,6 +26,8 @@
 // search check cross question clock bell send gauge switches lock shield globe phone terminal blocks database image merge.
 // Classes for put(), right in light and dark: card (a white box), tint-blue (a tinted one), solid-blue (a full fill),
 // hot l-blue (a coloured line), line (a thin grey one), dash, f-small with c-ink, c-quiet or c-blue (a text).
+// A repository's style file changes the tables below with Object.assign: COLORS, BASE, FONTS, FAMILIES (the typefaces)
+// and CORNERS (how round a tile and the page are).
 //
 // The picture is 830 wide. The loop's length is worked out from what plays in it: 6 to 8 seconds is right. At its start, and for a reader who
 // asked for less motion, everything but what during() draws is there and still. The check does not see what during()
@@ -31,6 +36,9 @@
 const WIDTH = 830, REST = 1, FADE = 0.25
 const SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'
 const MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace'
+// what the fonts are drawn and measured in; SANS and MONO stay as they are for a page that reads them
+const FAMILIES = { sans: SANS, mono: MONO }
+// weight, size, and 1 for monospace
 const FONTS = { title: [700, 22], sub: [500, 14], head: [650, 15], bold: [600, 13], text: [400, 13], small: [400, 12], label: [600, 12], code: [600, 13, 1], file: [500, 12, 1] }
 // tint, edge, ink, solid: light, then dark
 const COLORS = {
@@ -45,6 +53,8 @@ const COLORS = {
   red: ['#ffebe9', '#ffc1bc', '#cf222e', '#cf222e', '#2a1517', '#6e2b2e', '#f85149', '#da3633'],
 }
 const BASE = { page: ['#ffffff', '#0d1117'], edge: ['#d1d9e0', '#3d444d'], ink: ['#1f2328', '#f0f6fc'], quiet: ['#59636e', '#9198a1'], line: ['#6e7781', '#7d8590'], shade: ['#1f23280f', '#00000000'] }
+// how round: a tile, as a share of its size, and the page
+const CORNERS = { tile: 0.28, page: 14 }
 // on a grid of 24, drawn as lines
 const ICONS = {
   person: '<circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/>',
@@ -102,7 +112,7 @@ const escaped = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const pencil = document.createElement('canvas').getContext('2d')
 function measure(s, font) {
   const [weight, size, mono] = FONTS[known(FONTS, font, 'font')]
-  pencil.font = `${weight} ${size}px ${mono ? MONO : SANS}`
+  pencil.font = `${weight} ${size}px ${mono ? FAMILIES.mono : FAMILIES.sans}`
   return pencil.measureText(s).width
 }
 /** The lines of s, each at most nine tenths of the room, since other systems draw the same letters wider. */
@@ -138,7 +148,7 @@ function rect(x, y, w, h, r, cls) {
 }
 const icon = (x, y, size, name, color) => put(`<g transform="translate(${round(x)} ${round(y)}) scale(${+(size / 24).toFixed(3)})" class="icon s-${ink(color)}">${ICONS[known(ICONS, name, 'icon')]}</g>`)
 function tile(x, y, size, name, color) {
-  put(`<rect x="${round(x)}" y="${round(y)}" width="${size}" height="${size}" rx="${round(size * 0.28)}" class="solid-${known(COLORS, color, 'color')}"/>`)
+  put(`<rect x="${round(x)}" y="${round(y)}" width="${size}" height="${size}" rx="${round(size * CORNERS.tile)}" class="solid-${known(COLORS, color, 'color')}"/>`)
   icon(x + size * 0.18, y + size * 0.18, size * 0.64, name, 'white')
 }
 function box([x, y, w, h], cls, r = 10) {
@@ -178,10 +188,11 @@ function node([x, y, w, h], { icon: name, color = 'grey', title: head, text = ''
   if (mark) inBorder(x + w - 14, y, mark, 'blue', { fromRight: true })
 }
 function chip(x, y, name, { icon: shape = 'page', color = 'yellow' } = {}) {
-  const w = round(measure(name, 'file') * 1.12 + 36)
+  // The icon and, 19 from its start, the name sit in the middle. The name is held at its own middle, so that wider letters have the room of both sides.
+  const long = measure(name, 'file'), w = round(long * 1.12 + 36), left = x + (w - 19 - long) / 2
   rect(x, y, w, 24, 6, `tint-${known(COLORS, color, 'color')}`)
-  icon(x + 7, y + 4.5, 15, shape, color)
-  line(x + 26, y + 16.2, name, 'file', color)
+  icon(left, y + 4.5, 15, shape, color)
+  line(left + 19 + long / 2, y + 16.2, name, 'file', color, 'middle')
   return w
 }
 function bubble(side, x, y, words, { icon: name = 'person', color = 'grey' } = {}) {
@@ -276,7 +287,9 @@ function story(caption, color, steps) {
   }
   clock = Math.max(clock + 0.3, from + 0.4 + 0.2 * caption.split(' ').length) // never gone before it is read
   told.push([from, clock, caption, color])
+  const times = { from, to: clock }
   clock += 0.1
+  return times
 }
 function title(words, sub) {
   if (!words || !sub) stop('title takes two texts: the title, and the line under it')
@@ -289,13 +302,13 @@ function css() {
     .concat(Object.entries(COLORS).flatMap(([k, v]) => ['tint', 'edge', 'ink', 'solid'].map((part, i) => `--${k}-${part}:${v[i + 4 * dark]}`))).join(';')
   const share = (t) => `${+(100 * t / (longest + 0.5)).toFixed(2)}%`
   return `:root{${colors(0)}}@media (prefers-color-scheme:dark){:root{${colors(1)}}}\n`
-    + Object.entries(FONTS).map(([k, [weight, size, mono]]) => `.f-${k}{font:${weight} ${size}px ${mono ? MONO : SANS}}`).join('')
+    + Object.entries(FONTS).map(([k, [weight, size, mono]]) => `.f-${k}{font:${weight} ${size}px ${mono ? FAMILIES.mono : FAMILIES.sans}}`).join('')
     + '\n.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}\n'
     + Object.keys(COLORS).map((k) => `.tint-${k}{fill:var(--${k}-tint);stroke:var(--${k}-edge)}.c-${k}{fill:var(--${k}-ink)}.s-${k}{stroke:var(--${k}-ink)}.solid-${k}{fill:var(--${k}-solid)}.l-${k}{stroke:var(--${k}-solid)}`).join('')
     + '\n.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}'
-    + `.off{opacity:0}.play{animation:${round(longest + 0.5)}s linear infinite}\n`
-    + keyframes.map((k, i) => `@keyframes k${i}{${k.replace(/«([\d.]+)»/g, (_, t) => share(+t))}}`).join('')
-    + '\n@media (prefers-reduced-motion:reduce){.play{animation:none}}'
+    + (keyframes.length ? `.off{opacity:0}.play{animation:${round(longest + 0.5)}s linear infinite}\n`
+      + keyframes.map((k, i) => `@keyframes k${i}{${k.replace(/«([\d.]+)»/g, (_, t) => share(+t))}}`).join('')
+      + '\n@media (prefers-reduced-motion:reduce){.play{animation:none}}' : '')
 }
 function finish(height, shows) {
   if (!heading) stop('a picture needs title(words, line)')
@@ -311,7 +324,7 @@ function finish(height, shows) {
   } else line(24, 63, heading.sub, 'sub', 'quiet')
   const left = document.createElement('textarea')
   left.id = 'picture'
-  left.textContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${escaped(shows)}"><style>${css()}</style>\n<rect x=".5" y=".5" width="${WIDTH - 1}" height="${height - 1}" rx="14" class="page"/>\n${[...still, ...playing, ...labels].join('\n')}\n</svg>\n`
+  left.textContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${escaped(shows)}"><style>${css()}</style>\n<rect x=".5" y=".5" width="${WIDTH - 1}" height="${height - 1}" rx="${CORNERS.page}" class="page"/>\n${[...still, ...playing, ...labels].join('\n')}\n</svg>\n`
   document.documentElement.append(left)
 }
 

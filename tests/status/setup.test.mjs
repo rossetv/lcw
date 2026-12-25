@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { spawn } from 'node:child_process'
 import { tmp, installedConfig } from '../core/helpers.mjs'
+import { bannerFor } from '../../lib/banner.mjs'
 
 const ROOT = new URL('../..', import.meta.url).pathname.replace(/\/$/, '')
 const SETUP = `${ROOT}/scripts/setup.mjs`
@@ -204,6 +205,37 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     }
   })
 
+  test('LCW\'s rows are recorded once setup sets them or auto finds them in place, so the box that says they were replaced comes only then', async () => {
+    const theirs = { type: 'command', command: 'my-line' }, attribution = { commit: '', pr: '' }
+    const boxed = (home) => bannerFor({ now: 1, notices: fs.existsSync(home + '/notices.json') ? notices(home) : {}, statusLine: { command: theirs.command, mine: false } })?.kind
+    for (const [line, cmd, box] of [[theirs, 'auto'], [undefined, 'auto', 'statusline'], [lcwLine, 'auto', 'statusline'], [theirs, 'statusline', 'statusline'], [theirs, 'install', 'statusline']]) {
+      const home = tmp('home'), settings = tmp('s') + '/settings.json', label = `${cmd} over ${line ? line.command ?? 'LCW' : 'none'}`
+      fs.writeFileSync(settings, JSON.stringify({ statusLine: typeof line === 'function' ? line(home) : line, attribution }))
+      const r = await setup(home, settings, cmd)
+      assert.equal(r.code, 0, r.err)
+      assert.equal(boxed(home), box, label)
+      await setup(home, settings, 'uninstall')
+      assert.equal(boxed(home), undefined, `${label}, then uninstalled`)
+    }
+  })
+
+  test('a run that cannot save the settings takes back the record of rows it never set, and no record that was there before', { skip: process.getuid?.() === 0 && 'root writes anywhere' }, async () => {
+    const theirs = { type: 'command', command: 'my-line' }
+    for (const [cmd, line, before, after] of [['install', theirs, {}, {}], ['auto', undefined, {}, {}], ['install', theirs, { statusline: 'moved' }, { statusline: 'moved' }], ['auto', oldLine, {}, { statusline: 'moved' }]]) {
+      const home = tmp('home'), dir = tmp('s'), settings = dir + '/settings.json'
+      fs.writeFileSync(home + '/notices.json', JSON.stringify({ guide: 'never', ...before }))
+      const text = JSON.stringify({ statusLine: typeof line === 'function' ? line(home) : line })
+      fs.writeFileSync(settings, text)
+      fs.chmodSync(dir, 0o555)
+      const r = await setup(home, settings, cmd)
+      fs.chmodSync(dir, 0o755)
+      assert.equal(r.code, 1)
+      assert.match(r.err, /EACCES/)
+      assert.equal(fs.readFileSync(settings, 'utf8'), text)
+      assert.deepEqual(notices(home), { guide: 'never', ...after }, `${cmd} over ${text}`)
+    }
+  })
+
   test('auto leaves the status line alone when the folder\'s own settings set one, but still turns attribution off', async () => {
     for (const f of ['settings.json', 'settings.local.json']) {
       const home = tmp('home'), settings = tmp('s') + '/settings.json', cwd = tmp('proj')
@@ -229,6 +261,34 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     fs.writeFileSync(settings, after) // the same text as the newest backup now
     await setup(home, settings, 'statusline')
     assert.equal(fs.readdirSync(home + '/backup').length, 2)
+  })
+
+  test('a new backup leaves the newest five copies of the settings, and everything else in the folder', async () => {
+    const home = tmp('home'), settings = tmp('s') + '/settings.json', dir = home + '/backup'
+    const copy = (year) => `settings-${year}-01-01T00-00-00-000Z.json`
+    const others = ['memory-notes-2001-01-01T00-00-00-000Z', 'team', 'settings-mine.json', copy(2000) + '.bak']
+    // a folder under a copy's name cannot be removed as a file is
+    const stuck = copy(2001)
+    for (const d of [others[0], others[1], stuck]) fs.mkdirSync(`${dir}/${d}`, { recursive: true })
+    for (const f of [others[2], others[3], ...[2002, 2003, 2004, 2005, 2006, 2007].map(copy)]) fs.writeFileSync(`${dir}/${f}`, f)
+    fs.writeFileSync(settings, JSON.stringify({ theme: 'dark' }))
+
+    const r = await setup(home, settings, 'statusline')
+    assert.equal(r.code, 0, r.err)
+    const made = r.out.match(/settings-[\dTZ-]+\.json/)[0]
+    assert.deepEqual(fs.readdirSync(dir).sort(), [...others, stuck, ...[2004, 2005, 2006, 2007].map(copy), made].sort())
+    assert.deepEqual(read(settings).statusLine, lcwLine(home))
+  })
+
+  test('the backup just made stays when the older copies are dated after it', async () => {
+    const home = tmp('home'), settings = tmp('s') + '/settings.json', dir = home + '/backup'
+    fs.mkdirSync(dir)
+    for (const year of [9001, 9002, 9003, 9004, 9005]) fs.writeFileSync(`${dir}/settings-${year}-01-01T00-00-00-000Z.json`, '{}')
+    fs.writeFileSync(settings, JSON.stringify({ theme: 'dark' }))
+    const r = await setup(home, settings, 'statusline')
+    const made = r.out.match(/settings-[\dTZ-]+\.json/)[0]
+    assert.deepEqual(read(`${dir}/${made}`), { theme: 'dark' })
+    assert.equal(fs.readdirSync(dir).length, 5)
   })
 
   test('auto turns attribution off keeping the rest of it, saves the original once, tells once, and puts it back off when turned on again', async () => {
@@ -513,14 +573,14 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     assert.ok(!fs.existsSync(a + '/frames'))
   })
 
-  test('on Windows setup writes the node command, and no notice', async () => {
+  test('on Windows setup writes the node command, and records it', async () => {
     const home = tmp('home'), settings = tmp('s') + '/settings.json'
     const win = tmp('win') + '/win.mjs'
     fs.writeFileSync(win, "Object.defineProperty(process, 'platform', { value: 'win32' })\n")
     const r = await exec('node', ['--import', win, SETUP, 'install', '--settings', settings], { env: { ...env0, LCW_HOME: home, CLAUDE_CONFIG_DIR: INSTALLED } })
     assert.equal(r.status, 0, r.stderr)
     assert.deepEqual(read(settings).statusLine, oldLine(home))
-    assert.ok(!fs.existsSync(home + '/notices.json'))
+    assert.deepEqual(notices(home), { statusline: 'moved' })
     const auto = await exec('node', ['--import', win, SETUP, 'auto', '--settings', settings], { env: { ...env0, LCW_HOME: home, CLAUDE_CONFIG_DIR: INSTALLED } })
     assert.equal(auto.stdout, '')
     assert.deepEqual(read(settings).statusLine, oldLine(home), 'auto leaves the node command as it is')

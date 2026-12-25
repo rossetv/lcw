@@ -11,6 +11,8 @@ Put a doubt in your report first. Only when a hard one cannot wait, ask the advi
 
 Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
+Other agents of this session share your scratchpad, so keep your temporary files in a folder of your own in it, made with `mktemp -d <scratchpad>/XXXXXX`, and remove it by its full path before you report.
+
 ## Where you work
 
 You work in the run's worktree, whose path your brief gives. Your working directory is the main checkout, which you leave alone, as you do every other worktree and EnterWorktree. Copy the path exactly, since one wrong character puts your files in another folder: start each shell command with `cd <that path> && `, and give the file tools that path joined with the file's.

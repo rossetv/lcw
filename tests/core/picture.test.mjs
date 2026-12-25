@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { faults, findBrowser, loopLength, ownLook, testBrowsers } from '../../skills/visuals/picture.mjs'
+import { browse, faults, findBrowser, loopLength, ownLook, testBrowsers } from '../../skills/visuals/picture.mjs'
 import { git, tmp } from './helpers.mjs'
 
 const roomy = { left: 40, right: 40 }
@@ -24,6 +24,13 @@ test('a pill made to hug its text needs less room than a card', () => {
 test('with wider letters a text may come close to its box and must not cross it', () => {
   assert.deepEqual(faults(inBox({ left: 16, right: 1, small: false }), { wider: true }), [])
   assert.equal(faults(inBox({ left: 16, right: -2, small: false }), { wider: true }).length, 1)
+})
+
+test('a text that runs over the bottom of its box is a fault, told once; a hair over is only the space under its letters', () => {
+  const low = (bottom) => inBox({ left: 16, right: 40, bottom, small: false })
+  assert.deepEqual(faults(low(-4.2)), ['"written by the hooks," runs 4.2 px past the bottom of its box'])
+  assert.deepEqual(faults(low(-1)), [])
+  assert.deepEqual(faults(low(-4.2), { wider: true }), []) // wider letters are no lower
 })
 
 test('a text at the picture\'s edge is a fault, in a box or not', () => {
@@ -82,6 +89,100 @@ if (png) fs.writeFileSync(png.slice(13), '')
   }
 })
 
+test('with seconds, the whole picture at rest is drawn first, under the names it has with no seconds, and then each still', () => {
+  const dir = tmp('stills'), fake = path.join(dir, 'browser')
+  fs.writeFileSync(fake, `#!${process.execPath}
+const args = process.argv.slice(2), { fileURLToPath } = require('node:url')
+require('node:fs').copyFileSync(fileURLToPath(args.at(-1)), args.find((a) => a.startsWith('--screenshot=')).slice(13))
+`, { mode: 0o755 })
+  fs.writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 10 10"></svg>')
+  const drawn = (...seconds) => spawnSync(process.execPath, [TOOL, 'render', `${dir}/a.svg`, dir, ...seconds], { encoding: 'utf8', env: { ...process.env, LCW_BROWSER: fake } }).stdout.trim().split('\n').map((file) => path.basename(file))
+  const rest = ['a-light.png', 'a-dark.png']
+  assert.deepEqual(drawn(), rest)
+  assert.deepEqual(drawn('2', '4.5'), [...rest, 'a-2s-light.png', 'a-2s-dark.png', 'a-4.5s-light.png', 'a-4.5s-dark.png'])
+  assert.doesNotMatch(fs.readFileSync(`${dir}/a-light.png`, 'utf8'), /paused/)
+  assert.match(fs.readFileSync(`${dir}/a-2s-light.png`, 'utf8'), /paused.*-2s/)
+})
+
+/** A stand-in for the browser, in a folder of its own: a shell script. */
+function standIn(script) {
+  const dir = tmp('stand-in'), browser = `${dir}/browser`
+  fs.writeFileSync(browser, `#!/bin/sh\n${script.replaceAll('DIR', dir)}\n`, { mode: 0o755 })
+  return { dir, browser, use: (...args) => spawnSync(process.execPath, [TOOL, ...args], { encoding: 'utf8', env: { ...process.env, LCW_BROWSER: browser } }) }
+}
+// Deaf to a gentle signal, as a browser that hangs may be.
+const HANGS = 'trap "" TERM; echo $$ > DIR/pid.part; mv DIR/pid.part DIR/pid; exec sleep 60'
+const until = async (done, what) => {
+  for (const end = Date.now() + 10_000; !done();) {
+    assert.ok(Date.now() < end, what)
+    await new Promise((later) => setTimeout(later, 20))
+  }
+}
+const ended = (dir) => { try { process.kill(+fs.readFileSync(`${dir}/pid`, 'utf8'), 0); return false } catch (err) { return err.code === 'ESRCH' } }
+
+test('a picture whose size is no size is refused before a browser starts, which would hang on it', () => {
+  const { dir, use } = standIn('echo "$@" >> DIR/log; for a in "$@"; do case $a in --screenshot=*) : > "${a#--screenshot=}";; esac; done')
+  const drawn = (box) => { fs.writeFileSync(`${dir}/a.svg`, `<svg viewBox="${box}"></svg>`); return use('render', `${dir}/a.svg`, dir) }
+  for (const box of ['0 0 0 100', '0 0 100 undefined', '0 0 NaN 100', '0 0 100 1.2.3', '0 0 100 -5', '0 0 100', '0 0 10001 100']) {
+    const r = drawn(box)
+    assert.equal(r.status, 2, box)
+    assert.ok(r.stdout.includes(`its viewBox is "${box}"`) && /above 0 and at most 10000/.test(r.stdout), r.stdout)
+  }
+  assert.ok(!fs.existsSync(`${dir}/log`))
+  assert.equal(drawn('-5 -5 10000 99.5').status, 0)
+  assert.match(fs.readFileSync(`${dir}/log`, 'utf8'), /--window-size=10000,100 /)
+})
+
+test('a browser that hangs is ended at the time limit, and what it was doing is said', async () => {
+  const { dir, browser } = standIn(HANGS)
+  await assert.rejects(browse(browser, [], 'reading a.svg', 1), /hung while reading a\.svg, and was ended after 1 seconds?\./)
+  await until(() => ended(dir), 'the browser lives on')
+})
+
+test('stopping the tool ends its browser too, and leaves no temporary folder', async () => {
+  const { dir, browser } = standIn(HANGS), temp = tmp('temp')
+  fs.writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 10 10"></svg>')
+  const tool = spawn(process.execPath, [TOOL, 'render', `${dir}/a.svg`, dir], { env: { ...process.env, LCW_BROWSER: browser, TMPDIR: temp }, stdio: 'ignore' })
+  const closed = new Promise((done) => tool.on('close', done))
+  await until(() => fs.existsSync(`${dir}/pid`), 'the browser never started')
+  tool.kill('SIGTERM')
+  assert.notEqual(await closed, 0)
+  await until(() => ended(dir), 'the browser lives on')
+  assert.deepEqual(fs.readdirSync(temp), [])
+})
+
+test('a browser that fails never leaves a command saying all is well', () => {
+  const page = '<pre id="picture">&lt;svg/&gt;</pre><pre id="measured">{"texts":[],"overlaps":[]}</pre>'
+  // It ends with an error though it gave an answer, it gives none, or it answers once, for the page, and fails at reading the picture.
+  for (const script of [`echo '${page}'; exit 1`, 'exit 0', `[ -e DIR/once ] && exit 0; : > DIR/once; echo '${page}'`]) {
+    for (const command of ['build', 'check', 'render']) {
+      const { dir, use } = standIn(script)
+      for (const name of ['page.html', 'a.svg']) fs.writeFileSync(`${dir}/${name}`, '<svg viewBox="0 0 10 10"></svg>')
+      for (const name of ['a-light.png', 'a-dark.png']) fs.writeFileSync(`${dir}/${name}`, 'of an earlier run')
+      const r = use(command, ...{ build: [`${dir}/page.html`, `${dir}/a.svg`], check: [`${dir}/a.svg`], render: [`${dir}/a.svg`, dir] }[command])
+      assert.equal(r.status, 2, `${command} with ${script}: ${r.stdout}`)
+    }
+  }
+})
+
+test('when a page is refused, the older picture at its path is left as it is, and named as old, since the check would pass it', () => {
+  const old = '<svg viewBox="0 0 10 10">the only copy</svg>\n'
+  for (const script of [`echo '<pre id="picture-error">no icon "nope"</pre>'`, `echo '<p>no picture</p>'`, 'exit 1']) {
+    const { dir, use } = standIn(script), file = `${dir}/a.svg`
+    fs.writeFileSync(`${dir}/page.html`, '')
+    const build = () => use('build', `${dir}/page.html`, file)
+    const first = build()
+    assert.equal(first.status, 2)
+    assert.match(first.stdout, /Nothing was written\.\n$/)
+    assert.ok(!fs.existsSync(file))
+    fs.writeFileSync(file, old)
+    const again = build()
+    assert.equal(again.status, 2)
+    assert.ok(again.stdout.endsWith(`Nothing was written. ${file} is still the old picture: it was not built again.\n`), again.stdout)
+    assert.equal(fs.readFileSync(file, 'utf8'), old)
+  }
+})
+
 const browserless = findBrowser() ? false : 'this machine has no browser to draw with'
 // Run from outside any repository unless told, so that the style of the one these tests are in changes nothing.
 const draw = (script, { dir = tmp('kit'), cwd = dir, env } = {}) => {
@@ -100,6 +201,14 @@ test('the page the visuals skill shows builds, passes the check, plays, and stan
   assert.match(svg, /@keyframes k0/)
   assert.match(svg, /prefers-reduced-motion:reduce\)\{\.play\{animation:none/)
   assert.doesNotMatch(svg, /[«»]|NaN|undefined/)
+})
+
+test('the check finds the line that runs over the bottom of its box, and leaves the one that ends inside it', { skip: browserless }, () => {
+  const file = `${tmp('low')}/a.svg`
+  fs.writeFileSync(file, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120" font-family="sans-serif" font-size="13"><rect x="20" y="20" width="200" height="60"/><text x="40" y="60">ends inside</text><text x="40" y="82">runs over</text></svg>')
+  const r = spawnSync(process.execPath, [TOOL, 'check', file], { encoding: 'utf8' })
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.match(r.stdout, /1 to fix:\n  "runs over" runs [\d.]+ px past the bottom of its box/)
 })
 
 test('a mistake in a page drawn with the kit is told, and no picture is written', { skip: browserless }, () => {
@@ -159,14 +268,14 @@ const plain = (options) => {
 const SAID = 'docs/pictures/source/style.js'
 
 test('a page that knows nothing of the repository\'s style is drawn in it, with its shapes, and leaves no copy behind', { skip: browserless }, () => {
-  const temp = tmp('temp')
-  const r = plain({ cwd: repository('#123456'), env: { TMPDIR: temp } })
+  const temp = tmp('temp'), top = repository('#123456')
+  const r = plain({ cwd: top, env: { TMPDIR: temp } })
   assert.equal(r.status, 0, r.stdout + r.stderr)
   const svg = fs.readFileSync(r.file, 'utf8')
   assert.match(svg, /--blue-solid:#123456/)
   assert.match(svg, /class="stamp" data-of="#123456"/)
   assert.match(svg, /its own words/)
-  assert.ok(r.stdout.includes(SAID), r.stdout)
+  assert.ok(r.stdout.includes(` ${top}/${SAID}.\n`), r.stdout) // whole, or a build run from another repository would not show whose style it took
   assert.deepEqual(fs.readdirSync(temp).filter((name) => name.startsWith('lcw-picture-')), [])
 })
 
@@ -214,12 +323,12 @@ test('a page with a kit.js of its own beside it is drawn with that one', { skip:
   assert.match(fs.readFileSync(r.file, 'utf8'), /its own kit/)
 })
 
-test('when a page fails with the repository\'s style, the error names the style, which its author may not know of', { skip: browserless }, () => {
+test('when a page fails with the repository\'s style, the error names the style file by its full path, since the author may not know of it', { skip: browserless }, () => {
   const top = repository('#123456')
   fs.writeFileSync(`${top}/${SAID}`, 'const STYLE = {')
   const r = plain({ cwd: top })
   assert.notEqual(r.status, 0)
-  assert.ok(r.stdout.includes(SAID), r.stdout)
+  assert.ok(r.stdout.includes(` ${top}/${SAID}. `), r.stdout)
 })
 
 test('a page that sets a colour of its own is told so, not sent to the style file, and is built all the same', { skip: browserless }, () => {

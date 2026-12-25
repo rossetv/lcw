@@ -583,8 +583,9 @@ export function compactInstructions(state, runDir, step) {
   return `Keep these exactly: the LCW run id ${state?.id ?? ''}, the run folder ${runDir}, and the next step: ${step}`
 }
 
-export function resumePrompt(root, step) {
-  return `LCW checkpoint: the context was compacted. Run \`${cli(root)} status\`, then carry on with the next step: ${step}`
+// No step: the prompt may be delivered long after it was written, and `status` shows the step as it is then.
+export function resumePrompt(root) {
+  return `LCW checkpoint: the context was compacted. Run \`${cli(root)} status\` and carry on with the next step it shows.`
 }
 
 export function wakePrompt(root) {
