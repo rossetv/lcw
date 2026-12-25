@@ -194,6 +194,7 @@ test('a reading reaches the orchestrator once, word for word, when no turn runs'
   expect(e.did.prompts.length).toBe(1)
   expect(e.did.prompts[0]!.text).toContain(READING)
   expect(e.did.prompts[0]!.text).toContain('P1: Point P1.')
+  expect(e.did.prompts[0]!.text).toContain('/skills/lcw/when/outside.md')
   expect(e.did.prompts[0]!.asUser).toBeUndefined()
   expect(e.calls('outside', 'handed').map((a) => a[4])).toEqual(['1'])
 })

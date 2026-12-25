@@ -835,7 +835,7 @@ async function pollAgents($: EngineInterface) {
     S.told = long.told
     const due = [...stall.due, ...long.due]
     // Recorded before it is sent, since the next poll may come first; taken off the record later if it was not sent.
-    if (due.length) void submitSoon($, stallPrompt(due, S.agents)).then((sent) => sent || retryLater($, () => unsay($, stall, was, long.due)))
+    if (due.length) void submitSoon($, stallPrompt(due, S.agents, $.plugin.root)).then((sent) => sent || retryLater($, () => unsay($, stall, was, long.due)))
     // A wave of a sweep with no agent at work is the orchestrator's to start or to explain. Nothing is judged while an
     // agent's wave is still being read: after a reload every wave would look empty. Nor while the card shows the run
     // paused, as at its usage mark, where the state may still say running and no agent may start.
@@ -846,7 +846,7 @@ async function pollAgents($: EngineInterface) {
       const before = S.sat
       const sit = sittingWaves(run.state, S.agents, before, now)
       S.sat = { ...sit.sat, idle: idleWas }
-      if (sit.due.length) void submitSoon($, sittingPrompt(sit.due, working.filter((a) => a.wave == null).length)).then((sent) => sent || retryLater($, () => unsit($, sit, before)))
+      if (sit.due.length) void submitSoon($, sittingPrompt(sit.due, working.filter((a) => a.wave == null).length, $.plugin.root)).then((sent) => sent || retryLater($, () => unsit($, sit, before)))
     }
     // A sweep with no wave to name gets no sitting notice: with nothing open, nothing queued and nothing at work, it is
     // told so, or it would stay as it is until the person asks why.
@@ -1868,7 +1868,8 @@ async function tellOutside($: EngineInterface, run: Run, o: Outside, now: number
       if (text === null) continue
       const check = o.record?.checks?.find((c) => c.n === n)
       const points = (o.record?.points ?? []).filter((p) => p.n === n || p.id === check?.point)
-      return say(readingPrompt({ root: $.plugin.root, n, text, points, kind: check?.kind ?? 'check', wandering: check?.wandering }), async () => {
+      const prompt = readingPrompt({ root: $.plugin.root, n, text, points, kind: check?.kind ?? 'check', wandering: check?.wandering })
+      return say(`${prompt}\n\nRead: ${$.plugin.root}/skills/lcw/when/outside.md`, async () => {
         o.kept.given = [...o.kept.given, n].slice(-50)
         await saveOutside($, o)
         await hand(n)

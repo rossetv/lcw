@@ -1,7 +1,7 @@
 # Several sessions
 
 <p align="center">
-  <img src="pictures/sessions.svg" width="830" alt="Two sessions at work in one project, Shop: Hana and Shop: Omar. Each has a line that nobody writes, with its name, your words, the files it changed and whether it works or waits on you, and each sees the other's. Both change cart.js, so Omar, the later one, is told that Hana has changed it too; nothing is stopped, and they settle it as equals. Hana waits on you: the status line of another tab says so, and /sessions there lists every open session, with Hana and the question at the top. Hana and Tom, a session in another project, share a goal and two boards, announcements and chatter; each is shown only the lines new to it, and nobody is woken.">
+  <img src="pictures/sessions.svg" width="830" alt="Two sessions at work in one project, Shop: Hana and Shop: Omar. Each has a line with its name, what it says it is on, the files it changed and whether it works or waits on you, and each sees the other's. Both change cart.js, so Omar, the later one, is told that Hana has changed it too; nothing is stopped, and they settle it as equals. Hana waits on you: the status line of another tab says so, and /sessions there lists every open session by team, with Hana and her question, then those on their own, then those you can close. Hana and Tom, a session in another project, are one team with one chatter, a decision among its lines; each is shown only the lines new to it, and nobody is woken.">
 </p>
 
 This happens by itself. Before they build, sessions in one project agree who takes what. When they disagree a test settles it, and once they only repeat themselves a fresh reader hears both. A busy session offers work to the others, and what you told one counts for them too, since they read your own words. When the computer is busy, the session over its share is advised to hold back agents that test or drive a browser.
@@ -12,6 +12,10 @@ Each session drives one run, so open another tab for a second one. LCW names eve
 /sessions
 ```
 
-The same command closes the list; Esc does not. On the boards, an announcement holds until a session strikes it, twenty newer ones push it out or no session of its goal is still open, and chatter drops off by itself.
+It lists teams first (sessions that share a goal, and who speaks to you), then the rest. The same command closes the list; Esc does not.
+
+A team shares one chatter, and the list shows its last two lines. All of it is kept; a session is shown the lines new to it, or the newest ten when it joins, and strikes one that turned out wrong. Whichever member you talk to can take over as the one who speaks to you.
+
+“You can close these” names the tabs idle for half an hour with nothing going: no agent, command or run, no wakeup set, nothing they wait for, no question you have not answered and no work left off main. It keeps back the Whip, a team's speaker while a teammate cannot be closed, a tab another waits for by name and one with files it is about to change. Where a repository the session used holds unmerged work nobody else has, it says that it cannot tell. A question put with no question mark is not seen, so such a tab may still have asked you something; `claude --resume` opens a closed session again.
 
 Want someone to watch them all? That is [the Whip](the-whip.md).

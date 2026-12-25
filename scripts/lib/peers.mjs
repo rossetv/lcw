@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { isOpenWave } from '../../lib/banner.mjs'
 import { repoKey, runsDir, sessionFile } from '../../lib/key.mjs'
 import { whipDir } from '../../lib/whip.mjs'
@@ -12,6 +13,8 @@ import { claudeStarts, currentRecord, processes } from './share.mjs'
 import { home, mainCheckout, readJson, readText } from './store.mjs'
 import { added, eachSaid, matcher, PASTES, PASTE_STARTS } from './transcript.mjs'
 import { others } from './whip-watch.mjs'
+
+const SKILL = fileURLToPath(new URL('../../skills/lcw/SKILL.md', import.meta.url))
 
 const ENDING = {
   start: 'These runs are at work here: look at them again at planning, when you know what you need.',
@@ -92,7 +95,7 @@ export function roomHint({ run, sessionId, now }) {
     }).slice(0, 2)
     if (!room.length) return ''
     run.state.roomSaidAt = now
-    return `${room.join('; ')}. Offer what you cannot start soon (Colleagues, in the skill); if nobody has room, carry on.`
+    return `${room.join('; ')}. Offer what you cannot start soon (colleagues: ${SKILL}); if nobody has room, carry on.`
   } catch {
     return ''
   }

@@ -47,6 +47,8 @@ const block = (msg) => {
 }
 // what this call goes past that LCW advises against: no refusal and no reason, only said and written by change()
 let ahead = []
+// printed after all a command says, and only where it was not refused
+let closing = null
 const goAhead = (msg) => { ahead.push(msg) }
 // "now" is LCW_NOW (epoch ms) when it is set, else the clock, so tests can fix midnight and 08:00
 const now = () => (Number.isFinite(Number(process.env.LCW_NOW)) && process.env.LCW_NOW !== '' ? Number(process.env.LCW_NOW) : Date.now())
@@ -312,8 +314,24 @@ const independent = (s) => s.sweep?.prs !== 'stacked'
 /** Merged as it goes: a wave lands through its own pull request to the sweep's target branch; otherwise it lands by moving the sweep's branch. */
 const merges = (s) => s.sweep?.prs === 'merged'
 const atEnd = (s) => independent(s) && !merges(s)
-/** Where a stacked sweep's own rules are, said to the sessions that run one. */
-const stackedRules = (s) => (s.sweep?.prs === 'stacked' ? [`a stacked sweep has rules of its own, in ${fileURLToPath(new URL('../skills/lcw/stacked.md', import.meta.url))}: read it before the first wave starts, and again after a compaction.`] : [])
+const TEXT = fileURLToPath(new URL('../skills/lcw/', import.meta.url))
+/** The line that names the instruction files to read, in the order to read them. */
+const readLine = (files) => `Read: ${files.map((f) => `${TEXT}${f}`).join(', ')}`
+/** A stage's instruction files: what both shapes need, then the run's shape's own. */
+const stageFiles = (s, stage) => {
+  const name = `${stage.toLowerCase()}.md`
+  return [...(WAVE_STAGES.includes(stage) ? [`stages/${name}`] : []), `${isSweep(s) ? 'sweep' : 'build'}/${name}`]
+}
+const choiceFiles = (s) => (s.sweep?.prs ? [`sweep/${s.sweep.prs}.md`] : [])
+const choiceRules = (s, when = 'read it now') => choiceFiles(s).map((f) => `this sweep's pull request choice has rules of its own, in ${TEXT}${f}: ${when}, and again after a compaction.`)
+/** What a session on the run reads where it stands now: with waves open, the stage each of them is in. */
+function runFiles(s) {
+  const waves = openWaves(s).map((w) => w.stage).filter(Boolean)
+  // a sweep's own stage mirrors its newest open wave's, except in the stages no wave has
+  const at = waves.length && WAVE_STAGES.includes(s.stage) ? waves : [s.stage, ...waves]
+  const stages = stagesOf(s).filter((x) => at.includes(x))
+  return [...(isSweep(s) ? ['sweep/sweep.md', ...choiceFiles(s)] : []), ...stages.flatMap((x) => stageFiles(s, x))]
+}
 /** The number a new wave takes: after the last one there is, since a wave taken off the queue leaves a gap. */
 const nextWave = (w) => (w.waves.at(-1)?.n ?? 0) + 1
 /**
@@ -496,7 +514,7 @@ function questionLine(q) {
 /** The answered questions not yet acted on (lcw question <id> used), which the next wave's plan takes in. */
 function unusedAnswers(s) {
   const left = (s.questions ?? []).filter((q) => q.status === 'answered')
-  return left.length ? ['answered and not used yet, for a wave\'s plan to take in (stages/plan.md, step 4):', ...left.map(questionLine)] : []
+  return left.length ? ['answered and not used yet, for a wave\'s plan to take in (sweep/plan.md, step 4):', ...left.map(questionLine)] : []
 }
 
 /** The context the status line last saw for this session, { tokens, window }, or null when there is no fresh reading. */
@@ -665,7 +683,7 @@ const commands = {
     const lines = [`Run ${id}`, `folder: ${dir}`, ...Object.entries(files).map(([k, f]) => `${k}: ${f}`), `artifacts: ${paths.artifacts}`]
     if (!sessionId) lines.push('note: no session id (CLAUDE_CODE_SESSION_ID or --session), so this session is not bound to the run')
     try { if (!git(cwd, 'remote')) lines.push('note: this repository has no remote; the run will end on a local branch, not a pull request') } catch {}
-    out(...lines)
+    out(...lines, readLine(runFiles(state)))
     tellPeers({ dir, state }, 'start')
   },
 
@@ -699,6 +717,7 @@ const commands = {
       ...((s.questions ?? []).length ? ['questions (lcw question):', ...s.questions.map(questionLine)] : []),
       ...unusedAnswers(s),
       ...(isSweep(s) ? sweepStatus(run) : [`folder: ${run.dir}`, `brainstorm: ${p.brainstorm}`, `spec: ${p.spec}`, `plan: ${p.plan}`, `ledger: ${p.ledger}`]),
+      readLine(runFiles(s)),
       `next step: ${nextStepOf(run) || 'none recorded'}`,
       'ledger (last 15):', ...ledger,
     )
@@ -713,10 +732,12 @@ const commands = {
       const wave = waveOf(run.state)
       if (wave) {
         waveStage(run, mustRun(wave), stage)
+        closing = readLine(stageFiles(run.state, stage))
         if (stage === 'Plan') tellPeers(run, 'plan')
         return
       }
     } else if (flags.wave !== undefined) fail(`--wave is for a wave's stages, ${WAVE_STAGES.join(', ')}. Nothing was changed.`)
+    closing = readLine(stageFiles(run.state, stage))
     if (run.state.sweep && run.state.stage === 'Charter' && stage === 'Charter' && !run.state.approved) return out('stage Charter')
     if (stage === 'Hunt') {
       // a repeat changes nothing, except after an early round that was sorted and found nothing to fix: once every
@@ -842,7 +863,7 @@ const commands = {
     save(run.paths, run.state)
     // but why a wave sat is set seldom, and is worth keeping once the wave has moved and the reason is gone; the same reason given again is not a new line
     for (const x of fresh) appendLedger(run.paths, `${wave ? `wave ${x.n} ` : ''}waits: ${waits[1]}`, wave ? x : null)
-    out(`set ${pairs.map(([k]) => k).join(', ')}`, ...taken, ...(pairs.some(([k]) => k === 'sweep.prs') ? stackedRules(run.state) : []))
+    out(`set ${pairs.map(([k]) => k).join(', ')}`, ...taken, ...(pairs.some(([k]) => k === 'sweep.prs') ? choiceRules(run.state) : []))
     if (!isSweep(run.state) && run.state.pr && !samePr(had, run.state.pr) && pairs.some(([k]) => k === 'pr')) {
       appendLedger(run.paths, `pull request recorded: ${prSaid(run.state.pr)}`)
       tellPeers(run, 'landed')
@@ -1171,7 +1192,8 @@ const commands = {
     const why = rest[0] || 'human'
     if (why !== 'human' && why !== 'mark') fail('Usage: lcw pause [human|mark]')
     change(run, `paused (${why})`, (s) => { s.status = 'paused'; s.pausedReason = why; s.pausedAt = new Date(now()).toISOString() })
-    out(`paused (${why})`)
+    // that file is about the person's pause: following it after a pause at the mark would end the resume at the reset
+    out(`paused (${why})`, ...(why === 'human' ? [readLine(['when/stopped.md'])] : []))
   },
 
   resume() {
@@ -1197,7 +1219,7 @@ const commands = {
       if (s.sweep) s.sweep.latest = null
       if (flags.pr) s.pr = prOf(flags.pr, s.repoRoot)
     })
-    out('stopped', ...(dropped ? [dropped] : []))
+    out('stopped', ...(dropped ? [dropped] : []), readLine(['when/stopped.md']))
     if (flags.pr) tellPeers(run, 'landed')
   },
 
@@ -1496,7 +1518,7 @@ const commands = {
       const besideLines = beside.length ? [`beside ${besideNames}, still being built: this wave holds none of ${beside.length > 1 ? 'their' : 'its'} work, and takes it in once ${beside.length > 1 ? 'each is' : 'it is'} built (lcw wave take --wave ${next.n}). The list below shows only what ${beside.length > 1 ? 'they have' : 'it has'} changed so far: ${beside.length > 1 ? 'their plans name' : 'its plan names'} the files ${beside.length > 1 ? 'their' : 'its'} tasks own, which this wave's fixes had better not need either, since a conflict costs time.`] : []
       // beside unbuilt waves the lines above say what it holds
       const behind = independent(s) || beside.length ? null : lagging(s, next)
-      out(`wave ${next.n} on ${branch}`, `worktree: ${worktree}`, `plan: ${dir}/plan.md`, ...besideLines, ...(left.length ? [`nor what ${left.map((x) => `wave ${x.n}`).join(' and ')} ${left.length > 1 ? 'have' : 'has'} not landed, though wave ${beside[0].n} holds it: that comes with wave ${beside[0].n} once it is built.`] : []), ...(behind ? [`${behind.why}, so wave ${next.n}, cut from it, lacks that too. ${behind.how}, then lcw wave take --wave ${next.n}.`] : []), ...changedFiles(s, open), ...unusedAnswers(s), ...stackedRules(s))
+      out(`wave ${next.n} on ${branch}`, `worktree: ${worktree}`, `plan: ${dir}/plan.md`, ...besideLines, ...(left.length ? [`nor what ${left.map((x) => `wave ${x.n}`).join(' and ')} ${left.length > 1 ? 'have' : 'has'} not landed, though wave ${beside[0].n} holds it: that comes with wave ${beside[0].n} once it is built.`] : []), ...(behind ? [`${behind.why}, so wave ${next.n}, cut from it, lacks that too. ${behind.how}, then lcw wave take --wave ${next.n}.`] : []), ...changedFiles(s, open), ...unusedAnswers(s), ...choiceRules(s, 'read it if you have not'), readLine(stageFiles(s, 'Plan')))
       tellPeers(run, 'plan')
       return offerRoom(run)
     }
@@ -2646,7 +2668,6 @@ function sweepStatus(run) {
   return [
     `pull requests: ${PR_CHOICES[w.prs] ?? 'not chosen yet'}${s.branch ? `  into: ${sweepTarget(s) ?? 'the default branch'}` : ''}  round: ${w.round}${s.stage === 'Hunt' && w.early?.length ? ` (early: wave ${w.early.join(', ')} was short of Ship during it, so it cannot end the sweep)` : ''}  fixed: ${w.fixed}  ${w.partial ? `partly fixed: ${w.partial}  ` : ''}parked: ${w.parked}  dropped: ${w.dropped}`,
     'waves:', ...(w.waves.length ? w.waves.map((x) => `  ${waveLine(x)}`) : ['  none queued']),
-    ...stackedRules(s),
     ...landedLast(w),
     ...openWaves(s).flatMap((x) => waveStatus(run, x)),
     // a hunt round reads its own worktree of every open wave's work; otherwise see latestWave
@@ -3155,7 +3176,7 @@ async function checkNow({ another, ...who }) {
     for (const end = Date.now() + 8 * 60_000; reading()?.n === r.n && alive(reading().pid) && Date.now() < end;) await new Promise((done) => setTimeout(done, 100))
   }
   const said = watch ? outside.show({ ...who, n: r.n }) : r.why ? `Check ${r.n} gave no reading: ${r.why}.` : r.text
-  out(said, '', outside.show(who))
+  out(said, '', outside.show(who), readLine(['when/outside.md']))
 }
 
 /** Records a merge the look found on GitHub. Nobody asked for that look, so it retargets no pull request and deletes no branch. */
@@ -3204,7 +3225,7 @@ Object.assign(commands, {
     if (what === 'check') return checkNow(who)
     if (what === 'ask' || what === 'judge') {
       const r = await outside[what]({ ...who, [what === 'ask' ? 'question' : 'sides']: text(0) })
-      return out(r.ok ? r.text : `No answer: ${r.why}.`)
+      return out(r.ok ? r.text : `No answer: ${r.why}.`, readLine(['when/outside.md']))
     }
     if (what === 'show') return out(outside.show({ ...where({ n: id }), n: id }))
     if (what === 'handed') return outside.handed({ ...where({ ready: id }), n: id })
@@ -3261,7 +3282,7 @@ const TAKES = {
 
 // the commands for the sessions open on this computer: loaded only when typed, and none needs a run
 Object.assign(COMMAND_FLAGS, { line: ['files', 'waits'], goal: ['goal'] })
-Object.assign(SWITCHES, { sessions: ['json', 'pane', 'quick'], line: ['person', 'landing', 'clear'] })
+Object.assign(SWITCHES, { sessions: ['json', 'pane', 'quick'], line: ['person', 'landing', 'clear'], goal: ['all'] })
 TAKES.sessions = 0
 for (const name of ['sessions', 'line', 'goal']) {
   commands[name] = async () => {
@@ -3286,6 +3307,7 @@ async function exec(argv, dir) {
   args = []
   passed = []
   ahead = []
+  closing = null
   met = 0
   held = null
   lockHeld = null
@@ -3323,6 +3345,7 @@ async function exec(argv, dir) {
       commands[command]()
     })
     else await commands[command]()
+    if (closing) out(closing)
     // a reason that nothing asked for is a habit forming: say so, so that the flag is kept for a refusal that names it
     if (flags.bypass !== undefined && met < flags.bypass.length) out(met ? `--bypass: ${met} of its ${flags.bypass.length} reasons went past a refusal; the rest were not needed` : '--bypass was not needed: this command met no refusal. Leave it off until a refusal names it.')
     const ignored = [...typed.filter((k) => !read.has(k)).map((k) => `--${k}`), ...(extraWords().length ? [`"${extraWords().join(' ')}"`] : [])]

@@ -243,7 +243,7 @@ test('adding work says once that another open run has room', async () => {
     for (const n of [1, 2, 3, 4]) said.push(await passes(t, 'task', 'add', `T${n}`, 'a task'))
 
     assert.equal(said[0], 'T1 added\n')
-    assert.match(said[2], /^T3 added\n"Shop: Omar" has no tasks at work and none to come\. Offer what you cannot start soon \(Colleagues, in the skill\); if nobody has room, carry on\.\n$/)
+    assert.match(said[2], /^T3 added\n"Shop: Omar" has no tasks at work and none to come\. Offer what you cannot start soon \(colleagues: .+\/skills\/lcw\/SKILL\.md\); if nobody has room, carry on\.\n$/)
     assert.equal(said[3], 'T4 added\n')
   } finally {
     claude.kill()

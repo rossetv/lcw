@@ -70,7 +70,7 @@ test('a worker whose tokens stop moving for fifteen minutes is reported to the m
   expect(w.prompts.length).toBe(0)
   await w.pass(2)
   expect(w.prompts.length).toBe(1)
-  for (const fact of [/Add date filters/, /id a1/, /16 minutes/, /When an agent stalls/]) expect(w.prompts[0]).toMatch(fact)
+  for (const fact of [/Add date filters/, /id a1/, /16 minutes/, /\/skills\/lcw\/when\/stalled\.md says/]) expect(w.prompts[0]).toMatch(fact)
   await w.pass(6)
   expect(w.prompts.length).toBe(2)
   expect(w.prompts[1]).toMatch(/second time/)
@@ -94,7 +94,7 @@ test('an agent that reported and is still listed fifteen minutes later is report
   await w.pass(2)
   expect(w.prompts.length).toBe(1)
   for (const fact of [/Add date filters/, /id a1/, /gave its report 16 minutes ago/, /Do not message it/, /TaskStop with its id/, /told this once for each report/]) expect(w.prompts[0]).toMatch(fact)
-  expect(/When an agent stalls/.test(w.prompts[0] ?? '')).toBe(false)
+  expect(/stalled\.md/.test(w.prompts[0] ?? '')).toBe(false)
   // the notice is answered in a turn of the main session, and the same report is not named again
   await $.turn.start({ text: '', turnId: 't' } as any)
   await w.pass(1)

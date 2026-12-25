@@ -102,28 +102,28 @@ test('while the list is closed nothing looks, however it was closed', async ($, 
   }
 })
 
-test('quick looks come every 3 s and a whole one every 20 s, the files and agents kept between', async ($, on) => {
+test('quick looks come every 3 s and a whole one every 20 s, the changed files kept between', async ($, on) => {
   const e = engine(on)
+  e.answer.whole = { me: 's1', goals: [], lines: [line({ state: 'idle', files: { list: ['src/importer.js'], more: 0 }, agents: 0, shells: 0 })] }
+  e.answer.quick = { me: 's1', goals: [], lines: [line({ state: 'idle' })] }
   await start($)
   await type($)
   await e.clock.advance(18_000)
   expect(e.did.looks.map((l) => l.quick)).toEqual([false, true, true, true, true, true, true])
-  const kept = await shown($)
-  expect(kept).toContain('importer.js')
-  expect(kept).toContain('2 agents')
+  expect(await shown($)).toContain('1 changed file is not on main')
   await e.clock.advance(3000)
   expect(e.did.looks.at(-1)).toEqual({ at: 21_000, quick: false })
 })
 
 test('a session with agents at work stays at work through a quick look, which counts none', async ($, on) => {
   const e = engine(on)
-  e.answer.quick = { me: 's1', goals: [], lines: [line({ state: 'quiet' })] }
+  e.answer.quick = { me: 's1', goals: [], lines: [line({ state: 'idle' })] }
   await start($)
   await type($)
   await e.clock.advance(3000)
   const seen = await shown($)
-  expect(seen).toContain('At work')
-  expect(seen).not.toContain('Quiet')
+  expect(seen).toContain('1 working')
+  expect(seen).not.toContain('idle')
 })
 
 test('a look still out is not joined by another', async ($, on) => {
@@ -157,7 +157,7 @@ test('a look that fails keeps the last list and says it is older; a first one th
   await e.clock.advance(3000)
   const stale = await shown($)
   expect(stale).toMatch(/earlier moment/)
-  expect(stale).toContain('importer.js')
+  expect(stale).toContain('Shop: Luke')
 })
 
 test('the pane is redrawn only when its rows change', async ($, on) => {

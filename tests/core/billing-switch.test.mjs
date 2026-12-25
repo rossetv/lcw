@@ -36,7 +36,7 @@ const prompt = async ({ home, repo }, id = 'p1') => {
 
 test('a subscriber resumed with an API key in the environment is told nothing about dollars, and a weekly figure keeps the subscription', async () => {
   const t = place({ p1: { billing: 'subscription' } })
-  for (const resume of [1, 2]) assert.ok(!/per token|dollar|weekly cap/.test(await start(t, 'api_key')), `resume ${resume}, before any reply`)
+  for (const resume of [1, 2]) assert.ok(!/per token|in dollars|\$\d|[Dd]ollar (mark|figure)|weekly cap/.test(await start(t, 'api_key')), `resume ${resume}, before any reply`)
   await tick(t, { cost: 0.4, weekly: true })
   assert.equal(billingOf(t.home, 'p1'), 'subscription')
   assert.equal(await prompt(t), null)
