@@ -97,6 +97,11 @@ test('the second time a requirement fails its check is noticed, once it happens 
   assert.equal(failedTwice(undefined, 0), null)
 })
 
+test('a failure that names its reviewer counts, one recorded without reviewers too', () => {
+  const failed = (ago, end) => `- ${iso(ago)} req F1: failing${end}`
+  assert.equal(failedTwice([failed(HOUR, ''), failed(MIN, ' by a11review, reviewer not checked')].join('\n')), 'F1')
+})
+
 test('the reading reaches the orchestrator word for word, with its points and how to answer them', () => {
   const text = 'You are polishing a thing   nobody asked for.\n\n  1. "Stop" — $HOME `x`'
   const p = readingPrompt({ root: '/plug', n: 3, text, points: [{ id: 'P3', text: 'Stop building questions.' }], kind: 'check' })
