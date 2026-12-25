@@ -1285,7 +1285,7 @@ test('a line is shown without its writer\'s own name at the start, and kept as i
 })
 
 const agreed = (text) => ({ at: new Date(NOON).toISOString(), text, session: { name: 'name-a', id: 'a' }, pressed: false })
-const HELD = /The person's decisions that go on holding \(struck when they no longer do\):/
+const HELD = /The person's decisions that go on holding, as colleagues put them \(to check against their words in the mark; struck when they no longer hold\):/
 
 /** Two members of one goal, `b` given it already, and `decide` as `a` says a line that goes on holding. */
 function deciding() {
@@ -1320,7 +1320,7 @@ test('a member that has read every line gets the decisions again when its contex
       await start(m, 'b', repo, 'clear')
       given = (await tellings(m, 'b', repo)).join('\n')
     }
-    assert.match(given, new RegExp(`${HELD.source}\\n {2}14\\. binds name-b: "new decision" ⟦the person, [^\\n]*⟧\\n {2}1\\. binds everyone: "old decision" ⟦[^\\n]*⟧\\nThe newest lines`))
+    assert.match(given, new RegExp(`${HELD.source}\\n {2}14\\. name-a, binds name-b: "new decision" ⟦the person, [^\\n]*⟧\\n {2}1\\. name-a, binds everyone: "old decision" ⟦[^\\n]*⟧\\nThe newest lines`))
     assert.equal(given.split('new decision').length - 1, 1, source)
     // the newest ten are still ten, the one already above aside, and only what is nowhere shown is counted
     assert.equal(given.match(/fact-\d+/g).length, 10, source)
@@ -1357,4 +1357,16 @@ test('a decision with no room in the block still says whom it binds among the ne
   const given = await compacted(m, repo)
   assert.match(given, /\n {2}1 more: lcw goal show one-goal --holding\n/)
   assert.match(given, /\n {2}1\. [\d :-]+, name-a, binds name-b: "the receipt keeps/)
+})
+
+test('a member at work with more unread lines than are told is still told a decision among the older ones', async () => {
+  const { m, repo, who, decide } = deciding()
+  await tellings(m, 'b', repo)
+  decide('nothing is merged before two reviews', 'name-b')
+  for (let i = 10; i < 22; i++) say('one-goal', who('a'), `fact-${i}`)
+  await tell(['b'])
+  const told = (await tellings(m, 'b', repo)).join('\n')
+  assert.match(told, /name-a, binds name-b: "nothing is merged before two reviews"/)
+  assert.match(told, /\b2 older ones: /)
+  assert.equal(told.match(/fact-\d+/g).length, 10)
 })

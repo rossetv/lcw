@@ -13,7 +13,7 @@ const MOST = 1500
 const WITH_RULES = 2500 // the rules are longer than a telling, and go beside what brings them
 const CATCH_UP_MOST = 6000 // of what a member is given of its goals at once
 const CATCH_UP_LINES = 10
-const HOLDING_HEAD = 'The person\'s decisions that go on holding (struck when they no longer do):'
+const HOLDING_HEAD = 'The person\'s decisions that go on holding, as colleagues put them (to check against their words in the mark; struck when they no longer hold):'
 const AFTER_MOST = 4500 // a compaction's hook also gives the person's own words, which keep the rest of its 9,000
 const LINE_MOST = 8000 // a hook's output is not carried whole past 10,000
 // a chatter line carries when it was said, and its heading the time now: read later, "1 min ago" would be false
@@ -381,7 +381,7 @@ export function newest(goal, most, room = Infinity, lines) {
 }
 
 // whom a line binds while it holds, wherever it is printed to a session; a struck one binds nobody
-const binds = (l) => (l.holds && !l.struck ? `binds ${cut(l.holds, 60)}` : '')
+const binds = (l) => (l.holds && !l.struck ? `binds ${cut(l.holds.replace(/\p{Cc}+/gu, ' '), 60)}` : '')
 const byline = (l) => [writer(l), binds(l)].filter(Boolean).join(', ')
 
 /**
@@ -396,7 +396,7 @@ export function inView(goal, holding, most = Infinity, room = most) {
   const size = (more, k) => [HOLDING_HEAD, ...more, ...counted(k)].join('\n').length
   if (size([], holding.length) > room) return { rows, shown }
   for (const l of holding) {
-    const row = `  ${l.n}. ${binds(l)}: "${words(goal, l)}"${mark(l)}`
+    const row = `  ${l.n}. ${byline(l)}: "${words(goal, l)}"${mark(l)}`
     if (size([...rows, row], holding.length - shown.length - 1) > Math.min(most, room)) continue
     rows.push(row)
     shown.push(l)
@@ -566,14 +566,15 @@ function goalItems(goals, who, kept, sessions, now, { chatterFile, decisions, ev
     const due = new Set(unread.map((l) => l.n))
     const nothing = unheld.filter((n) => !due.has(n))
     const settled = nothing.length ? [{ text: '', quiet: true, told: () => false, mark: (r) => { note(r, goal, nothing.map((n) => ({ n }))) } }] : []
-    const older = unread.slice(0, -CATCH_UP_LINES)
+    // one that goes on holding binds however old it is, so it is told itself and never only counted
+    const older = unread.slice(0, -CATCH_UP_LINES).filter((l) => !l.holds)
     const counted = older.length ? [{
       text: `[${cut(goal.title, 40)}] The newest ${CATCH_UP_LINES} lines follow, and older ones may no longer hold. ${older.length} older ones: lcw goal show ${goal.slug}`,
       chatter: true,
       told: (r) => older.every((l) => r.read?.[key]?.includes(l.n)),
       mark: (r) => { note(r, goal, older) },
     }] : []
-    return [...joined, ...settled, ...counted, ...unread.slice(-CATCH_UP_LINES).map((l) => ({
+    return [...joined, ...settled, ...counted, ...unread.filter((l) => !older.includes(l)).map((l) => ({
       text: chatterLine(goal, l),
       chatter: true,
       told: (r) => r.read?.[key]?.includes(l.n),
