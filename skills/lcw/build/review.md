@@ -10,6 +10,8 @@ Each requirements-reviewer gets spec.md, the commit the run branched from (`lcw 
 
 **Nothing joins the work in Review.** What a reviewer, the outside check or an old remark would add beyond the spec is offered to the person in the conversation, and built only if they ask for it now.
 
+**A defect that was there before the change** is left as it is and named to the person in the pull request, however it ranks by the bar: they asked for this change, not for that repair. Write it in left.md marked "there before the change", with what a person does to meet it. It is fixed in this run only where the change itself makes it worse for a person, who now loses by it what they did not before; one more way to meet the same old loss is not worse. Where a report does not say whether a defect was there before, ask its reviewer. A security hole in a public repository is told to them in the conversation and kept out of left.md and the pull request: naming it would publish it.
+
 ## Let the person call it good enough
 
 Put this to them, and carry on while they decide, as soon as a check that used the thing says the main things they asked for work and something is still open; also when they ask whether it is done or how long it will take, and when LCW says the run is taking long.

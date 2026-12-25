@@ -7,7 +7,7 @@ What a Build adds to `stages/ship.md`.
 1. `lcw set health="Opening the draft pull request."`, or `"Leaving the branch for your review."` with no GitHub remote.
 2. Wait until the ledger says "docs: checked" or "docs: none needed": the pages' worker commits in the same worktree, and its commit goes out with this push.
 3. Where the product runs for the person, tell them how many of the main things they asked for were used for real, of how many, and which were not tried live. One that never was is used now, as your own check in `stages/review.md` says.
-4. Write the text from brainstorm.md, spec.md and the ledger. Check also names, a line each, what left.md marks "still open". Where left.md holds anything still to fix, add under Scope `<n> rare cases the review found are fixed in a follow-up.`, and name one in Check only where the person might not want to merge before it is fixed.
+4. Write the text from brainstorm.md, spec.md and the ledger. Check also names, a line each, what left.md marks "still open" or "there before the change". Where left.md holds anything still to fix, add under Scope `<n> rare cases the review found are fixed in a follow-up.`, and name one in Check only where the person might not want to merge before it is fixed.
 5. Open it. `decisionsToCheck` counts the lines in Check that are choices made during the run.
 
 ```
@@ -26,7 +26,7 @@ Tell the person the link, the lines of Check in a sentence or two, anything you 
 What waits in left.md is fixed now, together.
 
 1. Tell the person, in the conversation and on the card: `lcw set health="Your pull request is ready. The rare cases the review found are being fixed in a second one."`
-2. Go through left.md once. Drop what is settled, fixed or there twice. Leave alone a case whose fix is riskier than the problem: `lcw ledger "left alone: <the case>, because <why>"`.
+2. Go through left.md once. Drop what is settled, fixed or there twice. What is marked "there before the change" is not fixed here: it stays for the pull request. Leave alone a case whose fix is riskier than the problem: `lcw ledger "left alone: <the case>, because <why>"`.
 3. `git -C <worktree> switch -c lcw/<name>-follow-up`, then a task and a worker for each area, side by side where their files differ: `lcw task add L1 "<area: its cases>" --model sonnet --effort medium`. Each case is a commit of its own, so that one can be taken out alone. The run stays in Ship: `lcw checkpoint "Ship: the follow-up, build/ship.md; the first pull request is open; <its tasks, its agents' ids, what is left>"`.
 4. A fresh code-reviewer (Sonnet, high) reads the commits, each with its case: does it do its job, and what did it break? Many cases take one for each area. A fix to money, access or saved data goes to one on Opus; a case that changes what a person sees, to a requirements-reviewer (Sonnet, high) who uses the product.
 5. **A fix that broke something is taken out, not fixed again**, which keeps this from becoming a second review: once every worker has reported, one runs `git revert <its commit>`, and the case is left alone as in step 2.
