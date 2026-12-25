@@ -50,3 +50,17 @@ test('a sweep is pointed to its own files, its pull request choice\'s, and each 
   await t.start()
   assert.deepEqual(reads(await t.cli('status')), ['sweep/sweep.md', 'sweep/stacked.md', 'stages/plan.md', 'sweep/plan.md', 'stages/build.md', 'sweep/build.md'])
 })
+
+test('setting the pull request choice says to read its file now, and after a compaction', async () => {
+  const t = await hunting()
+  const set = await t.cli('set', 'sweep.prs=merged')
+  assert.ok(set.out.includes(`${TEXT}sweep/merged.md: read it now, and again after a compaction`), set.out)
+})
+
+test('a wave\'s start says to read the choice\'s file if it has not been, and after a compaction', async () => {
+  const t = await hunting()
+  await t.cli('set', 'sweep.prs=end')
+  await t.cli('wave', 'add', '1')
+  const first = await t.start()
+  assert.ok(first.out.includes(`${TEXT}sweep/end.md: read it if you have not, and again after a compaction`), first.out)
+})
