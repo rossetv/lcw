@@ -1,0 +1,309 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="648" viewBox="0 0 830 648" role="img" aria-label="LCW's card during a build. Each agent's row now names its type straight before its task, such as worker, requirements-reviewer or Explore, and the effort stands one space after the model. At 80 columns the effort gives way and a long type is cut at a word; at 60 columns the type gives way too, and the task and the model stay."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:0.5s linear infinite}
+
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="647" rx="14" class="page"/>
+<style>.t text{font:12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.t text.b{font-weight:700}.t .k-text{fill:#1f2328}.t .o-text{fill:none;stroke:#1f2328}.t .k-bg{fill:#f6f8fa}.t .o-bg{fill:none;stroke:#f6f8fa}.t .k-mid{fill:#424a53}.t .o-mid{fill:none;stroke:#424a53}.t .k-dim{fill:#59636e}.t .o-dim{fill:none;stroke:#59636e}.t .k-hairline{fill:#d1d9e0}.t .o-hairline{fill:none;stroke:#d1d9e0}.t .k-ok{fill:#2f7d45}.t .o-ok{fill:none;stroke:#2f7d45}.t .k-caution{fill:#8a5a12}.t .o-caution{fill:none;stroke:#8a5a12}.t .k-accent{fill:#b5532f}.t .o-accent{fill:none;stroke:#b5532f}.t .k-insight{fill:#2f5fb8}.t .o-insight{fill:none;stroke:#2f5fb8}.t .k-Opus{fill:#6a48c0}.t .o-Opus{fill:none;stroke:#6a48c0}.t .k-Sonnet{fill:#2f5fb8}.t .o-Sonnet{fill:none;stroke:#2f5fb8}.t .k-Haiku{fill:#0f6f82}.t .o-Haiku{fill:none;stroke:#0f6f82}@media (prefers-color-scheme:dark){.t .k-text{fill:#f0f6fc}.t .o-text{fill:none;stroke:#f0f6fc}.t .k-bg{fill:#151b23}.t .o-bg{fill:none;stroke:#151b23}.t .k-mid{fill:#c3cbd4}.t .o-mid{fill:none;stroke:#c3cbd4}.t .k-dim{fill:#9198a1}.t .o-dim{fill:none;stroke:#9198a1}.t .k-hairline{fill:#3d444d}.t .o-hairline{fill:none;stroke:#3d444d}.t .k-ok{fill:#8fce8b}.t .o-ok{fill:none;stroke:#8fce8b}.t .k-caution{fill:#e6c173}.t .o-caution{fill:none;stroke:#e6c173}.t .k-accent{fill:#e0906f}.t .o-accent{fill:none;stroke:#e0906f}.t .k-insight{fill:#8db4f5}.t .o-insight{fill:none;stroke:#8db4f5}.t .k-Opus{fill:#b6a0f2}.t .o-Opus{fill:none;stroke:#b6a0f2}.t .k-Sonnet{fill:#8db4f5}.t .o-Sonnet{fill:none;stroke:#8db4f5}.t .k-Haiku{fill:#7fd3e0}.t .o-Haiku{fill:none;stroke:#7fd3e0}}</style>
+<rect x="24" y="82" width="782" height="308" rx="12" class="tint-grey"/>
+<g class="t"><path class="o-hairline" stroke-width="1.1" d="M58 106H48.2Q44.2 106 44.2 110V362Q44.2 366 48.2 366H781.8Q785.8 366 785.8 362V110Q785.8 106 781.8 106H772.8M719.6 106H254.4"/></g>
+<g class="t"><path class="o-hairline" stroke-width="1.1" d="M44.2 146H785.8"/></g>
+<g class="t"><path class="o-hairline" stroke-width="1.1" d="M44.2 206H785.8"/></g>
+<path d="M65.4 216H128V236H236V256H135.2V276H178.4V296H192.8V316H128V336H120.8V356H65.4Z" class="tint-blue marked" stroke-linejoin="round"/>
+<path d="M474.8 216h132.4v140h-132.4z" fill="none" class="marked" stroke-linejoin="round"/>
+<g class="t">
+<text x="65.8" y="110.2" text-anchor="middle" class="k-accent">◆</text>
+<text x="76.6" y="110.2" textLength="64.8" class="k-dim">LCW Build</text>
+<text x="152.2" y="110.2" text-anchor="middle" class="k-dim">·</text>
+<text x="163" y="110.2" textLength="86.4" class="k-text b">shared-lists</text>
+<text x="724.6" y="110.2" textLength="43.2" class="k-dim">1h 18m</text>
+</g>
+<g class="t">
+<text x="58.6" y="130.2" text-anchor="middle" class="k-ok">●</text>
+<text x="69.4" y="130.2" textLength="244.8" class="k-insight">milestone 2 of 3: checking sharing</text>
+<text x="656.2" y="130.2" text-anchor="middle" class="k-mid">≈</text>
+<text x="667" y="130.2" textLength="108" class="k-mid">7% of your week</text>
+</g>
+<g class="t">
+<text x="58.6" y="170.2" text-anchor="middle" class="k-ok">✓</text>
+<text x="69.4" y="170.2" textLength="72" class="k-mid">Brainstorm</text>
+<text x="159.4" y="170.2" text-anchor="middle" class="k-ok">✓</text>
+<text x="170.2" y="170.2" textLength="28.8" class="k-mid">Spec</text>
+<text x="217" y="170.2" text-anchor="middle" class="k-ok">✓</text>
+<text x="227.8" y="170.2" textLength="28.8" class="k-mid">Plan</text>
+<text x="274.6" y="170.2" text-anchor="middle" class="k-accent b">›</text>
+<text x="285.4" y="170.2" textLength="36" class="k-text b">Build</text>
+<text x="339.4" y="170.2" text-anchor="middle" class="k-dim">○</text>
+<text x="350.2" y="170.2" textLength="43.2" class="k-dim">Review</text>
+<text x="411.4" y="170.2" text-anchor="middle" class="k-dim">○</text>
+<text x="422.2" y="170.2" textLength="28.8" class="k-dim">Ship</text>
+</g>
+<g class="t">
+<text x="55" y="190.2" textLength="36" class="k-dim">tasks</text>
+<path d="M98.8 189.4L100.4 182.6H105.2L103.6 189.4Z" class="k-ok"/>
+<path d="M106 189.4L107.6 182.6H112.4L110.8 189.4Z" class="k-ok"/>
+<path d="M113.2 189.4L114.8 182.6H119.6L118 189.4Z" class="k-ok"/>
+<path d="M120.4 189.4L122 182.6H126.8L125.2 189.4Z" class="k-ok"/>
+<path d="M127.6 189.4L129.2 182.6H134L132.4 189.4Z" class="k-ok"/>
+<path d="M134.8 189.4L136.4 182.6H141.2L139.6 189.4Z" class="k-ok"/>
+<path d="M142 189.4L143.6 182.6H148.4L146.8 189.4Z" class="k-ok"/>
+<path d="M149.2 189.4L150.8 182.6H155.6L154 189.4Z" class="k-ok"/>
+<path d="M156.4 189.4L158 182.6H162.8L161.2 189.4Z" class="k-ok"/>
+<path d="M163.6 189.4L165.2 182.6H170L168.4 189.4Z" class="k-accent"/>
+<path d="M170.8 189.4L172.4 182.6H177.2L175.6 189.4Z" class="k-accent"/>
+<path d="M178 189.4L179.6 182.6H184.4L182.8 189.4Z" class="k-accent"/>
+<path d="M185.2 189.4L186.8 182.6H191.6L190 189.4Z" class="k-accent"/>
+<path d="M192.4 189.4L194 182.6H198.8L197.2 189.4Z" class="k-accent"/>
+<path d="M199.6 189.4L201.2 182.6H206L204.4 189.4Z" class="k-accent"/>
+<path d="M206.8 189.4L208.4 182.6H213.2L211.6 189.4Z" class="k-accent"/>
+<path d="M214 189.4L215.6 182.6H220.4L218.8 189.4Z" class="k-accent"/>
+<path d="M221.7 188.9L223.3 183.1H227.1L225.5 188.9Z" class="o-dim"/>
+<path d="M228.9 188.9L230.5 183.1H234.3L232.7 188.9Z" class="o-dim"/>
+<path d="M236.1 188.9L237.7 183.1H241.5L239.9 188.9Z" class="o-dim"/>
+<path d="M243.3 188.9L244.9 183.1H248.7L247.1 188.9Z" class="o-dim"/>
+<path d="M250.5 188.9L252.1 183.1H255.9L254.3 188.9Z" class="o-dim"/>
+<path d="M257.7 188.9L259.3 183.1H263.1L261.5 188.9Z" class="o-dim"/>
+<path d="M264.9 188.9L266.5 183.1H270.3L268.7 188.9Z" class="o-dim"/>
+<text x="285.4" y="190.2" textLength="43.2" class="k-text">9 done</text>
+<text x="339.4" y="190.2" text-anchor="middle" class="k-dim">·</text>
+<text x="350.2" y="190.2" textLength="64.8" class="k-accent">8 running</text>
+<text x="425.8" y="190.2" text-anchor="middle" class="k-dim">·</text>
+<text x="436.6" y="190.2" textLength="43.2" class="k-mid">6 left</text>
+</g>
+<g class="t">
+<text x="58.6" y="230.2" text-anchor="middle" class="k-accent">→</text>
+<text x="69.4" y="230.2" textLength="43.2" class="k-dim">worker</text>
+<text x="123.4" y="230.2" text-anchor="middle" class="k-dim">·</text>
+<text x="134.2" y="230.2" textLength="223.2" class="k-text">Expire invites after seven days</text>
+<text x="479.8" y="230.2" textLength="72" class="k-Sonnet">Sonnet 5.5</text>
+<text x="559" y="230.2" textLength="43.2" class="k-dim">medium</text>
+<rect x="617.2" y="226" width="6" height="7" class="k-accent"/>
+<rect x="624.4" y="224" width="6" height="9" class="k-accent"/>
+<rect x="631.6" y="220" width="6" height="13" class="k-accent"/>
+<rect x="638.8" y="218" width="6" height="15" class="k-accent"/>
+<rect x="646" y="220" width="6" height="13" class="k-accent"/>
+<rect x="653.2" y="222" width="6" height="11" class="k-accent"/>
+<rect x="660.4" y="226" width="6" height="7" class="k-accent"/>
+<rect x="667.6" y="220" width="6" height="13" class="k-accent"/>
+<text x="695.8" y="230.2" textLength="21.6" class="k-text">38k</text>
+<text x="760.6" y="230.2" textLength="14.4" class="k-dim">7m</text>
+</g>
+<g class="t">
+<text x="58.6" y="250.2" text-anchor="middle" class="k-accent">→</text>
+<text x="69.4" y="250.2" textLength="151.2" class="k-dim">requirements-reviewer</text>
+<text x="231.4" y="250.2" text-anchor="middle" class="k-dim">·</text>
+<text x="242.2" y="250.2" textLength="216" class="k-text">Check sharing against the spec</text>
+<text x="479.8" y="250.2" textLength="57.6" class="k-Opus">Opus 5.6</text>
+<text x="544.6" y="250.2" textLength="28.8" class="k-dim">high</text>
+<rect x="617.2" y="242" width="6" height="11" class="k-accent"/>
+<rect x="624.4" y="240" width="6" height="13" class="k-accent"/>
+<rect x="631.6" y="240" width="6" height="13" class="k-accent"/>
+<rect x="638.8" y="240" width="6" height="13" class="k-accent"/>
+<rect x="646" y="242" width="6" height="11" class="k-accent"/>
+<rect x="653.2" y="240" width="6" height="13" class="k-accent"/>
+<rect x="660.4" y="240" width="6" height="13" class="k-accent"/>
+<rect x="667.6" y="240" width="6" height="13" class="k-accent"/>
+<text x="695.8" y="250.2" textLength="21.6" class="k-text">91k</text>
+<text x="760.6" y="250.2" textLength="14.4" class="k-dim">8m</text>
+</g>
+<g class="t">
+<text x="58.6" y="270.2" text-anchor="middle" class="k-accent">→</text>
+<text x="69.4" y="270.2" textLength="50.4" class="k-dim">Explore</text>
+<text x="130.6" y="270.2" text-anchor="middle" class="k-dim">·</text>
+<text x="141.4" y="270.2" textLength="208.8" class="k-text">Find every caller of saveList</text>
+<text x="479.8" y="270.2" textLength="64.8" class="k-Haiku">Haiku 5.5</text>
+<rect x="617.2" y="268" width="6" height="5" class="k-accent"/>
+<rect x="624.4" y="266" width="6" height="7" class="k-accent"/>
+<rect x="631.6" y="264" width="6" height="9" class="k-accent"/>
+<rect x="638.8" y="260" width="6" height="13" class="k-accent"/>
+<rect x="646" y="260" width="6" height="13" class="k-accent"/>
+<rect x="653.2" y="260" width="6" height="13" class="k-accent"/>
+<rect x="660.4" y="262" width="6" height="11" class="k-accent"/>
+<rect x="667.6" y="262" width="6" height="11" class="k-accent"/>
+<text x="695.8" y="270.2" textLength="21.6" class="k-text">18k</text>
+<text x="760.6" y="270.2" textLength="14.4" class="k-dim">1m</text>
+</g>
+<g class="t">
+<text x="58.6" y="290.2" text-anchor="middle" class="k-accent">→</text>
+<text x="69.4" y="290.2" textLength="93.6" class="k-dim">code-reviewer</text>
+<text x="173.8" y="290.2" text-anchor="middle" class="k-dim">·</text>
+<text x="184.6" y="290.2" textLength="201.6" class="k-text">Review the storage milestone</text>
+<text x="479.8" y="290.2" textLength="57.6" class="k-Opus">Opus 5.6</text>
+<text x="544.6" y="290.2" textLength="28.8" class="k-dim">high</text>
+<rect x="617.2" y="280" width="6" height="13" class="k-accent"/>
+<rect x="624.4" y="280" width="6" height="13" class="k-accent"/>
+<rect x="631.6" y="282" width="6" height="11" class="k-accent"/>
+<rect x="638.8" y="284" width="6" height="9" class="k-accent"/>
+<rect x="646" y="282" width="6" height="11" class="k-accent"/>
+<rect x="653.2" y="280" width="6" height="13" class="k-accent"/>
+<rect x="660.4" y="280" width="6" height="13" class="k-accent"/>
+<rect x="667.6" y="280" width="6" height="13" class="k-accent"/>
+<text x="695.8" y="290.2" textLength="21.6" class="k-text">73k</text>
+<text x="760.6" y="290.2" textLength="14.4" class="k-dim">5m</text>
+</g>
+<g class="t">
+<text x="58.6" y="310.2" text-anchor="middle" class="k-caution">→</text>
+<text x="69.4" y="310.2" textLength="108" class="k-dim">general-purpose</text>
+<text x="188.2" y="310.2" text-anchor="middle" class="k-dim">·</text>
+<text x="199" y="310.2" textLength="244.8" class="k-text">Compare three contact file formats</text>
+<text x="479.8" y="310.2" textLength="72" class="k-Sonnet">Sonnet 5.5</text>
+<text x="559" y="310.2" textLength="43.2" class="k-dim">medium</text>
+<rect x="617.2" y="300" width="6" height="13" class="k-caution"/>
+<rect x="624.4" y="302" width="6" height="11" class="k-caution"/>
+<rect x="631.6" y="304" width="6" height="9" class="k-caution"/>
+<rect x="638.8" y="308" width="6" height="5" class="k-caution"/>
+<rect x="646" y="311" width="6" height="2" class="k-caution"/>
+<rect x="653.2" y="311" width="6" height="2" class="k-caution"/>
+<rect x="660.4" y="311" width="6" height="2" class="k-caution"/>
+<rect x="667.6" y="311" width="6" height="2" class="k-caution"/>
+<text x="695.8" y="310.2" textLength="21.6" class="k-text">41k</text>
+<path d="M724.6 297h50.4v18h-50.4z" class="k-caution"/>
+<text x="735.4" y="310.2" text-anchor="middle" class="k-bg b">▲</text>
+<text x="746.2" y="310.2" textLength="21.6" class="k-bg b">17m</text>
+</g>
+<g class="t">
+<text x="58.6" y="330.2" text-anchor="middle" class="k-accent">→</text>
+<text x="69.4" y="330.2" textLength="43.2" class="k-dim">worker</text>
+<text x="123.4" y="330.2" text-anchor="middle" class="k-dim">·</text>
+<text x="134.2" y="330.2" textLength="194.4" class="k-text">Import contacts from a file</text>
+<text x="479.8" y="330.2" textLength="72" class="k-Sonnet">Sonnet 5.5</text>
+<text x="559" y="330.2" textLength="43.2" class="k-dim">medium</text>
+<rect x="617.2" y="322" width="6" height="11" class="k-accent"/>
+<rect x="624.4" y="322" width="6" height="11" class="k-accent"/>
+<rect x="631.6" y="322" width="6" height="11" class="k-accent"/>
+<rect x="638.8" y="320" width="6" height="13" class="k-accent"/>
+<rect x="646" y="322" width="6" height="11" class="k-accent"/>
+<rect x="653.2" y="320" width="6" height="13" class="k-accent"/>
+<rect x="660.4" y="320" width="6" height="13" class="k-accent"/>
+<rect x="667.6" y="320" width="6" height="13" class="k-accent"/>
+<text x="695.8" y="330.2" textLength="21.6" class="k-text">29k</text>
+<text x="760.6" y="330.2" textLength="14.4" class="k-dim">4m</text>
+</g>
+<g class="t">
+<text x="58.6" y="350.2" text-anchor="middle" class="k-mid">→</text>
+<text x="69.4" y="350.2" textLength="36" class="k-dim">probe</text>
+<text x="116.2" y="350.2" text-anchor="middle" class="k-dim">·</text>
+<text x="127" y="350.2" textLength="252" class="k-text">Does the mail service retry on 429?</text>
+<text x="479.8" y="350.2" textLength="64.8" class="k-Haiku">Haiku 5.5</text>
+<text x="551.8" y="350.2" textLength="21.6" class="k-dim">low</text>
+<text x="616.6" y="350.2" textLength="50.4" class="k-dim">waiting</text>
+<text x="695.8" y="350.2" textLength="21.6" class="k-text">12k</text>
+<text x="760.6" y="350.2" textLength="14.4" class="k-dim">2m</text>
+</g>
+<rect x="65.4" y="197" width="43.1" height="18" rx="5" class="solid-blue"/>
+<text x="87" y="210.2" text-anchor="middle" textLength="24.2" class="f-label c-white">new</text>
+<rect x="474.8" y="197" width="73.1" height="18" rx="5" class="solid-blue"/>
+<text x="511.4" y="210.2" text-anchor="middle" textLength="51" class="f-label c-white">changed</text>
+<text x="24" y="424" textLength="302.3" class="f-head c-ink">In a narrow window, less of the row shows</text>
+<rect x="24" y="448" width="571.2" height="80" rx="10" class="tint-grey"/>
+<path d="M46.4 458H109V478H159.4V498H116.2V518H46.4Z" class="tint-blue marked" stroke-linejoin="round"/>
+<g class="t">
+<text x="39.6" y="472.2" text-anchor="middle" class="k-accent">→</text>
+<text x="50.4" y="472.2" textLength="43.2" class="k-dim">worker</text>
+<text x="104.4" y="472.2" text-anchor="middle" class="k-dim">·</text>
+<text x="115.2" y="472.2" textLength="194.4" class="k-text">Expire invites after seven…</text>
+<text x="338.4" y="472.2" textLength="72" class="k-Sonnet">Sonnet 5.5</text>
+<rect x="425.4" y="468" width="6" height="7" class="k-accent"/>
+<rect x="432.6" y="466" width="6" height="9" class="k-accent"/>
+<rect x="439.8" y="462" width="6" height="13" class="k-accent"/>
+<rect x="447" y="460" width="6" height="15" class="k-accent"/>
+<rect x="454.2" y="462" width="6" height="13" class="k-accent"/>
+<rect x="461.4" y="464" width="6" height="11" class="k-accent"/>
+<rect x="468.6" y="468" width="6" height="7" class="k-accent"/>
+<rect x="475.8" y="462" width="6" height="13" class="k-accent"/>
+<text x="504" y="472.2" textLength="21.6" class="k-text">38k</text>
+<text x="568.8" y="472.2" textLength="14.4" class="k-dim">7m</text>
+</g>
+<g class="t">
+<text x="39.6" y="492.2" text-anchor="middle" class="k-accent">→</text>
+<text x="50.4" y="492.2" textLength="93.6" class="k-dim">requirements…</text>
+<text x="154.8" y="492.2" text-anchor="middle" class="k-dim">·</text>
+<text x="165.6" y="492.2" textLength="158.4" class="k-text">Check sharing against…</text>
+<text x="338.4" y="492.2" textLength="57.6" class="k-Opus">Opus 5.6</text>
+<rect x="425.4" y="484" width="6" height="11" class="k-accent"/>
+<rect x="432.6" y="482" width="6" height="13" class="k-accent"/>
+<rect x="439.8" y="482" width="6" height="13" class="k-accent"/>
+<rect x="447" y="482" width="6" height="13" class="k-accent"/>
+<rect x="454.2" y="484" width="6" height="11" class="k-accent"/>
+<rect x="461.4" y="482" width="6" height="13" class="k-accent"/>
+<rect x="468.6" y="482" width="6" height="13" class="k-accent"/>
+<rect x="475.8" y="482" width="6" height="13" class="k-accent"/>
+<text x="504" y="492.2" textLength="21.6" class="k-text">91k</text>
+<text x="568.8" y="492.2" textLength="14.4" class="k-dim">8m</text>
+</g>
+<g class="t">
+<text x="39.6" y="512.2" text-anchor="middle" class="k-accent">→</text>
+<text x="50.4" y="512.2" textLength="50.4" class="k-dim">Explore</text>
+<text x="111.6" y="512.2" text-anchor="middle" class="k-dim">·</text>
+<text x="122.4" y="512.2" textLength="208.8" class="k-text">Find every caller of saveList</text>
+<text x="338.4" y="512.2" textLength="64.8" class="k-Haiku">Haiku 5.5</text>
+<rect x="425.4" y="510" width="6" height="5" class="k-accent"/>
+<rect x="432.6" y="508" width="6" height="7" class="k-accent"/>
+<rect x="439.8" y="506" width="6" height="9" class="k-accent"/>
+<rect x="447" y="502" width="6" height="13" class="k-accent"/>
+<rect x="454.2" y="502" width="6" height="13" class="k-accent"/>
+<rect x="461.4" y="502" width="6" height="13" class="k-accent"/>
+<rect x="468.6" y="504" width="6" height="11" class="k-accent"/>
+<rect x="475.8" y="504" width="6" height="11" class="k-accent"/>
+<text x="504" y="512.2" textLength="21.6" class="k-text">18k</text>
+<text x="568.8" y="512.2" textLength="14.4" class="k-dim">1m</text>
+</g>
+<rect x="46.4" y="439" width="43.1" height="18" rx="5" class="solid-blue"/>
+<text x="68" y="452.2" text-anchor="middle" textLength="24.2" class="f-label c-white">new</text>
+<text x="613.2" y="472" textLength="74.1" class="f-bold c-ink">80 columns</text>
+<text x="613.2" y="490" textLength="151.8" class="f-small c-quiet">The effort gives way, and a</text>
+<text x="613.2" y="506.5" textLength="146.1" class="f-small c-quiet">long type is cut at a word.</text>
+<rect x="24" y="546" width="427.2" height="80" rx="10" class="tint-grey"/>
+<g class="t">
+<text x="39.6" y="570.2" text-anchor="middle" class="k-accent">→</text>
+<text x="50.4" y="570.2" textLength="108" class="k-text">Expire invites…</text>
+<text x="194.4" y="570.2" textLength="72" class="k-Sonnet">Sonnet 5.5</text>
+<rect x="281.4" y="566" width="6" height="7" class="k-accent"/>
+<rect x="288.6" y="564" width="6" height="9" class="k-accent"/>
+<rect x="295.8" y="560" width="6" height="13" class="k-accent"/>
+<rect x="303" y="558" width="6" height="15" class="k-accent"/>
+<rect x="310.2" y="560" width="6" height="13" class="k-accent"/>
+<rect x="317.4" y="562" width="6" height="11" class="k-accent"/>
+<rect x="324.6" y="566" width="6" height="7" class="k-accent"/>
+<rect x="331.8" y="560" width="6" height="13" class="k-accent"/>
+<text x="360" y="570.2" textLength="21.6" class="k-text">38k</text>
+<text x="424.8" y="570.2" textLength="14.4" class="k-dim">7m</text>
+</g>
+<g class="t">
+<text x="39.6" y="590.2" text-anchor="middle" class="k-accent">→</text>
+<text x="50.4" y="590.2" textLength="100.8" class="k-text">Check sharing…</text>
+<text x="194.4" y="590.2" textLength="57.6" class="k-Opus">Opus 5.6</text>
+<rect x="281.4" y="582" width="6" height="11" class="k-accent"/>
+<rect x="288.6" y="580" width="6" height="13" class="k-accent"/>
+<rect x="295.8" y="580" width="6" height="13" class="k-accent"/>
+<rect x="303" y="580" width="6" height="13" class="k-accent"/>
+<rect x="310.2" y="582" width="6" height="11" class="k-accent"/>
+<rect x="317.4" y="580" width="6" height="13" class="k-accent"/>
+<rect x="324.6" y="580" width="6" height="13" class="k-accent"/>
+<rect x="331.8" y="580" width="6" height="13" class="k-accent"/>
+<text x="360" y="590.2" textLength="21.6" class="k-text">91k</text>
+<text x="424.8" y="590.2" textLength="14.4" class="k-dim">8m</text>
+</g>
+<g class="t">
+<text x="39.6" y="610.2" text-anchor="middle" class="k-accent">→</text>
+<text x="50.4" y="610.2" textLength="129.6" class="k-text">Find every caller…</text>
+<text x="194.4" y="610.2" textLength="64.8" class="k-Haiku">Haiku 5.5</text>
+<rect x="281.4" y="608" width="6" height="5" class="k-accent"/>
+<rect x="288.6" y="606" width="6" height="7" class="k-accent"/>
+<rect x="295.8" y="604" width="6" height="9" class="k-accent"/>
+<rect x="303" y="600" width="6" height="13" class="k-accent"/>
+<rect x="310.2" y="600" width="6" height="13" class="k-accent"/>
+<rect x="317.4" y="600" width="6" height="13" class="k-accent"/>
+<rect x="324.6" y="602" width="6" height="11" class="k-accent"/>
+<rect x="331.8" y="602" width="6" height="11" class="k-accent"/>
+<text x="360" y="610.2" textLength="21.6" class="k-text">18k</text>
+<text x="424.8" y="610.2" textLength="14.4" class="k-dim">1m</text>
+</g>
+<text x="613.2" y="570" textLength="74.1" class="f-bold c-ink">60 columns</text>
+<text x="613.2" y="588" textLength="155.4" class="f-small c-quiet">The type gives way too: the</text>
+<text x="613.2" y="604.5" textLength="137.5" class="f-small c-quiet">task and the model stay.</text>
+<text x="24" y="40" textLength="348.9" class="f-title c-ink">The card names each agent’s type</text>
+<text x="24" y="63" textLength="514.3" class="f-sub c-quiet">It stands straight before the task, and the effort now stands beside the model.</text>
+</svg>
