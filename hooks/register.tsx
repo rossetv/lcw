@@ -2291,7 +2291,7 @@ export const register: Register = (on) => {
       // Too low a window for the full box, whatever is drawn under it.
       const low = drawn.length > room
       // With no run there is no card to make room for: the box takes its tight form, or the first of its lower ones that fits.
-      if (!run && low) drawn = shown!.kind === 'approve' ? bannerRows(shown, cols, watching.length > 0, true, S.clicks) : fittingRows(shown!, cols, room, watching.length > 0, S.clicks)
+      if (!run && low && shown) drawn = shown.kind === 'approve' ? bannerRows(shown, cols, watching.length > 0, true, S.clicks) : fittingRows(shown, cols, room, watching.length > 0, S.clicks)
       let banner = drawn
       if ((!run && !banner.length && !watching.length) || e.props.hasSurvey) {
         S.holdsCard = !!run
