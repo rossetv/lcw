@@ -467,7 +467,11 @@ function call({ sessionId, now, args: [word, why], input }) {
   if (isPrivate(text)) refuse('That text holds a value listed as private, and a call goes to their phone. Say it without the value.')
   return change((whip) => {
     const n = raise(whip, { key: `call:${now}`, name: s?.name ?? '', text: cut(text), whole: text, urgent: true }, now)
-    if (why) whip.calls.at(-1).asked = { session: s.id, at: readJson(seenFile())?.sessions?.[s.id]?.closing?.at ?? now }
+    if (why) {
+      const { closing, personAt = 0 } = readJson(seenFile())?.sessions?.[s.id] ?? {}
+      // what the last look saw may be older than the question the call is about
+      whip.calls.at(-1).asked = { session: s.id, at: closing?.question && personAt <= closing.at ? closing.at : now }
+    }
     noteUseful(whip)
     return `call ${n}: it shows in LCW's box here and goes to their phone.`
   })

@@ -193,17 +193,21 @@ function placed(file, run, root) {
 // a question somebody else asked, quoted at the end, is not the session's own
 const ENDS_ASKING = /[?？][*_)`]*$/
 const CHOICE = /^\s*(?:[-*+]|(?:\*\*|__)?\(?(?:\d+|[a-z])[.)])(?:\*\*|__)?\s/i
-/** Where the list a text ends on begins, by line; the number of its lines where it ends on none. */
+const indent = (line) => /^\s*/.exec(line)[0].length
+/** Where the choices a text ends on begin, by line: under a question, which may be an item of a list itself. */
 function choicesFrom(lines) {
-  let from = lines.length
-  for (let i = lines.length - 1; i >= 0 && (CHOICE.test(lines[i]) || /^\s/.test(lines[i]) || !lines[i]); i--) if (CHOICE.test(lines[i])) from = i
-  return from
+  for (let i = lines.length - 1; i > 0 && (CHOICE.test(lines[i]) || /^\s/.test(lines[i]) || !lines[i]); i--) {
+    if (!CHOICE.test(lines[i])) continue
+    let above = i - 1
+    while (above > 0 && !lines[above].trim()) above--
+    if (ENDS_ASKING.test(lines[above].trimEnd()) && (!CHOICE.test(lines[above]) || indent(lines[above]) < indent(lines[i]))) return i
+  }
+  return 0
 }
 /** The last paragraph of a message that ends with a question, with the choices listed under it, else ''. */
 function closingQuestion(text) {
   const lines = text.trim().split('\n')
-  const from = choicesFrom(lines)
-  const asks = [lines.length, from].find((n) => ENDS_ASKING.test(lines.slice(0, n).join('\n').trimEnd()))
+  const asks = ENDS_ASKING.test(lines.at(-1)) ? lines.length : choicesFrom(lines)
   if (!asks) return ''
   return [lines.slice(0, asks).join('\n').trimEnd().split(/\n\s*\n/).at(-1), ...lines.slice(asks)].join('\n')
 }

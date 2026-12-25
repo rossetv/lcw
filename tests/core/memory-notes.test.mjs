@@ -135,6 +135,18 @@ test('a note put back takes its place in the line it shared, whatever else of it
   assert.equal(listed(), '- [B](b.md)\n- [C](c.md): rewritten\n- [A](a.md): the bells\n')
 })
 
+test('a note put back is listed again where the link escapes its name', () => {
+  const m = machine()
+  const [a, b] = ['a b.md', 'b c.md'].map((name) => m.note('one', name, 'Always ring twice.\n'))
+  const whole = '- [A](a%20b.md), [B](b%20c.md): both\n- [D](d.md)\n'
+  const index = m.note('one', 'MEMORY.md', whole)
+  m.putBack(a, m.strike(a).copies)
+  assert.equal(fs.readFileSync(index, 'utf8'), whole)
+  const { copies } = m.strike(a, b)
+  m.putBack(a, copies)
+  assert.equal(fs.readFileSync(index, 'utf8'), '- [D](d.md)\n- [A](a%20b.md): both\n')
+})
+
 test('only a real file in a memory folder of a project is a note', () => {
   const m = machine()
   const file = m.note('one', 'a.md', 'Always ring twice.\n')

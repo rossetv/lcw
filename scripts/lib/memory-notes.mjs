@@ -93,7 +93,9 @@ const BETWEEN = /^\s*(?:[,;&+/·]\s*(?:and\s)?|and\s)\s*$/
 function noteOf(dir, target, is = isNote) {
   let plain = target.replace(/#.*$/, '')
   try { plain = decodeURIComponent(plain) } catch {}
-  return [target, plain].map((t) => path.resolve(dir, t)).find(is)
+  const files = [target, plain].map((t) => path.resolve(dir, t))
+  // of a name that is no file any more, the escaped form is only how the link wrote it
+  return files.find(isNote) ?? files.reverse().find(is)
 }
 
 /** The line without its links to the struck notes; null when it keeps no other note, undefined when they cannot be cut out. */

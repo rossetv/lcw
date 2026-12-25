@@ -489,6 +489,7 @@ test('with no run, what is no open question of the session wakes nobody', () => 
     ['a later turn ended with none', [ask, closed('Published.', NOON + MIN)]],
     ['not where the message ends', [closed('Why did it fail? The lock was held.')]],
     ['a question above a list, with more said after it', [closed('Which one?\n1. Red\n2. Blue\n\nI took red.')]],
+    ['a question that is one item of a list', [closed('Looked into:\n- why did it stop?\n- the drawer')]],
     ['a list with no question above it', [closed('Done:\n- the till\n- the drawer')]],
     ['a question it quotes', [closed('Ask the next session: "did it come up?"')]],
     ['text between two steps', [{ ...ask, message: { ...ask.message, stop_reason: 'tool_use' } }]],
@@ -504,6 +505,7 @@ test('with no run, a question with its choices listed under it is told with them
     const { trips } = plain([closed(`The till is fixed.\n\n**Which one do you want?**\n${list}`)], 31)
     assert.match(trips[0]?.text ?? '', /"\*\*Which one do you want\?\*\*.*Red.*Blue"/s, list)
   }
+  assert.match(plain([closed('Two things are open.\n\n1. Which colour?\n   - Red\n   - Blue')], 31).trips[0]?.text ?? '', /Which colour\?.*Blue"/s)
 })
 
 test('with no run, a question stands when a background job ends after it, and not when somebody writes', () => {
