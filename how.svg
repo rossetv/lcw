@@ -1,0 +1,235 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="1028" viewBox="0 0 830 1028" role="img" aria-label="A made-up repository has a PRODUCT.md at its root, in chat and in wallet, none in archive, and a DESIGN.md in site. Work in chat/voice obeys chat’s file and the root’s, work in wallet its own and the root’s, work in archive the root’s only; where two disagree, the closer one wins in its folder. A session and an agent are told of the files, by path, when they start. When work would clash with a file, nothing of it is built: an agent reports it, and the session asks you, showing the line now and as it would be. On your yes the line changes first; an edit to the file brings a reminder that only your yes changes it, and refuses nothing. The reviewers fail work that goes against the file and a change to it you did not approve, and it goes back to be fixed, taken out or asked about. The pull request shows a changed line before and after, and LCW does not merge one you did not approve."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.play{opacity:0;animation:7.4s linear infinite}
+@keyframes k0{0%,6.71%{opacity:0;stroke-dashoffset:46}6.98%{opacity:1;stroke-dashoffset:46}8.72%,12.75%{opacity:1;stroke-dashoffset:0}16.78%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k1{0%,6.71%{transform:translate(582px,440px);opacity:0}7.11%{transform:translate(582px,440px);opacity:1}8.72%{transform:translate(582px,486px);opacity:1}11.41%,100%{transform:translate(582px,486px);opacity:0}}@keyframes k2{0%,8.72%{opacity:0}11.41%,14.77%{opacity:1}17.45%,100%{opacity:0}}@keyframes k3{0%,13.42%{opacity:0;stroke-dashoffset:230}13.69%{opacity:1;stroke-dashoffset:230}18.79%,22.82%{opacity:1;stroke-dashoffset:0}26.85%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k4{0%,13.42%{transform:translate(582px,562px);opacity:0}13.83%{transform:translate(582px,562px);opacity:1}18.79%{transform:translate(582px,792px);opacity:1}21.48%,100%{transform:translate(582px,792px);opacity:0}}@keyframes k5{0%,18.79%{opacity:0}21.48%,24.83%{opacity:1}27.52%,100%{opacity:0}}@keyframes k6{0%,23.49%{opacity:0;stroke-dashoffset:46}23.76%{opacity:1;stroke-dashoffset:46}25.5%,29.53%{opacity:1;stroke-dashoffset:0}33.56%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k7{0%,23.49%{transform:translate(582px,868px);opacity:0}23.89%{transform:translate(582px,868px);opacity:1}25.5%{transform:translate(582px,914px);opacity:1}28.19%,100%{transform:translate(582px,914px);opacity:0}}@keyframes k8{0%,25.5%{opacity:0}28.19%,31.54%{opacity:1}34.23%,100%{opacity:0}}@keyframes k9{0%,35.57%{opacity:0}38.26%,40.94%{opacity:1}43.62%,100%{opacity:0}}@keyframes k10{0%,39.6%{opacity:0;stroke-dashoffset:229.2}39.87%{opacity:1;stroke-dashoffset:229.2}43.62%,47.65%{opacity:1;stroke-dashoffset:0}51.68%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k11{0%,39.6%{transform:translate(486px,562px);opacity:0}40%{transform:translate(486px,562px);opacity:1}41.68%{transform:translate(486px,668px);opacity:1}41.79%{transform:translate(483.8px,674.8px);opacity:1}41.91%{transform:translate(477px,677px);opacity:1}43.62%{transform:translate(368px,677px);opacity:1}46.31%,100%{transform:translate(368px,677px);opacity:0}}@keyframes k12{0%,43.62%{opacity:0}46.31%,51.68%{opacity:1}54.36%,100%{opacity:0}}@keyframes k13{0%,50.34%{opacity:0;stroke-dashoffset:46}50.6%{opacity:1;stroke-dashoffset:46}52.35%,56.38%{opacity:1;stroke-dashoffset:0}60.4%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k14{0%,50.34%{transform:translate(144px,746px);opacity:0}50.74%{transform:translate(144px,746px);opacity:1}52.35%{transform:translate(144px,792px);opacity:1}55.03%,100%{transform:translate(144px,792px);opacity:0}}@keyframes k15{0%,52.35%{opacity:0}55.03%,58.39%{opacity:1}61.07%,100%{opacity:0}}@keyframes k16{0%,57.05%{opacity:0;stroke-dashoffset:94}57.32%{opacity:1;stroke-dashoffset:94}59.73%,63.76%{opacity:1;stroke-dashoffset:0}67.79%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k17{0%,57.05%{transform:translate(368px,830px);opacity:0}57.45%{transform:translate(368px,830px);opacity:1}59.73%{transform:translate(462px,830px);opacity:1}62.42%,100%{transform:translate(462px,830px);opacity:0}}@keyframes k18{0%,59.73%{opacity:0}62.42%,65.1%{opacity:1}67.79%,100%{opacity:0}}@keyframes k19{0%,69.13%{opacity:0;stroke-dashoffset:230}69.4%{opacity:1;stroke-dashoffset:230}73.15%,77.18%{opacity:1;stroke-dashoffset:0}81.21%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k20{0%,69.13%{transform:translate(582px,562px);opacity:0}69.53%{transform:translate(582px,562px);opacity:1}73.15%{transform:translate(582px,792px);opacity:1}75.84%,100%{transform:translate(582px,792px);opacity:0}}@keyframes k21{0%,73.15%{opacity:0}75.84%,79.87%{opacity:1}82.55%,100%{opacity:0}}@keyframes k22{0%,78.52%{opacity:0;stroke-dashoffset:230}78.79%{opacity:1;stroke-dashoffset:230}83.89%,87.92%{opacity:1;stroke-dashoffset:0}91.95%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k23{0%,78.52%{transform:translate(690px,792px);opacity:0}78.93%{transform:translate(690px,792px);opacity:1}83.89%{transform:translate(690px,562px);opacity:1}86.58%,100%{transform:translate(690px,562px);opacity:0}}@keyframes k24{0%,83.89%{opacity:0}86.58%,90.6%{opacity:1}93.29%,100%{opacity:0}}@keyframes k25{0%,6.71%{opacity:0}9.4%,31.54%{opacity:1}34.23%,100%{opacity:0}}@keyframes k26{0%,35.57%{opacity:0}38.26%,65.1%{opacity:1}67.79%,100%{opacity:0}}@keyframes k27{0%,69.13%{opacity:0}71.81%,90.6%{opacity:1}93.29%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}
+:root{--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
+.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
+.line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
+<rect x=".5" y=".5" width="829" height="1027" rx="14" class="page"/>
+<path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
+<path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
+<path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
+<path d="M794 31.3C794.94 31.3 795.7 32.06 795.7 33C795.7 33.94 794.94 34.7 794 34.7C793.06 34.7 792.3 33.94 792.3 33C792.3 32.06 793.06 31.3 794 31.3Z" class="t-spot"/>
+<path d="M778 49.3C778.94 49.3 779.7 50.06 779.7 51C779.7 51.94 778.94 52.7 778 52.7C777.06 52.7 776.3 51.94 776.3 51C776.3 50.06 777.06 49.3 778 49.3Z" class="t-ink"/>
+<path d="M794 49.3C794.94 49.3 795.7 50.06 795.7 51C795.7 51.94 794.94 52.7 794 52.7C793.06 52.7 792.3 51.94 792.3 51C792.3 50.06 793.06 49.3 794 49.3Z" class="t-ink"/>
+<path d="M783 50Q783 52.8 784.5 52.8Q786 52.8 786 50.8Q786 52.8 787.5 52.8Q789 52.8 789 50" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="40" textLength="483.5" class="f-title c-ink">Who holds PRODUCT.md, and which file counts</text>
+<text x="24" y="63" textLength="503.9" class="f-sub c-quiet">A file covers its folder and all below it. Everyone who works there is told of it.</text>
+<circle cx="29" cy="85.8" r="4" class="solid-grey"/>
+<g class="play" style="animation-name:k25">
+<circle cx="29" cy="85.8" r="7.5" class="ring l-grey"/>
+</g>
+<text x="43" y="90" textLength="195.1" class="f-label c-grey">No clash: the work goes through.</text>
+<circle cx="269.1" cy="85.8" r="4" class="solid-blue"/>
+<g class="play" style="animation-name:k26">
+<circle cx="269.1" cy="85.8" r="7.5" class="ring l-blue"/>
+</g>
+<text x="283.1" y="90" textLength="212.4" class="f-label c-blue">An agent meets a clash: you decide.</text>
+<circle cx="526.5" cy="85.8" r="4" class="solid-blue"/>
+<g class="play" style="animation-name:k27">
+<circle cx="526.5" cy="85.8" r="7.5" class="ring l-blue"/>
+</g>
+<text x="540.5" y="90" textLength="227.4" class="f-label c-blue">A breach reaches review: it goes back.</text>
+<g transform="translate(0 28)">
+<rect x="24" y="97.5" width="782" height="344" rx="10" class="shade"/>
+<rect x="24" y="96" width="782" height="344" rx="10" class="tint-blue marked"/>
+<text x="40" y="126" textLength="148.2" class="f-bold c-ink">The files in a repository</text>
+<text x="330" y="126" textLength="156.6" class="f-bold c-ink">Work in this folder obeys</text>
+<rect x="38" y="140" width="254" height="260" rx="6" class="card"/>
+<g transform="translate(50 150.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="72" y="162.2" textLength="72.2" class="f-file c-blue">PRODUCT.md</text>
+<path d="M160.9 158H322" class="line dash"/>
+<text x="330" y="162.2" textLength="170.8" class="f-small c-quiet">counts in the whole repository</text>
+<g transform="translate(50 178.5) scale(0.625)" class="icon s-quiet"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="72" y="190.2" textLength="36.1" class="f-file c-ink">chat/</text>
+<g transform="translate(74 206.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="96" y="218.2" textLength="72.2" class="f-file c-blue">PRODUCT.md</text>
+<g transform="translate(74 234.5) scale(0.625)" class="icon s-quiet"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="96" y="246.2" textLength="43.3" class="f-file c-ink">voice/</text>
+<path d="M152.5 242H322" class="line dash"/>
+<rect x="330" y="230" width="157.4" height="24" rx="6" class="tint-blue"/>
+<g transform="translate(345 234.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="418.2" y="246.2" text-anchor="middle" textLength="108.4" class="f-file c-blue">chat/PRODUCT.md</text>
+<text x="514" y="246.2" textLength="21" class="f-small c-quiet">and</text>
+<rect x="546" y="230" width="116.9" height="24" rx="6" class="tint-blue"/>
+<g transform="translate(558.8 234.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="614" y="246.2" text-anchor="middle" textLength="72.2" class="f-file c-blue">PRODUCT.md</text>
+<text x="670.9" y="246.2" textLength="58.9" class="f-small c-quiet">at the root</text>
+<g transform="translate(50 262.5) scale(0.625)" class="icon s-quiet"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="72" y="274.2" textLength="50.6" class="f-file c-ink">wallet/</text>
+<path d="M136.6 270H322" class="line dash"/>
+<rect x="330" y="258" width="173.6" height="24" rx="6" class="tint-blue"/>
+<g transform="translate(345.9 262.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="426.3" y="274.2" text-anchor="middle" textLength="122.8" class="f-file c-blue">wallet/PRODUCT.md</text>
+<text x="514" y="274.2" textLength="21" class="f-small c-quiet">and</text>
+<rect x="546" y="258" width="116.9" height="24" rx="6" class="tint-blue"/>
+<g transform="translate(558.8 262.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="614" y="274.2" text-anchor="middle" textLength="72.2" class="f-file c-blue">PRODUCT.md</text>
+<text x="670.9" y="274.2" textLength="58.9" class="f-small c-quiet">at the root</text>
+<g transform="translate(74 290.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="96" y="302.2" textLength="72.2" class="f-file c-blue">PRODUCT.md</text>
+<g transform="translate(50 318.5) scale(0.625)" class="icon s-quiet"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="72" y="330.2" textLength="57.8" class="f-file c-ink">archive/</text>
+<path d="M144.7 326H322" class="line dash"/>
+<rect x="330" y="314" width="116.9" height="24" rx="6" class="tint-blue"/>
+<g transform="translate(342.8 318.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="397.9" y="330.2" text-anchor="middle" textLength="72.2" class="f-file c-blue">PRODUCT.md</text>
+<text x="454.9" y="330.2" textLength="137.6" class="f-small c-quiet">at the root, and no other</text>
+<g transform="translate(50 346.5) scale(0.625)" class="icon s-quiet"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="72" y="358.2" textLength="36.1" class="f-file c-ink">site/</text>
+<path d="M120.5 354H322" class="line dash"/>
+<rect x="330" y="342" width="149.3" height="24" rx="6" class="tint-blue"/>
+<g transform="translate(344.6 346.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="414.1" y="358.2" text-anchor="middle" textLength="101.1" class="f-file c-blue">site/DESIGN.md</text>
+<text x="514" y="358.2" textLength="21" class="f-small c-quiet">and</text>
+<rect x="546" y="342" width="116.9" height="24" rx="6" class="tint-blue"/>
+<g transform="translate(558.8 346.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="614" y="358.2" text-anchor="middle" textLength="72.2" class="f-file c-blue">PRODUCT.md</text>
+<text x="670.9" y="358.2" textLength="58.9" class="f-small c-quiet">at the root</text>
+<g transform="translate(74 374.5) scale(0.625)" class="icon s-blue"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="96" y="386.2" textLength="65" class="f-file c-blue">DESIGN.md</text>
+<text x="178" y="386.2" textLength="51" class="f-label c-blue">changed</text>
+<text x="40" y="423" textLength="311.6" class="f-label c-ink">Where two disagree, the closer one wins in its folder.</text>
+<text x="410" y="423" textLength="267.3" class="f-small c-quiet">Until now, DESIGN.md counted only at the root.</text>
+<rect x="24" y="487.5" width="344" height="76" rx="10" class="shade"/>
+<rect x="24" y="486" width="344" height="76" rx="10" class="card marked"/>
+<rect x="36" y="509" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 514.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="76" y="512" textLength="101.1" class="f-bold c-ink">A session starts</text>
+<text x="76" y="528.5" textLength="242.7" class="f-small c-quiet">It is told which files there are, by path, with</text>
+<text x="76" y="545" textLength="117" class="f-small c-quiet">a run or without one.</text>
+<rect x="462" y="487.5" width="344" height="76" rx="10" class="shade"/>
+<rect x="462" y="486" width="344" height="76" rx="10" class="card marked"/>
+<rect x="474" y="509" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(479.4 514.4) scale(0.8)" class="icon s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
+<text x="514" y="512" textLength="97.1" class="f-bold c-ink">An agent starts</text>
+<text x="514" y="528.5" textLength="251.8" class="f-small c-quiet">It is told the same. If it finds a clash, it builds</text>
+<text x="514" y="545" textLength="136.3" class="f-small c-quiet">none of it and reports it.</text>
+<path d="M144 440L144 486" class="line"/>
+<path d="M140.4 481.2L144 486L147.6 481.2" class="line"/>
+<text x="156" y="467" textLength="116.6" class="f-small c-quiet">the paths of the files</text>
+<path d="M582 440L582 486" class="line"/>
+<path d="M578.4 481.2L582 486L585.6 481.2" class="line"/>
+<text x="594" y="467" textLength="86.9" class="f-small c-quiet">the same paths</text>
+<path d="M368 524L462 524" class="line"/>
+<path d="M457.2 520.4L462 524L457.2 527.6" class="line"/>
+<text x="415" y="515" text-anchor="middle" textLength="71" class="f-small c-quiet">gives it work</text>
+<rect x="24" y="609.5" width="344" height="138" rx="10" class="shade"/>
+<rect x="24" y="608" width="344" height="138" rx="10" class="tint-blue marked"/>
+<rect x="36" y="621" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 626.4) scale(0.8)" class="icon s-white"><path d="M8.6 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.6 1.2-1.6 2.5M12 18.4h.01"/></g>
+<text x="76" y="633" textLength="133.9" class="f-bold c-ink">The session asks you</text>
+<text x="76" y="649.5" textLength="234" class="f-small c-quiet">Work that does not depend on it goes on.</text>
+<rect x="36" y="668" width="320" height="28" rx="6" class="card"/>
+<text x="46" y="686.4" textLength="26" class="f-label c-quiet">Now</text>
+<text x="94" y="686.4" textLength="167" class="f-small c-ink">It never stores voice or audio.</text>
+<rect x="36" y="702" width="320" height="28" rx="6" class="card"/>
+<text x="46" y="720.4" textLength="29.7" class="f-label c-blue">Then</text>
+<text x="94" y="720.4" textLength="240.4" class="f-small c-ink">It stores voice memos, and no other audio.</text>
+<path d="M144 562L144 608" class="line"/>
+<path d="M140.4 603.2L144 608L147.6 603.2" class="line"/>
+<text x="156" y="589" textLength="81.7" class="f-small c-quiet">a clash it finds</text>
+<rect x="24" y="793.5" width="344" height="76" rx="10" class="shade"/>
+<rect x="24" y="792" width="344" height="76" rx="10" class="tint-blue marked"/>
+<rect x="36" y="815" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 820.4) scale(0.8)" class="icon s-white"><path d="M4 20l1-4.2L16.2 4.6l3.2 3.2L8.2 19zM14 6.8l3.2 3.2"/></g>
+<text x="76" y="818" textLength="162.6" class="f-bold c-ink">An edit to a PRODUCT.md</text>
+<text x="76" y="834.5" textLength="242.3" class="f-small c-quiet">A reminder that only your yes changes it. It</text>
+<text x="76" y="851" textLength="91.7" class="f-small c-quiet">refuses nothing.</text>
+<rect x="462" y="793.5" width="344" height="76" rx="10" class="shade"/>
+<rect x="462" y="792" width="344" height="76" rx="10" class="card marked"/>
+<rect x="474" y="815" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(479.4 820.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="514" y="818" textLength="88.5" class="f-bold c-ink">The reviewers</text>
+<text x="514" y="834.5" textLength="228" class="f-small c-quiet">Work against the file fails, and so does a</text>
+<text x="514" y="851" textLength="186.2" class="f-small c-quiet">change to it you did not approve.</text>
+<path d="M144 746L144 792" class="line"/>
+<path d="M140.4 787.2L144 792L147.6 787.2" class="line"/>
+<text x="156" y="773" textLength="173.1" class="f-small c-quiet">your yes: the line changes first</text>
+<path d="M486 562L486 668Q486 677 477 677L368 677" class="line"/>
+<path d="M372.8 673.4L368 677L372.8 680.6" class="line"/>
+<path d="M482.4 566.8L486 562L489.6 566.8" class="line"/>
+<text x="384" y="668" textLength="39.7" class="f-small c-quiet">a clash</text>
+<text x="384" y="694" textLength="68.5" class="f-small c-quiet">your answer</text>
+<path d="M582 562L582 792" class="line"/>
+<path d="M578.4 787.2L582 792L585.6 787.2" class="line"/>
+<text x="594" y="681" textLength="44.1" class="f-small c-quiet">its work</text>
+<path d="M690 792L690 562" class="line"/>
+<path d="M686.4 566.8L690 562L693.6 566.8" class="line"/>
+<text x="702" y="664.5" textLength="84.9" class="f-small c-quiet">a breach, to be</text>
+<text x="702" y="681" textLength="87.4" class="f-small c-quiet">fixed, taken out</text>
+<text x="702" y="697.5" textLength="84.2" class="f-small c-quiet">or asked about</text>
+<path d="M368 830L462 830" class="line"/>
+<path d="M457.2 826.4L462 830L457.2 833.6" class="line"/>
+<text x="415" y="821" text-anchor="middle" textLength="68" class="f-small c-quiet">the new line</text>
+<rect x="24" y="915.5" width="782" height="62" rx="10" class="shade"/>
+<rect x="24" y="914" width="782" height="62" rx="10" class="card marked"/>
+<rect x="36" y="930" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 935.4) scale(0.8)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="76" y="941.3" textLength="102.5" class="f-bold c-ink">The pull request</text>
+<text x="76" y="957.8" textLength="498.5" class="f-small c-quiet">It shows a changed line, before and after. LCW does not merge one you did not approve.</text>
+<path d="M582 868L582 914" class="line"/>
+<path d="M578.4 909.2L582 914L585.6 909.2" class="line"/>
+<text x="594" y="895" textLength="70.2" class="f-small c-quiet">what passes</text>
+<path d="M582 440L582 486" stroke-dasharray="46" class="play hot l-grey" style="animation-name:k0"/>
+<g class="play" style="animation-name:k1"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k2">
+<rect x="461" y="485" width="346" height="78" rx="11" class="ring l-blue"/>
+</g>
+<path d="M582 562L582 792" stroke-dasharray="230" class="play hot l-grey" style="animation-name:k3"/>
+<g class="play" style="animation-name:k4"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k5">
+<rect x="461" y="791" width="346" height="78" rx="11" class="ring l-blue"/>
+</g>
+<path d="M582 868L582 914" stroke-dasharray="46" class="play hot l-grey" style="animation-name:k6"/>
+<g class="play" style="animation-name:k7"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k8">
+<rect x="23" y="913" width="784" height="64" rx="11" class="ring l-blue"/>
+</g>
+<g class="play" style="animation-name:k9">
+<rect x="461" y="485" width="346" height="78" rx="11" class="ring l-blue"/>
+</g>
+<path d="M486 562L486 668Q486 677 477 677L368 677" stroke-dasharray="229.2" class="play hot l-blue" style="animation-name:k10"/>
+<g class="play" style="animation-name:k11"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k12">
+<rect x="23" y="607" width="346" height="140" rx="11" class="ring l-blue"/>
+</g>
+<path d="M144 746L144 792" stroke-dasharray="46" class="play hot l-blue" style="animation-name:k13"/>
+<g class="play" style="animation-name:k14"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k15">
+<rect x="23" y="791" width="346" height="78" rx="11" class="ring l-blue"/>
+</g>
+<path d="M368 830L462 830" stroke-dasharray="94" class="play hot l-blue" style="animation-name:k16"/>
+<g class="play" style="animation-name:k17"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k18">
+<rect x="461" y="791" width="346" height="78" rx="11" class="ring l-blue"/>
+</g>
+<path d="M582 562L582 792" stroke-dasharray="230" class="play hot l-blue" style="animation-name:k19"/>
+<g class="play" style="animation-name:k20"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k21">
+<rect x="461" y="791" width="346" height="78" rx="11" class="ring l-blue"/>
+</g>
+<path d="M690 792L690 562" stroke-dasharray="230" class="play hot l-blue" style="animation-name:k22"/>
+<g class="play" style="animation-name:k23"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k24">
+<rect x="461" y="485" width="346" height="78" rx="11" class="ring l-blue"/>
+</g>
+<rect x="744.9" y="85" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="100.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="276.9" y="475" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="286.9" y="490.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="714.9" y="475" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="724.9" y="490.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="306.9" y="597" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="316.9" y="612.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="306.9" y="781" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="316.9" y="796.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="714.9" y="781" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="724.9" y="796.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="714.9" y="903" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="724.9" y="918.2" textLength="51" class="f-label c-blue">changed</text>
+</g>
+</svg>
