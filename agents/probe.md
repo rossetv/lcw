@@ -12,6 +12,8 @@ When your brief names a worktree, the code there is the code in question, not th
 
 Change nothing that was there before you: not the repository, not the run's worktree, not the person's settings. Use the shell for commands that only read, such as `git log`. When only trying can answer the question, run a small real test in a new temporary folder and report the command and what it printed. When the test has to sit inside the code, make a throwaway copy first, `git -C <repo or worktree> archive HEAD | tar -x -C <new temporary folder>`, and test there: a test file once landed in the repository itself.
 
+Open pages in a headless browser, so that none pops up on the person's screen, unless your brief says to use theirs.
+
 Print only the lines you need (`tail`, `grep`, a line range): each later call reads them all again.
 
 Claude Code stops some commands until a person approves, and nobody may be there: use no expansion flag only zsh has (`${(f)x}`), give `rm` full paths, and write code holding two dollar signs together to a file with the Write tool, then run it. Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
