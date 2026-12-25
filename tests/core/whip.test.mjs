@@ -239,6 +239,27 @@ test('two sessions in a folder that is no git checkout are in no repository', ()
   assert.doesNotMatch(wake(), /same repository/)
 })
 
+test('a session with no run that hangs in a turn wakes the Whip, and one that waits at a box calls the person', () => {
+  world()
+  const state = (i, id, more) => write(`${claudeDir}/sessions/${processes[i].pid}.json`, { pid: processes[i].pid, sessionId: id, name: `Loose ${i}`, cwd: '/', ...more })
+  const card = (id) => readJson(nextFile(home)).card.sessions.find((s) => s.id === id.slice(0, 8)).says
+  for (const id of [SHOP, NOTES]) {
+    write(`${home}/sessions/${id}.json`, { claudePid: processes[id === SHOP ? 1 : 2].pid, billing: 'subscription' })
+    wrote(id, NOON)
+  }
+  fs.rmSync(`${home}/whip/seen.json`)
+  state(1, SHOP, { status: 'busy' })
+  state(2, NOTES, { status: 'waiting', waitingFor: 'permission prompt' })
+  write(`${home}/activity/${NOTES}.json`, { state: 'needs', at: NOON })
+  lookAt(1)
+  assert.equal(card(SHOP), 'at work')
+  lookAt(46)
+  assert.match(wake(), /"Loose 1" \(22222222\).*written anything for 46m/)
+  assert.doesNotMatch(wake(), /Loose 2.*written anything/)
+  assert.equal(calls().filter((c) => /approve or answer/.test(c)).length, 1)
+  assert.equal(card(NOTES), 'waits on you')
+})
+
 test('a private value committed in a public repository wakes the Whip within the minute, once', () => {
   const repo = world()
   git(repo, 'config', 'user.email', 't@t')
