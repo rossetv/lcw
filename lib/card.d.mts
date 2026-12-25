@@ -2,7 +2,7 @@ import type { Row } from './paint.mjs';
 import type { RenderOpts, Money } from './status.mjs';
 
 export interface AgentInput {
-  id: string; description?: string; model?: string; effort?: string;
+  id: string; type?: string; description?: string; model?: string; effort?: string;
   tokens?: number | null;       // null or missing: shown as a dash (the card without the mod)
   startTime?: number; parentId?: string | null;
   status?: string;              // "waiting" (on its own background work, a plan's approval or an agent) is never quiet; completed, done, failed, killed, stopped, cancelled are not shown
@@ -16,7 +16,7 @@ export interface AgentInput {
   hunt?: boolean;
 }
 export interface AgentNode {
-  id: string; desc: string; model: string; effort: string; tokens: number | null; spark: number[] | null; elapsed: string;
+  id: string; type: string; desc: string; model: string; effort: string; tokens: number | null; spark: number[] | null; elapsed: string;
   /** quiet and stalled: at work with no tokens moving; held: reported fifteen minutes ago or more and not ended. */
   chip: 'quiet' | 'stalled' | 'held' | null; expanded: boolean; kids: AgentNode[]; wave: number | null;
   /** Why a worker is not at work, said in its sparkline's place: it has reported and not ended, or it waits. */

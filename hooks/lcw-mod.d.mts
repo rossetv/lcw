@@ -2,7 +2,7 @@ import type { SessionGoal, SessionLine } from '../lib/sessions.mjs'
 export type Span = { t: string; c?: string; bg?: string; b?: boolean; id?: string; r?: boolean; href?: string; plain?: string }
 export type Row = Span[]
 export type CardAgent = {
-  id: string; description: string; model: string; effort: string; tokens: number
+  id: string; type: string; description: string; model: string; effort: string; tokens: number
   startTime: number; parentId?: string; status: string; quietMs: number
   held: boolean; heldMs: number; listedMs: number; hasChild: boolean
   spark: number[]; tokensWas: number; movedAt: number | null
