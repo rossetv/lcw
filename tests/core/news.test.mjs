@@ -6,7 +6,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { git, makeRepo, run, tmp, LIMIT_HOOK, START_HOOK } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { contextFile, newsFile, sessionFile } from '../../lib/key.mjs'
-import { joinGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
+import { goals, joinGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
 import { writeOwn } from '../../scripts/lib/lines.mjs'
 import { begin, markRead, tell } from '../../scripts/lib/news.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
@@ -320,6 +320,59 @@ test('a member with more than ten lines unread gets the newest ten, the rest cou
   assert.equal(await prompt(m, 'mine', repo), '')
 })
 
+test('a member further behind than the record holds has every older line counted, and one just caught up has none', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  for (const id of ['o1', 'mine']) open(m, id, repo)
+  const who = shared('o1', 'mine')
+  for (let i = 0; i < 25; i++) say('one-goal', who('o1'), `before-${i}`)
+  assert.doesNotMatch((await tellings(m, 'mine', repo)).join('\n'), /"before-[0-4]"/)
+  const next = async () => {
+    await tell(['mine'])
+    const parts = []
+    for (let i = 0; i < 12 && marker(m, 'tell', 'mine'); i++) parts.push(await step(m, 'mine', repo))
+    return parts.join('\n')
+  }
+  say('one-goal', who('o1'), 'one more')
+  assert.doesNotMatch(await next(), /older|before-/)
+  for (let i = 0; i < 30; i++) say('one-goal', who('o1'), `after-${i}`)
+  assert.match(await next(), /20 older ones: lcw goal show one-goal/)
+})
+
+const readBy = (m, id) => Object.values(JSON.parse(fs.readFileSync(newsFile(m.home, id), 'utf8')).read)[0].sort((a, b) => a - b)
+
+test('a member holds its own and struck lines as read at once, and is still told an older line of another that left the record', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  for (const id of ['o1', 'mine']) open(m, id, repo)
+  const who = shared('o1', 'mine')
+  await tellings(m, 'mine', repo)
+  strike('one-goal', say('one-goal', who('o1'), 'never seen'), who('o1'))
+  for (let i = 0; i < 22; i++) say('one-goal', who('mine'), `own-${i}`)
+  assert.equal(await prompt(m, 'mine', repo), '')
+  // the struck one and its own, those the record still holds too: none is left to have every line read for
+  const upTo = (n) => Array.from({ length: n }, (_, i) => i + 1)
+  assert.deepEqual(readBy(m, 'mine'), upTo(23))
+  say('one-goal', who('o1'), 'buried')
+  for (let i = 0; i < 22; i++) say('one-goal', who('mine'), `more-${i}`)
+  assert.match(await prompt(m, 'mine', repo), /"buried"/)
+  assert.equal(await prompt(m, 'mine', repo), '')
+  assert.deepEqual(readBy(m, 'mine'), upTo(46))
+})
+
+test('a line an older LCW wrote under a number a member had read is told to it', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  for (const id of ['o1', 'mine']) open(m, id, repo)
+  const who = shared('o1', 'mine')
+  say('one-goal', who('o1'), 'first here')
+  await tellings(m, 'mine', repo)
+  const at = new Date().toISOString()
+  write(`${m.home}/goals/one-goal.json`, { title: 'one goal', openedAt: at, speaker: null, last: 1, members: [{ who: who('o1'), joinedAt: at }], announcements: [], chatter: [{ n: 1, at, by: who('o1'), text: 'from the older copy' }] })
+  goals({ live: () => true })
+  assert.match(await prompt(m, 'mine', repo), /"from the older copy"/)
+})
+
 test('a session with no run hears its size once per 200,000 tokens, and after a compaction the rules and its goal again', async () => {
   const m = machine()
   const repo = makeRepo()
@@ -556,7 +609,7 @@ test('after a compaction or a clear a member is given the newest ten lines, the 
   await start(m, 'b', repo, 'clear')
   const cleared = (await tellings(m, 'b', repo)).join('\n')
   assert.deepEqual(cleared.match(/end-\d+/g), newest)
-  assert.match(cleared, /6 older lines: `lcw goal show one-goal --all`, or read \S+one-goal\.chatter\.txt/)
+  assert.match(cleared, /6 older lines: `lcw goal show one-goal --all`, or read \S+one-goal_[\d_-]+\/chatter\.txt/)
   assert.equal(cleared.match(/Team "one goal"/g).length, 1)
   assert.equal(await prompt(m, 'b', repo), '')
 })

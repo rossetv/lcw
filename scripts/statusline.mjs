@@ -433,7 +433,8 @@ function watchedOf(f, inp, paid) {
   for (const [dir, there] of f.exists) lines.add(there ? `%${dir}` : `!${dir}`)
   // a new spend record of any session moves the week's spend
   if (paid) lines.add(fs.existsSync(spendDir(h)) ? spendDir(h) : `!${spendDir(h)}`)
-  // every write of a goal renames a file into this folder, so a join, a leave or a new speaker moves its time
+  // every write of a goal makes and removes its lock in this folder, which moves its time; the records a draw read
+  // are watched as files
   lines.add(fs.existsSync(goalsDir()) ? goalsDir() : `!${goalsDir()}`)
   // a question is over once the conversation is written again
   const act = f.activity

@@ -1,10 +1,10 @@
 // A team's direct messages, kept for audit: every message one member of a goal sends another with SendMessage is
-// written down whole when it is sent, in a file of its own beside the goal's. The chatter never holds them.
+// written down whole when it is sent, in a file of its own in the goal's folder. The chatter never holds them.
 import fs from 'node:fs'
 import os from 'node:os'
 import { stamp } from '../../lib/format.mjs'
 import { sessionFile } from '../../lib/key.mjs'
-import { goals } from './goals.mjs'
+import { everyGoal } from './goals.mjs'
 import { sessionIds } from './gate.mjs'
 import { callerPid, sessionIdentity } from './quota-session.mjs'
 import { home, readJson } from './store.mjs'
@@ -12,7 +12,7 @@ import { home, readJson } from './store.mjs'
 const claudeSessions = () => `${process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`}/sessions`
 
 /** Where a goal's direct messages are kept. */
-export const messagesFile = (slug) => `${home()}/goals/${slug}.messages.txt`
+export const messagesFile = (goal) => `${goal.dir}/messages.txt`
 
 /** Claude Code's own records of the sessions open on this computer: [{ pid, sessionId, name }]. */
 function records() {
@@ -60,9 +60,8 @@ function memberOf(goal, { ids, pid, start }) {
 const entry = (at, from, to, text, note) => `${stamp(at)}  ${from} to ${to}${note ? `  (${note})` : ''}\n${String(text).replace(/\r\n?/g, '\n').split('\n').map((l) => `    ${l}`).join('\n')}\n\n`
 
 /** Adds one message to the log of a goal, whole. */
-export function append(slug, { at, from, to, text, note }) {
-  const file = messagesFile(slug)
-  fs.mkdirSync(`${home()}/goals`, { recursive: true })
+export function append(goal, { at, from, to, text, note }) {
+  const file = messagesFile(goal)
   // one write at the file's end, so two members sending at once do not run into each other
   fs.appendFileSync(file, entry(at, from, to, text, note), { mode: 0o600 })
   return file
@@ -79,7 +78,7 @@ export function logMessage(input, now = Date.now()) {
   const mine = known(sessionIds(input), callerPid())
   const peer = addressed(to)
   const written = []
-  for (const goal of goals({ live: () => true })) {
+  for (const goal of everyGoal()) {
     const from = memberOf(goal, mine)
     if (!from) continue
     let readers = [...new Set(peer.sessions.map((session) => memberOf(goal, session)))].filter((m) => m && m !== from)
@@ -90,7 +89,7 @@ export function logMessage(input, now = Date.now()) {
     // which of several sessions of one name the message reached cannot be told from here
     const note = readers.length > 1 ? `${readers.length} members have the name it was sent to`
       : peer.sessions.length > 1 ? `${peer.sessions.length} open sessions have this name, not all on the team` : ''
-    written.push(append(goal.slug, { at: now, from: from.who.name, to: readers.map((m) => m.who.name).join(' or '), text: message, note }))
+    written.push(append(goal, { at: now, from: from.who.name, to: readers.map((m) => m.who.name).join(' or '), text: message, note }))
   }
   return written
 }
