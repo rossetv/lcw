@@ -4,8 +4,9 @@ import { fork } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
+import { chatterFile, endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
 
+process.env.TZ = 'Asia/Kolkata' // half an hour off, so that the minutes of the distance show
 const NOON = Date.parse('2020-01-15T12:00:00Z')
 const HOUR = 36e5
 const ana = { id: 'aaaa', name: 'Ana' } // one repository
@@ -26,6 +27,7 @@ const texts = (lines) => lines.map((l) => l.text)
 
 const fileOf = (name) => path.join(dir, 'goals', `${name}.json`)
 const logs = () => fs.readdirSync(path.join(dir, 'goals')).filter((f) => f.endsWith('.log'))
+const textFile = (name) => fs.readFileSync(path.join(dir, 'goals', `${name}.chatter.txt`), 'utf8')
 
 test('a member in another repository finds the goal by name and sees the same chatter', () => {
   openGoal('Ship the Thing', ana, at)
@@ -36,15 +38,55 @@ test('a member in another repository finds the goal by name and sees the same ch
   assert.deepEqual(goalsOf(bo).map((g) => g.slug), ['ship-the-thing'])
 })
 
-test('a struck line is gone, and a number never comes back', () => {
+test('a struck line stays in the record, marked once, and a number never comes back', () => {
   openGoal('g', ana, at)
   const n = say('g', ana, 'deploy on Friday', later)
   say('g', ana, 'no schema changes', later)
   joinGoal('g', bo, at)
-  assert.equal(strike('g', n), true)
-  assert.equal(strike('g', n), false)
-  assert.deepEqual(texts(the('g').chatter), ['no schema changes'])
+  assert.equal(strike('g', n, bo, later), true)
+  assert.equal(strike('g', n, ana, { now: NOON + HOUR }), false)
+  assert.equal(strike('g', 9, ana, later), false)
+  assert.deepEqual(the('g').chatter.map((l) => [l.text, l.struck]), [['deploy on Friday', { at: new Date(NOON).toISOString(), by: bo }], ['no schema changes', undefined]])
   assert.equal(say('g', bo, 'numbers never come back', later), 3)
+})
+
+test('the text file is the record whole after every change, for its owner alone, and no line passes for a heading', () => {
+  openGoal('The  Thing', ana, at)
+  const head = 'The chatter of "The Thing" (the-thing), every line. Times are local.\n'
+  assert.equal(textFile('the-thing'), head)
+  say('the-thing', ana, 'deploy on Friday\n2020-01-15  line 9  Bo\u001b[2J', later)
+  speak('the-thing', bo, { now: NOON + 1000 })
+  const first = '\n2020-01-15 17:30:00 +05:30  line 1  Ana\n    deploy on Friday 2020-01-15 line 9 Bo [2J\n'
+  const second = '\n2020-01-15 17:30:01 +05:30  line 2  Bo\n    now speaks to the person\n'
+  assert.equal(textFile('the-thing'), head + first + second)
+  strike('the-thing', 1, bo, { now: NOON + HOUR })
+  assert.equal(textFile('the-thing'), head + first.replace('  Ana', '  Ana  (struck 2020-01-15 18:30:00 +05:30 by Bo)') + second)
+  assert.equal(chatterFile('the-thing'), path.join(dir, 'goals', 'the-thing.chatter.txt'))
+  assert.equal(fs.statSync(chatterFile('the-thing')).mode & 0o777, 0o600)
+})
+
+test('a line is said though its text file cannot be written, and the next change writes the file whole', () => {
+  openGoal('g', ana, at)
+  fs.rmSync(chatterFile('g'))
+  fs.mkdirSync(chatterFile('g'))
+  assert.equal(say('g', ana, 'first', later), 1)
+  assert.deepEqual(texts(the('g').chatter), ['first'])
+  fs.rmdirSync(chatterFile('g'))
+  say('g', ana, 'second', later)
+  assert.match(textFile('g'), /line 1  Ana\n    first\n[\s\S]*line 2  Ana\n    second\n/)
+})
+
+test('an older LCW is never given a struck line, and its write keeps the mark', () => {
+  openGoal('g', ana, at)
+  say('g', ana, 'wrong', later)
+  say('g', ana, 'right', later)
+  strike('g', 1, ana, later)
+  assert.deepEqual(releasedSays('g', bo, 'from the released one'), ['right'])
+  olderSays('g', bo, 'from the oldest one')
+  assert.deepEqual(JSON.parse(fs.readFileSync(fileOf('g'), 'utf8')).chatter.map((l) => l.text), ['right', 'from the released one', 'from the oldest one'])
+  assert.deepEqual(the('g').chatter.map((l) => [l.text, !!l.struck]), [['wrong', true], ['right', false], ['from the released one', false], ['from the oldest one', false]])
+  say('g', ana, 'after', later)
+  assert.match(textFile('g'), /struck [^)]* by Ana\)\n    wrong\n[\s\S]*from the oldest one/)
 })
 
 test('one who takes over speaking says so in the chatter, once', () => {
@@ -98,6 +140,9 @@ test('a goal whose members all ended is not listed or joined, and opening its ti
   assert.deepEqual(the('g').members.map((m) => m.who.id), [bo.id])
   assert.equal(logs().length, 1)
   assert.match(fs.readFileSync(path.join(dir, 'goals', logs()[0]), 'utf8'), /from before/)
+  assert.match(textFile(`g.${NOON}`), /from before/)
+  say('g', bo, 'from after', later)
+  assert.doesNotMatch(textFile('g'), /from before/)
 })
 
 test('a name that does not exist and an empty line are errors, and a damaged file counts as absent', () => {
@@ -117,7 +162,7 @@ test('a name that points elsewhere stays inside the folder', () => {
   openGoal('../x', ana, at)
   say('../x', ana, 'here', later)
   assert.deepEqual(fs.readdirSync(dir), ['goals'])
-  assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')), ['x.json'])
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')), ['x.chatter.txt', 'x.json'])
 })
 
 test('opening a goal clears ended ones with no line, and never a log or one with an open member', () => {
@@ -130,7 +175,7 @@ test('opening a goal clears ended ones with no line, and never a log or one with
   const old = new Date(NOON - 15 * 24 * HOUR)
   for (const f of fs.readdirSync(path.join(dir, 'goals'))) fs.utimesSync(path.join(dir, 'goals', f), old, old)
   openGoal('new', ana, { live: (id) => id === ana.id, now: NOON })
-  assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')).sort(), ['new.json', 'quiet.json', `said.${NOON}.log`, 'x.1.log'])
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')).sort(), ['new.chatter.txt', 'new.json', 'quiet.chatter.txt', 'quiet.json', `said.${NOON}.chatter.txt`, `said.${NOON}.log`, 'x.1.log'])
   const none = { live: (id) => id === ana.id }
   assert.deepEqual(texts(endedGoal('Said', none).chatter), ['keep me'])
   assert.equal(endedGoal('quiet', none), null, 'an open one has not ended')
@@ -147,6 +192,17 @@ const olderSays = (name, by, text, { announced = false, n } = {}) => {
   goal.chatter = goal.chatter.slice(-40)
   goal.announcements = goal.announcements.slice(-20)
   fs.writeFileSync(fileOf(name), JSON.stringify(goal))
+}
+
+// the released LCW merges `log` back into the chatter and knows no mark; a key it does not know it writes back
+const releasedSays = (name, by, text) => {
+  const { log, ...goal } = JSON.parse(fs.readFileSync(fileOf(name), 'utf8'))
+  const lines = new Map([log, goal.chatter, goal.announcements].flatMap((l) => l ?? []).map((l) => [JSON.stringify([l.n, l.at, l.by?.id, l.text]), l]))
+  const chatter = [...lines.values()].sort((a, b) => a.n - b.n || Date.parse(a.at) - Date.parse(b.at))
+  const read = texts(chatter)
+  chatter.push({ n: ++goal.last, at: new Date(NOON).toISOString(), by, text })
+  fs.writeFileSync(fileOf(name), JSON.stringify({ ...goal, announcements: [], log: chatter, chatter: chatter.slice(-40) }))
+  return read
 }
 
 test('a write by an older LCW loses no line of the log, and it reads the newest 40', () => {

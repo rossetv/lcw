@@ -2,6 +2,7 @@
 // written down whole when it is sent, in a file of its own beside the goal's. The chatter never holds them.
 import fs from 'node:fs'
 import os from 'node:os'
+import { stamp } from '../../lib/format.mjs'
 import { sessionFile } from '../../lib/key.mjs'
 import { goals } from './goals.mjs'
 import { sessionIds } from './gate.mjs'
@@ -53,15 +54,6 @@ function memberOf(goal, { ids, pid, start }) {
     const row = readJson(sessionFile(home(), m.who.id))
     return row?.claudePid === pid && row.claudeStart === start
   }) ?? null
-}
-
-const two = (n) => String(n).padStart(2, '0')
-
-/** Local date, time and seconds, with how far that is from UTC. */
-export function stamp(ms) {
-  const d = new Date(ms)
-  const off = -d.getTimezoneOffset()
-  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())} ${off < 0 ? '-' : '+'}${two(Math.floor(Math.abs(off) / 60))}:${two(Math.abs(off) % 60)}`
 }
 
 // a line of the text is indented, so none can pass for the heading of another message

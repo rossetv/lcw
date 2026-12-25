@@ -1,9 +1,11 @@
 // A goal several sessions work on, with its chatter kept outside any repository: a log of every line, of which
-// sessions read the end. Every member may do everything; nothing here tells anyone of a new line.
+// sessions read the end, and the same as a text file for a person. Every member may do everything; nothing here
+// tells anyone of a new line.
 import fs from 'node:fs'
+import { stamp } from '../../lib/format.mjs'
 import { fnv1a32hex } from '../../lib/key.mjs'
 import { locked } from './outside.mjs'
-import { forgetReads, home, readJson, removeFile, writeJson } from './store.mjs'
+import { forgetReads, home, readJson, removeFile, writeAtomic, writeJson } from './store.mjs'
 
 const HOUR = 36e5
 const OLD_READERS_MOST = 40
@@ -30,6 +32,10 @@ function nameOf(title) {
 
 const fileOf = (name) => `${folder()}/${nameOf(name)}.json`
 const iso = (ms) => new Date(ms).toISOString()
+// beside a goal's file, or one set aside
+const textOf = (file) => file.replace(/\.(json|log)$/, '.chatter.txt')
+/** The text file that holds every line of the open goal of this slug. */
+export const chatterFile = (slug) => textOf(`${folder()}/${slug}.json`)
 const oneLine = (text) => {
   const line = String(text ?? '').replace(/\s+/g, ' ').trim()
   if (!line) throw new Error('the line is empty')
@@ -39,18 +45,44 @@ const oneLine = (text) => {
 /**
  * The goal in a file, its `chatter` every line; null when there is none that can be read. An older LCW trims `chatter`
  * to a day and 40 lines at any write and keeps its own `announcements`, but writes `log` back as it found it.
+ * Struck lines are kept under `struck`, which no older LCW reads, so that none gives them again, and each writes back.
  */
 function load(file) {
   const goal = readJson(file)
   if (![goal?.members, goal?.chatter].every(Array.isArray)) return null
-  const { log, ...rest } = goal
+  const { log, struck, ...rest } = goal
   // two different lines may hold one number, so a line is the same only where all of it is
-  const lines = new Map([log, goal.chatter, goal.announcements].flatMap((l) => l ?? []).map((l) => [JSON.stringify([l.n, l.at, l.by?.id, l.text]), l]))
+  const lines = new Map([log, goal.chatter, goal.announcements, struck].flatMap((l) => l ?? []).map((l) => [JSON.stringify([l.n, l.at, l.by?.id, l.text]), l]))
   return { ...rest, announcements: [], chatter: [...lines.values()].sort((a, b) => a.n - b.n || Date.parse(a.at) - Date.parse(b.at)) }
 }
 
-// an older LCW reads a goal only where `announcements` is an array, so one stays
-const save = (file, goal) => writeJson(file, { ...goal, log: goal.chatter, chatter: goal.chatter.slice(-OLD_READERS_MOST) })
+// no break or escape sequence gets through, so that no text passes for a heading
+const flat = (text) => String(text ?? '').replace(/[\s\p{Cc}]+/gu, ' ')
+const writer = (who) => flat(who?.name ?? 'a colleague')
+
+const asText = (goal) => [
+  `The chatter of "${flat(goal.title)}" (${goal.slug}), every line. Times are local.\n`,
+  ...goal.chatter.map((l) => {
+    const struck = l.struck ? `  (struck ${stamp(Date.parse(l.struck.at))} by ${writer(l.struck.by)})` : ''
+    return `${stamp(Date.parse(l.at))}  line ${l.n}  ${writer(l.by)}${struck}\n    ${flat(l.text)}\n`
+  }),
+].join('\n')
+
+function save(file, goal) {
+  // an older LCW reads a goal only where `announcements` is an array, so one stays
+  const log = goal.chatter.filter((l) => !l.struck)
+  const struck = goal.chatter.filter((l) => l.struck)
+  writeJson(file, { ...goal, struck, log, chatter: log.slice(-OLD_READERS_MOST) })
+  // only a view of the record just saved: a failure would have the line said again, and the next save writes it whole
+  try { writeAtomic(textOf(file), asText(goal), 0o600) } catch {}
+}
+
+/** Renames an ended goal's file and its text, so that a new goal of the same title writes over neither. */
+function setAside(file, slug, now) {
+  const to = `${folder()}/${slug}.${now}.log`
+  fs.renameSync(file, to)
+  if (fs.existsSync(textOf(file))) fs.renameSync(textOf(file), textOf(to))
+}
 
 const alive = (goal, live) => goal.members.some((m) => live(m.who.id))
 
@@ -87,8 +119,11 @@ function removeOld(live, now) {
     if (f.endsWith('.tmp')) removeFile(file)
     else if (goal && !alive(goal, live)) {
       // renamed, so that it is not read again at every look for the open goals
-      if (goal.chatter.length) fs.renameSync(file, `${folder()}/${f.slice(0, -'.json'.length)}.${now}.log`)
-      else removeFile(file)
+      if (goal.chatter.length) setAside(file, f.slice(0, -'.json'.length), now)
+      else {
+        removeFile(file)
+        removeFile(textOf(file))
+      }
     }
   }
 }
@@ -110,7 +145,7 @@ export function openGoal(title, who, { live, now = Date.now() }) {
       : { slug: nameOf(line), title: line, openedAt: iso(now), speaker: null, last: 0, members: [], announcements: [], chatter: [] }
     enter(goal, who, now)
     // the log of an ended goal of this title is set aside, not written over
-    if (!open && (old ? old.chatter.length : fs.existsSync(file))) fs.renameSync(file, `${folder()}/${goal.slug}.${now}.log`)
+    if (!open && (old ? old.chatter.length : fs.existsSync(file))) setAside(file, goal.slug, now)
     save(file, goal)
     return goal
   })
@@ -143,12 +178,12 @@ export function say(name, who, text, { now = Date.now() } = {}) {
   return change(name, (goal) => add(goal, who, line, now))
 }
 
-/** Takes a line off the chatter, whoever wrote it; false when no such line is there. */
-export function strike(name, n) {
+/** Marks a line as struck, whoever wrote it, so that no session is told it; false when no line stands under `n`. */
+export function strike(name, n, who, { now = Date.now() } = {}) {
   return change(name, (goal) => {
-    const before = goal.chatter.length
-    goal.chatter = goal.chatter.filter((l) => l.n !== Number(n))
-    return goal.chatter.length < before
+    const lines = goal.chatter.filter((l) => l.n === Number(n) && !l.struck)
+    for (const l of lines) l.struck = { at: iso(now), by: who }
+    return lines.length > 0
   })
 }
 
@@ -178,7 +213,7 @@ export function endedGoal(name, { live }) {
   const logs = files.filter((f) => f.startsWith(`${slug}.`) && /^\.\d+\.log$/.test(f.slice(slug.length))).sort((a, b) => at(b) - at(a))
   for (const f of logs) {
     const old = load(`${folder()}/${f}`)
-    if (old) return old
+    if (old) return { ...old, chatterFile: textOf(`${folder()}/${f}`) }
   }
   return null
 }

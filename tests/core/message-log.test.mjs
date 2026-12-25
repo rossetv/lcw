@@ -7,7 +7,7 @@ import { cli, makeRepo, run, tmp, LIMIT_HOOK } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { sessionFile } from '../../lib/key.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
-import { stamp } from '../../scripts/lib/message-log.mjs'
+import { stamp } from '../../lib/format.mjs'
 
 const HOOK = path.join(path.dirname(LIMIT_HOOK), 'hook-message.mjs')
 const children = []
@@ -78,7 +78,7 @@ test('a message to or from a session that is not on the team, to an agent, or on
   await t.send('a', 'name-b', 'refused', { tool_response: { success: false } })
   await t.send('a', 'name-b', 'another tool', { tool_name: 'Bash' })
   assert.equal(t.log(), '')
-  assert.deepEqual(fs.readdirSync(`${t.m.home}/goals`).filter((f) => !f.endsWith('.json')), [])
+  assert.deepEqual(fs.readdirSync(`${t.m.home}/goals`).filter((f) => !f.endsWith('.json') && !f.endsWith('.chatter.txt')), [])
 })
 
 test('a member is found where an outsider has its name, and after a /clear or a resume gave it a new id', async () => {

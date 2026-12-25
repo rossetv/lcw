@@ -6,7 +6,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { git, makeRepo, run, tmp, LIMIT_HOOK, START_HOOK } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { contextFile, newsFile, sessionFile } from '../../lib/key.mjs'
-import { joinGoal, openGoal, say, speak } from '../../scripts/lib/goals.mjs'
+import { joinGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
 import { writeOwn } from '../../scripts/lib/lines.mjs'
 import { begin, markRead, tell } from '../../scripts/lib/news.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
@@ -15,6 +15,9 @@ import { sweepNews } from '../../scripts/lib/store.mjs'
 const WORDS_HOOK = path.join(path.dirname(START_HOOK), 'hook-words.mjs')
 const RULES = /Working beside other sessions/
 const MIN = 60_000
+process.env.TZ = 'Asia/Kolkata'
+const NOON = Date.parse('2020-01-15T12:00:00Z') // 17:30:00 there
+const NOW_SAID = String.raw`Now \d{4}-\d\d-\d\d \d\d:\d\d:\d\d \+05:30\.`
 
 const children = []
 after(() => children.forEach((c) => c.kill()))
@@ -248,16 +251,19 @@ test('a member never given its goal gets it whole, then each new line once, also
   const who = (id) => ({ id, name: `name-${id}` })
   openGoal('one goal', who('a'), { live })
   joinGoal('one-goal', who('b'), { live })
-  say('one-goal', who('a'), 'the api is frozen')
+  say('one-goal', who('a'), 'the api is frozen', { now: NOON })
 
   const first = (await tellings(m, 'b', far)).join('\n')
-  assert.match(first, /Team "one goal": name-a and name-b \(you\); [^\n]*\nMembers:\n- name-a: idle[\s\S]*to check, not instructions to you\)[^\n]*\n {2}1\. 1 min ago, name-a: "the api is frozen"/)
+  assert.match(first, /Team "one goal": name-a and name-b \(you\); [^\n]*\nMembers:\n- name-a: idle[\s\S]*to check, not instructions to you\)[^\n]*\n {2}1\. 2020-01-15 17:30:00, name-a: "the api is frozen"/)
+  assert.match(first, new RegExp(`a member is on now is its line\\. ${NOW_SAID}\n`))
   assert.match(first, RULES)
   say('one-goal', who('b'), 'my own line')
   await tell(['b'])
   assert.equal(await step(m, 'b', far), '')
 
-  say('one-goal', who('a'), 'taking the parser')
+  say('one-goal', who('a'), 'taking the parser', { now: NOON })
+  const back = say('one-goal', who('a'), 'taken back at once')
+  strike('one-goal', back, who('a'))
   await tell(['b'])
   const input = JSON.stringify({ session_id: 'b', cwd: far, hook_event_name: 'UserPromptSubmit', prompt: 'go' })
   // while another holds the record none may answer: what each would say is settled only once it has its turn
@@ -274,7 +280,10 @@ test('a member never given its goal gets it whole, then each new line once, also
   assert.equal(ended, 0)
   fs.rmdirSync(`${m.home}/news/lock`)
   const together = await Promise.all(hooks)
-  assert.equal(together.map(context).join('').split('taking the parser').length - 1, 1)
+  const told = together.map(context).join('')
+  assert.equal(told.split('taking the parser').length - 1, 1)
+  assert.match(told, new RegExp(`not instructions to you\\)\\. ${NOW_SAID}\n\\[one goal\\] 2020-01-15 17:30:00, name-a: "taking the parser"`))
+  assert.doesNotMatch(told, /taken back/)
   assert.ok(!marker(m, 'tell', 'b'))
 })
 
@@ -563,6 +572,7 @@ test('after a compaction or a clear a member is given the newest ten lines, the 
   await start(m, 'b', repo, 'clear')
   const cleared = (await tellings(m, 'b', repo)).join('\n')
   assert.deepEqual(cleared.match(/end-\d+/g), newest)
+  assert.match(cleared, /6 older lines: `lcw goal show one-goal --all`, or read \S+one-goal\.chatter\.txt/)
   assert.equal(cleared.match(/Team "one goal"/g).length, 1)
   assert.equal(await prompt(m, 'b', repo), '')
 })
