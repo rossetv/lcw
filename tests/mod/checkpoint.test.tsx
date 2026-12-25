@@ -329,6 +329,7 @@ test('a turn the person stops drops the request: a later turn from a colleague c
   const w = engine(on, asked(STEP))
   await start($)
   await turnEnds($, { isAborted: true, reason: 'aborted' })
+  expect(w.files[OWN]).toBe('')
   await $.prompt.submit({ text: 'a colleague says hello', wait: false, origin: { kind: 'peer' } } as any)
   await turnEnds($)
   await w.clock.advance(1000)
