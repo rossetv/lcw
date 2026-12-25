@@ -17,7 +17,7 @@ import { open } from './runs.mjs'
 import { areaSaid } from './scopes.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { claudeStarts, liveSessions, owners, processes, runFolders } from './share.mjs'
-import { home, mainCheckout, readJson, readText } from './store.mjs'
+import { home, mainCheckout, namesUnder, readJson, readText } from './store.mjs'
 import { footprints } from './usual.mjs'
 import { added, bare, commandsOf, eachLine, eachSaid, matcher, resultsOf, saidIn, saidOn, waits } from './transcript.mjs'
 
@@ -97,7 +97,7 @@ function stateOf(pid) {
 
 const agentFiles = (file) => {
   const dir = file.replace(/\.jsonl$/, '/subagents')
-  try { return fs.readdirSync(dir, { recursive: true }).filter((n) => n.endsWith('.jsonl')).map((n) => `${dir}/${n}`) } catch { return [] }
+  try { return namesUnder(dir).filter((n) => n.endsWith('.jsonl')).map((n) => `${dir}/${n}`) } catch { return [] }
 }
 
 // Loops that ask GitHub or LCW whether something outside is done wait on that, not on this machine.

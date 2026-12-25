@@ -40,7 +40,7 @@ export const J = { ...base, run: { ...run, asks: [{
   n: 1, waiting: 2, at: at(21, 15, 48), text: 'The spec says exports include archived rows, but the API hides them from this role. Include them anyway, or leave them out?',
 }] } }
 export const L = { ...base, run, sleep: { canHold: true, heldByOther: false } }
-export const M = { ...base, statusLine: { command: 'ccstatusline', mine: false } }
+export const M = { ...base, notices: { statusline: 'moved' }, statusLine: { command: 'ccstatusline', mine: false } }
 export const N = { ...base, cleanup: {
   at: at(21, 15), title: 'A few branches here look done with.',
   bullets: [

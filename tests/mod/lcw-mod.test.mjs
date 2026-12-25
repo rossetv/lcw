@@ -321,11 +321,11 @@ test('usage.json keeps the weekly figure, and nothing is written without one', (
   assert.equal(usageFrom([limits[0]], NOW), null)
 })
 
-test('the compaction keeps the run id, the folder and the step; the prompts name the CLI', () => {
+test('the compaction keeps the run id, the folder and the step; the prompts name the CLI, and the resume no step', () => {
   const kept = compactInstructions({ id: '20261118-export-csv' }, '/h/runs/20261118-export-csv', 'start T4')
   for (const part of ['20261118-export-csv', '/h/runs/20261118-export-csv', 'start T4']) assert.ok(kept.includes(part))
-  const resume = resumePrompt('/plug', 'start T4')
-  assert.ok(resume.includes('node "/plug/scripts/lcw.mjs" status') && resume.includes('start T4'))
+  const resume = resumePrompt('/plug')
+  assert.ok(resume.startsWith('LCW checkpoint:') && resume.includes('node "/plug/scripts/lcw.mjs" status') && !resume.includes('undefined'))
   const wake = wakePrompt('/plug')
   assert.ok(wake.indexOf('node "/plug/scripts/lcw.mjs" resume') < wake.indexOf('node "/plug/scripts/lcw.mjs" status') && wake.includes('ledger'))
   assert.ok(wake.indexOf('lcw.mjs" resume') >= 0)

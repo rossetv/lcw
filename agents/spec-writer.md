@@ -19,6 +19,8 @@ Go through the playback and the person's own words line by line, and give each t
 
 Write spec.md in the run folder, and change no other file. Run no `lcw` command: the session that launched you records the work.
 
+Other agents of this session share your scratchpad, so keep any temporary file in a folder of your own in it, made with `mktemp -d <scratchpad>/XXXXXX`, and remove it by its full path before you report.
+
 Then read your spec once beside the playback, and report, short:
 
 - **Left open:** each point the record does not settle and a builder would have to know, with the reading you wrote and its requirement; what the spec leaves to the plan is not one. This is the most useful thing you return, so leave none out to look finished. "None" only when it is true.

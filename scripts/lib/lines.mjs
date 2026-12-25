@@ -6,6 +6,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { activityFile, asksFile, idName, runPaths, sessionFile } from '../../lib/key.mjs'
 import { openWaves, workOf } from '../../lib/banner.mjs'
+import { unmarked } from '../../lib/format.mjs'
 import { asksOf, waitsOn } from './asks.mjs'
 import { projectName } from './names.mjs'
 import { scrub } from './outside-file.mjs'
@@ -13,7 +14,7 @@ import { saysNothing } from './peers.mjs'
 import { open } from './runs.mjs'
 import { menuOpen } from './session-record.mjs'
 import { claudeStarts, envSession, folders, liveSessions, marksOf, owners, processes, psEnvironments, runFolders } from './share.mjs'
-import { home, loadState, readJson, readText, removeFile, writeJson } from './store.mjs'
+import { home, loadState, namesUnder, readJson, readText, removeFile, writeJson } from './store.mjs'
 import { added, bare, eachLine, PASTES, saidOn } from './transcript.mjs'
 
 const MIN = 60_000
@@ -53,11 +54,25 @@ const [KEPT, BEFORE] = ['read-6', 'read-5']
 const posFile = (id, form = KEPT) => `${home()}/lines/${form}/${idName(id)}.json`
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
-/** What a session says of itself: { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt, at }. Nothing to say removes it. */
+/**
+ * What a session says of itself: { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt, landingMain, at }.
+ * Nothing to say removes it.
+ */
 export function writeOwn(id, own) {
   if (!own) return removeFile(ownFile(id))
-  const { on = '', files = [], waits = '', waitsAt, landing = false, at = Date.now(), onAt = at, filesAt = at, landingAt = at } = own
-  writeJson(ownFile(id), { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt: landing ? landingAt : undefined, at })
+  const { on = '', files = [], waits = '', waitsAt, landing = false, at = Date.now(), onAt = at, filesAt = at, landingAt = at, landingMain } = own
+  writeJson(ownFile(id), { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt: landing ? landingAt : undefined, landingMain: landing ? landingMain : undefined, at })
+}
+
+/**
+ * Whether the landing a record marks still stands: set not too long ago, and main still at the commit it was at then,
+ * `landingMain` { repo, tip }, where one was kept. `read` is mainAt, or what remembers it.
+ */
+export function landingStands(own, now, read = mainAt) {
+  if (!own?.landing || now - (own.landingAt ?? own.at) >= LANDING_MS) return false
+  const then = own.landingMain
+  const tip = then && read(then.repo)?.tip
+  return !tip || tip === then.tip
 }
 
 /** The newest of what was written under any of these ids of one session. */
@@ -449,7 +464,7 @@ const agentDir = (transcript) => transcript.replace(/\.jsonl$/, '/subagents')
 /** The transcripts of a session's agents, each with the path of its record. */
 function agentFiles(transcript) {
   let names = []
-  try { names = fs.readdirSync(agentDir(transcript), { recursive: true }) } catch {}
+  try { names = namesUnder(agentDir(transcript)) } catch {}
   return names.filter((n) => n.endsWith('.jsonl')).map((n) => {
     const file = `${agentDir(transcript)}/${n}`
     return { file, meta: file.replace(/\.jsonl$/, '.meta.json') }
@@ -1092,7 +1107,7 @@ export function repositoryOf(id) {
 function session(pid, { ids, runDirs }, record) {
   const current = typeof record?.sessionId === 'string' && /^[\w-]+$/.test(record.sessionId) ? record.sessionId : null
   const id = current ?? ids[0]
-  const name = typeof record?.name === 'string' ? record.name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
+  const name = typeof record?.name === 'string' ? unmarked(record.name).replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
   return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { read: {}, edits: {}, made: {}, entered: {}, created: {}, repos: {}, paths: {}, prs: {}, crons: {}, creating: {} }, earlier: [] }
 }
 
@@ -1180,7 +1195,7 @@ function lineOf(s, context) {
     if (!s.run) return
     const tasks = workOf(s.run.state).tasks.filter((t) => t.status !== 'dropped')
     const { stage, title } = s.run.state
-    line.run = { stage, progress: tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length}` : null, title: title ? oneLine(title) : null }
+    line.run = { stage, progress: tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length}` : null, title: title ? unmarked(oneLine(title)) : null }
   })
   part(() => { if (want.includes('agents')) line.agents = s.transcript ? agentsAtWork(s.transcript, startedAt).length : 0 })
   // 'shell' is Claude Code's word for a command left running in the background
@@ -1203,15 +1218,18 @@ function lineOf(s, context) {
     const [id, own] = s.ids.map((id) => [id, readJson(ownFile(id))]).filter(([, o]) => o).sort((a, b) => b[1].at - a[1].at)[0] ?? []
     if (!own) return
     const nothingLeft = line.files && !line.files.list.length
-    // kept, or the next file it changes would bring back a landing that is over; a part-read transcript proves nothing
-    if (nothingLeft && own.landing && !s.kept.partial) writeOwn(id, { ...own, landing: false })
-    // an older version may still write that the line waits on the person, which no longer counts
-    const { forPerson, ...said } = own
+    const stands = landingStands(own, now, (repo) => once(`tip ${repo}`, () => mainAt(repo)))
+    // written down, or the next file it changes would bring back a landing that is over; a part-read transcript cannot
+    // say that nothing is left
+    if (own.landing && (!stands || (nothingLeft && !s.kept.partial))) writeOwn(id, { ...own, landing: false })
+    // an older version may still write that the line waits on the person, which no longer counts;
+    // where main was is a path, which other sessions are not to be shown
+    const { forPerson, landingMain, ...said } = own
     line.own = {
       ...said,
       onAt: own.onAt ?? own.at,
       files: stillPlanned(s, own.files ?? [], own.filesAt ?? own.at, deadline, now),
-      landing: !!own.landing && now - own.at < LANDING_MS && !nothingLeft,
+      landing: stands && !nothingLeft,
     }
   })
   part(() => { line.landing = !!line.own?.landing || s.run?.state.stage === 'Ship' || openWaves(s.run?.state).some((w) => w.stage === 'Ship') })

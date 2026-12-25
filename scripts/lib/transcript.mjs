@@ -170,7 +170,7 @@ export const eachSaid = (file, each) => eachLine(file, (line) => { for (const s 
 
 const plain = (text) => String(text).toLowerCase().replace(/['’‘`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 /** The same length as the text, with each paste one long word that no quote holds. */
-const typedOnly = (text) => text.replace(PASTES, (paste) => ` ${'x'.repeat(paste.length - 2)} `)
+export const typedOnly = (text) => text.replace(PASTES, (paste) => ` ${'x'.repeat(paste.length - 2)} `)
 const partsOf = (quote) => String(quote).split(/\.{3,}|…/).map(plain).filter(Boolean)
 // LCW's box starts an answer with the ask's number, and a sweep asks for one behind its question's: neither is a word of it
 const NUMBERED = /^\s*(?:your call on q\d+|\d+):\s+/i

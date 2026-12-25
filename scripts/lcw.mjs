@@ -9,8 +9,9 @@ import { runsDir, repoKey, runPaths, placeFile, slug, sessionFile, spendFile, co
 import { compactChoice, tokensText, KEEP_UNDER } from '../lib/checkpoint.mjs'
 import { home, readJson, writeJson, writeAtomic, git, mainCheckout, saveState, appendLedger as appendRunLedger, loadState } from './lib/store.mjs'
 import { asksOf, changeAsks } from './lib/asks.mjs'
-import { findRun, bindSession, unbindSession, listRuns, open, runOf, lastShown, machineRunCount } from './lib/runs.mjs'
+import { findRun, bindSession, unbindSession, listRuns, open, runOf, lastShown, machineRunCount, finishedRun } from './lib/runs.mjs'
 import { around } from './lib/transcript.mjs'
+import { keepSize } from './lib/context.mjs'
 import { sessionFolders, hiddenEdit } from './lib/cleanup.mjs'
 import { loadNote } from './lib/share.mjs'
 import { driverNote } from './lib/launch-note.mjs'
@@ -522,10 +523,16 @@ function unusedAnswers(s) {
   return left.length ? ['answered and not used yet, for a wave\'s plan to take in (sweep/plan.md, step 4):', ...left.map(questionLine)] : []
 }
 
-/** The context the status line last saw for this session, { tokens, window }, or null when there is no fresh reading. */
+/** The context last recorded for this session, { tokens, window }, or null when there is no fresh reading. */
 function contextOf(id) {
   const c = id ? readJson(contextFile(home(), id)) : null
   return c && Number(c.tokens) > 0 && now() - Number(c.at) < 10 * 60000 ? c : null
+}
+
+/** This session's context read for a checkpoint: the hooks' reading may be turns old, and a compaction removes it. */
+function contextNow() {
+  if (sessionId) try { keepSize({ transcript_path: outside.transcriptOf(sessionId)?.file }, [sessionId], now()) } catch {}
+  return contextOf(sessionId)
 }
 
 function nextStepOf(run) {
@@ -623,11 +630,11 @@ const topLevel = () => { try { return git(cwd, 'rev-parse', '--show-toplevel') }
 const currentBranch = () => git(topLevel(), 'branch', '--show-current') || 'a-small-change'
 
 // With no run a session can still compact itself: the mod reads what this writes when the turn ends.
-function ownCheckpoint() {
+function ownCheckpoint(step) {
   if (!flags.compact || flags.keep !== undefined) fail('This session has no run, so a checkpoint only compacts it: lcw checkpoint --compact ["<next step>"]. Nothing was changed.')
   mySession()
-  const ctx = contextOf(sessionId)
-  writeJson(compactFile(home(), sessionIdentity(sessionId)), { step: rest.join(' '), at: now() })
+  const ctx = contextNow()
+  writeJson(compactFile(home(), sessionIdentity(sessionId)), { step, at: now() })
   out(`${ctx ? `context ${tokensText(ctx.tokens)}` : 'context size unknown'}: the compaction happens when this turn ends, so end your turn now, and say in your last message that you are compacting yourself and what comes next. A message from the person, or their stopping the turn, before then cancels it; run this again if you still want it.`,
     ...(ctx && ctx.tokens < SMALL_CONTEXT ? ['A compaction this small saves little and loses detail.'] : []))
 }
@@ -1022,10 +1029,11 @@ const commands = {
 
   checkpoint() {
     const run = held || findRun({ sessionId, cwd })
-    if (!run) return ownCheckpoint()
-    const step = rest.join(' ')
+    // one line: the ledger holds the step on one, and `status` shows it from there
+    const step = rest.join(' ').replace(/\s+/g, ' ').trim()
+    if (!run) return ownCheckpoint(step)
     const usage = 'Usage: lcw checkpoint "<next step>" | checkpoint --compact ["<next step>"] | checkpoint --keep "<why>" ["<next step>"]'
-    const ctx = contextOf(sessionId)
+    const ctx = contextNow()
     const size = ctx ? `context ${tokensText(ctx.tokens)}` : 'context size unknown'
     const compact = (s) => {
       writeAtomic(run.paths.checkpoint, s)
@@ -1048,7 +1056,7 @@ const commands = {
     if (choice === 'compact') return compact(next)
     if (choice === 'keep') return out(`${size}, under ${tokensText(KEEP_UNDER)}: nothing compacts. Carry on with the next step now, and end your turn only to wait for agents' reports.`)
     out(`${size}: yours to decide.`,
-      '  lcw checkpoint --compact          compacts when this turn ends, then you are prompted with the next step',
+      '  lcw checkpoint --compact          compacts when this turn ends, then you are prompted to carry on from `lcw status`',
       '  lcw checkpoint --keep "<why>"     carries on with this context; end your turn only to wait for agents',
       `Every turn re-reads the whole context, so keeping it costs more on each one; a compaction keeps only what the records hold. Choose what serves the next step.`)
   },
@@ -1315,7 +1323,7 @@ const commands = {
       if (flags.pr) s.pr = prOf(flags.pr, s.repoRoot)
       else if (flags.branch) s.pr = { branch: flags.branch }
     })
-    out(`finished ${run.state.id}`, ...(dropped ? [dropped] : []))
+    out(`finished ${run.state.id}`, ...(dropped ? [dropped] : []), ...leftOpen(run.state))
     if ((flags.pr || flags.branch) && !samePr(had, run.state.pr)) tellPeers(run, 'landed')
   },
 
@@ -2492,6 +2500,17 @@ function mustBeReadyToShip(s, wave, nothing = false, landing = false) {
 /** The wave's fixes with no verdict, as "F1 todo": also one set back for a later round and never judged again, which would ship uncounted. */
 const unsettled = (w) => (w.requirements ?? []).filter((r) => r.status === 'todo' || r.status === 'failing').map((r) => `${r.id} ${r.status}`)
 
+/** What finish says of the requirements still todo or failing, in the run's list and in each wave's. */
+function leftOpen(s) {
+  const lists = [s, ...(s.sweep?.waves ?? [])].map((w) => [w, unsettled(w)]).filter(([, ids]) => ids.length)
+  if (!lists.length) return []
+  const line = ([w, ids]) => w === s ? `  ${ids.join(', ')}`
+    : w.status === 'running' ? `  wave ${w.n}, with --wave ${w.n}: ${ids.join(', ')}`
+    : `  wave ${w.n}, shipped, so these stay as they are: ${ids.join(', ')}`
+  return ['Still todo or failing, so the run\'s record does not show the person got these; tell them about each:', ...lists.map(line),
+    ...(lists.some(([w]) => w === s || w.status === 'running') ? ['Record each one you have checked: lcw req <id> pass|failing, from this session, before it takes up another run.'] : [])]
+}
+
 /**
  * The branches a wave must hold, directly or through the wave before it: the sweep's own, which holds the shipped waves, and, stacked, every earlier
  * open wave's. Past an earlier wave still being planned or built, only the waves after it: everything beneath reaches w through that wave, once it is built.
@@ -3355,8 +3374,8 @@ const TAKES = {
 }
 
 // the commands for the sessions open on this computer: loaded only when typed, and none needs a run
-Object.assign(COMMAND_FLAGS, { line: ['files', 'waits'], goal: ['goal'] })
-Object.assign(SWITCHES, { sessions: ['json', 'pane', 'quick'], line: ['person', 'landing', 'clear'], goal: ['all'] })
+Object.assign(COMMAND_FLAGS, { line: ['files', 'waits'], goal: ['goal', 'words', 'from', 'line', 'holds'] })
+Object.assign(SWITCHES, { sessions: ['json', 'pane', 'quick'], line: ['person', 'landing', 'clear'], goal: ['all', 'holding'] })
 TAKES.sessions = 0
 for (const name of ['sessions', 'line', 'goal']) {
   commands[name] = async () => {
@@ -3407,14 +3426,17 @@ async function exec(argv, dir) {
     const byId = BY_ID.includes(command)
     // looking changes nothing: no lock, and the run stays with the session that drives it
     const looks = command === 'wave' ? showsWave(rest) : (command === 'task' || command === 'req') && showsItems(command, listWords(command, rest))
-    const run = byId ? namedRun() : MUTATING.includes(command) && !looks ? findRun({ sessionId, cwd }) : null
+    let run = byId ? namedRun() : MUTATING.includes(command) && !looks ? findRun({ sessionId, cwd }) : null
+    // a verdict still reaches the run this session has just finished, whose week figures and driver stay as they ended
+    const late = !run && command === 'req' && ['pass', 'failing', 'partial'].includes(listWords(command, rest)[1])
+    if (late) run = finishedRun(sessionId)
     if (command === 'merge' && flags.wait !== undefined) await waitForChecks()
     if (run) withLock(run.dir, () => {
       run.state = loadState(run.paths)
       if (byId) checkClaim(run) // before anything is saved, which would make the run look shown
       if (moveOldWave(run.state)) save(run.paths, run.state)
-      Object.assign(run.state, weekOf(run.state, usageFor(run.state.driver ?? sessionId, now(), driverMark(run.state))?.sevenDay))
-      if (command !== 'abandon') adopt(run)
+      if (!late) Object.assign(run.state, weekOf(run.state, usageFor(run.state.driver ?? sessionId, now(), driverMark(run.state))?.sevenDay))
+      if (command !== 'abandon' && !late) adopt(run)
       held = run
       commands[command]()
     })

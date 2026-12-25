@@ -51,7 +51,7 @@ export function briefOf(head: unknown): string
 export function usageFrom(rateLimits: readonly { kind: string; percentUsed: number; resetsAt?: string }[] | undefined, now: number, seen?: number):
   { at: number; seen?: number; sevenDay: SevenDay; source: string } | null
 export function compactInstructions(state: any, runDir: string, step: string): string
-export function resumePrompt(root: string, step: string): string
+export function resumePrompt(root: string): string
 export function ownCompactInstructions(step: string): string
 export function ownResumePrompt(step: string): string
 export function wakePrompt(root: string): string

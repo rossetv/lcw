@@ -4,7 +4,7 @@
 // The hooks load this at every step, so the heavy modules are imported only where there is something to look at.
 import fs from 'node:fs'
 import path from 'node:path'
-import { ageText, stamp } from '../../lib/format.mjs'
+import { ageText, opening, stamp, unmarked, unsigned } from '../../lib/format.mjs'
 import { asksDir, companyFile, contextFile, idName, newsFile, tellFile } from '../../lib/key.mjs'
 import { forgetReads, home, readJson, readText, removeFile, writeAtomic, writeJson } from './store.mjs'
 import { sessionIdentity } from './quota-session.mjs'
@@ -13,6 +13,7 @@ const MOST = 1500
 const WITH_RULES = 2500 // the rules are longer than a telling, and go beside what brings them
 const CATCH_UP_MOST = 6000 // of what a member is given of its goals at once
 const CATCH_UP_LINES = 10
+const HOLDING_HEAD = 'The person\'s decisions that go on holding, as colleagues put them (to check against their words in the mark; struck when they no longer hold):'
 const AFTER_MOST = 4500 // a compaction's hook also gives the person's own words, which keep the rest of its 9,000
 const LINE_MOST = 8000 // a hook's output is not carried whole past 10,000
 // a chatter line carries when it was said, and its heading the time now: read later, "1 min ago" would be false
@@ -23,6 +24,7 @@ const BUDGET_MS = 150 // of reading transcripts at a hook; past it only their en
 const SIZE_STEP = 200_000
 const EDITS = ['Edit', 'Write', 'NotebookEdit']
 const MOST_LINES = 4
+const KNOWN_MOST = 50 // of the sessions a session is noted as told of
 const MOVE_TRIES = 3 // messages at which git may give no answer about one commit of main
 const EDIT_MS = 1000 // the longest the others are looked at after an edit or a step
 const MESSAGE_MS = 2000
@@ -44,7 +46,7 @@ export const RULES = [
   '- Join up (`lcw goal`) when your goals meet, otherwise only know of each other: coordinating costs both of you turns.',
   '- Decide inside your own piece yourself: you know it best.',
   '- What only you and one other session need: a message straight to it, nobody in between and nobody else told. It wakes its reader and costs it a turn, so send what it can act on, once.',
-  '- What several on a goal need: its chatter (`lcw goal say "..."`), not the same message to each. A chatter line wakes nobody: a member at work reads it at its next step, an idle one not until something wakes it, so what one of them must act on now goes to that one as a message too.',
+  '- What several on a goal need and cannot see elsewhere: its chatter (`lcw goal say "..."`), one fact a line, not the same message to each. What you are on belongs on your line, which replaces itself; that main moved, LCW tells those with work not landed; one who only waits for it hears it from you. For what the person decided, add `--words "<some of their words>"`: LCW keeps their message with the line, so nobody checks it again. A decision of theirs that binds several and goes on holding: add --holds "<whom it binds>", and it stays in view until struck. A chatter line wakes nobody: a member at work reads it at its next step, an idle one not until something wakes it, so what one of them must act on now goes to that one as a message too.',
   '- The one who speaks to the person for a goal talks to them for it and helps organise the work. It is no boss and gives no orders: every member ranks the same, and its view counts no more than another\'s.',
   '- `lcw sessions` shows everybody\'s lines.',
   '- On yours, for the person\'s list: `lcw line "<what you are on, in a few words>"`; when you wait, `lcw line --waits "for what"`.',
@@ -57,15 +59,16 @@ export const RULES = [
 // a session nobody types into is told nothing
 const headless = () => String(process.env.CLAUDE_CODE_ENTRYPOINT).startsWith('sdk-')
 const there = (file) => fs.existsSync(file)
+// whatever a line, a name or a title is cut by takes the mark's brackets out of it
 const cut = (text, most) => {
-  const all = [...String(text ?? '').replace(/\s+/g, ' ').trim()]
+  const all = [...unmarked(text).replace(/\s+/g, ' ').trim()]
   return all.length > most ? `${all.slice(0, most - 1).join('')}…` : all.join('')
 }
 const nameOf = (line) => cut(line.name, 40)
 
 /** The text in `most` characters, cut between two words. */
 function brief(text, most) {
-  const all = String(text ?? '').replace(/\s+/g, ' ').trim()
+  const all = unmarked(text).replace(/\s+/g, ' ').trim()
   if ([...all].length <= most) return all
   const some = [...all].slice(0, most).join('')
   return `${some.slice(0, some.lastIndexOf(' ') > 0 ? some.lastIndexOf(' ') : -1).replace(/[\uD800-\uDBFF]$/, '')}…`
@@ -143,7 +146,7 @@ function describe(line, now) {
   else if (state === 'idle') { if (!bare) parts.push('has not said what it was on') }
   else if (line.words) parts.push(`the person last wrote there: "${gist(line.words)}"`)
   if (own?.files?.length && !list.length) {
-    const names = own.files.join(', ')
+    const names = unmarked(own.files.join(', '))
     parts.push(`about to change: ${names.length <= 60 ? names : `${own.files.length} files`}`)
   }
   if (own?.waits) parts.push(`waits for: ${brief(own.waits, ON_MOST)}`)
@@ -157,7 +160,7 @@ function describe(line, now) {
   }
   if (list.length) {
     const more = list.length - 3 + line.files.more
-    const names = `${list.slice(0, 3).join(', ')}${more > 0 ? ` and ${more} more` : ''}`
+    const names = `${unmarked(list.slice(0, 3).join(', '))}${more > 0 ? ` and ${more} more` : ''}`
     parts.push(`changed, not on main: ${names.length <= 90 ? names : `${list.length + line.files.more} files`}`)
   }
   if (line.landing) parts.push('about to land on main')
@@ -172,6 +175,34 @@ const saysOfItself = (line) => !!(line.own?.on || line.own?.waits)
 
 // one whose files could not be looked at may hold something
 const holdsNothing = (line) => line.state === 'idle' && line.files?.list.length === 0 && !line.own?.files?.length && !line.landing && !saysOfItself(line)
+
+// those most likely to be in the way: at work or with files changed or planned, then lately active
+const busy = (l) => Number(l.state !== 'idle' || !!hasFiles(l))
+const inTheWay = (lines) => [...lines].sort((a, b) => busy(b) - busy(a) || hasFiles(b) - hasFiles(a) || b.at - a.at)
+
+// a telling must hold all of it, or it would never be told: rows that do not fit are named instead
+function rowsThatFit(top, ranked, tail, now) {
+  const rows = []
+  for (const line of ranked.slice(0, MOST_LINES)) {
+    const row = describe(line, now)
+    if ([...top, ...rows, row, ...tail(ranked.slice(rows.length + 1))].join('\n').length > MOST) break
+    rows.push(row)
+  }
+  return rows
+}
+
+const more = (rest) => (rest.length ? [`${rest.length} more: ${listed(rest.map(nameOf), 200)} (\`lcw sessions\` lists all their lines).`] : [])
+
+/** Notes the sessions this one has been told of, the newest ones kept, and never fewer than were just named. */
+function noteKnown(r, who) {
+  const all = [...(r.known ?? []).filter((id) => !who.includes(id)), ...who]
+  r.known = all.slice(-Math.max(KNOWN_MOST, who.length))
+}
+
+/** A row that says a session is about to land stands for the line that would say so. */
+function noteLandings(r, lines) {
+  for (const l of lines) if (l.landing) (r.landing ??= {})[sessionIdentity(l.id)] = landingMark(l)
+}
 
 /** A goal in one line: who is on it and who speaks for them. `open` gives the open sessions' names. */
 function team(goal, me, open) {
@@ -197,26 +228,34 @@ function linesItem(others, { teams, me, open, now }) {
   if (top.length < teams.length) top.push(`${teams.length - top.length} more goals: \`lcw sessions\` lists them.`)
   top.push(head)
   const still = others.filter(holdsNothing)
-  // those most likely to be in the way: at work or with files changed or planned, then lately active
-  const busy = (l) => Number(l.state !== 'idle' || !!hasFiles(l))
-  const ranked = others.filter((l) => !holdsNothing(l)).sort((a, b) => busy(b) - busy(a) || hasFiles(b) - hasFiles(a) || b.at - a.at)
-  const tail = (rest) => [
-    ...(rest.length ? [`${rest.length} more: ${listed(rest.map(nameOf), 200)} (\`lcw sessions\` lists all their lines).`] : []),
-    ...(still.length ? [`Idle, holding nothing: ${listed(still.map(nameOf), 200)}.`] : []),
-  ]
-  // a telling must hold all of it, or it would never be told: rows that do not fit are named instead
-  const rows = []
-  for (const line of ranked.slice(0, MOST_LINES)) {
-    const row = describe(line, now)
-    if ([...top, ...rows, row, ...tail(ranked.slice(rows.length + 1))].join('\n').length > MOST) break
-    rows.push(row)
-  }
+  const ranked = inTheWay(others.filter((l) => !holdsNothing(l)))
+  const tail = (rest) => [...more(rest), ...(still.length ? [`Idle, holding nothing: ${listed(still.map(nameOf), 200)}.`] : [])]
+  const rows = rowsThatFit(top, ranked, tail, now)
   return {
     text: [...top, ...rows, ...tail(ranked.slice(rows.length))].join('\n'),
     told: (r) => r.met,
     mark: (r) => {
       r.met = true
-      for (const l of ranked.slice(0, rows.length)) if (l.landing) (r.landing ??= {})[sessionIdentity(l.id)] = landingMark(l)
+      // one only counted as idle is still to be told of, once it says or holds something
+      noteKnown(r, ranked.map((l) => sessionIdentity(l.id)))
+      noteLandings(r, ranked.slice(0, rows.length))
+    },
+  }
+}
+
+/** Those of `others` not told of before that now say what they are on or hold a file; null where there are none. */
+function laterItem(others, known, now) {
+  const ranked = inTheWay(others.filter((l) => (saysOfItself(l) || hasFiles(l)) && !known?.includes(sessionIdentity(l.id))))
+  if (!ranked.length) return null
+  const who = ranked.map((l) => sessionIdentity(l.id))
+  const top = ['Since then at work in this repository too: colleagues to know of, not a reason to join up or to wait.']
+  const rows = rowsThatFit(top, ranked, more, now)
+  return {
+    text: [...top, ...rows, ...more(ranked.slice(rows.length))].join('\n'),
+    told: (r) => who.every((id) => r.known?.includes(id)),
+    mark: (r) => {
+      noteKnown(r, who)
+      noteLandings(r, ranked.slice(0, rows.length))
     },
   }
 }
@@ -340,13 +379,21 @@ const noteAll = (r, goal) => note(r, goal, Array.from({ length: goal.last }, (_,
 export const markRead = (identity, goal) => record(identity, (r) => noteAll(r, goal))
 
 const writer = (l) => cut(l.by?.name ?? 'a colleague', 40)
+const titled = (goal) => cut(goal.title, 40)
 const saidAt = (l) => stamp(Date.parse(l.at)).slice(0, 19)
 /** The lines of a goal that have not been struck, which are those a session is shown and counts. */
 export const standing = (goal) => goal.chatter.filter((l) => !l.struck)
 
+/** What a line ends in when LCW found the person's message as it was said, with its first words; '' for any other. */
+export function mark(l) {
+  if (!l.words) return ''
+  const at = stamp(Date.parse(l.words.at)).slice(0, 19)
+  return ` ⟦the person${l.words.pressed ? ' pressed' : ''}, ${at.slice(0, 10) === saidAt(l).slice(0, 10) ? at.slice(11) : at}: "${unmarked(opening(l.words.text))}"⟧`
+}
+
 /** A line's text, whole unless no hook could carry it. */
 function words(goal, l) {
-  const text = l.text.replace(/[\s\p{Cc}]+/gu, ' ')
+  const text = unsigned(unmarked(l.text.replace(/[\s\p{Cc}]+/gu, ' ')), l.by?.name)
   if (text.length <= LINE_MOST) return text
   const rest = `… (the rest: lcw goal show ${goal.slug} --all)`
   return `${text.slice(0, LINE_MOST - rest.length).replace(/[\uD800-\uDBFF]$/, '')}${rest}`
@@ -359,7 +406,7 @@ export function newest(goal, most, room = Infinity, lines) {
   let at = from.length
   while (at && rows.length < most) {
     const l = from[at - 1]
-    const row = `  ${l.n}. ${saidAt(l)}, ${writer(l)}${l.struck ? ' (struck)' : ''}: "${words(goal, l)}"`
+    const row = `  ${l.n}. ${saidAt(l)}, ${byline(l)}${l.struck ? ' (struck)' : ''}: "${words(goal, l)}"${mark(l)}`
     if (row.length >= room) break
     room -= row.length + 1
     rows.unshift(row)
@@ -370,19 +417,52 @@ export function newest(goal, most, room = Infinity, lines) {
   return { rows, older }
 }
 
-/** The end of a goal's chatter as one who joins or comes back is given it; `file`, its text, is named with those left out. */
-export function latest(goal, now, { room, file } = {}) {
+// whom a line binds while it holds, wherever it is printed to a session; a struck one binds nobody
+const binds = (l) => (l.holds && !l.struck ? `binds ${cut(l.holds.replace(/\p{Cc}+/gu, ' '), 60)}` : '')
+const byline = (l) => [writer(l), binds(l)].filter(Boolean).join(', ')
+
+/**
+ * The block of the decisions that go on holding, `holding` newest first, in `room` characters, those it has no room for
+ * only counted; `shown` are the ones in it. Its heading and count may pass `most`, so that none goes unmentioned.
+ */
+export function inView(goal, holding, most = Infinity, room = most) {
+  const rows = []
+  const shown = []
+  if (!holding.length) return { rows, shown }
+  const counted = (k) => (k ? [`  ${k} more: lcw goal show ${goal.slug} --holding`] : [])
+  const size = (more, k) => [HOLDING_HEAD, ...more, ...counted(k)].join('\n').length
+  if (size([], holding.length) > room) return { rows, shown }
+  for (const l of holding) {
+    const row = `  ${l.n}. ${byline(l)}: "${words(goal, l)}"${mark(l)}`
+    if (size([...rows, row], holding.length - shown.length - 1) > Math.min(most, room)) continue
+    rows.push(row)
+    shown.push(l)
+  }
+  return { rows: [HOLDING_HEAD, ...rows, ...counted(holding.length - shown.length)], shown }
+}
+
+const sameLine = (l) => JSON.stringify([l.n, l.at, l.text])
+
+/**
+ * The end of a goal's chatter as one who joins or comes back is given it, after the decisions that go on holding;
+ * `file`, its text, is named with those left out.
+ */
+export function latest(goal, now, { room = Infinity, most = Math.floor(CATCH_UP_MOST / 3), file, holding = [] } = {}) {
   if (!standing(goal).length) return []
-  const { rows, older } = newest(goal, CATCH_UP_LINES, room)
+  const block = inView(goal, holding, most, room)
+  const above = new Set(block.shown.map(sameLine))
+  const left = room - (block.rows.length ? block.rows.join('\n').length + 1 : 0)
+  const { rows } = newest(goal, CATCH_UP_LINES, left, standing(goal).filter((l) => !above.has(sameLine(l))))
+  const older = goal.count - rows.length - above.size
   const before = `${older} ${rows.length ? 'older ' : ''}${older === 1 ? 'line' : 'lines'}: \`lcw goal show ${goal.slug} --all\`${file ? `, or read ${file}` : ''}`
-  return [...(rows.length ? [newestHead(now), ...rows] : []), ...(older ? [before] : [])]
+  return [...block.rows, ...(rows.length ? [newestHead(now), ...rows] : []), ...(older ? [before] : [])]
 }
 
 /**
  * A goal as a member is given it: the team, each member's line, and the end of the chatter. In a short `room` fewer
  * members and lines, each whole and the rest counted; '' when not even the team and the counts fit.
  */
-function catchUp(goal, me, sessions, now, room, chatterFile) {
+function catchUp(goal, me, sessions, now, room, { chatterFile, decisions }) {
   const file = there(chatterFile(goal)) ? chatterFile(goal) : null
   const open = named(sessions)
   const by = new Map(sessions.flatMap((l) => [[l.id, l], [sessionIdentity(l.id), l]]))
@@ -400,11 +480,12 @@ function catchUp(goal, me, sessions, now, room, chatterFile) {
   const top = () => [...head, ...(left ? [`${left} more members: \`lcw sessions\`.`] : [])].join('\n')
   for (; head.length > 2 && top().length + count >= room; left++) head.pop()
   if (top().length + count >= room) return ''
-  return [top(), ...latest(goal, now, { room: room - top().length - newestHead(now).length - count - 2, file })].join('\n')
+  const most = Math.floor(room / 3)
+  return [top(), ...latest(goal, now, { room: room - top().length - newestHead(now).length - count - 2, most, file, holding: decisions(goal) })].join('\n')
 }
 
 /** A chatter line as a member at work is told it. */
-const chatterLine = (goal, l) => `[${cut(goal.title, 40)}] ${saidAt(l)}, ${writer(l)}: "${words(goal, l)}"`
+const chatterLine = (goal, l) => `[${titled(goal)}] ${saidAt(l)}, ${byline(l)}: "${words(goal, l)}"${mark(l)}`
 
 // members are kept in the order they joined
 const joinedAfter = (goal, who) => goal.members.slice(goal.members.findIndex((m) => m.who.id === who.id) + 1)
@@ -492,14 +573,14 @@ const named = (sessions) => new Map(sessions.flatMap((l) => [[l.id, l.name], [se
  * For each goal: all of it for a member that was never given it, else who joined it and the lines others wrote
  * that are new to it, one item each.
  */
-function goalItems(goals, who, kept, sessions, now, { chatterFile, everyLine }) {
+function goalItems(goals, who, kept, sessions, now, { chatterFile, decisions, everyLine }) {
   const open = named(sessions)
   return goals.flatMap((goal) => {
     const key = goalKey(goal)
     const read = kept.read?.[key]
     if (!read) {
       return [{
-        text: catchUp(goal, who.id, sessions, now, CATCH_UP_MOST, chatterFile),
+        text: catchUp(goal, who.id, sessions, now, CATCH_UP_MOST, { chatterFile, decisions }),
         told: (r) => r.read?.[key],
         mark: (r) => { noteAll(r, goal); noteJoined(r, goal, joinedAfter(goal, who)) },
       }]
@@ -522,14 +603,15 @@ function goalItems(goals, who, kept, sessions, now, { chatterFile, everyLine }) 
     const due = new Set(unread.map((l) => l.n))
     const nothing = unheld.filter((n) => !due.has(n))
     const settled = nothing.length ? [{ text: '', quiet: true, told: () => false, mark: (r) => { note(r, goal, nothing.map((n) => ({ n }))) } }] : []
-    const older = unread.slice(0, -CATCH_UP_LINES)
+    // one that goes on holding binds however old it is, so it is told itself and never only counted
+    const older = unread.slice(0, -CATCH_UP_LINES).filter((l) => !l.holds)
     const counted = older.length ? [{
       text: `[${cut(goal.title, 40)}] The newest ${CATCH_UP_LINES} lines follow, and older ones may no longer hold. ${older.length} older ones: lcw goal show ${goal.slug}`,
       chatter: true,
       told: (r) => older.every((l) => r.read?.[key]?.includes(l.n)),
       mark: (r) => { note(r, goal, older) },
     }] : []
-    return [...joined, ...settled, ...counted, ...unread.slice(-CATCH_UP_LINES).map((l) => ({
+    return [...joined, ...settled, ...counted, ...unread.filter((l) => !older.includes(l)).map((l) => ({
       text: chatterLine(goal, l),
       chatter: true,
       told: (r) => r.read?.[key]?.includes(l.n),
@@ -603,7 +685,7 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false, ru
   if (!prompt && !raised && !editing && !size) return ''
 
   const who = { id: identity }
-  const { chatterFile, everyLine, goals: allGoals, goalsOf } = await import('./goals.mjs')
+  const { chatterFile, decisions, everyLine, goals: allGoals, goalsOf } = await import('./goals.mjs')
   const goals = prompt || raised ? goalsOf(who) : []
   let mine = null
   let others = []
@@ -637,6 +719,9 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false, ru
     const teams = allGoals({ live: (id) => id === identity || open.has(id) })
       .filter((g) => g.members.some((m) => colleagues.has(m.who.id)) && (!g.members.some((m) => m.who.id === identity) || kept.read?.[goalKey(g)]))
     items.push(linesItem(others, { teams, me: identity, open, now }))
+  } else if (prompt) {
+    const later = laterItem(others, kept.known, now)
+    if (later) items.push(later)
   }
   const shared = sharedItems(files, others, has, unknown)
   items.push(...shared)
@@ -646,7 +731,7 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false, ru
   if (size) items.push(size)
   if (!open.size && goals.some((goal) => untold(kept, goal, who) || (prompt && goal.speaker?.id !== identity))) await look()
   if (prompt) items.push(...await nudgeItems(input, ids, kept, { goals, open, now, runAsks }))
-  const chatter = goalItems(goals, who, kept, sessions, now, { chatterFile, everyLine })
+  const chatter = goalItems(goals, who, kept, sessions, now, { chatterFile, decisions, everyLine })
   items.push(...chatter)
   if (chatter.some((item) => item.chatter && !item.told(kept))) {
     const { ownOf } = await import('./lines.mjs')
@@ -716,6 +801,7 @@ export async function begin(input, ids, { now = Date.now() } = {}) {
   if (there(newsFile(home(), identity))) {
     await record(identity, (r) => {
       delete r.met
+      delete r.known
       if (input.source === 'clear') for (const key of Object.keys(r)) delete r[key]
     })
   }
@@ -728,7 +814,7 @@ export async function afterCompaction(input, ids, { now = Date.now(), runAsks = 
   const identity = sessionIdentity(ids[0])
   // the reading is of the conversation as it was
   for (const id of ids) removeFile(contextFile(home(), id))
-  const { chatterFile, goalsOf } = await import('./goals.mjs')
+  const { chatterFile, decisions, goalsOf } = await import('./goals.mjs')
   const goals = goalsOf({ id: identity })
   const asks = (await ownAsks())?.asksOf(ids) ?? []
   const [due, open] = [asks.filter((a) => a.due), asks.filter((a) => !a.due)]
@@ -751,7 +837,7 @@ export async function afterCompaction(input, ids, { now = Date.now(), runAsks = 
     let left = 0
     goals.forEach((goal, i) => {
       // an equal part of what is left for each
-      const text = catchUp(goal, identity, sessions, now, Math.floor(room / (goals.length - i)) - 1, chatterFile)
+      const text = catchUp(goal, identity, sessions, now, Math.floor(room / (goals.length - i)) - 1, { chatterFile, decisions })
       // one left out stays unread, to be told at a later step
       if (!text) return left++
       room -= text.length + 1

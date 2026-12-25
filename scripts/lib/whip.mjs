@@ -16,10 +16,10 @@ import { holds, privateFile, privateValues } from './leaks.mjs'
 import { findRun } from './runs.mjs'
 import { asksOf, waitsOn } from './asks.mjs'
 import { home, mainCheckout, readJson, readText, writeAtomic, writeJson } from './store.mjs'
-import { scrub } from './outside-file.mjs'
 import { READ_EVERY_MS, judgeUsual, readPrograms, tempItems, usualLine } from './usual.mjs'
 import { isNote, keep, list as notesToRead, putBack, strike } from './memory-notes.mjs'
-import { claudeSaid, eachLine, eachSaid, matcher, personSaid } from './transcript.mjs'
+import { claudeSaid, eachLine, matcher, personSaid } from './transcript.mjs'
+import { isOnly, namesFile, scrubbed, sessionsNamed, tooShort, transcript, wordsIn } from './said.mjs'
 import { COMMIT_MS, aboutRuns, alike, bothEnds, heaviest, judgeSession, lookPart, midTurn, others, quoted, readCommits, readSession, repoOf, standing } from './whip-watch.mjs'
 
 const MIN = 60_000
@@ -44,8 +44,6 @@ const seenFile = () => `${whipDir(home())}/seen.json`
 // what each program usually holds: kept when a Whip stops, since the next one needs it from its first look
 const usualFile = () => `${whipDir(home())}/usual.json`
 const leftoversFile = () => `${whipDir(home())}/leftovers.json`
-// the names the look has seen, so that a session that has ended can still be asked for by name
-const namesFile = () => `${whipDir(home())}/names.json`
 const read = () => readJson(whipFile(home())) ?? {}
 
 class Refused extends Error {}
@@ -489,13 +487,6 @@ function answer({ sessionId, now, args: [n, how] }) {
   })
 }
 
-/** The person's own words in a session, newest last, from its whole transcript. */
-export function wordsIn(file, { since = 0, most = 60 } = {}) {
-  const out = []
-  const whole = eachSaid(file, (s) => { if (s.at >= since) out.push(s) })
-  return whole ? out.slice(-most) : null
-}
-
 /** What the person said to this session since a time, each with what Claude answered it: [{ at, text, answer }]. */
 export function talkIn(file, since) {
   const talk = []
@@ -514,38 +505,15 @@ export function talkIn(file, since) {
   return talk
 }
 
-const projects = () => `${process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`}/projects`
-
-/** Every session's transcript on this machine, by its id. */
-function transcripts() {
-  const found = new Map()
-  let dirs = []
-  try { dirs = fs.readdirSync(projects()) } catch {}
-  for (const dir of dirs) {
-    let names = []
-    try { names = fs.readdirSync(`${projects()}/${dir}`) } catch {}
-    for (const name of names) if (name.endsWith('.jsonl')) found.set(name.slice(0, -6), `${projects()}/${dir}/${name}`)
-  }
-  return found
-}
-
-const transcript = (id) => transcripts().get(id) ?? null
-
 /** A session to read the words of: an open one, or one that has ended, by the start of its id or its name. Never the Whip's own. */
 function heard(word) {
   const me = read().session
-  const open = (others(me)?.sessions ?? []).filter((s) => s.id.startsWith(word) || s.name === word)
+  const { open, ended } = sessionsNamed(word, { open: others(me)?.sessions ?? [], names: readJson(namesFile()) ?? {}, me })
   if (word && open.length === 1) return open[0]
-  const names = readJson(namesFile()) ?? {}
-  const ended = open.length || !word ? [] : [...transcripts()].filter(([id]) => id !== me && ((word.length >= 4 && id.startsWith(word)) || names[id] === word))
   if (ended.length === 1) return { file: ended[0][1] }
   if (ended.length > 1) refuse(`More than one session is "${word}": ${ended.map(([id]) => id).join('; ')}.`)
   return target(word)
 }
-
-// the letters and figures a quote needs before it is looked for inside a message
-const FEW = 5
-const letters = (text) => String(text).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
 /** Whether all of these messages were typed or pressed in the repository the caller is in. */
 function ownRepository(said, cwd) {
@@ -564,11 +532,10 @@ function words({ sessionId, cwd, args: [word, ...find] }) {
   // the Whip reads everything, and a session its own repository's; elsewhere a search has to say what it is after
   const narrow = !mine && (word === 'whip' || !ownRepository(said, cwd))
   if (narrow && !about) refuse('Give some of the words you are looking for: what else the person said in another repository is not for this session.')
-  // scrubbed before the search, so that a quote of what LCW showed is found and no search can try a secret out
-  const safe = said.map((w) => ({ ...w, text: scrub(w.text), ...(w.question ? { question: scrub(w.question) } : {}) }))
-  // a letter or two stand in nearly everything, so so short a quote finds only a message that is just that
-  const short = narrow && !about.split(/\.{3,}|…/).some((part) => letters(part).length >= FEW)
-  const all = short ? safe.filter((w) => letters(w.text) === letters(about)) : about ? safe.filter(matcher(about, { search: true })) : safe
+  // scrubbed before the search, so that a quote of what LCW showed is found
+  const safe = scrubbed(said)
+  const short = narrow && tooShort(about)
+  const all = short ? safe.filter(isOnly(about)) : about ? safe.filter(matcher(about, { search: true })) : safe
   if (short && !all.length) refuse(`No message is only "${about}". Give a few more of the words.`)
   const earlier = all.length - 60
   return [

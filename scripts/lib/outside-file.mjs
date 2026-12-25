@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { repoKey, runsDir, sessionFile, runPaths } from '../../lib/key.mjs'
-import { home, readJson, readText, writeJson, mainCheckout } from './store.mjs'
+import { home, readJson, readText, writeJson, mainCheckout, namesUnder } from './store.mjs'
 import { listRuns } from './runs.mjs'
 import { asPasted, eachLine, eachSaid, matcher, PASTE_STARTS, PASTES, resultsOf, saidOn } from './transcript.mjs'
 
@@ -484,7 +484,7 @@ function briefOf(file) {
 }
 
 const filesUnder = (dir) => {
-  try { return fs.readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(dir, f)) } catch { return [] }
+  try { return namesUnder(dir).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(dir, f)) } catch { return [] }
 }
 
 /** The sentences of command that recur in what the run told its agents in the last two days. */

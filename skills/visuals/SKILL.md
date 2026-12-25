@@ -21,12 +21,14 @@ One SVG file, shown as an image on GitHub: no script, nothing from outside the f
 - It reads one way, top to bottom or left to right, and its ways out end side by side at the end. Equal gaps, boxes on shared lines, each only as wide as what it holds.
 - Say what a line means on the line. Where a step can fail, draw both ways out and where the work returns.
 
+**One look for a repository.** Every picture of a repository, a document's and a pull request's alike, has the same look: it is chosen once and then only used, since a reader who meets a new look in each picture trusts none of them. It lives in `docs/pictures/source/style.js`, and the shapes its pictures share in `parts.js` beside it, whose first lines list them. `build` finds both in the repository your page is in, or else the one you run it in, loads them after the kit and says so; your page names neither. Where a repository has none, the kit's look, as it is, is its look. So choose no colour, font, corner or line weight for one picture: ask for each by the kit's names, and draw with a part before you draw its like by hand. A shape the parts lack and another picture would need goes into `parts.js` where you are changing the repository, and into your report where you are not. A new look for a repository is the person's to choose, from a picture: make or change a style file only when asked.
+
 **It plays.** Two or three short stories in one loop of 6 to 8 seconds, never over 10: the usual case, then the one that differs or fails. A line under the title, of about eight words, names the story that is playing. What moves is what moves in the real thing. Stopped, the picture still says everything.
 
 **The kit.** `kit.js` draws this look, measures and wraps the text, and sizes the loop. Its first lines list every function, colour, icon and class; draw what it has no function for as SVG with `put('...')`. A picture is a page:
 
 ```html
-<!doctype html><meta charset="utf-8"><body><script src="<this skill's folder>/kit.js"></script><script>
+<!doctype html><meta charset="utf-8"><body><script src="<this skill's folder>/kit.js"></script><script>{
 title('A scan becomes an answer', 'You drop a letter in; later you ask, and it knows.')
 const you = [24, 96, 236, 66], reader = [297, 96, 236, 66]
 node(you, { icon: 'person', color: 'blue', title: 'You', text: 'scan the electricity bill', tint: true })
@@ -35,7 +37,7 @@ const read = [[260, 129], [297, 129]]
 arrow(read)
 story('The usual case: read, and filed.', 'green', [you, read, reader])
 finish(190, 'A scan is read')
-</script></body>
+}</script></body>
 ```
 
 **Build, check, look.**
@@ -43,6 +45,6 @@ finish(190, 'A scan is read')
 - `node <this skill's folder>/picture.mjs check <file.svg>` measures every text against its box. Fix until it says "Nothing to fix".
 - `node <this skill's folder>/picture.mjs render <file.svg> <folder> [seconds...]` draws it light and dark, and stopped at those seconds. Look at each PNG, whole and at a moment inside each story: the check sees text only, not a crossing arrow or an uneven gap. Fix what you see.
 
-Draw steps two flows share once. A brainstorm's diagram takes this look, not this file. Draw every box as a `rect`, or the check misses its text. A picture that fails the check is shown to nobody. Only a document's own SVG goes in the repository, never its page or PNGs.
+Draw steps two flows share once. A brainstorm's diagram takes this look, not this file. Draw every box as a `rect`, or the check misses its text. A picture that fails the check is shown to nobody. A document's SVG goes in the repository, and where the repository has a style its page goes beside that, in `docs/pictures/source/`, so that a correction starts from it. A page kept there loads the kit as `kit.js` alone, with no folder, and `build` gives it its own: no path of your machine is committed. PNGs never go in.
 
-**In a pull request** the actors lose their colours, because blue means one thing there: this change touched it. What the change adds is `mark: 'new'`, what it alters `mark: 'changed'`; everything else is grey. The stories' colours are grey too, blue only where they reach a change. These pictures may hold whole sentences and every state that matters, since the text beside them is short. A mock of a screen keeps the product's own colours.
+**In a pull request** the actors lose their colours, because blue means one thing there: this change touched it. What the change adds is `mark: 'new'`, what it alters `mark: 'changed'`; everything else is grey. The stories' colours are grey too, blue only where they reach a change. These pictures may hold whole sentences and every state that matters, since the text beside them is short. All else is the repository's look. A mock of a screen keeps the product's own colours.

@@ -90,6 +90,22 @@ test('a smaller window compacts at 80% of it, before 200K', async () => {
   assert.equal(compactChoice({ tokens: 150_000, window: 200_000 }), 'keep')
 })
 
+test('with no record, a checkpoint reads the size from the session\'s transcript', async () => {
+  const config = tmp('claude')
+  const t = await begin('demo', { env: { CLAUDE_CONFIG_DIR: config } })
+  fs.mkdirSync(`${config}/projects/p`, { recursive: true })
+  fs.writeFileSync(`${config}/projects/p/s1.jsonl`, JSON.stringify({ type: 'assistant', message: { usage: { input_tokens: 2, cache_read_input_tokens: 119_998 } } }) + '\n')
+  const r = await t.cli('checkpoint', 'launch\n  milestone 2')
+  assert.match(r.out, /context 120K.*nothing compacts/)
+  assert.match((await t.cli('status')).out, /next step: launch milestone 2$/m)
+})
+
+test('with no window known, the choice is put from 160K, before a 200K window fills', () => {
+  assert.equal(compactChoice({ tokens: 159_000 }), 'keep')
+  assert.equal(compactChoice({ tokens: 160_000 }), 'ask')
+  assert.equal(compactChoice({ tokens: 170_000, window: 1_000_000 }), 'keep')
+})
+
 test('--keep refused for no context reading still records the step, so --compact finds it', async () => {
   const t = await begin()
   const r = await t.cli('checkpoint', '--keep', 'why', 'start the review')

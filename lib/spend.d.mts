@@ -11,6 +11,7 @@ export interface SpendCommandView {
 }
 export const DEFAULT_CAP_USD: number
 export const SPEND_COMMAND_FAILS: number
+export const SPEND_WINDOW_MS: number
 export function readingOf(setting: unknown, reading: unknown): SpendReading | null
 export function spendFileCounts(mtimeMs: number, now: number): boolean
 export function recordReading(rec: SpendRecord | null | undefined, rawCost: unknown, now: number): SpendRecord | null

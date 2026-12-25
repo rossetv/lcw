@@ -108,7 +108,7 @@ You do not draw them: `lcw:visuals-worker` does, from your brief. Write one brie
 The worker saves each picture as one SVG file in the run folder's `artifacts/`, with PNGs of it beside it, light and dark, and for an animated one stopped at a moment inside each story:
 
 - at most 830 wide, with no text under 12px at that width;
-- its own background, GitHub's greys and one blue in a light and a dark palette inside the file (`prefers-color-scheme`), and the system's fonts, because GitHub shows it as an image that takes neither the page's colours nor its fonts;
+- its own background, and the repository's look, which the tool applies, or GitHub's greys and one blue where it has none, in a light and a dark palette inside the file (`prefers-color-scheme`), and the system's fonts, because GitHub shows it as an image that takes neither the page's colours nor its fonts;
 - the real names and wording of this change, never placeholders, with made-up data in them, never a real person's;
 - passing the visuals skill's check, which from this skill's folder is `node ../visuals/picture.mjs check <file.svg>`.
 

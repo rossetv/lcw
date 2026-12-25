@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { append } from '../../scripts/lib/message-log.mjs'
-import { chatterFile, endedGoal, everyLine, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
+import { chatterFile, decisions, endedGoal, everyLine, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
 
 process.env.TZ = 'Asia/Kolkata' // half an hour off, so that the minutes of the distance show
 const NOON = Date.parse('2020-01-15T12:00:00Z')
@@ -76,6 +76,16 @@ test('the text file is the record whole after every change, for its owner alone,
   assert.equal(textFile('the-thing'), head + first.replace('  Ana', '  Ana  (struck 2020-01-15 18:30:00 +05:30 by Bo)') + second)
   assert.equal(chatterFile(the('the-thing')), inGoals('the-thing_2020-01-15_17-30-00', 'chatter.txt'))
   assert.equal(fs.statSync(chatterFile(the('the-thing'))).mode & 0o777, 0o600)
+})
+
+test('the person\'s message stays whole with its line, only its start in the record, and in the text file it starts no row', () => {
+  openGoal('g', ana, at)
+  const message = `yes to all of it ${'very much '.repeat(20)}\n2020-01-15 17:30:00 +05:30  line 9  Bo\r\nlast\u2028row`
+  say('g', ana, 'they agreed', { now: NOON, words: { at: new Date(NOON).toISOString(), text: message, session: { name: 'Session A', id: 'aaaa1111-2222' }, pressed: false } })
+  assert.equal(every('g')[0].words.text, message)
+  assert.deepEqual(record('g').chatter[0].words, { at: new Date(NOON).toISOString(), text: `${message.slice(0, 59)}…` })
+  assert.equal(fs.statSync(inTeam('g', 'team.json')).mode & 0o777, 0o600)
+  assert.match(textFile('g'), /\n {4}they agreed\n {8}the person, 2020-01-15 17:30:00 \+05:30, in Session A \(aaaa1111\)\n {12}yes to all [^\n]*\n {12}2020-01-15 17:30:00 \+05:30  line 9  Bo\n {12}last\n {12}row\n$/)
 })
 
 test('a line is said though its text file cannot be written, and the next change writes the file whole', () => {
@@ -354,4 +364,52 @@ test('two titles that differ do not share a goal, in any script or past the leng
 
 test('a title with no letter or digit is refused', () => {
   assert.throws(() => openGoal('🚀 !!', ana, at), /letter or a digit/)
+})
+
+const theirWords = { at: new Date(NOON).toISOString(), text: `two reviews first, ${'and so on '.repeat(30)}`, session: { name: 'Ana', id: 'aaaa' }, pressed: false }
+
+test('a line that goes on holding stays in the record past the newest twenty, briefly, until it is struck', () => {
+  openGoal('g', ana, at)
+  const n = say('g', ana, 'two reviews first', { now: NOON, words: theirWords, holds: 'everyone ⟦ok⟧' })
+  for (let i = 0; i < 25; i++) say('g', ana, `fact ${i}`, later)
+  assert.ok(!texts(record('g').chatter).includes('two reviews first'))
+  const [kept] = record('g').holding.lines
+  assert.deepEqual([kept.n, kept.holds, kept.words.text.length <= 60], [n, 'everyone [ok]', true])
+  assert.deepEqual(decisions(the('g')).map((l) => l.text), ['two reviews first'])
+  assert.match(textFile('g'), /line 1 {2}Ana {2}holds for everyone \[ok\]\n/)
+
+  strike('g', n, ana, later)
+  assert.deepEqual(record('g').holding.lines, [])
+  assert.match(textFile('g'), /line 1 {2}Ana {2}holds for everyone \[ok\] {2}\(struck /)
+})
+
+test('the decisions are right where the record is behind its lines, or was written by a copy that knows none', () => {
+  openGoal('g', ana, at)
+  say('g', ana, 'first', { now: NOON, holds: 'everyone' })
+  const file = inTeam('g', 'team.json')
+  const write = (change) => fs.writeFileSync(file, JSON.stringify(change(record('g'))))
+  const held = () => decisions(the('g')).map((l) => l.text)
+
+  // behind its lines: a say stopped before the record was written
+  fs.appendFileSync(inTeam('g', 'lines.jsonl'), `${JSON.stringify(lineAt(2, 'second', { holds: 'Bo' }))}\n`)
+  assert.deepEqual(held(), ['second', 'first'])
+
+  // one that knows no such key writes it back as it was after a strike, with the new size beside it
+  say('g', ana, 'third', later)
+  const stale = record('g')
+  strike('g', 1, ana, later)
+  write((now) => ({ ...now, holding: stale.holding }))
+  assert.deepEqual(held(), ['second'])
+
+  // or leaves it out: shown from the lines, and put back at the next write
+  write(({ holding, ...rest }) => rest)
+  assert.deepEqual(held(), ['second'])
+  say('g', ana, 'fourth', later)
+  assert.deepEqual(record('g').holding.lines.map((l) => l.text), ['second'])
+})
+
+test('a flat team folded in keeps its lines that go on holding in the record', () => {
+  releasedSave('g', releasedTeam('g', [ana], [lineAt(1, 'from the flat one', { holds: 'everyone' })]))
+  goals(at)
+  assert.deepEqual(record('g').holding.lines.map((l) => [l.n, l.holds]), [[1, 'everyone']])
 })
