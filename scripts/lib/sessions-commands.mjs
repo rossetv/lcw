@@ -2,7 +2,7 @@
 import path from 'node:path'
 import { ageText } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
-import { goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
+import { endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
 import { openLines, ownOf, writeOwn } from './lines.mjs'
 import { CANNOT_TELL, cannotTell, lasted } from '../../lib/sessions.mjs'
 import { latest, markRead, newest, ON_MOST, tell } from './news.mjs'
@@ -252,12 +252,14 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   const seen = look({ sessionId, cwd }, ['join', 'open'].includes(what) ? ['files', 'agents'] : [])
   const { live } = seen
   if (what === 'show') {
-    const found = target(rest[0] ?? named, seen, fail)
+    const wanted = rest[0] ?? named
+    const over = wanted !== undefined && !find(goals({ live }), wanted) ? endedGoal(wanted, { live }) : null
+    const found = over ?? target(wanted, seen, fail)
     const facts = goalFacts(found, seen)
-    await shown(seen.who, found)
+    if (!over) await shown(seen.who, found)
     const { rows, older } = newest(found, now, flags.all ? Infinity : SHOW_MOST)
     return [
-      `Goal "${clean(found.title)}" (${found.slug}): ${facts.members.join(', ')}; ${speakerText(facts.speaker)}.`,
+      `Goal "${clean(found.title)}" (${found.slug}): ${over ? 'it has ended, no member is still open' : `${facts.members.join(', ')}; ${speakerText(facts.speaker)}`}.`,
       rows.length ? 'Chatter:' : 'Chatter: none',
       ...(older ? [`  ${many(older, 'older line')}: lcw goal show ${found.slug} --all`] : []),
       ...rows,

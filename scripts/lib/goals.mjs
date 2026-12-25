@@ -6,6 +6,7 @@ import { locked } from './outside.mjs'
 import { forgetReads, home, readJson, removeFile, writeJson } from './store.mjs'
 
 const HOUR = 36e5
+const OLD_READERS_MOST = 40
 const OLD_FILE_MS = 14 * 24 * HOUR
 const NAME_CHARS = 80
 const NAME_BYTES = 200 // a file system takes 255, and the ending and a temp file's suffix need their share
@@ -35,15 +36,21 @@ const oneLine = (text) => {
   return line
 }
 
-/** The goal in a file; null when there is none that can be read. */
+/**
+ * The goal in a file, its `chatter` every line; null when there is none that can be read. An older LCW trims `chatter`
+ * to a day and 40 lines at any write and keeps its own `announcements`, but writes `log` back as it found it.
+ */
 function load(file) {
   const goal = readJson(file)
   if (![goal?.members, goal?.chatter].every(Array.isArray)) return null
-  // lines an older LCW announced are lines like the rest; it reads a goal only where `announcements` is an array, so one stays
-  const announced = goal.announcements ?? []
-  const chatter = announced.length ? [...goal.chatter, ...announced].sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || a.n - b.n) : goal.chatter
-  return { ...goal, announcements: [], chatter }
+  const { log, ...rest } = goal
+  // two different lines may hold one number, so a line is the same only where all of it is
+  const lines = new Map([log, goal.chatter, goal.announcements].flatMap((l) => l ?? []).map((l) => [JSON.stringify([l.n, l.at, l.by?.id, l.text]), l]))
+  return { ...rest, announcements: [], chatter: [...lines.values()].sort((a, b) => a.n - b.n || Date.parse(a.at) - Date.parse(b.at)) }
 }
+
+// an older LCW reads a goal only where `announcements` is an array, so one stays
+const save = (file, goal) => writeJson(file, { ...goal, log: goal.chatter, chatter: goal.chatter.slice(-OLD_READERS_MOST) })
 
 const alive = (goal, live) => goal.members.some((m) => live(m.who.id))
 
@@ -59,7 +66,7 @@ const change = (name, fn) => locked(folder(), () => {
   const goal = load(fileOf(name))
   if (!goal) throw new Error(`there is no goal named ${nameOf(name)}`)
   const result = fn(goal)
-  writeJson(fileOf(name), goal)
+  save(fileOf(name), goal)
   return result
 })
 
@@ -77,7 +84,12 @@ function removeOld(live, now) {
     if (!written || now - written < OLD_FILE_MS) continue
     // a goal with lines is their log, and one that cannot be read may be
     const goal = f.endsWith('.json') && load(file)
-    if (f.endsWith('.tmp') || (goal && !goal.chatter.length && !alive(goal, live))) removeFile(file)
+    if (f.endsWith('.tmp')) removeFile(file)
+    else if (goal && !alive(goal, live)) {
+      // renamed, so that it is not read again at every look for the open goals
+      if (goal.chatter.length) fs.renameSync(file, `${folder()}/${f.slice(0, -'.json'.length)}.${now}.log`)
+      else removeFile(file)
+    }
   }
 }
 
@@ -99,7 +111,7 @@ export function openGoal(title, who, { live, now = Date.now() }) {
     enter(goal, who, now)
     // the log of an ended goal of this title is set aside, not written over
     if (!open && (old ? old.chatter.length : fs.existsSync(file))) fs.renameSync(file, `${folder()}/${goal.slug}.${now}.log`)
-    writeJson(file, goal)
+    save(file, goal)
     return goal
   })
 }
@@ -153,5 +165,22 @@ export function speak(name, who, { now = Date.now() } = {}) {
 
 /** The goals with at least one member that is an open session; `live` says whether an identity is one. */
 export const goals = ({ live }) => all().filter((goal) => alive(goal, live))
+
+/** The goal of this name with no member still an open session, from its file or its latest log; null when there is none. */
+export function endedGoal(name, { live }) {
+  let slug
+  try { slug = nameOf(name) } catch { return null }
+  const goal = load(fileOf(slug))
+  if (goal) return alive(goal, live) ? null : goal
+  let files = []
+  try { files = fs.readdirSync(folder()) } catch {}
+  const at = (f) => Number(f.slice(slug.length + 1, -'.log'.length))
+  const logs = files.filter((f) => f.startsWith(`${slug}.`) && /^\.\d+\.log$/.test(f.slice(slug.length))).sort((a, b) => at(b) - at(a))
+  for (const f of logs) {
+    const old = load(`${folder()}/${f}`)
+    if (old) return old
+  }
+  return null
+}
 
 export const goalsOf = (who) => all().filter((goal) => goal.members.some((m) => m.who.id === who.id))

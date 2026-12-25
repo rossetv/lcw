@@ -4,7 +4,7 @@ import { fork } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
+import { endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
 
 const NOON = Date.parse('2020-01-15T12:00:00Z')
 const HOUR = 36e5
@@ -130,7 +130,44 @@ test('opening a goal clears ended ones with no line, and never a log or one with
   const old = new Date(NOON - 15 * 24 * HOUR)
   for (const f of fs.readdirSync(path.join(dir, 'goals'))) fs.utimesSync(path.join(dir, 'goals', f), old, old)
   openGoal('new', ana, { live: (id) => id === ana.id, now: NOON })
-  assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')).sort(), ['new.json', 'quiet.json', 'said.json', 'x.1.log'])
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')).sort(), ['new.json', 'quiet.json', `said.${NOON}.log`, 'x.1.log'])
+  const none = { live: (id) => id === ana.id }
+  assert.deepEqual(texts(endedGoal('Said', none).chatter), ['keep me'])
+  assert.equal(endedGoal('quiet', none), null, 'an open one has not ended')
+  assert.equal(endedGoal('never', none), null)
+})
+
+// an older LCW drops lines past a day and past 40 at any write, keeps an announcement board of its own, and writes
+// back a key it does not know
+const olderSays = (name, by, text, { announced = false, n } = {}) => {
+  const goal = JSON.parse(fs.readFileSync(fileOf(name), 'utf8'))
+  const line = { n: n ?? ++goal.last, at: new Date(NOON).toISOString(), by, text }
+  goal.chatter = goal.chatter.filter((l) => NOON - Date.parse(l.at) < 24 * HOUR)
+  goal[announced ? 'announcements' : 'chatter'].push(line)
+  goal.chatter = goal.chatter.slice(-40)
+  goal.announcements = goal.announcements.slice(-20)
+  fs.writeFileSync(fileOf(name), JSON.stringify(goal))
+}
+
+test('a write by an older LCW loses no line of the log, and it reads the newest 40', () => {
+  openGoal('g', ana, at)
+  say('g', ana, 'last week', { now: NOON - 7 * 24 * HOUR })
+  for (let i = 2; i <= 50; i++) say('g', ana, `line ${i}`, later)
+  const written = JSON.parse(fs.readFileSync(fileOf('g'), 'utf8'))
+  assert.deepEqual([written.chatter.length, written.chatter[0].text, written.announcements], [40, 'line 11', []])
+  olderSays('g', bo, 'from the older one')
+  olderSays('g', bo, 'announced by it', { announced: true })
+  const all = ['last week', ...Array.from({ length: 49 }, (_, i) => `line ${i + 2}`), 'from the older one', 'announced by it']
+  assert.deepEqual(texts(the('g').chatter), all)
+  say('g', ana, 'after', later)
+  assert.deepEqual(texts(the('g').chatter), [...all, 'after'])
+})
+
+test('two different lines under one number both stay', () => {
+  openGoal('g', ana, at)
+  const n = say('g', ana, 'mine', later)
+  olderSays('g', bo, 'theirs', { n })
+  assert.deepEqual(texts(the('g').chatter).sort(), ['mine', 'theirs'])
 })
 
 test('two processes writing at once lose no line', async () => {

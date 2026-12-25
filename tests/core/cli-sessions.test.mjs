@@ -340,6 +340,27 @@ test('a session in several goals says which, and what is not a command or a goal
   assert.match(gone.out, /lcw goal open/)
 })
 
+test('show prints the log of an ended goal and says it has ended, also once it was set aside', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const child = open(m, 'a', repo)
+  open(m, 'b', repo)
+  const a = as(m, 'a', repo)
+  const b = as(m, 'b', repo)
+  await ok(a, 'goal', 'open', 'Old', 'Work')
+  await ok(a, 'goal', 'say', 'the api is frozen')
+  child.kill()
+  await new Promise((done) => child.on('exit', done))
+
+  const ended = /it has ended[\s\S]*the api is frozen/
+  assert.match(await ok(b, 'goal', 'show', 'old-work'), ended)
+  const long = new Date(Date.now() - 15 * 864e5)
+  fs.utimesSync(`${m.home}/goals/old-work.json`, long, long)
+  await ok(b, 'goal', 'open', 'other')
+  assert.ok(!fs.existsSync(`${m.home}/goals/old-work.json`))
+  assert.match(await ok(b, 'goal', 'show', 'Old Work'), ended)
+})
+
 test('opening a title another open goal has joins nothing and says whose it is, with both ways on', async () => {
   const m = machine()
   const repo = makeRepo()
