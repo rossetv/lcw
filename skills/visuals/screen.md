@@ -1,6 +1,6 @@
 # Making a screen good
 
-For a mock, a prototype, or a new look for a screen of the product. It wears the product's own colours, type and parts, taken from its latest code, wherever it is shown. A first look keeps to the limits in `showing.md`: the usual case, at one size.
+For a mock, a prototype, or a new look for a screen of the product. It wears the product's own colours, type and parts, taken from its latest code, wherever it is shown. Where the product has its own, they come before what is said of type and colour below. A first look keeps to the limits in `showing.md`: the usual case, at one size.
 
 A mock moves only as the product moves, at the product's own pace, with its waits cut short, and a reader who asked for less motion (`prefers-reduced-motion`) gets it still. Give no box a fixed size that its text can outgrow.
 
