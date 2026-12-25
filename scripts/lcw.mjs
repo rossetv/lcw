@@ -1900,7 +1900,7 @@ const commands = {
           const missing = unmet(names, look.checks, passesOf(run.state, wave, look.head), false)
           if (missing.length) fail(unmetSaid(run.state, wave, pr, look, missing))
           const seen = seenIn(look)
-          if (seen === last || !everyCheck(names)) passedHead = look.head
+          if (seen === last || !listDecides(names, look.checks)) passedHead = look.head
           else Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, checksMinute() / 6)
           last = seen
         }
@@ -2066,9 +2066,11 @@ function mergeNeedsPass(s) {
 const passesOf = (s, wave, head) => (wave.checked ? { names: wave.passed ?? [], stale: passStale(s, wave, head) } : { names: [], stale: null })
 const keepPassed = (wave, passing) => { wave.passed = checkNames([...(wave.passed ?? []), ...passing].join(';')) }
 const everyCheck = (names) => names.some((x) => sameName(x, 'GitHub'))
+/** Whether GitHub's own list decides a name: every check, or a named one it shows, whose other jobs it may list a moment later. */
+const listDecides = (names, checks) => everyCheck(names) || names.some((x) => checks.some((c) => isCheckOf(c.name, x)))
 /** Whether a check on GitHub is the one a name stands for, or a job of its matrix, which GitHub shows as "<name> (<values>)". */
 const isCheckOf = (shown, name) => sameName(shown, name) || (shown.trim().toLowerCase().startsWith(`${name.trim().toLowerCase()} (`) && shown.trim().endsWith(')'))
-/** What a look showed, as one text: GitHub may list the first check, passed, before the others, so where every check counts two looks must agree. */
+/** What a look showed, as one text: GitHub may list the first check, passed, before the others, so where its list decides two looks must agree. */
 const seenIn = ({ head, checks }) => checks && JSON.stringify([head, checks.map((c) => `${c.name} ${c.bucket}`).sort()])
 const checksMinute = () => Number(process.env.LCW_CHECKS_MINUTE_MS) || 60000
 
@@ -2235,7 +2237,7 @@ async function checksPass(run, n, pr, limit) {
       // GitHub may take minutes to list a pull request's checks, so that it has none is believed only after ten
       const missing = checks ? unmet(names, checks, passesOf(s, wave, head), waited >= 10) : null
       if (missing && !missing.length && head) {
-        if (same || !everyCheck(names)) {
+        if (same || !listDecides(names, checks)) {
           passedHead = head
           noneOnGitHub = !checks.length && everyCheck(names)
           return

@@ -1,12 +1,14 @@
 // lcw sessions, line and goal: what the sessions open on this computer see of each other. None needs a run.
+import fs from 'node:fs'
 import path from 'node:path'
-import { ageText } from '../../lib/format.mjs'
+import { ageText, stamp } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
 import { isWhip, whipFile } from '../../lib/whip.mjs'
-import { endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
+import { chatterFile, endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
+import { messagesFile } from './message-log.mjs'
 import { openLines, ownOf, writeOwn } from './lines.mjs'
 import { CANNOT_TELL, cannotTell, lasted, SETTLED } from '../../lib/sessions.mjs'
-import { latest, markRead, newest, ON_MOST, tell } from './news.mjs'
+import { latest, markRead, newest, ON_MOST, standing, tell } from './news.mjs'
 import { sessionIdentity } from './quota-session.mjs'
 import { forgetReads, home, mainCheckout, readJson } from './store.mjs'
 
@@ -24,6 +26,8 @@ const clean = (text, most = 240) => {
 }
 const ago = (at, now) => `${ageText(now - at)} ago`
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
+// a goal no line was said in since its text began to be written has none yet
+const written = (file) => (fs.existsSync(file) ? file : null)
 
 /** The open sessions as this one sees them: its own line, its name in a goal, and who is still open. */
 function look({ sessionId, cwd }, want = []) {
@@ -157,7 +161,7 @@ export function sessions({ flags, sessionId, cwd, now }) {
         const { title, speaker } = goalFacts(goal, seen)
         // by the line's id, which a member's own may not be
         const members = openMembers(goal, seen).map((m) => ({ id: seen.open.get(m.who.id)?.id ?? m.who.id, name: seen.nameOf(m.who) }))
-        return { title, members, speaker, chatter: goal.chatter.slice(-2).reverse().map((l) => ({ at: Date.parse(l.at), by: seen.nameOf(l.by), text: l.text })) }
+        return { title, members, speaker, chatter: standing(goal).slice(-2).reverse().map((l) => ({ at: Date.parse(l.at), by: seen.nameOf(l.by), text: l.text })) }
       }),
     })
   }
@@ -172,7 +176,8 @@ export function sessions({ flags, sessionId, cwd, now }) {
   if (open.length) {
     parts.push(['Open goals (lcw goal join <name>)', ...open.map((goal) => {
       const g = goalFacts(goal, seen)
-      return `- ${g.name}: "${clean(g.title)}"; ${g.members.join(', ')}; ${speakerText(g.speaker)}`
+      const file = written(chatterFile(goal.slug))
+      return `- ${g.name}: "${clean(g.title)}"; ${g.members.join(', ')}; ${speakerText(g.speaker)}${file ? `; all of it: ${file}` : ''}`
     })].join('\n'))
   }
   return parts.join('\n\n') || 'No session is open.'
@@ -241,8 +246,10 @@ async function welcome(goal, seen, now) {
   const { name, title, speaker } = goalFacts(goal, seen)
   const members = openMembers(goal, seen)
   await shown(seen.who, goal)
+  const file = written(chatterFile(name))
   return [
     `You are in the goal "${clean(title)}". Others join it with: lcw goal join ${name}`,
+    ...(file ? [`All of it: ${file}`] : []),
     `${speakerText(speaker).replace(/^nobody/, 'Nobody')}.`,
     'Members:',
     ...members.map((m) => {
@@ -302,10 +309,13 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
     const found = over ?? target(wanted, seen, fail)
     const facts = goalFacts(found, seen)
     if (!over) await shown(seen.who, found)
-    const { rows, older } = newest(found, now, flags.all ? Infinity : SHOW_MOST)
+    const { rows, older } = flags.all ? newest(found, Infinity, Infinity, found.chatter) : newest(found, SHOW_MOST)
+    const file = written(found.chatterFile ?? chatterFile(found.slug))
     return [
       `Goal "${clean(found.title)}" (${found.slug}): ${over ? 'it has ended, no member is still open' : `${facts.members.join(', ')}; ${speakerText(facts.speaker)}`}.`,
-      rows.length ? 'Chatter:' : 'Chatter: none',
+      ...(file ? [`Chatter between its members, whole, to read: ${file}`] : []),
+      `Direct messages between its members, whole, for audit: ${fs.existsSync(messagesFile(found.slug)) ? messagesFile(found.slug) : 'none yet'}`,
+      rows.length ? `Chatter. Now ${stamp(now)}.` : 'Chatter: none',
       ...(older ? [`  ${many(older, 'older line')}: lcw goal show ${found.slug} --all`] : []),
       ...rows,
     ].join('\n')
@@ -338,7 +348,7 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
     leaveGoal(name, who)
     return `you left the goal ${name}`
   }
-  if (what === 'strike') return strike(name, rest[0]) ? `struck line ${rest[0]} of ${name}` : fail(`the goal ${name} has no line ${rest[0]}`)
+  if (what === 'strike') return strike(name, rest[0], who) ? `struck line ${rest[0]} of ${name}` : fail(`the goal ${name} has no line ${rest[0]}`)
   if (what === 'speak') {
     const took = speak(name, who)
     const goal = find(goals({ live }), name)

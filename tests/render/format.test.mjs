@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tokens, duration, modelName, family, len, clip, clipWord, wrap, resetsIn, ageText } from '../../lib/format.mjs';
+import { tokens, duration, modelName, family, len, clip, clipWord, wrap, resetsIn, ageText, stamp } from '../../lib/format.mjs';
 import { glyphs } from '../../lib/theme.mjs';
 
 test('token counts are shortened to k and M, rounding up into the next unit', () => {
@@ -91,4 +91,9 @@ test('a clip of text never ends on a dot or a slash before its "…"', () => {
   assert.equal(clipWord('probe lib/card.mjs', 16), 'probe lib/card…');
   assert.equal(clipWord('~/dev/lcw/skills', 11), '~/dev/lcw…');
   assert.equal(clipWord('see lib/', 20), 'see lib/');
+});
+
+test('a moment west of UTC is written with a minus before its distance', () => {
+  process.env.TZ = 'America/St_Johns';
+  assert.equal(stamp(Date.parse('2020-01-01T02:04:05Z')), '2019-12-31 22:34:05 -03:30');
 });

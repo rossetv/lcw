@@ -44,10 +44,10 @@ export function readJson(file) {
   try { return text === null ? null : JSON.parse(text) } catch { return null }
 }
 
-export function writeAtomic(file, text) {
+export function writeAtomic(file, text, mode) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   const tmp = `${file}.${process.pid}.tmp`
-  fs.writeFileSync(tmp, text)
+  fs.writeFileSync(tmp, text, { mode })
   fs.renameSync(tmp, file)
   if (held) { held.set(file, String(text)); note(file, String(text)) }
 }
