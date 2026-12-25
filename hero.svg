@@ -1,0 +1,331 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="1104" viewBox="0 0 830 1104" role="img" aria-label="One LCW run in a terminal, from top to bottom. You ask Claude to let customers pick a delivery time, it says back what it understood, and you approve once by pressing Go. Agents then build and check it while a card shows the stage, the tasks and each agent, and you come back to a draft pull request with What, Why, How and Scope, ready to review."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.play{opacity:0;animation:7.9s linear infinite}
+@keyframes k0{0%,6.33%{opacity:0}8.86%,24.05%{opacity:1}26.58%,100%{opacity:0}}@keyframes k1{0%,7.59%{transform:translate(342.7px,225px);animation-timing-function:step-end}7.85%{transform:translate(70.7px,225px);animation-timing-function:steps(34)}18.99%,100%{transform:translate(342.7px,225px)}}@keyframes k2{0%,17.72%{opacity:0}20.25%,25.32%{opacity:1}27.85%,100%{opacity:0}}@keyframes k3{0%,25.32%{opacity:0;stroke-dashoffset:26}25.57%{opacity:1;stroke-dashoffset:26}27.85%,31.65%{opacity:1;stroke-dashoffset:0}35.44%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k4{0%,25.32%{transform:translate(200px,121px);opacity:0}25.7%{transform:translate(200px,121px);opacity:1}27.85%{transform:translate(226px,121px);opacity:1}30.38%,100%{transform:translate(226px,121px);opacity:0}}@keyframes k5{0%,27.85%{opacity:0}30.38%,43.04%{opacity:1}45.57%,100%{opacity:0}}@keyframes k6{0%,37.34%{opacity:0}39.87%,43.04%{opacity:1}45.57%,100%{opacity:0}}@keyframes k7{0%,37.34%{opacity:0}39.87%,42.41%{opacity:1}44.94%,100%{opacity:0}}@keyframes k8{0%,37.34%{transform:translate(169px,358px) scale(.6)}44.94%,100%{transform:translate(169px,358px) scale(3)}}@keyframes k9{0%{transform:translate(169px,358px)}7.59%{transform:translate(169px,358px)}8.54%{transform:translate(173.9px,362.1px)}9.49%{transform:translate(189px,369.5px)}10.44%{transform:translate(215.7px,369.5px)}11.39%{transform:translate(249.2px,369.5px)}12.34%{transform:translate(287.2px,369.5px)}13.29%{transform:translate(327.5px,369.5px)}14.24%{transform:translate(367.7px,369.5px)}15.19%{transform:translate(405.8px,369.5px)}16.14%{transform:translate(439.1px,371.2px)}17.09%{transform:translate(464.7px,378.4px)}18.04%{transform:translate(481.1px,385.1px)}18.99%{transform:translate(487px,387.5px)}27.85%{transform:translate(487px,387.5px)}28.53%{transform:translate(481.1px,385.1px)}29.22%{transform:translate(464.7px,378.4px)}29.91%{transform:translate(439.1px,371.2px)}30.59%{transform:translate(405.8px,369.5px)}31.28%{transform:translate(367.7px,369.5px)}31.96%{transform:translate(327.5px,369.5px)}32.65%{transform:translate(287.2px,369.5px)}33.33%{transform:translate(249.2px,369.5px)}34.03%{transform:translate(215.7px,369.5px)}34.71%{transform:translate(189px,369.5px)}35.39%{transform:translate(173.9px,362.1px)}36.08%{transform:translate(169px,358px)}37.34%{transform:translate(169px,358px) scale(.8)}39.24%,100%{transform:translate(169px,358px)}}@keyframes k10{0%,43.04%{opacity:0;stroke-dashoffset:26}43.29%{opacity:1;stroke-dashoffset:26}45.57%,49.37%{opacity:1;stroke-dashoffset:0}53.16%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k11{0%,43.04%{transform:translate(402px,121px);opacity:0}43.42%{transform:translate(402px,121px);opacity:1}45.57%{transform:translate(428px,121px);opacity:1}48.1%,100%{transform:translate(428px,121px);opacity:0}}@keyframes k12{0%,45.57%{opacity:0}48.1%,70.89%{opacity:1}73.42%,100%{opacity:0}}@keyframes k13{0%,46.84%{opacity:0}49.37%,70.89%{opacity:1}73.42%,100%{opacity:0}}@keyframes k14{0%,47.47%{transform:translate(111px,576px);animation-timing-function:ease-in-out}60.76%,100%{transform:translate(231px,576px)}}@keyframes k15{0%{transform:none}49.37%{transform:none}51.27%{transform:translate(2.5px,0px)}54.43%{transform:none}56.96%{transform:none}58.86%{transform:translate(2.5px,0px)}62.03%{transform:none}64.56%{transform:none}66.46%{transform:translate(2.5px,0px)}69.62%{transform:none}100%{transform:none}}@keyframes k16{0%{transform:none}52.53%{transform:none}54.43%{transform:translate(2.5px,0px)}57.59%{transform:none}60.13%{transform:none}62.03%{transform:translate(2.5px,0px)}65.19%{transform:none}67.72%{transform:none}69.62%{transform:translate(2.5px,0px)}72.78%{transform:none}100%{transform:none}}@keyframes k17{0%{transform:none}55.7%{transform:none}57.59%{transform:translate(2.5px,0px)}60.76%{transform:none}63.29%{transform:none}65.19%{transform:translate(2.5px,0px)}68.35%{transform:none}70.89%{transform:none}72.78%{transform:translate(2.5px,0px)}75.95%{transform:none}100%{transform:none}}@keyframes k18{0%,72.15%{opacity:0;stroke-dashoffset:26}72.41%{opacity:1;stroke-dashoffset:26}74.68%,78.48%{opacity:1;stroke-dashoffset:0}82.28%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k19{0%,72.15%{transform:translate(604px,121px);opacity:0}72.53%{transform:translate(604px,121px);opacity:1}74.68%{transform:translate(630px,121px);opacity:1}77.22%,100%{transform:translate(630px,121px);opacity:0}}@keyframes k20{0%,74.68%{opacity:0}77.22%,91.14%{opacity:1}93.67%,100%{opacity:0}}@keyframes k21{0%,74.68%{opacity:0;stroke-dashoffset:39}74.94%{opacity:1;stroke-dashoffset:39}78.48%,82.28%{opacity:1;stroke-dashoffset:0}86.08%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k22{0%,74.68%{transform:translate(415px,750px);opacity:0}75.06%{transform:translate(415px,750px);opacity:1}78.48%{transform:translate(415px,789px);opacity:1}81.01%,100%{transform:translate(415px,789px);opacity:0}}@keyframes k23{0%,78.48%{opacity:0}81.01%,91.14%{opacity:1}93.67%,100%{opacity:0}}@keyframes k24{0%{transform:none}50.63%{transform:translate(0px,0px)}51.58%{transform:translate(0px,-2.3px)}52.53%{transform:translate(0px,-3px)}53.48%{transform:translate(0px,-2.3px)}54.43%{transform:translate(0px,0px)}60.76%{transform:translate(0px,0px)}61.71%{transform:translate(0px,-2.3px)}62.66%{transform:translate(0px,-3px)}63.61%{transform:translate(0px,-2.3px)}64.56%{transform:translate(0px,0px)}78.48%{transform:translate(0px,0px)}79.75%{transform:translate(0px,-6px)}81.01%{transform:translate(0px,-8px)}82.28%{transform:translate(0px,-6px)}83.54%{transform:translate(0px,0px)}84.18%{transform:translate(0px,0px)}85.44%{transform:translate(0px,-6px)}86.71%{transform:translate(0px,-8px)}87.97%{transform:translate(0px,-6px)}89.24%{transform:translate(0px,0px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}
+:root{--t-bg:#f6f3ec;--t-text:#23221f;--t-mid:#55524c;--t-dim:#6f6b63;--t-hairline:#d6cfc2;--t-ok:#2f7d45;--t-needsYou:#b9382f;--t-accent:#b5532f;--t-insight:#2f5fb8;--t-resourceUsed:#55524c;--t-contextTrack:#d6cfc2;--t-Fable:#a8388c;--t-Sonnet:#2f5fb8;--t-Haiku:#0f6f82;--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-bg:#141312;--t-text:#e9e6df;--t-mid:#b3aea4;--t-dim:#8c8880;--t-hairline:#3a3732;--t-ok:#8fce8b;--t-needsYou:#f0807a;--t-accent:#e0906f;--t-insight:#8db4f5;--t-resourceUsed:#cfcabf;--t-contextTrack:#3a3732;--t-Fable:#ee9bd6;--t-Sonnet:#8db4f5;--t-Haiku:#7fd3e0;--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
+.ts-bg{fill:none;stroke:var(--t-bg)}.ts-text{fill:none;stroke:var(--t-text)}.ts-mid{fill:none;stroke:var(--t-mid)}.ts-dim{fill:none;stroke:var(--t-dim)}.ts-hairline{fill:none;stroke:var(--t-hairline)}.ts-ok{fill:none;stroke:var(--t-ok)}.ts-needsYou{fill:none;stroke:var(--t-needsYou)}.ts-accent{fill:none;stroke:var(--t-accent)}.ts-insight{fill:none;stroke:var(--t-insight)}.ts-resourceUsed{fill:none;stroke:var(--t-resourceUsed)}.ts-contextTrack{fill:none;stroke:var(--t-contextTrack)}.ts-Fable{fill:none;stroke:var(--t-Fable)}.ts-Sonnet{fill:none;stroke:var(--t-Sonnet)}.ts-Haiku{fill:none;stroke:var(--t-Haiku)}.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-bg{fill:var(--t-bg)}.t-text{fill:var(--t-text)}.t-mid{fill:var(--t-mid)}.t-dim{fill:var(--t-dim)}.t-hairline{fill:var(--t-hairline)}.t-ok{fill:var(--t-ok)}.t-needsYou{fill:var(--t-needsYou)}.t-accent{fill:var(--t-accent)}.t-insight{fill:var(--t-insight)}.t-resourceUsed{fill:var(--t-resourceUsed)}.t-contextTrack{fill:var(--t-contextTrack)}.t-Fable{fill:var(--t-Fable)}.t-Sonnet{fill:var(--t-Sonnet)}.t-Haiku{fill:var(--t-Haiku)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
+.line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
+<rect x=".5" y=".5" width="829" height="1103" rx="14" class="page"/>
+<path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
+<path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
+<path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
+<path d="M794 31.3C794.94 31.3 795.7 32.06 795.7 33C795.7 33.94 794.94 34.7 794 34.7C793.06 34.7 792.3 33.94 792.3 33C792.3 32.06 793.06 31.3 794 31.3Z" class="t-spot"/>
+<path d="M778 49.3C778.94 49.3 779.7 50.06 779.7 51C779.7 51.94 778.94 52.7 778 52.7C777.06 52.7 776.3 51.94 776.3 51C776.3 50.06 777.06 49.3 778 49.3Z" class="t-ink"/>
+<path d="M794 49.3C794.94 49.3 795.7 50.06 795.7 51C795.7 51.94 794.94 52.7 794 52.7C793.06 52.7 792.3 51.94 792.3 51C792.3 50.06 793.06 49.3 794 49.3Z" class="t-ink"/>
+<path d="M783 50Q783 52.8 784.5 52.8Q786 52.8 786 50.8Q786 52.8 787.5 52.8Q789 52.8 789 50" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="40" textLength="385.2" class="f-title c-ink">Ask once, come back to a pull request</text>
+<text x="24" y="63" textLength="422.8" class="f-sub c-quiet">You approve it once. Agents build it, check it and open the draft.</text>
+<rect x="24" y="93.5" width="176" height="58" rx="10" class="shade"/>
+<rect x="24" y="92" width="176" height="58" rx="10" class="tint-blue"/>
+<rect x="36" y="106" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 111.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="76" y="117.3" textLength="48.9" class="f-bold c-ink">You ask</text>
+<text x="76" y="133.8" textLength="77.9" class="f-small c-quiet">in plain words</text>
+<rect x="226" y="93.5" width="176" height="58" rx="10" class="shade"/>
+<rect x="226" y="92" width="176" height="58" rx="10" class="tint-blue"/>
+<rect x="238" y="106" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(243.4 111.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="278" y="117.3" textLength="78" class="f-bold c-ink">You approve</text>
+<text x="278" y="133.8" textLength="82.4" class="f-small c-quiet">with one press</text>
+<rect x="428" y="93.5" width="176" height="58" rx="10" class="shade"/>
+<rect x="428" y="92" width="176" height="58" rx="10" class="card"/>
+<rect x="440" y="106" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(445.4 111.4) scale(0.8)" class="icon s-white"><path d="M12.6 8.8L4 17.4 6.6 20l8.6-8.6M10.4 6.6l3.2-3 6.8 6.8-3 3.2z"/></g>
+<text x="480" y="117.3" textLength="79" class="f-bold c-ink">Agents work</text>
+<text x="480" y="133.8" textLength="89.3" class="f-small c-quiet">build and check</text>
+<rect x="630" y="93.5" width="176" height="58" rx="10" class="shade"/>
+<rect x="630" y="92" width="176" height="58" rx="10" class="card"/>
+<rect x="642" y="106" width="30" height="30" rx="8.4" class="solid-green"/>
+<g transform="translate(647.4 111.4) scale(0.8)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="682" y="117.3" textLength="91.3" class="f-bold c-ink">A draft for you</text>
+<text x="682" y="133.8" textLength="86" class="f-small c-quiet">yours to review</text>
+<path d="M200 121L226 121" class="line"/>
+<path d="M221.2 117.4L226 121L221.2 124.6" class="line"/>
+<path d="M402 121L428 121" class="line"/>
+<path d="M423.2 117.4L428 121L423.2 124.6" class="line"/>
+<path d="M604 121L630 121" class="line"/>
+<path d="M625.2 117.4L630 121L625.2 124.6" class="line"/>
+<rect x="24" y="177.5" width="782" height="574" rx="10" class="shade"/>
+<rect x="24" y="176" width="782" height="574" rx="10" class="t-bg ts-hairline"/>
+<path d="M24 206H806" class="ts-hairline"/>
+<rect x="38" y="187" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="52" y="187" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="66" y="187" width="8" height="8" rx="4" class="t-hairline"/>
+<text x="415" y="195.2" text-anchor="middle" textLength="40.9" class="f-label t-dim">Bakery</text>
+<rect x="47" y="225" width="736" height="18" class="t-hairline"/>
+<path d="M57.6 230.4L60.8 234L57.6 237.6" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="71" y="238.4" textLength="272" class="f-termbold t-text">Let customers pick a delivery time</text>
+<rect x="9" y="219" width="30" height="30" rx="6" class="on-page"/>
+<rect x="12" y="222" width="24" height="24" rx="6.7" class="solid-blue"/>
+<g transform="translate(16.3 226.3) scale(0.64)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<path d="M59 258C60.66 258 62 259.34 62 261C62 262.66 60.66 264 59 264C57.34 264 56 262.66 56 261C56 259.34 57.34 258 59 258Z" class="t-accent"/>
+<text x="71" y="265.4" textLength="456" class="f-term t-text">At the checkout, customers choose when their order comes.</text>
+<text x="71" y="283.4" textLength="560" class="f-term t-text">The order keeps the time they chose, and a full slot cannot be chosen.</text>
+<path d="M55 306Q51 306 51 310L51 315M55 306L63 306" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="87" y="310.4" textLength="216" class="f-termbold t-Fable">LCW Build · Brainstorm done</text>
+<path d="M75 301.8L78.8 306L75 310.2L71.2 306Z" class="t-Fable"/>
+<path d="M311 306L775 306M775 306Q779 306 779 310L779 315" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 315L51 333" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="71" y="328.4" textLength="224" class="f-termbold t-text">Is this what you want built?</text>
+<path d="M779 315L779 333" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 333L51 351" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M779 333L779 351" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="71" y="351" width="128" height="18" class="t-Fable"/>
+<path d="M51 351L51 369" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79" y="364.4" textLength="16" class="f-termbold t-bg">Go</text>
+<text x="223" y="364.4" textLength="456" class="f-term t-mid">writes the spec, builds it and opens a draft pull request</text>
+<path d="M779 351L779 369" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 369L51 387" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M779 369L779 387" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="71" y="387" width="128" height="18" class="t-hairline"/>
+<path d="M51 387L51 405" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79" y="400.4" textLength="80" class="f-termbold t-text">Yes, but …</text>
+<text x="223" y="400.4" textLength="192" class="f-term t-mid">with the change you type</text>
+<path d="M779 387L779 405" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 405L51 423" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M779 405L779 423" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="71" y="423" width="128" height="18" class="t-hairline"/>
+<path d="M51 423L51 441" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79" y="436.4" textLength="112" class="f-termbold t-text">Something else</text>
+<text x="223" y="436.4" textLength="192" class="f-term t-mid">drop this and pick again</text>
+<path d="M779 423L779 441" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 441L51 459" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M779 441L779 459" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 459L51 477" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="71" y="472.4" textLength="304" class="f-term t-dim">A press sends; Yes, but waits for you.</text>
+<text x="527" y="472.4" textLength="232" class="f-term t-dim">click · or ctrl+x, Tab, Enter</text>
+<path d="M779 459L779 477" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M55 486Q51 486 51 482L51 477M55 486L775 486M775 486Q779 486 779 482L779 477" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="9" y="345" width="30" height="30" rx="6" class="on-page"/>
+<rect x="12" y="348" width="24" height="24" rx="6.7" class="solid-blue"/>
+<g transform="translate(16.3 352.3) scale(0.64)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<path d="M55 513Q51 513 51 517L51 522M55 513L63 513" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 508.8L78.8 513L75 517.2L71.2 513Z" class="t-accent"/>
+<text x="87" y="517.4" textLength="88" class="f-term t-dim">LCW Build ·</text>
+<text x="183" y="517.4" textLength="104" class="f-termbold t-text">delivery-time</text>
+<path d="M295 513L703 513" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="711" y="517.4" textLength="48" class="f-term t-dim">1h 42m</text>
+<path d="M767 513L775 513M775 513Q779 513 779 517L779 522" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 522L51 540" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M67 528C68.66 528 70 529.34 70 531C70 532.66 68.66 534 67 534C65.34 534 64 532.66 64 531C64 529.34 65.34 528 67 528Z" class="t-ok"/>
+<text x="79" y="535.4" textLength="232" class="f-term t-insight">on track · last commit 2m ago</text>
+<text x="631" y="535.4" textLength="136" class="f-term t-mid">≈ 8% of your week</text>
+<path d="M779 522L779 540" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 540L51 558M51 549L775 549M779 540L779 558M775 549L779 549" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 558L51 576" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M63.9 567.4L66.1 570L70.1 563.8" class="ts-ok" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79" y="571.4" textLength="80" class="f-term t-mid">Brainstorm</text>
+<path d="M175.9 567.4L178.1 570L182.1 563.8" class="ts-ok" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="191" y="571.4" textLength="32" class="f-term t-mid">Spec</text>
+<path d="M239.9 567.4L242.1 570L246.1 563.8" class="ts-ok" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="255" y="571.4" textLength="32" class="f-term t-mid">Plan</text>
+<path d="M305.6 563.4L308.8 567L305.6 570.6" class="ts-accent" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="319" y="571.4" textLength="40" class="f-termbold t-text">Build</text>
+<text x="391" y="571.4" textLength="48" class="f-term t-dim">Review</text>
+<path d="M379 564.3C380.49 564.3 381.7 565.51 381.7 567C381.7 568.49 380.49 569.7 379 569.7C377.51 569.7 376.3 568.49 376.3 567C376.3 565.51 377.51 564.3 379 564.3Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="471" y="571.4" textLength="32" class="f-term t-dim">Ship</text>
+<path d="M459 564.3C460.49 564.3 461.7 565.51 461.7 567C461.7 568.49 460.49 569.7 459 569.7C457.51 569.7 456.3 568.49 456.3 567C456.3 565.51 457.51 564.3 459 564.3Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M779 558L779 576" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 576L51 594" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="63" y="589.4" textLength="40" class="f-term t-dim">tasks</text>
+<path d="M113.1 581.4L118.7 581.4L117 588.6L111.4 588.6ZM121.1 581.4L126.7 581.4L125 588.6L119.4 588.6ZM129.1 581.4L134.7 581.4L133 588.6L127.4 588.6ZM137.1 581.4L142.7 581.4L141 588.6L135.4 588.6ZM145.1 581.4L150.7 581.4L149 588.6L143.4 588.6ZM153.1 581.4L158.7 581.4L157 588.6L151.4 588.6ZM161.1 581.4L166.7 581.4L165 588.6L159.4 588.6ZM169.1 581.4L174.7 581.4L173 588.6L167.4 588.6ZM177.1 581.4L182.7 581.4L181 588.6L175.4 588.6ZM185.1 581.4L190.7 581.4L189 588.6L183.4 588.6ZM193.1 581.4L198.7 581.4L197 588.6L191.4 588.6ZM201.1 581.4L206.7 581.4L205 588.6L199.4 588.6ZM209.1 581.4L214.7 581.4L213 588.6L207.4 588.6ZM217.1 581.4L222.7 581.4L221 588.6L215.4 588.6ZM225.1 581.4L230.7 581.4L229 588.6L223.4 588.6Z" class="t-ok"/>
+<path d="M233.1 581.4L238.7 581.4L237 588.6L231.4 588.6ZM241.1 581.4L246.7 581.4L245 588.6L239.4 588.6ZM249.1 581.4L254.7 581.4L253 588.6L247.4 588.6ZM257.1 581.4L262.7 581.4L261 588.6L255.4 588.6ZM265.1 581.4L270.7 581.4L269 588.6L263.4 588.6Z" class="t-accent"/>
+<path d="M273.4 581.9L278.1 581.9L276.7 588.1L272 588.1ZM281.4 581.9L286.1 581.9L284.7 588.1L280 588.1ZM289.4 581.9L294.1 581.9L292.7 588.1L288 588.1ZM297.4 581.9L302.1 581.9L300.7 588.1L296 588.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="319" y="589.4" textLength="48" class="f-term t-text">9 done</text>
+<text x="375" y="589.4" textLength="8" class="f-term t-dim">·</text>
+<text x="391" y="589.4" textLength="72" class="f-term t-accent">3 running</text>
+<text x="471" y="589.4" textLength="8" class="f-term t-dim">·</text>
+<text x="487" y="589.4" textLength="48" class="f-term t-mid">2 left</text>
+<path d="M779 576L779 594" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 594L51 612M51 603L775 603M779 594L779 612M775 603L779 603" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 612L51 630" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79" y="625.4" textLength="48" class="f-term t-dim">worker</text>
+<text x="135" y="625.4" textLength="8" class="f-term t-dim">·</text>
+<text x="151" y="625.4" textLength="240" class="f-term t-text">Store the chosen delivery time</text>
+<text x="439" y="625.4" textLength="80" class="f-term t-Sonnet">Sonnet 5.6</text>
+<text x="527" y="625.4" textLength="48" class="f-term t-dim">medium</text>
+<path d="M591.6 619L598.4 619L598.4 627L591.6 627ZM599.6 617.4L606.4 617.4L606.4 627L599.6 627ZM607.6 614.2L614.4 614.2L614.4 627L607.6 627ZM615.6 615.8L622.4 615.8L622.4 627L615.6 627ZM623.6 615.8L630.4 615.8L630.4 627L623.6 627ZM631.6 617.4L638.4 617.4L638.4 627L631.6 627ZM639.6 614.2L646.4 614.2L646.4 627L639.6 627ZM647.6 615.8L654.4 615.8L654.4 627L647.6 627Z" class="t-accent"/>
+<text x="679" y="625.4" textLength="24" class="f-term t-text">96k</text>
+<text x="751" y="625.4" textLength="16" class="f-term t-dim">9m</text>
+<path d="M779 612L779 630" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 630L51 648" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79" y="643.4" textLength="72" class="f-term t-dim">ui-worker</text>
+<text x="159" y="643.4" textLength="8" class="f-term t-dim">·</text>
+<text x="175" y="643.4" textLength="232" class="f-term t-text">Draw the delivery time picker</text>
+<text x="439" y="643.4" textLength="80" class="f-term t-Sonnet">Sonnet 5.6</text>
+<text x="527" y="643.4" textLength="48" class="f-term t-dim">medium</text>
+<path d="M591.6 633.8L598.4 633.8L598.4 645L591.6 645ZM599.6 635.4L606.4 635.4L606.4 645L599.6 645ZM607.6 632.2L614.4 632.2L614.4 645L607.6 645ZM615.6 635.4L622.4 635.4L622.4 645L615.6 645ZM623.6 632.2L630.4 632.2L630.4 645L623.6 645ZM631.6 632.2L638.4 632.2L638.4 645L631.6 645ZM639.6 635.4L646.4 635.4L646.4 645L639.6 645ZM647.6 633.8L654.4 633.8L654.4 645L647.6 645Z" class="t-accent"/>
+<text x="671" y="643.4" textLength="32" class="f-term t-text">141k</text>
+<text x="743" y="643.4" textLength="24" class="f-term t-dim">14m</text>
+<path d="M779 630L779 648" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M51 648L51 666" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="79" y="661.4" textLength="40" class="f-term t-dim">probe</text>
+<text x="127" y="661.4" textLength="8" class="f-term t-dim">·</text>
+<text x="143" y="661.4" textLength="232" class="f-term t-text">How full may a time slot get?</text>
+<text x="439" y="661.4" textLength="72" class="f-term t-Haiku">Haiku 5.5</text>
+<text x="519" y="661.4" textLength="48" class="f-term t-dim">medium</text>
+<path d="M591.6 661.4L598.4 661.4L598.4 663L591.6 663ZM599.6 661.4L606.4 661.4L606.4 663L599.6 663ZM607.6 661.4L614.4 661.4L614.4 663L607.6 663ZM615.6 661.4L622.4 661.4L622.4 663L615.6 663ZM623.6 661.4L630.4 661.4L630.4 663L623.6 663Z" class="t-dim"/>
+<path d="M631.6 655L638.4 655L638.4 663L631.6 663ZM639.6 653.4L646.4 653.4L646.4 663L639.6 663ZM647.6 651.8L654.4 651.8L654.4 663L647.6 663Z" class="t-accent"/>
+<text x="679" y="661.4" textLength="24" class="f-term t-text">18k</text>
+<text x="751" y="661.4" textLength="16" class="f-term t-dim">2m</text>
+<path d="M779 648L779 666" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M55 675Q51 675 51 671L51 666M55 675L775 675M775 675Q779 675 779 671L779 666" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="9" y="579" width="30" height="30" rx="6" class="on-page"/>
+<rect x="12" y="582" width="24" height="24" rx="6.7" class="solid-purple"/>
+<g transform="translate(16.3 586.3) scale(0.64)" class="icon s-white"><path d="M12.6 8.8L4 17.4 6.6 20l8.6-8.6M10.4 6.6l3.2-3 6.8 6.8-3 3.2z"/></g>
+<rect x="247" y="693" width="56" height="18" class="t-resourceUsed"/>
+<rect x="303" y="693" width="8" height="18" class="t-contextTrack"/>
+<rect x="303" y="693" width="8" height="18" class="t-resourceUsed" opacity="0.6"/>
+<rect x="311" y="693" width="96" height="18" class="t-contextTrack"/>
+<text x="103" y="706.4" textLength="72" class="f-termbold t-Fable">Fable 5.2</text>
+<text x="183" y="706.4" textLength="8" class="f-term t-dim">·</text>
+<text x="199" y="706.4" textLength="32" class="f-term t-mid">high</text>
+<text x="415" y="706.4" textLength="24" class="f-term t-text">38%</text>
+<text x="447" y="706.4" textLength="40" class="f-term t-dim">of 1M</text>
+<text x="519" y="706.4" textLength="48" class="f-term t-text">bakery</text>
+<text x="575" y="706.4" textLength="8" class="f-term t-dim">·</text>
+<text x="591" y="706.4" textLength="136" class="f-term t-mid">lcw/delivery-time</text>
+<path d="M739 693L739 711" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="751" y="706.4" textLength="8" class="f-term t-ok">+</text>
+<text x="759" y="706.4" textLength="24" class="f-term t-text">214</text>
+<text x="103" y="724.4" textLength="24" class="f-termbold t-text">41%</text>
+<path d="M137.1 716.4L142.7 716.4L141 723.6L135.4 723.6ZM145.1 716.4L150.7 716.4L149 723.6L143.4 723.6ZM153.1 716.4L158.7 716.4L157 723.6L151.4 723.6ZM161.1 716.4L166.7 716.4L165 723.6L159.4 723.6ZM169.1 716.4L174.7 716.4L173 723.6L167.4 723.6ZM177.1 716.4L182.7 716.4L181 723.6L175.4 723.6ZM185.1 716.4L190.7 716.4L189 723.6L183.4 723.6ZM193.1 716.4L198.7 716.4L197 723.6L191.4 723.6ZM201.1 716.4L206.7 716.4L205 723.6L199.4 723.6ZM209.1 716.4L214.7 716.4L213 723.6L207.4 723.6ZM217.1 716.4L222.7 716.4L221 723.6L215.4 723.6ZM225.1 716.4L230.7 716.4L229 723.6L223.4 723.6ZM233.1 716.4L238.7 716.4L237 723.6L231.4 723.6ZM241.1 716.4L246.7 716.4L245 723.6L239.4 723.6ZM249.1 716.4L254.7 716.4L253 723.6L247.4 723.6ZM257.1 716.4L262.7 716.4L261 723.6L255.4 723.6Z" class="t-resourceUsed"/>
+<path d="M265.1 716.4L270.7 716.4L269 723.6L263.4 723.6Z" class="t-dim"/>
+<path d="M265.1 716.4L270.7 716.4L269 723.6L263.4 723.6Z" class="t-resourceUsed" opacity="0.4"/>
+<path d="M273.4 716.9L278.1 716.9L276.7 723.1L272 723.1ZM281.4 716.9L286.1 716.9L284.7 723.1L280 723.1ZM289.4 716.9L294.1 716.9L292.7 723.1L288 723.1ZM297.4 716.9L302.1 716.9L300.7 723.1L296 723.1ZM305.4 716.9L310.1 716.9L308.7 723.1L304 723.1ZM313.4 716.9L318.1 716.9L316.7 723.1L312 723.1ZM321.4 716.9L326.1 716.9L324.7 723.1L320 723.1ZM329.4 716.9L334.1 716.9L332.7 723.1L328 723.1ZM337.4 716.9L342.1 716.9L340.7 723.1L336 723.1ZM345.4 716.9L350.1 716.9L348.7 723.1L344 723.1ZM353.4 716.9L358.1 716.9L356.7 723.1L352 723.1ZM361.4 716.9L366.1 716.9L364.7 723.1L360 723.1ZM369.4 716.9L374.1 716.9L372.7 723.1L368 723.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="375" y="724.4" textLength="8" class="f-term t-text">|</text>
+<path d="M385.4 716.9L390.1 716.9L388.7 723.1L384 723.1ZM393.4 716.9L398.1 716.9L396.7 723.1L392 723.1ZM401.4 716.9L406.1 716.9L404.7 723.1L400 723.1ZM409.4 716.9L414.1 716.9L412.7 723.1L408 723.1ZM417.4 716.9L422.1 716.9L420.7 723.1L416 723.1ZM425.4 716.9L430.1 716.9L428.7 723.1L424 723.1ZM433.4 716.9L438.1 716.9L436.7 723.1L432 723.1ZM441.4 716.9L446.1 716.9L444.7 723.1L440 723.1ZM449.4 716.9L454.1 716.9L452.7 723.1L448 723.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="463" y="724.4" textLength="24" class="f-term t-mid">75%</text>
+<text x="535" y="724.4" textLength="96" class="f-term t-dim">resets in 3d</text>
+<text x="639" y="724.4" textLength="8" class="f-term t-dim">·</text>
+<text x="655" y="724.4" textLength="72" class="f-term t-ok">11% spare</text>
+<path d="M739 711L739 729" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="759" y="724.4" textLength="8" class="f-term t-needsYou">−</text>
+<text x="767" y="724.4" textLength="16" class="f-term t-text">37</text>
+<path d="M415 750L415 789" class="line"/>
+<path d="M411.4 784.2L415 789L418.6 784.2" class="line"/>
+<text x="427" y="773.5" textLength="154.2" class="f-small c-quiet">reviewed before it goes out</text>
+<rect x="24" y="807.5" width="782" height="274" rx="10" class="shade"/>
+<rect x="24" y="806" width="782" height="274" rx="10" class="card"/>
+<g transform="translate(40 819) scale(0.625)" class="icon s-quiet"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="61" y="831" textLength="72.2" class="f-file c-quiet">you/bakery</text>
+<rect x="720.1" y="816" width="69.9" height="22" rx="11" class="solid-grey"/>
+<g transform="translate(728.1 820) scale(0.583)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="746.1" y="831.2" textLength="30.2" class="f-label c-white">Draft</text>
+<text x="40" y="858" textLength="247.1" class="f-head c-ink">Let customers pick a delivery time</text>
+<path d="M24 870H806" class="line hair"/>
+<text x="40" y="892" textLength="33.3" class="f-bold c-ink">What</text>
+<text x="40" y="910" textLength="246.4" class="f-small c-quiet">Customers choose when their order comes.</text>
+<rect x="40" y="929.5" width="361" height="136" rx="10" class="shade"/>
+<rect x="40" y="928" width="361" height="136" rx="10" class="tint-blue marked"/>
+<text x="54" y="954" textLength="159" class="f-bold c-ink">When should we bring it?</text>
+<rect x="54" y="971" width="105.7" height="34" rx="6" class="card"/>
+<text x="106.8" y="992.5" text-anchor="middle" textLength="36.9" class="f-bold c-ink">8 to 9</text>
+<rect x="168.2" y="971.5" width="104.7" height="33" rx="6" class="tint-grey dash"/>
+<text x="220.5" y="992.5" text-anchor="middle" textLength="62.8" class="f-small c-quiet">9 to 10, full</text>
+<rect x="281.3" y="971" width="105.7" height="34" rx="6" class="solid-blue"/>
+<g transform="translate(290.3 980) scale(0.667)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="343.2" y="992.5" text-anchor="middle" textLength="47.3" class="f-bold c-white">10 to 11</text>
+<rect x="54" y="1015" width="105.7" height="34" rx="6" class="card"/>
+<text x="106.8" y="1036.5" text-anchor="middle" textLength="46.8" class="f-bold c-ink">11 to 12</text>
+<rect x="167.7" y="1015" width="105.7" height="34" rx="6" class="card"/>
+<text x="220.5" y="1036.5" text-anchor="middle" textLength="49.4" class="f-bold c-ink">14 to 15</text>
+<rect x="281.3" y="1015" width="105.7" height="34" rx="6" class="card"/>
+<text x="334.2" y="1036.5" text-anchor="middle" textLength="49.3" class="f-bold c-ink">15 to 16</text>
+<text x="429" y="892" textLength="28.1" class="f-bold c-ink">Why</text>
+<text x="429" y="910" textLength="292.8" class="f-small c-quiet">Customers called the shop to ask when to expect it.</text>
+<text x="429" y="942" textLength="28.1" class="f-bold c-ink">How</text>
+<text x="429" y="960" textLength="284" class="f-small c-quiet">The checkout offers the times that still have room.</text>
+<text x="429" y="992" textLength="39.6" class="f-bold c-ink">Scope</text>
+<rect x="429" y="1004" width="361" height="60" rx="6" class="card"/>
+<path d="M429 1033H790M549.3333333333334 1004v60M669.6666666666666 1004v60" class="line hair"/>
+<text x="439" y="1023" textLength="33.3" class="f-label c-ink">Goals</text>
+<text x="439" y="1053" textLength="61.8" class="f-small c-quiet">Pick a time</text>
+<text x="559.3" y="1023" textLength="61.4" class="f-label c-ink">Non-goals</text>
+<text x="559.3" y="1053" textLength="72.2" class="f-small c-quiet">Paid delivery</text>
+<text x="679.7" y="1023" textLength="61.5" class="f-label c-ink">Anti-goals</text>
+<text x="679.7" y="1053" textLength="75" class="f-small c-quiet">Overfull slots</text>
+<g class="play" style="opacity:1;transform:translate(342.7px,225px);animation-name:k1">
+<rect x="0" y="2" width="1.4" height="14" rx="0" class="solid-blue"/>
+</g>
+<g class="play" style="opacity:1;transform:none;animation-name:k15">
+<path d="M63.5 621L70.4 621M67.7 618.2L70.4 621L67.7 623.8" class="ts-accent" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g class="play" style="opacity:1;transform:none;animation-name:k16">
+<path d="M63.5 639L70.4 639M67.7 636.2L70.4 639L67.7 641.8" class="ts-accent" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g class="play" style="opacity:1;transform:none;animation-name:k17">
+<path d="M63.5 657L70.4 657M67.7 654.2L70.4 657L67.7 659.8" class="ts-accent" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g class="play" style="opacity:1;transform:none;animation-name:k24">
+<path d="M51 693L83 693L83 702L87 702L87 711L47 711L47 702L51 702Z" class="t-cap"/>
+<path d="M55 711L79 711L79 729L55 729Z" class="t-stem"/>
+<path d="M59 700.3C59.94 700.3 60.7 701.06 60.7 702C60.7 702.94 59.94 703.7 59 703.7C58.06 703.7 57.3 702.94 57.3 702C57.3 701.06 58.06 700.3 59 700.3Z" class="t-spot"/>
+<path d="M75 700.3C75.94 700.3 76.7 701.06 76.7 702C76.7 702.94 75.94 703.7 75 703.7C74.06 703.7 73.3 702.94 73.3 702C73.3 701.06 74.06 700.3 75 700.3Z" class="t-spot"/>
+<path d="M59 718.3C59.94 718.3 60.7 719.06 60.7 720C60.7 720.94 59.94 721.7 59 721.7C58.06 721.7 57.3 720.94 57.3 720C57.3 719.06 58.06 718.3 59 718.3Z" class="t-ink"/>
+<path d="M75 718.3C75.94 718.3 76.7 719.06 76.7 720C76.7 720.94 75.94 721.7 75 721.7C74.06 721.7 73.3 720.94 73.3 720C73.3 719.06 74.06 718.3 75 718.3Z" class="t-ink"/>
+<path d="M64 719Q64 721.8 65.5 721.8Q67 721.8 67 719.8Q67 721.8 68.5 721.8Q70 721.8 70 719" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g class="play" style="animation-name:k0">
+<rect x="23" y="91" width="178" height="60" rx="11" class="ring l-blue"/>
+</g>
+<g class="play" style="animation-name:k0">
+<rect x="11" y="221" width="26" height="26" rx="7" class="ring l-blue"/>
+</g>
+<g class="play" style="animation-name:k2">
+<rect x="46" y="251" width="738" height="38" rx="7" class="ring l-orange"/>
+</g>
+<path d="M200 121L226 121" stroke-dasharray="26" class="play hot l-blue" style="animation-name:k3"/>
+<g class="play" style="animation-name:k4"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k5">
+<rect x="225" y="91" width="178" height="60" rx="11" class="ring l-blue"/>
+</g>
+<g class="play" style="animation-name:k5">
+<rect x="11" y="347" width="26" height="26" rx="7" class="ring l-blue"/>
+</g>
+<g class="play" style="animation-name:k6">
+<rect x="70" y="350" width="130" height="20" rx="4" class="ring l-blue"/>
+</g>
+<g class="play" style="animation-name:k7">
+<g class="play" style="opacity:1;transform:translate(169px,358px) scale(3);animation-name:k8">
+<circle r="6" vector-effect="non-scaling-stroke" class="ring l-blue"/>
+</g>
+</g>
+<g class="play" style="opacity:1;transform:translate(169px,358px);animation-name:k9">
+<path transform="translate(0 0)" d="M0 0V17L4 13.2L6.6 19L9.4 17.8L6.8 12.2H12Z" class="solid-blue s-white"/>
+</g>
+<path d="M402 121L428 121" stroke-dasharray="26" class="play hot l-blue" style="animation-name:k10"/>
+<g class="play" style="animation-name:k11"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k12">
+<rect x="427" y="91" width="178" height="60" rx="11" class="ring l-purple"/>
+</g>
+<g class="play" style="animation-name:k12">
+<rect x="11" y="581" width="26" height="26" rx="7" class="ring l-purple"/>
+</g>
+<g class="play" style="animation-name:k13">
+<g class="play" style="opacity:1;transform:translate(231px,576px);animation-name:k14">
+<rect x="-2" y="2" width="44" height="14" rx="4" class="ring l-purple"/>
+</g>
+</g>
+<path d="M604 121L630 121" stroke-dasharray="26" class="play hot l-purple" style="animation-name:k18"/>
+<g class="play" style="animation-name:k19"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play" style="animation-name:k20">
+<rect x="629" y="91" width="178" height="60" rx="11" class="ring l-green"/>
+</g>
+<path d="M415 750L415 789" stroke-dasharray="39" class="play hot l-green" style="animation-name:k21"/>
+<g class="play" style="animation-name:k22"><circle r="9" class="solid-green halo"/><circle r="4.5" class="solid-green"/></g>
+<g class="play" style="animation-name:k23">
+<rect x="23" y="805" width="784" height="276" rx="11" class="ring l-green"/>
+</g>
+<rect x="339.9" y="917" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="349.9" y="932.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="400" y="791" width="30" height="30" rx="6" class="on-page"/>
+<rect x="403" y="794" width="24" height="24" rx="6.7" class="solid-green"/>
+<g transform="translate(407.3 798.3) scale(0.64)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<g class="play" style="animation-name:k23">
+<rect x="402" y="793" width="26" height="26" rx="7" class="ring l-green"/>
+</g>
+</svg>
