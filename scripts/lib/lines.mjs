@@ -541,8 +541,8 @@ export function mainSince(repo, from, to, { until } = {}) {
   })
 }
 
-/** Whether every one of these places of work, each [folder, commit], holds main's commit; false where git does not say. */
-export const holdsMain = (places, tip, { until } = {}) => within(until, () => places.every(([dir, from]) => forkOf(dir, from, [tip]) === tip))
+/** Whether no place of work, each [folder, commit], has main's commit still to take in; throws where git does not say. */
+export const holdsMain = (places, tip, { until } = {}) => within(until, () => places.every(([dir, from]) => doneWith(dir, from, tip)))
 
 /** Where work at `from` parted from the main branch; '' where they share nothing or nothing is committed. */
 const forkOf = (cwd, from, refs) => once(`fork ${cwd} ${from} ${refs}`, () => {
@@ -621,7 +621,24 @@ const remotesOf = (repo) => once(`remotes ${repo}`, () => [...(readText(`${gitDi
 function addsNothing(repo, ref, refs) {
   const tip = mainTip(refs)
   if (!tip) return false
-  try { return git(repo, ['merge-tree', '--write-tree', tip, ref]).split('\n')[0] === git(repo, ['rev-parse', `${tip}^{tree}`]).trim() } catch { return false }
+  try { return mergesAway(repo, tip, ref) } catch { return false }
+}
+
+/** Whether merging `from` into `tip` gives the tree `tip` already has; throws where git gives no answer. */
+const mergesAway = (cwd, tip, from) => git(cwd, ['merge-tree', '--write-tree', tip, from]).split('\n')[0] === git(cwd, ['rev-parse', `${tip}^{tree}`]).trim()
+
+/**
+ * Whether main's commit is done with at a place of work: it is held there, or nothing is uncommitted and main already
+ * has all the place would merge, as after a squash or a rebase. Throws where git gives no answer.
+ */
+function doneWith(dir, from, tip) {
+  const fork = git(dir, ['merge-base', tip, from]).trim()
+  if (fork === tip) return true
+  if (!fork || (from === 'HEAD' && uncommitted(dir).length)) return false
+  try { return mergesAway(dir, tip, from) } catch (e) {
+    if (e.status === 129) return false // a git too old to try a merge
+    throw e
+  }
 }
 
 /** Whether a branch has commits of its own and all they hold has landed, which is how a merge by rebase leaves it. */

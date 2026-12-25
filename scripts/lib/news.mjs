@@ -23,6 +23,7 @@ const BUDGET_MS = 150 // of reading transcripts at a hook; past it only their en
 const SIZE_STEP = 200_000
 const EDITS = ['Edit', 'Write', 'NotebookEdit']
 const MOST_LINES = 4
+const MOVE_TRIES = 3 // where git never answers, about one commit of main
 const EDIT_MS = 1000 // the longest the others are looked at after an edit or a step
 const MESSAGE_MS = 2000
 const HOUR = 3600_000
@@ -253,11 +254,12 @@ function sharedItems(files, others, has, unknown) {
 
 /**
  * That main has moved under files this session has changed and not landed. Where there is nothing to say, at the
- * first look, with nothing unlanded or with main taken in wherever it is, the item only notes where main is; [] while that is where it was, or git
- * gives no answer.
+ * first look, with nothing unlanded or with main taken in wherever it is, the item only notes where main is; [] while that is where it was. Where git
+ * gives no answer it only counts the try.
  */
 async function movedItems(input, ids, kept, mine, { now, until }) {
   const { holdsMain, mainAt, mainSince, openLines, repositoryOf, withFiles } = await import('./lines.mjs')
+  let unanswered = () => []
   try {
     const at = mainAt(repositoryOf(input.session_id) ?? (input.cwd || process.cwd()))
     if (!at) return []
@@ -266,9 +268,15 @@ async function movedItems(input, ids, kept, mine, { now, until }) {
     if (was === tip) return []
     const item = (text) => [{ text, quiet: true, told: (r) => r.main?.[repo] === tip, mark: (r) => { (r.main ??= {})[repo] = tip } }]
     if (!was) return item('')
+    // counted, so that a repository git cannot look through in time is not looked through at every step for good
+    unanswered = () => [{ text: '', quiet: true, told: () => false, mark: (r) => {
+      const n = r.tried?.[repo]?.tip === tip ? r.tried[repo].n + 1 : 1
+      ;(r.tried ??= {})[repo] = { tip, n }
+      if (n >= MOVE_TRIES) (r.main ??= {})[repo] = tip
+    } }]
     let line = mine ?? openLines({ now, repo, budget: BUDGET_MS, until }).find((l) => ids.includes(l.id))
     if (line && !line.files) [line] = withFiles([line], { until })
-    if (!line?.changed) return []
+    if (!line?.changed) return unanswered()
     if (!line.changed.length) return item('')
     const { commits, files } = mainSince(repo, was, tip, { until })
     if (!commits || holdsMain(line.on, tip, { until })) return item('')
@@ -277,7 +285,7 @@ async function movedItems(input, ids, kept, mine, { now, until }) {
     const what = both.length ? `, and it changed ${listed(both, 150)} too, which you have changed and not landed` : ', none of them to your files'
     return item(`${moved}${what}. A branch not yet landed takes main in before it does.`)
   } catch {
-    return []
+    return unanswered()
   }
 }
 
