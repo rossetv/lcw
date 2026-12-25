@@ -37,7 +37,7 @@ Oldest first is best, so that each wave brings along what is under it. Out of or
 
 ## Reviewing and final checks
 
-A later wave can land part of this one's work before its review is over. `lcw status` then prints one more range for each part that landed: give every reviewer all of them, the one who runs the final checks too.
+Once this one's Review has passed, a later wave can land part of its work first. `lcw status` then prints one more range for each part that landed: give every reviewer all of them, the one who runs the final checks too.
 
 One run of the final checks can cover several waves that are ready together: a run on the last of them, if it holds the others, with nothing merged for it. Record its commit for each, in wave order.
 
@@ -67,7 +67,7 @@ LCW does not see people merge. While the sweep is still open, `lcw merge <n>` fo
 
 ## Ending the sweep
 
-A wave held on the person's answer about its push, and each wave after it at merging, is recorded shipped with no pull request, best in wave order, since a later wave landed first takes the earlier one's commits with it. They stay unpushed, and the report names each. A wave short of its Review, and each wave that carries it, is never recorded shipped: it stays open, and the report names it.
+A wave held on the person's answer about its push, and each wave after it at merging, is recorded shipped with no pull request, best in wave order, since a later wave landed first takes the earlier one's commits with it. They stay unpushed, and the report names each. A wave short of its Review is dealt with first, as `sweep/hunt.md` says under "Ending the sweep".
 
 There is nothing else to settle before `lcw finish`. The report says which pull requests still wait for people, in the order to merge them, and that each merged branch is deleted.
 

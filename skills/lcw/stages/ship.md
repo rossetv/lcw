@@ -37,7 +37,7 @@ With no remote the branch is the only copy: check only for uncommitted files, re
 
 Merge or deploy only where the person gave leave, and only here in Ship: their leave says who does it, not when.
 
-- One piece at a time, each checked on the live product before the next.
+- One piece at a time, each checked on the live product before the next. A batch the person agreed to in the charter counts as one piece, checked after its last merge.
 - A script or list of steps for it is read by a reviewer before it runs.
 - Skipping a repository's protections or checks, such as an admin merge or checks switched off, is theirs to allow, not yours.
 

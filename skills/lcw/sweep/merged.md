@@ -61,7 +61,9 @@ It says what is missing and the command for it. Beyond that:
 - **Merged into another branch:** the work has not landed. It stays open, and the person needs to know.
 - **Merged by hand:** `lcw merge <n>` records it (`--pr <number>` where LCW holds none).
 
-**A conflict after the wave has shipped.** A worker (Sonnet, medium) takes the wave's worktree, or a throwaway one on its branch, merges the freshly fetched default branch, settles it from what each side is for, runs the tests of what it touched and commits, pushing nothing. `lcw ledger --wave <n> "conflict settled at <commit>, not pushed: read by <reviewer id>, worker <id>"`: a requirements-reviewer (Sonnet, medium) reads the merge, and again after any correction. Its brief says to read it with `git show --remerge-diff <merge>`. Then the worker pushes and removes a throwaway worktree, which would block the branch's clean-up. Record this machine's checks again, and `lcw merge <n>`.
+**A conflict after the wave has shipped** is fixed as `sweep/ship.md` says of a shipped wave. The worker merges the freshly fetched default branch, settles it from what each side is for, runs the tests of what it touched and commits, pushing nothing. `lcw ledger --wave <n> "conflict settled at <commit>, not pushed: read by <reviewer id>, worker <id>"`: the reviewer reads the merge, and again after any correction. Its brief says to read it with `git show --remerge-diff <merge>`. After the push, `lcw merge <n>`.
+
+**A fix that fails on the live product** keeps its verdict, since `lcw` takes no new one on a shipped wave. The finding goes back under Fix in findings.md, and a new wave takes it back or fixes it, through its own stages: `lcw req add <its F id> "<name>" --wave <that wave>`. The sweep does not finish until that wave has landed.
 
 ## The sweep's last pass
 
