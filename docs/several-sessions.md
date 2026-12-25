@@ -10,7 +10,7 @@ LCW names each session after its project, such as `Bakery: Ines`, once its conve
 
 The rest happens without you. A session hears of the others at work in its repository, and they agree who takes what. When one has too much, it offers a piece to a session with room, along with what you asked for in your own words. Where they disagree, they test it, and once they are only repeating themselves a [fresh reader](inside-lcw.md) hears both.
 
-Nothing is locked. A session that edits a file another has changed, or plans to change, is told so and decides what to do. "Main has moved" reaches a session whose unfinished work is now behind: it names any of its files that main changed too, and the session takes main in before it lands. When the computer is overloaded, a session about to start an agent is advised to hold back those that run tests or drive a browser.
+Nothing is locked. A session that edits a file another has changed, or plans to change, is told so and decides what to do. "Main has moved" reaches a session whose unfinished work is now behind: it names any of its files that main changed too, and the session takes main in before it lands. When the computer is overloaded, a session using more than its share of it, or any session when none is, is advised as it starts an agent to hold back those that run tests or drive a browser.
 
 ## Teams
 

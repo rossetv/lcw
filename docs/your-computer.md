@@ -36,7 +36,7 @@ LCW's own records are in `~/.lcw`, never in your repository:
 - your choices, such as the weekly cap and the boxes you dismissed
 - the status line's files and the settings backups
 
-LCW's hooks run in every session, run or not: they tell Claude LCW's rules when it starts, and add notes as it works. LCW reads Claude Code's own session records and transcripts on this computer, for example to show what your other sessions are doing.
+LCW's hooks run in every session, run or not: they tell Claude LCW's rules when it starts, and add notes as it works. LCW reads Claude Code's own session records and transcripts on this computer, for example to show what your other sessions are doing. It also renames each interactive session after its project, such as `Bakery: Ines`, once its conversation has begun; a name you gave stays.
 
 ## In your projects
 

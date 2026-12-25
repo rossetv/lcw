@@ -12,9 +12,7 @@ For example, "Let customers pick a delivery time". You talk it through, approve 
 
 <p align="center"><img src="pictures/build.svg" width="830" alt="A Build, up close"></p>
 
-Claude asks until it knows what you mean, and draws what you would otherwise have to imagine. Then it plays the whole intent back: the goals, what it does not attempt, what must never happen, and its own readings, which you can strike. Reply "Go", "Yes, but" with your change, or "Something else", in words or in the box above your prompt. That is the one approval a Build needs. It comes back to you if something you agreed cannot be built as agreed, or if it needs something only you can give, such as a credential.
-
-From there, agents that were not in your conversation write the spec and then the plan, so a gap in what was recorded shows. The result is reviewed against what you approved, and one of those checks uses the product the way you would. Ideas that go beyond what you agreed are offered to you, not built.
+Claude asks until it knows what you mean, and draws what you would otherwise have to imagine. Then it plays the whole intent back: the goals, what it does not attempt, what must never happen, and its own readings, which you can strike. Reply "Go", "Yes, but" with your change, or "Something else", in words or in the box above your prompt. That is the one approval a Build needs. It comes back to you if something you agreed cannot be built as agreed, or if it needs something only you can give, such as a credential. Ideas that go beyond what you agreed are offered to you, not built.
 
 ### Ship now, or keep going
 
@@ -60,4 +58,4 @@ A run works on a branch of its own, in a separate worktree, so you can keep work
 
 <p align="center"><img src="pictures/design.svg" width="830" alt="Who draws your screens"></p>
 
-The designer adds something new in your product's style, the design polisher makes what you have better, and the blind designer starts over without seeing today's look, only when you ask for a complete redesign. You approve a screen from pictures, shown before you say yes, and an agent of its own builds it as drawn. In a Sweep, your yes to the charter covers a fix that keeps the design. Pictures for a document or a pull request are drawn by another agent.
+Pictures for a document or a pull request are drawn by another agent.

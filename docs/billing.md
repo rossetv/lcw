@@ -30,7 +30,7 @@ The estimate can be far off, above all for another provider's model. If you can 
 
 The command must print the dollars spent in the last 7 days as one number, such as `1240.55`, exit with code 0 and finish within 30 seconds. Its figure then replaces LCW's estimate.
 
-LCW's status rows are what run it, about once a minute. If you kept a status line of your own, it is not run again after setup.
+LCW's status rows are what run it, about once a minute. If you kept a status line of your own, the command is not run again after setup: that one reading runs down over the next 7 days, later spending never counts towards your mark and nothing warns you, so if you rely on the dollar mark, say "set up LCW" and keep LCW's status rows.
 
 ## A proxy backed by a subscription
 

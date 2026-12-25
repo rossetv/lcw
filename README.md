@@ -17,7 +17,7 @@ In Claude Code:
 /plugin install lcw@lcw
 ```
 
-You need macOS or Linux, Node 18 or later, git, and the GitHub CLI (`gh`) for pull requests.
+You need macOS or Linux, Node 18.17 or later, git, and the GitHub CLI (`gh`) for pull requests.
 
 LCW adds its status rows if you have no status line. If you have one, it stays until you say "set up LCW", which saves it and puts LCW's in its place. LCW also changes some Claude Code settings: [what, when and how to undo it](docs/your-computer.md).
 
