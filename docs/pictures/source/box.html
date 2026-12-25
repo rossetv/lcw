@@ -55,28 +55,8 @@
   node([X[1], END + TALL + GAP, W, TALL], { icon: 'clock', title: 'Later', text: 'hides the box for now' })
   node([X[2], END + TALL + GAP, W, TALL], { icon: 'claude', color: 'orange', title: 'Any session', text: 'can ask, and carries on with what needs no answer' })
 
-  // You pull a window's lower edge up to the height of the next one; what no longer has room pales.
-  const pull = ([x, y, w, h], to, a, b, gone) => {
-    const edge = y + h, up = `transform:translateY(${to - h}px)`
-    const frames = moving(`0%,${when(a)}{opacity:0;transform:none}${when(a + 0.15)}{opacity:1;transform:none}${when(b)},${when(gone)}{opacity:1;${up}}${when(gone + 0.25)},100%{opacity:0;${up}}`)
-    const rising = (draw) => group(`<g class="play off" style="animation-name:${frames}">`, draw)
-    on(playing, () => {
-      // An svg of its own cuts the pale part off at the window's foot.
-      const seen = [x - 2, y, w + 4, h + 3]
-      put(`<svg x="${seen[0]}" y="${seen[1]}" width="${seen[2]}" height="${seen[3]}" viewBox="${seen.join(' ')}">`)
-      rising(() => put(`<path d="M${x - 2} ${edge}h${w + 4}v${h - to + 3}h${-w - 4}z" class="on-page" opacity=".8"/>`))
-      put('</svg>')
-      rising(() => {
-        put(`<path d="M${x} ${edge}H${x + w}" class="hot l-blue"/>`)
-        tile(x + w / 2 - 13, edge - 13, 26, 'person', 'blue')
-      })
-    })
-  }
-
   story('You make the window lower: the box shortens.', 'blue', [{ box: high.win, time: 0.9 }, { box: low.win, color: 'pink', time: 0.5 }])
-  pull(high.win, low.win[3], 1.45, 2.15, 2.85)
   story('Lower still: three rows hold it all.', 'blue', [{ box: low.win, time: 0.7 }, { box: lowest3.win, color: 'pink', time: 0.5 }])
-  pull(low.win, lowest3.win[3], 3.4, 3.95, 4.6)
   const pressed = clock
   story('One press answers.', 'green', [{ box: lowest3.win, color: 'blue', time: 0.5 }, { path: press, time: 0.25 }, { box: answer, time: 0.7 }])
   on(playing, () => during(pressed, pressed + 1.1, () => {
