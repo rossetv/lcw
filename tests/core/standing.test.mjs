@@ -41,11 +41,30 @@ test('with no git on the PATH the files at the root are still found', () => {
   try { assert.deepEqual(standingFiles([notes()]), { product: ['PRODUCT.md'], design: ['DESIGN.md'] }) } finally { process.env.PATH = PATH }
 })
 
-test('a list too long to name becomes a command that prints the files', () => {
+test('a list too long to name becomes a command that prints, from any folder, the files of those two names alone', () => {
   const said = listed(standingFiles([notes()]), 20)
   assert.doesNotMatch(said, /chat/)
-  const printed = execSync(said.match(/`(.*)`/)[1], { cwd: notes(), encoding: 'utf8' })
-  for (const file of ['PRODUCT.md', 'chat/PRODUCT.md', 'my site/DESIGN.md']) assert.ok(printed.includes(file), `${file} in ${printed}`)
+  const printed = execSync(said.match(/`(.*)`/)[1], { cwd: `${notes()}/chat`, encoding: 'utf8' })
+  const files = printed.trim().split('\n').map((file) => path.posix.join('chat', file)).sort()
+  // the index still holds the deleted old/PRODUCT.md, and MYPRODUCT.md is another file
+  assert.deepEqual(files, ['PRODUCT.md', 'chat/PRODUCT.md', 'my site/DESIGN.md', 'old/PRODUCT.md'])
+})
+
+const shortLine = (product, design) => sessionLine({ product, design }, (long, short) => short)
+
+test('the short text still ranks the two files and holds shared code to a service\'s PRODUCT.md', () => {
+  const said = shortLine(['chat/PRODUCT.md'], ['DESIGN.md'])
+  assert.match(said, /PRODUCT\.md over DESIGN\.md/)
+  assert.match(said, /in shared code a service uses too/)
+})
+
+test('in the short text work against a PRODUCT.md waits for the file, while against a DESIGN.md the user is only asked', () => {
+  const design = shortLine([], ['DESIGN.md'])
+  assert.match(design, /Where a request goes against DESIGN\.md, ask/)
+  assert.doesNotMatch(design, /waits|before the work/)
+  const both = shortLine(['PRODUCT.md'], ['DESIGN.md'])
+  assert.match(both, /Work against PRODUCT\.md[^.]*waits/)
+  assert.match(both, /Where a request goes against DESIGN\.md, ask/)
 })
 
 test('a path cannot start a line or close the quoting in the text', () => {

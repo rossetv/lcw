@@ -239,6 +239,7 @@ try {
   // words of the rules that lose no rule; registered last, so that they are the last to go
   for (const phrase of [', not an assistant who takes orders', ', so "2: yes" means one thing', '; in LCW\'s box it is the pink button', ' (it draws outside the repository)', ', such as a rename,']) why(phrase)
   why('LCW is installed. These rules', 'These rules')
+  for (const phrase of [' (ran, read or guess)', ': LCW counts this machine\'s spend over 7 days', '\nMore: "Colleagues" in the lcw:lcw skill.']) why(phrase)
   let scopes = ''
   // what other runs hold is a help, never a reason for a session to start without the rest
   try { scopes = (await import('./lib/scopes.mjs')).scopeLines(repoKey(mainCheckout(cwd)), run?.state.id, !run) } catch {}

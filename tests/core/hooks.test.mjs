@@ -525,6 +525,9 @@ const STANDING = [
   /Read it before you plan or change anything it covers, and obey what it means|Before you plan or change anything, read PRODUCT\.md[^\n]*obey its meaning/,
   /Only their yes changes the file: their own words on how it is to change are that yes|Only their yes changes it, before the work; their words on how to change it are one/,
   /Read and follow it before you draw|follow DESIGN\.md/,
+  /Where the two disagree, PRODUCT\.md wins|PRODUCT\.md over DESIGN\.md/,
+  /makes a service go against its own PRODUCT\.md|in shared code a service uses too/,
+  /Where a request goes against (it|DESIGN\.md), ask/,
 ]
 
 test('session-start hook binds by place and does not take over from the main checkout', async () => {

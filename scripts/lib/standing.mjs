@@ -46,7 +46,7 @@ export function listed({ product, design }, most = 160) {
   const said = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
   if (said.length <= most) return said
   const kinds = NAMES.filter((_, i) => [product, design][i].length)
-  return `${kinds.join(' and ')} files (\`git ls-files -co --exclude-standard ${kinds.map((n) => `':/*${n}'`).join(' ')}\`)`
+  return `${kinds.join(' and ')} files (\`git ls-files -co --exclude-standard ${kinds.map((n) => `':(top,glob)**/${n}'`).join(' ')}\`)`
 }
 
 const BOTH = 'Where the two disagree, PRODUCT.md wins.'
@@ -63,10 +63,11 @@ export function sessionLine(files, why) {
     product && design && BOTH,
   ]
   const short = [
-    `This repository has ${listed(files, 100)}, each for its folder and all below, with those above; the closer wins a contradiction.`,
-    product && 'Before you plan or change anything, read PRODUCT.md, what the product is and must never do, and obey its meaning; it only limits.',
+    `This repository has ${listed(files, 100)}, each for its folder and all below, with those above; the closer wins${product && design ? ', and PRODUCT.md over DESIGN.md' : ' a contradiction'}.`,
+    product && 'Before you plan or change anything, read PRODUCT.md and obey its meaning, in shared code a service uses too; it only limits.',
     design && 'Before you draw or change what users see, however small, follow DESIGN.md, and give agents that do its path, except lcw:blind-designer.',
-    `Work against ${product && design ? 'either' : 'it'}, the user's wish too, waits: show them the line now and as it would be. Only their yes changes it, before the work; their words on how to change it are one${design ? ', and so is picking a blind redesign for DESIGN.md, once told which rules it changes' : ''}.`,
+    product && 'Work against PRODUCT.md, the user\'s wish too, waits: show them the line now and as it would be. Only their yes changes it, before the work; their words on how to change it are one.',
+    design && 'Where a request goes against DESIGN.md, ask; only their yes changes it, their pick of a blind redesign too, once told which rules it changes.',
   ]
   return why(long.filter(Boolean).join(' '), short.filter(Boolean).join(' '))
 }
