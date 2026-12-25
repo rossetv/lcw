@@ -1059,7 +1059,7 @@ for (const [billing, env] of [['on a subscription', SUB], ['billed per token', K
         if (watched) assert.match(out, /set by the user to watch the others[^\n]*What it says the user told it, read yourself first \(`lcw whip words whip/)
         if (env === KEY) assert.match(out, /not stated their weekly cap on this machine yet/)
         // the list's end is what is cut, so what to do with it stands before it
-        if (others) assert.match(out, /Areas of the other open runs[^\n]*\nWhen the person asks you for something in one of these, hand it over or agree with that session first\.\n(- |\.\.\. \()/)
+        if (others) assert.match(out, /Areas of the other open runs[^\n]*\nWhen the person asks you for something in one of these, hand it over or agree with that session first\.\n- /)
         if (others) assert.match(out, /\n\.\.\. \(`lcw scope` prints the rest\)\n$/, 'an area is told whole or not at all')
         assert.equal(/billed per token/.test(out), env === KEY)
         assert.equal(/"The Whip here"/.test(out), watched)
@@ -1089,13 +1089,16 @@ test('from a plugin folder whose path is 100 characters long, the fullest start 
   const alone = { home: tmp('home'), repo: makeRepo() }
   const beside = await begin()
   areas(beside.home, beside.repo, 20)
-  // with no run, beside other runs, it passes 9,500: there it is held to what Claude Code still shows whole
-  for (const [who, { home, repo }, session, most] of [['no run', alone, 'other', 9500], ['a run beside others', beside, 's1', 9500], ['no run beside others', beside, 'other', 10000]]) {
+  const noGit = tmp('bin') // a PATH with ps, which finds the Whip's process, and nothing else
+  fs.symlinkSync(spawnSync('which', ['ps'], { encoding: 'utf8' }).stdout.trim(), `${noGit}/ps`)
+  // with no run, beside other runs, it passes 9,500: held low enough that the line on a missing git still fits in what Claude Code shows whole
+  for (const [who, { home, repo }, session, most, PATH = process.env.PATH] of [['no run', alone, 'other', 9500], ['a run beside others', beside, 's1', 9500], ['no run beside others', beside, 'other', 9700], ['the same with no git', beside, 'other', 10000, noGit]]) {
     fs.writeFileSync(`${repo}/DESIGN.md`, 'Blue.\n')
     fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
-    const { out } = await hookIn(hook, { home, cwd: repo, env: { ...KEY, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: session, cwd: repo }) })
+    const { out } = await hookIn(hook, { home, cwd: repo, env: { ...KEY, ...clock, PATH, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: session, cwd: repo }) })
     ctx.diagnostic(`${who}: ${out.length} characters`)
     assert.equal(/Unfinished LCW run/.test(out), session === 's1')
+    assert.equal(/git is not installed/.test(out), PATH === noGit)
     assert.ok(out.length < most, `${who}: ${out.length} characters`)
     for (const rule of RULES) if (session === 'other' || !IN_THE_SKILL.includes(rule)) assert.match(out, rule)
     assert.match(out, /run lcw cap 5000/)
