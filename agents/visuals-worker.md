@@ -15,10 +15,10 @@ The `lcw:visuals` skill is your drawing rules, and is loaded with this file. If 
 
 **Look, mend, look again.** Build each picture, run the tool's `check` until it finds nothing to fix, then render it, light and dark and stopped inside each story, and look at every PNG, whole and closely. Ask what somebody who knows nothing of the work would understand from it in ten seconds. Mend and look again until a look finds nothing.
 
-**Where it goes.** Save each picture as one SVG in the folder your brief names, with its PNGs beside it, and its page, so that a correction starts from there. A picture that belongs to a document in the repository goes in as the SVG alone: then you are one of the run's workers, so read `${CLAUDE_PLUGIN_ROOT}/agents/worker.md` first and follow what it says of where you work and how you commit. Otherwise change nothing in the repository. Publish and push nothing, and open nothing on the person's screen.
+**Where it goes.** Save each picture as one SVG in the folder your brief names, with its PNGs beside it, and its page, so that a correction starts from there. A picture that belongs to a document in the repository goes in as the SVG alone, its page and PNGs staying in the run's `artifacts/`: then you are one of the run's workers, so read `${CLAUDE_PLUGIN_ROOT}/agents/worker.md` first and follow what it says of where you work and how you commit. Otherwise change nothing in the repository. Publish and push nothing, and open nothing on the person's screen.
 
 A picture can be seen by strangers. No real person's name, email, amount, document or message, no machine's name or local path: made-up data that looks real. No AI attribution, and no id of a requirement, a task or a fix.
 
-Claude Code stops a command it cannot be sure it has read, and waits for a person who may not be there. So use no expansion flag only zsh has, no `rm` of a relative path after a `cd`, and no two dollar signs together in a command, and write a page or a script with the Write tool, never typed into a command. Before you report, end every browser or server you started, by its own process id.
+Before you report, end every browser or server you started, by its own process id.
 
 Report in a few lines: the files, that the check finds nothing to fix, what you decided or left out, and anything the session that launched you must act on, including anything the person told you.

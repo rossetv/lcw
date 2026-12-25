@@ -7,7 +7,7 @@ You are the orchestrator. Drive the plan to completion on your own, from the mai
 Take the milestones in the order plan.md gives them. A milestone's tasks all run in parallel, so launch them together, in one go. Run `lcw usage` first, then `lcw set milestone="<n> of <total>"` (its place among the milestones plan.md gives), so the unfinished-run box can say where the build stands, and record the commit the milestone starts from, `lcw ledger "milestone <n> starts from <git rev-parse HEAD in the run's worktree>"` (in a sweep, with `--wave <n>`, as for every ledger line about a wave). From the second milestone on, it starts from the commit the one before ended at, not from HEAD, so that every commit, fixes included, is in exactly one milestone's range. Its reviewer reads the milestone's change from it, and the ledger keeps it across a compaction. Then, for each task of the milestone:
 
 1. `lcw task <task> running`.
-2. Launch the task's worker, `lcw:ui-worker` where its brief hands over a design and `lcw:worker` otherwise, with the model and effort chosen for the task (you may change them now), a plain description of the task, and no name. Do not pass `isolation` to the Agent tool. The worker's working directory is the main checkout; it works in the run's worktree, whose path its brief gives.
+2. Launch the task's worker, `lcw:ui-worker` where its brief hands over a design, `lcw:visuals-worker` where it draws a picture for a document and `lcw:worker` otherwise, with the model and effort chosen for the task (you may change them now), a plain description of the task, and no name. Do not pass `isolation` to the Agent tool. The worker's working directory is the main checkout; it works in the run's worktree, whose path its brief gives.
 
 Weigh LCW's note that the machine is busy before you launch together agents that test or drive a browser, since tests that fight for cores all get slower and time out. A queued wave can still start: while this session is over its share, it usually pays to hold its new testing agents until it is under (when to look again: SKILL.md, A busy machine comes first), and otherwise to launch them a few at a time. A runaway process can hold the cores for ever, so waiting without end is no answer either. Agents that only read or write launch at once. Never put one lock around the run's tests: in one Build that left agents waiting for most of their time.
 
@@ -21,7 +21,7 @@ A worker never saw the brainstorm, so its brief is all it knows of the intent. G
 - its task id, the full `lcw` command line and the commit convention from plan.md, because a worker commits its own files and marks its own task done;
 - whether the repository is public, as brainstorm.md says, and that nothing personal goes in what it commits unless the work needs it (SKILL.md);
 - the path of spec.md for reference;
-- what you settled for it: the approach, what the spec says must never happen (never one of your own), and for a screen the approved picture or the exact values, with the path of the prototype where the person approved one. For a worker on Opus, a line `Why Opus: <what is still open>` (models.md).
+- what you settled for it: the approach, what the spec says must never happen (never one of your own), and for a screen the approved picture or the exact values, with the path of the prototype where the person approved one, how to see the screen running and the sizes to look at. For a worker on Opus, a line `Why Opus: <what is still open>` (models.md).
 
 ## Workstreams with their own orchestrator
 
