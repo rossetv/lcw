@@ -34,7 +34,7 @@ Build runs in milestones. In each one, workers build their tasks side by side. T
 reviewer who never saw the plan checks the code, while the next milestone starts.
 
   Claude (plans, decides, leaves code to agents)
-    ├─▶ worker  T1  date filters      ┐  ┌─▶ milestone reviewer ─▶ fixes?
+    ├─▶ worker  T1  date filters      ┐  ┌─▶ code reviewer ─▶ fixes?
     ├─▶ worker  T2  CSV header order  ├──┤
     └─▶ worker  T3  download button   ┘  └─▶ next milestone
 
@@ -54,7 +54,7 @@ Next is Review, or ask me anything about Build.
 
 - Each diagram in a fenced code block, so its columns stay lined up, at most 76 characters wide so the reply fits 80 columns.
 - Draw with box-drawing characters and plain arrows only: `─ │ ┌ ┐ └ ┘ ├ ┤ ╭ ╮ ╰ ╯ ─▶`. No emoji, no Powerline or Nerd Font glyphs, no colour codes: not every terminal draws them.
-- Real names in the boxes: Brainstorm, worker, milestone reviewer, draft PR. A made-up example only where the run gives none, and short.
+- Real names in the boxes: Brainstorm, worker, code reviewer, draft PR. A made-up example only where the run gives none, and short.
 
 The look to aim for, for steps 1, 3 and 6:
 
@@ -71,7 +71,7 @@ Sweep  you ─▶ Charter ─▶ Hunt ─▶ Plan ─▶ Build ─▶ Review ─
 ```
 Claude (plans, decides, leaves code to agents)
   ├─▶ worker  T1  date filters   ┐
-  ├─▶ worker  T2  CSV order      ├─▶ milestone reviewer ─▶ fixes? ─▶ next
+  ├─▶ worker  T2  CSV order      ├─▶ code reviewer ─▶ fixes? ─▶ next
   └─▶ worker  T3  download       ┘
 ```
 
