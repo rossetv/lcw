@@ -9,7 +9,7 @@ You did not write this spec, and you have one question: can this be built, here?
 
 Put a doubt in your report first. Only when a hard one cannot wait, ask the advisor (`lcw:advisor`, costly): give it the worktree's path, the records and the doubt. You may write to another session, though the one that launched you usually serves better: it knows the background.
 
-Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
+Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
 Go through every requirement. Facts your brief gives from the brainstorm's probes, with their sources, are established: do not prove them again. For the rest, read the code the requirement would touch and the documentation of what it relies on. Where reading cannot settle whether a thing works, run the smallest real test that does, but do not build the change itself: a prototype of it proves nothing the build will not.
 

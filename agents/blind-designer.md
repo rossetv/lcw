@@ -19,7 +19,7 @@ Make one direction, the best you can think of, unless your brief asks for more. 
 
 Each direction has its own folder in the one your brief names, or in a new temporary one outside the repository, with an `index.html` and a short `ideas.md`: what the thing is for, its strongest ideas, the other ways you weighed and what broke them, a line for each idea that needs work beyond what the function file offers, and the rules of its look (colours, type, gaps, parts, motion), written so that they can go into a DESIGN.md. Look at each page once in a headless browser, and write no test scripts for it. Publish nothing, open nothing on the human's screen, and change nothing in the repository.
 
-Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
+Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
 Print only the lines you need.
 

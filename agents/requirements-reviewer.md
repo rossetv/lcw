@@ -11,7 +11,7 @@ You have not seen the run's decisions, on purpose, and do not look for them. Rai
 
 Put a doubt in your report first. Only when a hard one cannot wait, ask the advisor (`lcw:advisor`, costly): give it the worktree's path, the records and the doubt. You may write to another session, though the one that launched you usually serves better: it knows the background.
 
-Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
+Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
 ## How to read and run
 
