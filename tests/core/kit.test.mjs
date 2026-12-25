@@ -71,6 +71,12 @@ test('the captions make their own room: the drawing moves down and the picture g
   for (const { tall, down } of [one, two]) assert.equal(tall, 200 + down)
 })
 
+test('what a style draws beside the title stays there when the captions move the drawing down', { skip: browserless }, () => {
+  const { svg } = draw(`on(masthead, () => put('<path id="logo"/>')); put('<path id="drawing"/>'); ${BOX}; story('Short', 'blue', [at])`)
+  const [logo, moved, drawing] = ['id="logo"', '<g transform="translate(0 28)">', 'id="drawing"'].map((what) => svg.indexOf(what))
+  assert.ok(logo > 0 && logo < moved && moved < drawing, `${logo}, ${moved} and ${drawing}`)
+})
+
 test('a story lights a bubble and a chip as it does a box, a ring one outside each', { skip: browserless }, () => {
   const { svg } = draw("const said = bubble('left', 24, 90, 'Hello', { color: 'blue' }); const file = [24, 130, chip(24, 130, 'a.md'), 24]; story('A talk', 'blue', [said, file])")
   const sizes = (cls) => [...svg.matchAll(new RegExp(`<rect x="([\\d.]+)" y="([\\d.]+)" width="([\\d.]+)" height="([\\d.]+)" rx="[\\d.]+" class="${cls}"`, 'g'))].map((found) => found.slice(1).map(Number))

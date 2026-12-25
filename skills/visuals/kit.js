@@ -26,7 +26,9 @@
 // Classes for put(), right in light and dark: card (a white box), tint-blue (a tinted one), solid-blue (a full fill),
 // hot l-blue (a coloured line), line (a thin grey one), dash, f-small with c-ink, c-quiet or c-blue (a text).
 // A repository's style file changes the tables below with Object.assign: COLORS, BASE, FONTS, FAMILIES (the typefaces)
-// and CORNERS (how round a tile and the page are).
+// and CORNERS (how round a tile and the page are). The captions move the whole drawing down: what a style, its shapes or a
+// page draws beside the title, such as a logo, stays there only when drawn with on(masthead, () => { ... }). A style that
+// looks through the layers (still, playing, labels) for what a picture uses looks through masthead too.
 //
 // The picture is 830 wide, and as tall as finish() says and the captions need. The loop's length is worked out from what
 // plays in it: 6 to 8 seconds is right. What you draw is there at every moment, and only the marks of a story come and go,
