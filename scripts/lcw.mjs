@@ -1299,7 +1299,7 @@ const commands = {
   async whip() {
     const { whip } = await import('./lib/whip.mjs')
     const [name, ...words] = rest
-    const reads = ['nudge', 'settle', 'odd', 'cause', 'call'].includes(name) && !process.stdin.isTTY
+    const reads = (['nudge', 'settle', 'odd', 'cause', 'call'].includes(name) || (name === 'notes' && words[0] === 'strike')) && !process.stdin.isTTY
     const { code, out: said } = whip(name, { sessionId, args: words, input: reads ? fs.readFileSync(0, 'utf8') : '', now: now() })
     if (code) fail(said)
     if (said) out(said)
