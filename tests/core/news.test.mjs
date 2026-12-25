@@ -110,7 +110,32 @@ test('the first message brings the others\' lines and the rules once, with their
   assert.equal(await prompt(m, 'mine', repo), '', 'told once')
 
   open(m, 'late', repo, { words: 'arrived later' })
-  assert.equal(await prompt(m, 'mine', repo), '', 'a session at work hears nothing of later arrivals')
+  assert.equal(await prompt(m, 'mine', repo), '', 'one that says and holds nothing tells nobody')
+  writeOwn('late', { on: 'the importer' })
+  assert.match(await prompt(m, 'mine', repo), /Since then at work[^\n]*\n- name-late: [^\n]*"the importer"$/)
+  assert.equal(await prompt(m, 'mine', repo), '', 'told once of it')
+})
+
+test('a session alone at first is told once of later ones, all in one telling with the rules, and again after a resume', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  assert.equal(await prompt(m, 'mine', repo), '')
+  for (const id of ['edits', 'says', 'silent']) open(m, id, repo)
+  changed(m, 'edits', repo, 'b.txt')
+  writeOwn('says', { on: 'the importer' })
+  const said = await prompt(m, 'mine', repo)
+  assert.match(said, /Since then at work/)
+  assert.deepEqual([...said.matchAll(/^- name-(\w+):/gm)].map((x) => x[1]).sort(), ['edits', 'says'])
+  assert.match(said, RULES)
+  assert.equal(await prompt(m, 'mine', repo), '')
+
+  await begin({ session_id: 'mine', cwd: repo, source: 'resume' }, ['mine'])
+  const again = await prompt(m, 'mine', repo)
+  assert.match(again, /Other sessions lately at work/)
+  assert.doesNotMatch(again, /Since then/)
+  writeOwn('silent', { on: 'the parser' })
+  assert.doesNotMatch(await prompt(m, 'mine', repo), /Since then/, 'one the first telling named is not told of again')
 })
 
 test('another with nothing written is told of by its recap', async () => {
