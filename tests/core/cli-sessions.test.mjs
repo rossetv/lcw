@@ -126,7 +126,8 @@ test('the list for the person has the box\'s text, and quick reads no files, age
   const mine = as(m, 'mine', repo)
   await ok(mine, 'goal', 'open', 'Big Move')
   await ok(mine, 'goal', 'speak')
-  for (const word of ['first', 'second', 'third']) await ok(mine, 'goal', 'say', word)
+  for (const word of ['first', 'second', 'third', 'gone']) await ok(mine, 'goal', 'say', word)
+  await ok(mine, 'goal', 'strike', '5')
 
   const full = JSON.parse(await ok(mine, 'sessions', '--pane'))
   const perm = full.lines.find((l) => l.id === 'perm')
@@ -306,7 +307,7 @@ test('members share a goal: a late one gets what was said, is not told it again,
   await ok(a, 'goal', 'strike', '2')
 
   const joined = await ok(b, 'goal', 'join', 'one-goal')
-  assert.match(joined, /1\. \d+ min ago, name-a: "the api is frozen"/)
+  assert.match(joined, /1\. \d{4}-\d\d-\d\d \d\d:\d\d:\d\d, name-a: "the api is frozen"/)
   assert.match(joined, /name-a speaks to the person\./)
   assert.match(joined, /- name-a, [\s\S]*- name-b \(this session\)/)
   assert.doesNotMatch(joined, /struck soon/)
@@ -324,8 +325,14 @@ test('members share a goal: a late one gets what was said, is not told it again,
   assert.equal((await b('goal', 'strike', '9')).code, 1)
   const board = await ok(a, 'goal', 'show')
   assert.match(board, /name-b speaks to the person/)
-  assert.match(board, /Chatter:\n {2}3\. .*name-a: "now speaks to the person"\n {2}4\. .*name-a: "a quiet word"\n {2}5\. .*name-b: "now speaks to the person"/)
+  assert.match(board, /^Goal [^\n]*\nChatter between its members, whole, to read: \S+one-goal\.chatter\.txt\nDirect messages [^\n]*\nChatter\. Now \d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d\d:\d\d\.\n {2}3\. .*name-a: "now speaks to the person"\n {2}4\. .*name-a: "a quiet word"\n {2}5\. .*name-b: "now speaks to the person"/)
 
+  assert.doesNotMatch(board, /struck soon/)
+  const all = await ok(a, 'goal', 'show', '--all')
+  assert.match(all, /2\. [^\n]*, name-a \(struck\): "struck soon"/)
+  const file = /^All of it: (.+)$/m.exec(joined)[1]
+  assert.match(fs.readFileSync(file, 'utf8'), /line 2  name-a  \(struck [^)]* by name-a\)\n    struck soon/)
+  assert.ok((await ok(a, 'sessions')).includes(`; all of it: ${file}`))
   await ok(b, 'goal', 'leave')
   assert.match(await ok(a, 'goal', 'show'), /: name-a; nobody speaks to the person/)
 })
@@ -470,7 +477,9 @@ test('show prints the log of an ended goal and says it has ended, also once it w
   fs.utimesSync(`${m.home}/goals/old-work.json`, long, long)
   await ok(b, 'goal', 'open', 'other')
   assert.ok(!fs.existsSync(`${m.home}/goals/old-work.json`))
-  assert.match(await ok(b, 'goal', 'show', 'Old Work'), ended)
+  const shown = await ok(b, 'goal', 'show', 'Old Work')
+  assert.match(shown, ended)
+  assert.match(fs.readFileSync(/^Chatter between its members, whole, to read: (.+\.\d+\.chatter\.txt)$/m.exec(shown)[1], 'utf8'), /the api is frozen/)
 })
 
 test('opening a title another open goal has joins nothing and says whose it is, with both ways on', async () => {
@@ -525,10 +534,12 @@ test('show prints the newest twenty lines and says how many are older, --all pri
   assert.equal((await ok(a, 'goal', 'say', 'x'.repeat(400))).trim(), 'said as line 22 of first')
   assert.match(await ok(a, 'goal', 'say', `${'x'.repeat(400)} the-end`), /line 23 of first\n.*shorter/)
 
+  await ok(a, 'goal', 'strike', '1')
+  await ok(a, 'goal', 'strike', '22')
   const some = await ok(a, 'goal', 'show')
-  assert.match(some, /3 older lines: lcw goal show first --all/)
-  assert.doesNotMatch(some, /fact-3\./)
-  assert.match(some, /fact-4\.[\s\S]*the-end/)
+  assert.match(some, /1 older line: lcw goal show first --all/)
+  assert.doesNotMatch(some, /fact-[12]\./)
+  assert.match(some, /fact-3\.[\s\S]*the-end/)
   assert.match(await ok(a, 'goal', 'show', '--all'), /fact-1\./)
 })
 
