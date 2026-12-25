@@ -33,6 +33,11 @@ test('once landed, the waves with no final checks are counted in the sweep\'s to
   assert.doesNotMatch(drawn(view([landed(1), wave(2)]), 160), /with no final checks/)
 })
 
+test('a closures item of a wave in Ship is not counted among the fixes about to ship', () => {
+  const requirements = [{ id: 'F1', status: 'pass' }, { id: 'C1', status: 'pass' }]
+  assert.equal(view([wave(1, { requirements })]).sweep.fixed, 1)
+})
+
 test('a wave held for its merge keeps its words on its lane and is not counted as landed', () => {
   const v = view([wave(1, { status: 'shipped', pr: 7, unchecked: 'none' })], 'merged')
   assert.match(drawn(v, 126), /no final checks/)
