@@ -81,8 +81,7 @@ function describe(line, seen, now) {
   const own = l.own && [
     l.own.on && `on: ${l.own.on}${now - l.own.onAt > HOUR ? ` (said ${lasted(now - l.own.onAt)} ago)` : ''}`,
     some(l.own.files) && `about to change: ${fileText(l.own.files)}`,
-    l.own.waits && `waits${l.own.forPerson ? ' on the person' : ''} for: ${l.own.waits}`,
-    !l.own.waits && l.own.forPerson && 'waits on the person',
+    l.own.waits && `waits for: ${l.own.waits}`,
   ].filter(Boolean)
   if (own?.length) add(own.join('; '))
   if (l.asks?.kind === 'permission') add(`asks leave to use ${l.asks.tool ?? 'a tool'}`)
@@ -126,7 +125,7 @@ function keepNeeded(seen, open) {
   const keep = (line, why) => { if (line.state === 'idle' && !line.keep) Object.assign(line, { keep: why, close: false }) }
   for (const line of seen.lines) {
     if (isWhip(whip, line.id)) keep(line, 'it watches the other sessions')
-    const waiter = seen.lines.find((l) => l !== line && l.own?.waits && !l.own.forPerson && namesIt(l.own.waits, line.name))
+    const waiter = seen.lines.find((l) => l !== line && l.own?.waits && namesIt(l.own.waits, line.name))
     if (waiter) keep(line, `${shortName(waiter.name)} waits for it`)
   }
   // one kept here may in turn keep the speaker of another goal
@@ -188,8 +187,10 @@ const LINE_USAGE = 'Usage: lcw line ["<what I am on>"] [--files a,b] [--waits "<
 export async function line({ words, flags, sessionId, cwd, now, fail }) {
   const on = words.length ? clean(words.join(' ')) : undefined
   const { files, waits, person, landing, clear } = flags
-  const writes = [on, files, waits, person, landing, clear].some((v) => v !== undefined)
-  if (clear && [on, files, waits, person, landing].some((v) => v !== undefined)) fail(`--clear goes alone. ${LINE_USAGE}`)
+  const writes = [on, files, waits, landing, clear].some((v) => v !== undefined)
+  if (clear && [on, files, waits, landing].some((v) => v !== undefined)) fail(`--clear goes alone. ${LINE_USAGE}`)
+  // --person is still taken, so that no call fails on it, and marks nothing
+  const hint = person ? '\nTo put it to the person: lcw ask "<question>"' : ''
   if (!sessionId) fail('this needs a session: run it inside Claude Code, or name one with --session <id>')
   const identity = sessionIdentity(sessionId)
   const ids = [...new Set([sessionId, identity])]
@@ -204,8 +205,6 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
       // when the files were named: what is edited after that is no longer planned
       filesAt: files === undefined ? was.filesAt ?? was.at : now,
       waits: waits === undefined ? was.waits ?? '' : clean(waits),
-      // a new wait says anew who it is for
-      forPerson: !!person || (waits === undefined && !!was.forPerson),
       // an old one would look new under the time of this writing
       landing: !!landing || standing,
       // its own time, so that the others are told once however often the line is written
@@ -213,8 +212,8 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
       at: now,
     }
     // a wait keeps the time it began while the line is written again
-    if (next && (next.waits || next.forPerson)) next.waitsAt = next.waits === was.waits && next.forPerson === !!was.forPerson ? was.waitsAt ?? was.at : now
-    const empty = !next || !(next.on || next.files.length || next.waits || next.forPerson || next.landing)
+    if (next?.waits) next.waitsAt = next.waits === was.waits ? was.waitsAt ?? was.at : now
+    const empty = !next || !(next.on || next.files.length || next.waits || next.landing)
     // one record: an older one under the other id would come back once this is cleared
     for (const id of ids) writeOwn(id, null)
     if (!empty) writeOwn(sessionId, next)
@@ -227,10 +226,10 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
   if (seen.mine) {
     const { landing: shows, files: changed } = seen.mine
     const none = landing && !shows && changed && !changed.list.length
-    return `${describe(seen.mine, seen, now)}${none ? '\nNot shown to the others as about to land: nothing this session changed is waiting to reach main.' : ''}${long}`
+    return `${describe(seen.mine, seen, now)}${none ? '\nNot shown to the others as about to land: nothing this session changed is waiting to reach main.' : ''}${long}${hint}`
   }
   const own = ownOf(ids)
-  return own ? `this session's own words: ${JSON.stringify(own)}${long}` : 'this session has written nothing on its line'
+  return `${own ? `this session's own words: ${JSON.stringify(own)}${long}` : 'this session has written nothing on its line'}${hint}`
 }
 
 const GOAL_USAGE = 'Usage: lcw goal open "<title>" | join <name> | leave [<name>] | say [<name>] "<line>" | strike <n> | speak | show [<name>] [--all]; in several goals, add --goal <name>'

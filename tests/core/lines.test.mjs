@@ -5,6 +5,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { git, makeRepo, tmp } from './helpers.mjs'
 import { sessionsLook } from '../../hooks/lcw-mod.mjs'
+import { asksFile } from '../../lib/key.mjs'
 import { lately, openLines as openLinesHere, repositoryOf, whoHolds, writeOwn } from '../../scripts/lib/lines.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
 
@@ -214,19 +215,31 @@ test('a spent budget reads only the end of a long transcript, and a later caller
   assert.equal(only().words, 'rework the whole parser')
 })
 
+/** The asks a session raised with no run, as lcw ask keeps them. */
+const asked = (id, ...asks) => write(asksFile(process.env.LCW_HOME, id), asks)
+const ask = (n, more) => ({ n, text: `Question ${n}?`, at: NOW - n * MIN, ...more })
+/** A line's record as an older version of LCW leaves it, saying the session waits on the person. */
+const olderWait = (id) => write(`${process.env.LCW_HOME}/lines/own/${id}.json`, { on: '', onAt: NOW, files: [], filesAt: NOW, waits: 'your go-ahead', forPerson: true, landing: false, at: NOW - 40 * MIN })
+
 test('what a session wrote about itself shows, and expires', () => {
   machine()
   const repo = makeRepo()
   session('s1', repo, { rows: [said(repo, 'ship the page', 20)] })
-  writeOwn('s1', { on: 'the landing page', waits: 'your go-ahead', forPerson: true, landing: true, at: NOW - 10 * MIN })
-  let line = only()
-  assert.deepEqual([line.state, line.asks, line.own.waits, line.own.on, line.landing], ['waits', null, 'your go-ahead', 'the landing page', true])
-
-  append(transcriptFile('s1'), [said(repo, 'go', 1)])
-  line = only()
-  assert.deepEqual([line.state, line.own.forPerson], ['idle', false])
+  writeOwn('s1', { on: 'the landing page', waits: 'your go-ahead', landing: true, at: NOW - 10 * MIN })
+  const line = only()
+  assert.deepEqual([line.state, line.asks, line.own.waits, line.own.on, line.landing], ['idle', null, 'your go-ahead', 'the landing page', true])
   assert.equal(only({ want: ['files'] }).landing, false, 'nothing of it is left to land')
   assert.equal(openLines({ now: NOW + 3 * 60 * MIN })[0].landing, false, 'two hours have passed')
+})
+
+test('what was asked before a /clear makes the session wait no more', () => {
+  machine()
+  const repo = makeRepo()
+  const pid = session('old', repo, { rows: [said(repo, 'fix it')] })
+  asked('old', ask(1))
+  assert.equal(only().state, 'waits')
+  session('new', repo, { pid, rows: [said(repo, 'something else')] })
+  assert.deepEqual([only().state, only().asks], ['idle', null])
 })
 
 test('a landing seen landed stays over when the session changes a file again', () => {
@@ -300,11 +313,11 @@ test('a menu the person opened does not make a session wait, unless something is
   assert.deepEqual([only().state, only().asks.text], ['waits', 'Which colour?'])
   append(transcriptFile('s1'), [result(repo, 't2')])
 
-  writeOwn('s1', { waits: 'your go-ahead', forPerson: true, at: NOW })
-  assert.deepEqual([only().state, only().own.waits, only().since], ['waits', 'your go-ahead', NOW])
-  writeOwn('s1', { waits: 'your go-ahead', forPerson: true, waitsAt: NOW - 5 * MIN, at: NOW })
-  assert.equal(only().since, NOW - 5 * MIN)
-  writeOwn('s1', null)
+  asked('s1', ask(1, { nowait: true }), ask(2))
+  assert.deepEqual([only().state, only().asks, only().since], ['waits', { kind: 'question', text: 'Question 2?', tool: null }, NOW - 2 * MIN])
+  asked('s1', ask(1, { nowait: true }))
+  assert.deepEqual([only().state, only().asks], ['idle', null], 'one that holds nothing makes nobody wait')
+  asked('s1')
 
   const runDir = `${root}/lcw/repos/r/runs/one`
   write(`${runDir}/state.json`, { driver: 's1', repoRoot: repo, stage: 'Build', status: 'running', tasks: [], asks: [{ n: 1, text: 'Which name?', at: NOW }] })
@@ -332,6 +345,19 @@ test('what an ended session wrote about itself is removed once it is a day old',
   }
   openLines({ now: NOW })
   assert.deepEqual(Object.keys(written).filter((id) => fs.existsSync(file(id))), ['live', 'fresh'])
+})
+
+test('an ask of a session that is closed waits a month for it to be opened again', () => {
+  machine()
+  session('live', makeRepo())
+  const file = (id) => `${process.env.LCW_HOME}/asks/${id}.json`
+  for (const [id, days] of [['closed', 3], ['old', 31]]) {
+    write(file(id), [{ n: 1, text: 'Which colour?', at: NOW }])
+    const then = new Date(NOW - days * 24 * 60 * MIN)
+    fs.utimesSync(file(id), then, then)
+  }
+  openLines({ now: NOW })
+  assert.deepEqual(['closed', 'old'].filter((id) => fs.existsSync(file(id))), ['closed'])
 })
 
 test('a session keeps the repository it started in wherever its shell has moved, and a worktree of it stays its checkout', () => {
@@ -546,7 +572,7 @@ test('each thing a session holds keeps it from being closed', () => {
     'a changed file': ({ tree }) => fs.writeFileSync(`${tree}/new.txt`, 'x\n'),
     'a wait it wrote': () => writeOwn('s1', { waits: 'the build', at: NOW - 40 * MIN }),
     'a file it is about to change': () => writeOwn('s1', { files: ['till.js'], at: NOW - 40 * MIN }),
-    'a question for the person': () => writeOwn('s1', { forPerson: true, at: NOW - MIN }),
+    'a question for the person that holds nothing': () => asked('s1', ask(1, { nowait: true })),
     'an agent at work': () => {
       const agents = transcriptFile('s1').replace('.jsonl', '/subagents')
       write(`${agents}/agent-a.meta.json`, {})
@@ -566,6 +592,12 @@ test('each thing a session holds keeps it from being closed', () => {
   closableSession()
   writeOwn('s1', { files: ['till.js'], at: NOW - 121 * MIN })
   assert.deepEqual([whole().close, whole().own.files], [true, []], 'files it named long ago, which a shell command may have changed')
+  closableSession()
+  olderWait('s1')
+  assert.equal(whole().close, false, 'its words still say it waits')
+  closableSession()
+  write(`${process.env.LCW_HOME}/lines/own/s1.json`, { on: '', files: [], waits: '', forPerson: true, at: NOW - 40 * MIN })
+  assert.deepEqual([whole().state, whole().close], ['idle', true], 'what an older version wrote of waiting on the person counts no more')
   closableSession({ status: 'shell' })
   assert.deepEqual([whole().close, whole().shells], [false, 1], 'a command still running')
 })

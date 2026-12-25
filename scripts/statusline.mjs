@@ -13,7 +13,8 @@ import { readMoney, recordSpend, dropSpend, setBilling } from './lib/money.mjs'
 import { settle, replied } from '../lib/billing.mjs'
 import { mergeUsage } from '../lib/usage.mjs'
 import { gitOf } from './lib/diff.mjs'
-import { waitingOnPerson } from './lib/session-record.mjs'
+import { goalsOf } from './lib/goals.mjs'
+import { teamTitle } from '../lib/sessions.mjs'
 import { workOf } from '../lib/banner.mjs'
 import { noteQuotaSession, readSessionQuota, sessionQuota, quotaUsage, sessionIdentity } from './lib/quota-session.mjs'
 import { readQuotaState } from './lib/quota-command.mjs'
@@ -67,6 +68,17 @@ export function mapInput(inp, now = Date.now(), markPercent = DEFAULT_MARK, also
     cwd,
     git,
   }
+}
+
+const goalsDir = () => `${home()}/goals`
+
+/** The team the session joined last, and whether it is the one that speaks to the person for it; null on none. */
+function teamOf(id) {
+  const me = sessionIdentity(id)
+  const since = (goal) => Date.parse(goal.members.find((m) => m.who.id === me).joinedAt) || 0
+  const goal = goalsOf({ id: me }).sort((a, b) => since(b) - since(a))[0]
+  const name = goal ? teamTitle(goal.title) : ''
+  return name ? { name, speaks: goal.speaker?.id === me } : null
 }
 
 /** Whether the run's mod is drawing it: its heartbeat is at most 15 seconds old at the moment drawn for. */
@@ -205,10 +217,7 @@ function readRecords(inp, now, gitFresh = undefined) {
     } catch {}
   }
   if (runTree && runBranch) input.branch = runBranch
-  try {
-    const waits = waitingOnPerson({ home: h, pids: ids.map((id) => readJson(sessionFile(h, id))?.claudePid).filter(Boolean) })
-    if (waits.length) input.waits = waits
-  } catch {}
+  try { input.team = ids.length ? teamOf(ids[0]) : null } catch {}
   // The git figures are kept for 15 seconds, and frames drawn ahead show them no longer than that.
   const gits = [mapped.git]
   try {
@@ -422,6 +431,8 @@ function watchedOf(f, inp, paid) {
   for (const [dir, there] of f.exists) lines.add(there ? `%${dir}` : `!${dir}`)
   // a new spend record of any session moves the week's spend
   if (paid) lines.add(fs.existsSync(spendDir(h)) ? spendDir(h) : `!${spendDir(h)}`)
+  // every write of a goal renames a file into this folder, so a join, a leave or a new speaker moves its time
+  lines.add(fs.existsSync(goalsDir()) ? goalsDir() : `!${goalsDir()}`)
   // a question is over once the conversation is written again
   const act = f.activity
   if (act?.state === 'needs' && !(f.transcriptAt > act.at + 3000) && typeof inp.transcript_path === 'string') lines.add(f.transcriptAt ? inp.transcript_path : `!${inp.transcript_path}`)

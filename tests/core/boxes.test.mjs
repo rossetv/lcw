@@ -554,6 +554,16 @@ test("a press on the box of asks that hold nothing answers its own ask, not the 
   assert.equal(pressPlan(bannerFor({ ...plain, dismissed: new Set(['answer:' + holds.key]) }), 'now', plain, CTX).fill, 2)
 })
 
+test("a press on the box of a session's own ask records it for the session and tells the session", () => {
+  const facts = { now: NOW, session: { id: 'conv-1', name: 'Ada', asks: [REMOTE] } }
+  const plan = press(facts, 'b')
+  assert.deepEqual(plan.steps.map((s) => s.argv.slice(2)), [['answer', '2', 'fork: push to your fork', '--pressed', '--own', '--session', 's1']])
+  assert.match(plan.prompt.text, /^LCW: the person answered ask 2, "Which remote\?", by pressing[^\n]*"fork: push to your fork"/)
+  assert.match(plan.promptFailed, /Type "[^"]*ask 2[^"]*fork: push to your fork[^"]*" and press Enter/)
+  assert.equal(plan.owe, undefined)
+  assert.deepEqual(press(facts, 'other'), { fill: 2, dismiss: true })
+})
+
 const twice = { now: NOW, run: runFact({ id: 'r1', name: 'export-csv', status: 'running', stage: 'Build' }), saidTwice: { id: 'P4', text: 'Stop building   questions.' } }
 
 test('Stop that work records it and sends the reply as the person; Carry on only records it', () => {

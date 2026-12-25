@@ -32,8 +32,8 @@ export interface StatusInput {
   money?: Money | null;
   /** Lines added and removed in the checkout; a column at the right edge when either is above 0. */
   diff?: { added: number; removed: number } | null;
-  /** The names of the other sessions that wait on the person ('' for one with none): said at the end of the first row. */
-  waits?: string[];
+  /** The team this session is on, named before the repo at the end of the first row where there is room; `speaks` puts a crown before it. */
+  team?: { name: string; speaks?: boolean } | null;
 }
 export interface RenderOpts { /** The clock, epoch ms; the failing spend command's age is counted to it. Defaults to the time now. */ now?: number; width?: number; theme?: ThemeName; frame?: boolean; tick?: number; /** Seconds: the card's slow pulse, used when there is no tick. */ beat?: number; maxRows?: number; /** Leave out the card's "say run up to ..." hint while a banner offers the same choice. */ hideMarkHint?: boolean }
 

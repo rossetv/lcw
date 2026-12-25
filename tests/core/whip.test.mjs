@@ -89,6 +89,9 @@ test('a session that is paused, waits on the person, is at its mark or was just 
   assert.match(nudge().out, /It is paused, so it reads this when it carries on/)
   assert.match(nudge({ to: '33333333' }).out, /waits on the person/)
   world()
+  write(`${home}/asks/${NOTES}.json`, [{ n: 1, text: 'Which?', at: NOON }])
+  assert.match(nudge({ to: '33333333' }).out, /waits on the person/, 'an ask it raised with no run')
+  world()
   lookAt(1)
   person(SHOP, 'use the smaller font', NOON + 14 * MIN)
   lookAt(15)
@@ -291,13 +294,14 @@ test('a session with no run that hangs in a turn wakes the Whip, and one that wa
   assert.equal(card(NOTES), 'waits on you')
 })
 
-test('a session with no run that says it waits on the person calls them, again for a later wait in the same words', () => {
+test('a session with no run and an ask open calls the person, again for a later ask in the same words', () => {
   world()
   write(`${claudeDir}/sessions/${processes[1].pid}.json`, { pid: processes[1].pid, sessionId: SHOP, name: 'Loose', cwd: '/', status: 'idle' })
   write(`${home}/sessions/${SHOP}.json`, { claudePid: processes[1].pid, billing: 'subscription' })
-  const line = (minute, forPerson = true) => write(`${home}/lines/own/${SHOP}.json`, { waits: forPerson ? 'your go-ahead' : '', forPerson, at: NOON + minute * MIN })
+  const asks = `${home}/asks/${SHOP}.json`
+  const ask = (minute) => write(asks, [{ n: 1, text: 'your go-ahead', at: NOON + minute * MIN }])
   const waiting = () => calls().filter((c) => /your go-ahead/.test(c)).length
-  line(1)
+  ask(1)
   lookAt(2, 32)
   assert.equal(waiting(), 1)
   assert.equal(readJson(nextFile(home)).card.sessions.find((s) => s.id === SHOP.slice(0, 8)).says, 'waits on you')
@@ -305,12 +309,13 @@ test('a session with no run that says it waits on the person calls them, again f
   lookAt(40)
   assert.equal(waiting(), 0, 'what they left is not said again')
   person(SHOP, 'go', NOON + 41 * MIN)
-  line(41, false)
+  fs.rmSync(asks)
   lookAt(42)
-  line(50)
+  ask(50)
   lookAt(51, 81)
   assert.equal(waiting(), 1)
   person(SHOP, 'go on', NOON + 82 * MIN)
+  fs.rmSync(asks)
   lookAt(83)
   assert.equal(waiting(), 0)
 })
