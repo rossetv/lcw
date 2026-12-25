@@ -260,6 +260,30 @@ test('a session with no run that hangs in a turn wakes the Whip, and one that wa
   assert.equal(card(NOTES), 'waits on you')
 })
 
+test('a session with no run that says it waits on the person calls them, again for a later wait in the same words', () => {
+  world()
+  write(`${claudeDir}/sessions/${processes[1].pid}.json`, { pid: processes[1].pid, sessionId: SHOP, name: 'Loose', cwd: '/', status: 'idle' })
+  write(`${home}/sessions/${SHOP}.json`, { claudePid: processes[1].pid, billing: 'subscription' })
+  const line = (minute, forPerson = true) => write(`${home}/lines/own/${SHOP}.json`, { waits: forPerson ? 'your go-ahead' : '', forPerson, at: NOON + minute * MIN })
+  const waiting = () => calls().filter((c) => /your go-ahead/.test(c)).length
+  line(1)
+  lookAt(2, 32)
+  assert.equal(waiting(), 1)
+  assert.equal(readJson(nextFile(home)).card.sessions.find((s) => s.id === SHOP.slice(0, 8)).says, 'waits on you')
+  run('answer', { args: [String(record().calls.find((c) => /your go-ahead/.test(c.text)).n), 'leave'], now: NOON + 33 * MIN })
+  lookAt(40)
+  assert.equal(waiting(), 0, 'what they left is not said again')
+  person(SHOP, 'go', NOON + 41 * MIN)
+  line(41, false)
+  lookAt(42)
+  line(50)
+  lookAt(51, 81)
+  assert.equal(waiting(), 1)
+  person(SHOP, 'go on', NOON + 82 * MIN)
+  lookAt(83)
+  assert.equal(waiting(), 0)
+})
+
 test('a private value committed in a public repository wakes the Whip within the minute, once', () => {
   const repo = world()
   git(repo, 'config', 'user.email', 't@t')

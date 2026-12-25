@@ -185,7 +185,7 @@ export function look({ sessionId, now, first = false }) {
     const watch = judged.hour.agents >= 3 && judged.hour.active >= 60 && judged.share >= 0.5 ? `agents waiting ${Math.round(judged.share * 100)}% of the time` : at.round >= 4 ? `review round ${at.round}` : ''
     card.push({
       id: s.id.slice(0, 8), name: s.name, stage: at.stage, tone: trouble ? 'bad' : watch ? 'watch' : 'ok',
-      says: trouble ? (at.asks.length || trouble.key?.startsWith('prompt:') ? 'waits on you' : judged.silent ? `silent for ${duration(now - was.wroteAt)}` : 'has stopped') : watch
+      says: trouble ? (at.asks.length || /^(prompt|ask):/.test(trouble.key) ? 'waits on you' : judged.silent ? `silent for ${duration(now - was.wroteAt)}` : 'has stopped') : watch
         || (!s.run && !at.agents ? (midTurn(s) ? 'at work' : 'nothing running') : '') || `${at.agents} agent${at.agents === 1 ? '' : 's'} at work${was.landedAt ? `, last finished ${duration(Math.max(0, now - was.landedAt))} ago` : ''}`,
     })
   }
