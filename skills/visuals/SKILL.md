@@ -8,6 +8,8 @@ user-invocable: false
 
 **A brainstorm, a prototype, a new look for a screen, or any design the human must approve:** read `showing.md` in this folder too. The first mock is small, two or three key screens in the usual case with one path to click, made from the product's own parts and shown as soon as it is drawn.
 
+**A mock, a prototype or a new look for a screen of the product:** read `screen.md` in this folder too, before you draw.
+
 ## Drawing a picture for a document
 
 One SVG file, shown as an image on GitHub: no script, nothing from outside the file, at most 830 wide, light and dark by `prefers-color-scheme`, the system's fonts, no text under 12px. A person must understand it at a glance, and it must be true.
@@ -44,14 +46,3 @@ finish(190, 'A scan is read')
 Draw steps two flows share once. A brainstorm's diagram takes this look, not this file. Draw every box as a `rect`, or the check misses its text. A picture that fails the check is shown to nobody. Only a document's own SVG goes in the repository, never its page or PNGs.
 
 **In a pull request** the actors lose their colours, because blue means one thing there: this change touched it. What the change adds is `mark: 'new'`, what it alters `mark: 'changed'`; everything else is grey. The stories' colours are grey too, blue only where they reach a change. These pictures may hold whole sentences and every state that matters, since the text beside them is short. A mock of a screen keeps the product's own colours.
-
-## A screen
-
-A mock, a prototype, or a new look for a screen of the product. A first look needs only the first three, at one size, and one look at your own render. Start an installed Chrome headless with `--disable-features=MacAppCodeSignClone`, or on macOS it leaves 1,300 files when it is ended from outside; `--disable-3d-apis` shows a page without WebGL.
-
-- **The product's own** colours, type and parts, taken from its latest code. Where it has none yet, choose a look that fits what the thing is for.
-- **Real content**: names, words and numbers that could be true, made up where they would be private.
-- **Plain things stay plain.** A form, a table or a setting gets its care in type, spacing and controls that answer at once.
-- **It holds** on a phone's width and a wide one, in light and dark, by keyboard, and for a reader who asked for less motion.
-- **Nobody gets a hole.** Where 3D or a canvas carries the picture, keep a still of it, or draw a plainer one, for a browser without WebGL, with every word readable.
-- **Look before they do.** Render it, zoom in, use it as they would, and mend what looks worst.
