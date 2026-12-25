@@ -11,11 +11,11 @@ Installing the plugin changes no setting by itself. LCW edits your user settings
 | `attribution.commit`, `attribution.pr` | Sets both to `""`: no AI attribution in commits or pull requests | By itself, and again later if you turn it back on. Also on "set up LCW" |
 | `statusLine` | Puts in its status rows | By itself only if you have none. On "set up LCW" always, and yours is saved. The **Put LCW's back** button does the same |
 | `tui` | Sets `"fullscreen"`, so its buttons can be clicked | By itself, once, only from the classic renderer and if you have chosen none. `/tui default` goes back |
-| `env` | Sets `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `"5"` (agents nested five deep) and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` to `"80"` (agents at once) | On "set up LCW", each only if unset. The **Raise them** (or **Raise it**) button also raises a lower figure of yours |
+| `env` | Sets two limits on agents: nested five deep, and 80 at once | On "set up LCW", each only if unset. The **Raise them** (or **Raise it**) button also raises a lower figure of yours |
 | `permissions.additionalDirectories` | Adds the full path of `~/.lcw`, so a run can write its records unattended | On "set up LCW" |
 | `advisorModel` | Removes the value an older LCW set, if you have not changed it | On "set up LCW" |
 
-By itself, LCW also leaves `statusLine` and `tui` alone where the project's own `.claude` settings set them. **Raise them** is offered in a session whose limits are lower than LCW's.
+By itself, LCW also leaves `statusLine` and `tui` alone where the project's own `.claude` settings set them. **Raise them** is offered in a session whose limits are lower than LCW's. The two limits are the variables `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (set to `"5"`) and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (set to `"80"`).
 
 Before it writes over the file, LCW copies it whole to `~/.lcw/backup/`. Anything secret in your settings is in the copies too, and LCW does not delete them.
 
