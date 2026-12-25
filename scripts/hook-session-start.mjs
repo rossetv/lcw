@@ -173,6 +173,7 @@ try {
     try { if (fs.existsSync(`${home()}/bin/statusline.mjs`)) copyStatusFiles(root, home()) } catch {}
   }
   try { sweepTemp(home()) } catch {}
+  const commandLine = lines.length
   lines.push(`LCW command line: ${cli} (add --session <id> only if CLAUDE_CODE_SESSION_ID is not set)`)
   const repo = repoVisibility(cwd)
   lines.push(
@@ -224,6 +225,7 @@ try {
     }
   }
   else lines.push(`This session has a usage mark, run or no run: ${mark}% of the week${mark === DEFAULT_MARK ? ' unless the user raises it' : ', as the user set it'}. At the mark LCW refuses to launch agents: stop and tell the user, and never raise the mark without their explicit words. For "run up to N%", run: ${cli} mark N. To finish regardless of the limit, run: ${cli} mark 100. It holds for this session only.`)
+  const setUp = lines.length
   lines.push(`If the user says "set up LCW": run node ${sh(`${root}/scripts/setup.mjs`)} install${why(' (it puts LCW\'s status rows and the no-AI-attribution settings in place, and lets the spend banner ask again)')} and say what was set. To uninstall it: run node ${sh(`${root}/scripts/setup.mjs`)} uninstall, say what it put back, then tell them to run /plugin uninstall lcw@lcw.`)
   if (hasDesign(cwd)) lines.push(DESIGN)
   if (!hasGit()) lines.push('git is not installed or not on the PATH. LCW runs need it: tell the user once, before anything else.')
@@ -272,7 +274,17 @@ try {
   } else {
     if (listRuns(runsDir(home(), repoKey(mainCheckout(cwd)))).length) lines.push(`This repository has past LCW runs: "lcw runs" lists them.`)
   }
-  if (!run) shorten([])
+  if (!run) {
+    shorten([])
+    // the plugin's path is of any length, so what still does not fit with the list cut as far as it goes gives way here
+    const excess = () => over([]) - Math.max(0, scopes.length - least - rest(command).length)
+    if (excess() > 0) {
+      // the path is said once, in the line that gives the command line, and `lcw` stands for it
+      for (const [i, line] of lines.entries()) if (i !== commandLine) lines[i] = line.replaceAll(`${cli} `, 'lcw ')
+      lines[commandLine] = lines[commandLine].replace(':', ', written `lcw` in what LCW says:')
+    }
+    if (excess() > 0) lines.splice(setUp, 1)
+  }
   if (scopes) lines.push(cut(scopes, over([]), command, least))
 } catch {}
 console.log(lines.join('\n'))

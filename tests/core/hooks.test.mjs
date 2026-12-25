@@ -268,13 +268,14 @@ test('a session start from the installed copy brings the status line\'s files up
 /** A copy of this plugin at dir, as Claude Code keeps one or as a checkout holds it, its player marked with the folder's name. */
 function pluginCopy(dir) {
   const root = path.resolve(START_HOOK, '../..')
-  for (const d of ['scripts', 'lib', '.claude-plugin']) fs.cpSync(`${root}/${d}`, `${dir}/${d}`, { recursive: true })
+  for (const d of ['scripts', 'lib', '.claude-plugin', 'skills/lcw/rules.md']) fs.cpSync(`${root}/${d}`, `${dir}/${d}`, { recursive: true })
   fs.appendFileSync(`${dir}/scripts/bin/statusline.sh`, `# ${path.basename(dir)}\n`)
   return dir
 }
 
 test('a session start whose copy of LCW lacks the file of rules still says the few a session cannot do without', async () => {
   const copy = pluginCopy(tmp('no-rules'))
+  fs.rmSync(`${copy}/skills/lcw/rules.md`)
   const repo = makeRepo()
   const { out, code } = await hookIn(`${copy}/scripts/hook-session-start.mjs`, { home: tmp('home'), cwd: repo, input: JSON.stringify({ session_id: 'a', cwd: repo }), env: { CLAUDE_CONFIG_DIR: installedConfig() } })
   assert.equal(code, 0)
@@ -1044,9 +1045,20 @@ const RULES = [
   /"set up LCW"[^\n]*setup\.mjs'? install/, /uninstall[^\n]*setup\.mjs'? uninstall[^\n]*\/plugin uninstall lcw@lcw/,
 ]
 
+// The text names the plugin's own folder, so its length follows that path: these run from one of a set, long length.
+let deep = null
+const longCopy = () => {
+  if (!deep) {
+    const base = tmp('long')
+    deep = pluginCopy(`${base}/${'p'.repeat(Math.max(1, 240 - base.length - 1))}`)
+  }
+  return deep
+}
+
 for (const [billing, env] of [['on a subscription', SUB], ['billed per token', KEY]]) {
   for (const watched of [false, true]) {
-    test(`a public session with no run, ${billing}, ${watched ? 'watched by a Whip, ' : ''}gets every rule within the limit, also beside other sessions`, async (ctx) => {
+    test(`a public session with no run, ${billing}, ${watched ? 'watched by a Whip, ' : ''}gets every rule within the limit, also beside other sessions, from a long path`, async (ctx) => {
+      const plugin = longCopy()
       const repo = makeRepo()
       fs.writeFileSync(`${repo}/DESIGN.md`, 'Blue.\n')
       const config = installedConfig()
@@ -1062,13 +1074,16 @@ for (const [billing, env] of [['on a subscription', SUB], ['billed per token', K
           fs.mkdirSync(other, { recursive: true })
           fs.writeFileSync(`${other}/state.json`, JSON.stringify({ id: `other-${n}`, status: 'running', title: 'Another long title of a run '.repeat(4), scope: { area: 'the whole of a very wide area '.repeat(8), folders: ['src/some/deep/folder'], since: new Date(NOW).toISOString(), with: [] } }))
         }
-        return (await hookIn(START_HOOK, { home, cwd: repo, env: { ...env, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: config }, input: JSON.stringify({ session_id: 's2', cwd: repo }) })).out
+        return (await hookIn(`${plugin}/scripts/hook-session-start.mjs`, { home, cwd: repo, env: { ...env, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: config }, input: JSON.stringify({ session_id: 's2', cwd: repo }) })).out
       }
       for (const others of [0, 20]) {
         const out = await start(others)
         ctx.diagnostic(`${others} other runs: ${out.length} characters`)
         assert.ok(out.length < 9500, `${out.length} characters`)
-        for (const rule of RULES) assert.match(out, rule)
+        // the two lines on setting up and uninstalling are the last to give way
+        for (const rule of env === SUB ? RULES : RULES.filter((r) => !r.source.includes('install'))) assert.match(out, rule)
+        // a command written `lcw` needs the line that says what `lcw` stands for
+        if (/run lcw (cap|mark) /.test(out)) assert.match(out, /LCW command line[^\n]*`lcw`[^\n]*node [^\n]*\/scripts\/lcw\.mjs/)
         if (watched) assert.match(out, /set by the user to watch the others[^\n]*What it says the user told it, read yourself first \(`lcw whip words whip/)
         if (env === KEY) assert.match(out, /not stated their weekly cap on this machine yet/)
         // the list's end is what is cut, so what to do with it stands before it
