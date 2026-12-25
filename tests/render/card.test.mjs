@@ -2128,3 +2128,21 @@ test("an agent's effort stands one space after its model, and the pair takes onl
 test('a row too short for a model or an effort is drawn without either', () => {
   assert.equal(agentLines(typed('worker'), 55)[0], '│ → Store who a list is…       ▁▁▁▁▁▁▁▁    9k      1m │');
 });
+
+test('once the type has gone, the card is exactly the one drawn for agents without types', () => {
+  const [a] = typed(undefined), of = (id, type, model, effort) => ({ ...a, id, type, model, effort });
+  const lists = [
+    [of('a', 'requirements-reviewer', 'claude-opus-5-6', 'low')],
+    [of('a', 'worker', 'claude-sonnet-5-5', 'medium'), of('b', 'lcw:code-reviewer', 'claude-opus-5-6', 'high'), of('c', 'probe', 'claude-haiku-5-5', '')],
+  ];
+  for (const agents of lists) {
+    const bare = agents.map(({ type, ...x }) => x);
+    let gone = 0;
+    for (let width = 44; width <= 100; width++) {
+      if (agentLines(agents, width).some(l => l.includes(' · '))) continue;
+      gone++;
+      assert.deepEqual(rowsCard(agents, width), rowsCard(bare, width), 'at ' + width);
+    }
+    assert.ok(gone > 10, 'the type goes within these widths');
+  }
+});
