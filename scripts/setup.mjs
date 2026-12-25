@@ -101,15 +101,21 @@ function otherWorking(sl) {
   return other && other !== lcw && isLcwStatusLine(command, other) && fs.existsSync(`${dir}/statusline.mjs`) ? dir : null
 }
 
-/**
- * Before a command older mods do not know as LCW's goes in the settings: their "replaced" box stays away while any
- * statusline notice is set. They read the notices and the settings together, so the settings wait a moment behind it.
- */
-function quietOlderMods() {
-  if (lines.node.includes(command)) return
+/** Records in the notices that LCW's rows were in place: only then can the box say they were replaced. Returns whether it wrote. */
+function recordRows() {
   const notices = readJson(noticesFile(lcw)) ?? {}
-  if (notices.statusline) return
+  if (notices.statusline) return false
   writeJson(noticesFile(lcw), { ...notices, statusline: STATUSLINE_MOVED })
+  return true
+}
+
+/**
+ * The record, before LCW's command goes in the settings. It also quiets older mods, whose "replaced" box stays away
+ * while any statusline notice is set: they read the notices and the settings together, so a command they do not know
+ * as LCW's waits a moment behind it.
+ */
+function recordRowsFirst() {
+  if (!recordRows() || lines.node.includes(command)) return
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300)
 }
 
@@ -126,7 +132,7 @@ function setStatusLine(s) {
   // rows two cells in and shows COLUMNS - 4 of them whole (seen in 2.1.327; the launcher tells the script how much
   // room it has).
   s.statusLine = { type: 'command', command, refreshInterval: 1, padding: 0 }
-  quietOlderMods()
+  recordRowsFirst()
   out(`set statusLine to: ${command}`)
 }
 
@@ -242,8 +248,10 @@ if (cmd === 'install') {
       // LCW's own older command, brought up to date without a word; the rest of the setting stays as it is
       copyStatusFiles(pluginRoot, lcw)
       s.statusLine = { ...s.statusLine, command }
-      quietOlderMods()
+      recordRowsFirst()
       moved = true
+    } else if (mine(s.statusLine)) {
+      recordRows() // rows set where no record was kept
     } else if (!s.statusLine && !keepsOwnStatusLine(notices) && !projectSets('statusLine')) {
       setStatusLine(s)
       said.push('LCW turned on its status rows. Say "uninstall LCW" to undo it.')

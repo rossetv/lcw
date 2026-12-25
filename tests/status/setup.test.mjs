@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { spawn } from 'node:child_process'
 import { tmp, installedConfig } from '../core/helpers.mjs'
+import { bannerFor } from '../../lib/banner.mjs'
 
 const ROOT = new URL('../..', import.meta.url).pathname.replace(/\/$/, '')
 const SETUP = `${ROOT}/scripts/setup.mjs`
@@ -201,6 +202,20 @@ describe('setup and the command it writes', { concurrency: true }, () => {
       assert.equal(r.out, '')
       assert.equal(fs.readFileSync(settings, 'utf8'), before)
       assert.ok(!fs.existsSync(home + '/bin/statusline.mjs'))
+    }
+  })
+
+  test('LCW\'s rows are recorded once setup sets them or auto finds them in place, so the box that says they were replaced comes only then', async () => {
+    const theirs = { type: 'command', command: 'my-line' }, attribution = { commit: '', pr: '' }
+    const boxed = (home) => bannerFor({ now: 1, notices: fs.existsSync(home + '/notices.json') ? notices(home) : {}, statusLine: { command: theirs.command, mine: false } })?.kind
+    for (const [line, cmd, box] of [[theirs, 'auto'], [undefined, 'auto', 'statusline'], [lcwLine, 'auto', 'statusline'], [theirs, 'statusline', 'statusline'], [theirs, 'install', 'statusline']]) {
+      const home = tmp('home'), settings = tmp('s') + '/settings.json', label = `${cmd} over ${line ? line.command ?? 'LCW' : 'none'}`
+      fs.writeFileSync(settings, JSON.stringify({ statusLine: typeof line === 'function' ? line(home) : line, attribution }))
+      const r = await setup(home, settings, cmd)
+      assert.equal(r.code, 0, r.err)
+      assert.equal(boxed(home), box, label)
+      await setup(home, settings, 'uninstall')
+      assert.equal(boxed(home), undefined, `${label}, then uninstalled`)
     }
   })
 
@@ -541,14 +556,14 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     assert.ok(!fs.existsSync(a + '/frames'))
   })
 
-  test('on Windows setup writes the node command, and no notice', async () => {
+  test('on Windows setup writes the node command, and records it', async () => {
     const home = tmp('home'), settings = tmp('s') + '/settings.json'
     const win = tmp('win') + '/win.mjs'
     fs.writeFileSync(win, "Object.defineProperty(process, 'platform', { value: 'win32' })\n")
     const r = await exec('node', ['--import', win, SETUP, 'install', '--settings', settings], { env: { ...env0, LCW_HOME: home, CLAUDE_CONFIG_DIR: INSTALLED } })
     assert.equal(r.status, 0, r.stderr)
     assert.deepEqual(read(settings).statusLine, oldLine(home))
-    assert.ok(!fs.existsSync(home + '/notices.json'))
+    assert.deepEqual(notices(home), { statusline: 'moved' })
     const auto = await exec('node', ['--import', win, SETUP, 'auto', '--settings', settings], { env: { ...env0, LCW_HOME: home, CLAUDE_CONFIG_DIR: INSTALLED } })
     assert.equal(auto.stdout, '')
     assert.deepEqual(read(settings).statusLine, oldLine(home), 'auto leaves the node command as it is')

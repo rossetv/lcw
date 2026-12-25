@@ -41,7 +41,7 @@ test('the agent limits box shows while the session runs with too few agents and 
   assert.equal(kindOf({ ...low, limits: {} }), null, 'limits that could not be read ask nothing')
   assert.equal(kindOf({ ...low, notices: { limits: 'never' } }), null)
   assert.equal(kindOf({ ...low, dismissed: new Set(['limits:20:3']) }), null)
-  assert.deepEqual(chain({ ...low, statusLine: { command: 'ccstatusline', mine: false } }), ['statusline', 'limits'])
+  assert.deepEqual(chain({ ...low, notices: { statusline: 'moved' }, statusLine: { command: 'ccstatusline', mine: false } }), ['statusline', 'limits'])
 })
 const textOf = (b) => [b.title, ...b.bullets, ...b.lines, ...b.options.map((o) => o[1])].join('\n')
 const ids = (b) => b.options.map((o) => o[0])
@@ -71,9 +71,9 @@ test("Not now lasts the session and Don't ask again the machine", () => {
 
 test('the most urgent box shows first, and the next one when it goes', () => {
   const run = { ...S.D1.run, asks: [{ n: 1, text: 'q', waiting: 1 }] }
-  const withRun = { ...S.D1, ...S.E, capSet: false, run, billing: 'payg', update: { running: '0.1.1', updated: { to: '0.1.4' } }, cleanup: S.N.cleanup, statusLine: S.M.statusLine }
+  const withRun = { ...S.D1, ...S.E, capSet: false, run, billing: 'payg', update: { running: '0.1.1', updated: { to: '0.1.4' } }, cleanup: S.N.cleanup, notices: S.M.notices, statusLine: S.M.statusLine }
   assert.deepEqual(chain(withRun), ['answer', 'mark', 'spendfail', 'restart', 'cleanup', 'statusline', 'cap'])
-  const noRun = { ...S.K, ...S.E, ...S.F, ...S.A1, billing: 'payg', capSet: false, cleanup: S.N.cleanup, statusLine: S.M.statusLine }
+  const noRun = { ...S.K, ...S.E, ...S.F, ...S.A1, billing: 'payg', capSet: false, cleanup: S.N.cleanup, notices: S.M.notices, statusLine: S.M.statusLine }
   assert.deepEqual(chain(noRun), ['mark', 'spendfail', 'unfinished', 'update', 'cleanup', 'statusline', 'cap'])
   const running = { ...S.L, ...S.B, update: { ...S.B.update, available: S.A1.update.available }, cleanup: S.N.cleanup }
   assert.deepEqual(chain(running), ['awake', 'whatsnew', 'cleanup'])
@@ -118,7 +118,8 @@ test('a box shows only where its conditions hold', () => {
   assert.equal(kindOf({ ...has, ...S.M }), 'statusline')
   no_({ ...S.M, statusLine: { command: 'ccstatusline', mine: true } }, 'LCW already has it')
   no_({ ...S.M, notices: { statusline: 'keep' } }, 'Keep mine')
-  no_({ ...S.M, notices: { auto: 'off' } }, 'automatic status rows are off')
+  no_({ ...S.M, notices: {} }, "a line of the person's own, with no record that LCW's rows were ever there")
+  no_({ ...S.M, notices: { ...S.M.notices, auto: 'off' } }, 'automatic status rows are off')
   no_({ ...has, statusLine: null }, 'no status line at all')
 
   assert.equal(kindOf({ ...S.E }), 'spendfail')
