@@ -95,7 +95,9 @@ A finding that a wave writes into findings.md after the sorting is sorted before
 
 ## Ending the sweep
 
-The sweep ends as the charter's stop line says, by default when a hunt finds nothing to fix and no wave is left to build. A stop line that counts fixes counts what `lcw status` shows as `fixed`. **A partly fixed item is not counted as a fix**, so the sweep goes on to find another. It ends short of the count only when a round finds nothing more, and you say why. At an earlier end that the charter names, or when the person stops the sweep, no queued wave starts.
+The sweep ends as the charter's stop line says, by default when a hunt finds nothing to fix and no wave is left to build. A stop line that counts fixes counts what `lcw status` shows as `fixed`. **A partly fixed item is not counted as a fix**, so the sweep goes on to find another. It ends short of the count only when a round finds nothing more, and you say why. At an earlier end that the charter names, no queued wave starts.
+
+**When the person stops the sweep**, follow `when/stopped.md`, and `sweep/end.md` where there is one pull request at the end, in place of the steps below.
 
 1. Take every open wave through its Ship. One held because its push waits for the person's answer is recorded with no pull request, `lcw wave shipped --wave <n>`, and stays unpushed.
 2. Settle the pull requests as the file for your way says: `sweep/merged.md`, `sweep/stacked.md` or `sweep/end.md`. Just before its `lcw finish`, run `lcw status` and `lcw question` and keep what they print, since the session is no longer bound to the run afterwards.
