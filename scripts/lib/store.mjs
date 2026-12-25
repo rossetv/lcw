@@ -3,6 +3,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { sessionFile } from '../../lib/key.mjs'
 import { isClaude } from '../../lib/claude.mjs'
+import { isoLocal } from '../../lib/format.mjs'
 
 export const home = () => process.env.LCW_HOME || `${process.env.HOME}/.lcw`
 
@@ -192,5 +193,5 @@ export function saveState(paths, state) {
 }
 
 export function appendLedger(paths, text) {
-  fs.appendFileSync(paths.ledger, `- ${new Date().toISOString()} ${text}\n`)
+  fs.appendFileSync(paths.ledger, `- ${isoLocal(Date.now())} ${text}\n`)
 }

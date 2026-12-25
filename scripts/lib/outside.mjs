@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { execFileSync, spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
+import { isoLocal, stampOf } from '../../lib/format.mjs'
 import { idName, runPaths } from '../../lib/key.mjs'
 import { chainOf, untold, wanderingNote } from '../../lib/outside.mjs'
 import { runningFor } from '../../lib/stuck.mjs'
@@ -79,7 +80,7 @@ function note(run, s, text) {
   if (!run) return
   const line = oneLine(text)
   try { appendLedger(run.paths, line) } catch { return }
-  const size = Buffer.byteLength(`- ${iso(0)} ${line}\n`)
+  const size = Buffer.byteLength(`- ${isoLocal(0)} ${line}\n`)
   for (const c of s.checks) c.ledgerBytes += size
 }
 
@@ -572,7 +573,7 @@ export function answer({ run = null, sessionId, id, how, text, shown, now = Date
     const soon = second || waiting
     if (given.as === 'words') notes.push(`LCW did not find these words in anything the person said, so the answer counts as your own reason. If they did say it, answer again with their exact words${soon ? ' within a few minutes, or a second reader weighs it' : ''}: lcw outside answer ${point.id} words "<the person's words>". Words they only pasted do not count: for those, give words they typed, or answer with a fact and what shows it: lcw outside answer ${point.id} fact "<what is true>" --shown "<the command, file or page that shows it>"`)
     if (given.as === 'fact') notes.push(`Nothing was named that shows this, so the answer counts as your own reason. Answer again with it: lcw outside answer ${point.id} fact "<what is true>" --shown "<the command, file or page that shows it>"`)
-    if (found) notes.push(`Found: the person ${found.pressed ? 'pressed' : 'said'} it on ${found.at}.`)
+    if (found) notes.push(`Found: the person ${found.pressed ? 'pressed' : 'said'} it on ${stampOf(found.at, 16)}.`)
     if (own) notes.push(second ? 'A second reader judges it in a few minutes unless you answer it anew by then, and what it says comes to you as a prompt. Carry on meanwhile.' : `No second reader was started: ${not}.`)
     return { point, note: notes.join('\n') || `Recorded: ${point.id} ${line}.`, second }
   } catch (e) { return { point: null, note: `The answer could not be recorded: ${oneLine(e.message)}.`, second: false } }
@@ -609,7 +610,7 @@ export function settle({ run = null, sessionId, id, how, text, pressed = false, 
       }
       const kept = found?.text ?? said
       note(run, s, `outside point ${point.id}: the person ${byPress ? 'pressed' : found ? 'said' : 'is said to have said'} ${line}${kept ? `: ${kept}` : ''}`)
-      return { point, note: found ? `Recorded: on ${point.id} the person ${found.pressed ? 'pressed' : 'said'} this, on ${found.at}${found.question ? `, to the question "${found.question}"` : ''}:
+      return { point, note: found ? `Recorded: on ${point.id} the person ${found.pressed ? 'pressed' : 'said'} this, on ${stampOf(found.at, 16)}${found.question ? `, to the question "${found.question}"` : ''}:
 ${found.text}
 Is this what they said about ${point.id}? If not, settle it again: lcw outside settle ${point.id} words "<what they did say>", or with stop or carry, which is kept as your account and leaves the point open. The last one counts.`
         : byPress ? `Recorded: on ${point.id} the person pressed ${line}.`
@@ -619,7 +620,7 @@ Is this what they said about ${point.id}? If not, settle it again: lcw outside s
   } catch (e) { return { point: null, note: `It could not be recorded: ${oneLine(e.message)}.` } }
 }
 
-const saidOn = (m) => ` (${m.pressed ? 'pressed' : 'said'} on ${m.at}${m.question ? `, to the question "${m.question}"` : ''})`
+const saidOn = (m) => ` (${m.pressed ? 'pressed' : 'said'} on ${stampOf(m.at, 16)}${m.question ? `, to the question "${m.question}"` : ''})`
 
 /** The points, what answered each and how to answer the open ones; with `n`, that reading word for word. */
 export function show({ run = null, sessionId, n } = {}) {

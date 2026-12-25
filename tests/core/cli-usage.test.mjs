@@ -56,6 +56,12 @@ test('the share of the week carries over a weekly reset', async () => {
   assert.equal(t.state().totals.sharePercent, 50)
 })
 
+test('usage says in local time when the week resets', async () => {
+  const home = tmp('home')
+  usageAt(home, 42, '2026-06-12T09:00:00.000Z')
+  assert.match((await at(['usage'], { home, cwd: tmp('x') })).out, /\nresets: 2026-06-12 10:00:00 \+01:00\n/)
+})
+
 test('mark and gate, usage with and without a run', async () => {
   const t = await begin()
   const future = new Date(Date.now() + 86400000).toISOString()

@@ -1,5 +1,6 @@
 import path from 'node:path'
 import { isOpenWave } from '../../lib/banner.mjs'
+import { stampOf } from '../../lib/format.mjs'
 import { repoKey, runsDir, sessionFile } from '../../lib/key.mjs'
 import { listRuns } from './runs.mjs'
 import { sessionRecord } from './session-record.mjs'
@@ -74,7 +75,7 @@ export function areaSaid(scope, mine) {
   const { area, folders, since, with: agreed } = scope
   return [
     `${quoted(area, 120)}${strings(folders).length ? ` (folders ${quoted(strings(folders).join(', '), 80).slice(1, -1)})` : ''}`,
-    typeof since === 'string' && `since ${since.slice(0, 16).replace('T', ' ')} UTC`,
+    typeof since === 'string' && `since ${stampOf(since, 16)}`,
     strings(agreed).length && `agreed with ${strings(agreed).map((id) => (id === mine ? 'yours' : id)).join(', ')}`,
   ].filter(Boolean).join(', ')
 }

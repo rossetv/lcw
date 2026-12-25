@@ -25,7 +25,7 @@ import { moneyFrom, runSpend, markUsdOf, machineSpend, readingOf, SPEND_COMMAND_
 import { runCommand, readSetting, writeSetting, clearSetting, readReading, recordResult, claimWindow } from './lib/spend-command.mjs'
 import { configureQuota, disableQuota, readQuotaState } from './lib/quota-command.mjs'
 import { QUOTA_SOURCE_ID, evaluateQuota, quotaOff } from '../lib/quota.mjs'
-import { dollars, ageText } from '../lib/format.mjs'
+import { dollars, ageText, stampOf } from '../lib/format.mjs'
 import { isOpenWave } from '../lib/banner.mjs'
 import { noteQuotaSession, readSessionQuota, quotaUsage, quotaLine, sessionBilling, sessionIdentity } from './lib/quota-session.mjs'
 
@@ -182,7 +182,7 @@ function approvedElsewhere(run) {
   const { later, ...words } = found
   const said = { ...words, text: around(found.text, quote) }
   const where = `${said.pressed ? 'pressed' : 'typed'} in another session`
-  const shown = [`${said.at.slice(0, 16).replace('T', ' ')} UTC, ${where}:`,
+  const shown = [`${stampOf(said.at, 16)}, ${where}:`,
     ...said.text.split('\n').map((line) => `  > ${line}`),
     ...(said.question ? [`  to the question: ${quoted(said.question, Infinity)}`] : []),
     ...(later ? [`After it they typed or pressed ${later} more there, not shown here: one of them may take this back or change it, so if in doubt ask them (lcw approval).`] : []),
@@ -194,7 +194,7 @@ function approvedElsewhere(run) {
   }
   const part = around(said.text, quote, 1000)
   const cut = part !== found.text || (said.question?.length ?? 0) > 600
-  change(run, `approved by the person's own words of ${said.at.slice(0, 10)}, ${where}: ${quoted(part, Infinity)}${said.question ? `, to the question ${quoted(said.question, 600)}` : ''}${cut ? ' (shortened)' : ''}, for: ${quoted(share, Infinity)}`, (s) => {
+  change(run, `approved by the person's own words of ${stampOf(said.at, 10)}, ${where}: ${quoted(part, Infinity)}${said.question ? `, to the question ${quoted(said.question, 600)}` : ''}${cut ? ' (shortened)' : ''}, for: ${quoted(share, Infinity)}`, (s) => {
     s.approval = null
     s.approved = { at: new Date(now()).toISOString(), for: share, said }
     if (s.sweep) s.sweep.approvedAt = now()
@@ -1200,7 +1200,7 @@ const commands = {
       const view = evaluateQuota({ sourceId: QUOTA_SOURCE_ID, endpoint: state.endpoint }, state, now(), sessionMark(sessionId))
       const label = `External quota for ${state.endpoint ?? 'an unset endpoint'}`
       return out(view.status === 'ok'
-        ? `${label}: ${view.percentUsed}% used; resets ${view.resetsAt}${view.blocked ? '; provider blocked' : ''}.`
+        ? `${label}: ${view.percentUsed}% used; resets ${stampOf(view.resetsAt)}${view.blocked ? '; provider blocked' : ''}.`
         : `${label}: ${view.status} (${view.code}); new work held.`)
     }
     if (rest.length < 2 || rest[0] === 'off') fail('Usage: lcw quota-command <endpoint> <command line>, quota-command, or quota-command off.')
@@ -1218,7 +1218,7 @@ const commands = {
     const quota = readSessionQuota(driver, at, mark)
     if (quota) {
       const on = run ? applyGate(run.paths, run.state, null, at) : quota.hold
-      return out(quotaLine(quota), `resets: ${quota.resetsAt ?? 'unknown'}`, `mark: ${mark}%`, on ? 'new work held' : 'ok')
+      return out(quotaLine(quota), `resets: ${stampOf(quota.resetsAt ?? 'unknown')}`, `mark: ${mark}%`, on ? 'new work held' : 'ok')
     }
     const view = driver ? readMoney({ sessionId: driver, now: at }) : machineMoney(at)
     if (view) {
@@ -1249,7 +1249,7 @@ const commands = {
         markLine)
     }
     const w = usage?.sevenDay
-    const lines = [weekLine(usage), `resets: ${w?.resetsAt ?? 'unknown'}`]
+    const lines = [weekLine(usage), `resets: ${stampOf(w?.resetsAt ?? 'unknown')}`]
     if (run) {
       const on = applyGate(run.paths, run.state, usage, at)
       lines.push(`mark: ${driverMark(run.state)}%`)

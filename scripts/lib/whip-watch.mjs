@@ -6,7 +6,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { activityFile } from '../../lib/key.mjs'
 import { isOpenWave } from '../../lib/banner.mjs'
-import { clip, duration } from '../../lib/format.mjs'
+import { clip, duration, stampOf } from '../../lib/format.mjs'
 import { saidTwice } from '../../lib/outside.mjs'
 import { holding } from '../../lib/stuck.mjs'
 import { asksOf, waitsOn } from './asks.mjs'
@@ -358,7 +358,7 @@ function readCommand(was, command, cwd, { isOpen, values, trips, now }) {
 
 /** A ledger line's part in the look: a task done, something landed, a review round, or an answer of the person's. */
 export function readLedger(was, line) {
-  const [, stamp, text] = /^- (\S+Z) (.*)$/.exec(line) ?? []
+  const [, stamp, text] = /^- (\S+(?:Z|[+-]\d\d:\d\d)) (.*)$/.exec(line) ?? []
   if (!text) return
   const at = Date.parse(stamp)
   const landed = () => { was.landedAt = Math.max(was.landedAt ?? 0, at) }
@@ -531,7 +531,7 @@ function twiceSaid(s) {
     const point = saidTwice(record)
     if (!point) return null
     const a = point.answer ?? list(record.points).find((p) => p?.id === point.again)?.answer
-    const shown = a?.found ? `the person's words of ${a.found.at.slice(0, 10)}, ${theirs(a.found.text)}` : a?.shown ? quoted(a.shown, 200) : 'nothing'
+    const shown = a?.found ? `the person's words of ${stampOf(a.found.at, 10)}, ${theirs(a.found.text)}` : a?.shown ? quoted(a.shown, 200) : 'nothing'
     return { first: point.first, ids: point.ids, text: `an outside reader made a point again (${point.id}, after ${point.again}), and the person has not settled it: ${quoted(point.text, 500)}. ${answered(a)}. Shown by: ${shown}. The readings: lcw outside show --session ${s.id.slice(0, 8)}` }
   } catch { return null }
 }

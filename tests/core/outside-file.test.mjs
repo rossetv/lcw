@@ -5,8 +5,10 @@ import { execFileSync } from 'node:child_process'
 import { tmp, makeRepo } from './helpers.mjs'
 import { repoKey, runPaths } from '../../lib/key.mjs'
 import { buildFile, findWords, latestWords, openPieces, scrub } from '../../scripts/lib/outside-file.mjs'
+import { appendLedger } from '../../scripts/lib/store.mjs'
 import { saidIn } from '../../scripts/lib/transcript.mjs'
 
+process.env.TZ = 'Etc/GMT-3' // three hours ahead of UTC, so a UTC time shown anywhere is seen
 const NOW = Date.parse('2026-03-10T12:00:00Z')
 const iso = (hoursAgo) => new Date(NOW - hoursAgo * 3600_000).toISOString()
 
@@ -238,7 +240,7 @@ test('open pieces are listed longest first with failures and rounds, and a shipp
   assert.doesNotMatch(text, /sew bigger/)
   assert.match(text, /the builder's record of an answer: "the big one" to: Which size\?/)
   assert.match(text, /Still open:\n- since [\d:T-]+: Which colour\?/)
-  assert.match(text, /This run finished at 2026-03-10T11:30/)
+  assert.match(text, /This run finished at 2026-03-10T14:30/)
 })
 
 test('the commands that recur in the agents\' prompts are listed, without their reasons', () => {
@@ -512,7 +514,7 @@ test('a session with no run is told by its commits and files, never by what it s
   transcript('driver', [typed(3, 'tidy the shop'), call('c1', 'Bash', { command: 'git commit -m "x"' }), call('e1', 'Edit', { file_path: `${repo}/shelf.js` }),
     { type: 'user', timestamp: iso(1), message: { content: [{ type: 'tool_result', tool_use_id: 'c1', content: '[main 1234abc] fix: straighten the shelf\n 1 file changed' }] } }])
   const { text } = build(repo, null)
-  assert.match(text, /From 2026-03-10T09:00 to 2026-03-10T11:00, 2\.0 h/)
+  assert.match(text, /From 2026-03-10T12:00 to 2026-03-10T14:00, 2\.0 h/)
   assert.match(text, /- fix: straighten the shelf/)
   assert.match(text, /- shelf\.js/)
   assert.doesNotMatch(text, /splendidly/)
@@ -579,6 +581,15 @@ test('a task set running again and a fix added again are open work once more, a 
   assert.match(build(repo, wave).text, /- open for 9\.0 h: Bigger kites\. Still being done: sew bigger\n/)
   const run = makeRun(world().repo, {}, [entry(9, 'task T1 added: sew'), entry(9, 'task T1: running'), entry(8, 'task T1: done'), entry(2, 'task T1: running')])
   assert.deepEqual(openPieces(run, NOW).map((p) => p.since), [Date.parse(iso(2))])
+})
+
+test('a ledger begun with UTC stamps is read on through the local ones written now', () => {
+  const run = makeRun(world().repo, {}, [entry(9, 'task T1 added: sew'), ''])
+  const before = Date.now()
+  appendLedger(run.paths, 'task T1: running')
+  const [piece] = openPieces(run, Date.now())
+  assert.equal(piece?.title, 'sew')
+  assert.ok(piece.since >= before && piece.since <= Date.now(), String(piece.since - before))
 })
 
 test('the files of a session\'s commits are listed, though the shell changed them', () => {
