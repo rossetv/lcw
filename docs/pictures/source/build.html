@@ -99,7 +99,7 @@
   node(fix, { icon: 'hammer', color: 'purple', title: 'Fixed', text: 'What falls short is put right, and each fix goes back to the reviewer who raised it.' })
   const fixes = looks.map(([x, y, w, h]) => { const path = [[x + w, y + h / 2], [fix[0], y + h / 2]]; arrow(path, { both: true }); return path })
   const old = [616, REVIEW + 24, R - 616, 200]
-  node(old, { icon: 'question', color: 'blue', title: 'Broken before?', text: 'A defect that was there before your change is reported and left. You say whether to fix it.', dash: true })
+  node(old, { icon: 'question', color: 'blue', title: 'Broken before?', text: 'A defect that was there before your change is reported and left: you say whether to fix it. One that stops your change from working is fixed.', dash: true })
   arrow([[L + 552, REVIEW + 124], [616, REVIEW + 124]], { dash: true })
 
   // The question across the path, and its two answers.

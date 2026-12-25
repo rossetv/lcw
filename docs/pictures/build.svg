@@ -183,12 +183,15 @@
 <rect x="616.5" y="906.5" width="189" height="199" rx="10" class="card dash"/>
 <rect x="628" y="991" width="30" height="30" rx="8.4" class="solid-blue"/>
 <g transform="translate(633.4 996.4) scale(0.8)" class="icon s-white"><path d="M8.6 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.6 1.2-1.6 2.5M12 18.4h.01"/></g>
-<text x="668" y="969.3" textLength="96" class="f-bold c-ink">Broken before?</text>
-<text x="668" y="985.8" textLength="99" class="f-small c-quiet">A defect that was</text>
-<text x="668" y="1002.3" textLength="97.9" class="f-small c-quiet">there before your</text>
-<text x="668" y="1018.8" textLength="106.4" class="f-small c-quiet">change is reported</text>
-<text x="668" y="1035.3" textLength="93.4" class="f-small c-quiet">and left. You say</text>
-<text x="668" y="1051.8" textLength="92" class="f-small c-quiet">whether to fix it.</text>
+<text x="668" y="944.5" textLength="96" class="f-bold c-ink">Broken before?</text>
+<text x="668" y="961" textLength="99" class="f-small c-quiet">A defect that was</text>
+<text x="668" y="977.5" textLength="97.9" class="f-small c-quiet">there before your</text>
+<text x="668" y="994" textLength="106.4" class="f-small c-quiet">change is reported</text>
+<text x="668" y="1010.5" textLength="92.8" class="f-small c-quiet">and left: you say</text>
+<text x="668" y="1027" textLength="92" class="f-small c-quiet">whether to fix it.</text>
+<text x="668" y="1043.5" textLength="111.8" class="f-small c-quiet">One that stops your</text>
+<text x="668" y="1060" textLength="71.2" class="f-small c-quiet">change from</text>
+<text x="668" y="1076.5" textLength="91.6" class="f-small c-quiet">working is fixed.</text>
 <path d="M576 1006L616 1006" class="line dash"/>
 <path d="M611.2 1002.4L616 1006L611.2 1009.6" class="line"/>
 <path d="M330 1120L330 1152" class="line"/>
