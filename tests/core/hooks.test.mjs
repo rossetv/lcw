@@ -151,7 +151,10 @@ test('every session start, and one whose input cannot be read, names the skills 
     assert.match(out, /typed or pressed[\s\S]*lcw whip words <session>[\s\S]*do not ask again/, input)
     assert.match(out, /An agent of yours writes only to a name you give it/, input)
     assert.match(out, /"Colleagues" in the lcw:lcw skill/, input)
-    assert.match(out, /human name[\s\S]*"Luke here"[\s\S]*call others by theirs/, input)
+    assert.match(out, /human name[\s\S]*call others by theirs, to the user too/, input)
+    // a session carrying on after a compaction has said its name
+    if (input.includes('"compact"')) assert.doesNotMatch(out, /say yours|"Luke here"/, input)
+    else assert.match(out, /say yours once \("Luke here"\) and call others by theirs/, input)
     assert.match(out, /how sure you are[\s\S]*never a private label/, input)
     assert.doesNotMatch(out, /One message|Answer one only|do not write to other sessions/, input)
   }
@@ -340,7 +343,9 @@ test('the installed version\'s start moves the pointer and the status line\'s fi
     said[source] = r.out
     assert.deepEqual(pointerAndFiles(home), before, String(source))
   }
-  for (const source of ['clear', 'startup', 'resume', undefined]) assert.equal(said[source], said.compact, 'what the hook prints does not depend on the source')
+  // a session that carries on after a compaction has said its name: that one phrase is all the source changes
+  assert.match(said.startup, /say yours once/)
+  for (const source of ['clear', 'startup', 'resume', undefined]) assert.equal(said[source].replace('say yours once ("Luke here") and ', ''), said.compact, 'what the hook prints depends on the source in nothing else')
 })
 
 test('with no install record a cached version that starts or resumes moves the pointer and the files, as an input with no source does; one that clears or compacts does not', async () => {
