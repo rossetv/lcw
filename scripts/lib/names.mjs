@@ -4,9 +4,9 @@ import os from 'node:os'
 import path from 'node:path'
 import { sessionFile } from '../../lib/key.mjs'
 import { listRuns } from './runs.mjs'
-import { sessionRecord } from './session-record.mjs'
+import { attended, sessionRecord } from './session-record.mjs'
 import { claudeStarts, processes } from './share.mjs'
-import { home, readJson, writeJson } from './store.mjs'
+import { home, mainCheckout, readJson, writeJson } from './store.mjs'
 import { liveWhip } from './whip.mjs'
 
 // short, from many places, and no two that sound alike
@@ -118,6 +118,21 @@ export function nameSession({ run, root, sessionId, keep, random = Math.random }
       tell(title, 'this session is now called')
       return title
     })
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * The title for a session at its first prompt, or '' when it has had one, nobody sits at it, or it is bound to a run:
+ * the mod names that one with `lcw name`, which writes the title to the run too, and any session this misses.
+ */
+export function firstName({ sessionId, cwd }) {
+  try {
+    const session = readJson(sessionFile(home(), sessionId))
+    if (!session?.claudePid || session.runDir || session.givenNames?.length) return ''
+    if (!attended(readJson(`${claudeRecords()}/${session.claudePid}.json`))) return ''
+    return nameSession({ run: null, root: mainCheckout(cwd), sessionId })
   } catch {
     return ''
   }

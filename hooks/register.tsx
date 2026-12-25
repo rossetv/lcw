@@ -1747,7 +1747,7 @@ async function nameSelf($: EngineInterface) {
     if (n.done) return
   }
   n.tries++
-  n.retryAt = await $.clock.now() + AGAIN_MS
+  n.retryAt = await $.clock.now() + NAME_AGAIN_MS
 }
 
 // The Whip's pass, in the one session the person made the Whip. The look runs in a process and calls no model; Claude is
@@ -1823,7 +1823,7 @@ const SAVE_MS = 30000
 const STUCK_MS = 60000
 // How long after a check was asked for, or a look at stuck work changed nothing, it is asked for again.
 const AGAIN_MS = 20 * 60000
-const NAME_MS = 30000
+const NAME_MS = 30000, NAME_AGAIN_MS = 60000
 const OUT_CHECK_MS = 30000, OUT_STUCK_MS = 120000, OUT_HANDED_MS = 30000
 
 const outsideFile = (runDir: string, name: string) => `${runDir}/outside/${name}`

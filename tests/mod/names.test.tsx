@@ -140,31 +140,23 @@ test('a session nobody sits at takes no name', async ($, on) => {
   expect(e.did.asked).toBe(0)
 })
 
-// One advance takes only so many timer waits, so a long wait is made in steps.
-const pass = async (clock: { advance: (ms: number) => Promise<unknown> }, minutes: number) => {
-  for (let left = minutes; left > 0; left -= 5) await clock.advance(Math.min(left, 5) * MIN)
-}
-
-// An hour of the mod's ticks outlasts the usual limit on a busy machine.
-const SLOW = { timeoutMs: 240000 }
-
-test('a failing command is tried again after 20 minutes, three times in all', SLOW, async ($, on) => {
+test('a failing command is tried again a minute later, three times in all', async ($, on) => {
   const e = engine(on, { nameFails: true })
   await start($)
-  await pass(e.clock, 19)
+  await e.clock.advance(50_000)
   expect(e.did.asked).toBe(1)
-  await pass(e.clock, 2)
+  await e.clock.advance(MIN)
   expect(e.did.asked).toBe(2)
-  await pass(e.clock, 41)
+  await e.clock.advance(3 * MIN)
   expect(e.did.asked).toBe(3)
 })
 
-test('a failing rename is tried again after 20 minutes', SLOW, async ($, on) => {
+test('a failing rename is tried again a minute later', async ($, on) => {
   const e = engine(on, { renameFails: true })
   await start($)
-  await pass(e.clock, 19)
+  await e.clock.advance(50_000)
   expect(e.did.asked).toBe(1)
-  await pass(e.clock, 2)
+  await e.clock.advance(MIN)
   expect(e.did.asked).toBe(2)
 })
 

@@ -1,7 +1,8 @@
 // While a session is at its usage mark, tells Claude to stop: on each prompt and after a tool call (as the
 // PostToolUse command hook, which the shell gate in hooks/hooks.json starts only while some session's after-call
 // marker is up, and always on native Windows). It only adds a line for Claude to read. It never blocks a prompt
-// or a tool, and whatever goes wrong it exits 0. On a prompt it also records that the session is working, for the mascot.
+// or a tool, and whatever goes wrong it exits 0. On a prompt it also records that the session is working, for the mascot,
+// and the first one gives the session its human name (lib/names.mjs).
 // It also tells what concerns this session of the others (lib/news.mjs), for which the shell gates start it too.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -77,7 +78,10 @@ try {
     // last, so that what marks an ask to lapse is not lost before it is said
     if (event === 'UserPromptSubmit') try { const told = await news.answered(input, ids, { runAsks }); if (told) texts.push(told) } catch {}
     try { const told = await news.newsFor(input, ids, { now, hasRun: !!run, runAsks }); if (told) texts.push(told) } catch {}
-    if (texts.length) said = JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: texts.join('\n') } })
+    let title = ''
+    // here and not only in the mod, whose rename waits for the turn to end
+    if (event === 'UserPromptSubmit') try { title = (await import('./lib/names.mjs')).firstName({ sessionId: input.session_id, cwd: input.cwd }) } catch {}
+    if (texts.length || title) said = JSON.stringify({ hookSpecificOutput: { hookEventName: event, ...(texts.length && { additionalContext: texts.join('\n') }), ...(title && { sessionTitle: title }) } })
   }
 } catch {}
 if (said) process.stdout.write(said + '\n')

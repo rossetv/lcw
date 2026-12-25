@@ -14,5 +14,8 @@ export function sessionRecord(pid) {
   return { name: oneLine(row?.name), id: sessionId(row?.sessionId) }
 }
 
+/** Whether a person sits at the session of this record. `claude -p` calls itself interactive; its entry point tells it apart. */
+export const attended = (row) => (!row?.kind || row.kind === 'interactive') && !String(row?.entrypoint).startsWith('sdk-')
+
 // "dialog open" is also what Claude Code's own menus give, which the person opened themselves
 export const menuOpen = (row) => row?.status === 'waiting' && row.waitingFor === 'dialog open'
