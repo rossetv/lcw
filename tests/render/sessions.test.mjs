@@ -297,7 +297,10 @@ test("the path of a team's whole chatter stands whole under its latest lines, ov
   assert.deepEqual(under(50), ['~/.lcw/goals/', 'fitting-the-shop-to-the-new-tills.chatter.txt'])
   assert.deepEqual(under(34), ['~/.lcw/goals/', 'fitting-the-shop-to-the-new-ti', 'lls.chatter.txt'])
   for (let cols = 20; cols < 70; cols++) assert.equal(under(cols).join(''), file, `at ${cols}`)
-  assert.equal(draw({ goals, max: 32 }).some((r) => /All of it|chatter\.txt/.test(r)), false, 'it goes with the lines it stands under')
+  // a low pane gives up the path before the chatter it stands under
+  const low = draw({ goals, max: 34 })
+  assert.equal(low.some((r) => /All of it|chatter\.txt/.test(r)), false)
+  assert.ok(low.some((r) => r.includes('#28 is merged')))
 })
 
 test('at 24 rows each of six on one team is named under the right heading', () => {
