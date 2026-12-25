@@ -20,6 +20,10 @@ export interface SessionLine {
   pr?: number | null
   /** Whether it can be closed with nothing lost; null where that was not looked at or could not be told. */
   close?: boolean | null
+  /** Its last message to the person holds a question. */
+  asked?: boolean | null
+  /** It will wake by itself: a wakeup or a schedule of its own is pending. */
+  wakes?: boolean | null
 }
 export interface SessionGoal {
   title: string

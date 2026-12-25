@@ -107,6 +107,10 @@ test('with nothing to close there is no such group, and with everything closable
 test('a session not known to be closable stands among the idle, with what it holds only where it holds something', () => {
   for (const [more, held] of [
     [{}, null],
+    [{ asked: true, pr: 8, wakes: true }, '    keep it: its last message asks you something'],
+    [{ pr: 8, wakes: true }, '    keep it: #8 is not merged yet'],
+    [{ files: { list: ['a', 'b'], more: 0 }, wakes: true }, '    keep it: 2 changed files are not on main'],
+    [{ wakes: true, shells: 1 }, '    keep it: it wakes by itself later'],
     [{ pr: 8, shells: 1 }, '    keep it: #8 is not merged yet'],
     [{ files: { list: ['a'], more: 0 } }, '    keep it: 1 changed file is not on main'],
     [{ shells: 1 }, '    keep it: a command is still running'],
@@ -156,6 +160,15 @@ test('a permission says what it wants to use, and a question it wrote down stand
     line('c', 'Cy', 'waits', 1),
   ], goals: [] })
   for (const r of ['    wants to use Bash: npm publish', '    asks: the key', '    waits for your answer']) assert.equal(rows.includes(r), true, r)
+})
+
+test('a session with agents at work says how many, and a narrow pane drops that before "this tab"', () => {
+  const first = (name, cols, me = 'a', agents = 2) => draw({ lines: [line('a', name, 'work', 12, { agents })], goals: [], me, cols })[3]
+  assert.equal(first('Shop: Ada', 62), spread('  ● Shop: Ada  this tab', '2 agents   working  12 min'))
+  assert.equal(first('Shop: Ada', 62, 'b', 1), spread('  ● Shop: Ada', '1 agent   working  12 min'))
+  assert.equal(first('Ada Long', 40), spread('  ● Ada Long  this tab', 'working  12 min', 40))
+  assert.equal(first('Ada', 40, 'b'), spread('  ● Ada', '2 agents   working  12 min', 40))
+  assert.equal(first('Shop: Ada the second', 40, 'b'), spread('  ● Shop: Ada the seco…', 'working  12 min', 40))
 })
 
 test('alone it says no other session is open', () => {
