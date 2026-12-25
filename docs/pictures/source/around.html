@@ -38,10 +38,7 @@
   box(rows, 'card')
   mascot(rows[0] + 12, rows[1] + 17, 34)
   words(rows[0] + 58, rows[1] + 20, 'The two rows', 'model, context, your week')
-  const week = [rows[0] + 58, rows[1] + 46, room - 72, 7], at = week[0] + week[2] * 0.75
-  rect(...week, 'bar', 'tint-grey')
-  rect(week[0], week[1], week[2] * 0.41, 7, 'bar', 'solid-yellow')
-  put(`<path d="M${at} ${week[1] - 3}v13" class="line s-ink"/>`)
+  usageBar([rows[0] + 58, rows[1] + 46, room - 72], 41)
 
   // What stands on the left, and where it reaches into the window.
   const hooks = [LEFT, TOP, SIDE, 96], mod = [LEFT, TOP + 110, SIDE, 92], you = [LEFT, TOP + 216, SIDE, 64], status = [LEFT, TOP + 294, SIDE, 70]
@@ -55,14 +52,14 @@
   // On the right, the other sessions.
   const others = [EAST, TOP, RIGHT - EAST, 164]
   panel(others, 'Your other sessions')
-  const session = (y, name) => { tile(EAST + 14, y, 26, 'terminal', 'grey'); note(EAST + 50, y + 17.5, name, { font: 'bold', color: 'ink' }) }
+  const session = (y, name) => { tile(EAST + 14, y, 26, 'claude', 'grey'); note(EAST + 50, y + 17.5, name, { font: 'bold', color: 'ink' }) }
   session(TOP + 24, 'Bakery: Otto')
   session(TOP + 58, 'Courier: Maeve')
   note(EAST + 14, TOP + 110, 'They send each other messages and share out work.', { width: RIGHT - EAST - 20 })
   arrow([[WIN + WIDE, claude[1] + 26], [EAST, claude[1] + 26]], { both: true })
   const whip = [EAST, TOP + 216, RIGHT - EAST, 148]
   box(whip, 'card dash')
-  tile(EAST + 14, whip[1] + 18, 26, 'eye', 'pink')
+  tile(EAST + 14, whip[1] + 18, 26, 'eye', 'orange')
   note(EAST + 50, whip[1] + 35.5, 'The Whip', { font: 'bold', color: 'ink' })
   note(EAST + 14, whip[1] + 68, 'Only if you start it with /whip: a session that watches the others and nudges them.', { width: RIGHT - EAST - 20 })
   arrow([[EAST + 89, whip[1]], [EAST + 89, others[1] + others[3]]], { dash: true, label: 'nudges' })

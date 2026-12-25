@@ -92,7 +92,7 @@
   }
 
   // ---- what you say
-  const SAY = 88, SEE = 182, AGENT = 372, DRAWN = 472, THEN = 736
+  const SAY = 92, SEE = 186, AGENT = 376, DRAWN = 476, THEN = 740
   const says = ['“Add a delivery time to the order page”', '“The order page looks dated. Make it better”', '“Redesign the order page completely”']
     .map((text, i) => { const at = [X[i], SAY, W, 66]; node(at, { icon: 'person', color: 'blue', title: 'You say', text, tint: true }); return at })
 
@@ -112,9 +112,9 @@
 
   // ---- the three agents, and what they draw
   const agents = [
-    ['blocks', 'The designer', 'something new, in the style you have'],
-    ['pen', 'The design polisher', 'what you have, made better to see and use'],
-    ['image', 'The blind designer', 'starts over, bound by nothing of today’s look'],
+    ['pen', 'The designer', 'something new, in the style you have'],
+    ['switches', 'The design polisher', 'what you have, made better to see and use'],
+    ['blocks', 'The blind designer', 'starts over, bound by nothing of today’s look'],
   ].map(([name, head, text], i) => { const at = [X[i], AGENT, W, 72]; node(at, { icon: name, color: 'purple', title: head, text }); return at })
   const toAgent = [0, 1, 2].map((i) => down(middle(i), SEE + 162, AGENT))
   const toDrawn = [0, 1, 2].map((i) => down(middle(i), AGENT + 72, DRAWN))
@@ -133,7 +133,7 @@
   const steps = [
     { icon: 'eye', color: 'blue', title: 'You see pictures', text: 'before anything is built', tint: true },
     { icon: 'person', color: 'blue', title: 'You say yes', text: 'or what to change, and it is drawn again', tint: true },
-    { icon: 'hammer', color: 'purple', title: 'The ui-worker builds', text: 'exactly what was drawn' },
+    { icon: 'phone', color: 'purple', title: 'The ui-worker builds', text: 'exactly what was drawn' },
   ].map((step, i) => { const at = [X[i] + IN, STEP, PAGE, 72]; node(at, step); return at })
   const across = [0, 1].map((i) => { const path = [[X[i] + W - IN, STEP + 36], [X[i + 1] + IN, STEP + 36]]; arrow(path); return path })
   icon(X[0] + IN + 2, STEP + 85, 16, 'search', 'purple')

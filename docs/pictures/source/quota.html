@@ -13,7 +13,7 @@
   const down = (x, from, to) => { const path = [[x, from], [x, to]]; arrow(path); return path }
 
   // Who asks whom.
-  const ASK = 104, ROW = ASK + 26, TALL = 64, MID = ROW + TALL / 2, N = 188
+  const ASK = 98, ROW = ASK + 26, TALL = 64, MID = ROW + TALL / 2, N = 188
   const asking = [X[0], ASK, ALL, 108]
   panel(asking, 'About every five minutes')
   const lcw = [40, ROW, N, TALL], reader = [308, ROW, N, TALL], provider = [576, ROW, N, TALL]
@@ -31,7 +31,7 @@
   note(536, MID + 26, 'answers', { anchor: 'middle' })
 
   // What it prints: one line, which the window breaks in two.
-  const COLS = 90, PAD = 18, OUT = 252, C = X[1] + W / 2
+  const COLS = 90, PAD = 18, OUT = 246, C = X[1] + W / 2
   const print = [[C, ROW + TALL], [C, OUT]]
   arrow(print)
   note(C + 12, OUT - 15, 'prints one line of JSON')
@@ -48,7 +48,7 @@
   }
   const none = [[{ t: '{"v":1,', c: 'dim' }, { t: '"status":"unavailable"', b: true, c: 'accent' }, { t: ',"code":"no-weekly-window"}', c: 'dim' }]]
   const printed = terminal([X[0], OUT], [command, ...reading(42)], { title: 'what your reader prints', cols: COLS, padding: PAD })
-  const [tx, ty] = [X[0] + PAD, OUT + 30 + PAD - 4]
+  const [tx, ty] = [X[0] + PAD, OUT + STYLE.window.bar + PAD - 4]
   // The window is emptied before another reading comes in, so that two are never seen through each other.
   const emptied = (from, to) => during(from, to, () => rect(tx - 10, ty + 18, COLS * 8 + 20, 36, 'bar', 't-bg'))
   const instead = (from, to, rows) => during(from, to, () => terminalRows(tx, ty + 18, rows, { cols: COLS }))
@@ -70,10 +70,7 @@
     const at = [x, END + 24, w, CARD]
     box(at, 'card')
     note(x + 14, END + 47, said, { font: 'file', color: 'ink' })
-    const bar = [x + 14, END + 60, w - 28, 8], mark = bar[0] + bar[2] * 0.75
-    rect(...bar, 'bar', percent ? 'tint-grey' : 'card dash')
-    if (percent) rect(bar[0], bar[1], bar[2] * percent / 100, 8, 'bar', `solid-${color}`)
-    put(`<path d="M${mark} ${bar[1] - 4}v16" class="line s-ink"/>`)
+    usageBar([x + 14, END + 60, w - 28], percent, { color })
     note(x + 14, END + 92, words, { width: w - 22 })
     return at
   }

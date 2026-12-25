@@ -58,7 +58,7 @@
 <g transform="translate(41.4 329.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
 <text x="76" y="335.3" textLength="82.7" class="f-bold c-ink">You say “Go”</text>
 <text x="76" y="351.8" textLength="154.2" class="f-small c-quiet">the one yes a Sweep needs</text>
-<rect x="282" y="306" width="498" height="66" rx="10" class="card dash"/>
+<rect x="282.5" y="306.5" width="497" height="65" rx="10" class="card dash"/>
 <rect x="294" y="324" width="30" height="30" rx="8.4" class="solid-grey"/>
 <g transform="translate(299.4 329.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
 <text x="334" y="327" textLength="316.8" class="f-bold c-ink">The baseline: your checks run once, before any fix</text>

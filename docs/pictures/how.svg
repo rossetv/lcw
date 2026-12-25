@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="830" height="1228" viewBox="0 0 830 1228" role="img" aria-label="How LCW works, from top to bottom. You say what you want, and Claude tells how big it is: a small change is made after your yes, a large one becomes a Build with a brainstorm and a spec, an open goal a Sweep with a charter and a hunt, each approved by you once. Both then plan, build, review and ship on their own, with a check at each step; a Build ends in a draft pull request, and a Sweep hunts again until a round finds nothing to fix."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="1232" viewBox="0 0 830 1232" role="img" aria-label="How LCW works, from top to bottom. You say what you want, and Claude tells how big it is: a small change is made after your yes, a large one becomes a Build with a brainstorm and a spec, an open goal a Sweep with a charter and a hunt, each approved by you once. Both then plan, build, review and ship on their own, with a check at each step; a Build ends in a draft pull request, and a Sweep hunts again until a round finds nothing to fix."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
 .f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
 .c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
 .tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
 .marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:7.9s linear infinite}
-@keyframes k0{0%,16.5%{opacity:0}19.04%,19.29%{opacity:1}21.83%,100%{opacity:0}}@keyframes k1{0%,18.02%{opacity:0;stroke-dashoffset:30}18.27%{opacity:1;stroke-dashoffset:30}19.54%,23.35%{opacity:1;stroke-dashoffset:0}27.16%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,18.02%{transform:translate(402px,146px);opacity:0}18.4%{transform:translate(402px,146px);opacity:1}19.54%{transform:translate(402px,176px);opacity:1}22.08%,100%{transform:translate(402px,176px);opacity:0}}@keyframes k3{0%,19.54%{opacity:0}22.08%,22.34%{opacity:1}24.87%,100%{opacity:0}}@keyframes k4{0%,21.07%{opacity:0;stroke-dashoffset:60}21.32%{opacity:1;stroke-dashoffset:60}22.59%,26.4%{opacity:1;stroke-dashoffset:0}30.2%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,21.07%{transform:translate(294px,234px);opacity:0}21.45%{transform:translate(294px,234px);opacity:1}22.59%{transform:translate(294px,294px);opacity:1}25.13%,100%{transform:translate(294px,294px);opacity:0}}@keyframes k6{0%,22.59%{opacity:0}25.13%,25.38%{opacity:1}27.92%,100%{opacity:0}}@keyframes k7{0%,24.11%{opacity:0;stroke-dashoffset:18}24.37%{opacity:1;stroke-dashoffset:18}25.63%,29.44%{opacity:1;stroke-dashoffset:0}33.25%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,24.11%{transform:translate(402px,390px);opacity:0}24.49%{transform:translate(402px,390px);opacity:1}25.63%{transform:translate(402px,408px);opacity:1}28.17%,100%{transform:translate(402px,408px);opacity:0}}@keyframes k9{0%,25.63%{opacity:0}28.17%,31.35%{opacity:1}33.88%,100%{opacity:0}}@keyframes k10{0%,30.08%{opacity:0;stroke-dashoffset:18}30.33%{opacity:1;stroke-dashoffset:18}31.6%,35.41%{opacity:1;stroke-dashoffset:0}39.21%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k11{0%,30.08%{transform:translate(402px,480px);opacity:0}30.46%{transform:translate(402px,480px);opacity:1}31.6%{transform:translate(402px,498px);opacity:1}34.14%,100%{transform:translate(402px,498px);opacity:0}}@keyframes k12{0%,31.6%{opacity:0}34.14%,34.39%{opacity:1}36.93%,100%{opacity:0}}@keyframes k13{0%,33.12%{opacity:0;stroke-dashoffset:40}33.38%{opacity:1;stroke-dashoffset:40}34.64%,38.45%{opacity:1;stroke-dashoffset:0}42.26%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k14{0%,33.12%{transform:translate(402px,588px);opacity:0}33.5%{transform:translate(402px,588px);opacity:1}34.64%{transform:translate(402px,628px);opacity:1}37.18%,100%{transform:translate(402px,628px);opacity:0}}@keyframes k15{0%,34.64%{opacity:0}37.18%,38.45%{opacity:1}40.99%,100%{opacity:0}}@keyframes k16{0%,37.18%{opacity:0}39.72%,40.99%{opacity:1}43.53%,100%{opacity:0}}@keyframes k17{0%,39.72%{opacity:0}42.26%,43.53%{opacity:1}46.07%,100%{opacity:0}}@keyframes k18{0%,42.26%{opacity:0}44.8%,46.07%{opacity:1}48.6%,100%{opacity:0}}@keyframes k19{0%,44.8%{opacity:0;stroke-dashoffset:46}45.05%{opacity:1;stroke-dashoffset:46}46.32%,50.13%{opacity:1;stroke-dashoffset:0}53.93%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k20{0%,44.8%{transform:translate(402px,1004px);opacity:0}45.18%{transform:translate(402px,1004px);opacity:1}46.32%{transform:translate(402px,1050px);opacity:1}48.86%,100%{transform:translate(402px,1050px);opacity:0}}@keyframes k21{0%,46.32%{opacity:0}48.86%,52.66%{opacity:1}55.2%,100%{opacity:0}}@keyframes k22{0%,56.47%{opacity:0}59.01%,59.26%{opacity:1}61.8%,100%{opacity:0}}@keyframes k23{0%,57.99%{opacity:0;stroke-dashoffset:40}58.25%{opacity:1;stroke-dashoffset:40}59.52%,63.32%{opacity:1;stroke-dashoffset:0}67.13%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k24{0%,57.99%{transform:translate(660px,588px);opacity:0}58.38%{transform:translate(660px,588px);opacity:1}59.52%{transform:translate(660px,628px);opacity:1}62.06%,100%{transform:translate(660px,628px);opacity:0}}@keyframes k25{0%,59.52%{opacity:0}62.06%,64.59%{opacity:1}67.13%,100%{opacity:0}}@keyframes k26{0%,63.32%{opacity:0;stroke-dashoffset:470.5}63.58%{opacity:1;stroke-dashoffset:470.5}70.94%,74.75%{opacity:1;stroke-dashoffset:0}78.55%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k27{0%,63.32%{transform:translate(780px,956px);opacity:0}63.71%{transform:translate(780px,956px);opacity:1}63.91%{transform:translate(793px,956px);opacity:1}64.01%{transform:translate(799.8px,953.8px);opacity:1}64.12%{transform:translate(802px,947px);opacity:1}70.33%{transform:translate(802px,543px);opacity:1}70.44%{transform:translate(799.8px,536.3px);opacity:1}70.56%{transform:translate(793px,534px);opacity:1}70.94%{transform:translate(768px,534px);opacity:1}73.48%,100%{transform:translate(768px,534px);opacity:0}}@keyframes k28{0%,70.94%{opacity:0}73.48%,76.02%{opacity:1}78.55%,100%{opacity:0}}@keyframes k29{0%,74.75%{opacity:0;stroke-dashoffset:40}75%{opacity:1;stroke-dashoffset:40}76.27%,80.08%{opacity:1;stroke-dashoffset:0}83.88%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k30{0%,74.75%{transform:translate(660px,588px);opacity:0}75.13%{transform:translate(660px,588px);opacity:1}76.27%{transform:translate(660px,628px);opacity:1}78.81%,100%{transform:translate(660px,628px);opacity:0}}@keyframes k31{0%,76.27%{opacity:0}78.81%,81.35%{opacity:1}83.88%,100%{opacity:0}}@keyframes k32{0%,80.08%{opacity:0;stroke-dashoffset:46}80.33%{opacity:1;stroke-dashoffset:46}81.6%,85.41%{opacity:1;stroke-dashoffset:0}89.21%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k33{0%,80.08%{transform:translate(660px,1004px);opacity:0}80.46%{transform:translate(660px,1004px);opacity:1}81.6%{transform:translate(660px,1050px);opacity:1}84.14%,100%{transform:translate(660px,1050px);opacity:0}}@keyframes k34{0%,81.6%{opacity:0}84.14%,87.94%{opacity:1}90.48%,100%{opacity:0}}@keyframes k35{0%,13.32%{opacity:1}15.86%,90.48%{opacity:0}93.65%,100%{opacity:1}}@keyframes k36{0%,16.5%{opacity:0}19.04%,52.66%{opacity:1}55.2%,100%{opacity:0}}@keyframes k37{0%,56.47%{opacity:0}59.01%,87.94%{opacity:1}90.48%,100%{opacity:0}}
+@keyframes k0{0%,16.5%{opacity:0}19.04%,19.29%{opacity:1}21.83%,100%{opacity:0}}@keyframes k1{0%,18.02%{opacity:0;stroke-dashoffset:30}18.27%{opacity:1;stroke-dashoffset:30}19.54%,23.35%{opacity:1;stroke-dashoffset:0}27.16%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,18.02%{transform:translate(402px,150px);opacity:0}18.4%{transform:translate(402px,150px);opacity:1}19.54%{transform:translate(402px,180px);opacity:1}22.08%,100%{transform:translate(402px,180px);opacity:0}}@keyframes k3{0%,19.54%{opacity:0}22.08%,22.34%{opacity:1}24.87%,100%{opacity:0}}@keyframes k4{0%,21.07%{opacity:0;stroke-dashoffset:60}21.32%{opacity:1;stroke-dashoffset:60}22.59%,26.4%{opacity:1;stroke-dashoffset:0}30.2%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,21.07%{transform:translate(294px,238px);opacity:0}21.45%{transform:translate(294px,238px);opacity:1}22.59%{transform:translate(294px,298px);opacity:1}25.13%,100%{transform:translate(294px,298px);opacity:0}}@keyframes k6{0%,22.59%{opacity:0}25.13%,25.38%{opacity:1}27.92%,100%{opacity:0}}@keyframes k7{0%,24.11%{opacity:0;stroke-dashoffset:18}24.37%{opacity:1;stroke-dashoffset:18}25.63%,29.44%{opacity:1;stroke-dashoffset:0}33.25%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,24.11%{transform:translate(402px,394px);opacity:0}24.49%{transform:translate(402px,394px);opacity:1}25.63%{transform:translate(402px,412px);opacity:1}28.17%,100%{transform:translate(402px,412px);opacity:0}}@keyframes k9{0%,25.63%{opacity:0}28.17%,31.35%{opacity:1}33.88%,100%{opacity:0}}@keyframes k10{0%,30.08%{opacity:0;stroke-dashoffset:18}30.33%{opacity:1;stroke-dashoffset:18}31.6%,35.41%{opacity:1;stroke-dashoffset:0}39.21%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k11{0%,30.08%{transform:translate(402px,484px);opacity:0}30.46%{transform:translate(402px,484px);opacity:1}31.6%{transform:translate(402px,502px);opacity:1}34.14%,100%{transform:translate(402px,502px);opacity:0}}@keyframes k12{0%,31.6%{opacity:0}34.14%,34.39%{opacity:1}36.93%,100%{opacity:0}}@keyframes k13{0%,33.12%{opacity:0;stroke-dashoffset:40}33.38%{opacity:1;stroke-dashoffset:40}34.64%,38.45%{opacity:1;stroke-dashoffset:0}42.26%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k14{0%,33.12%{transform:translate(402px,592px);opacity:0}33.5%{transform:translate(402px,592px);opacity:1}34.64%{transform:translate(402px,632px);opacity:1}37.18%,100%{transform:translate(402px,632px);opacity:0}}@keyframes k15{0%,34.64%{opacity:0}37.18%,38.45%{opacity:1}40.99%,100%{opacity:0}}@keyframes k16{0%,37.18%{opacity:0}39.72%,40.99%{opacity:1}43.53%,100%{opacity:0}}@keyframes k17{0%,39.72%{opacity:0}42.26%,43.53%{opacity:1}46.07%,100%{opacity:0}}@keyframes k18{0%,42.26%{opacity:0}44.8%,46.07%{opacity:1}48.6%,100%{opacity:0}}@keyframes k19{0%,44.8%{opacity:0;stroke-dashoffset:46}45.05%{opacity:1;stroke-dashoffset:46}46.32%,50.13%{opacity:1;stroke-dashoffset:0}53.93%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k20{0%,44.8%{transform:translate(402px,1008px);opacity:0}45.18%{transform:translate(402px,1008px);opacity:1}46.32%{transform:translate(402px,1054px);opacity:1}48.86%,100%{transform:translate(402px,1054px);opacity:0}}@keyframes k21{0%,46.32%{opacity:0}48.86%,52.66%{opacity:1}55.2%,100%{opacity:0}}@keyframes k22{0%,56.47%{opacity:0}59.01%,59.26%{opacity:1}61.8%,100%{opacity:0}}@keyframes k23{0%,57.99%{opacity:0;stroke-dashoffset:40}58.25%{opacity:1;stroke-dashoffset:40}59.52%,63.32%{opacity:1;stroke-dashoffset:0}67.13%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k24{0%,57.99%{transform:translate(660px,592px);opacity:0}58.38%{transform:translate(660px,592px);opacity:1}59.52%{transform:translate(660px,632px);opacity:1}62.06%,100%{transform:translate(660px,632px);opacity:0}}@keyframes k25{0%,59.52%{opacity:0}62.06%,64.59%{opacity:1}67.13%,100%{opacity:0}}@keyframes k26{0%,63.32%{opacity:0;stroke-dashoffset:470.5}63.58%{opacity:1;stroke-dashoffset:470.5}70.94%,74.75%{opacity:1;stroke-dashoffset:0}78.55%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k27{0%,63.32%{transform:translate(780px,960px);opacity:0}63.71%{transform:translate(780px,960px);opacity:1}63.91%{transform:translate(793px,960px);opacity:1}64.01%{transform:translate(799.8px,957.8px);opacity:1}64.12%{transform:translate(802px,951px);opacity:1}70.33%{transform:translate(802px,547px);opacity:1}70.44%{transform:translate(799.8px,540.3px);opacity:1}70.56%{transform:translate(793px,538px);opacity:1}70.94%{transform:translate(768px,538px);opacity:1}73.48%,100%{transform:translate(768px,538px);opacity:0}}@keyframes k28{0%,70.94%{opacity:0}73.48%,76.02%{opacity:1}78.55%,100%{opacity:0}}@keyframes k29{0%,74.75%{opacity:0;stroke-dashoffset:40}75%{opacity:1;stroke-dashoffset:40}76.27%,80.08%{opacity:1;stroke-dashoffset:0}83.88%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k30{0%,74.75%{transform:translate(660px,592px);opacity:0}75.13%{transform:translate(660px,592px);opacity:1}76.27%{transform:translate(660px,632px);opacity:1}78.81%,100%{transform:translate(660px,632px);opacity:0}}@keyframes k31{0%,76.27%{opacity:0}78.81%,81.35%{opacity:1}83.88%,100%{opacity:0}}@keyframes k32{0%,80.08%{opacity:0;stroke-dashoffset:46}80.33%{opacity:1;stroke-dashoffset:46}81.6%,85.41%{opacity:1;stroke-dashoffset:0}89.21%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k33{0%,80.08%{transform:translate(660px,1008px);opacity:0}80.46%{transform:translate(660px,1008px);opacity:1}81.6%{transform:translate(660px,1054px);opacity:1}84.14%,100%{transform:translate(660px,1054px);opacity:0}}@keyframes k34{0%,81.6%{opacity:0}84.14%,87.94%{opacity:1}90.48%,100%{opacity:0}}@keyframes k35{0%,13.32%{opacity:1}15.86%,90.48%{opacity:0}93.65%,100%{opacity:1}}@keyframes k36{0%,16.5%{opacity:0}19.04%,52.66%{opacity:1}55.2%,100%{opacity:0}}@keyframes k37{0%,56.47%{opacity:0}59.01%,87.94%{opacity:1}90.48%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.play{animation:none}}
 :root{--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
 .ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
 .line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
-<rect x=".5" y=".5" width="829" height="1227" rx="14" class="page"/>
+<rect x=".5" y=".5" width="829" height="1231" rx="14" class="page"/>
 <path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
 <path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
 <path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
@@ -16,296 +16,296 @@
 <path d="M778 49.3C778.94 49.3 779.7 50.06 779.7 51C779.7 51.94 778.94 52.7 778 52.7C777.06 52.7 776.3 51.94 776.3 51C776.3 50.06 777.06 49.3 778 49.3Z" class="t-ink"/>
 <path d="M794 49.3C794.94 49.3 795.7 50.06 795.7 51C795.7 51.94 794.94 52.7 794 52.7C793.06 52.7 792.3 51.94 792.3 51C792.3 50.06 793.06 49.3 794 49.3Z" class="t-ink"/>
 <path d="M783 50Q783 52.8 784.5 52.8Q786 52.8 786 50.8Q786 52.8 787.5 52.8Q789 52.8 789 50" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="282" y="89.5" width="240" height="58" rx="10" class="shade"/>
-<rect x="282" y="88" width="240" height="58" rx="10" class="tint-blue"/>
-<rect x="294" y="102" width="30" height="30" rx="8.4" class="solid-blue"/>
-<g transform="translate(299.4 107.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
-<text x="334" y="113.3" textLength="23.5" class="f-bold c-ink">You</text>
-<text x="334" y="129.8" textLength="104.1" class="f-small c-quiet">say what you want</text>
-<path d="M402 146L402 176" class="line"/>
-<path d="M398.4 171.2L402 176L405.6 171.2" class="line"/>
-<rect x="24" y="177.5" width="756" height="58" rx="10" class="shade"/>
-<rect x="24" y="176" width="756" height="58" rx="10" class="tint-orange"/>
-<rect x="36" y="190" width="30" height="30" rx="8.4" class="solid-orange"/>
-<g transform="translate(41.4 195.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
-<text x="76" y="201.3" textLength="84.3" class="f-bold c-ink">How big is it?</text>
-<text x="76" y="217.8" textLength="411.3" class="f-small c-quiet">Claude tells from your words. If you say which way you want it, that wins.</text>
-<path d="M36 234L36 294" class="line"/>
-<path d="M32.4 289.2L36 294L39.6 289.2" class="line"/>
-<text x="42" y="266" textLength="179.7" class="f-small c-quiet">“Make the Order button bigger”</text>
-<rect x="24" y="294" width="240" height="294" rx="14" class="tint-grey"/>
-<rect x="36" y="319.5" width="216" height="72" rx="10" class="shade"/>
-<rect x="36" y="318" width="216" height="72" rx="10" class="card"/>
-<rect x="48" y="339" width="30" height="30" rx="8.4" class="solid-orange"/>
-<g transform="translate(53.4 344.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
-<text x="88" y="342" textLength="76.2" class="f-bold c-ink">Claude says</text>
-<text x="88" y="358.5" textLength="123.5" class="f-small c-quiet">what it would change,</text>
-<text x="88" y="375" textLength="58.8" class="f-small c-quiet">and where</text>
-<rect x="36" y="409.5" width="216" height="72" rx="10" class="shade"/>
-<rect x="36" y="408" width="216" height="72" rx="10" class="tint-blue"/>
-<rect x="48" y="429" width="30" height="30" rx="8.4" class="solid-blue"/>
-<g transform="translate(53.4 434.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
-<text x="88" y="432" textLength="73.9" class="f-bold c-ink">You say yes</text>
-<text x="88" y="448.5" textLength="94" class="f-small c-quiet">nothing changes</text>
-<text x="88" y="465" textLength="62.4" class="f-small c-quiet">before that</text>
-<rect x="36" y="499.5" width="216" height="72" rx="10" class="shade"/>
-<rect x="36" y="498" width="216" height="72" rx="10" class="card"/>
-<rect x="48" y="519" width="30" height="30" rx="8.4" class="solid-purple"/>
-<g transform="translate(53.4 524.4) scale(0.8)" class="icon s-white"><path d="M12.6 8.8L4 17.4 6.6 20l8.6-8.6M10.4 6.6l3.2-3 6.8 6.8-3 3.2z"/></g>
-<text x="88" y="522" textLength="81" class="f-bold c-ink">It is changed</text>
-<text x="88" y="538.5" textLength="128" class="f-small c-quiet">and read by a reviewer</text>
-<text x="88" y="555" textLength="118.6" class="f-small c-quiet">before it is published</text>
-<path d="M144 390L144 408" class="line"/>
-<path d="M140.4 403.2L144 408L147.6 403.2" class="line"/>
-<path d="M144 480L144 498" class="line"/>
-<path d="M140.4 493.2L144 498L147.6 493.2" class="line"/>
-<path d="M294 234L294 294" class="line"/>
-<path d="M290.4 289.2L294 294L297.6 289.2" class="line"/>
-<text x="300" y="266" textLength="204.2" class="f-small c-quiet">“Let customers pick a delivery time”</text>
-<rect x="282" y="294" width="240" height="294" rx="14" class="tint-grey"/>
-<rect x="294" y="319.5" width="216" height="72" rx="10" class="shade"/>
-<rect x="294" y="318" width="216" height="72" rx="10" class="card"/>
-<rect x="306" y="339" width="30" height="30" rx="8.4" class="solid-orange"/>
-<g transform="translate(311.4 344.4) scale(0.8)" class="icon s-white"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
-<text x="346" y="342" textLength="70" class="f-bold c-ink">Brainstorm</text>
-<text x="346" y="358.5" textLength="136.2" class="f-small c-quiet">questions, until it knows</text>
-<text x="346" y="375" textLength="85.4" class="f-small c-quiet">what you mean</text>
-<rect x="294" y="409.5" width="216" height="72" rx="10" class="shade"/>
-<rect x="294" y="408" width="216" height="72" rx="10" class="tint-blue"/>
-<rect x="306" y="429" width="30" height="30" rx="8.4" class="solid-blue"/>
-<g transform="translate(311.4 434.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
-<text x="346" y="432" textLength="112.2" class="f-bold c-ink">You approve once</text>
-<text x="346" y="448.5" textLength="75.4" class="f-small c-quiet">the one yes a</text>
-<text x="346" y="465" textLength="66" class="f-small c-quiet">Build needs</text>
-<rect x="294" y="499.5" width="216" height="72" rx="10" class="shade"/>
-<rect x="294" y="498" width="216" height="72" rx="10" class="card"/>
-<rect x="306" y="519" width="30" height="30" rx="8.4" class="solid-purple"/>
-<g transform="translate(311.4 524.4) scale(0.8)" class="icon s-white"><path d="M4 20l1-4.2L16.2 4.6l3.2 3.2L8.2 19zM14 6.8l3.2 3.2"/></g>
-<text x="346" y="522" textLength="31.8" class="f-bold c-ink">Spec</text>
-<text x="346" y="538.5" textLength="134.9" class="f-small c-quiet">an agent writes it down,</text>
-<text x="346" y="555" textLength="116.7" class="f-small c-quiet">another reads it cold</text>
-<path d="M402 390L402 408" class="line"/>
-<path d="M398.4 403.2L402 408L405.6 403.2" class="line"/>
-<path d="M402 480L402 498" class="line"/>
-<path d="M398.4 493.2L402 498L405.6 493.2" class="line"/>
-<path d="M552 234L552 294" class="line"/>
-<path d="M548.4 289.2L552 294L555.6 289.2" class="line"/>
-<text x="558" y="266" textLength="220.2" class="f-small c-quiet">“Find and fix the bugs in the checkout”</text>
-<rect x="540" y="294" width="240" height="294" rx="14" class="tint-grey"/>
-<rect x="552" y="319.5" width="216" height="72" rx="10" class="shade"/>
-<rect x="552" y="318" width="216" height="72" rx="10" class="card"/>
-<rect x="564" y="339" width="30" height="30" rx="8.4" class="solid-orange"/>
-<g transform="translate(569.4 344.4) scale(0.8)" class="icon s-white"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
-<text x="604" y="342" textLength="48.3" class="f-bold c-ink">Charter</text>
-<text x="604" y="358.5" textLength="128.7" class="f-small c-quiet">goals, limits, and when</text>
-<text x="604" y="375" textLength="41.9" class="f-small c-quiet">it stops</text>
-<rect x="552" y="409.5" width="216" height="72" rx="10" class="shade"/>
-<rect x="552" y="408" width="216" height="72" rx="10" class="tint-blue"/>
-<rect x="564" y="429" width="30" height="30" rx="8.4" class="solid-blue"/>
-<g transform="translate(569.4 434.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
-<text x="604" y="432" textLength="112.2" class="f-bold c-ink">You approve once</text>
-<text x="604" y="448.5" textLength="75.4" class="f-small c-quiet">the one yes a</text>
-<text x="604" y="465" textLength="75.5" class="f-small c-quiet">Sweep needs</text>
-<rect x="552" y="499.5" width="216" height="72" rx="10" class="shade"/>
-<rect x="552" y="498" width="216" height="72" rx="10" class="card"/>
-<rect x="564" y="519" width="30" height="30" rx="8.4" class="solid-purple"/>
-<g transform="translate(569.4 524.4) scale(0.8)" class="icon s-white"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4l5 5"/></g>
-<text x="604" y="522" textLength="30.8" class="f-bold c-ink">Hunt</text>
-<text x="604" y="538.5" textLength="123.1" class="f-small c-quiet">agents find problems;</text>
-<text x="604" y="555" textLength="107.2" class="f-small c-quiet">fixes go into waves</text>
-<path d="M660 390L660 408" class="line"/>
-<path d="M656.4 403.2L660 408L663.6 403.2" class="line"/>
-<path d="M660 480L660 498" class="line"/>
-<path d="M656.4 493.2L660 498L663.6 493.2" class="line"/>
-<rect x="282" y="628" width="498" height="376" rx="14" class="tint-purple"/>
-<rect x="296" y="655.5" width="156" height="64" rx="10" class="shade"/>
-<rect x="296" y="654" width="156" height="64" rx="10" class="card"/>
-<rect x="308" y="671" width="30" height="30" rx="8.4" class="solid-purple"/>
-<g transform="translate(313.4 676.4) scale(0.8)" class="icon s-white"><path d="M9.6 6.2H20M9.6 12H20M9.6 17.8H20M4 6.2l1.2 1.2L7.4 5M4 12l1.2 1.2 2.2-2.4M4 17.8L5.2 19l2.2-2.4"/></g>
-<text x="348" y="682.3" textLength="27.4" class="f-bold c-ink">Plan</text>
-<text x="348" y="698.8" textLength="81.9" class="f-small c-quiet">split into tasks</text>
-<rect x="480" y="655.5" width="286" height="64" rx="10" class="shade"/>
-<rect x="480" y="654" width="286" height="64" rx="10" class="card"/>
-<rect x="492" y="671" width="30" height="30" rx="8.4" class="solid-green"/>
-<g transform="translate(497.4 676.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
-<text x="532" y="682.3" textLength="65.7" class="f-bold c-ink">Compared</text>
-<text x="532" y="698.8" textLength="134.5" class="f-small c-quiet">with what you approved</text>
-<path d="M452 686L480 686" class="line"/>
-<path d="M475.2 682.4L480 686L475.2 689.6" class="line"/>
-<path d="M456.8 682.4L452 686L456.8 689.6" class="line"/>
-<rect x="296" y="741.5" width="156" height="76" rx="10" class="shade"/>
-<rect x="296" y="740" width="156" height="76" rx="10" class="card"/>
-<rect x="308" y="763" width="30" height="30" rx="8.4" class="solid-purple"/>
-<g transform="translate(313.4 768.4) scale(0.8)" class="icon s-white"><path d="M12.6 8.8L4 17.4 6.6 20l8.6-8.6M10.4 6.6l3.2-3 6.8 6.8-3 3.2z"/></g>
-<text x="348" y="766" textLength="32" class="f-bold c-ink">Build</text>
-<text x="348" y="782.5" textLength="68.9" class="f-small c-quiet">agents work</text>
-<text x="348" y="799" textLength="67.3" class="f-small c-quiet">side by side</text>
-<rect x="480" y="741.5" width="286" height="76" rx="10" class="shade"/>
-<rect x="480" y="740" width="286" height="76" rx="10" class="card"/>
-<rect x="492" y="763" width="30" height="30" rx="8.4" class="solid-green"/>
-<g transform="translate(497.4 768.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
-<text x="532" y="766" textLength="194.8" class="f-bold c-ink">One code review per milestone</text>
-<text x="532" y="782.5" textLength="178.2" class="f-small c-quiet">by an agent that sees the code,</text>
-<text x="532" y="799" textLength="148.8" class="f-small c-quiet">and not the plan’s reasons</text>
-<path d="M452 778L480 778" class="line"/>
-<path d="M475.2 774.4L480 778L475.2 781.6" class="line"/>
-<path d="M456.8 774.4L452 778L456.8 781.6" class="line"/>
-<path d="M374 718L374 740" class="line"/>
-<path d="M370.4 735.2L374 740L377.6 735.2" class="line"/>
-<rect x="296" y="839.5" width="156" height="64" rx="10" class="shade"/>
-<rect x="296" y="838" width="156" height="64" rx="10" class="card"/>
-<rect x="308" y="855" width="30" height="30" rx="8.4" class="solid-purple"/>
-<g transform="translate(313.4 860.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
-<text x="348" y="858" textLength="44.9" class="f-bold c-ink">Review</text>
-<text x="348" y="874.5" textLength="70.6" class="f-small c-quiet">fresh agents</text>
-<text x="348" y="891" textLength="26.2" class="f-small c-quiet">try it</text>
-<rect x="480" y="839.5" width="286" height="64" rx="10" class="shade"/>
-<rect x="480" y="838" width="286" height="64" rx="10" class="card"/>
-<rect x="492" y="855" width="30" height="30" rx="8.4" class="solid-green"/>
-<g transform="translate(497.4 860.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
-<text x="532" y="858" textLength="103.5" class="f-bold c-ink">Compared again</text>
-<text x="532" y="874.5" textLength="195.3" class="f-small c-quiet">with what you approved; what falls</text>
-<text x="532" y="891" textLength="73" class="f-small c-quiet">short is fixed</text>
-<path d="M452 870L480 870" class="line"/>
-<path d="M475.2 866.4L480 870L475.2 873.6" class="line"/>
-<path d="M456.8 866.4L452 870L456.8 873.6" class="line"/>
-<path d="M374 816L374 838" class="line"/>
-<path d="M370.4 833.2L374 838L377.6 833.2" class="line"/>
-<rect x="296" y="925.5" width="156" height="64" rx="10" class="shade"/>
-<rect x="296" y="924" width="156" height="64" rx="10" class="card"/>
-<rect x="308" y="941" width="30" height="30" rx="8.4" class="solid-purple"/>
-<g transform="translate(313.4 946.4) scale(0.8)" class="icon s-white"><path d="M20.6 3.4L3.4 10.2l6.8 3.6 3.6 6.8zM10.2 13.8l4.4-4.4"/></g>
-<text x="348" y="944" textLength="28.2" class="f-bold c-ink">Ship</text>
-<text x="348" y="960.5" textLength="70.4" class="f-small c-quiet">pictures and</text>
-<text x="348" y="977" textLength="21.5" class="f-small c-quiet">text</text>
-<rect x="480" y="925.5" width="286" height="64" rx="10" class="shade"/>
-<rect x="480" y="924" width="286" height="64" rx="10" class="card"/>
-<rect x="492" y="941" width="30" height="30" rx="8.4" class="solid-green"/>
-<g transform="translate(497.4 946.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
-<text x="532" y="944" textLength="184.8" class="f-bold c-ink">Nothing goes out unreviewed</text>
-<text x="532" y="960.5" textLength="169.8" class="f-small c-quiet">no push before a reviewer has</text>
-<text x="532" y="977" textLength="51.3" class="f-small c-quiet">passed it</text>
-<path d="M452 956L480 956" class="line"/>
-<path d="M475.2 952.4L480 956L475.2 959.6" class="line"/>
-<path d="M456.8 952.4L452 956L456.8 959.6" class="line"/>
-<path d="M374 902L374 924" class="line"/>
-<path d="M370.4 919.2L374 924L377.6 919.2" class="line"/>
-<path d="M402 588L402 628" class="line"/>
-<path d="M398.4 623.2L402 628L405.6 623.2" class="line"/>
-<path d="M660 588L660 628" class="line"/>
-<path d="M656.4 623.2L660 628L663.6 623.2" class="line"/>
-<path d="M780 956L793 956Q802 956 802 947L802 543Q802 534 793 534L768 534" class="line"/>
-<path d="M772.8 530.4L768 534L772.8 537.6" class="line"/>
-<rect x="72" y="729" width="192" height="98" rx="10" class="card dash"/>
-<g transform="translate(84 741) scale(0.75)" class="icon s-yellow"><path d="M4.6 18a8.8 8.8 0 1 1 14.8 0M12 14l4-5"/><circle cx="12" cy="14" r="1.4"/></g>
-<text x="108" y="755" textLength="105.8" class="f-bold c-ink">Your usage mark</text>
-<rect x="86" y="769" width="164" height="8" rx="3" class="tint-grey"/>
-<rect x="86" y="769" width="85.3" height="8" rx="3" class="solid-yellow"/>
-<path d="M209 765v16" class="line s-ink"/>
-<text x="86" y="799" textLength="128.2" class="f-small c-quiet">It stops at 75% of your</text>
-<text x="86" y="815.5" textLength="141.2" class="f-small c-quiet">week, unless you raise it.</text>
-<path d="M264 778H282" class="line dash"/>
-<rect x="24" y="1051.5" width="240" height="154" rx="10" class="shade"/>
-<rect x="24" y="1050" width="240" height="154" rx="10" class="tint-green"/>
-<rect x="36" y="1112" width="30" height="30" rx="8.4" class="solid-green"/>
-<g transform="translate(41.4 1117.4) scale(0.8)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
-<text x="76" y="1123.3" textLength="131" class="f-bold c-ink">Your change is made</text>
-<text x="76" y="1139.8" textLength="107.1" class="f-small c-quiet">no run was needed</text>
-<rect x="282" y="1050" width="240" height="154" rx="14" class="tint-green"/>
-<rect x="540" y="1050" width="240" height="154" rx="14" class="tint-green"/>
-<path d="M48 588L48 1050" class="line"/>
-<path d="M44.4 1045.2L48 1050L51.6 1045.2" class="line"/>
-<path d="M402 1004L402 1050" class="line"/>
-<path d="M398.4 1045.2L402 1050L405.6 1045.2" class="line"/>
-<path d="M660 1004L660 1050" class="line"/>
-<path d="M656.4 1045.2L660 1050L663.6 1045.2" class="line"/>
-<rect x="298" y="1084" width="26" height="26" rx="7.3" class="solid-grey"/>
-<g transform="translate(302.7 1088.7) scale(0.693)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
-<text x="334" y="1094" textLength="138.6" class="f-bold c-ink">One draft pull request</text>
-<text x="334" y="1110.5" textLength="134.8" class="f-small c-quiet">you review and merge it</text>
-<rect x="298" y="1138" width="26" height="26" rx="7.3" class="solid-grey"/>
-<g transform="translate(302.7 1142.7) scale(0.693)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
-<text x="334" y="1148" textLength="131.1" class="f-bold c-ink">Sometimes a second</text>
-<text x="334" y="1164.5" textLength="132.3" class="f-small c-quiet">for rare cases still open</text>
-<text x="556" y="1082" textLength="151.5" class="f-small c-quiet">one of these, as you chose</text>
-<rect x="556" y="1092" width="26" height="26" rx="7.3" class="solid-grey"/>
-<g transform="translate(560.7 1096.7) scale(0.693)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
-<text x="592" y="1109.5" textLength="134.5" class="f-bold c-ink">A draft for each wave</text>
-<rect x="556" y="1125" width="26" height="26" rx="7.3" class="solid-grey"/>
-<g transform="translate(560.7 1129.7) scale(0.693)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
-<text x="592" y="1142.5" textLength="127" class="f-bold c-ink">One draft at the end</text>
-<rect x="556" y="1158" width="26" height="26" rx="7.3" class="solid-purple"/>
-<g transform="translate(560.7 1162.7) scale(0.693)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
-<text x="592" y="1168" textLength="100.1" class="f-bold c-ink">Merged by LCW</text>
-<text x="592" y="1184.5" textLength="107.5" class="f-small c-quiet">on criteria you give</text>
+<rect x="282" y="93.5" width="240" height="58" rx="10" class="shade"/>
+<rect x="282" y="92" width="240" height="58" rx="10" class="tint-blue"/>
+<rect x="294" y="106" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(299.4 111.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="334" y="117.3" textLength="23.5" class="f-bold c-ink">You</text>
+<text x="334" y="133.8" textLength="104.1" class="f-small c-quiet">say what you want</text>
+<path d="M402 150L402 180" class="line"/>
+<path d="M398.4 175.2L402 180L405.6 175.2" class="line"/>
+<rect x="24" y="181.5" width="756" height="58" rx="10" class="shade"/>
+<rect x="24" y="180" width="756" height="58" rx="10" class="tint-orange"/>
+<rect x="36" y="194" width="30" height="30" rx="8.4" class="solid-orange"/>
+<g transform="translate(41.4 199.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="76" y="205.3" textLength="84.3" class="f-bold c-ink">How big is it?</text>
+<text x="76" y="221.8" textLength="411.3" class="f-small c-quiet">Claude tells from your words. If you say which way you want it, that wins.</text>
+<path d="M36 238L36 298" class="line"/>
+<path d="M32.4 293.2L36 298L39.6 293.2" class="line"/>
+<text x="42" y="270" textLength="179.7" class="f-small c-quiet">“Make the Order button bigger”</text>
+<rect x="24" y="298" width="240" height="294" rx="14" class="tint-grey"/>
+<rect x="36" y="323.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="36" y="322" width="216" height="72" rx="10" class="card"/>
+<rect x="48" y="343" width="30" height="30" rx="8.4" class="solid-orange"/>
+<g transform="translate(53.4 348.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="88" y="346" textLength="76.2" class="f-bold c-ink">Claude says</text>
+<text x="88" y="362.5" textLength="123.5" class="f-small c-quiet">what it would change,</text>
+<text x="88" y="379" textLength="58.8" class="f-small c-quiet">and where</text>
+<rect x="36" y="413.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="36" y="412" width="216" height="72" rx="10" class="tint-blue"/>
+<rect x="48" y="433" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(53.4 438.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="88" y="436" textLength="73.9" class="f-bold c-ink">You say yes</text>
+<text x="88" y="452.5" textLength="94" class="f-small c-quiet">nothing changes</text>
+<text x="88" y="469" textLength="62.4" class="f-small c-quiet">before that</text>
+<rect x="36" y="503.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="36" y="502" width="216" height="72" rx="10" class="card"/>
+<rect x="48" y="523" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(53.4 528.4) scale(0.8)" class="icon s-white"><path d="M12.6 8.8L4 17.4 6.6 20l8.6-8.6M10.4 6.6l3.2-3 6.8 6.8-3 3.2z"/></g>
+<text x="88" y="526" textLength="81" class="f-bold c-ink">It is changed</text>
+<text x="88" y="542.5" textLength="128" class="f-small c-quiet">and read by a reviewer</text>
+<text x="88" y="559" textLength="118.6" class="f-small c-quiet">before it is published</text>
+<path d="M144 394L144 412" class="line"/>
+<path d="M140.4 407.2L144 412L147.6 407.2" class="line"/>
+<path d="M144 484L144 502" class="line"/>
+<path d="M140.4 497.2L144 502L147.6 497.2" class="line"/>
+<path d="M294 238L294 298" class="line"/>
+<path d="M290.4 293.2L294 298L297.6 293.2" class="line"/>
+<text x="300" y="270" textLength="204.2" class="f-small c-quiet">“Let customers pick a delivery time”</text>
+<rect x="282" y="298" width="240" height="294" rx="14" class="tint-grey"/>
+<rect x="294" y="323.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="294" y="322" width="216" height="72" rx="10" class="card"/>
+<rect x="306" y="343" width="30" height="30" rx="8.4" class="solid-orange"/>
+<g transform="translate(311.4 348.4) scale(0.8)" class="icon s-white"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
+<text x="346" y="346" textLength="70" class="f-bold c-ink">Brainstorm</text>
+<text x="346" y="362.5" textLength="136.2" class="f-small c-quiet">questions, until it knows</text>
+<text x="346" y="379" textLength="85.4" class="f-small c-quiet">what you mean</text>
+<rect x="294" y="413.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="294" y="412" width="216" height="72" rx="10" class="tint-blue"/>
+<rect x="306" y="433" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(311.4 438.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="346" y="436" textLength="112.2" class="f-bold c-ink">You approve once</text>
+<text x="346" y="452.5" textLength="75.4" class="f-small c-quiet">the one yes a</text>
+<text x="346" y="469" textLength="66" class="f-small c-quiet">Build needs</text>
+<rect x="294" y="503.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="294" y="502" width="216" height="72" rx="10" class="card"/>
+<rect x="306" y="523" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(311.4 528.4) scale(0.8)" class="icon s-white"><path d="M4 20l1-4.2L16.2 4.6l3.2 3.2L8.2 19zM14 6.8l3.2 3.2"/></g>
+<text x="346" y="526" textLength="31.8" class="f-bold c-ink">Spec</text>
+<text x="346" y="542.5" textLength="134.9" class="f-small c-quiet">an agent writes it down,</text>
+<text x="346" y="559" textLength="116.7" class="f-small c-quiet">another reads it cold</text>
+<path d="M402 394L402 412" class="line"/>
+<path d="M398.4 407.2L402 412L405.6 407.2" class="line"/>
+<path d="M402 484L402 502" class="line"/>
+<path d="M398.4 497.2L402 502L405.6 497.2" class="line"/>
+<path d="M552 238L552 298" class="line"/>
+<path d="M548.4 293.2L552 298L555.6 293.2" class="line"/>
+<text x="558" y="270" textLength="220.2" class="f-small c-quiet">“Find and fix the bugs in the checkout”</text>
+<rect x="540" y="298" width="240" height="294" rx="14" class="tint-grey"/>
+<rect x="552" y="323.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="552" y="322" width="216" height="72" rx="10" class="card"/>
+<rect x="564" y="343" width="30" height="30" rx="8.4" class="solid-orange"/>
+<g transform="translate(569.4 348.4) scale(0.8)" class="icon s-white"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
+<text x="604" y="346" textLength="48.3" class="f-bold c-ink">Charter</text>
+<text x="604" y="362.5" textLength="128.7" class="f-small c-quiet">goals, limits, and when</text>
+<text x="604" y="379" textLength="41.9" class="f-small c-quiet">it stops</text>
+<rect x="552" y="413.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="552" y="412" width="216" height="72" rx="10" class="tint-blue"/>
+<rect x="564" y="433" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(569.4 438.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="604" y="436" textLength="112.2" class="f-bold c-ink">You approve once</text>
+<text x="604" y="452.5" textLength="75.4" class="f-small c-quiet">the one yes a</text>
+<text x="604" y="469" textLength="75.5" class="f-small c-quiet">Sweep needs</text>
+<rect x="552" y="503.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="552" y="502" width="216" height="72" rx="10" class="card"/>
+<rect x="564" y="523" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(569.4 528.4) scale(0.8)" class="icon s-white"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4l5 5"/></g>
+<text x="604" y="526" textLength="30.8" class="f-bold c-ink">Hunt</text>
+<text x="604" y="542.5" textLength="123.1" class="f-small c-quiet">agents find problems;</text>
+<text x="604" y="559" textLength="107.2" class="f-small c-quiet">fixes go into waves</text>
+<path d="M660 394L660 412" class="line"/>
+<path d="M656.4 407.2L660 412L663.6 407.2" class="line"/>
+<path d="M660 484L660 502" class="line"/>
+<path d="M656.4 497.2L660 502L663.6 497.2" class="line"/>
+<rect x="282" y="632" width="498" height="376" rx="14" class="tint-purple"/>
+<rect x="296" y="659.5" width="156" height="64" rx="10" class="shade"/>
+<rect x="296" y="658" width="156" height="64" rx="10" class="card"/>
+<rect x="308" y="675" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(313.4 680.4) scale(0.8)" class="icon s-white"><path d="M9.6 6.2H20M9.6 12H20M9.6 17.8H20M4 6.2l1.2 1.2L7.4 5M4 12l1.2 1.2 2.2-2.4M4 17.8L5.2 19l2.2-2.4"/></g>
+<text x="348" y="686.3" textLength="27.4" class="f-bold c-ink">Plan</text>
+<text x="348" y="702.8" textLength="81.9" class="f-small c-quiet">split into tasks</text>
+<rect x="480" y="659.5" width="286" height="64" rx="10" class="shade"/>
+<rect x="480" y="658" width="286" height="64" rx="10" class="card"/>
+<rect x="492" y="675" width="30" height="30" rx="8.4" class="solid-green"/>
+<g transform="translate(497.4 680.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
+<text x="532" y="686.3" textLength="65.7" class="f-bold c-ink">Compared</text>
+<text x="532" y="702.8" textLength="134.5" class="f-small c-quiet">with what you approved</text>
+<path d="M452 690L480 690" class="line"/>
+<path d="M475.2 686.4L480 690L475.2 693.6" class="line"/>
+<path d="M456.8 686.4L452 690L456.8 693.6" class="line"/>
+<rect x="296" y="745.5" width="156" height="76" rx="10" class="shade"/>
+<rect x="296" y="744" width="156" height="76" rx="10" class="card"/>
+<rect x="308" y="767" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(313.4 772.4) scale(0.8)" class="icon s-white"><path d="M12.6 8.8L4 17.4 6.6 20l8.6-8.6M10.4 6.6l3.2-3 6.8 6.8-3 3.2z"/></g>
+<text x="348" y="770" textLength="32" class="f-bold c-ink">Build</text>
+<text x="348" y="786.5" textLength="68.9" class="f-small c-quiet">agents work</text>
+<text x="348" y="803" textLength="67.3" class="f-small c-quiet">side by side</text>
+<rect x="480" y="745.5" width="286" height="76" rx="10" class="shade"/>
+<rect x="480" y="744" width="286" height="76" rx="10" class="card"/>
+<rect x="492" y="767" width="30" height="30" rx="8.4" class="solid-green"/>
+<g transform="translate(497.4 772.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
+<text x="532" y="770" textLength="194.8" class="f-bold c-ink">One code review per milestone</text>
+<text x="532" y="786.5" textLength="178.2" class="f-small c-quiet">by an agent that sees the code,</text>
+<text x="532" y="803" textLength="148.8" class="f-small c-quiet">and not the plan’s reasons</text>
+<path d="M452 782L480 782" class="line"/>
+<path d="M475.2 778.4L480 782L475.2 785.6" class="line"/>
+<path d="M456.8 778.4L452 782L456.8 785.6" class="line"/>
+<path d="M374 722L374 744" class="line"/>
+<path d="M370.4 739.2L374 744L377.6 739.2" class="line"/>
+<rect x="296" y="843.5" width="156" height="64" rx="10" class="shade"/>
+<rect x="296" y="842" width="156" height="64" rx="10" class="card"/>
+<rect x="308" y="859" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(313.4 864.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="348" y="862" textLength="44.9" class="f-bold c-ink">Review</text>
+<text x="348" y="878.5" textLength="70.6" class="f-small c-quiet">fresh agents</text>
+<text x="348" y="895" textLength="26.2" class="f-small c-quiet">try it</text>
+<rect x="480" y="843.5" width="286" height="64" rx="10" class="shade"/>
+<rect x="480" y="842" width="286" height="64" rx="10" class="card"/>
+<rect x="492" y="859" width="30" height="30" rx="8.4" class="solid-green"/>
+<g transform="translate(497.4 864.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
+<text x="532" y="862" textLength="103.5" class="f-bold c-ink">Compared again</text>
+<text x="532" y="878.5" textLength="195.3" class="f-small c-quiet">with what you approved; what falls</text>
+<text x="532" y="895" textLength="73" class="f-small c-quiet">short is fixed</text>
+<path d="M452 874L480 874" class="line"/>
+<path d="M475.2 870.4L480 874L475.2 877.6" class="line"/>
+<path d="M456.8 870.4L452 874L456.8 877.6" class="line"/>
+<path d="M374 820L374 842" class="line"/>
+<path d="M370.4 837.2L374 842L377.6 837.2" class="line"/>
+<rect x="296" y="929.5" width="156" height="64" rx="10" class="shade"/>
+<rect x="296" y="928" width="156" height="64" rx="10" class="card"/>
+<rect x="308" y="945" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(313.4 950.4) scale(0.8)" class="icon s-white"><path d="M20.6 3.4L3.4 10.2l6.8 3.6 3.6 6.8zM10.2 13.8l4.4-4.4"/></g>
+<text x="348" y="948" textLength="28.2" class="f-bold c-ink">Ship</text>
+<text x="348" y="964.5" textLength="70.4" class="f-small c-quiet">pictures and</text>
+<text x="348" y="981" textLength="21.5" class="f-small c-quiet">text</text>
+<rect x="480" y="929.5" width="286" height="64" rx="10" class="shade"/>
+<rect x="480" y="928" width="286" height="64" rx="10" class="card"/>
+<rect x="492" y="945" width="30" height="30" rx="8.4" class="solid-green"/>
+<g transform="translate(497.4 950.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
+<text x="532" y="948" textLength="184.8" class="f-bold c-ink">Nothing goes out unreviewed</text>
+<text x="532" y="964.5" textLength="169.8" class="f-small c-quiet">no push before a reviewer has</text>
+<text x="532" y="981" textLength="51.3" class="f-small c-quiet">passed it</text>
+<path d="M452 960L480 960" class="line"/>
+<path d="M475.2 956.4L480 960L475.2 963.6" class="line"/>
+<path d="M456.8 956.4L452 960L456.8 963.6" class="line"/>
+<path d="M374 906L374 928" class="line"/>
+<path d="M370.4 923.2L374 928L377.6 923.2" class="line"/>
+<path d="M402 592L402 632" class="line"/>
+<path d="M398.4 627.2L402 632L405.6 627.2" class="line"/>
+<path d="M660 592L660 632" class="line"/>
+<path d="M656.4 627.2L660 632L663.6 627.2" class="line"/>
+<path d="M780 960L793 960Q802 960 802 951L802 547Q802 538 793 538L768 538" class="line"/>
+<path d="M772.8 534.4L768 538L772.8 541.6" class="line"/>
+<rect x="72.5" y="733.5" width="191" height="97" rx="10" class="card dash"/>
+<g transform="translate(84 745) scale(0.75)" class="icon s-yellow"><path d="M4.6 18a8.8 8.8 0 1 1 14.8 0M12 14l4-5"/><circle cx="12" cy="14" r="1.4"/></g>
+<text x="108" y="759" textLength="105.8" class="f-bold c-ink">Your usage mark</text>
+<rect x="86" y="773" width="164" height="8" rx="3" class="tint-grey"/>
+<rect x="86" y="773" width="85.3" height="8" rx="3" class="solid-yellow"/>
+<path d="M209 769v16" class="line s-ink"/>
+<text x="86" y="803" textLength="128.2" class="f-small c-quiet">It stops at 75% of your</text>
+<text x="86" y="819.5" textLength="141.2" class="f-small c-quiet">week, unless you raise it.</text>
+<path d="M264 782H282" class="line dash"/>
+<rect x="24" y="1055.5" width="240" height="154" rx="10" class="shade"/>
+<rect x="24" y="1054" width="240" height="154" rx="10" class="tint-green"/>
+<rect x="36" y="1116" width="30" height="30" rx="8.4" class="solid-green"/>
+<g transform="translate(41.4 1121.4) scale(0.8)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="76" y="1127.3" textLength="131" class="f-bold c-ink">Your change is made</text>
+<text x="76" y="1143.8" textLength="107.1" class="f-small c-quiet">no run was needed</text>
+<rect x="282" y="1054" width="240" height="154" rx="14" class="tint-green"/>
+<rect x="540" y="1054" width="240" height="154" rx="14" class="tint-green"/>
+<path d="M48 592L48 1054" class="line"/>
+<path d="M44.4 1049.2L48 1054L51.6 1049.2" class="line"/>
+<path d="M402 1008L402 1054" class="line"/>
+<path d="M398.4 1049.2L402 1054L405.6 1049.2" class="line"/>
+<path d="M660 1008L660 1054" class="line"/>
+<path d="M656.4 1049.2L660 1054L663.6 1049.2" class="line"/>
+<rect x="298" y="1088" width="26" height="26" rx="7.3" class="solid-grey"/>
+<g transform="translate(302.7 1092.7) scale(0.693)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="334" y="1098" textLength="138.6" class="f-bold c-ink">One draft pull request</text>
+<text x="334" y="1114.5" textLength="134.8" class="f-small c-quiet">you review and merge it</text>
+<rect x="298" y="1142" width="26" height="26" rx="7.3" class="solid-grey"/>
+<g transform="translate(302.7 1146.7) scale(0.693)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="334" y="1152" textLength="131.1" class="f-bold c-ink">Sometimes a second</text>
+<text x="334" y="1168.5" textLength="132.3" class="f-small c-quiet">for rare cases still open</text>
+<text x="556" y="1086" textLength="151.5" class="f-small c-quiet">one of these, as you chose</text>
+<rect x="556" y="1096" width="26" height="26" rx="7.3" class="solid-grey"/>
+<g transform="translate(560.7 1100.7) scale(0.693)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="592" y="1113.5" textLength="134.5" class="f-bold c-ink">A draft for each wave</text>
+<rect x="556" y="1129" width="26" height="26" rx="7.3" class="solid-grey"/>
+<g transform="translate(560.7 1133.7) scale(0.693)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="592" y="1146.5" textLength="127" class="f-bold c-ink">One draft at the end</text>
+<rect x="556" y="1162" width="26" height="26" rx="7.3" class="solid-purple"/>
+<g transform="translate(560.7 1166.7) scale(0.693)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="592" y="1172" textLength="100.1" class="f-bold c-ink">Merged by LCW</text>
+<text x="592" y="1188.5" textLength="107.5" class="f-small c-quiet">on criteria you give</text>
 <text x="24" y="40" textLength="167" class="f-title c-ink">How LCW works</text>
 <g class="play" style="animation-name:k35">
 <text x="24" y="63" textLength="436.5" class="f-sub c-quiet">Say what you want. You are asked for one yes, then it works alone.</text>
 </g>
 <g class="play off" style="animation-name:k0">
-<rect x="281" y="87" width="242" height="60" rx="11" class="ring l-blue"/>
+<rect x="281" y="91" width="242" height="60" rx="11" class="ring l-blue"/>
 </g>
-<path d="M402 146L402 176" stroke-dasharray="30" class="play off hot l-blue" style="animation-name:k1"/>
+<path d="M402 150L402 180" stroke-dasharray="30" class="play off hot l-blue" style="animation-name:k1"/>
 <g class="play off" style="animation-name:k2"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
 <g class="play off" style="animation-name:k3">
-<rect x="23" y="175" width="758" height="60" rx="11" class="ring l-blue"/>
+<rect x="23" y="179" width="758" height="60" rx="11" class="ring l-blue"/>
 </g>
-<path d="M294 234L294 294" stroke-dasharray="60" class="play off hot l-blue" style="animation-name:k4"/>
+<path d="M294 238L294 298" stroke-dasharray="60" class="play off hot l-blue" style="animation-name:k4"/>
 <g class="play off" style="animation-name:k5"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
 <g class="play off" style="animation-name:k6">
-<rect x="293" y="317" width="218" height="74" rx="11" class="ring l-blue"/>
+<rect x="293" y="321" width="218" height="74" rx="11" class="ring l-blue"/>
 </g>
-<path d="M402 390L402 408" stroke-dasharray="18" class="play off hot l-blue" style="animation-name:k7"/>
+<path d="M402 394L402 412" stroke-dasharray="18" class="play off hot l-blue" style="animation-name:k7"/>
 <g class="play off" style="animation-name:k8"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
 <g class="play off" style="animation-name:k9">
-<rect x="293" y="407" width="218" height="74" rx="11" class="ring l-blue"/>
+<rect x="293" y="411" width="218" height="74" rx="11" class="ring l-blue"/>
 </g>
-<path d="M402 480L402 498" stroke-dasharray="18" class="play off hot l-blue" style="animation-name:k10"/>
+<path d="M402 484L402 502" stroke-dasharray="18" class="play off hot l-blue" style="animation-name:k10"/>
 <g class="play off" style="animation-name:k11"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
 <g class="play off" style="animation-name:k12">
-<rect x="293" y="497" width="218" height="74" rx="11" class="ring l-blue"/>
+<rect x="293" y="501" width="218" height="74" rx="11" class="ring l-blue"/>
 </g>
-<path d="M402 588L402 628" stroke-dasharray="40" class="play off hot l-blue" style="animation-name:k13"/>
+<path d="M402 592L402 632" stroke-dasharray="40" class="play off hot l-blue" style="animation-name:k13"/>
 <g class="play off" style="animation-name:k14"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
 <g class="play off" style="animation-name:k15">
-<rect x="295" y="653" width="158" height="66" rx="11" class="ring l-purple"/>
+<rect x="295" y="657" width="158" height="66" rx="11" class="ring l-purple"/>
 </g>
 <g class="play off" style="animation-name:k16">
-<rect x="295" y="739" width="158" height="78" rx="11" class="ring l-purple"/>
+<rect x="295" y="743" width="158" height="78" rx="11" class="ring l-purple"/>
 </g>
 <g class="play off" style="animation-name:k17">
-<rect x="295" y="837" width="158" height="66" rx="11" class="ring l-purple"/>
+<rect x="295" y="841" width="158" height="66" rx="11" class="ring l-purple"/>
 </g>
 <g class="play off" style="animation-name:k18">
-<rect x="295" y="923" width="158" height="66" rx="11" class="ring l-purple"/>
+<rect x="295" y="927" width="158" height="66" rx="11" class="ring l-purple"/>
 </g>
-<path d="M402 1004L402 1050" stroke-dasharray="46" class="play off hot l-blue" style="animation-name:k19"/>
+<path d="M402 1008L402 1054" stroke-dasharray="46" class="play off hot l-blue" style="animation-name:k19"/>
 <g class="play off" style="animation-name:k20"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
 <g class="play off" style="animation-name:k21">
-<rect x="281" y="1049" width="242" height="156" rx="15" class="ring l-green"/>
+<rect x="281" y="1053" width="242" height="156" rx="15" class="ring l-green"/>
 </g>
 <g class="play off" style="animation-name:k22">
-<rect x="551" y="497" width="218" height="74" rx="11" class="ring l-orange"/>
+<rect x="551" y="501" width="218" height="74" rx="11" class="ring l-orange"/>
 </g>
-<path d="M660 588L660 628" stroke-dasharray="40" class="play off hot l-orange" style="animation-name:k23"/>
+<path d="M660 592L660 632" stroke-dasharray="40" class="play off hot l-orange" style="animation-name:k23"/>
 <g class="play off" style="animation-name:k24"><circle r="9" class="solid-orange halo"/><circle r="4.5" class="solid-orange"/></g>
 <g class="play off" style="animation-name:k25">
-<rect x="281" y="627" width="500" height="378" rx="15" class="ring l-orange"/>
+<rect x="281" y="631" width="500" height="378" rx="15" class="ring l-orange"/>
 </g>
-<path d="M780 956L793 956Q802 956 802 947L802 543Q802 534 793 534L768 534" stroke-dasharray="470.5" class="play off hot l-orange" style="animation-name:k26"/>
+<path d="M780 960L793 960Q802 960 802 951L802 547Q802 538 793 538L768 538" stroke-dasharray="470.5" class="play off hot l-orange" style="animation-name:k26"/>
 <g class="play off" style="animation-name:k27"><circle r="9" class="solid-orange halo"/><circle r="4.5" class="solid-orange"/></g>
 <g class="play off" style="animation-name:k28">
-<rect x="551" y="497" width="218" height="74" rx="11" class="ring l-orange"/>
+<rect x="551" y="501" width="218" height="74" rx="11" class="ring l-orange"/>
 </g>
-<path d="M660 588L660 628" stroke-dasharray="40" class="play off hot l-orange" style="animation-name:k29"/>
+<path d="M660 592L660 632" stroke-dasharray="40" class="play off hot l-orange" style="animation-name:k29"/>
 <g class="play off" style="animation-name:k30"><circle r="9" class="solid-orange halo"/><circle r="4.5" class="solid-orange"/></g>
 <g class="play off" style="animation-name:k31">
-<rect x="281" y="627" width="500" height="378" rx="15" class="ring l-orange"/>
+<rect x="281" y="631" width="500" height="378" rx="15" class="ring l-orange"/>
 </g>
-<path d="M660 1004L660 1050" stroke-dasharray="46" class="play off hot l-orange" style="animation-name:k32"/>
+<path d="M660 1008L660 1054" stroke-dasharray="46" class="play off hot l-orange" style="animation-name:k32"/>
 <g class="play off" style="animation-name:k33"><circle r="9" class="solid-orange halo"/><circle r="4.5" class="solid-orange"/></g>
 <g class="play off" style="animation-name:k34">
-<rect x="539" y="1049" width="242" height="156" rx="15" class="ring l-green"/>
+<rect x="539" y="1053" width="242" height="156" rx="15" class="ring l-green"/>
 </g>
 <g class="play off" style="animation-name:k36">
 <text x="24" y="63" textLength="257.1" class="f-sub c-blue">A Build: one yes, then a draft to review.</text>
@@ -313,18 +313,18 @@
 <g class="play off" style="animation-name:k37">
 <text x="24" y="63" textLength="289.2" class="f-sub c-orange">A Sweep: it hunts again, until nothing is left.</text>
 </g>
-<rect x="40" y="283" width="120.2" height="22" rx="11" class="on-page"/>
-<text x="50" y="298.2" textLength="89.5" class="f-label c-grey">A small change</text>
-<rect x="298" y="283" width="188.5" height="22" rx="11" class="on-page"/>
-<text x="308" y="298.2" textLength="150.5" class="f-label c-grey">One large change: a Build</text>
-<rect x="556" y="283" width="169.5" height="22" rx="11" class="on-page"/>
-<text x="566" y="298.2" textLength="133.5" class="f-label c-grey">An open goal: a Sweep</text>
-<rect x="298" y="617" width="89.4" height="22" rx="11" class="on-page"/>
-<text x="308" y="632.2" textLength="62" class="f-label c-purple">On its own</text>
-<path d="M802 709.3V922.7" class="gap"/>
-<text transform="translate(806 816) rotate(-90)" text-anchor="middle" textLength="179.8" class="f-small c-quiet">until a round finds nothing to fix</text>
-<rect x="298" y="1039" width="66.6" height="22" rx="11" class="on-page"/>
-<text x="308" y="1054.2" textLength="41.6" class="f-label c-green">A Build</text>
-<rect x="556" y="1039" width="77.2" height="22" rx="11" class="on-page"/>
-<text x="566" y="1054.2" textLength="51.1" class="f-label c-green">A Sweep</text>
+<rect x="40" y="287" width="120.2" height="22" rx="11" class="on-page"/>
+<text x="50" y="302.2" textLength="89.5" class="f-label c-grey">A small change</text>
+<rect x="298" y="287" width="188.5" height="22" rx="11" class="on-page"/>
+<text x="308" y="302.2" textLength="150.5" class="f-label c-grey">One large change: a Build</text>
+<rect x="556" y="287" width="169.5" height="22" rx="11" class="on-page"/>
+<text x="566" y="302.2" textLength="133.5" class="f-label c-grey">An open goal: a Sweep</text>
+<rect x="298" y="621" width="89.4" height="22" rx="11" class="on-page"/>
+<text x="308" y="636.2" textLength="62" class="f-label c-purple">On its own</text>
+<path d="M802 713.3V926.7" class="gap"/>
+<text transform="translate(806 820) rotate(-90)" text-anchor="middle" textLength="179.8" class="f-small c-quiet">until a round finds nothing to fix</text>
+<rect x="298" y="1043" width="66.6" height="22" rx="11" class="on-page"/>
+<text x="308" y="1058.2" textLength="41.6" class="f-label c-green">A Build</text>
+<rect x="556" y="1043" width="77.2" height="22" rx="11" class="on-page"/>
+<text x="566" y="1058.2" textLength="51.1" class="f-label c-green">A Sweep</text>
 </svg>

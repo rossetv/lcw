@@ -10,7 +10,7 @@
   cornerMascot()
 
   // One question in three windows. The rows of room are those at which fittingRows (lib/banner.mjs) draws each form.
-  const LEFT = 24, WIDE = 768, RIGHT = LEFT + WIDE, CELL = 8, ROW = 18
+  const LEFT = 24, WIDE = 768, RIGHT = LEFT + WIDE, CELL = 8, ROW = 18, HEAD = STYLE.window.bar + 12
   const forms = [
     { rows: CAPTURES['box-full'], name: 'A high window', says: 'each answer with what it means', room: 'room for 13 rows or more' },
     { rows: CAPTURES['box-short'], name: 'A lower window', says: 'the question, over its buttons in a row', room: 'room for 5 to 12 rows' },
@@ -27,13 +27,13 @@
     note(LEFT + measure(name, 'bold') * 1.06 + 10, head, says)
     note(RIGHT, head, room, { anchor: 'end' })
     terminal(win.slice(0, 2), rows)
-    const top = win[1] + 42 + ROW / 2, under = top + (rows.length - 1) * ROW
+    const top = win[1] + HEAD + ROW / 2, under = top + (rows.length - 1) * ROW
     put(`<path d="M${RIGHT + 6} ${top}h6V${under}h-6" class="line"/>`)
     sideLabel(RIGHT + 22, (top + under) / 2, `${rows.length} rows`)
   }
   const [high, low, lowest3] = forms
   // The place each later part takes, seen while it is not there yet.
-  const place = ([x, y, w, h], corner) => rect(x + 1, y + 1, w - 2, h - 2, corner, 'tint-grey dash')
+  const place = (at, corner) => rect(...at, corner, 'tint-grey dash')
   draw(high)
   place(low.win, 'window')
   place(lowest3.win, 'window')
@@ -42,7 +42,7 @@
 
   // The press, and what to know of the box.
   const W = 240, X = [LEFT, 288, 552], END = lowest3.win[1] + lowest3.win[3] + 40, TALL = 54, GAP = 14
-  const button = [LEFT + 16 + 3 * CELL, lowest3.win[1] + 42 + ROW, 17 * CELL, ROW]
+  const button = [LEFT + 16 + 3 * CELL, lowest3.win[1] + HEAD + ROW, 17 * CELL, ROW]
   const answer = [X[0], END, W, 2 * TALL + GAP]
   const press = [[button[0] + button[2] / 2, END - 40], [button[0] + button[2] / 2, END]]
   place(answer, 'card')
@@ -53,7 +53,7 @@
   node([X[1], END, W, TALL], { icon: 'check', color: 'pink', title: 'Pink', text: 'what Claude recommends' })
   node([X[2], END, W, TALL], { icon: 'person', color: 'blue', title: 'Press or type', text: 'a button, or at the prompt' })
   node([X[1], END + TALL + GAP, W, TALL], { icon: 'clock', title: 'Later', text: 'hides the box for now' })
-  node([X[2], END + TALL + GAP, W, TALL], { icon: 'terminal', color: 'orange', title: 'Any session', text: 'can ask, in a run or not' })
+  node([X[2], END + TALL + GAP, W, TALL], { icon: 'claude', color: 'orange', title: 'Any session', text: 'can ask, in a run or not' })
 
   // You pull a window's lower edge up to the height of the next one; what no longer has room pales.
   const pull = ([x, y, w, h], to, a, b, gone) => {
@@ -82,7 +82,7 @@
   on(playing, () => during(pressed, pressed + 1.1, () => {
     const [x, y, w, h] = button
     rect(x - 2, y - 2, w + 4, h + 4, 'chip', 'ring l-blue')
-    put(`<path d="M${x + w - 14} ${y + 8}v17l4.2-3.8 2.9 6.4 3.2-1.5-2.9-6.2h5.6z" class="on-page s-ink"/>`)
+    pointer(x + w - 14, y + 8)
   }))
   finish(END + 2 * TALL + GAP + 24, 'The same question from a session in three windows, each lower than the last. The high one shows every answer with what it means, the lower one puts the question over a row of buttons, and the very low one fits the question and the same buttons into three rows. A press on the pink button, the one Claude recommends, answers at once.')
 }

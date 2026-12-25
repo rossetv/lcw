@@ -14,7 +14,7 @@
   const badge = (x, y, n, color) => { put(`<circle cx="${x}" cy="${y}" r="9" class="solid-${color}"/>`); line(x, y + 4.2, String(n), 'label', 'white', 'middle') }
 
   // ---- the window: the card, the prompt, the status rows
-  const top = 88, high = 372
+  const top = 92, high = 342 + STYLE.window.bar
   const [x, y] = terminalWindow([LEFT, top, WIDE, high], 'Bakery: Ines', { padding: PAD })
   const card = CAPTURES['card-build'], TASKS = 4
   const isBar = (s) => /^[▰▱]+$/.test(s.t), blank = (s) => ({ ...s, t: ' '.repeat([...s.t].length) })

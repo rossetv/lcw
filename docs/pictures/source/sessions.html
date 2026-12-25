@@ -26,12 +26,12 @@
   }
 
   // 1: the line each session has, which the other is told.
-  const ONE = 104
+  const ONE = 98
   band(ONE, 156, 1, 'Each says what it is on')
   const says = (x, name, color, on, files) => {
     const at = [x, ONE + 24, W, 116]
     box(at, 'card')
-    tile(x + 12, ONE + 36, 30, 'terminal', color)
+    tile(x + 12, ONE + 36, 30, 'claude', color)
     note(x + 52, ONE + 48, name, { font: 'bold', color: 'ink' })
     note(x + 52, ONE + 64.5, on)
     note(x + 52, ONE + 90, 'about to change')
@@ -70,9 +70,9 @@
     tile(LEFT, y - 12, 24, look, color)
     note(LEFT + 33, y + 4.5, name, { font: 'bold', color: 'ink' })
   }
-  lane(A, 'Ines', 'terminal', INES)
+  lane(A, 'Ines', 'claude', INES)
   lane(M, 'main', 'merge', 'grey')
-  lane(B, 'Otto', 'terminal', OTTO)
+  lane(B, 'Otto', 'claude', OTTO)
   const main = [[FROM, M], [LEFT + ALL, M]]
   arrow(main)
   put(`<path d="M${FROM} ${A}H${LANDS - 9}" class="hot l-${INES}"/><path d="M${FROM} ${B}H${TAKES}" class="hot l-${OTTO}"/>`)
@@ -88,8 +88,8 @@
     told = tells(TOLD, 'Bakery: Ines has changed cart.js too, and it is not on main yet. Nothing is stopped: look before you build on it, and message that session if the two clash.')
     arrow(up)
   })
-  enter(3.6, () => bubble('right', LEFT + ALL, THREE + 22, 'I change how cart.js sends an order. Do we clash?', { icon: 'terminal', color: OTTO }))
-  enter(4.2, () => bubble('left', LEFT, THREE + 62, 'No, I only add the time to it. I land first.', { icon: 'terminal', color: INES }))
+  enter(3.6, () => bubble('right', LEFT + ALL, THREE + 22, 'I change how cart.js sends an order. Do we clash?', { icon: 'claude', color: OTTO }))
+  enter(4.2, () => bubble('left', LEFT, THREE + 62, 'No, I only add the time to it. I land first.', { icon: 'claude', color: INES }))
   enter(5.15, () => {
     arrow(lands)
     dot(LANDS, M, INES)

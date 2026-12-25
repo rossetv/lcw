@@ -19,9 +19,9 @@
 <rect x="292" y="93.5" width="298" height="364" rx="10" class="shade"/>
 <rect x="292" y="92" width="298" height="364" rx="10" class="t-bg ts-hairline"/>
 <path d="M292 122H590" class="ts-hairline"/>
-<circle cx="310" cy="107" r="4" class="t-hairline"/>
-<circle cx="324" cy="107" r="4" class="t-hairline"/>
-<circle cx="338" cy="107" r="4" class="t-hairline"/>
+<rect x="306" y="103" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="320" y="103" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="334" y="103" width="8" height="8" rx="4" class="t-hairline"/>
 <text x="441" y="111.2" text-anchor="middle" textLength="167.1" class="f-label t-dim">Your session in Claude Code</text>
 <rect x="306" y="133.5" width="270" height="52" rx="10" class="shade"/>
 <rect x="306" y="132" width="270" height="52" rx="10" class="tint-orange"/>
@@ -66,9 +66,9 @@
 <path d="M332.45 419.1Q332.45 421.48 333.73 421.48Q335 421.48 335 419.78Q335 421.48 336.28 421.48Q337.55 421.48 337.55 419.1" class="ts-ink" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="364" y="400" textLength="84.3" class="f-bold c-ink">The two rows</text>
 <text x="364" y="416.5" textLength="148.6" class="f-small c-quiet">model, context, your week</text>
-<rect x="364" y="426" width="198" height="7" rx="3" class="tint-grey"/>
-<rect x="364" y="426" width="81.2" height="7" rx="3" class="solid-yellow"/>
-<path d="M512.5 423v13" class="line s-ink"/>
+<rect x="364" y="426" width="198" height="8" rx="3" class="tint-grey"/>
+<rect x="364" y="426" width="81.2" height="8" rx="3" class="solid-yellow"/>
+<path d="M512.5 422v16" class="line s-ink"/>
 <rect x="24" y="93.5" width="226" height="96" rx="10" class="shade"/>
 <rect x="24" y="92" width="226" height="96" rx="10" class="card"/>
 <rect x="36" y="125" width="30" height="30" rx="8.4" class="solid-teal"/>
@@ -110,10 +110,10 @@
 <path d="M301.2 408.4L306 412L301.2 415.6" class="line"/>
 <rect x="628" y="92" width="178" height="164" rx="14" class="tint-grey"/>
 <rect x="642" y="116" width="26" height="26" rx="7.3" class="solid-grey"/>
-<g transform="translate(646.7 120.7) scale(0.693)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<g transform="translate(646.7 120.7) scale(0.693)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
 <text x="678" y="133.5" textLength="79.5" class="f-bold c-ink">Bakery: Otto</text>
 <rect x="642" y="150" width="26" height="26" rx="7.3" class="solid-grey"/>
-<g transform="translate(646.7 154.7) scale(0.693)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<g transform="translate(646.7 154.7) scale(0.693)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
 <text x="678" y="167.5" textLength="95.7" class="f-bold c-ink">Courier: Maeve</text>
 <text x="642" y="202" textLength="122.7" class="f-small c-quiet">They send each other</text>
 <text x="642" y="218.5" textLength="115.8" class="f-small c-quiet">messages and share</text>
@@ -121,8 +121,8 @@
 <path d="M590 158L628 158" class="line"/>
 <path d="M623.2 154.4L628 158L623.2 161.6" class="line"/>
 <path d="M594.8 154.4L590 158L594.8 161.6" class="line"/>
-<rect x="628" y="308" width="178" height="148" rx="10" class="card dash"/>
-<rect x="642" y="326" width="26" height="26" rx="7.3" class="solid-pink"/>
+<rect x="628.5" y="308.5" width="177" height="147" rx="10" class="card dash"/>
+<rect x="642" y="326" width="26" height="26" rx="7.3" class="solid-orange"/>
 <g transform="translate(646.7 330.7) scale(0.693)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
 <text x="678" y="343.5" textLength="59.8" class="f-bold c-ink">The Whip</text>
 <text x="642" y="376" textLength="127.6" class="f-small c-quiet">Only if you start it with</text>

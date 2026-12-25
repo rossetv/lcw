@@ -47,7 +47,10 @@ const STYLE = {
   },
 
   // How round each kind of box is. A tile's is a share of its size.
-  corners: { page: 14, panel: 14, card: 10, window: 10, bubble: 12, label: 11, chip: 6, pill: 11, bar: 3, tile: 0.28 },
+  corners: { page: 14, panel: 14, card: 10, window: 10, bubble: 12, label: 11, chip: 6, pill: 11, bar: 3, tile: 0.28, dot: 4 },
+
+  // The bar over a terminal window, and the size of the three dots in it.
+  window: { bar: 30, dot: 8 },
 
   // Line weights, and any other rule of this style: added after the kit's own rules, so that these win.
   rules: '.line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}',
@@ -88,7 +91,11 @@ Object.assign(FONTS, STYLE.fonts)
   }
   const plainRect = rect, plainCss = css, plainFinish = finish
   // Never rounder than half its height: past that a browser draws an egg and not a pill.
-  rect = (x, y, w, h, r, cls) => plainRect(x, y, w, h, Math.min(corner(r, cls), round(w / 2), round(h / 2)), cls)
+  // Dashes run a little inside their box, so that a box drawn over it later covers them.
+  rect = (x, y, w, h, r, cls) => {
+    const by = /\bdash\b/.test(cls) ? 0.5 : 0
+    plainRect(x + by, y + by, w - 2 * by, h - 2 * by, Math.min(corner(r, cls), round(w / 2), round(h / 2)), cls)
+  }
   tile = (x, y, size, name, color) => {
     plainRect(x, y, size, size, round(size * STYLE.corners.tile), `solid-${known(COLORS, color, 'color')}`)
     icon(x + size * 0.18, y + size * 0.18, size * 0.64, name, 'white')

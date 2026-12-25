@@ -12,14 +12,14 @@
   const W = 240, X = [24, 282, 540], RIGHT = X[2] + W, LANE = 802
   const down = (x, from, to, more) => { const path = [[x, from], [x, to]]; arrow(path, more); return path }
 
-  const you = [X[1], 88, W, 58]
+  const you = [X[1], 92, W, 58]
   node(you, { icon: 'person', color: 'blue', title: 'You', text: 'say what you want', tint: true })
-  const ask = [X[0], 176, RIGHT - X[0], 58]
-  const asked = down(X[1] + W / 2, 146, 176)
+  const ask = [X[0], 180, RIGHT - X[0], 58]
+  const asked = down(X[1] + W / 2, 150, 180)
   node(ask, { icon: 'claude', color: 'orange', title: 'How big is it?', text: 'Claude tells from your words. If you say which way you want it, that wins.', tint: true })
 
   // The three ways: your yes stands on one line across them.
-  const TOP = 294, ROWS = [TOP + 24, TOP + 114, TOP + 204], TALL = 72, PANEL = 294
+  const TOP = 298, ROWS = [TOP + 24, TOP + 114, TOP + 204], TALL = 72, PANEL = 294
   const ways = [
     { label: 'A small change', words: '“Make the Order button bigger”', steps: [
       { icon: 'claude', color: 'orange', title: 'Claude says', text: 'what it would change, and where' },
@@ -35,8 +35,8 @@
       { icon: 'search', color: 'purple', title: 'Hunt', text: 'agents find problems; fixes go into waves' }] },
   ].map(({ label, words, steps }, i) => {
     const x = X[i]
-    const into = down(x + 12, 234, TOP)
-    note(x + 18, 266, words)
+    const into = down(x + 12, 238, TOP)
+    note(x + 18, 270, words)
     panel([x, TOP, W, PANEL], label)
     const boxes = steps.map((step, k) => {
       const at = [x + 12, ROWS[k], W - 24, TALL]
@@ -83,10 +83,7 @@
   box(mark, 'card dash')
   icon(mark[0] + 12, mark[1] + 12, 18, 'gauge', 'yellow')
   note(mark[0] + 36, mark[1] + 26, 'Your usage mark', { font: 'bold', color: 'ink' })
-  const bar = [mark[0] + 14, mark[1] + 40, mark[2] - 28, 8], at = bar[0] + bar[2] * 0.75
-  rect(...bar, 'bar', 'tint-grey')
-  rect(bar[0], bar[1], bar[2] * 0.52, 8, 'bar', 'solid-yellow')
-  put(`<path d="M${at} ${bar[1] - 4}v16" class="line s-ink"/>`)
+  usageBar([mark[0] + 14, mark[1] + 40, mark[2] - 28], 52)
   note(mark[0] + 14, mark[1] + 70, 'It stops at 75% of your week, unless you raise it.', { width: mark[2] - 22 })
   put(`<path d="M${mark[0] + mark[2]} ${mark[1] + mark[3] / 2}H${X[1]}" class="line dash"/>`)
 

@@ -43,8 +43,8 @@
   const words = [C[0], UP, w, ROW], work = [C[0], LOW, w, ROW], reader = [C[1], UP, w, 2 * ROW + 14]
   const passed = [C[2], UP, w, ROW], dropped = [C[2], LOW, w, ROW]
   node(words, { icon: 'person', color: 'blue', title: 'You had said', text: '“Start with an empty list”' })
-  node(work, { icon: 'terminal', color: 'grey', title: 'Bakery: Otto', text: 'has moved old orders with care, for hours' })
-  node(reader, { icon: 'search', color: 'purple', title: 'A fresh reader', text: 'sees only your words and the list of work, and asks: “Why move old orders at all?”' })
+  node(work, { icon: 'claude', color: 'grey', title: 'Bakery: Otto', text: 'has moved old orders with care, for hours' })
+  node(reader, { icon: 'eye', color: 'purple', title: 'A fresh reader', text: 'sees only your words and the list of work, and asks: “Why move old orders at all?”' })
   node(passed, { icon: 'send', color: 'orange', title: 'The Whip', text: 'passes that on, word for word' })
   node(dropped, { icon: 'check', color: 'green', title: 'Otto agrees', text: 'and drops that work' })
   const mid = (b) => b[1] + b[3] / 2
@@ -59,7 +59,7 @@
     return { boxes, links: [across(0, y + ROW / 2), across(1, y + ROW / 2)] }
   }
   const stuck = line3(STUCK, [
-    { icon: 'clock', color: 'grey', title: 'Bakery: Ines', text: 'waits for a merge to land' },
+    { icon: 'claude', color: 'grey', title: 'Bakery: Ines', text: 'waits for a merge to land' },
     { icon: 'merge', color: 'orange', title: 'The Whip', text: 'sees on GitHub that it landed, and says so' },
     { icon: 'check', color: 'green', title: 'Ines goes on', text: 'after checking it' },
   ])
@@ -75,7 +75,7 @@
 
   // The morning
   const no = line3(NO, [
-    { icon: 'terminal', color: 'grey', title: 'Courier: Maeve', text: 'in review round 4; its main parts work' },
+    { icon: 'claude', color: 'grey', title: 'Courier: Maeve', text: 'in review round 4; its main parts work' },
     { icon: 'send', color: 'orange', title: 'The Whip', text: 'suggests asking you whether to ship now' },
     { icon: 'cross', color: 'grey', title: 'Maeve says no, twice', text: 'It may: this is advice.' },
   ])

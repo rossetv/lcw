@@ -34,14 +34,14 @@
       [LEFT + PAD + i * (CARD + GAP), y + 24 + r * (TALL + GAP), row.length > 1 ? CARD : WIDE - 2 * PAD, TALL], one)))
     return y + tall
   }
-  const record = (y, end, label, kept) => {
+  const record = (y, end, label, kept, apart = 8) => {
     panel([KEPT, y, KEEP, end - y], label, { color: 'yellow' })
-    const tall = kept.reduce((sum, { files, words }) => sum + files.length * 27 + words.length * 17 + 8, -8)
+    const tall = kept.reduce((sum, { files, words }) => sum + files.length * 27 + words.length * 17 + apart, -apart)
     let at = y + 5 + (end - y - tall) / 2
     for (const { files, words } of kept) {
       for (const file of files) { chip(KEPT + 12, at, file); at += 27 }
       for (const said of words) { note(KEPT + 13, at + 11, said); at += 17 }
-      at += 8
+      at += apart
     }
   }
   const leaves = (y) => arrow([[LEFT + WIDE, y], [KEPT, y]])
@@ -64,7 +64,7 @@
       { icon: 'blocks', title: 'blind-designer', text: 'starts a screen over, not shown today’s look', on: ['Opus'] }],
   ])
   record(first, firstEnd, 'What you agreed', [
-    { files: ['brainstorm.md'], words: ['in a Build'] }, { files: ['charter.md'], words: ['in a Sweep'] }])
+    { files: ['brainstorm.md'], words: ['in a Build'] }, { files: ['charter.md'], words: ['in a Sweep'] }], TALL + GAP - 44)
   leaves((first + firstEnd) / 2)
 
   const yes = [LEFT, firstEnd + BETWEEN, 806 - LEFT, 50]
@@ -75,8 +75,8 @@
   down(yes[1] + 50, second)
   const secondEnd = group(second, 'Writing it down, in a Build', [
     [{ icon: 'pen', title: 'spec-writer', text: 'writes what you agreed, from the record alone', on: ['Opus'] },
-      { icon: 'eye', color: 'green', title: 'spec-reviewer', text: 'reads it cold, and explains it back', on: ['Opus'] }],
-    [{ icon: 'question', color: 'green', title: 'feasibility-reviewer', text: 'checks that it can be built, where that is in doubt', on: ['Opus'], dash: true },
+      { icon: 'shield', color: 'green', title: 'spec-reviewer', text: 'reads it cold, and explains it back', on: ['Opus'] }],
+    [{ icon: 'shield', color: 'green', title: 'feasibility-reviewer', text: 'checks that it can be built, where that is in doubt', on: ['Opus'], dash: true },
       { icon: 'list', title: 'planner', text: 'splits it into tasks, each for one agent', on: ['Opus'] }],
   ])
   record(second, secondEnd, 'What to do', [
@@ -95,13 +95,13 @@
   const fourth = thirdEnd + 36
   down(thirdEnd, fourth)
   const fourthEnd = group(fourth, 'Checking the whole', [
-    [{ icon: 'check', color: 'green', title: 'requirements-reviewer', text: 'holds the result against what you approved, and uses it as you would', on: ['Sonnet', 'Opus'] }],
+    [{ icon: 'shield', color: 'green', title: 'requirements-reviewer', text: 'holds the result against what you approved, and uses it as you would', on: ['Sonnet', 'Opus'] }],
   ])
-  record(third, fourthEnd, 'What happened', [{ files: ['ledger.md'], words: ['what was done,', 'what was decided', 'and why, and', 'what is left'] }])
-  leaves((third + thirdEnd) / 2)
+  record(fourth, fourthEnd, 'What happened', [{ files: ['ledger.md'], words: ['what was done, what', 'was decided and why,', 'and what is left'] }])
+  arrow([[LEFT + WIDE, (third + thirdEnd) / 2], [KEPT + KEEP - 16, (third + thirdEnd) / 2], [KEPT + KEEP - 16, fourth]])
   leaves((fourth + fourthEnd) / 2)
 
   note(LEFT, fourthEnd + 28, 'These are the usual models. Where two are named, the second takes the harder jobs. A dashed box is there only sometimes.')
-  finish(fourthEnd + 48, 'Who does what in LCW, from top to bottom. Your session, on the model you chose, knows what you asked for, sends fifteen agents and decides; an advisor on Fable gives it a second opinion at any time. Before your yes, probes and three design agents work; then a Build is written down, built and checked, each agent shown with its job and its usual model, and each group with the record it leaves, from brainstorm.md or charter.md to the ledger.')
+  finish(fourthEnd + 52, 'Who does what in LCW, from top to bottom. Your session, on the model you chose, knows what you asked for, sends fifteen agents and decides; an advisor on Fable gives it a second opinion at any time. Before your yes, probes and three design agents work; then a Build is written down, built and checked, each agent shown with its job and its usual model, and each group with the record it leaves, from brainstorm.md or charter.md to the ledger.')
 }
 </script></body>

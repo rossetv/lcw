@@ -15,14 +15,14 @@
   const bold = (x, y, words) => note(x, y, words, { font: 'bold', color: 'ink' })
 
   // The brainstorm: a talk, and what comes of it.
-  const talk = [L, 92, FULL, 188]
+  const talk = [L, 98, FULL, 188]
   panel(talk, 'Brainstorm, with you', { color: 'orange' })
-  bubble('left', L + PAD, 112, 'Let customers pick a delivery time', { color: 'blue' })
-  bubble('right', L + PAD + 400, 152, 'Which days can they pick?', { icon: 'claude', color: 'orange' })
-  bubble('left', L + PAD, 192, 'The next seven. Never overbook a slot.', { color: 'blue' })
+  bubble('left', L + PAD, 118, 'Let customers pick a delivery time', { color: 'blue' })
+  bubble('right', L + PAD + 400, 158, 'Which days can they pick?', { icon: 'claude', color: 'orange' })
+  bubble('left', L + PAD, 198, 'The next seven. Never overbook a slot.', { color: 'blue' })
   // Claude's answer is a drawing: three times to pick from.
-  const drawn = [L + PAD + 400 - 34 - 296, 232, 296, 34]
-  tile(L + PAD + 374, 236, 26, 'claude', 'orange')
+  const drawn = [L + PAD + 400 - 34 - 296, 238, 296, 34]
+  tile(L + PAD + 374, 242, 26, 'claude', 'orange')
   rect(...drawn, 'bubble', 'tint-orange')
   note(drawn[0] + 14, drawn[1] + 21.5, 'Like this?', { font: 'text', color: 'ink' })
   ;[['09:00', 'card'], ['11:00', 'solid-blue'], ['full', 'tint-grey']].forEach(([time, look], i) => {
@@ -30,7 +30,7 @@
     rect(x, drawn[1] + 6, 60, 22, 'chip', look)
     note(x + 30, drawn[1] + 21.2, time, { font: 'label', color: i === 1 ? 'white' : i ? 'quiet' : 'ink', anchor: 'middle' })
   })
-  const played = [472, 112, R - PAD - 472, 154]
+  const played = [472, 118, R - PAD - 472, 154]
   box(played, 'card')
   bold(played[0] + 14, played[1] + 23, 'Then it plays the whole of it back')
   ;[['check', 'green', 'Goal', 'a time at the checkout'], ['cross', 'grey', 'Not attempted', 'same-day delivery'],
@@ -41,24 +41,24 @@
     note(played[0] + 172, y + 14.2, words)
   })
 
-  const go = [L, 310, FULL, 58]
-  const toGo = down(L + FULL / 2, 280, 310)
+  const go = [L, 316, FULL, 58]
+  const toGo = down(L + FULL / 2, 286, 316)
   node(go, { icon: 'person', color: 'blue', title: 'You say “Go”', text: 'The one approval a Build needs. Or say “Yes, but” with your change, and it is played back again.', tint: true })
 
   // The spec, and the two agents that take it up at the same time.
-  const spec = [L, 414, FULL, 58], cold = [L, 498, HALF, 76], plan = [RIGHT, 498, HALF, 76]
-  const toSpec = down(L + FULL / 2, 368, 414)
-  note(L + FULL / 2 + 14, 395, 'from here it works on its own')
+  const spec = [L, 420, FULL, 58], cold = [L, 504, HALF, 76], plan = [RIGHT, 504, HALF, 76]
+  const toSpec = down(L + FULL / 2, 374, 420)
+  note(L + FULL / 2 + 14, 401, 'from here it works on its own')
   node(spec, { icon: 'pen', color: 'purple', title: 'Spec', text: 'Written by an agent that was not in your talk, so a gap in what was noted down shows.' })
-  down(MID[0], 472, 498)
-  const toPlan = down(MID[1], 472, 498)
+  down(MID[0], 478, 504)
+  const toPlan = down(MID[1], 478, 504)
   node(cold, { icon: 'shield', color: 'green', title: 'Read cold by another', text: 'It explains the spec back, then compares it with what you approved.' })
   node(plan, { icon: 'list', color: 'purple', title: 'Plan, by a third', text: 'Tasks that can run side by side, grouped into milestones.' })
 
   // Build: time runs down, so what stands on one line happens at once.
-  const BUILD = 604, build = [L, BUILD, FULL, 240], FIRST = BUILD + 28, SECOND = FIRST + 112
-  down(MID[0], 574, BUILD)
-  const fromPlan = down(MID[1], 574, BUILD)
+  const BUILD = 610, build = [L, BUILD, FULL, 240], FIRST = BUILD + 28, SECOND = FIRST + 112
+  down(MID[0], 580, BUILD)
+  const fromPlan = down(MID[1], 580, BUILD)
   panel(build, 'Build')
   const milestone = (x, y, name, tasks) => {
     const at = [x, y, IN, 86], w = (IN - 24 - 10 * (tasks.length - 1)) / tasks.length

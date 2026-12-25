@@ -13,13 +13,16 @@
 //                                                   A section is { name, text } or { name, height }; returns each one's
 //                                                   free box [x, y, w, h], to draw in
 //   pill(x, y, 'Draft', { color, icon })            a small solid mark, 22 high; returns its width
+//   usageBar([x, y, width], 42, { color, at })      how much of the week is used, 8 high, with the line at the mark; 0 is
+//                                                   an empty, dashed one: nothing is known
+//   pointer(x, y)                                   the mouse's arrow, its tip at [x, y]
 //   sideLabel(x, y, 'words')                        words set upright into a line that runs up a side, centred on [x, y]
 //
 // A terminal cell is 8 wide and 18 high, so 92 columns are 736 wide, and 768 with the window's padding of 16.
 
 // Kept to itself, so that a page may use any name but those of the calls above.
 ;(() => {
-const CELL = 8, ROW = 18, TITLE_BAR = 30
+const CELL = 8, ROW = 18, TITLE_BAR = STYLE.window.bar, DOT = STYLE.window.dot
 
 // ---- glyphs a reader's font may lack, drawn on a cell of 8 by 18. Only M L Q C Z, so that every number is an x or a y.
 const disc = (x, y, r) => { const k = r * 0.5523; return `M${x} ${y - r}C${x + k} ${y - r} ${x + r} ${y - k} ${x + r} ${y}C${x + r} ${y + k} ${x + k} ${y + r} ${x} ${y + r}C${x - k} ${y + r} ${x - r} ${y + k} ${x - r} ${y}C${x - r} ${y - k} ${x - k} ${y - r} ${x} ${y - r}Z` }
@@ -116,7 +119,7 @@ function terminalWindow([x, y, w, h], title = '', { padding = 16 } = {}) {
   rect(x, y + 1.5, w, h, 'window', 'shade')
   rect(x, y, w, h, 'window', 't-bg ts-hairline')
   put(`<path d="M${x} ${y + TITLE_BAR}H${x + w}" class="ts-hairline"/>`)
-  for (const i of [0, 1, 2]) put(`<circle cx="${x + 18 + i * 14}" cy="${y + TITLE_BAR / 2}" r="4" class="t-hairline"/>`)
+  for (const i of [0, 1, 2]) rect(x + 18 + i * 14 - DOT / 2, y + (TITLE_BAR - DOT) / 2, DOT, DOT, 'dot', 't-hairline')
   if (title) put(`<text x="${x + w / 2}" y="${y + TITLE_BAR / 2 + 4.2}" text-anchor="middle" textLength="${round(measure(title, 'label'))}" class="f-label t-dim">${escaped(title)}</text>`)
   return [x + padding, y + TITLE_BAR + padding - 4]
 }
@@ -178,6 +181,14 @@ function pullRequest([x, y, w, h], { repo = 'you/bakery', title, state = 'Draft'
   return areas
 }
 
+// ---- the week's usage, and the mouse
+function usageBar([x, y, w], percent, { color = 'yellow', at = 75 } = {}) {
+  rect(x, y, w, 8, 'bar', percent ? 'tint-grey' : 'card dash')
+  if (percent) rect(x, y, w * percent / 100, 8, 'bar', `solid-${known(COLORS, color, 'color')}`)
+  put(`<path d="M${round(x + w * at / 100)} ${round(y - 4)}v16" class="line s-ink"/>`)
+}
+function pointer(x, y) { put(`<path transform="translate(${round(x)} ${round(y)})" d="M0 0V17L4 13.2L6.6 19L9.4 17.8L6.8 12.2H12Z" class="solid-blue s-white"/>`) }
+
 // ---- words in a line that runs up a side
 function sideLabel(x, y, words) {
   const long = measure(words, 'small') * 1.12 + 12
@@ -188,7 +199,7 @@ function sideLabel(x, y, words) {
 }
 
 // As the kit does: a browser hides what went wrong inside a file it loaded, so each function tells it itself.
-for (const f of [cornerMascot, mascot, terminal, terminalSize, terminalWindow, terminalRows, pullRequest, pill, sideLabel]) {
+for (const f of [cornerMascot, mascot, terminal, terminalSize, terminalWindow, terminalRows, pullRequest, pill, usageBar, pointer, sideLabel]) {
   globalThis[f.name] = (...given) => { try { return f(...given) } catch (e) { report(`${f.name}(): ${e.message}`); throw e } }
 }
 })()

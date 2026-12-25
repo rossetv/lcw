@@ -22,9 +22,9 @@
 <rect x="24" y="113.5" width="768" height="290" rx="10" class="shade"/>
 <rect x="24" y="112" width="768" height="290" rx="10" class="t-bg ts-hairline"/>
 <path d="M24 142H792" class="ts-hairline"/>
-<circle cx="42" cy="127" r="4" class="t-hairline"/>
-<circle cx="56" cy="127" r="4" class="t-hairline"/>
-<circle cx="70" cy="127" r="4" class="t-hairline"/>
+<rect x="38" y="123" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="52" y="123" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="66" y="123" width="8" height="8" rx="4" class="t-hairline"/>
 <path d="M48 163Q44 163 44 167L44 172M48 163L56 163" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="80" y="167.4" textLength="288" class="f-termbold t-Fable">LCW · Bakery: Ines needs your answer</text>
 <path d="M68 158.8L71.8 163L68 167.2L64.2 163Z" class="t-Fable"/>
@@ -68,8 +68,8 @@
 <path d="M772 352L772 370" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M48 379Q44 379 44 375L44 370M48 379L768 379M768 379Q772 379 772 375L772 370" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M798 163h6V379h-6" class="line"/>
-<rect x="25" y="453" width="766" height="144" rx="10" class="tint-grey dash"/>
-<rect x="25" y="649" width="766" height="108" rx="10" class="tint-grey dash"/>
+<rect x="24.5" y="452.5" width="767" height="145" rx="10" class="tint-grey dash"/>
+<rect x="24.5" y="648.5" width="767" height="109" rx="10" class="tint-grey dash"/>
 <g class="play" style="animation-name:k0">
 <text x="24" y="440" textLength="98.8" class="f-bold c-ink">A lower window</text>
 <text x="138.7" y="440" textLength="212.8" class="f-small c-quiet">the question, over its buttons in a row</text>
@@ -77,9 +77,9 @@
 <rect x="24" y="453.5" width="768" height="146" rx="10" class="shade"/>
 <rect x="24" y="452" width="768" height="146" rx="10" class="t-bg ts-hairline"/>
 <path d="M24 482H792" class="ts-hairline"/>
-<circle cx="42" cy="467" r="4" class="t-hairline"/>
-<circle cx="56" cy="467" r="4" class="t-hairline"/>
-<circle cx="70" cy="467" r="4" class="t-hairline"/>
+<rect x="38" y="463" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="52" y="463" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="66" y="463" width="8" height="8" rx="4" class="t-hairline"/>
 <path d="M48 503Q44 503 44 507L44 512M48 503L56 503" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="80" y="507.4" textLength="288" class="f-termbold t-Fable">LCW · Bakery: Ines needs your answer</text>
 <path d="M68 498.8L71.8 503L68 507.2L64.2 503Z" class="t-Fable"/>
@@ -109,9 +109,9 @@
 <rect x="24" y="649.5" width="768" height="110" rx="10" class="shade"/>
 <rect x="24" y="648" width="768" height="110" rx="10" class="t-bg ts-hairline"/>
 <path d="M24 678H792" class="ts-hairline"/>
-<circle cx="42" cy="663" r="4" class="t-hairline"/>
-<circle cx="56" cy="663" r="4" class="t-hairline"/>
-<circle cx="70" cy="663" r="4" class="t-hairline"/>
+<rect x="38" y="659" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="52" y="659" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="66" y="659" width="8" height="8" rx="4" class="t-hairline"/>
 <path d="M48 699Q44 699 44 703L44 708M48 699L56 699" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="80" y="703.4" textLength="352" class="f-termbold t-Fable">LCW · Which delivery times do we show first?</text>
 <path d="M68 694.8L71.8 699L68 703.2L64.2 699Z" class="t-Fable"/>
@@ -129,7 +129,7 @@
 <path d="M48 735Q44 735 44 731L44 726M48 735L768 735M768 735Q772 735 772 731L772 726" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M798 699h6V735h-6" class="line"/>
 </g>
-<rect x="25" y="799" width="238" height="120" rx="10" class="tint-grey dash"/>
+<rect x="24.5" y="798.5" width="239" height="121" rx="10" class="tint-grey dash"/>
 <g class="play" style="animation-name:k2">
 <path d="M132 758L132 798" class="line"/>
 <path d="M128.4 793.2L132 798L135.6 793.2" class="line"/>
@@ -163,7 +163,7 @@
 <rect x="552" y="867.5" width="240" height="54" rx="10" class="shade"/>
 <rect x="552" y="866" width="240" height="54" rx="10" class="card"/>
 <rect x="564" y="878" width="30" height="30" rx="8.4" class="solid-orange"/>
-<g transform="translate(569.4 883.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<g transform="translate(569.4 883.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
 <text x="604" y="889.3" textLength="75.7" class="f-bold c-ink">Any session</text>
 <text x="604" y="905.8" textLength="128.8" class="f-small c-quiet">can ask, in a run or not</text>
 <text x="24" y="40" textLength="316.4" class="f-title c-ink">A question, in the room there is</text>
@@ -212,7 +212,7 @@
 </g>
 <g class="play off" style="animation-name:k13">
 <rect x="62" y="706" width="140" height="22" rx="7" class="ring l-blue"/>
-<path d="M186 716v17l4.2-3.8 2.9 6.4 3.2-1.5-2.9-6.2h5.6z" class="on-page s-ink"/>
+<path transform="translate(186 716)" d="M0 0V17L4 13.2L6.6 19L9.4 17.8L6.8 12.2H12Z" class="solid-blue s-white"/>
 </g>
 <g class="play off" style="animation-name:k15">
 <text x="24" y="63" textLength="305.3" class="f-sub c-blue">You make the window lower: the box shortens.</text>

@@ -20,11 +20,11 @@
   }
 
   // You, and the one who speaks to you.
-  const you = [X[1], 88, W, 58]
+  const you = [X[1], 92, W, 58]
   node(you, { icon: 'person', color: 'blue', title: 'You', text: 'answer once, for the team', tint: true })
 
   // The three tabs, in their two projects.
-  const TABS = 208, TALL = 72, tab = X.map((x) => [x, TABS + 24, W, TALL]), UNDER = TABS + 24 + TALL + 14
+  const TABS = 212, TALL = 72, tab = X.map((x) => [x, TABS + 24, W, TALL]), UNDER = TABS + 24 + TALL + 14
   const [otto, ines, maeve] = tab
   panel([LEFT, TABS, X[1] + W + 12 - LEFT, UNDER - TABS], 'Project: Bakery')
   panel([X[2] - 12, TABS, W + 24, UNDER - TABS], 'Project: Courier')
@@ -35,10 +35,10 @@
 
   const asks = [[MID[1], ines[1]], [MID[1], you[1] + you[3]]]
   arrow(asks, { both: true })
-  note(MID[1] + 14, 180, 'Ines asks: “Which delivery times do we show first?”', { color: 'ink' })
-  const bell = [MID[1] - 34, 167, 18]
+  note(MID[1] + 14, 184, 'Ines asks: “Which delivery times do we show first?”', { color: 'ink' })
+  const bell = [MID[1] - 34, 171, 18]
   icon(...bell, 'bell', 'quiet')
-  note(bell[0] - 14, 180, 'it rings once, in her tab', { anchor: 'end' })
+  note(bell[0] - 14, 184, 'it rings once, in her tab', { anchor: 'end' })
 
   // The chatter, under the two who share it.
   const TALK = UNDER + 54, HIGH = 206, talk = [X[1], TALK, RIGHT - X[1], HIGH]
@@ -72,7 +72,7 @@
   const SEE = TALK + HIGH + 46, PAD = 16, rows = CAPTURES['sessions-pane'].slice(0, 19)
   note(LEFT, SEE - 14, 'Where you see it', { font: 'head', color: 'ink' })
   const list = terminal([LEFT, SEE], rows, { title: '/sessions', cols: 62, padding: PAD })
-  const rowAt = (i) => SEE + 30 + PAD - 4 + i * 18
+  const rowAt = (i) => SEE + STYLE.window.bar + PAD - 4 + i * 18
   const SIDE = list[0] + list[2] + 34, ROOM = RIGHT - SIDE
   const point = (i, head, text) => {
     const y = rowAt(i) + 9
@@ -91,7 +91,7 @@
   // team's name at this width, and without them the rows are what it draws.
   const COLS = 92, PET = 7, IN = (RIGHT - LEFT - COLS * 8) / 2
   const status = (y, name, title, face) => {
-    const at = [LEFT, y, RIGHT - LEFT, 30 + 36 + 24], [, top] = terminalWindow(at, title), shown = CAPTURES[name].map((row) => row.slice(0, -5))
+    const at = [LEFT, y, RIGHT - LEFT, STYLE.window.bar + 36 + 24], [, top] = terminalWindow(at, title), shown = CAPTURES[name].map((row) => row.slice(0, -5))
     mascot(LEFT + IN, top, 5 * 8, { face })
     terminalRows(LEFT + IN + PET * 8, top, shown, { cols: COLS - PET })
     const right = shown[0].slice(shown[0].findIndex((s) => s.r)), named = right.findIndex((s) => s.t.includes('Delivery times')) + 1
