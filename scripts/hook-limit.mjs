@@ -22,6 +22,7 @@ try {
     const { atMark, lcwOnly, stopTexts, toldFile, lcwCommand } = await import('../lib/mark.mjs')
     const { noteQuotaSession, readSessionQuota } = await import('./lib/quota-session.mjs')
     const { readMoney } = await import('./lib/money.mjs')
+    const { maybeRefresh } = await import('./lib/spend-command.mjs')
     const { home, readJson, writeJson } = await import('./lib/store.mjs')
     const { sessionFile, activityFile } = await import('../lib/key.mjs')
     const now = Number(process.env.LCW_NOW) || Date.now()
@@ -46,6 +47,7 @@ try {
     const heldQuota = quota?.hold ? quota : driverQuota?.hold ? driverQuota : null
     const usage = readUsage()
     const money = readMoney({ sessionId: ids, now })
+    if (money) maybeRefresh(home(), now) // for a session with neither LCW's status line nor the mod, whose clocks do this too
     const driverMoney = run && !driverQuota ? readMoney({ sessionId: run.state.driver, now, state: run.state }) : null
     const driverHeld = run && !driverQuota && atMark(driverMark(run.state), usage, now, driverMoney)
     if (run) applyGate(run.paths, run.state, usage, now, driverMoney)

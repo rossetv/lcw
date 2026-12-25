@@ -4,11 +4,11 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import childProcess, { spawn, spawnSync } from 'node:child_process'
 import { syncBuiltinESMExports } from 'node:module'
-import { tmp, CLI, cli, readJson } from './helpers.mjs' // first: it points HOME at a throwaway folder
+import { tmp, CLI, cli, readJson, LIMIT_HOOK } from './helpers.mjs' // first: it points HOME at a throwaway folder
 import {
   parseFigure, runCommand, readSetting, writeSetting, clearSetting, readReading, recordResult, claimWindow, maybeRefresh,
 } from '../../scripts/lib/spend-command.mjs'
-import { spendCommandFile, spendReadingFile, spendTryFile } from '../../lib/key.mjs'
+import { sessionFile, spendCommandFile, spendReadingFile, spendTryFile } from '../../lib/key.mjs'
 
 const MOD = new URL('../../scripts/lib/spend-command.mjs', import.meta.url).href
 const RUNNER = fileURLToPath(new URL('../../scripts/spend-refresh.mjs', import.meta.url))
@@ -338,6 +338,23 @@ test('the runner asked for a refresh that is due runs the command once in a wind
   due(T0 + 60000)
   assert.ok(await until(() => readReading(home)?.at === T0 + 60000), 'the next window runs it again')
   assert.equal(fs.readFileSync(count, 'utf8'), 'x\nx\n')
+})
+
+test('a prompt has the spend command run for a session billed per token, and not for a subscription', async () => {
+  const prompt = (billing) => {
+    const home = homeWith('echo 1240')
+    fs.mkdirSync(`${home}/sessions`, { recursive: true })
+    fs.writeFileSync(sessionFile(home, 's1'), JSON.stringify({ billing }))
+    const r = spawnSync(process.execPath, [LIMIT_HOOK], {
+      cwd: home, env: { ...process.env, LCW_HOME: home, LCW_NOW: String(T0), CLAUDE_PID: '' },
+      input: JSON.stringify({ session_id: 's1', cwd: home, hook_event_name: 'UserPromptSubmit' }),
+    })
+    assert.equal(r.status, 0)
+    return home
+  }
+  const paid = prompt('payg')
+  assert.ok(await until(() => readReading(paid)?.usd === 1240), 'the reading is saved')
+  assert.equal(fs.existsSync(spendTryFile(prompt('subscription'), WINDOW)), false)
 })
 
 /** Starts `argv`, waits for the command below it to have its shell, a child and a grandchild up, signals it, and returns what is left. */
