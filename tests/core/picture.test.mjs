@@ -253,7 +253,7 @@ function checkDrawn(parts, css = '') {
 }
 const refused = (r, lines) => {
   assert.equal(r.status, 1, r.stdout + r.stderr)
-  assert.deepEqual(r.stdout.split('\n').filter((line) => line.includes('cannot be seen')), lines.map((line) => `  ${line}`))
+  assert.deepEqual(r.stdout.split('\n').filter((line) => /cannot be seen|fainter/.test(line)), lines.map((line) => `  ${line}`))
   assert.match(r.stdout, /let the motion add a mark instead/)
 }
 const passed = (r) => {
@@ -265,12 +265,22 @@ test('a text that fades out and in is refused, with the seconds it is gone for, 
   // Two that go together share a line, and the one that only dips for a fifth of a second is not missed.
   refused(checkDrawn('<g class="a"><text x="40" y="40">first</text><text x="40" y="60">second</text></g><text class="b" x="40" y="90">third</text>',
     '.a{animation:a 4s linear infinite}.b{animation:b 4s linear infinite}@keyframes a{0%,24%{opacity:1}26%,49%{opacity:0}51%,100%{opacity:1}}@keyframes b{0%,75%{opacity:1}77.5%{opacity:.5}80%,100%{opacity:1}}'),
-  ['"first" and "second" cannot be seen from 1 to 2.1 s', '"third" cannot be seen from 3.1 to 3.2 s'])
+  ['"first" and "second" cannot be seen from 1 to 2.1 s', '"third" grows fainter from 3.1 to 3.2 s'])
 })
 
-test('a text that is hidden or faint when nothing plays is refused', { skip: browserless }, () => {
-  refused(checkDrawn('<text x="40" y="30" display="none">gone</text><g opacity="0.5"><text x="40" y="60">faint</text></g><text x="40" y="90"><tspan visibility="hidden">part</tspan> of it</text><defs><text>never drawn</text></defs>'),
-    ['"gone", "faint" and "part of it" cannot be seen at rest'])
+test('a text that is hidden, or all but transparent, when nothing plays is refused', { skip: browserless }, () => {
+  refused(checkDrawn('<text x="40" y="30" display="none">gone</text><g opacity="0.1"><text x="40" y="60" fill-opacity="0.2">unseen</text></g><text x="40" y="90"><tspan visibility="hidden">part</tspan> of it</text><defs><text>never drawn</text></defs>'),
+    ['"gone", "unseen" and "part of it" cannot be seen at rest'])
+})
+
+test('a quiet text that stays as faint as it is at rest is no fault', { skip: browserless }, () => {
+  passed(checkDrawn('<text x="40" y="40" opacity="0.6">quiet</text><rect class="ring" x="20" y="20" width="100" height="30" fill="none"/>',
+    '.ring{animation:ring 2s linear infinite}@keyframes ring{50%{opacity:0}}'))
+})
+
+test('a text that dims and comes back is said to grow fainter', { skip: browserless }, () => {
+  refused(checkDrawn('<text class="a" x="40" y="40">dims</text><text class="a" x="40" y="70">too</text>', '.a{animation:a 2s linear infinite}@keyframes a{50%{opacity:.5}}'),
+    ['"dims" and "too" grow fainter from 0.1 to 2 s'])
 })
 
 test('a text that only the loop brings in is refused for the rest and for the loop', { skip: browserless }, () => {

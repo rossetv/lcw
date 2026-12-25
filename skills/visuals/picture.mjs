@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node picture.mjs build <page.html> <file.svg>            run a page that lays a picture out, in its repository's style if there is one, and save the SVG it leaves in #picture
-// node picture.mjs check <file.svg>...                      measure every text against its box, the picture's edge and the other texts, and see that it is there in full at rest and all through the loop
+// node picture.mjs check <file.svg>...                      measure every text against its box, the picture's edge and the other texts, and see that it is there at rest and never goes or grows fainter in the loop
 // node picture.mjs render <file.svg> <folder> [seconds...]  draw it light and dark, whole and at rest; with seconds, also stopped at each
 // Needs a Chromium-family browser. LCW_BROWSER names one that is installed somewhere else.
 import { execFile, spawnSync } from 'node:child_process'
@@ -50,32 +50,35 @@ const ROOM = { card: 8, small: 4, pictureEdge: 8 }
 // How far a text may pass its box's bottom. What is measured ends where the tail of a g does, give or take a pixel by the font.
 const BELOW = 1
 
-// When a text cannot be seen, in words. `rest` is true when it cannot at rest; each span is [from, to] in seconds of
-// the loop, with `to` null when it lasts to the end.
+// What becomes of a text, in words, for several of them. `rest` is true when it is not there at rest. Each span is
+// [from, to, gone]: seconds of the loop in which it is fainter than at rest, `to` null when that lasts to the end, and
+// `gone` true when at some moment of it the text is not there at all.
 function unseen({ rest, spans }) {
   const whole = spans.length === 1 && spans[0][0] === 0 && spans[0][1] === null
-  if (rest && (whole || !spans.length)) return 'at rest'
-  if (whole) return 'at any moment of its loop'
-  const said = spans.map(([from, to]) => (to === null ? `from ${from} s to the end of its loop` : `from ${from} to ${to} s`)).join(' and ')
-  return rest ? `at rest, nor ${said}` : said
+  if (rest && (whole || !spans.length)) return 'cannot be seen at rest'
+  if (whole) return spans[0][2] ? 'cannot be seen at any moment of its loop' : 'grow fainter for the whole of its loop'
+  const times = (gone) => spans.filter((s) => s[2] === gone).map(([from, to]) => (to === null ? `from ${from} s to the end of its loop` : `from ${from} to ${to} s`)).join(' and ')
+  const lost = times(true), dim = times(false)
+  const never = rest ? `at rest${lost ? `, nor ${lost}` : ''}` : lost
+  return [never && `cannot be seen ${never}`, dim && `grow fainter ${dim}`].filter(Boolean).join(', and ')
 }
 
 /**
- * What is wrong with the measured texts, one line each; texts that cannot be seen at the same time share a line.
+ * What is wrong with the measured texts, one line each; texts that go or grow fainter at the same time share a line.
  * `wider` is the pass drawn with wider letters and no fixed lengths, where a text may come close to its box but must
  * not cross it.
  */
 export function faults(measured, { wider = false } = {}) {
-  const out = [], gone = new Map()
+  const out = [], missing = new Map()
   for (const t of measured.hidden ?? []) {
-    const when = unseen(t)
-    gone.set(when, [...(gone.get(when) ?? []), `"${t.text}"`])
+    const what = unseen(t)
+    missing.set(what, [...(missing.get(what) ?? []), `"${t.text}"`])
   }
   // First, since only so many lines are printed.
-  for (const [when, said] of gone) {
+  for (const [what, said] of missing) {
     const last = said.length > 3 ? `${said.length - 3} more` : said.length > 1 ? said.at(-1) : null
     const named = last ? `${said.slice(0, Math.min(3, said.length - 1)).join(', ')} and ${last}` : said[0]
-    out.push(`${named} cannot be seen ${when}`)
+    out.push(`${named} ${said.length > 1 ? what : what.replace('grow ', 'grows ')}`)
   }
   for (const t of measured.texts) {
     const said = `"${t.text}"`
@@ -93,7 +96,7 @@ export function faults(measured, { wider = false } = {}) {
 }
 
 // Runs in the page once it has loaded, since SMIL time cannot be set before: every text, with the room it has in the
-// smallest box it starts in and, where LOOP asks for it, when it cannot be seen. The loop is stepped through in this one
+// smallest box it starts in and, where LOOP asks for it, when it goes or grows fainter. The loop is stepped through in this one
 // page, in steps that no fade of a fifth of a second falls between.
 const MEASURE = String.raw`
 addEventListener('load', () => setTimeout(() => {
@@ -130,8 +133,11 @@ for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++
 if (LOOP) {
   // A text's words may sit in parts of it that are styled on their own.
   const parts = all.map((t) => [t, ...t.querySelectorAll('tspan,textPath,a')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())))
-  const faded = () => parts.map((p) => p.some((e) => ink(e) < 0.99))
-  const atRest = faded()
+  const inks = () => parts.map((p) => p.map(ink))
+  // Below this a text is not there at all. A quiet one that stays as faint as it is at rest is no fault.
+  const GONE = 0.05
+  const still = inks()
+  const atRest = still.map((p) => p.some((v) => v < GONE))
   document.getElementById('rest').remove()
   const css = document.getAnimations()
   const smil = [...svg.querySelectorAll('animate,set,animateTransform,animateMotion')]
@@ -170,10 +176,12 @@ if (LOOP) {
     const now = last ? loop - 0.001 : k * step
     for (const a of css) a.currentTime = now * 1000
     svg.setCurrentTime(now)
-    faded().forEach((is, i) => {
-      const open = spans[i].at(-1)?.[1] === null
-      if (is && !open) spans[i].push([round(now), null])
-      if (!is && open) spans[i].at(-1)[1] = round(now)
+    inks().forEach((p, i) => {
+      const gone = p.some((v) => v < GONE), faint = gone || p.some((v, j) => v < still[i][j] - 0.01)
+      const span = spans[i].at(-1), open = span?.[1] === null
+      if (faint && !open) spans[i].push([round(now), null, gone])
+      else if (faint) span[2] ||= gone
+      else if (open) span[1] = round(now)
     })
   }
   out.hidden = all.map((t, i) => ({ text: t.textContent.trim().slice(0, 48), rest: atRest[i], spans: spans[i] })).filter((t) => t.rest || t.spans.length)
