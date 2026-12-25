@@ -210,7 +210,10 @@ function keep(was, s, row, main) {
   if (!main) return
   if (row.type === 'assistant' && !row.isSidechain && row.message?.stop_reason === 'end_turn') {
     const text = list(row.message.content).filter((b) => b?.type === 'text').map((b) => b.text).join('\n\n')
-    if (text) was.closing = { at, question: scrub(closingQuestion(text)) }
+    const question = scrub(closingQuestion(text))
+    // said again by a turn nobody asked for, it is still the first question
+    const again = question && question === was.closing?.question && (was.personAt ?? 0) <= was.closing.at
+    if (text && !again) was.closing = { at, question }
   }
   let said = []
   try { said = saidIn(row) } catch {}
@@ -418,8 +421,12 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   if (doing?.state === 'needs' && now - boxSince >= STANDS_MS && boxOpen(s) && (!s.run || (was.mainAt ?? 0) <= doing.at + 10_000)) calls.push({ key: `prompt:${s.id}:${boxSince}`, text: `It has waited ${duration(now - boxSince)} for you to approve or answer something in its own window.` })
   const ask = at.asks.find((a) => now - (Date.parse(a.at) || Number(a.at) || now) >= ASKED_MS)
   const own = s.run ? null : readJson(`${home()}/lines/own/${idName(s.id)}.json`)
-  const saysSo = own?.forPerson && (was.personAt ?? 0) <= own.at
-  if (saysSo && now - own.at >= ASKED_MS) calls.push({ key: `ask:${s.id}:${squash(own.waits)}`, waits: true, phone: 'Work waits on your answer.', text: `It has waited ${duration(now - own.at)} on your answer${own.waits ? `: ${quoted(scrub(own.waits), 220)}` : '.'}` })
+  const waitsFor = scrub(own?.waits ?? '')
+  // its line is written again for other things too, which makes the wait no younger and brings no answered one back
+  if (!own?.forPerson) delete was.wait
+  else if (was.wait?.text !== waitsFor) was.wait = { text: waitsFor, since: own.at }
+  const saysSo = !!was.wait && (was.personAt ?? 0) <= was.wait.since
+  if (saysSo && s.status !== 'waiting' && now - was.wait.since >= ASKED_MS) calls.push({ key: `ask:${s.id}:${was.wait.since}`, waits: true, phone: 'Work waits on your answer.', text: `It has waited ${duration(now - was.wait.since)} on your answer${waitsFor ? `: ${quoted(waitsFor, 220)}` : '.'}` })
   const { question, at: askedAt } = was.closing ?? {}
   const unanswered = !!question && now - askedAt >= ASKED_MS && now - askedAt < 24 * HOUR && (was.personAt ?? 0) <= askedAt
   trip('asked', !s.run && !saysSo && unanswered && ['idle', 'shell'].includes(s.status), !unanswered, () => `its last message ends with a question nobody has answered for ${duration(now - askedAt)}: ${quoted(bothEnds(question, 600), Infinity)}. Call the person where only they can answer it; an offer they may well have left is no call`)
