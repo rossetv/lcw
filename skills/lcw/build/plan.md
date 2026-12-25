@@ -2,7 +2,7 @@
 
 ## Who writes it
 
-An agent with fresh eyes writes plan.md, and you own it. Launch the planner once you have checked the spec, beside the blind reviewer (`build/spec.md`), with the paths of the run folder, the repository, `stages/plan.md`, this file and `models.md`, what the other open runs here have taken (`lcw scope` lists them), and whether the repository is public; nothing of what you would plan. It reads the spec, the brainstorm and the code itself, and reports what it decided and what needs an answer.
+An agent with fresh eyes writes plan.md, and you own it. Launch the planner once you have checked the spec, beside the spec reviewer (`build/spec.md`), with the paths of the run folder, the repository, `stages/plan.md`, this file and `models.md`, what the other open runs here have taken (`lcw scope` lists them), and whether the repository is public; nothing of what you would plan. It reads the spec, the brainstorm and the code itself, and reports what it decided and what needs an answer.
 
 For a plan of a few tasks you may write it yourself, from map.md, which Spec's probes filled. Send more only for what it leaves open.
 

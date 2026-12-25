@@ -10,7 +10,7 @@ What to build, as the person meant it, and no code: no file names, functions or 
 - **What matters most**, **What it does not attempt** and **What must never happen**: the approved goals, non-goals and anti-goals. Keep these headings and the person's words, a few to a line, since the pull request copies them into its table. In the last, what they said stands in quotation marks.
 - **Requirements**, numbered R1, R2 and on, each something a reviewer can check, in the ordinary case it must hold in, with no "never", "always" or "every" of your own. What it does not attempt gets no number.
 - **Scenarios** that show it working.
-- **Approved examples**: each mock, transcript or table of answers, what it shows in words, since the blind reviewer sees only this text, and its states by name ("empty", "disk full"), each with its file in `artifacts/`.
+- **Approved examples**: each mock, transcript or table of answers, what it shows in words, since the spec reviewer sees only this text, and its states by name ("empty", "disk full"), each with its file in `artifacts/`.
 - **Known limits**, and the **readings** the person approved.
 
 ## Who writes it
@@ -37,7 +37,7 @@ lcw set spec.requirements=<n> spec.scenarios=<n>
 Launch the spec-reviewer with the path of spec.md, which it opens itself, and nothing else: no summary and no hint, since the review shows whether the text alone carries the intent. Describe it as "Read the spec cold and explain it back".
 
 ```
-lcw set health="a blind reviewer is explaining the spec back" 'blindReview.now={"reviewer":1}'
+lcw set health="the spec reviewer is explaining the spec back" 'blindReview.now={"reviewer":1}'
 ```
 
 At the same time launch the planner (`build/plan.md`): it reads the code, which takes longest, so Plan starts with a draft. Whatever then changes in the spec, send it to the planner in a line. Where you will plan yourself, launch probes now instead for what `stages/plan.md` lists, and add each answer with its sources to map.md in the run folder.
