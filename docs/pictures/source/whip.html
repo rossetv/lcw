@@ -75,8 +75,8 @@
 
   // The morning
   const no = line3(NO, [
-    { icon: 'claude', color: 'grey', title: 'Courier: Maeve', text: 'in review round 4; its main parts work' },
-    { icon: 'send', color: 'orange', title: 'The Whip', text: 'suggests asking you whether to ship now' },
+    { icon: 'claude', color: 'grey', title: 'Courier: Maeve', text: 'in review round 4; one part still fails' },
+    { icon: 'send', color: 'orange', title: 'The Whip', text: 'suggests asking you whether to take it out' },
     { icon: 'cross', color: 'grey', title: 'Maeve says no, twice', text: 'It may: this is advice.' },
   ])
   const call = [X[0], CALL, 2 * W + GAP, 130], settle = [X[2], CALL, W, 130]
@@ -85,14 +85,14 @@
   note(call[0] + 52, CALL + 25, 'The Whip calls you, with both sides', { font: 'bold', color: 'ink' })
   note(call[0] + 52, CALL + 41, 'a box in its tab, a ring, and your phone if you allow it')
   const half = (call[2] - 36) / 2
-  const sides = [['The Whip', '“It works. Ship it now?”', 'orange'], ['Maeve', '“One more round, to be sure.”', 'grey']].map(([who, says, color], i) => {
+  const sides = [['The Whip', '“Take that part out?”', 'orange'], ['Maeve', '“One more round, to fix it.”', 'grey']].map(([who, says, color], i) => {
     const at = [call[0] + 12 + i * (half + 12), CALL + 56, half, 60]
     box(at, 'card')
     note(at[0] + 12, at[1] + 23, who, { font: 'label', color })
     note(at[0] + 12, at[1] + 43, says, { color: 'ink' })
     return at
   })
-  node(settle, { icon: 'person', color: 'blue', title: 'You settle it', text: '“Ship it now.”', tint: true })
+  node(settle, { icon: 'person', color: 'blue', title: 'You settle it', text: '“Take it out.”', tint: true })
   const answer = across(1, CALL + 65)
   const down = [[X[2] + W / 2, NO + ROW], [X[2] + W / 2, NO + ROW + 18], [X[0] + W + GAP / 2, NO + ROW + 18], [X[0] + W + GAP / 2, CALL]]
   arrow(down)
