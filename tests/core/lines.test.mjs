@@ -347,6 +347,19 @@ test('what an ended session wrote about itself is removed once it is a day old',
   assert.deepEqual(Object.keys(written).filter((id) => fs.existsSync(file(id))), ['live', 'fresh'])
 })
 
+test('an ask of a session that is closed waits a month for it to be opened again', () => {
+  machine()
+  session('live', makeRepo())
+  const file = (id) => `${process.env.LCW_HOME}/asks/${id}.json`
+  for (const [id, days] of [['closed', 3], ['old', 31]]) {
+    write(file(id), [{ n: 1, text: 'Which colour?', at: NOW }])
+    const then = new Date(NOW - days * 24 * 60 * MIN)
+    fs.utimesSync(file(id), then, then)
+  }
+  openLines({ now: NOW })
+  assert.deepEqual(['closed', 'old'].filter((id) => fs.existsSync(file(id))), ['closed'])
+})
+
 test('a session keeps the repository it started in wherever its shell has moved, and a worktree of it stays its checkout', () => {
   const root = machine()
   const repo = makeRepo()

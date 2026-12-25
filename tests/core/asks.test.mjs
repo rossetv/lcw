@@ -11,7 +11,7 @@ const WORDS_HOOK = path.join(path.dirname(LIMIT_HOOK), 'hook-words.mjs')
 const env = { CLAUDE_CODE_ENTRYPOINT: 'cli', CLAUDE_CONFIG_DIR: tmp('claude') }
 
 /** A session with no run, in a repository of its own: its command line, its hooks and its open asks. */
-function session(id = 'mine', { home = tmp('asks'), cwd = makeRepo(), transcript } = {}) {
+function session(id = 'mine', { home = tmp('asks'), cwd = makeRepo(), transcript, file = transcript && `/t/${transcript}.jsonl` } = {}) {
   const run = (...args) => cli(args, { home, cwd, session: id, env })
   const ok = async (...args) => {
     const r = await run(...args)
@@ -19,7 +19,7 @@ function session(id = 'mine', { home = tmp('asks'), cwd = makeRepo(), transcript
     return r.out
   }
   const hook = async (script, more) => {
-    const input = { session_id: id, cwd, ...(transcript ? { transcript_path: `/t/${transcript}.jsonl` } : {}), ...more }
+    const input = { session_id: id, cwd, ...(file ? { transcript_path: file } : {}), ...more }
     const r = await hookIn(script, { home, cwd, env, input: JSON.stringify(input) })
     assert.deepEqual([r.code, r.err], [0, ''])
     return r.out
@@ -40,8 +40,17 @@ function session(id = 'mine', { home = tmp('asks'), cwd = makeRepo(), transcript
   }
 }
 const texts = (s) => s.asks().map((a) => a.text)
-const colleague = 'Another Claude session sent a message:\n<cross-session-message from="x">the build is done</cross-session-message>'
-const plugin = (text, name = 'lcw') => `The ${name} plugin sent a message:\n${text}`
+// a hook gets a prompt bare; the line that says who sent it is only in the transcript
+const colleague = '<cross-session-message from="x">the build is done</cross-session-message>'
+const headed = (text, name = 'lcw') => `The ${name} plugin sent a message:\n${text}`
+
+/** A transcript that grows as Claude Code's does. */
+function talk() {
+  const file = path.join(tmp('talk'), 'mine.jsonl')
+  const row = (type, more) => fs.appendFileSync(file, `${JSON.stringify({ type, timestamp: new Date().toISOString(), ...more })}\n`)
+  row('assistant', { message: { content: [{ type: 'text', text: 'Which one?' }] } })
+  return { file, row, human: (content, more) => row('user', { origin: { kind: 'human' }, message: { content }, ...more }) }
+}
 const TOLD = /the person wrote while you had/
 
 test('with no run, ask keeps the question in the session\'s own file and answer closes it', async () => {
@@ -133,26 +142,41 @@ test('a turn stopped by an error loses no ask, which lapses at the next turn tha
 })
 
 test('a message sent while the last words are written ends no ask before the turn that reads it', async () => {
-  const file = path.join(tmp('talk'), 'mine.jsonl')
-  const row = (type, more) => fs.appendFileSync(file, `${JSON.stringify({ type, timestamp: new Date().toISOString(), ...more })}\n`)
-  row('assistant', { message: { content: [{ type: 'text', text: 'Which one?' }] } })
-  const s = session()
-  const stop = () => s.stop({ transcript_path: file })
+  const { file, human } = talk()
+  const s = session('mine', { file })
+  human('an earlier word of theirs')
   await s.ok('ask', 'Which colour?')
   await s.says('blue')
-  await stop()
-  assert.deepEqual(texts(s), ['Which colour?'], 'not read yet')
-  row('user', { origin: { kind: 'human' }, message: { content: 'blue' } })
-  await stop()
+  await s.stop()
+  await s.stop()
+  assert.deepEqual(texts(s), ['Which colour?'], 'not read yet, however many turns end')
+  human('blue')
+  await s.stop()
   assert.deepEqual(s.asks(), [])
+})
 
-  // a transcript that never shows the message holds an ask for one turn only
-  fs.writeFileSync(file, '{}\n')
-  await s.ok('ask', 'Which size?')
-  await s.says('small')
-  await stop()
-  assert.equal(s.asks().length, 1)
-  await stop()
+test('a message sent during a long command ends the ask in that turn, though its row carries the earlier time', async () => {
+  const { file, row } = talk()
+  const s = session('mine', { file })
+  await s.ok('ask', 'Which colour?')
+  await s.says('blue')
+  row('attachment', { timestamp: new Date(Date.now() - 600_000).toISOString(), attachment: { type: 'queued_command', prompt: 'blue', origin: { kind: 'human' } } })
+  await s.stop()
+  assert.deepEqual(s.asks(), [])
+})
+
+test('what the transcript shows to be no message of the person ends no ask', async () => {
+  const { file, row, human } = talk()
+  const s = session('mine', { file })
+  await s.ok('ask', 'Which colour?')
+  await s.says('a prompt of some other plugin, which the hook cannot tell from typing')
+  row('user', { origin: { kind: 'plugin', name: 'other' }, message: { content: headed('a prompt of some other plugin', 'other') } })
+  row('user', { origin: { kind: 'plugin', name: 'lcw' }, message: { content: headed('LCW: the person answered ask 2, "Which size?", by pressing an option on LCW\'s box: "Big". LCW has recorded it.') } })
+  row('user', { toolUseResult: { questions: [{ question: 'Go?', options: [{ label: 'Yes' }] }], answers: { 'Go?': 'Yes' } }, message: { content: [] } })
+  await s.stop()
+  assert.deepEqual(texts(s), ['Which colour?'])
+  human('blue')
+  await s.stop()
   assert.deepEqual(s.asks(), [])
 })
 
@@ -164,16 +188,18 @@ test('only the person\'s words, typed or pressed, set an ask to lapse', async ()
     '/lcw:whip and watch them',
     '<task-notification><status>completed</status></task-notification>',
     colleague,
-    'Another Claude session sent a message: the build is done',
-    plugin('LCW: an agent has stalled'),
-    plugin('LCW: the person pressed "Go" on a box.', 'other'),
-    plugin('LCW: the person answered ask 2, "Which size?", by pressing an option on LCW\'s box: "Big". LCW has recorded it.'),
+    `Another Claude session sent a message:\n${colleague}`,
+    'LCW: an agent has stalled',
+    headed('LCW: an agent has stalled'),
+    'LCW weekly check: run the cleanup check.',
+    headed('LCW: the person pressed "Go" on a box.', 'other'),
+    'LCW: the person answered ask 2, "Which size?", by pressing an option on LCW\'s box: "Big". LCW has recorded it.',
   ]) {
     assert.doesNotMatch(await s.says(prompt), TOLD, prompt)
     await s.stop()
     assert.equal(s.asks().length, 1, prompt)
   }
-  assert.match(await s.says(plugin('LCW: the person pressed "Run up to 90%" on the box for the run Till (r1).')), TOLD)
+  assert.match(await s.says('LCW: the person pressed "Run up to 90%" on the box for the run Till (r1).'), TOLD)
   await s.ok('ask', '--keep', '1')
   assert.match(await s.says('/srv/notes.txt says blue'), TOLD, 'a path is no slash command')
 })
@@ -204,6 +230,21 @@ test('after a compaction a session on no goal is told its own open asks', async 
   await s.ok('ask', 'Which colour?')
   await s.ok('ask', 'Look at the mock', '--no-wait')
   assert.match(await s.compacted(), /ask 1: "Which colour\?"\n- ask 2: "Look at the mock"/)
+})
+
+test('a compaction in the turn that reads the person\'s message says again which asks lapse, and which need --own', async () => {
+  const home = tmp('asks')
+  const cwd = makeRepo()
+  const run = await begin('demo', { home, cwd })
+  await run.cli('ask', 'Which name?')
+  fs.mkdirSync(`${home}/asks`)
+  fs.writeFileSync(asksFile(home, 's1'), JSON.stringify([{ n: 1, text: 'Which colour?', at: 5 }]))
+  const s = session('s1', { home, cwd })
+  await s.says('blue')
+  await s.ok('ask', 'Which size?')
+  const told = await s.compacted()
+  assert.match(told, TOLD)
+  assert.match(told, /ask 1 \(with --own[^\n]*"Which colour\?"/)
 })
 
 test('a resumed conversation keeps its asks under the new session id', async () => {

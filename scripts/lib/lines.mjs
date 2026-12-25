@@ -1110,10 +1110,10 @@ function lineOf(s, context) {
   return Object.defineProperty(line, SOURCE, { value: { ...context, s } })
 }
 
-/** Saved positions of sessions that have ended are of no more use, nor, after a day, is what they wrote of themselves or asked. */
+/** Saved positions of sessions that have ended are of no more use, nor, after a day, is what they wrote of themselves. An ask waits a month for its session to be opened again. */
 function forget(sessions, listed, now) {
   const alive = new Set([...[...sessions.values()].flatMap(({ ids }) => ids), ...listed.map((s) => s.id)].map(idName))
-  for (const [folder, age] of [['lines/pos', 0], [`lines/${KEPT}`, 0], ['lines/own', DAY], ['asks', DAY]]) {
+  for (const [folder, age] of [['lines/pos', 0], [`lines/${KEPT}`, 0], ['lines/own', DAY], ['asks', 30 * DAY]]) {
     let names = []
     try { names = fs.readdirSync(`${home()}/${folder}`) } catch {}
     for (const name of names) {

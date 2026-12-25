@@ -145,7 +145,8 @@ test('files are named once, and a colleague\'s message asks once about each wait
   assert.match(told, /changed, not on main: importer\.js/)
   assert.doesNotMatch(told, /about to change/)
 
-  const message = 'Another Claude session sent a message:\n<cross-session-message from="x">the build is done</cross-session-message>'
+  // as a hook gets it: the line that says who sent it is only in the transcript
+  const message = '<cross-session-message from="x">the build is done</cross-session-message>'
   writeOwn('mine', { waits: 'the build' })
   const first = await prompt(m, 'mine', repo, message)
   assert.match(first, /Your line says you wait for "the build": change it if this was it\./)
@@ -915,6 +916,8 @@ test('a session is asked to say what it is on when the person\'s message names w
     '[Image #1]',
     'Another Claude session sent a message:\n<cross-session-message from="x">fix the parser</cross-session-message>\nThis came from another session.',
     'The lcw plugin sent a message:\nCarry on with the run.',
+    '<cross-session-message from="x">fix the parser</cross-session-message>',
+    'LCW: your last turn ended because the API was overloaded. Carry on from where it stopped.',
     '<task-notification><status>completed</status></task-notification>',
   ]) assert.equal(await prompt(m, 'mine', repo, text), '', text)
 

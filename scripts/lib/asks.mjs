@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import { asksDir, asksFile } from '../../lib/key.mjs'
 import { locked } from './outside.mjs'
 import { sessionIdentity } from './quota-session.mjs'
-import { added, saidOn } from './transcript.mjs'
+import { eachLine, saidOn } from './transcript.mjs'
 import { forgetReads, home, readJson, removeFile, writeJson } from './store.mjs'
 
 // the identity it keeps across ids first, then the ids it is known by: a file under any of them is its own
@@ -38,20 +38,32 @@ export function changeAsks(ids, fn, waitMs) {
   }, waitMs)
 }
 
-const TAIL = 4 * 1024 * 1024 // of the transcript, to find what the person last wrote
-const CLOCK_MS = 5000 // the transcript's time of a message and the hook's differ a little
+/** Marks every ask as written past: it lapses once the transcript, from its present end on, shows the person's message. */
+export function markDue(asks, transcript) {
+  let from = 0
+  try { from = fs.statSync(transcript).size } catch {}
+  return asks.map((a) => ({ ...a, due: Date.now(), from }))
+}
+
+// a press that answered an ask closed that one alone, and a dialog's answer is no message
+const wrote = (said) => said.box !== 'ask' && said.offered === undefined
 
 /**
- * The asks left when a turn ends: one the person wrote past, neither kept nor asked anew, is answered. A message sent
- * while the session wrote its last words is not in the transcript yet, so its asks stay for the turn that reads it.
+ * The asks left when a turn ends: one the person wrote past, neither kept nor asked anew, is answered. The transcript
+ * says who wrote and whether the turn read it: a plugin's prompt looks typed to the hook, and a message sent while the
+ * session wrote its last words is not there yet. Until it shows the person's message an ask stays.
  */
 export function afterTurn(asks, transcript) {
   const due = asks.filter((a) => a.due)
   if (!due.length) return asks
-  const { lines } = added(transcript, 0, TAIL)
-  const read = lines.flatMap(saidOn).map((said) => said.at)
-  const unread = (a) => lines.length > 0 && !a.passed && !read.some((at) => at >= a.due - CLOCK_MS)
-  return asks.filter((a) => !a.due || unread(a)).map((a) => (a.due ? { ...a, passed: true } : a))
+  let size = 0
+  try { size = fs.statSync(transcript).size } catch {}
+  // no transcript to go by: the session was told what happens now
+  if (!size) return asks.filter((a) => !a.due)
+  const start = (a) => (a.from <= size ? a.from : 0) // a shorter one has replaced it
+  let last = -1 // the byte after the person's newest message
+  eachLine(transcript, (line, end) => { if (saidOn(line).some(wrote)) last = end }, Math.min(...due.map(start)))
+  return asks.filter((a) => !a.due || last <= start(a))
 }
 
 /**

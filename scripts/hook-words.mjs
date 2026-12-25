@@ -14,11 +14,11 @@ try {
   const { sessionFile } = await import('../lib/key.mjs')
   const { latestWords } = await import('./lib/outside-file.mjs')
   const ids = sessionIds(input)
-  let standing = ''
-  try { standing = await (await import('./lib/news.mjs')).afterCompaction(input, ids) } catch {}
-  if (standing) console.log(standing)
   // the binding only: looking the run up by folder would write it, beside the other session-start hook
   const run = ids.map((id) => open(readJson(sessionFile(home(), id))?.runDir)).find(Boolean)
+  let standing = ''
+  try { standing = await (await import('./lib/news.mjs')).afterCompaction(input, ids, { runAsks: run?.state.asks }) } catch {}
+  if (standing) console.log(standing)
   const driver = run?.state.driver
   // after /clear the driver is the same Claude Code under its old session id
   const drives = driver && (ids.includes(driver) || Number(process.env.CLAUDE_PID) === readJson(sessionFile(home(), driver))?.claudePid)

@@ -28,9 +28,10 @@ export const ON_MOST = 100 // of what a session is on, as the others are told it
 const ASK_MOST = 300 // of an ask, told back to the session that raised it
 const TEAMS_MOST = 600
 const WHEN_DONE = 'When the work is done, write what was finished: the person decides from it which tabs to close.'
-// what reaches a session as a prompt and was not typed there
-const SENT = /^\s*(?:Another Claude session|The \S+ plugin) sent a message:/
-const COLLEAGUE = /^\s*Another Claude session sent a message:\s*<cross-session-message\b/
+// What reaches a session as a prompt and was not typed there. Claude Code writes the line that says who sent it only in
+// the transcript, so a hook gets the bare text.
+const SENT = /^\s*(?:(?:Another Claude session|The \S+ plugin) sent a message:|<cross-session-message\b|LCW: |LCW weekly check\b)/
+const COLLEAGUE = /^\s*(?:Another Claude session sent a message:\s*)?<cross-session-message\b/
 const LOCK_MS = 1000
 // tests set it, so that a loaded machine does not decide what they see
 const lookMs = (most) => Number(process.env.LCW_LOOK_MS) || most
@@ -619,8 +620,7 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false, ru
 async function byThePerson(prompt) {
   // a slash command is no answer
   if (/^\s*(?:\/[\w:-]+(?:\s|$)|<command-)/.test(prompt)) return false
-  const plugin = /^\s*The lcw plugin sent a message:\s*/.exec(prompt)
-  if (plugin) return /^LCW: the person pressed\b/.test(prompt.slice(plugin[0].length))
+  if (/^\s*(?:The lcw plugin sent a message:\s*)?LCW: the person pressed\b/.test(prompt)) return true
   if (SENT.test(prompt)) return false
   const { saidIn } = await import('./transcript.mjs')
   return saidIn(typed(prompt)).length > 0
@@ -633,13 +633,14 @@ async function byThePerson(prompt) {
 export async function answered(input, ids, { runAsks = [] } = {}) {
   const mine = await ownAsks()
   if (!mine?.asksOf(ids).length || !(await byThePerson(String(input.prompt ?? '')))) return ''
-  const asks = mine.changeAsks(ids, (all) => all.map(({ passed, ...a }) => ({ ...a, due: Date.now() })), LOCK_MS)
-  if (!asks.length) return ''
-  return [
-    `LCW: the person wrote while you had ${asks.length > 1 ? 'asks' : 'an ask'} open. For each, record their answer (\`lcw answer <n> "<their words>"\`) or say it still stands (\`lcw ask --keep <n>\`); otherwise it counts as answered when this turn ends.`,
-    ...asks.map((a) => askLine(a, runAsks)),
-  ].join('\n')
+  const asks = mine.changeAsks(ids, (all) => mine.markDue(all, input.transcript_path), LOCK_MS)
+  return asks.length ? wrotePast(asks, runAsks) : ''
 }
+
+const wrotePast = (asks, runAsks) => [
+  `LCW: the person wrote while you had ${asks.length > 1 ? 'asks' : 'an ask'} open. For each, record their answer (\`lcw answer <n> "<their words>"\`) or say it still stands (\`lcw ask --keep <n>\`); otherwise it counts as answered when this turn ends.`,
+  ...asks.map((a) => askLine(a, runAsks)),
+].join('\n')
 
 /**
  * At a session's start. A conversation that starts, resumes or was cleared hears of the others again at its first
@@ -658,7 +659,7 @@ export async function begin(input, ids, { now = Date.now() } = {}) {
 }
 
 /** What a compaction must not lose: how to work beside others, and the session's goals. The size starts over. */
-export async function afterCompaction(input, ids, { now = Date.now() } = {}) {
+export async function afterCompaction(input, ids, { now = Date.now(), runAsks = [] } = {}) {
   if (!ids.length || headless()) return ''
   const identity = sessionIdentity(ids[0])
   // the reading is of the conversation as it was
@@ -666,7 +667,11 @@ export async function afterCompaction(input, ids, { now = Date.now() } = {}) {
   const { goalsOf } = await import('./goals.mjs')
   const goals = goalsOf({ id: identity })
   const asks = (await ownAsks())?.asksOf(ids) ?? []
-  const asked = asks.length ? ['LCW: your asks to the person that are still open:', ...asks.map((a) => askLine(a, []))].join('\n') : ''
+  const [due, open] = [asks.filter((a) => a.due), asks.filter((a) => !a.due)]
+  const asked = [
+    ...(due.length ? [wrotePast(due, runAsks)] : []),
+    ...(open.length ? ['LCW: your asks to the person that are still open:', ...open.map((a) => askLine(a, runAsks))] : []),
+  ].join('\n')
   if (!goals.length && !there(companyFile(home(), input.session_id ?? ids[0]))) {
     if (there(newsFile(home(), identity))) await record(identity, (r) => { delete r.size; delete r.rules })
     return asked
