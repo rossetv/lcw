@@ -6,7 +6,7 @@
 
 <p align="center">A Claude Code plugin. Say what you want built, and come back to a draft pull request.</p>
 
-<p align="center"><img src="docs/pictures/hero.svg" width="830" alt="Ask once, come back to a pull request"></p>
+<p align="center"><img src="docs/pictures/hero.svg" width="830" alt="One LCW run in a terminal, from top to bottom. You ask Claude to let customers pick a delivery time, it says back what it understood, and you approve once by pressing Go. Agents then build and check it while a card shows the stage, the tasks and each agent, and you come back to a draft pull request with What, Why, How and Scope, ready to review."></p>
 
 ## Install
 
@@ -30,7 +30,7 @@ LCW adds its status rows if you have no status line. If you have one, it stays u
 | "Find and fix the bugs in the checkout" | A **Sweep**: it hunts and fixes, wave after wave, until a hunt finds nothing to fix. You choose the pull requests: one per wave, one at the end, or merged by LCW on your criteria. |
 | `/whip` | The **Whip**: this session watches your others and asks whether their work makes sense for you. |
 
-<p align="center"><img src="docs/pictures/how.svg" width="830" alt="How LCW works"></p>
+<p align="center"><img src="docs/pictures/how.svg" width="830" alt="How LCW works, from top to bottom. You say what you want, and Claude tells how big it is: a small change is made after your yes, a large one becomes a Build with a brainstorm and a spec, an open goal a Sweep with a charter and a hunt, each approved by you once. Both then plan, build, review and ship on their own, with a check at each step; a Build ends in a draft pull request, and a Sweep hunts again until a round finds nothing to fix."></p>
 
 ## Leaving it running
 

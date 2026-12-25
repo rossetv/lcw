@@ -2,7 +2,7 @@
 
 Your session holds what you asked for and does the deciding; LCW's fifteen agents do the reading, building and checking. How the stages follow each other is in [From asking to a pull request](runs.md).
 
-<p align="center"><img src="pictures/agents.svg" width="830" alt="Who does what"></p>
+<p align="center"><img src="pictures/agents.svg" width="830" alt="Who does what in LCW, from top to bottom. Your session, on the model you chose, knows what you asked for, sends fifteen agents and decides; an advisor on Fable gives it a second opinion at any time. Before your yes, probes and three design agents work; then a Build is written down, built and checked, each agent shown with its job and its usual model, and each group with the record it leaves, from brainstorm.md or charter.md to the ledger."></p>
 
 The session you talk to runs on the model you chose (Fable at high effort is recommended). The agents' models in the picture are defaults: your session picks one at each launch. A task that fails twice goes to a fresh Opus agent, and Fable only advises, never writes code.
 
@@ -30,7 +30,7 @@ A reviewer therefore questions choices that were made on purpose. Your session, 
 
 Reviewers check the work. The fresh reader checks whether your session has drifted from what you said.
 
-<p align="center"><img src="pictures/fresh-eyes.svg" width="830" alt="Someone who knows only your words"></p>
+<p align="center"><img src="pictures/fresh-eyes.svg" width="830" alt="You said the test orders are made up and to delete them, but the run made up a rule: keep a copy of each. About every two hours of work a script puts everything you said and the list of open work in one file, and a fresh reader who sees nothing else says that this makes no sense. The run then drops the rule, or shows why not with your own words or a fact it checked, or disagrees: a second fresh reader hears both sides, and if the point comes up again you settle it."></p>
 
 In a run, LCW starts one about every two hours of work, and sooner if you complain about the time or sense of it, or a requirement fails its check twice. None starts before you approve, while the run waits for you, is paused or is at your usage mark, or when nothing is new. There are at most twelve a day, and the work carries on meanwhile. Claude can also ask one a question before it adds a rule of its own or asks you about more than about an hour of work.
 

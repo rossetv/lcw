@@ -10,7 +10,7 @@ Claude says what it would change, where, why and what else it touches, and wheth
 
 For example, "Let customers pick a delivery time". You talk it through, approve once, and Claude carries on by itself to a draft pull request for you to review and merge.
 
-<p align="center"><img src="pictures/build.svg" width="830" alt="A Build, up close"></p>
+<p align="center"><img src="pictures/build.svg" width="830" alt="A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. Once the main things work you can ship now or keep going, and it ends in a draft pull request, sometimes with a second draft for the rare cases, to merge after the first."></p>
 
 Claude asks until it knows what you mean, and draws what you would otherwise have to imagine. Then it plays the whole intent back: the goals, what it does not attempt, what must never happen, and its own readings, which you can strike. Reply "Go", "Yes, but" with your change, or "Something else", in words or in the box above your prompt. That is the one approval a Build needs. It comes back to you if something you agreed cannot be built as agreed, or if it needs something only you can give, such as a credential. Ideas that go beyond what you agreed are offered to you, not built.
 
@@ -28,7 +28,7 @@ A defect that was there before your change is reported and left, and you say whe
 
 First you agree a charter: the goals, what is not attempted, what must not happen, parts it must not touch, kinds of change allowed, what proves a problem, what is left for you, when to stop, the size of a wave, and how the pull requests arrive. Your "Go" on it is the one approval.
 
-<p align="center"><img src="pictures/sweep.svg" width="830" alt="A Sweep, up close"></p>
+<p align="center"><img src="pictures/sweep.svg" width="830" alt="A Sweep, from top to bottom. You agree a charter: the goals, what it must not touch, when it stops and how its pull requests arrive, and say “Go” once; if LCW is to merge on checks run on your computer, they run once before any fix. Agents then hunt for problems, each one with a recipe is sorted to Fix, Park or Drop, and the fixes go through plan, build, review and ship in waves side by side, until a round finds nothing to fix. The work arrives as a draft for each wave, as pull requests LCW merges when they meet your criteria, or as one draft at the end."></p>
 
 A problem counts only with a recipe: where it is, what shows it, what goes wrong and who it hurts. Each is sorted to Fix, to Park (a decision that is yours) or to Drop, and you see the sorted list. Parked items wait and hold nothing up; those a short answer would settle are asked in a box, which you can answer whenever you like.
 
@@ -56,6 +56,6 @@ A run works on a branch of its own, in a separate worktree, so you can keep work
 
 ### When there is a screen to design
 
-<p align="center"><img src="pictures/design.svg" width="830" alt="Who draws your screens"></p>
+<p align="center"><img src="pictures/design.svg" width="830" alt="Three agents draw screens, and your words decide which. Ask for something new and the designer adds it in the style you have; ask for something better and the design polisher improves what is there, both after looking at today’s page; ask for a complete redesign and the blind designer starts over without being shown it. You then see pictures and say yes, and the ui-worker builds exactly what was drawn; in a Sweep, your yes to the charter covers a fix that keeps the design."></p>
 
 Pictures for a document or a pull request are drawn by another agent.

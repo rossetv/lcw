@@ -37,7 +37,7 @@ LCW's status rows are what run it, about once a minute. If you kept a status lin
 If `ANTHROPIC_BASE_URL` points at such a proxy, dollars are the wrong measure. A small program of yours, the quota reader, can give LCW the real weekly figure.
 
 <p align="center">
-  <img src="pictures/quota.svg" width="830" alt="The real figure, from your provider">
+  <img src="pictures/quota.svg" width="830" alt="How LCW gets the real usage figure behind a proxy. About every five minutes it runs your reader, a small program of yours, which asks your provider and prints one line of JSON. At 42% used, below your mark of 75%, work goes on; at 78%, or with no good reading, new work waits until a new good reading is below the mark.">
 </p>
 
 ### Write the reader

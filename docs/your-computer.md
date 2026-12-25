@@ -2,7 +2,7 @@
 
 LCW changes some of Claude Code's settings and keeps its records in `~/.lcw`. This page lists what it touches and how to take it off.
 
-<p align="center"><img src="pictures/around.svg" width="830" alt="What sits around your session"></p>
+<p align="center"><img src="pictures/around.svg" width="830" alt="What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold new agents at your usage mark, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back."></p>
 
 ## Claude Code's settings
 

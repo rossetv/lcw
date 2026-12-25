@@ -2,7 +2,7 @@
 
 Open as many Claude Code sessions as you like, in one project or several. LCW lets them know of each other, so you need not carry messages between them. A session drives one run at a time, so a second run wants a second tab.
 
-<p align="center"><img src="pictures/sessions.svg" width="830" alt="Two sessions, one project"></p>
+<p align="center"><img src="pictures/sessions.svg" width="830" alt="Two Claude Code sessions, Bakery: Ines and Bakery: Otto, work in one project. Each says what it is on and which files it is about to change, and each is told of the other. Both change cart.js: LCW tells Otto, the later one, that Ines has changed it too, nothing is stopped, and they settle it in two lines of talk. Ines lands first, Otto is told “Main has moved”, takes main in, and then lands too."></p>
 
 ## Side by side
 
@@ -16,7 +16,7 @@ Nothing is locked. A session that edits a file another has changed, or plans to 
 
 Sessions working towards one goal can form a team, even across projects. Ask them to, or they may join up themselves.
 
-<p align="center"><img src="pictures/team.svg" width="830" alt="A team, and who speaks to you"></p>
+<p align="center"><img src="pictures/team.svg" width="830" alt="Three sessions in two projects. Bakery: Ines and Courier: Maeve are the team “Delivery times”: they write short lines in a shared chatter, and each is shown only the lines new to it, with nobody woken; Bakery: Otto works on its own. Ines, who has the crown, asks you the team’s question in her own tab, which rings once, and the crown stands beside her name in the list of sessions and on her status line, while Maeve’s status line names the team without it."></p>
 
 One member can be the one who speaks to you. It talks to you for the team and helps organise the work, but gives no orders. If you keep directing the team through another member, that one can take over. You can also just tell it to.
 

@@ -2,7 +2,7 @@
 
 The Whip is a Claude Code session you set to watch your other ones. It asks first whether their work makes sense for you, and calls you when it cannot settle something.
 
-<p align="center"><img src="pictures/whip.svg" width="830" alt="A night with the Whip"></p>
+<p align="center"><img src="pictures/whip.svg" width="830" alt="One night with the Whip, from 23:10 to 08:15, down one timeline. You start it and go to bed; it asks first whether each session’s work makes sense for you, so a session that had moved old orders for hours, though you wanted an empty list, drops that work. Later it tells a session that its merge has landed and follows a program’s memory to its cause, and in the morning, when a session says no twice, it calls you with both sides and you settle it."></p>
 
 ## Start it
 

@@ -4,7 +4,7 @@ You ask Claude for things in plain words. This page is what LCW shows you, what 
 
 ## Your screen
 
-<p align="center"><img src="pictures/screen.svg" width="830" alt="LCW on your screen"></p>
+<p align="center"><img src="pictures/screen.svg" width="830" alt="A terminal while LCW works on a Build. Above the prompt, a card shows the run’s name and time, how it is going, its share of your week, its six stages, its tasks, and each agent with its model, tokens and time. Under the prompt, two rows beside a small creature show the session’s model and how full its context is, its team, the repository and branch, and your week’s usage against the 75% mark LCW stops at."></p>
 
 While a session drives a [run](runs.md), a card stands above the prompt:
 
@@ -31,7 +31,7 @@ At the right edge, both rows may also count the lines your work has added and re
 
 ## Questions with buttons
 
-<p align="center"><img src="pictures/box.svg" width="830" alt="A question, in the room there is"></p>
+<p align="center"><img src="pictures/box.svg" width="830" alt="The same question from a session in three windows, each lower than the last. The high one shows every answer with what it means, the lower one puts the question over a row of buttons, and the very low one fits the question and the same buttons into three rows. A press on the pink button, the one Claude recommends, answers at once."></p>
 
 Any session can put a question to you in a box above the prompt, in a run or not. Press a button, or type your answer at the prompt. A pink button is the one Claude recommends. "Other…" and "Answer now" leave the prompt for your own words. "Later" hides the box: in a run until another question comes, otherwise until the session next stops.
 
