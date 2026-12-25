@@ -361,8 +361,10 @@ test('the second row under one to close starts under the first', () => {
 })
 
 test('a chatter line that begins with its writer\'s name does not say it twice', () => {
-  const rows = draw({ goals: [{ ...TEAM, chatter: [{ at: at(11, 22), by: 'Shop: Ada', text: 'Ada: the basket is live' }] }] })
-  assert.ok(rows.includes('    11:22  Ada: the basket is live'), rows.join('\n'))
+  for (const text of ['Ada: the basket is live', 'Shop: Ada here: the basket is live', 'ada, the basket is live']) {
+    const rows = draw({ goals: [{ ...TEAM, chatter: [{ at: at(11, 22), by: 'Shop: Ada', text }] }] })
+    assert.ok(rows.includes('    11:22  Ada: the basket is live'), rows.join('\n'))
+  }
 })
 
 test('a long chatter line takes two rows and no more, under its own start', () => {

@@ -27,13 +27,13 @@ function machine() {
 }
 
 /** An open session in `cwd`; `edits` are files it changed, `box` the tool call it waits at. */
-function open(m, id, cwd, { words = 'tidy the changelog', edits = [], box, ago = 0 } = {}) {
+function open(m, id, cwd, { words = 'tidy the changelog', edits = [], box, ago = 0, name = `name-${id}` } = {}) {
   const child = spawn('sleep', ['600'], { stdio: 'ignore' })
   children.push(child)
   const at = new Date(Date.now() - ago * 60_000).toISOString()
   write(sessionFile(m.home, id), { claudePid: child.pid, claudeStart: processStamp(child.pid) ?? undefined })
   write(`${m.env.CLAUDE_CONFIG_DIR}/sessions/${child.pid}.json`, {
-    pid: child.pid, sessionId: id, name: `name-${id}`, cwd, kind: 'interactive', entrypoint: 'cli', startedAt: Date.now() - 6e6,
+    pid: child.pid, sessionId: id, name, cwd, kind: 'interactive', entrypoint: 'cli', startedAt: Date.now() - 6e6,
     status: box ? 'waiting' : 'idle', waitingFor: box && (box.name === 'AskUserQuestion' ? 'input needed' : 'permission prompt'),
   })
   const calls = edits.map((file) => {
@@ -609,7 +609,7 @@ test('one who joins is given the newest ten lines whole, is not told them again,
   assert.match(await hookOf('a'), /name-b joined the goal/)
 })
 
-test('show prints the newest twenty lines and says how many are older, --all prints every one, and a long line is saved and answered', async () => {
+test('show prints the newest twenty lines and says how many are older, --all prints every one, and a long line is saved whole with nothing said of its length', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'a', repo)
@@ -618,7 +618,7 @@ test('show prints the newest twenty lines and says how many are older, --all pri
   for (let i = 1; i <= 21; i++) await ok(a, 'goal', 'say', `fact-${i}.`)
   // those of the newest twenty, the new one aside
   assert.match(await ok(a, 'goal', 'say', 'x'.repeat(400)), /^said as line 22 of first\nYours still shown: 3, 4, [\d, ]+, 21; [^\n]*\n?$/)
-  assert.match(await ok(a, 'goal', 'say', `${'x'.repeat(400)} the-end`), /line 23 of first\n.*shorter/)
+  assert.match(await ok(a, 'goal', 'say', `${'x'.repeat(400)} the-end`), /^said as line 23 of first\nYours still shown: [^\n]*\n?$/)
 
   await ok(a, 'goal', 'strike', '1')
   await ok(a, 'goal', 'strike', '22')
@@ -817,4 +817,102 @@ test('when a session said what it is on stays through a change of its files, and
   const now = await own()
   assert.deepEqual([now.on, now.files], [long, ['a.mjs']])
   assert.ok(now.onAt > onAt)
+})
+
+test('goal say names the one thing it saw in a line that belongs elsewhere, and says nothing of another line', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  for (const id of ['a', 'b', 'c']) open(m, id, repo, { name: `Kiln: Session ${id.toUpperCase()}` })
+  const a = as(m, 'a', repo)
+  await ok(a, 'goal', 'open', 'till')
+  for (const id of ['b', 'c']) await ok(as(m, id, repo), 'goal', 'join', 'till')
+
+  const nudges = { hand: /--words "/, one: /said to Kiln: Session B alone/, moved: /main moved/, own: /`lcw line "/ }
+  const seen = async (line, ...more) => {
+    const out = (await ok(a, 'goal', 'say', ...more, line)).split('\n').slice(1).filter((r) => r && !r.startsWith('Yours still shown'))
+    assert.ok(out.length <= 1, `${line}: ${out}`)
+    return Object.keys(nudges).filter((k) => nudges[k].test(out[0] ?? ''))[0] ?? (out[0] ? out[0] : '')
+  }
+  const lines = [
+    ['the person said no: lcw whip words whip "no"', 'hand'],
+    ['Session B: lcw whip words says so, I am sure it is merged at 0.21.14', 'hand'],
+    ['Kiln: Session B: the glaze is dry', 'one'],
+    ['session b, the glaze is dry', 'one'],
+    ['For Session B the glaze is dry', 'one'],
+    ['@Session B the glaze is dry', 'one'],
+    ['Session A: Session B: the glaze is dry', 'one'],
+    ['Session B: Session C is done', 'one'],
+    ['Session B, Session C: the glaze is dry', ''],
+    ['For Session B and Session C: the glaze is dry', ''],
+    ['Session A: the glaze is dry', ''],
+    ['Session Bee: the glaze is dry', ''],
+    ['@Session Bee the glaze is dry', ''],
+    ['the glaze is for Session B', ''],
+    ['For Session A the glaze is dry', ''],
+    ['92 is merged: main is at 0.21.14', 'moved'],
+    ['the fix landed as 3f9c2ab', 'moved'],
+    ['Session A: I am told main moved to v1.2.3', 'moved'],
+    ['the till rounds to two places', ''],
+    ['the till is at 0.21.14', ''],
+    ['the fix is merged', ''],
+    ['main is red since 3f9c2ab: do not rebase onto it', ''],
+    ['do not bump to 0.21.19 until #95 is merged', 'moved'],
+    ['PR #95 is not merged yet, it holds 0.21.18', 'moved'],
+    ['main has moved to 3f9c2ab', 'moved'],
+    ['main now at 0.21.16', 'moved'],
+    ['main is at 0.21.16', 'moved'],
+    ['main is now at 0.21.16', 'moved'],
+    ['0.21.16 is on main', 'moved'],
+    ['3f9c2ab and 9c2ab3f are on main', 'moved'],
+    ['I will not touch lib/format.mjs: it is yours', 'own'],
+    ['it landed 12345678 times in the facade', ''],
+    ['I am on the till', 'own'],
+    ['Session A here: working on the till', 'own'],
+    ['I’ll take the oven', 'own'],
+    ['Startingly, the till works', ''],
+    ['the oven is where I am stuck', ''],
+  ]
+  for (const [line, want] of lines) assert.equal(await seen(line), want, line)
+  // a message LCW found and kept needs no nudge to keep one, and the line is still looked at for the rest
+  assert.equal(await seen('read it with lcw whip words', '--words', 'tidy the changelog'), '')
+  assert.equal(await seen('I am on it, see lcw whip words', '--words', 'tidy the changelog'), 'own')
+
+  for (const [id, name] of [['d', 'Kiln: Ada'], ['e', 'Kiln: Ada Lovelace']]) {
+    open(m, id, repo, { name })
+    await ok(as(m, id, repo), 'goal', 'join', 'till')
+  }
+  assert.match(await seen('for Ada Lovelace: the glaze is dry'), /said to Kiln: Ada Lovelace alone/)
+})
+
+test('a decision that goes on holding needs their words, is shown above the chatter and to whoever joins, and ends when struck', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo, { words: 'nothing merged before two reviews' })
+  open(m, 'b', repo)
+  const a = as(m, 'a', repo)
+  await ok(a, 'goal', 'open', 'Till')
+
+  const bare = await a('goal', 'say', '--holds', 'everyone', 'two reviews first')
+  assert.equal(bare.code, 1)
+  assert.match(bare.out, /^not said: .*needs the person's own words.*--words .* --holds /)
+  assert.equal((await a('goal', 'say', '--words', 'before two reviews', '--holds', 'x'.repeat(61), 'long')).code, 1)
+  const unfound = await a('goal', 'say', '--words', 'sell the drawer', '--holds', 'everyone', 'sold')
+  assert.match(unfound.out, /without --words and --holds\./)
+  assert.equal((await a('goal', 'show', '--holds', 'everyone')).code, 1, '--holds goes with say')
+  assert.equal((await a('goal', 'say', '--holding', 'x')).code, 1, '--holding goes with show')
+  assert.match(await ok(a, 'goal', 'show'), /Chatter: none/)
+  assert.equal(await ok(a, 'goal', 'show', '--holding'), 'no decision is holding in till\n')
+
+  const said = await ok(a, 'goal', 'say', '--words', 'before two reviews', '--holds', 'whoever\u0007\u001b ⟦merges⟧', 'two reviews first')
+  assert.doesNotMatch(await ok(a, 'goal', 'show'), /[\u0007\u001b]/, 'no control character reaches a session')
+  assert.match(said, /^said as line 1 of till, [^\n]*\nKept in view for whoever \[merges\] until someone strikes it: lcw goal strike 1\.\n$/)
+  assert.match(await ok(a, 'goal', 'show'), /\nThe person's decisions that go on holding[^\n]*\n {2}1\. name-a, binds whoever \[merges\]: "two reviews first" ⟦the person, [^\n]*\nChatter\. Now /)
+  assert.match(await ok(a, 'goal', 'show', '--holding'), /^The person's decisions [^\n]*\n {2}1\. name-a, binds [^\n]*\n$/)
+  for (const all of [[], ['--all']]) assert.match(await ok(a, 'goal', 'show', ...all), /\nChatter\. Now [^\n]*\n  1\. [^\n]*name-a, binds whoever \[merges\]: "two reviews first"/)
+  assert.match(await ok(a, 'goal', 'show', '--line', '1'), /line 1  name-a  holds for whoever \[merges\]\n/)
+  assert.match(await ok(as(m, 'b', repo), 'goal', 'join', 'till'), /binds whoever \[merges\]: "two reviews first"/)
+
+  await ok(a, 'goal', 'strike', '1')
+  assert.doesNotMatch(await ok(a, 'goal', 'show'), /go on holding/)
+  assert.doesNotMatch(await ok(a, 'goal', 'show', '--all'), /binds/, 'a struck one binds nobody')
 })
