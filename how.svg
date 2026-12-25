@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="712" viewBox="0 0 830 712" role="img" aria-label="How a session compacts itself. The session runs lcw checkpoint --compact &quot;write the tests&quot;, which leaves a request that stands for at most an hour. When the turn ends LCW compacts the session. With a next step, the person's latest messages come back word for word and the session is prompted to carry on; with no next step it stays idle. A message from the person, or Esc, before the compaction withdraws the request."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:8s linear infinite}
+@keyframes k0{0%,16.35%{opacity:0}18.87%,20.63%{opacity:1}23.14%,100%{opacity:0}}@keyframes k1{0%,19.37%{opacity:0;stroke-dashoffset:48}19.62%{opacity:1;stroke-dashoffset:48}22.39%,26.16%{opacity:1;stroke-dashoffset:0}29.94%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,19.37%{transform:translate(240px,206px);opacity:0}19.75%{transform:translate(240px,206px);opacity:1}22.39%{transform:translate(240px,254px);opacity:1}24.91%,100%{transform:translate(240px,254px);opacity:0}}@keyframes k3{0%,22.39%{opacity:0}24.91%,26.67%{opacity:1}29.18%,100%{opacity:0}}@keyframes k4{0%,25.41%{opacity:0;stroke-dashoffset:44}25.66%{opacity:1;stroke-dashoffset:44}28.43%,32.2%{opacity:1;stroke-dashoffset:0}35.97%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,25.41%{transform:translate(240px,368px);opacity:0}25.79%{transform:translate(240px,368px);opacity:1}28.43%{transform:translate(240px,412px);opacity:1}30.94%,100%{transform:translate(240px,412px);opacity:0}}@keyframes k6{0%,28.43%{opacity:0}30.94%,32.7%{opacity:1}35.22%,100%{opacity:0}}@keyframes k7{0%,31.45%{opacity:0;stroke-dashoffset:44}31.7%{opacity:1;stroke-dashoffset:44}34.47%,38.24%{opacity:1;stroke-dashoffset:0}42.01%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,31.45%{transform:translate(240px,494px);opacity:0}31.82%{transform:translate(240px,494px);opacity:1}34.47%{transform:translate(240px,538px);opacity:1}36.98%,100%{transform:translate(240px,538px);opacity:0}}@keyframes k9{0%,34.47%{opacity:0}36.98%,40.75%{opacity:1}43.27%,100%{opacity:0}}@keyframes k10{0%,45.28%{opacity:0}47.8%,49.06%{opacity:1}51.57%,100%{opacity:0}}@keyframes k11{0%,47.8%{opacity:0;stroke-dashoffset:48}48.05%{opacity:1;stroke-dashoffset:48}50.31%,54.09%{opacity:1;stroke-dashoffset:0}57.86%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k12{0%,47.8%{transform:translate(240px,206px);opacity:0}48.18%{transform:translate(240px,206px);opacity:1}50.31%{transform:translate(240px,254px);opacity:1}52.83%,100%{transform:translate(240px,254px);opacity:0}}@keyframes k13{0%,50.31%{opacity:0}52.83%,54.09%{opacity:1}56.6%,100%{opacity:0}}@keyframes k14{0%,52.83%{opacity:0;stroke-dashoffset:44}53.08%{opacity:1;stroke-dashoffset:44}55.35%,59.12%{opacity:1;stroke-dashoffset:0}62.89%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k15{0%,52.83%{transform:translate(240px,368px);opacity:0}53.21%{transform:translate(240px,368px);opacity:1}55.35%{transform:translate(240px,412px);opacity:1}57.86%,100%{transform:translate(240px,412px);opacity:0}}@keyframes k16{0%,55.35%{opacity:0}57.86%,59.12%{opacity:1}61.64%,100%{opacity:0}}@keyframes k17{0%,57.86%{opacity:0;stroke-dashoffset:82}58.11%{opacity:1;stroke-dashoffset:82}60.38%,64.15%{opacity:1;stroke-dashoffset:0}67.92%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k18{0%,57.86%{transform:translate(524px,453px);opacity:0}58.24%{transform:translate(524px,453px);opacity:1}60.38%{transform:translate(606px,453px);opacity:1}62.89%,100%{transform:translate(606px,453px);opacity:0}}@keyframes k19{0%,60.38%{opacity:0}62.89%,65.41%{opacity:1}67.92%,100%{opacity:0}}@keyframes k20{0%,69.18%{opacity:0}71.7%,72.33%{opacity:1}74.84%,100%{opacity:0}}@keyframes k21{0%,71.07%{opacity:0;stroke-dashoffset:48}71.32%{opacity:1;stroke-dashoffset:48}72.96%,76.73%{opacity:1;stroke-dashoffset:0}80.5%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k22{0%,71.07%{transform:translate(240px,206px);opacity:0}71.45%{transform:translate(240px,206px);opacity:1}72.96%{transform:translate(240px,254px);opacity:1}75.47%,100%{transform:translate(240px,254px);opacity:0}}@keyframes k23{0%,72.96%{opacity:0}75.47%,76.1%{opacity:1}78.62%,100%{opacity:0}}@keyframes k24{0%,74.84%{opacity:0}77.36%,78.62%{opacity:1}81.13%,100%{opacity:0}}@keyframes k25{0%,77.36%{opacity:0;stroke-dashoffset:306.5}77.61%{opacity:1;stroke-dashoffset:306.5}81.76%,85.53%{opacity:1;stroke-dashoffset:0}89.31%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k26{0%,77.36%{transform:translate(706px,206px);opacity:0}77.74%{transform:translate(706px,206px);opacity:1}77.94%{transform:translate(706px,221px);opacity:1}78.03%{transform:translate(703.8px,227.8px);opacity:1}78.13%{transform:translate(697px,230px);opacity:1}81.37%{transform:translate(449px,230px);opacity:1}81.47%{transform:translate(442.3px,232.3px);opacity:1}81.56%{transform:translate(440px,239px);opacity:1}81.76%{transform:translate(440px,254px);opacity:1}84.28%,100%{transform:translate(440px,254px);opacity:0}}@keyframes k27{0%,81.76%{opacity:0;stroke-dashoffset:82}82.01%{opacity:1;stroke-dashoffset:82}84.28%,88.05%{opacity:1;stroke-dashoffset:0}91.82%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k28{0%,81.76%{transform:translate(524px,311px);opacity:0}82.14%{transform:translate(524px,311px);opacity:1}84.28%{transform:translate(606px,311px);opacity:1}86.79%,100%{transform:translate(606px,311px);opacity:0}}@keyframes k29{0%,84.28%{opacity:0}86.79%,88.05%{opacity:1}90.57%,100%{opacity:0}}@keyframes k30{0%,44.03%{opacity:0}46.54%,66.04%{opacity:1}68.55%,100%{opacity:0}}@keyframes k31{0%,13.21%{opacity:1}15.72%,90.57%{opacity:0}93.71%,100%{opacity:1}}@keyframes k32{0%,16.35%{opacity:0}18.87%,41.51%{opacity:1}44.03%,100%{opacity:0}}@keyframes k33{0%,45.28%{opacity:0}47.8%,65.41%{opacity:1}67.92%,100%{opacity:0}}@keyframes k34{0%,69.18%{opacity:0}71.7%,88.05%{opacity:1}90.57%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="711" rx="14" class="page"/>
+<rect x="24" y="93.5" width="500" height="114" rx="10" class="shade"/>
+<rect x="24" y="92" width="500" height="114" rx="10" class="card"/>
+<rect x="36" y="104" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 109.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="76" y="116" textLength="75.3" class="f-bold c-ink">The session</text>
+<text x="76" y="133" textLength="229" class="f-small c-quiet">decides this is a good moment, and runs</text>
+<rect x="76" y="143" width="340" height="25" rx="6" class="tint-grey"/>
+<text x="86" y="160" textLength="303.4" class="f-file c-ink">lcw checkpoint --compact &quot;write the tests&quot;</text>
+<text x="76" y="190" textLength="355" class="f-small c-quiet">and ends with: “I am compacting myself; next I write the tests.”</text>
+<rect x="606" y="93.5" width="200" height="114" rx="10" class="shade"/>
+<rect x="606" y="92" width="200" height="114" rx="10" class="card"/>
+<rect x="618" y="134" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(623.4 139.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="658" y="128.8" textLength="71.1" class="f-bold c-ink">The person</text>
+<text x="658" y="145.3" textLength="116.3" class="f-small c-quiet">sends a message, or</text>
+<text x="658" y="161.8" textLength="111.3" class="f-small c-quiet">presses Esc, before</text>
+<text x="658" y="178.3" textLength="88.1" class="f-small c-quiet">the compaction</text>
+<rect x="24" y="255.5" width="500" height="114" rx="10" class="shade"/>
+<rect x="24" y="254" width="500" height="114" rx="10" class="tint-blue marked"/>
+<rect x="36" y="266" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 271.4) scale(0.8)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="76" y="278" textLength="75.9" class="f-bold c-ink">The request</text>
+<text x="76" y="295" textLength="300.7" class="f-small c-quiet">a small note of the session’s own, for at most an hour</text>
+<text x="76" y="319" textLength="55.9" class="f-small c-quiet">next step:</text>
+<text x="150" y="319" textLength="108.4" class="f-file c-ink">write the tests</text>
+<text x="76" y="348" textLength="61.6" class="f-small c-quiet">status line:</text>
+<rect x="150" y="332" width="144" height="25" rx="6" class="card"/>
+<text x="160" y="349" textLength="122.8" class="f-file c-ink">compacting itself</text>
+<rect x="606" y="255.5" width="200" height="114" rx="10" class="shade"/>
+<rect x="606" y="254" width="200" height="114" rx="10" class="tint-blue marked"/>
+<rect x="618" y="296" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(623.4 301.4) scale(0.8)" class="icon s-white"><path d="M6.8 6.8l10.4 10.4M17.2 6.8L6.8 17.2"/></g>
+<text x="658" y="290.8" textLength="68.6" class="f-bold c-ink">Withdrawn</text>
+<text x="658" y="307.3" textLength="105.3" class="f-small c-quiet">nothing compacts,</text>
+<text x="658" y="323.8" textLength="67.2" class="f-small c-quiet">and nothing</text>
+<text x="658" y="340.3" textLength="67.7" class="f-small c-quiet">is prompted</text>
+<rect x="24" y="413.5" width="500" height="82" rx="10" class="shade"/>
+<rect x="24" y="412" width="500" height="82" rx="10" class="card marked"/>
+<rect x="36" y="438" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 443.4) scale(0.8)" class="icon s-white"><rect x="3.6" y="3.6" width="7" height="7" rx="1.6"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.6"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.6"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.6"/></g>
+<text x="76" y="449.3" textLength="170.6" class="f-bold c-ink">LCW compacts the session</text>
+<text x="76" y="465.8" textLength="164.8" class="f-small c-quiet">with nobody typing /compact</text>
+<rect x="606" y="413.5" width="200" height="82" rx="10" class="shade"/>
+<rect x="606" y="412" width="200" height="82" rx="10" class="tint-blue marked"/>
+<rect x="618" y="438" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(623.4 443.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="12" r="8.6"/><path d="M12 7v5.2l3.4 2"/></g>
+<text x="658" y="449.3" textLength="72.3" class="f-bold c-ink">It stays idle</text>
+<text x="658" y="465.8" textLength="113.9" class="f-small c-quiet">nothing is prompted</text>
+<rect x="24" y="539.5" width="500" height="156" rx="10" class="shade"/>
+<rect x="24" y="538" width="500" height="156" rx="10" class="card marked"/>
+<rect x="36" y="550" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 555.4) scale(0.8)" class="icon s-white"><path d="M20.6 3.4L3.4 10.2l6.8 3.6 3.6 6.8zM10.2 13.8l4.4-4.4"/></g>
+<text x="76" y="562" textLength="216.3" class="f-bold c-ink">After the compaction, it carries on</text>
+<text x="76" y="583" textLength="321.8" class="f-small c-quiet">The person’s latest messages come back, word for word:</text>
+<rect x="76" y="592" width="264" height="25" rx="6" class="tint-grey"/>
+<text x="86" y="609" textLength="206.1" class="f-small c-ink">Keep the old export working, please.</text>
+<text x="76" y="637" textLength="163.3" class="f-small c-quiet">and the session is prompted:</text>
+<rect x="76" y="645" width="436" height="40" rx="6" class="tint-grey"/>
+<text x="86" y="661" textLength="303.4" class="f-file c-ink">LCW checkpoint: the context was compacted.</text>
+<text x="86" y="677" textLength="317.9" class="f-file c-ink">Carry on with the next step: write the tests</text>
+<text x="606" y="612" textLength="137.1" class="f-small c-quiet">Blue is what this change</text>
+<text x="606" y="628.5" textLength="158.1" class="f-small c-quiet">touches. “Changed” worked</text>
+<text x="606" y="645" textLength="140.2" class="f-small c-quiet">before too, but only for a</text>
+<text x="606" y="661.5" textLength="157.3" class="f-small c-quiet">session driving an LCW run.</text>
+<path d="M240 206L240 254" class="line"/>
+<path d="M236.4 249.2L240 254L243.6 249.2" class="line"/>
+<text x="252" y="234" textLength="92.1" class="f-small c-quiet">leaves a request</text>
+<path d="M706 206L706 221Q706 230 697 230L449 230Q440 230 440 239L440 254" class="line"/>
+<path d="M436.4 249.2L440 254L443.6 249.2" class="line"/>
+<text x="572" y="221" textLength="68" class="f-small c-quiet">withdraws it</text>
+<path d="M524 311L606 311" class="line"/>
+<path d="M601.2 307.4L606 311L601.2 314.6" class="line"/>
+<text x="565" y="302" text-anchor="middle" textLength="68.9" class="f-small c-quiet">if withdrawn</text>
+<path d="M240 368L240 412" class="line"/>
+<path d="M236.4 407.2L240 412L243.6 407.2" class="line"/>
+<text x="252" y="394" textLength="75.6" class="f-small c-quiet">the turn ends</text>
+<path d="M524 453L606 453" class="line"/>
+<path d="M601.2 449.4L606 453L601.2 456.6" class="line"/>
+<text x="565" y="444" text-anchor="middle" textLength="69.8" class="f-small c-quiet">no next step</text>
+<path d="M240 494L240 538" class="line"/>
+<path d="M236.4 533.2L240 538L243.6 533.2" class="line"/>
+<text x="252" y="520" textLength="107.8" class="f-small c-quiet">there is a next step</text>
+<text x="24" y="40" textLength="309.5" class="f-title c-ink">How a session compacts itself</text>
+<g class="play" style="animation-name:k31">
+<text x="24" y="63" textLength="471.3" class="f-sub c-quiet">A session with no LCW run can now do it, with nobody typing /compact.</text>
+</g>
+<g class="play off" style="animation-name:k0">
+<rect x="23" y="91" width="502" height="116" rx="11" class="ring l-grey"/>
+</g>
+<path d="M240 206L240 254" stroke-dasharray="48" class="play off hot l-blue" style="animation-name:k1"/>
+<g class="play off" style="animation-name:k2"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k3">
+<rect x="23" y="253" width="502" height="116" rx="11" class="ring l-blue"/>
+</g>
+<path d="M240 368L240 412" stroke-dasharray="44" class="play off hot l-blue" style="animation-name:k4"/>
+<g class="play off" style="animation-name:k5"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k6">
+<rect x="23" y="411" width="502" height="84" rx="11" class="ring l-blue"/>
+</g>
+<path d="M240 494L240 538" stroke-dasharray="44" class="play off hot l-blue" style="animation-name:k7"/>
+<g class="play off" style="animation-name:k8"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k9">
+<rect x="23" y="537" width="502" height="158" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k10">
+<rect x="23" y="91" width="502" height="116" rx="11" class="ring l-grey"/>
+</g>
+<path d="M240 206L240 254" stroke-dasharray="48" class="play off hot l-blue" style="animation-name:k11"/>
+<g class="play off" style="animation-name:k12"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k13">
+<rect x="23" y="253" width="502" height="116" rx="11" class="ring l-blue"/>
+</g>
+<path d="M240 368L240 412" stroke-dasharray="44" class="play off hot l-blue" style="animation-name:k14"/>
+<g class="play off" style="animation-name:k15"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k16">
+<rect x="23" y="411" width="502" height="84" rx="11" class="ring l-blue"/>
+</g>
+<path d="M524 453L606 453" stroke-dasharray="82" class="play off hot l-blue" style="animation-name:k17"/>
+<g class="play off" style="animation-name:k18"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k19">
+<rect x="605" y="411" width="202" height="84" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k20">
+<rect x="23" y="91" width="502" height="116" rx="11" class="ring l-grey"/>
+</g>
+<path d="M240 206L240 254" stroke-dasharray="48" class="play off hot l-blue" style="animation-name:k21"/>
+<g class="play off" style="animation-name:k22"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k23">
+<rect x="23" y="253" width="502" height="116" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k24">
+<rect x="605" y="91" width="202" height="116" rx="11" class="ring l-grey"/>
+</g>
+<path d="M706 206L706 221Q706 230 697 230L449 230Q440 230 440 239L440 254" stroke-dasharray="306.5" class="play off hot l-blue" style="animation-name:k25"/>
+<g class="play off" style="animation-name:k26"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<path d="M524 311L606 311" stroke-dasharray="82" class="play off hot l-blue" style="animation-name:k27"/>
+<g class="play off" style="animation-name:k28"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k29">
+<rect x="605" y="253" width="202" height="116" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k30">
+<rect x="82" y="146" width="328" height="19" style="fill:var(--grey-tint)"/>
+<text x="86" y="160" textLength="173.4" class="f-file c-ink">lcw checkpoint --compact</text>
+<rect x="68" y="175" width="420" height="22" style="fill:var(--page)"/>
+<text x="76" y="190" textLength="232.3" class="f-small c-quiet">and ends with: “I am compacting myself.”</text>
+<rect x="140" y="304" width="150" height="22" style="fill:var(--blue-tint)"/>
+<text x="150" y="319" textLength="28.9" class="f-file c-ink">none</text>
+</g>
+<g class="play off" style="animation-name:k32">
+<text x="24" y="63" textLength="317.7" class="f-sub c-grey">The usual case: it compacts itself and carries on</text>
+</g>
+<g class="play off" style="animation-name:k33">
+<text x="24" y="63" textLength="238.9" class="f-sub c-grey">No next step: it compacts, stays idle</text>
+</g>
+<g class="play off" style="animation-name:k34">
+<text x="24" y="63" textLength="260.7" class="f-sub c-grey">The person steps in: request withdrawn</text>
+</g>
+<rect x="462.9" y="243" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="472.9" y="258.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="744.9" y="243" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="258.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="432.9" y="401" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="442.9" y="416.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="744.9" y="401" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="416.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="432.9" y="527" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="442.9" y="542.2" textLength="51" class="f-label c-blue">changed</text>
+</svg>
