@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="484" viewBox="0 0 830 484" role="img" aria-label="The status line before and after. Before, when Hana starts to wait on you, the words come after the repo and branch, which move left. After, the words stand before the repo and branch, which stay where they were."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:6.3s linear infinite}
+@keyframes k0{0%,20.47%{opacity:0}23.62%,34.65%{opacity:1}37.8%,100%{opacity:0}}@keyframes k1{0%,33.07%{opacity:0}36.22%,50.39%{opacity:1}53.54%,100%{opacity:0}}@keyframes k2{0%,55.12%{opacity:0}58.27%,69.29%{opacity:1}72.44%,100%{opacity:0}}@keyframes k3{0%,67.72%{opacity:0}70.87%,85.04%{opacity:1}88.19%,100%{opacity:0}}@keyframes k4{0%,16.54%{opacity:1}19.69%,88.19%{opacity:0}92.13%,100%{opacity:1}}@keyframes k5{0%,20.47%{opacity:0}23.62%,50.39%{opacity:1}53.54%,100%{opacity:0}}@keyframes k6{0%,55.12%{opacity:0}58.27%,85.04%{opacity:1}88.19%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="483" rx="14" class="page"/>
+<rect x="24" y="104" width="782" height="170" rx="10" fill="#141312"/>
+<text x="91" y="136" textLength="86.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">Nobody waits</text>
+<text x="91" y="156" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b6a0f2;font-weight:700">Opus 5.6</text>
+<text x="155.8" y="156" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="170.2" y="156" textLength="28.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">high</text>
+<rect x="213.4" y="146" width="36" height="13" fill="#cfcabf"/>
+<rect x="249.4" y="146" width="7.2" height="13" fill="#b1ada3"/>
+<rect x="256.6" y="146" width="100.8" height="13" fill="#3a3732"/>
+<text x="364.6" y="156" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">29%</text>
+<text x="393.40000000000003" y="156" textLength="50.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">of 200k</text>
+<text x="573.4000000000001" y="156" textLength="28.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">shop</text>
+<text x="609.4" y="156" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="623.8000000000001" y="156" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">feat/saved-cards</text>
+<text x="91" y="173" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df;font-weight:700">41%</text>
+<text x="119.8" y="173" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#cfcabf">▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰</text>
+<text x="235" y="173" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#c2bdb3">▰</text>
+<text x="242.20000000000002" y="173" textLength="93.60000000000001" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">▱▱▱▱▱▱▱▱▱▱▱▱▱</text>
+<text x="335.8" y="173" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">|</text>
+<text x="343" y="173" textLength="72" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">▱▱▱▱▱▱▱▱▱▱</text>
+<text x="422.2" y="173" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">75%</text>
+<text x="566.2" y="173" textLength="86.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">resets in 3d</text>
+<text x="659.8000000000001" y="173" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="674.2" y="173" textLength="64.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8fce8b">21% spare</text>
+<rect x="568.4000000000001" y="143" width="38.8" height="18" rx="4" fill="none" stroke="#e6c173" stroke-dasharray="3 3"/>
+<text x="91" y="206" textLength="122.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">Hana waits on you</text>
+<text x="91" y="226" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b6a0f2;font-weight:700">Opus 5.6</text>
+<text x="155.8" y="226" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="170.2" y="226" textLength="28.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">high</text>
+<rect x="213.4" y="216" width="28.8" height="13" fill="#cfcabf"/>
+<rect x="242.20000000000002" y="216" width="7.2" height="13" fill="#43403a"/>
+<rect x="249.4" y="216" width="64.8" height="13" fill="#3a3732"/>
+<text x="321.4" y="226" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">29%</text>
+<text x="350.2" y="226" textLength="50.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">of 200k</text>
+<text x="415" y="226" textLength="28.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">shop</text>
+<text x="451" y="226" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="465.40000000000003" y="226" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">feat/saved-cards</text>
+<text x="602.2" y="226" textLength="136.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#f0807a">⚑ Hana waits on you</text>
+<text x="91" y="243" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df;font-weight:700">41%</text>
+<text x="119.8" y="243" textLength="100.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#cfcabf">▰▰▰▰▰▰▰▰▰▰▰▰▰▰</text>
+<text x="220.6" y="243" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#a39f96">▰</text>
+<text x="227.8" y="243" textLength="79.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">▱▱▱▱▱▱▱▱▱▱▱</text>
+<text x="307" y="243" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">|</text>
+<text x="314.20000000000005" y="243" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">▱▱▱▱▱▱▱▱</text>
+<text x="379" y="243" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">75%</text>
+<text x="566.2" y="243" textLength="86.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">resets in 3d</text>
+<text x="659.8000000000001" y="243" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="674.2" y="243" textLength="64.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8fce8b">21% spare</text>
+<rect x="410" y="213" width="38.8" height="18" rx="4" fill="none" stroke="#e6c173" stroke-dasharray="3 3"/>
+<rect x="24" y="294" width="782" height="170" rx="10" fill="none" stroke-width="2" style="stroke:var(--blue-solid)"/>
+<rect x="24" y="294" width="782" height="170" rx="10" fill="#141312"/>
+<rect x="24" y="294" width="782" height="170" rx="10" fill="none" stroke-width="2" style="stroke:var(--blue-solid)"/>
+<text x="91" y="326" textLength="86.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">Nobody waits</text>
+<text x="91" y="346" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b6a0f2;font-weight:700">Opus 5.6</text>
+<text x="155.8" y="346" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="170.2" y="346" textLength="28.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">high</text>
+<rect x="213.4" y="336" width="36" height="13" fill="#cfcabf"/>
+<rect x="249.4" y="336" width="7.2" height="13" fill="#b1ada3"/>
+<rect x="256.6" y="336" width="100.8" height="13" fill="#3a3732"/>
+<text x="364.6" y="346" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">29%</text>
+<text x="393.40000000000003" y="346" textLength="50.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">of 200k</text>
+<text x="573.4000000000001" y="346" textLength="28.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">shop</text>
+<text x="609.4" y="346" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="623.8000000000001" y="346" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">feat/saved-cards</text>
+<text x="91" y="363" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df;font-weight:700">41%</text>
+<text x="119.8" y="363" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#cfcabf">▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰</text>
+<text x="235" y="363" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#c2bdb3">▰</text>
+<text x="242.20000000000002" y="363" textLength="93.60000000000001" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">▱▱▱▱▱▱▱▱▱▱▱▱▱</text>
+<text x="335.8" y="363" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">|</text>
+<text x="343" y="363" textLength="72" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">▱▱▱▱▱▱▱▱▱▱</text>
+<text x="422.2" y="363" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">75%</text>
+<text x="566.2" y="363" textLength="86.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">resets in 3d</text>
+<text x="659.8000000000001" y="363" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="674.2" y="363" textLength="64.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8fce8b">21% spare</text>
+<rect x="568.4000000000001" y="333" width="38.8" height="18" rx="4" fill="none" stroke="#e6c173" stroke-dasharray="3 3"/>
+<text x="91" y="396" textLength="122.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">Hana waits on you</text>
+<text x="91" y="416" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b6a0f2;font-weight:700">Opus 5.6</text>
+<text x="155.8" y="416" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="170.2" y="416" textLength="28.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">high</text>
+<rect x="213.4" y="406" width="28.8" height="13" fill="#cfcabf"/>
+<rect x="242.20000000000002" y="406" width="7.2" height="13" fill="#43403a"/>
+<rect x="249.4" y="406" width="64.8" height="13" fill="#3a3732"/>
+<text x="321.4" y="416" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">29%</text>
+<text x="350.2" y="416" textLength="50.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">of 200k</text>
+<text x="415" y="416" textLength="136.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#f0807a">⚑ Hana waits on you</text>
+<text x="573.4000000000001" y="416" textLength="28.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">shop</text>
+<text x="609.4" y="416" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="623.8000000000001" y="416" textLength="115.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">feat/saved-cards</text>
+<text x="91" y="433" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df;font-weight:700">41%</text>
+<text x="119.8" y="433" textLength="100.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#cfcabf">▰▰▰▰▰▰▰▰▰▰▰▰▰▰</text>
+<text x="220.6" y="433" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#a39f96">▰</text>
+<text x="227.8" y="433" textLength="79.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">▱▱▱▱▱▱▱▱▱▱▱</text>
+<text x="307" y="433" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#e9e6df">|</text>
+<text x="314.20000000000005" y="433" textLength="57.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">▱▱▱▱▱▱▱▱</text>
+<text x="379" y="433" textLength="21.6" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#b3aea4">75%</text>
+<text x="566.2" y="433" textLength="86.4" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">resets in 3d</text>
+<text x="659.8000000000001" y="433" textLength="7.2" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8c8880">·</text>
+<text x="674.2" y="433" textLength="64.8" lengthAdjust="spacingAndGlyphs" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;white-space:pre;fill:#8fce8b">21% spare</text>
+<rect x="568.4000000000001" y="403" width="38.8" height="18" rx="4" fill="none" stroke="#e6c173" stroke-dasharray="3 3"/>
+<text x="24" y="40" textLength="459.1" class="f-title c-ink">Somebody waits: the repo stays where it was</text>
+<g class="play" style="animation-name:k4">
+<text x="24" y="63" textLength="382.5" class="f-sub c-quiet">The status line, without and with a session waiting on you.</text>
+</g>
+<g class="play off" style="animation-name:k0">
+<rect x="567.4" y="142" width="40.8" height="20" rx="5" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k1">
+<rect x="409" y="212" width="40.8" height="20" rx="5" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k2">
+<rect x="567.4" y="332" width="40.8" height="20" rx="5" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k3">
+<rect x="567.4" y="402" width="40.8" height="20" rx="5" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k5">
+<text x="24" y="63" textLength="251.4" class="f-sub c-grey">Before: the repo moves to make room.</text>
+</g>
+<g class="play off" style="animation-name:k6">
+<text x="24" y="63" textLength="202.2" class="f-sub c-blue">After: the repo keeps its place.</text>
+</g>
+<rect x="40" y="93" width="63.7" height="22" rx="11" class="on-page"/>
+<text x="50" y="108.2" textLength="39" class="f-label c-grey">Before</text>
+<rect x="40" y="283" width="118.6" height="22" rx="11" class="on-page"/>
+<text x="50" y="298.2" textLength="88" class="f-label c-blue">After: changed</text>
+</svg>
