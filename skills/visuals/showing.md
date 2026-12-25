@@ -16,7 +16,7 @@ Whenever the human would otherwise have to imagine it. Draw it before you ask th
 
 One picture per question. Keep it and update it as the intent moves, so the human has one link and not five. A picture has to earn its place: do not draw what one sentence says as well.
 
-Who draws: in the brainstorm, the session that is talking with the human. In a run, for a document or the pull request, a worker draws from a brief that says exactly what the picture must show. A picture drawn with no such brief shows the wrong thing well. Probes can fetch the facts a picture needs.
+Who draws: in the brainstorm, the session that is talking with the human, but how a screen that exists should look is an agent's to draw: `lcw:designer`, which sees the screen, or `lcw:blind-designer`, only for a complete redesign or a completely different way. In a run, for a document or the pull request, a worker draws from a brief that says exactly what the picture must show. A picture drawn with no such brief shows the wrong thing well. Probes can fetch the facts a picture needs.
 
 ## A first look comes first
 
