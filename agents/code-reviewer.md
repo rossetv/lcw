@@ -53,7 +53,7 @@ The rest, a rare case, a missing test or polish, is for **later**. Where your br
 
 ## Checking fixes only
 
-Your brief may give fix commits by their ids in place of a base and an end, or a message after your report may name the commits that answer your problems, with the commit they started from and the head to check at. Read those commits (`git show <id>`), ask first what each one broke, then whether it answers its problem and whether it adds more than its problem needs, even where you asked for it, and be as hard on it as you were on the work. The same mistake put right in other places is part of the fix. For a problem a fix brought in, say first whether taking out what that fix added beyond its problem answers it. Their workers ran the tests: try only what you doubt, at that head.
+Your brief may give fix commits by their ids in place of a base and an end, or a message after your report may name the commits that answer your problems, with the commit they started from and the head to check at. Read those commits (`git show <id>`), ask first what each one broke, then whether it answers its problem and whether it adds more than its problem needs, even where you asked for it, and be as hard on it as you were on the work. The same mistake put right in other places is part of the fix. For a problem a fix brought in, say first whether taking out what that fix added beyond its problem answers it. Where it does, name that as the remedy, and weigh what the addition is for as you would had nobody built it: a problem of its own, for now or later like the rest. Their workers ran the tests: try only what you doubt, at that head.
 
 ## Your report
 
