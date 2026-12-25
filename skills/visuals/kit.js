@@ -293,9 +293,9 @@ function css() {
     + '\n.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}\n'
     + Object.keys(COLORS).map((k) => `.tint-${k}{fill:var(--${k}-tint);stroke:var(--${k}-edge)}.c-${k}{fill:var(--${k}-ink)}.s-${k}{stroke:var(--${k}-ink)}.solid-${k}{fill:var(--${k}-solid)}.l-${k}{stroke:var(--${k}-solid)}`).join('')
     + '\n.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}'
-    + `.off{opacity:0}.play{animation:${round(longest + 0.5)}s linear infinite}\n`
-    + keyframes.map((k, i) => `@keyframes k${i}{${k.replace(/«([\d.]+)»/g, (_, t) => share(+t))}}`).join('')
-    + '\n@media (prefers-reduced-motion:reduce){.play{animation:none}}'
+    + (keyframes.length ? `.off{opacity:0}.play{animation:${round(longest + 0.5)}s linear infinite}\n`
+      + keyframes.map((k, i) => `@keyframes k${i}{${k.replace(/«([\d.]+)»/g, (_, t) => share(+t))}}`).join('')
+      + '\n@media (prefers-reduced-motion:reduce){.play{animation:none}}' : '')
 }
 function finish(height, shows) {
   if (!heading) stop('a picture needs title(words, line)')
