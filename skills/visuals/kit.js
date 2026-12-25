@@ -23,7 +23,8 @@
 // search check cross question clock bell send gauge switches lock shield globe phone terminal blocks database image merge.
 // Classes for put(), right in light and dark: card (a white box), tint-blue (a tinted one), solid-blue (a full fill),
 // hot l-blue (a coloured line), line (a thin grey one), dash, f-small with c-ink, c-quiet or c-blue (a text).
-// A repository's style file changes the tables below with Object.assign: COLORS, BASE, FONTS and FAMILIES (the typefaces).
+// A repository's style file changes the tables below with Object.assign: COLORS, BASE, FONTS, FAMILIES (the typefaces)
+// and CORNERS (how round a tile and the page are).
 //
 // The picture is 830 wide. The loop's length is worked out from what plays in it: 6 to 8 seconds is right. At its start, and for a reader who
 // asked for less motion, everything but what during() draws is there and still. The check does not see what during()
@@ -49,6 +50,8 @@ const COLORS = {
   red: ['#ffebe9', '#ffc1bc', '#cf222e', '#cf222e', '#2a1517', '#6e2b2e', '#f85149', '#da3633'],
 }
 const BASE = { page: ['#ffffff', '#0d1117'], edge: ['#d1d9e0', '#3d444d'], ink: ['#1f2328', '#f0f6fc'], quiet: ['#59636e', '#9198a1'], line: ['#6e7781', '#7d8590'], shade: ['#1f23280f', '#00000000'] }
+// how round: a tile, as a share of its size, and the page
+const CORNERS = { tile: 0.28, page: 14 }
 // on a grid of 24, drawn as lines
 const ICONS = {
   person: '<circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/>',
@@ -142,7 +145,7 @@ function rect(x, y, w, h, r, cls) {
 }
 const icon = (x, y, size, name, color) => put(`<g transform="translate(${round(x)} ${round(y)}) scale(${+(size / 24).toFixed(3)})" class="icon s-${ink(color)}">${ICONS[known(ICONS, name, 'icon')]}</g>`)
 function tile(x, y, size, name, color) {
-  put(`<rect x="${round(x)}" y="${round(y)}" width="${size}" height="${size}" rx="${round(size * 0.28)}" class="solid-${known(COLORS, color, 'color')}"/>`)
+  put(`<rect x="${round(x)}" y="${round(y)}" width="${size}" height="${size}" rx="${round(size * CORNERS.tile)}" class="solid-${known(COLORS, color, 'color')}"/>`)
   icon(x + size * 0.18, y + size * 0.18, size * 0.64, name, 'white')
 }
 function box([x, y, w, h], cls, r = 10) {
@@ -316,7 +319,7 @@ function finish(height, shows) {
   } else line(24, 63, heading.sub, 'sub', 'quiet')
   const left = document.createElement('textarea')
   left.id = 'picture'
-  left.textContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${escaped(shows)}"><style>${css()}</style>\n<rect x=".5" y=".5" width="${WIDTH - 1}" height="${height - 1}" rx="14" class="page"/>\n${[...still, ...playing, ...labels].join('\n')}\n</svg>\n`
+  left.textContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${escaped(shows)}"><style>${css()}</style>\n<rect x=".5" y=".5" width="${WIDTH - 1}" height="${height - 1}" rx="${CORNERS.page}" class="page"/>\n${[...still, ...playing, ...labels].join('\n')}\n</svg>\n`
   document.documentElement.append(left)
 }
 

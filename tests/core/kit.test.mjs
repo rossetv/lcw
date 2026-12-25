@@ -40,3 +40,10 @@ test('a style that sets a typeface has its texts drawn in it and measured in it'
   const [thin, wide] = ['iiiiiiii', 'MMMMMMMM'].map((words) => new RegExp(`textLength="([\\d.]+)"[^>]*>${words}<`).exec(svg)[1])
   assert.equal(thin, wide) // as only a monospace has them
 })
+
+test('a style that sets how round a tile and the page are has both drawn so', { skip: browserless }, () => {
+  const { svg } = draw("Object.assign(CORNERS, { tile: 0.5, page: 3 }); node([24, 90, 200, 60], { icon: 'page', title: 'x' })")
+  const tile = /width="([\d.]+)" height="[\d.]+" rx="([\d.]+)" class="solid-/.exec(svg)
+  assert.equal(+tile[2], tile[1] / 2)
+  assert.match(svg, /rx="3" class="page"/)
+})
