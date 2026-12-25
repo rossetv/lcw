@@ -245,6 +245,22 @@ test('new lines that do not fit in one telling come oldest first over the next s
   for (const part of parts) assert.ok(part.length <= 1500 || part.match(/line-\d/g).length === 1, `${part.length}`)
 })
 
+test('a member with more than ten lines unread gets the newest ten, the rest counted and never told after', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  for (const id of ['o1', 'mine']) open(m, id, repo)
+  const who = shared('o1', 'mine')
+  await tellings(m, 'mine', repo)
+  for (let i = 10; i < 25; i++) say('one-goal', who('o1'), `fact-${i} ${'x'.repeat(300)} end-${i}`)
+  await tell(['mine'])
+  const parts = []
+  for (let i = 0; i < 12 && marker(m, 'tell', 'mine'); i++) parts.push(await step(m, 'mine', repo))
+  const told = parts.join('\n')
+  assert.deepEqual(told.match(/end-\d+/g), Array.from({ length: 10 }, (_, i) => `end-${i + 15}`))
+  assert.match(told, /older ones may no longer hold[\s\S]*5 older ones: lcw goal show one-goal[\s\S]*end-15/i)
+  assert.equal(await prompt(m, 'mine', repo), '')
+})
+
 test('a session with no run hears its size once per 200,000 tokens, and after a compaction the rules and its goal again', async () => {
   const m = machine()
   const repo = makeRepo()
@@ -491,9 +507,6 @@ test('after a compaction or a clear a member is given the newest ten lines, the 
   const newest = Array.from({ length: 10 }, (_, i) => `end-${i + 16}`)
   const after = await hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' })
   assert.match(after, RULES)
-  assert.deepEqual(after.match(/end-\d+/g), newest)
-  assert.match(after, /6 older lines: `lcw goal show one-goal --all`/)
-  assert.ok(after.length < 10_000, `${after.length}`)
   assert.doesNotMatch((await tellings(m, 'b', repo)).join('\n'), /end-\d/)
 
   await start(m, 'b', repo, 'clear')
@@ -503,17 +516,69 @@ test('after a compaction or a clear a member is given the newest ten lines, the 
   assert.equal(await prompt(m, 'b', repo), '')
 })
 
-test('after a compaction, what does not fit a hook is left out whole and counted', async () => {
+test('after a compaction, what is given stays under 4,500 characters in whole lines, the rest counted', async () => {
+  for (const count of [1, 2, 4]) {
+    const m = machine()
+    const repo = makeRepo()
+    open(m, 'a', repo)
+    open(m, 'b', repo)
+    const who = { id: 'a', name: 'name-a' }
+    const names = Array.from({ length: count }, (_, g) => `goal-${g}`)
+    for (const name of names) {
+      openGoal(name, who, { live: () => true })
+      joinGoal(name, { id: 'b', name: 'name-b' }, { live: () => true })
+      for (let i = 0; i < 6; i++) say(name, who, `fact-${i} ${'x'.repeat(650)} end-${i}`)
+    }
+    const after = (await hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' })).trimEnd()
+    assert.ok(after.length < 4500, `${count} goals: ${after.length}`)
+    assert.match(after, RULES)
+    assert.equal(after.match(/fact-\d/g)?.length, after.match(/end-\d/g)?.length, 'no line is cut')
+    if (count === 1) assert.match(after, /fact-5/)
+    const counted = [...after.matchAll(/(\d+) (?:older )?lines?: `lcw goal show/g)].reduce((sum, c) => sum + Number(c[1]), 0)
+    assert.equal((after.match(/end-\d/g)?.length ?? 0) + counted, 6 * count)
+    assert.doesNotMatch((await tellings(m, 'b', repo)).join('\n'), /end-\d/)
+  }
+})
+
+test('after a compaction, a goal there is no room for stays unread and is told later', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'a', repo)
   open(m, 'b', repo)
-  const who = shared('a', 'b')
-  for (let i = 0; i < 6; i++) say('one-goal', who('a'), `fact-${i} ${'x'.repeat(2000)} end-${i}`)
-  const after = await hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' })
-  assert.deepEqual(after.match(/(fact|end)-\d/g), ['fact-4', 'end-4', 'fact-5', 'end-5'])
-  assert.match(after, /4 older lines: /)
-  assert.ok(after.length < 10_000, `${after.length}`)
+  const names = Array.from({ length: 14 }, (_, g) => `goal-${g + 10}`)
+  for (const name of names) {
+    openGoal(name, { id: 'a', name: 'name-a' }, { live: () => true })
+    joinGoal(name, { id: 'b' }, { live: () => true })
+    say(name, { id: 'a', name: 'name-a' }, `${'x'.repeat(650)} end-of-${name}`)
+  }
+  const after = (await hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' })).trimEnd()
+  assert.ok(after.length < 4500, `${after.length}`)
+  const unsaid = names.filter((name) => !after.includes(`Team "${name}"`))
+  assert.ok(unsaid.length, 'some goals do not fit')
+  assert.match(after, new RegExp(`${unsaid.length} more goals`))
+  const later = []
+  for (let i = 0; i < 3; i++) later.push(...await tellings(m, 'b', repo))
+  for (const name of unsaid) assert.match(later.join('\n'), new RegExp(`end-of-${name}`))
+})
+
+test('a member working in another repository is told of without the person\'s words', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const busy = (child) => {
+    const file = `${m.env.CLAUDE_CONFIG_DIR}/sessions/${child.pid}.json`
+    write(file, { ...JSON.parse(fs.readFileSync(file, 'utf8')), status: 'busy' })
+  }
+  busy(open(m, 'far', makeRepo(), { words: 'private matter of another repository' }))
+  busy(open(m, 'near', repo, { words: 'fix the login test' }))
+  open(m, 'mine', repo)
+  shared('far', 'near', 'mine')
+  const told = (await tellings(m, 'mine', repo)).join('\n')
+  const after = await hook(WORDS_HOOK, m, 'mine', repo, { source: 'compact' })
+  for (const out of [told, after]) {
+    assert.match(out, /- name-far: working/)
+    assert.match(out, /fix the login test/)
+    assert.doesNotMatch(out, /private matter/)
+  }
 })
 
 test('the person\'s second message in a row to one that does not speak says to take over, at most once an hour', async () => {
@@ -837,6 +902,8 @@ test('a session is asked to say what it is on when the person\'s message names w
   await written({ on: 'the parser' })
   assert.equal(await prompt(m, 'mine', repo, 'fix the parser'), '', 'nothing said since it was written but this')
   assert.match(await prompt(m, 'mine', repo, 'now the lexer'), /you are on "the parser", written 1 min ago/)
+  later()
+  assert.equal(await prompt(m, 'mine', repo, 'and the printer'), '', 'asked once for this line')
 
   later()
   await written({ on: 'the lexer', files: ['a.txt'] })

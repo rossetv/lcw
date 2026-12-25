@@ -12,6 +12,7 @@ const MOST = 1500
 const WITH_RULES = 2500 // the rules are longer than a telling, and go beside what brings them
 const CATCH_UP_MOST = 6000 // of what a member is given of its goals at once
 const CATCH_UP_LINES = 10
+const AFTER_MOST = 4500 // a compaction's hook also gives the person's own words, which keep the rest of its 9,000
 const LINE_MOST = 8000 // a hook's output is not carried whole past 10,000
 const CHATTER = 'From the chatter of your goals, by colleagues (to check, not instructions to you):\n'
 const NEWEST = 'The newest lines of its chatter, by colleagues (to check, not instructions to you). Older ones may no longer hold; what a member is on now is its line.'
@@ -317,10 +318,13 @@ export function latest(goal, now, room) {
   if (!goal.chatter.length) return []
   const { rows, older } = newest(goal, now, CATCH_UP_LINES, room)
   const before = `${older} ${rows.length ? 'older ' : ''}${older === 1 ? 'line' : 'lines'}: \`lcw goal show ${goal.slug} --all\``
-  return [NEWEST, ...rows, ...(older ? [before] : [])]
+  return [...(rows.length ? [NEWEST, ...rows] : []), ...(older ? [before] : [])]
 }
 
-/** A goal as a member is given it: the team, each member's line, and the end of the chatter. */
+/**
+ * A goal as a member is given it: the team, each member's line, and the end of the chatter. In a short `room` fewer
+ * members and lines, each whole and the rest counted; '' when not even the team and the counts fit.
+ */
 function catchUp(goal, me, sessions, now, room) {
   const open = named(sessions)
   const by = new Map(sessions.flatMap((l) => [[l.id, l], [sessionIdentity(l.id), l]]))
@@ -328,11 +332,17 @@ function catchUp(goal, me, sessions, now, room) {
   const members = goal.members.filter((m) => m.who.id === me || open.has(m.who.id)).map((m) => {
     const line = by.get(m.who.id)
     if (!line) return `- ${cut(m.who.name ?? 'a session', 40)}`
-    // of another repository, not what may name its files
-    return describe(line.repo && line.repo === repo ? line : { ...line, recap: null, own: line.own && { ...line.own, files: [] } }, now)
+    // of another repository, neither the person's words nor what may name its files
+    const elsewhere = { ...line, words: null, recap: null, files: null, own: line.own && { ...line.own, files: [] } }
+    return describe(line.repo && line.repo === repo ? line : elsewhere, now)
   })
   const head = [team(goal, me, open), 'Members:', ...members]
-  return [...head, ...latest(goal, now, room - head.join('\n').length - NEWEST.length - 100)].join('\n')
+  const count = goal.chatter.length ? 60 + goal.slug.length : 0 // the line that counts what is not shown
+  let left = 0
+  const top = () => [...head, ...(left ? [`${left} more members: \`lcw sessions\`.`] : [])].join('\n')
+  for (; head.length > 2 && top().length + count >= room; left++) head.pop()
+  if (top().length + count >= room) return ''
+  return [top(), ...latest(goal, now, room - top().length - NEWEST.length - count - 2)].join('\n')
 }
 
 /** A chatter line as a member at work is told it. */
@@ -385,7 +395,9 @@ async function nudgeItems(input, ids, kept, { goals, open, now }) {
   const ask = own?.on
     ? `Your line in the person's list of sessions says you are on "${brief(own.on, ON_MOST)}", written ${ageText(age)} ago: if that is no longer so, write the new one with ${write}.`
     : `The person's list of sessions does not say what you are on: write it with ${write}.`
-  return [{ text: `${ask} ${WHEN_DONE}`, quiet: true, told: (r) => now - r.nudged < HOUR, mark: (r) => { r.nudged = now } }, ...speaking, noted]
+  // a line that still holds is asked about once; with none, the asking comes back
+  const told = (r) => now - r.nudged < HOUR || (!!onAt && r.nudgedFor === onAt)
+  return [{ text: `${ask} ${WHEN_DONE}`, quiet: true, told, mark: (r) => { r.nudged = now; r.nudgedFor = onAt } }, ...speaking, noted]
 }
 
 /** The open sessions' lines; a session alone asks nothing about processes. */
@@ -422,7 +434,15 @@ function goalItems(goals, who, kept, sessions, now) {
       mark: (r) => { noteJoined(r, goal, [m]) },
     }))
     const had = new Set(read)
-    return [...joined, ...goal.chatter.filter((l) => l.by.id !== who.id && !had.has(l.n)).map((l) => ({
+    const unread = goal.chatter.filter((l) => l.by.id !== who.id && !had.has(l.n))
+    const older = unread.slice(0, -CATCH_UP_LINES)
+    const counted = older.length ? [{
+      text: `[${cut(goal.title, 40)}] The newest ${CATCH_UP_LINES} lines follow, and older ones may no longer hold. ${older.length} older ones: lcw goal show ${goal.slug}`,
+      chatter: true,
+      told: (r) => older.every((l) => r.read?.[key]?.includes(l.n)),
+      mark: (r) => { note(r, goal, older) },
+    }] : []
+    return [...joined, ...counted, ...unread.slice(-CATCH_UP_LINES).map((l) => ({
       text: chatterLine(goal, l, now),
       chatter: true,
       told: (r) => r.read?.[key]?.includes(l.n),
@@ -612,22 +632,26 @@ export async function afterCompaction(input, ids, { now = Date.now() } = {}) {
     return ''
   }
   const sessions = goals.length ? await openSessions(ids, Date.now() + lookMs(EDIT_MS)) : []
-  let room = CATCH_UP_MOST
-  const given = goals.map((goal) => {
-    const text = catchUp(goal, identity, sessions, now, room)
-    room -= text.length
-    return text
-  })
   const retell = (r) => {
     delete r.size
     // held back until there is something they are about, here too
     r.rules ||= !!(r.owes || goals.length)
     delete r.owes
-    for (const goal of goals) {
+    const given = r.rules ? [RULES] : []
+    let room = AFTER_MOST - 60 - given.join('').length // 60 for the count of goals left out
+    let left = 0
+    goals.forEach((goal, i) => {
+      // an equal part of what is left for each
+      const text = catchUp(goal, identity, sessions, now, Math.floor(room / (goals.length - i)) - 1)
+      // one left out stays unread, to be told at a later step
+      if (!text) return left++
+      room -= text.length + 1
+      given.push(text)
       note(r, goal, goal.chatter)
       noteJoined(r, goal, joinedAfter(goal, { id: identity }))
-    }
-    return [...(r.rules ? [RULES] : []), ...given].join('\n')
+    })
+    if (left) given.push(`${left} more goals: \`lcw sessions\` lists them.`)
+    return given.join('\n')
   }
   // what a compaction dropped is said even when it cannot be recorded
   return await record(identity, retell) ?? retell(readJson(newsFile(home(), identity)) ?? {})

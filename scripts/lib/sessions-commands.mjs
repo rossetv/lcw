@@ -205,7 +205,10 @@ async function welcome(goal, seen, now) {
     'Members:',
     ...members.map((m) => {
       const line = seen.open.get(m.who.id) ?? (m.who.id === seen.who.id ? seen.mine : null)
-      return line ? describe(line, seen, now) : `- ${seen.nameOf(m.who)}`
+      if (!line) return `- ${seen.nameOf(m.who)}`
+      // unasked, so of another repository without the person's words
+      const here = line === seen.mine || (!!line.repo && line.repo === seen.repo)
+      return describe(here ? line : { ...line, words: null }, seen, now)
     }),
     ...latest(goal, now),
   ].join('\n')

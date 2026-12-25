@@ -106,6 +106,18 @@ test('the recap of a session in another repository is for the person\'s list alo
   assert.equal(JSON.parse(await ok(mine, 'sessions', '--pane')).lines.find((l) => l.id === 'far').recap.text, 'Goal: rework login.txt.')
 })
 
+test('who joins a goal is not told the person\'s words of a member in another repository', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const far = makeRepo()
+  open(m, 'mine', repo)
+  open(m, 'far', far, { words: 'private matter over there', box: { name: 'Bash', input: { command: 'make' } } })
+  await ok(as(m, 'far', far), 'goal', 'open', 'Far')
+  const mine = as(m, 'mine', repo)
+  assert.doesNotMatch(await ok(mine, 'goal', 'join', 'far'), /private matter/)
+  assert.match(await ok(mine, 'sessions'), /private matter/)
+})
+
 test('the list for the person has the box\'s text, and quick reads no files, agents or shells', async () => {
   const m = machine()
   const repo = makeRepo()
