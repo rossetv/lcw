@@ -58,7 +58,7 @@ export function launchNote(input) {
       notes.push('This worker is on Opus with no "Why Opus:" line in its brief. What is still open that a better brief would not settle? If nothing, stop it and give the settled task to Sonnet, medium. If something is, let it run and write the reason beside the task in plan.md.')
     }
     if (DESIGNERS.has(type) && model !== 'opus') {
-      notes.push('This design agent is not on Opus. How a screen looks is always judged and drawn on Opus: stop it and launch it again without naming a model.')
+      notes.push('This design agent is not on Opus, and design agents always are: stop it and launch it again on Opus, medium.')
     }
     if (!input.effort && own.effort && model !== own.model) {
       notes.push(`This launch names a model and no effort, so the agent gets ${own.effort}, from its own file. Name both (models.md).`)

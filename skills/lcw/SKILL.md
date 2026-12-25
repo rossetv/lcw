@@ -107,7 +107,7 @@ Every brief of an agent that writes says whether the repository is public and th
 - **`lcw:design-polisher`: what exists, made better.** "Polish this page", "update this button, it looks dated", "rework this layout", "this takes too many steps". It judges how far to go, from leaving it as it is to rethinking the steps, in the style there is; everything the screen does stays. Read `designing.md` too.
 - **`lcw:blind-designer`: a completely different way.** They want a screen or a flow designed again from nothing, or want to leave the style there is. It has not seen the design there is, and is bound by nothing. Read `redesign.md` first.
 
-Where their words could mean more than one, as a bare "redesign this page" does, ask, and recommend the one that changes least. A change that is already said exactly, such as a colour, a wording or a gap, needs none of them: a worker makes it.
+Where their words could mean more than one, ask, and recommend the one that keeps most of what there is: for a bare "redesign this page", the polisher. A change that is already said exactly, such as a colour, a wording or a gap, needs none of them: a worker makes it.
 
 **Reports.** In Code Mode a launch returns at once, even when awaited (`async_launched`, with the agent's id), and the report comes later, as a notification that starts a turn. So launch the agents that go together in one script, keep their ids, end your turn, and act on each report as it arrives.
 

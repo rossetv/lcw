@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Designs something new in the style the product already has - a page for an existing site, a feature on a screen, a button that must do or say something new. It looks at the product's screens first, and follows them and DESIGN.md. Launch two, neither told of the other, only where the human will pick between options. To make what exists better, its layout and flow included, use `lcw:design-polisher`; for a complete redesign, `lcw:blind-designer`.
+description: Designs something new in the style the product already has - a page for an existing site, a feature on a screen, a button that must do something new. It looks at the product's screens first, and follows them and DESIGN.md. Launch two, neither told of the other, only where the human will pick between options. To make what exists better, its layout and flow included, use `lcw:design-polisher`; for a complete redesign, `lcw:blind-designer`.
 model: opus
 effort: medium
 ---
