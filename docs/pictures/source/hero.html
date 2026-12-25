@@ -21,16 +21,19 @@
   const steps = STEPS.map((step, i) => {
     const at = [X + i * (WIDE + BETWEEN), TOP, WIDE, 58]
     node(at, step)
-    if (i) arrow([[at[0] - BETWEEN, TOP + 29], [at[0], TOP + 29]])
     return at
   })
+  const next = steps.slice(1).map(([x]) => { const path = [[x - BETWEEN, TOP + 29], [x, TOP + 29]]; arrow(path); return path })
   const SIZE = 24
   const mark = (i, middle, centre = X) => {
+    const at = [centre - SIZE / 2, middle - SIZE / 2, SIZE, SIZE]
+    corners.set(at.join(), 'chip')
     rect(centre - SIZE / 2 - 3, middle - SIZE / 2 - 3, SIZE + 6, SIZE + 6, 'chip', 'on-page')
-    tile(centre - SIZE / 2, middle - SIZE / 2, SIZE, STEPS[i].icon, STEPS[i].color)
+    tile(at[0], at[1], SIZE, STEPS[i].icon, STEPS[i].color)
+    return at
   }
 
-  // One terminal, filled from top to bottom. The box is in its shorter form, which leaves out its third row alone.
+  // One terminal, read from top to bottom. The box is in its shorter form, which leaves out its third row alone.
   const BOX = CAPTURES['box-approval'].filter((_, i) => i !== 2), CARD = CAPTURES['card-build']
   const PAD = (W - COLS * 8) / 2, T = TOP + 58 + 26
   const count = 1 + 2 + BOX.length + CARD.length + 2
@@ -38,111 +41,137 @@
   const [left, first] = terminalWindow(window_, 'Bakery', { padding: PAD })
   const rows = (y, list, from = 0) => terminalRows(left + from * 8, y, list, { cols: COLS - from })
 
-  // What you type, word by word, and what Claude understood.
-  enter(1.5, () => {
-    rows(first, [[{ t: ' ', bg: 'hairline' }, { t: '› ', c: 'dim', bg: 'hairline' }, { t: ' '.repeat(COLS - 3), bg: 'hairline' }]])
-    mark(0, first + ROW / 2)
-  })
-  let col = 3
-  'Let customers pick a delivery time'.split(' ').forEach((word, i) => {
-    const from = col
-    enter(1.65 + i * 0.1, () => rows(first, [[{ t: word, b: true }]], from), 'none')
-    col += word.length + 1
-  })
+  // What you typed, and what Claude understood.
+  const ASK = 'Let customers pick a delivery time'
+  rows(first, [[{ t: ' ', bg: 'hairline' }, { t: '› ', c: 'dim', bg: 'hairline' }, { t: ASK, bg: 'hairline', b: true }, { t: ' '.repeat(COLS - 3 - ASK.length), bg: 'hairline' }]])
+  const youAsk = mark(0, first + ROW / 2)
   const said = first + ROW + GAP
-  enter(2.4, () => rows(said, [
+  rows(said, [
     [{ t: ' ● ', c: 'accent' }, { t: 'At the checkout, customers choose when their order comes.' }],
     [{ t: '   The order keeps the time they chose, and a full slot cannot be chosen.' }],
-  ]))
+  ])
 
   // The one approval.
   const asked = said + 2 * ROW + GAP, go = asked + 3 * ROW
-  enter(2.85, () => rows(asked, BOX))
-  enter(3.2, () => mark(1, go + ROW / 2))
+  rows(asked, BOX)
+  const youApprove = mark(1, go + ROW / 2)
   const button = [left + 3 * 8, go, 16 * 8, ROW]
-  during(3.5, 4.05, () => rect(button[0] - 3, go - 3, button[2] + 6, ROW + 6, 'bar', 'ring l-blue'))
-  enter(3.25, () => pointer(button[0] + 98, go + 7), 'translate(90px,50px)')
 
-  // The card while agents work: its tasks fill, its agents come in one by one.
-  const card = asked + BOX.length * ROW + GAP, TASKS = 4, AGENTS = 6
-  const tasks = CARD[TASKS], cells = tasks.filter(({ t }) => /^[▰▱]+$/.test(t)), track = cells.map(({ t }) => t).join('').length
-  const lead = tasks[0].t.length + tasks[1].t.length
-  const agents = CARD.slice(AGENTS, -1), blank = ({ t }) => ({ t: ' '.repeat(t.length) })
-  enter(4.1, () => {
-    rows(card, CARD.slice(0, TASKS))
-    rows(card + AGENTS * ROW, agents.map((row) => [row[0], { ...row.at(-1), r: true }]))
-    rows(card + (CARD.length - 1) * ROW, CARD.slice(-1))
-    rows(card + TASKS * ROW, [[tasks[0], tasks[1], { t: '▱'.repeat(track), c: 'dim' }]])
-    rows(card + (TASKS + 1) * ROW, [CARD[TASKS + 1]])
-    mark(2, card + (CARD.length * ROW) / 2)
-  })
-  let cell = 0
-  for (const { t, c } of cells.filter(({ t }) => t[0] === '▰')) {
-    for (let i = 0; i < t.length; i += 5) {
-      const from = lead + cell + i, some = t.slice(i, i + 5)
-      enter(4.4 + (cell + i) * 0.045, () => rows(card + TASKS * ROW, [[{ t: some, c }]], from), 'none')
-    }
-    cell += t.length
-  }
-  const after = tasks.slice(2 + cells.length)
-  enter(4.4, () => rows(card + TASKS * ROW, [after], lead + track), 'none')
-  agents.forEach((row, i) => enter(4.4 + i * 0.25, () => rows(card + (AGENTS + i) * ROW, [[blank(row[0]), ...row.slice(1, -1), blank(row.at(-1))]])))
+  // The card while agents work. Each agent's arrow is drawn apart, so that it can nudge.
+  const card = asked + BOX.length * ROW + GAP, TASKS = 4, AGENTS = 6, middle = card + (CARD.length * ROW) / 2
+  const agents = CARD.slice(AGENTS, -1)
+  rows(card, CARD.map((row) => row.map((span) => (span.t === '→' ? { t: ' ' } : span))))
+  const agentsWork = mark(2, middle)
 
-  // Always at the foot: the mascot, and LCW's two status rows.
+  // Always at the foot: the mascot, which hops, and LCW's two status rows.
   const foot = card + CARD.length * ROW + GAP
-  mascot(left, foot, 40)
   rows(foot, CAPTURES['status-rows'], 7)
-  during(5.7, 7.2, () => mascot(left, foot, 40, { face: '^^' }))
 
-  // The draft it opens. Its place waits, dashed, until it is there.
+  // The draft it opens.
   const under = T + window_[3], P = under + 56, TALL = 164
   const out = [[X + W / 2, under], [X + W / 2, P - SIZE / 2 - 5]]
   arrow(out, { label: 'reviewed before it goes out' })
   const draft = [X, P, W, 64 + 30 + TALL + 16]
-  rect(...draft, 'card', 'card dash')
-  enter(5.75, () => {
-    const [what] = pullRequest(draft, { title: 'Let customers pick a delivery time', sections: [{ name: 'What', height: TALL }] })
-    const [x, y, w] = what, half = (w - 28) / 2
-    note(x, y + 10, 'Customers choose when their order comes.')
+  const [what] = pullRequest(draft, { title: 'Let customers pick a delivery time', sections: [{ name: 'What', height: TALL }] })
+  const [x, y, w] = what, half = (w - 28) / 2
+  note(x, y + 10, 'Customers choose when their order comes.')
 
-    // What is new, as its picture shows it.
-    const shop = [x, y + 28, half, TALL - 28]
-    box(shop, 'tint-blue marked')
-    inBorder(x + half - 14, y + 28, 'new', 'blue', { fromRight: true })
-    note(x + 14, y + 54, 'When should we bring it?', { font: 'bold', color: 'ink' })
-    const slot = (half - 28 - 16) / 3
-    ;['8 to 9', '9 to 10', '10 to 11', '11 to 12', '14 to 15', '15 to 16'].forEach((hours, i) => {
-      const sx = x + 14 + (i % 3) * (slot + 8), sy = y + 71 + Math.floor(i / 3) * 44
-      const full = i === 1, chosen = i === 2
-      rect(sx, sy, slot, 34, 'chip', chosen ? 'solid-blue' : full ? 'tint-grey dash' : 'card')
-      if (chosen) icon(sx + 9, sy + 9, 16, 'check', 'white')
-      note(sx + slot / 2 + (chosen ? 9 : 0), sy + 21.5, full ? `${hours}, full` : hours, { font: full ? 'small' : 'bold', color: chosen ? 'white' : full ? 'quiet' : 'ink', anchor: 'middle' })
-    })
-
-    const right = x + half + 28
-    const section = (at, name, words) => {
-      note(right, at, name, { font: 'bold', color: 'ink' })
-      if (words) note(right, at + 18, words)
-    }
-    section(y - 8, 'Why', 'Customers called the shop to ask when to expect it.')
-    section(y + 42, 'How', 'The checkout offers the times that still have room.')
-    section(y + 92, 'Scope')
-    const table = [right, y + 104, half, 60], third = half / 3
-    rect(...table, 'chip', 'card')
-    put(`<path d="M${right} ${y + 133}H${right + half}M${right + third} ${y + 104}v60M${right + 2 * third} ${y + 104}v60" class="line hair"/>`)
-    ;[['Goals', 'Pick a time'], ['Non-goals', 'Paid delivery'], ['Anti-goals', 'Overfull slots']].forEach(([head, words], i) => {
-      note(right + i * third + 10, y + 123, head, { font: 'label', color: 'ink' })
-      note(right + i * third + 10, y + 153, words)
-    })
+  // What is new, as its picture shows it.
+  const shop = [x, y + 28, half, TALL - 28]
+  box(shop, 'tint-blue marked')
+  inBorder(x + half - 14, y + 28, 'new', 'blue', { fromRight: true })
+  note(x + 14, y + 54, 'When should we bring it?', { font: 'bold', color: 'ink' })
+  const slot = (half - 28 - 16) / 3
+  ;['8 to 9', '9 to 10', '10 to 11', '11 to 12', '14 to 15', '15 to 16'].forEach((hours, i) => {
+    const sx = x + 14 + (i % 3) * (slot + 8), sy = y + 71 + Math.floor(i / 3) * 44
+    const full = i === 1, chosen = i === 2
+    rect(sx, sy, slot, 34, 'chip', chosen ? 'solid-blue' : full ? 'tint-grey dash' : 'card')
+    if (chosen) icon(sx + 9, sy + 9, 16, 'check', 'white')
+    note(sx + slot / 2 + (chosen ? 9 : 0), sy + 21.5, full ? `${hours}, full` : hours, { font: full ? 'small' : 'bold', color: chosen ? 'white' : full ? 'quiet' : 'ink', anchor: 'middle' })
   })
 
-  on(labels, () => mark(3, P, X + W / 2)) // over the ring that lights the draft up
+  const right = x + half + 28
+  const section = (at, name, words) => {
+    note(right, at, name, { font: 'bold', color: 'ink' })
+    if (words) note(right, at + 18, words)
+  }
+  section(y - 8, 'Why', 'Customers called the shop to ask when to expect it.')
+  section(y + 42, 'How', 'The checkout offers the times that still have room.')
+  section(y + 92, 'Scope')
+  const table = [right, y + 104, half, 60], third = half / 3
+  rect(...table, 'chip', 'card')
+  put(`<path d="M${right} ${y + 133}H${right + half}M${right + third} ${y + 104}v60M${right + 2 * third} ${y + 104}v60" class="line hair"/>`)
+  ;[['Goals', 'Pick a time'], ['Non-goals', 'Paid delivery'], ['Anti-goals', 'Overfull slots']].forEach(([head, words], i) => {
+    note(right + i * third + 10, y + 123, head, { font: 'label', color: 'ink' })
+    note(right + i * third + 10, y + 153, words)
+  })
 
-  story('You say what you want.', 'blue', [{ box: steps[0], time: 1.1 }])
-  story('You approve it, once.', 'blue', [{ box: steps[1], time: 0.95 }])
-  story('Agents build and check it.', 'purple', [{ box: steps[2], time: 1.1 }])
-  light(steps[3], 'green', clock, clock + 1.6)
-  story('Your draft is ready to review.', 'green', [{ path: out, time: 0.25 }, { box: draft, time: 1.05 }])
+  let draftIcon
+  on(labels, () => { draftIcon = mark(3, P, X + W / 2) }) // over the ring that lights the draft up
+
+  // ---- what moves. Everything above is there the whole time. The four steps at the top say what plays, so no caption
+  // says it again.
+  /** Something that moves and never goes: at rest, and for a reader who asked for no motion, it stands at 'rest'. */
+  const moves = (rest, frames, draw) => {
+    put(`<g class="play" style="opacity:1;transform:${rest};animation-name:${moving(frames)}">`)
+    draw()
+    put('</g>')
+  }
+  const at = (x, y, more = '') => `translate(${round(x)}px,${round(y)}px)${more}`
+  const frame = (t, transform, more = '') => `${when(t)}{transform:${transform}${more}}`
+  const lit = (part, color, from, to, corner) => { if (corner) corners.set(part.join(), corner); light(part, color, from, to) }
+
+  // You ask: a caret runs along what you typed, a letter at a time, and rests at its end. Then what Claude understood.
+  const ASKS = 0.5, APPROVES = 2.2, WORKS = 3.6, DRAFT = 5.9, END = 7.4
+  lit(steps[0], 'blue', ASKS, 2.1)
+  lit(youAsk, 'blue', ASKS, 2.1)
+  const from = left + 3 * 8 - 0.3, typed = ASK.length * 8
+  moves(at(from + typed, first), `0%,${frame(ASKS + 0.1, at(from + typed, first), ';animation-timing-function:step-end')}${frame(ASKS + 0.12, at(from, first), `;animation-timing-function:steps(${ASK.length})`)}${when(ASKS + 1)},100%{transform:${at(from + typed, first)}}`,
+    () => rect(0, 2, 1.4, ROW - 4, 0, 'solid-blue'))
+  lit([left, said, COLS * 8, 2 * ROW], 'orange', 1.4, 2.2, 'chip')
+  travel(next[0], 'blue', 2, 2.2)
+
+  // You approve: the pointer, resting on Go, backs off along the empty row under it, comes back and presses.
+  lit(steps[1], 'blue', APPROVES, 3.6)
+  lit(youApprove, 'blue', APPROVES, 3.6)
+  const press = 2.95
+  lit(button, 'blue', press, 3.6, 'bar')
+  const tip = [button[0] + 98, go + 7], low = go + ROW + 0.5
+  const way = [tip, [tip[0] + 14, low], [left + 48 * 8, low], [left + 51 * 8, low + 5], [left + 55 * 8, low + ROW]]
+  const far = way.map((p, i) => way.slice(0, i).reduce((n, [x, y], k) => n + Math.hypot(way[k + 1][0] - x, way[k + 1][1] - y), 0))
+  const along = (s) => {
+    const gone = s * far.at(-1), i = Math.max(1, far.findIndex((n) => n >= gone - 0.01)), part = (gone - far[i - 1]) / (far[i] - far[i - 1])
+    return [0, 1].map((k) => way[i - 1][k] + (way[i][k] - way[i - 1][k]) * part)
+  }
+  const glide = (t0, t1, back) => Array.from({ length: 13 }, (_, i) => i / 12).map((s) => { const eased = s * s * (3 - 2 * s); return frame(t0 + (t1 - t0) * s, at(...along(back ? 1 - eased : eased))) }).join('')
+  on(playing, () => {
+    over(press, press + 0.6, () => moves(at(...tip, ' scale(3)'), `0%,${frame(press, at(...tip, ' scale(.6)'))}${when(press + 0.6)},100%{transform:${at(...tip, ' scale(3)')}}`, () => put('<circle r="6" vector-effect="non-scaling-stroke" class="ring l-blue"/>')))
+    moves(at(...tip), `0%{transform:${at(...tip)}}${glide(0.6, 1.5)}${glide(2.2, 2.85, true)}${frame(press, at(...tip, ' scale(.8)'))}${when(press + 0.15)},100%{transform:${at(...tip)}}`, () => pointer(0, 0))
+  })
+  travel(next[1], 'blue', 3.4, 3.6)
+
+  // Agents work: a ring runs along the tasks as far as the ones being done, and each agent's arrow nudges in turn.
+  lit(steps[2], 'purple', WORKS, 5.8)
+  lit(agentsWork, 'purple', WORKS, 5.8)
+  const tasks = CARD[TASKS], bar = left + (tasks[0].t.length + tasks[1].t.length) * 8, done = tasks[2].t.length * 8, running = tasks[3].t.length * 8
+  const ty = card + TASKS * ROW
+  on(playing, () => over(WORKS + 0.1, 5.8, () => moves(at(bar + done, ty), `0%,${frame(WORKS + 0.15, at(bar, ty), ';animation-timing-function:ease-in-out')}${when(WORKS + 1.2)},100%{transform:${at(bar + done, ty)}}`,
+    () => rect(-2, 2, running + 4, ROW - 4, 'bar', 'ring l-purple'))))
+  agents.forEach((row, i) => {
+    const y = card + (AGENTS + i) * ROW, t = WORKS + 0.3 + i * 0.25
+    const nudges = [0, 0.6, 1.2].map((n) => `${frame(t + n, 'none')}${frame(t + n + 0.15, at(2.5, 0))}${frame(t + n + 0.4, 'none')}`).join('')
+    moves('none', `0%{transform:none}${nudges}100%{transform:none}`, () => rows(y, [[{ t: '→', c: 'accent' }]], 2))
+  })
+  travel(next[2], 'purple', 5.7, 5.9)
+
+  // The draft is ready, and the mascot hops: a little while they work, high now.
+  lit(steps[3], 'green', DRAFT, END)
+  travel(out, 'green', DRAFT, DRAFT + 0.3)
+  lit(draft, 'green', DRAFT + 0.3, END)
+  on(labels, () => over(DRAFT + 0.3, END, () => rect(draftIcon[0] - 1, draftIcon[1] - 1, SIZE + 2, SIZE + 2, 'chip1', 'ring l-green')))
+  const hop = (t, high, long = 0.3) => [[0, 0], [0.25, 0.75], [0.5, 1], [0.75, 0.75], [1, 0]].map(([s, up]) => frame(t + s * long, at(0, -up * high))).join('')
+  moves('none', `0%{transform:none}${hop(WORKS + 0.4, 3)}${hop(WORKS + 1.2, 3)}${hop(DRAFT + 0.3, 8, 0.4)}${hop(DRAFT + 0.75, 8, 0.4)}100%{transform:none}`, () => mascot(left, foot, 40))
+
   finish(draft[1] + draft[3] + 24, 'One LCW run in a terminal, from top to bottom. You ask Claude to let customers pick a delivery time, it says back what it understood, and you approve once by pressing Go. Agents then build and check it while a card shows the stage, the tasks and each agent, and you come back to a draft pull request with What, Why, How and Scope, ready to review.')
 }
 </script></body>
