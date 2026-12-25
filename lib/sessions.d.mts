@@ -40,6 +40,8 @@ export interface SessionGoal {
   speaker: string | null
   /** The last two chatter lines, newest first. */
   chatter: { at: number; by: string; text: string }[]
+  /** The text file with the whole chatter, the home folder as "~"; null while there is none. */
+  chatterFile?: string | null
 }
 
 export function sessionsRows(input: { lines?: SessionLine[]; goals?: SessionGoal[]; me?: string }, cols: number, now: number, maxRows?: number): Row[]

@@ -1,5 +1,6 @@
 // lcw sessions, line and goal: what the sessions open on this computer see of each other. None needs a run.
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { ageText, stamp } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
@@ -29,6 +30,7 @@ const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
 // a goal no line was said in since its text began to be written has none yet
 const written = (file) => (fs.existsSync(file) ? file : null)
 const chatterKept = (file) => (file ? [`Chatter between its members, whole, to read: ${file}`] : [])
+const homeShort = (file) => (file?.startsWith(os.homedir() + path.sep) ? `~${file.slice(os.homedir().length)}` : file)
 
 /** The open sessions as this one sees them: its own line, its name in a goal, and who is still open. */
 function look({ sessionId, cwd }, want = []) {
@@ -161,7 +163,7 @@ export function sessions({ flags, sessionId, cwd, now }) {
         const { title, speaker } = goalFacts(goal, seen)
         // by the line's id, which a member's own may not be
         const members = openMembers(goal, seen).map((m) => ({ id: seen.open.get(m.who.id)?.id ?? m.who.id, name: seen.nameOf(m.who) }))
-        return { title, members, speaker, chatter: standing(goal).slice(-2).reverse().map((l) => ({ at: Date.parse(l.at), by: seen.nameOf(l.by), text: l.text })) }
+        return { title, members, speaker, chatterFile: homeShort(written(chatterFile(goal))), chatter: standing(goal).slice(-2).reverse().map((l) => ({ at: Date.parse(l.at), by: seen.nameOf(l.by), text: l.text })) }
       }),
     })
   }

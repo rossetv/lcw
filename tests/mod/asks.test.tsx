@@ -87,6 +87,19 @@ test('in a low window the session\'s box takes its short form, the question and 
   await low.unmount()
 })
 
+test('in a window with 3 rows for the box the question stands in its border, over buttons that do what they did', async ($, on) => {
+  const { options, ...bare } = COLOUR
+  const w = engine(on, asking({ '/lcw/asks/s1.json': JSON.stringify([bare, { last: 4 }]) }))
+  await start($)
+  await w.clock.advance(2000)
+  const low = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 4, bodyColumns: 80 } })
+  expect(await low.find({ type: 'Text', text: /◆ LCW · Which colour\?/ })).toBeDefined()
+  await low.press({ key: 'banner:answer:later' })
+  await w.clock.advance(4000)
+  expect(await low.find({ type: 'Text', text: /Which colour\?/ })).toBeUndefined()
+  await low.unmount()
+})
+
 test('a press records the answer for the session and tells it which ask was answered, with what', async ($, on) => {
   const w = engine(on, asking())
   await start($)

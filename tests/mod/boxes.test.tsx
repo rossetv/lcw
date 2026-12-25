@@ -262,7 +262,7 @@ test('on pay-per-token billing Wait hides this climb to the mark; spend below it
 // Each question with the time it was asked, as lcw ask records it.
 const asking = (asks: object[]) => bound({ asks: asks.map((a, i) => ({ at: NOW - HOUR + i, ...a })) })
 
-test('Later hides the question for the session; a new question brings the box back, though lcw numbers it 1 again', async ($, on) => {
+test('Later hides the question for the session; a new question brings the box back, though it has the same number', async ($, on) => {
   const w = engine(on, asking([{ n: 1, text: 'Which format?', waiting: 2 }]))
   await start($)
   const band = await $.ui.mount(BAND)
@@ -294,6 +294,24 @@ test('an ask that holds nothing has the answer box and a mark on the card, with 
   expect(await band.find({ type: 'Text', text: /has something for you/ })).toBeUndefined()
   expect(await band.find({ type: 'Text', text: /1 thing for you/ })).toBeDefined()
   await band.unmount()
+})
+
+test("over a run's card a window too low for the box alone gives an ask its 3 rows, and the card goes", async ($, on) => {
+  engine(on, asking([{ n: 1, text: 'Which format?' }]))
+  await start($)
+  const low = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 4, bodyColumns: 80 } })
+  expect(await low.find({ type: 'Text', text: /◆ LCW · Which format\?/ })).toBeDefined()
+  expect(await low.find({ type: 'Text', text: /^LCW Build · $/ })).toBeUndefined()
+  await low.unmount()
+  const none = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 3, bodyColumns: 80 } })
+  expect(await none.find({ type: 'Text', text: /◆ LCW · / })).toBeUndefined()
+  expect(await none.find({ type: 'Text', text: /^LCW Build · $/ })).toBeDefined()
+  await none.unmount()
+  // where the box fits alone and not with the card, the card says the ask
+  const mid = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 10 } })
+  expect(await mid.find({ type: 'Text', text: /needs your answer/ })).toBeUndefined()
+  expect(await mid.find({ type: 'Text', text: /^LCW Build · $/ })).toBeDefined()
+  await mid.unmount()
 })
 
 test('a box that replaces another is drawn first with no buttons, so the focus left on the old one lets go', async ($, on) => {
@@ -398,6 +416,15 @@ test('an answer pressed while a reopen prompt still waits to be sent reaches the
   expect(all).toMatch(/reopened/)
   expect(all).toMatch(/answered ask 1/)
   await band.unmount()
+})
+
+test('in its lower forms too, an answer button that cannot fill the prompt says what to type', async ($, on) => {
+  const w = engine(on, asking([{ n: 2, text: 'Which format?' }]), { fills: false })
+  await start($)
+  const low = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 4, bodyColumns: 80 } })
+  await low.press({ key: 'banner:answer:now' })
+  expect(w.toasts).toEqual(['LCW could not fill your prompt. Type your answer there, starting with 2:'])
+  await low.unmount()
 })
 
 test("an ask's Other puts its number in the prompt, as Answer now does", async ($, on) => {
