@@ -46,9 +46,10 @@ async function team() {
     write(`${m.env.CLAUDE_CONFIG_DIR}/sessions/${child.pid}.json`, { pid: child.pid, sessionId: id, name, procStart: processStamp(child.pid) })
     return child.pid
   }
-  const file = `${m.home}/goals/the-team.messages.txt`
+  const teamDir = `${m.home}/goals/${fs.readdirSync(`${m.home}/goals`).find((f) => f.startsWith('the-team_'))}`
+  const file = `${teamDir}/messages.txt`
   const log = () => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '')
-  return { m, cwd, pids, as, sent, send, open, file, log }
+  return { m, cwd, pids, as, sent, send, open, teamDir, file, log }
 }
 
 test('a message between two members is written whole, with its second, who sent it and to whom, by name or by the address a reply copies', async () => {
@@ -78,7 +79,7 @@ test('a message to or from a session that is not on the team, to an agent, or on
   await t.send('a', 'name-b', 'refused', { tool_response: { success: false } })
   await t.send('a', 'name-b', 'another tool', { tool_name: 'Bash' })
   assert.equal(t.log(), '')
-  assert.deepEqual(fs.readdirSync(`${t.m.home}/goals`).filter((f) => !f.endsWith('.json') && !f.endsWith('.chatter.txt')), [])
+  assert.deepEqual(fs.readdirSync(t.teamDir).sort(), ['chatter.txt', 'team.json'])
 })
 
 test('a member is found where an outsider has its name, and after a /clear or a resume gave it a new id', async () => {
@@ -152,7 +153,7 @@ test('the chatter holds no direct message, and lcw goal show names the log once 
   const shown = (await t.as('b')('goal', 'show')).out
   assert.ok(shown.includes(`for audit: ${t.file}\n`), shown)
   assert.doesNotMatch(shown, /a private matter/)
-  assert.doesNotMatch(fs.readFileSync(`${t.m.home}/goals/the-team.json`, 'utf8'), /a private matter/)
+  assert.doesNotMatch(fs.readFileSync(`${t.teamDir}/team.json`, 'utf8'), /a private matter/)
 })
 
 test('the script itself exits 0 and prints nothing, on a message and on a broken input', async () => {

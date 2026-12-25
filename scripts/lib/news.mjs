@@ -330,8 +330,11 @@ const note = (r, goal, lines) => {
   for (const l of lines) if (!had.has(l.n)) read.push(l.n)
 }
 
-/** Holds lines a member was shown by other means as read, so that they are not told to it as new. */
-export const markRead = (identity, goal, lines) => record(identity, (r) => note(r, goal, lines))
+// every number given out, so that none of a goal's lines need be read
+const noteAll = (r, goal) => note(r, goal, Array.from({ length: goal.last }, (_, i) => ({ n: i + 1 })))
+
+/** Holds every line of a goal as read by a member shown them by other means, so that they are not told to it as new. */
+export const markRead = (identity, goal) => record(identity, (r) => noteAll(r, goal))
 
 const writer = (l) => cut(l.by?.name ?? 'a colleague', 40)
 const saidAt = (l) => stamp(Date.parse(l.at)).slice(0, 19)
@@ -347,17 +350,20 @@ function words(goal, l) {
 }
 
 /** The newest `most` of `lines` that `room` characters hold, oldest first; `older` counts those before them. */
-export function newest(goal, most, room = Infinity, lines = standing(goal)) {
+export function newest(goal, most, room = Infinity, lines) {
+  const from = lines ?? standing(goal)
   const rows = []
-  let older = lines.length
-  while (older && rows.length < most) {
-    const l = lines[older - 1]
+  let at = from.length
+  while (at && rows.length < most) {
+    const l = from[at - 1]
     const row = `  ${l.n}. ${saidAt(l)}, ${writer(l)}${l.struck ? ' (struck)' : ''}: "${words(goal, l)}"`
     if (row.length >= room) break
     room -= row.length + 1
     rows.unshift(row)
-    older--
+    at--
   }
+  // a goal's record holds its newest lines only, and counts them all
+  const older = (lines?.length ?? goal.count) - rows.length
   return { rows, older }
 }
 
@@ -374,7 +380,7 @@ export function latest(goal, now, { room, file } = {}) {
  * members and lines, each whole and the rest counted; '' when not even the team and the counts fit.
  */
 function catchUp(goal, me, sessions, now, room, chatterFile) {
-  const file = there(chatterFile(goal.slug)) ? chatterFile(goal.slug) : null
+  const file = there(chatterFile(goal)) ? chatterFile(goal) : null
   const open = named(sessions)
   const by = new Map(sessions.flatMap((l) => [[l.id, l], [sessionIdentity(l.id), l]]))
   const repo = by.get(me)?.repo
@@ -483,7 +489,7 @@ const named = (sessions) => new Map(sessions.flatMap((l) => [[l.id, l.name], [se
  * For each goal: all of it for a member that was never given it, else who joined it and the lines others wrote
  * that are new to it, one item each.
  */
-function goalItems(goals, who, kept, sessions, now, chatterFile) {
+function goalItems(goals, who, kept, sessions, now, { chatterFile, everyLine }) {
   const open = named(sessions)
   return goals.flatMap((goal) => {
     const key = goalKey(goal)
@@ -492,7 +498,7 @@ function goalItems(goals, who, kept, sessions, now, chatterFile) {
       return [{
         text: catchUp(goal, who.id, sessions, now, CATCH_UP_MOST, chatterFile),
         told: (r) => r.read?.[key],
-        mark: (r) => { note(r, goal, goal.chatter); noteJoined(r, goal, joinedAfter(goal, who)) },
+        mark: (r) => { noteAll(r, goal); noteJoined(r, goal, joinedAfter(goal, who)) },
       }]
     }
     const live = (s) => s.id === who.id || open.has(s.id)
@@ -504,7 +510,9 @@ function goalItems(goals, who, kept, sessions, now, chatterFile) {
       mark: (r) => { noteJoined(r, goal, [m]) },
     }))
     const had = new Set(read)
-    const unread = standing(goal).filter((l) => l.by.id !== who.id && !had.has(l.n))
+    // the record holds the newest lines: where one before them may be unread, all are read
+    const behind = goal.count > standing(goal).length && Array.from({ length: (goal.chatter[0]?.n ?? goal.last + 1) - 1 }, (_, i) => i + 1).some((n) => !had.has(n))
+    const unread = (behind ? everyLine(goal).filter((l) => !l.struck) : standing(goal)).filter((l) => l.by.id !== who.id && !had.has(l.n))
     const older = unread.slice(0, -CATCH_UP_LINES)
     const counted = older.length ? [{
       text: `[${cut(goal.title, 40)}] The newest ${CATCH_UP_LINES} lines follow, and older ones may no longer hold. ${older.length} older ones: lcw goal show ${goal.slug}`,
@@ -586,7 +594,7 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false, ru
   if (!prompt && !raised && !editing && !size) return ''
 
   const who = { id: identity }
-  const { chatterFile, goals: allGoals, goalsOf } = await import('./goals.mjs')
+  const { chatterFile, everyLine, goals: allGoals, goalsOf } = await import('./goals.mjs')
   const goals = prompt || raised ? goalsOf(who) : []
   let mine = null
   let others = []
@@ -629,7 +637,7 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false, ru
   if (size) items.push(size)
   if (!open.size && goals.some((goal) => untold(kept, goal, who) || (prompt && goal.speaker?.id !== identity))) await look()
   if (prompt) items.push(...await nudgeItems(input, ids, kept, { goals, open, now, runAsks }))
-  const chatter = goalItems(goals, who, kept, sessions, now, chatterFile)
+  const chatter = goalItems(goals, who, kept, sessions, now, { chatterFile, everyLine })
   items.push(...chatter)
   if (chatter.some((item) => item.chatter && !item.told(kept))) {
     const { ownOf } = await import('./lines.mjs')
@@ -739,7 +747,7 @@ export async function afterCompaction(input, ids, { now = Date.now(), runAsks = 
       if (!text) return left++
       room -= text.length + 1
       given.push(text)
-      note(r, goal, goal.chatter)
+      noteAll(r, goal)
       noteJoined(r, goal, joinedAfter(goal, { id: identity }))
     })
     if (left) given.push(`${left} more goals: \`lcw sessions\` lists them.`)

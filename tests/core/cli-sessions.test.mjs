@@ -325,12 +325,12 @@ test('members share a goal: a late one gets what was said, is not told it again,
   assert.equal((await b('goal', 'strike', '9')).code, 1)
   const board = await ok(a, 'goal', 'show')
   assert.match(board, /name-b speaks to the person/)
-  assert.match(board, /^Goal [^\n]*\nChatter between its members, whole, to read: \S+one-goal\.chatter\.txt\nDirect messages [^\n]*\nChatter\. Now \d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d\d:\d\d\.\n {2}3\. .*name-a: "now speaks to the person"\n {2}4\. .*name-a: "a quiet word"\n {2}5\. .*name-b: "now speaks to the person"/)
+  assert.match(board, /^Goal [^\n]*\nChatter between its members, whole, to read: \S+one-goal_[\d_-]+\/chatter\.txt\nDirect messages [^\n]*\nChatter\. Now \d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d\d:\d\d\.\n {2}3\. .*name-a: "now speaks to the person"\n {2}4\. .*name-a: "a quiet word"\n {2}5\. .*name-b: "now speaks to the person"/)
 
   assert.doesNotMatch(board, /struck soon/)
   const all = await ok(a, 'goal', 'show', '--all')
   assert.match(all, /2\. [^\n]*, name-a \(struck\): "struck soon"/)
-  const file = /^All of it: (.+)$/m.exec(joined)[1]
+  const file = /^Chatter between its members, whole, to read: (.+)$/m.exec(joined)[1]
   assert.match(fs.readFileSync(file, 'utf8'), /line 2  name-a  \(struck [^)]* by name-a\)\n    struck soon/)
   assert.ok((await ok(a, 'sessions')).includes(`; all of it: ${file}`))
   await ok(b, 'goal', 'leave')
@@ -459,7 +459,9 @@ test('a session in several goals says which, and what is not a command or a goal
   assert.match(gone.out, /lcw goal open/)
 })
 
-test('show prints the log of an ended goal and says it has ended, also once it was set aside', async () => {
+const teamDir = (m, name) => `${m.home}/goals/${fs.readdirSync(`${m.home}/goals`).find((f) => f.startsWith(`${name}_`))}`
+
+test('show prints the log of an ended goal and says it has ended, also once it is past', async () => {
   const m = machine()
   const repo = makeRepo()
   const child = open(m, 'a', repo)
@@ -474,12 +476,13 @@ test('show prints the log of an ended goal and says it has ended, also once it w
   const ended = /it has ended[\s\S]*the api is frozen/
   assert.match(await ok(b, 'goal', 'show', 'old-work'), ended)
   const long = new Date(Date.now() - 15 * 864e5)
-  fs.utimesSync(`${m.home}/goals/old-work.json`, long, long)
+  const team = teamDir(m, 'old-work')
+  fs.utimesSync(`${team}/team.json`, long, long)
   await ok(b, 'goal', 'open', 'other')
-  assert.ok(!fs.existsSync(`${m.home}/goals/old-work.json`))
+  assert.ok(fs.existsSync(`${team}/past`))
   const shown = await ok(b, 'goal', 'show', 'Old Work')
   assert.match(shown, ended)
-  assert.match(fs.readFileSync(/^Chatter between its members, whole, to read: (.+\.\d+\.chatter\.txt)$/m.exec(shown)[1], 'utf8'), /the api is frozen/)
+  assert.match(fs.readFileSync(/^Chatter between its members, whole, to read: (.+)$/m.exec(shown)[1], 'utf8'), /the api is frozen/)
 })
 
 test('opening a title another open goal has joins nothing and says whose it is, with both ways on', async () => {
@@ -492,7 +495,7 @@ test('opening a title another open goal has joins nothing and says whose it is, 
   const b = as(m, 'b', far)
 
   await ok(a, 'goal', 'open', 'Parser')
-  const file = `${m.home}/goals/parser.json`
+  const file = `${teamDir(m, 'parser')}/team.json`
   const goal = JSON.parse(fs.readFileSync(file, 'utf8'))
   write(file, { ...goal, openedAt: new Date(Date.now() - 26 * 36e5).toISOString() })
 

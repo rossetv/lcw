@@ -4,7 +4,7 @@ import path from 'node:path'
 import { ageText, stamp } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
 import { isWhip, whipFile } from '../../lib/whip.mjs'
-import { chatterFile, endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
+import { chatterFile, endedGoal, everyLine, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
 import { messagesFile } from './message-log.mjs'
 import { openLines, ownOf, writeOwn } from './lines.mjs'
 import { CANNOT_TELL, cannotTell, lasted, SETTLED } from '../../lib/sessions.mjs'
@@ -28,6 +28,7 @@ const ago = (at, now) => `${ageText(now - at)} ago`
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
 // a goal no line was said in since its text began to be written has none yet
 const written = (file) => (fs.existsSync(file) ? file : null)
+const chatterKept = (file) => (file ? [`Chatter between its members, whole, to read: ${file}`] : [])
 
 /** The open sessions as this one sees them: its own line, its name in a goal, and who is still open. */
 function look({ sessionId, cwd }, want = []) {
@@ -175,7 +176,7 @@ export function sessions({ flags, sessionId, cwd, now }) {
   if (open.length) {
     parts.push(['Open goals (lcw goal join <name>)', ...open.map((goal) => {
       const g = goalFacts(goal, seen)
-      const file = written(chatterFile(goal.slug))
+      const file = written(chatterFile(goal))
       return `- ${g.name}: "${clean(g.title)}"; ${g.members.join(', ')}; ${speakerText(g.speaker)}${file ? `; all of it: ${file}` : ''}`
     })].join('\n'))
   }
@@ -235,7 +236,7 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
 const GOAL_USAGE = 'Usage: lcw goal open "<title>" | join <name> | leave [<name>] | say [<name>] "<line>" | strike <n> | speak | show [<name>] [--all]; in several goals, add --goal <name>'
 
 /** Marks what a member has just been shown, or told how to read; a session not on the goal has no record of it. */
-const shown = async (who, goal) => { if (who && goal.members.some((m) => m.who.id === who.id)) await markRead(who.id, goal, goal.chatter) }
+const shown = async (who, goal) => { if (who && goal.members.some((m) => m.who.id === who.id)) await markRead(who.id, goal) }
 
 /** The others on a goal hear at their next step of what is new in it. */
 const others = (goal, seen) => tell(goal.members.map((m) => m.who.id).filter((id) => id !== seen.who.id && seen.live(id)))
@@ -245,10 +246,10 @@ async function welcome(goal, seen, now) {
   const { name, title, speaker } = goalFacts(goal, seen)
   const members = openMembers(goal, seen)
   await shown(seen.who, goal)
-  const file = written(chatterFile(name))
+  const file = written(chatterFile(goal))
   return [
     `You are in the goal "${clean(title)}". Others join it with: lcw goal join ${name}`,
-    ...(file ? [`All of it: ${file}`] : []),
+    ...chatterKept(file),
     `${speakerText(speaker).replace(/^nobody/, 'Nobody')}.`,
     'Members:',
     ...members.map((m) => {
@@ -308,13 +309,12 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
     const found = over ?? target(wanted, seen, fail)
     const facts = goalFacts(found, seen)
     if (!over) await shown(seen.who, found)
-    const { rows, older } = flags.all ? newest(found, Infinity, Infinity, found.chatter) : newest(found, SHOW_MOST)
-    const file = written(found.chatterFile ?? chatterFile(found.slug))
-    // an ended team that was set aside has its own file, not the one a new team of its title writes
-    const messages = found.asideAs ? `${found.asideAs}.messages.txt` : messagesFile(found.slug)
+    const { rows, older } = flags.all ? newest(found, Infinity, Infinity, everyLine(found)) : newest(found, SHOW_MOST)
+    const file = written(chatterFile(found))
+    const messages = messagesFile(found)
     return [
       `Goal "${clean(found.title)}" (${found.slug}): ${over ? 'it has ended, no member is still open' : `${facts.members.join(', ')}; ${speakerText(facts.speaker)}`}.`,
-      ...(file ? [`Chatter between its members, whole, to read: ${file}`] : []),
+      ...chatterKept(file),
       `Direct messages between its members, whole, for audit: ${fs.existsSync(messages) ? messages : over ? 'none' : 'none yet'}`,
       rows.length ? `Chatter. Now ${stamp(now)}.` : 'Chatter: none',
       ...(older ? [`  ${many(older, 'older line')}: lcw goal show ${found.slug} --all`] : []),
