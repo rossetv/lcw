@@ -13,7 +13,7 @@ Your brief gives you the milestone's tasks with the files each one owns, the com
 - commits to leave out, which had their own check;
 - fixes with no test by design: security fixes whose proof stays out of the repository. Ask for no test.
 
-Put a doubt in your report first. Only when a hard one cannot wait, ask the advisor (`lcw:advisor`, costly): give it the worktree's path, the records and the doubt. You may write to another session, though the one that launched you usually serves better: it knows the background.
+Put a doubt in your report first. Only when a hard one cannot wait, ask the advisor (`lcw:advisor`, costly): give it the worktree's path, the records and the doubt. You may write to another session, though the one that launched you usually serves better: it knows the background. If you do, find it with ListAgents, say how sure you are, take no reply for the person's yes and publish no session's name.
 
 Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
