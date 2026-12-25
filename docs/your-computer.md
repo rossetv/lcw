@@ -28,7 +28,7 @@ Before it writes over the file, LCW copies it to `~/.lcw/backup/`. The copies ar
 
 ## What it keeps
 
-Everything of LCW's own is in `~/.lcw`:
+LCW's own records are in `~/.lcw`, never in your repository:
 
 - each run's records under `repos/`, with what you asked for in your own words, the plan, the log and any pictures
 - what each session is doing, team chatter and the messages between a team's sessions
@@ -41,7 +41,7 @@ LCW's hooks run in every session, run or not: they tell Claude LCW's rules when 
 
 A run edits files in a git worktree of its own, by default under `.claude/worktrees/`, and runs your project's commands, such as its tests, under your Claude Code permissions. It adds a line to `.git/info/exclude` to keep the worktree out of `git status`, works on branches named `lcw/...`, pushes them and opens draft pull requests. Pictures for a pull request are pushed to refs named `refs/lcw/pictures/...`.
 
-It merges only when you say so, or in a Sweep where you [chose that](runs.md). A run removes its own worktree when it is done with it. Other merged branches and worktrees go only when you press **Clean Up**.
+It merges only when you say so, or in a Sweep where you [chose that](runs.md). A run removes its own worktree when it is done with it. Once a week, in an idle session, LCW asks Claude to look for merged branches and worktrees. They go only when you press **Clean Up**.
 
 ## The Whip
 
