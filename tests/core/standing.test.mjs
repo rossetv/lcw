@@ -85,3 +85,10 @@ test('in a home folder that is a git repository, only what it tracks is looked f
   process.env.HOME = home
   try { assert.deepEqual(standingFiles([home]), { product: ['dotfiles/PRODUCT.md'], design: ['DESIGN.md'] }) } finally { process.env.HOME = HOME }
 })
+
+test('a folder with no git is told of its own two files and of none below it', () => {
+  const dir = tmp('plain')
+  write(dir, 'PRODUCT.md')
+  write(dir, 'below/DESIGN.md')
+  assert.deepEqual(standingFiles([dir]), { product: ['PRODUCT.md'], design: [] })
+})

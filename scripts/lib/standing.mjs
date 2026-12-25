@@ -35,9 +35,10 @@ export const workDirs = (cwd, run) => [cwd, run?.state.worktree, ...(run?.state.
 /** { product, design }: paths from each checkout's root, joined over dirs, those nearest the root first. */
 export function standingFiles(dirs) {
   const found = new Set()
-  for (const root of new Set(dirs.map(checkoutRoot).filter(Boolean))) {
+  for (const root of new Set(dirs.map((dir) => checkoutRoot(dir) ?? path.resolve(dir)))) {
     // the root's own two are looked at whatever git says: one it ignores, or no git at all, still counts
-    for (const file of [...NAMES, ...listedByGit(root)]) if (fs.existsSync(`${root}/${file}`)) found.add(file)
+    const inGit = fs.existsSync(`${root}/.git`) ? listedByGit(root) : []
+    for (const file of [...NAMES, ...inGit]) if (fs.existsSync(`${root}/${file}`)) found.add(file)
   }
   const depth = (file) => file.split('/').length
   const all = [...found].sort((a, b) => depth(a) - depth(b) || (a < b ? -1 : 1))
