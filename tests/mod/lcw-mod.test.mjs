@@ -65,12 +65,12 @@ const agent = (over) => ({
 
 test('agents are normalised for the card and finished ones dropped', () => {
   const { agents, seen } = trackAgents([
-    agent({ parentId: 'o1', lastRequest: { effort: 'medium' } }),
+    agent({ type: 'lcw:worker', parentId: 'o1', lastRequest: { effort: 'medium' } }),
     agent({ id: 'a2', status: 'completed' }),
     agent({ id: 'a3', status: 'idle' }),
   ], {}, NOW)
   assert.deepEqual(agents, [{
-    id: 'a1', description: 'Add date filters', model: 'claude-sonnet-5-5', effort: 'medium',
+    id: 'a1', type: 'lcw:worker', description: 'Add date filters', model: 'claude-sonnet-5-5', effort: 'medium',
     tokens: 1000, startTime: NOW - 5 * MIN, parentId: 'o1', status: 'running', quietMs: 0,
     held: false, heldMs: 0, listedMs: 0, hasChild: false,
     spark: [], tokensWas: 1000, movedAt: null,
@@ -188,7 +188,7 @@ test('the card reads as wanted', () => {
   const has = (re) => assert.ok(lines.some((l) => re.test(l)), re + '\n' + lines.join('\n'))
   has(/^│ ▾ ◈ Own the billing workstream · 6 workers +Opus/)
   has(/^│ {5}→ Add proration to the invoice builder +Sonnet/)
-  has(/^│ {5}▸ 3 more workers +│$/)
+  has(/^│ {5}▸ 3 more agents +│$/)
   has(/^│ ▸ 3 more agents +\S+ tokens in flight │$/)
 })
 

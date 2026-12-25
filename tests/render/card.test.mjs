@@ -617,21 +617,21 @@ test('an orchestrator opens, and the more row opens everything', () => {
   const o1 = i.agents[0].id;
   const open = toPlain(renderCard(buildView({ ...i, ui: { expanded: { [o1]: true } } }), { width: 126 }));
   assert.ok(open.includes('▾ ◈ Own the billing workstream'));
-  assert.ok(open.includes('▸ 3 more workers'));
+  assert.ok(open.includes('▸ 3 more agents'));
   const all = toPlain(renderCard(buildView({ ...i, ui: { moreOpen: true } }), { width: 126 }));
-  assert.ok(!all.includes('more workers'));
+  assert.ok(!all.includes('more agents'));
   assert.ok(all.includes('▾ fewer agents'));
   const ids = renderCard(buildView(i), { width: 126 }).flat().map(s => s.id).filter(Boolean);
   assert.ok(ids.includes('toggle:' + o1) && ids.includes('more') && ids.some(x => x.startsWith('view:')));
 });
 
-test('one more worker is singular', () => {
+test('one more agent under an orchestrator is singular', () => {
   const i = inputsOf('AgentsOpen');
   const boss = i.agents.find(a => !a.parentId && i.agents.some(k => k.parentId === a.id));
   const agents = [boss, ...i.agents.filter(a => a.parentId === boss.id).slice(0, 4)];
   const text = toPlain(renderCard(buildView({ ...i, agents, ui: { expanded: { [boss.id]: true } } }), { width: 126 }));
-  assert.ok(text.includes('▸ 1 more worker'), text);
-  assert.ok(!text.includes('1 more workers'));
+  assert.ok(text.includes('▸ 1 more agent'), text);
+  assert.ok(!text.includes('1 more agents'));
 });
 
 test('sparse state prints no undefined, null or NaN', () => {
@@ -2060,4 +2060,46 @@ test('the line for a long run stands on its own row under the health sentence, q
   const narrow = toPlain(renderCard(buildView({ ...i, longRun: long }), { width: 60 })).split('\n').map(l => l.split('   ||   ')[0].trim());
   const first = narrow.findIndex(l => l.startsWith('Day 3'));
   assert.equal(narrow[first] + ' ' + narrow[first + 1], long, 'too long for one row, it takes a second');
+});
+
+// Agents as the mod lists them, one row each, with a chip-free eight-cell elapsed column.
+const typed = (...types) => types.map((type, n) => ({ id: 'a' + n, type, description: 'Store who a list is shared with', model: 'claude-sonnet-5-5',
+  effort: 'high', tokens: 9000, startTime: NOW - 6e4, status: 'running', quietMs: 0, spark: [] }));
+const rowsCard = (agents, width, frame = true) => renderCard(buildView({ ...inputsOf('RunningA'), agents, now: NOW }), { width, frame });
+const agentLines = (agents, width) => toPlain(rowsCard(agents, width)).split('\n').filter(l => l.includes('→'));
+
+test("an agent's row names its type before the task, without LCW's prefix, and a press on it opens the agent", () => {
+  const lines = agentLines(typed('lcw:worker', 'other:scout'), 120);
+  assert.match(lines[0], /→ worker · Store who a list is shared with /);
+  assert.match(lines[1], /→ other:scout · Store who/);
+  const spans = rowsCard(typed('lcw:worker'), 120).flat();
+  assert.deepEqual(spans.filter(s => s.t === 'worker' || s.t === ' · ' && s.id).map(s => s.id), ['view:a0', 'view:a0']);
+  assert.match(agentLines([{ ...typed('Explore')[0], description: '' }], 120)[0], /→ Explore {10}/);
+});
+
+test('an agent with no type, or launched as none, has its row as it would be with no types at all', () => {
+  const bare = typed(undefined).map(({ type, ...a }) => a);
+  for (const width of [120, 68, 50]) {
+    assert.deepEqual(rowsCard(typed('teammate'), width), rowsCard(bare, width));
+    assert.deepEqual(rowsCard(typed(''), width), rowsCard(bare, width));
+  }
+  assert.match(agentLines(bare, 120)[0], /→ Store who/);
+});
+
+test('a short row gives up the effort, then the end of a long type, then the model, then the type', () => {
+  // types listed, then the smallest framed width that still shows: effort, the long type whole, the model, the type
+  const table = [
+    [['worker'], 76, null, 68, 57],
+    [['requirements-reviewer', 'code-reviewer'], 91, 83, 75, 64],
+    [['requirements-reviewer', 'general-purpose'], 91, 83, 77, 66],
+  ];
+  for (const [types, effort, whole, model, type] of table) {
+    const row = width => agentLines(typed(...types), width)[0];
+    const at = (width, what, shown) => assert.equal(what.test(row(width)), shown, `${types} at ${width}: ${row(width)}`);
+    at(effort, /high/, true); at(effort - 1, /high/, false);
+    at(model, /Sonnet/, true); at(model - 1, /Sonnet/, false);
+    at(type, / · /, true); at(type - 1, / · /, false);
+    if (whole) { at(whole, /→ requirements-reviewer · /, true); at(whole - 1, /→ requirements… · /, true); }
+  }
+  assert.match(agentLines(typed('abcdefghijklmnopqrst'), 70)[0], /→ abcdefghijklmn… · /);
 });
