@@ -94,7 +94,7 @@
   // What comes in as the first story reaches it.
   const from = clock, quick = 0.15
   enter(from + 0.55, () => part(0, 'chat', 'blue', 'Everything you said'))
-  enter(from + 0.75, () => part(1, 'list', 'orange', 'The list of open work'))
+  enter(from + 0.75, () => part(1, 'list', 'orange', 'The list of its work'))
   enter(from + 1.15, () => {
     arrow(tail)
     rect(...speech, 'bubble', 'card')
@@ -111,6 +111,6 @@
   ])
   story('Or it shows why not.', 'green', [{ box: answer, color: 'orange', time: 0.2 }, { path: outs[1], time: quick }, { box: ends[1], time: 0.5 }])
   story('A second reader hears both sides.', 'blue', [{ box: answer, color: 'orange', time: 0.2 }, { path: outs[2], time: quick }, { box: ends[2], time: 0.6 }])
-  finish(END + HIGH + 24, 'You said the test orders are made up and to delete them, but the run made up a rule: keep a copy of each. About every two hours of work a script puts everything you said and the list of open work in one file, and a fresh reader who sees nothing else says that this makes no sense. The run then drops the rule, or shows why not with your own words or a fact it checked, or disagrees: a second fresh reader hears both sides, and if the point comes up again you settle it.')
+  finish(END + HIGH + 24, 'You said the test orders are made up and to delete them, but the run made up a rule: keep a copy of each. About every two hours of work a script puts everything you said and the list of the run’s work in one file, and a fresh reader who sees nothing else says that this makes no sense. The run then drops the rule, or shows why not with your own words or a fact it checked, or disagrees: a second fresh reader hears both sides, and if the point comes up again you settle it.')
 }
 </script></body>

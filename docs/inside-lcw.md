@@ -22,7 +22,7 @@ A reviewer therefore questions choices that were made on purpose. Your session w
 
 It checks whether your session has drifted from what you said.
 
-<p align="center"><img src="pictures/fresh-eyes.svg" width="830" alt="You said the test orders are made up and to delete them, but the run made up a rule: keep a copy of each. About every two hours of work a script puts everything you said and the list of open work in one file, and a fresh reader who sees nothing else says that this makes no sense. The run then drops the rule, or shows why not with your own words or a fact it checked, or disagrees: a second fresh reader hears both sides, and if the point comes up again you settle it."></p>
+<p align="center"><img src="pictures/fresh-eyes.svg" width="830" alt="You said the test orders are made up and to delete them, but the run made up a rule: keep a copy of each. About every two hours of work a script puts everything you said and the list of the run’s work in one file, and a fresh reader who sees nothing else says that this makes no sense. The run then drops the rule, or shows why not with your own words or a fact it checked, or disagrees: a second fresh reader hears both sides, and if the point comes up again you settle it."></p>
 
 One starts sooner if you complain about the time or the sense of the work. There are at most twelve a day in a run, and none when nothing is new. The work carries on meanwhile.
 
