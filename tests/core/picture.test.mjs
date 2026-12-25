@@ -191,6 +191,29 @@ test('the style is that of the repository the page is in, wherever the build is 
   assert.match(fs.readFileSync(r.file, 'utf8'), /--blue-solid:#123456/)
 })
 
+test('a page that loads a file whose name only ends like the style\'s still gets the repository\'s style', { skip: browserless }, () => {
+  const r = draw(PLAIN.replace('words.js', 'my-style.js').replace('title: words', "title: 'x'"), { cwd: repository('#123456') })
+  assert.match(fs.readFileSync(r.file, 'utf8'), /--blue-solid:#123456/)
+})
+
+test('a page that asks for plain kit.js gets the kit beside the tool, in the repository\'s style and in none', { skip: browserless }, () => {
+  const page = PLAIN.replace("<this skill's folder>/", '').replace('title: words', "title: 'x'")
+  for (const [cwd, blue, named] of [[repository('#123456'), '#123456', true], [repository(), '#0969da', false]]) {
+    const r = draw(page, { cwd })
+    assert.equal(r.status, 0, r.stdout + r.stderr)
+    assert.ok(fs.readFileSync(r.file, 'utf8').includes(`--blue-solid:${blue}`), blue)
+    assert.equal(r.stdout.includes(SAID), named, r.stdout)
+  }
+})
+
+test('a page with a kit.js of its own beside it is drawn with that one', { skip: browserless }, () => {
+  const dir = tmp('own-kit')
+  fs.writeFileSync(`${dir}/kit.js`, `document.getElementById('picture').textContent = '<svg xmlns="http://www.w3.org/2000/svg" aria-label="its own kit"/>'`)
+  const r = draw('<!doctype html><body><textarea id="picture"></textarea><script src="kit.js"></script></body>', { dir })
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.match(fs.readFileSync(r.file, 'utf8'), /its own kit/)
+})
+
 test('when a page fails with the repository\'s style, the error names the style, which its author may not know of', { skip: browserless }, () => {
   const top = repository('#123456')
   fs.writeFileSync(`${top}/${SAID}`, 'const STYLE = {')
@@ -199,10 +222,12 @@ test('when a page fails with the repository\'s style, the error names the style,
   assert.ok(r.stdout.includes(SAID), r.stdout)
 })
 
-test('a page that sets a colour of its own is told so, and is built all the same', { skip: browserless }, () => {
-  const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); put('<path fill="#ff0000"/>'); finish(180, 'x')</script></body>`)
+test('a page that sets a colour of its own is told so, not sent to the style file, and is built all the same', { skip: browserless }, () => {
+  const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); put('<path fill="#ff0000"/>'); finish(180, 'x')</script></body>`, { cwd: repository('#123456') })
   assert.equal(r.status, 0, r.stdout + r.stderr)
-  assert.match(r.stdout, /1 colour of its own \(#ff0000\)/)
+  const advice = r.stdout.split('\n').find((line) => line.includes('1 colour of its own (#ff0000)'))
+  assert.ok(advice, r.stdout)
+  assert.doesNotMatch(advice, /style/) // a style changes only when the person asks for it
   assert.ok(fs.existsSync(r.file))
 })
 

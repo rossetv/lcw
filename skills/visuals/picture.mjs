@@ -152,20 +152,30 @@ export function styleFiles(folder, cwd = process.cwd()) {
 }
 
 /**
- * The page with these files loaded right after the kit, to be run from any folder. Null when there is nothing to add:
- * it does not use the kit, or it loads a style itself and so chose its own set.
+ * The page with what it leaves out, to be run from any folder, and whether that is a style. Null when it can run as written.
+ * - The kit: a page kept in a repository asks for plain kit.js, since where the kit is differs on every machine. With no
+ *   such file beside it, it gets the one beside this script.
+ * - These files, right after the kit, unless it loads a style.js itself and so chose its own set.
  */
-export function inStyle(html, folder, files) {
+export function completed(html, folder, files) {
   const loaded = [...html.matchAll(/<script\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>[\s\S]*?<\/script\s*>/gi)]
-    .map((tag) => ({ src: (tag[1] ?? tag[2] ?? tag[3]).replace(/[?#].*/, ''), end: tag.index + tag[0].length }))
-  const loads = (name) => loaded.some(({ src }) => src.endsWith(name))
-  const kit = loaded.find(({ src }) => /(^|\/)kit\.js$/.test(src))
-  if (!files.length || !kit || loads('style.js')) return null
-  const tags = files.filter((file) => !loads(path.basename(file))).map((file) => `<script src="${pathToFileURL(file).href}"></script>`).join('')
+    .map((tag) => ({ src: (tag[1] ?? tag[2] ?? tag[3]).replace(/[?#].*/, ''), from: tag.index, to: tag.index + tag[0].length }))
+  const loading = (name) => loaded.find(({ src }) => src.split('/').at(-1) === name)
+  const kit = loading('kit.js')
+  if (!kit) return null
+  const kitless = kit.src === 'kit.js' && !fs.existsSync(path.join(folder, 'kit.js'))
+  const style = loading('style.js') ? [] : files.filter((file) => !loading(path.basename(file)))
+  if (!kitless && !style.length) return null
+  const load = (url) => `<script src="${url}"></script>`
   // After the doctype, since a page without one first is laid out by other rules, and with no line break, so that an error names the right line.
   const start = /^\s*(<!doctype[^>]*>)?/i.exec(html)[0].length
   const base = `<base href="${pathToFileURL(path.resolve(folder)).href}/">`
-  return html.slice(0, start) + base + html.slice(start, kit.end) + tags + html.slice(kit.end)
+  return {
+    html: html.slice(0, start) + base + html.slice(start, kit.from)
+      + (kitless ? load(new URL('kit.js', import.meta.url).href) : html.slice(kit.from, kit.to))
+      + style.map((file) => load(pathToFileURL(file).href)).join('') + html.slice(kit.to),
+    styled: style.length > 0,
+  }
 }
 
 // What may look like a colour and is none: an image written into the page, and an id, which can read like one (#add).
@@ -188,30 +198,30 @@ export function ownLook(html) {
   return { colors: [...new Set(each(COLOR).map((color) => color.toLowerCase()))], fonts: [...new Set(each(FONT))] }
 }
 
-function sayOwnLook(html, hasStyle) {
+function sayOwnLook(html) {
   const { colors, fonts } = ownLook(html), all = [...colors, ...fonts]
   if (!all.length) return
   const counts = [[colors.length, 'colour'], [fonts.length, 'font setting']].filter(([n]) => n).map(([n, what]) => `${n} ${what}${n > 1 ? 's' : ''}`)
-  console.log(`  This page sets ${counts.join(' and ')} of its own (${all.slice(0, 4).join(', ')}${all.length > 4 ? ', ...' : ''}). The pictures of one repository share one look: use the kit's classes${hasStyle ? `, and put a shape or colour that is missing into the style (${STYLE}) once` : ' and colours'}. A mock of a screen keeps the product's own.`)
+  console.log(`  This page sets ${counts.join(' and ')} of its own (${all.slice(0, 4).join(', ')}${all.length > 4 ? ', ...' : ''}). The pictures of one repository share one look: use the kit's classes and colours, and name what is missing in your report. A mock of a screen keeps the product's own.`)
 }
 
 function build(browser, page, file) {
   const source = fs.readFileSync(page, 'utf8'), folder = path.dirname(path.resolve(page))
-  const style = styleFiles(folder), copy = inStyle(source, folder, style)
+  const copy = completed(source, folder, styleFiles(folder))
   const run = (html) => dump(browser, pathToFileURL(path.resolve(html)).href)
-  const dom = copy ? inTemp('page.html', copy, run) : run(page)
+  const dom = copy ? inTemp('page.html', copy.html, run) : run(page)
   const wrong = dom.match(/<pre id="picture-error">([\s\S]*?)<\/pre>/)
   // The browser does not say which file failed, and the page's author may not know that a style was loaded.
-  if (wrong) throw new Error(`${page}: ${unescape(wrong[1]).trim()}. ${copy ? `It was run with this repository's style, ${STYLE}. ` : ''}Nothing was written.`)
+  if (wrong) throw new Error(`${page}: ${unescape(wrong[1]).trim()}. ${copy?.styled ? `It was run with this repository's style, ${STYLE}. ` : ''}Nothing was written.`)
   const left = dom.match(/<(textarea|pre)[^>]*\bid="picture"[^>]*>([\s\S]*?)<\/\1>/)
   if (!left || !left[2].trim()) throw new Error(`${page} left no SVG in an element with the id "picture". Nothing was written.`)
   fs.writeFileSync(file, `${unescape(left[2]).trim()}\n`)
   const why = unreadable(browser, file)
   if (why) throw new Error(`${file} was written, and is not a valid SVG file: ${why}`)
   console.log(file)
-  if (copy) console.log(`  Drawn in this repository's style: ${STYLE}.`)
+  if (copy?.styled) console.log(`  Drawn in this repository's style: ${STYLE}.`)
   sayLoop(fs.readFileSync(file, 'utf8'))
-  sayOwnLook(source, style.length > 0)
+  sayOwnLook(source)
 }
 
 function measure(browser, svg, wider) {
