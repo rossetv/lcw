@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { begin } from './helpers.mjs'
-import { hunting } from './sweep-kit.mjs'
+import { hunting, sweep } from './sweep-kit.mjs'
 
 const TEXT = fileURLToPath(new URL('../../skills/lcw/', import.meta.url))
 const reads = (r) => {
@@ -19,8 +19,19 @@ test('a build is pointed to each stage\'s files at its start, on each move and i
   assert.deepEqual(reads(await t.cli('stage', 'Plan')), ['stages/plan.md', 'build/plan.md'])
   assert.deepEqual(reads(await t.cli('status')), ['stages/plan.md', 'build/plan.md'])
   assert.doesNotMatch((await t.cli('stage', 'Charter')).out, /Read: /, 'a refused move names nothing')
+  const mark = await t.cli('pause', 'mark')
+  assert.equal(mark.code, 0, mark.out + mark.err)
+  assert.doesNotMatch(mark.out, /Read: /, 'a pause at the usage mark is not pointed to what ends its resume')
+  assert.deepEqual(reads(await t.cli('pause', 'human')), ['when/stopped.md'])
   assert.deepEqual(reads(await t.cli('pause')), ['when/stopped.md'])
   assert.deepEqual(reads(await t.cli('stop')), ['when/stopped.md'])
+})
+
+test('a move refused after its stage is found names nothing', async () => {
+  const t = await sweep()
+  const r = await t.cli('stage', 'Hunt') // the charter has not been put to the person yet
+  assert.notEqual(r.code, 0, r.out)
+  assert.doesNotMatch(r.out + r.err, /Read: /)
 })
 
 test('a sweep is pointed to its own files, its pull request choice\'s, and each open wave\'s stage', async () => {

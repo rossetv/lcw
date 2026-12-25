@@ -1192,7 +1192,8 @@ const commands = {
     const why = rest[0] || 'human'
     if (why !== 'human' && why !== 'mark') fail('Usage: lcw pause [human|mark]')
     change(run, `paused (${why})`, (s) => { s.status = 'paused'; s.pausedReason = why; s.pausedAt = new Date(now()).toISOString() })
-    out(`paused (${why})`, readLine(['when/stopped.md']))
+    // that file is about the person's pause: following it after a pause at the mark would end the resume at the reset
+    out(`paused (${why})`, ...(why === 'human' ? [readLine(['when/stopped.md'])] : []))
   },
 
   resume() {
