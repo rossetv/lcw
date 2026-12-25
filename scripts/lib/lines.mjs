@@ -541,8 +541,8 @@ export function mainSince(repo, from, to, { until } = {}) {
   })
 }
 
-/** Whether no place of work, each [folder, commit], has main's commit still to take in; throws where git does not say. */
-export const holdsMain = (places, tip, { until } = {}) => within(until, () => places.every(([dir, from]) => doneWith(dir, from, tip)))
+/** The files that main's commit is still to reach in these places of work; throws where git does not say. */
+export const behindMain = (places, tip, { until } = {}) => within(until, () => places.flatMap((place) => filesBehind(place, tip)))
 
 /** Where work at `from` parted from the main branch; '' where they share nothing or nothing is committed. */
 const forkOf = (cwd, from, refs) => once(`fork ${cwd} ${from} ${refs}`, () => {
@@ -628,17 +628,20 @@ function addsNothing(repo, ref, refs) {
 const mergesAway = (cwd, tip, from) => git(cwd, ['merge-tree', '--write-tree', tip, from]).split('\n')[0] === git(cwd, ['rev-parse', `${tip}^{tree}`]).trim()
 
 /**
- * Whether main's commit is done with at a place of work: it is held there, or nothing is uncommitted and main already
- * has all the place would merge, as after a squash or a rebase. Throws where git gives no answer.
+ * The files of a place of work, [folder, commit, files], that main's commit is still to reach: none where it is held
+ * there, and only the uncommitted ones where main already has all the place would merge, as after a squash or a
+ * rebase. Throws where git gives no answer in time.
  */
-function doneWith(dir, from, tip) {
+function filesBehind([dir, from, rels], tip) {
   const fork = git(dir, ['merge-base', tip, from]).trim()
-  if (fork === tip) return true
-  if (!fork || (from === 'HEAD' && uncommitted(dir).length)) return false
-  try { return mergesAway(dir, tip, from) } catch (e) {
-    if (e.status === 129) return false // a git too old to try a merge
-    throw e
+  if (fork === tip) return []
+  let landed = false
+  try { landed = !!fork && mergesAway(dir, tip, from) } catch (e) {
+    if (e.status == null) throw e // any exit code is a git that cannot try the merge, so the place counts as behind
   }
+  if (!landed) return rels
+  const dirty = from === 'HEAD' ? uncommitted(dir) : []
+  return rels.filter((rel) => dirty.includes(rel))
 }
 
 /** Whether a branch has commits of its own and all they hold has landed, which is how a merge by rebase leaves it. */
@@ -770,7 +773,7 @@ function heldTrees(s, repo = s.repo) {
   })
 }
 
-/** The files a session has changed and not landed, `left`, newest edits first, and `on`, the [folder, commit] each was found at; `only` asks of one file. */
+/** The files a session has changed and not landed, `left`, newest edits first, and `on`, the [folder, commit, files] they were found at; `only` asks of one file. */
 function filesOf(s, only) {
   const { repo, run } = s
   const bases = new Map((run ? [run.state, ...(run.state.sweep?.waves ?? [])] : []).map((w) => [w.worktree, w.base]))
@@ -782,7 +785,14 @@ function filesOf(s, only) {
   all.push(...gone)
   const open = repo ? unlanded(repo, all) : all
   const left = [...new Set(open.map((f) => f.rel))]
-  const on = [...new Map(open.map((f) => (f.ref ? [repo, f.ref] : [f.tree, 'HEAD'])).map((at) => [at.join('\0'), at])).values()]
+  const places = new Map()
+  for (const f of open) {
+    const [dir, from] = f.ref ? [repo, f.ref] : [f.tree, 'HEAD']
+    const key = `${dir}\0${from}`
+    if (!places.has(key)) places.set(key, [dir, from, []])
+    places.get(key)[2].push(f.rel)
+  }
+  const on = [...places.values()]
   return { left, on, from: trees.length || gone.length ? 'git' : 'edits' }
 }
 

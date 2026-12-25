@@ -1093,7 +1093,7 @@ test('a branch main holds by a squash or a rebase is not told to take main in, u
     git(repo, 'commit', '-q', '-m', id)
   }
   assert.doesNotMatch(await prompt(m, 'squashed', trees.squashed), /Main has moved/)
-  assert.match(await prompt(m, 'stray', trees.stray), /Main has moved .* long\.txt too/)
+  assert.match(await prompt(m, 'stray', trees.stray), /Main has moved to \w{7}, \d new commits, none of them to your files\./, 'its landed file is not named')
   git(repo, 'cherry-pick', 'rebased')
   assert.doesNotMatch(await prompt(m, 'rebased', trees.rebased), /Main has moved/)
 })
@@ -1119,6 +1119,32 @@ test('where git fails to say whether main was taken in, nothing is said or noted
   land(repo, 'other.txt')
   calls.fail('merge-base')
   await calls.during(async () => assert.equal(await prompt(m, 'mine', tree), ''))
+  calls.fail(null)
+  assert.match(await prompt(m, 'mine', tree), /Main has moved/)
+})
+
+test('a git too old to try a merge still tells a session whose commits are behind main', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  git(tree, 'commit', '-q', '-a', '-m', 'mine')
+  land(repo, 'other.txt')
+  calls.fail('--write-tree') // exit 128, as before git 2.38
+  await calls.during(async () => assert.match(await prompt(m, 'mine', tree), /Main has moved/))
+})
+
+test('a step that git does not answer counts as no try, so the next message still tells the move', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  open(m, 'near', repo, { words: 'something else' })
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  land(repo, 'a.txt')
+  calls.fail('status')
+  await calls.during(async () => { for (let i = 0; i < 3; i++) assert.doesNotMatch(await step(m, 'mine', tree, 'a.txt'), /Main has moved/) })
   calls.fail(null)
   assert.match(await prompt(m, 'mine', tree), /Main has moved/)
 })
