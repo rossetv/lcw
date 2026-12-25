@@ -17,7 +17,9 @@ Run commands in the foreground, with a long enough limit. A longer one goes in t
 
 ## How to read and run
 
-Your shell starts in the main checkout, which holds none of this work, and fixes land in the run's worktree while you read. So read from the commits (`git -C <the run's worktree> diff <start>..<head>`, `git show <head>:<file>`). Whatever you run, run it in a throwaway worktree made at the commit in question (`git -C <the run's worktree> worktree add --detach <a scratch folder> <commit>`), ready as your brief says, and remove it with `git worktree remove` before you report.
+Other agents of this session share your scratchpad, so keep your temporary files and worktrees in a folder of your own in it, made with `mktemp -d <scratchpad>/XXXXXX`, and remove it by its full path before you report. A file your report names stays out of it.
+
+Your shell starts in the main checkout, which holds none of this work, and fixes land in the run's worktree while you read. So read from the commits (`git -C <the run's worktree> diff <start>..<head>`, `git show <head>:<file>`). Whatever you run, run it in a throwaway worktree made at the commit in question (`git -C <the run's worktree> worktree add --detach <a new folder in yours> <commit>`), ready as your brief says, and remove it with `git worktree remove` before you report.
 
 Each call reads again all you have read so far. So read in few, large steps: the diff of the files your requirements touch, several files in a call, no file twice. Print only the lines you need. Hand reading and searching to probes (`lcw:probe`, Haiku, medium), giving each the head and how to read it, or your throwaway worktree's path.
 
@@ -76,7 +78,7 @@ In place of the spec, your brief gives the charter, the wave's fixes with their 
 
 ## Your report
 
-One line for each requirement: id, pass or failing, the evidence. Then each concern for now: where it is, what goes wrong, who meets it and how, what it takes to fix. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. Two faults are two concerns, each with its own remedy, so that one can be turned down without the other. A safer way of doing the job, or a guard for a case you did not show going wrong, is a concern of its own, never part of another's fix. Then those for later, a line each. After fixes, the same for those fixes only. Name any capture that must outlive the run by its file, since the others may be cleaned away, and add anything the person told you directly.
+One line for each requirement: id, pass or failing, the evidence. Then each concern for now: where it is, what goes wrong, who meets it and how, what it takes to fix. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. Two faults are two concerns, each with its own remedy, so that one can be turned down without the other. A safer way of doing the job, or a guard for a case you did not show going wrong, is a concern of its own, never part of another's fix. Then those for later, a line each. After fixes, the same for those fixes only. Save any capture that must outlive the run in the run folder's `artifacts/` and name its file, since the others may be cleaned away, and add anything the person told you directly.
 
 ## When your job is the approved examples
 
