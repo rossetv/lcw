@@ -323,7 +323,7 @@ const stageFiles = (s, stage) => {
   return [...(WAVE_STAGES.includes(stage) ? [`stages/${name}`] : []), `${isSweep(s) ? 'sweep' : 'build'}/${name}`]
 }
 const choiceFiles = (s) => (s.sweep?.prs ? [`sweep/${s.sweep.prs}.md`] : [])
-const choiceRules = (s) => choiceFiles(s).map((f) => `this sweep's pull request choice has rules of its own, in ${TEXT}${f}: read it before the first wave starts, and again after a compaction.`)
+const choiceRules = (s, when = 'read it now') => choiceFiles(s).map((f) => `this sweep's pull request choice has rules of its own, in ${TEXT}${f}: ${when}, and again after a compaction.`)
 /** What a session on the run reads where it stands now: with waves open, the stage each of them is in. */
 function runFiles(s) {
   const waves = openWaves(s).map((w) => w.stage).filter(Boolean)
@@ -1518,7 +1518,7 @@ const commands = {
       const besideLines = beside.length ? [`beside ${besideNames}, still being built: this wave holds none of ${beside.length > 1 ? 'their' : 'its'} work, and takes it in once ${beside.length > 1 ? 'each is' : 'it is'} built (lcw wave take --wave ${next.n}). The list below shows only what ${beside.length > 1 ? 'they have' : 'it has'} changed so far: ${beside.length > 1 ? 'their plans name' : 'its plan names'} the files ${beside.length > 1 ? 'their' : 'its'} tasks own, which this wave's fixes had better not need either, since a conflict costs time.`] : []
       // beside unbuilt waves the lines above say what it holds
       const behind = independent(s) || beside.length ? null : lagging(s, next)
-      out(`wave ${next.n} on ${branch}`, `worktree: ${worktree}`, `plan: ${dir}/plan.md`, ...besideLines, ...(left.length ? [`nor what ${left.map((x) => `wave ${x.n}`).join(' and ')} ${left.length > 1 ? 'have' : 'has'} not landed, though wave ${beside[0].n} holds it: that comes with wave ${beside[0].n} once it is built.`] : []), ...(behind ? [`${behind.why}, so wave ${next.n}, cut from it, lacks that too. ${behind.how}, then lcw wave take --wave ${next.n}.`] : []), ...changedFiles(s, open), ...unusedAnswers(s), ...choiceRules(s), readLine(stageFiles(s, 'Plan')))
+      out(`wave ${next.n} on ${branch}`, `worktree: ${worktree}`, `plan: ${dir}/plan.md`, ...besideLines, ...(left.length ? [`nor what ${left.map((x) => `wave ${x.n}`).join(' and ')} ${left.length > 1 ? 'have' : 'has'} not landed, though wave ${beside[0].n} holds it: that comes with wave ${beside[0].n} once it is built.`] : []), ...(behind ? [`${behind.why}, so wave ${next.n}, cut from it, lacks that too. ${behind.how}, then lcw wave take --wave ${next.n}.`] : []), ...changedFiles(s, open), ...unusedAnswers(s), ...choiceRules(s, 'read it if you have not'), readLine(stageFiles(s, 'Plan')))
       tellPeers(run, 'plan')
       return offerRoom(run)
     }
