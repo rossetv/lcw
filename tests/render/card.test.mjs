@@ -617,21 +617,21 @@ test('an orchestrator opens, and the more row opens everything', () => {
   const o1 = i.agents[0].id;
   const open = toPlain(renderCard(buildView({ ...i, ui: { expanded: { [o1]: true } } }), { width: 126 }));
   assert.ok(open.includes('▾ ◈ Own the billing workstream'));
-  assert.ok(open.includes('▸ 3 more workers'));
+  assert.ok(open.includes('▸ 3 more agents'));
   const all = toPlain(renderCard(buildView({ ...i, ui: { moreOpen: true } }), { width: 126 }));
-  assert.ok(!all.includes('more workers'));
+  assert.ok(!all.includes('more agents'));
   assert.ok(all.includes('▾ fewer agents'));
   const ids = renderCard(buildView(i), { width: 126 }).flat().map(s => s.id).filter(Boolean);
   assert.ok(ids.includes('toggle:' + o1) && ids.includes('more') && ids.some(x => x.startsWith('view:')));
 });
 
-test('one more worker is singular', () => {
+test('one more agent under an orchestrator is singular', () => {
   const i = inputsOf('AgentsOpen');
   const boss = i.agents.find(a => !a.parentId && i.agents.some(k => k.parentId === a.id));
   const agents = [boss, ...i.agents.filter(a => a.parentId === boss.id).slice(0, 4)];
   const text = toPlain(renderCard(buildView({ ...i, agents, ui: { expanded: { [boss.id]: true } } }), { width: 126 }));
-  assert.ok(text.includes('▸ 1 more worker'), text);
-  assert.ok(!text.includes('1 more workers'));
+  assert.ok(text.includes('▸ 1 more agent'), text);
+  assert.ok(!text.includes('1 more agents'));
 });
 
 test('sparse state prints no undefined, null or NaN', () => {
@@ -1114,9 +1114,9 @@ test("the lanes' heading keeps its wave cells to the room left, so none is cut w
   }
 });
 
-test("an agent's effort stays whole and in its column, with no token figure or with a chip of an hour or more", () => {
+test("an agent's effort stays whole and the models stay in their column, with no token figure or with a chip of an hour or more", () => {
   const efforts = (i, width) => strip(toAnsi(renderCard(buildView(i), { width }), 'dark', width)).split('\n')
-    .filter(l => /^ *→/.test(l)).map(l => [l.indexOf(/(medium|low|high|xhigh)\b/.exec(l)?.[0]), /(medium|low|high|xhigh) /.exec(l)?.[1]]);
+    .filter(l => /^ *→/.test(l)).map(l => [l.search(/(Fable|Opus|Sonnet|Haiku) \d/), /(medium|low|high|xhigh) /.exec(l)?.[1]]);
   for (const width of [100, 120]) {
     const noMod = efforts(inputsOf('NoMod'), width);
     assert.ok(noMod.length && noMod.every(([at, e]) => e && at === noMod[0][0]), width + ': ' + JSON.stringify(noMod));
@@ -1919,8 +1919,8 @@ test('an agent that waits, or has reported and not ended, says so and holds stil
   for (const id of ['wait', 'done']) assert.equal(new Set(looks(id)).size, 1, id + ' holds still');
   const text = r => r.map(s => s.t).join('');
   const words = id => text(rowOf(renderCard(v, { width: 126 }), id));
-  assert.match(words('wait'), /agent wait .* waiting +9k +30m$/);
-  assert.match(words('done'), new RegExp('agent done .* reported +9k +' + G.warn + ' 30m $'));
+  assert.match(words('wait'), /agent wait .*waiting +9k +30m$/);
+  assert.match(words('done'), new RegExp('agent done .*reported +9k +' + G.warn + ' 30m $'));
   // Its chip is not the red one of an agent stalled at work.
   assert.ok(!rowOf(renderCard(v, { width: 126 }), 'done').some(s => String(s.bg ?? '').startsWith('needsYou')));
   // The narrow card says it too.
@@ -2060,4 +2060,89 @@ test('the line for a long run stands on its own row under the health sentence, q
   const narrow = toPlain(renderCard(buildView({ ...i, longRun: long }), { width: 60 })).split('\n').map(l => l.split('   ||   ')[0].trim());
   const first = narrow.findIndex(l => l.startsWith('Day 3'));
   assert.equal(narrow[first] + ' ' + narrow[first + 1], long, 'too long for one row, it takes a second');
+});
+
+// Agents as the mod lists them, one row each, with a chip-free eight-cell elapsed column.
+const typed = (...types) => types.map((type, n) => ({ id: 'a' + n, type, description: 'Store who a list is shared with', model: 'claude-sonnet-5-5',
+  effort: 'medium', tokens: 9000, startTime: NOW - 6e4, status: 'running', quietMs: 0, spark: [] }));
+const rowsCard = (agents, width, frame = true) => renderCard(buildView({ ...inputsOf('RunningA'), agents, now: NOW }), { width, frame });
+const agentLines = (agents, width) => strip(toAnsi(rowsCard(agents, width), 'dark', width)).split('\n').filter(l => l.includes('→'));
+
+test("an agent's row names its type before the task, without LCW's prefix, and a press on it opens the agent", () => {
+  const lines = agentLines(typed('lcw:worker', 'other:scout'), 120);
+  assert.match(lines[0], /→ worker · Store who a list is shared with /);
+  assert.match(lines[1], /→ other:scout · Store who/);
+  const spans = rowsCard(typed('lcw:worker'), 120).flat();
+  assert.deepEqual(spans.filter(s => s.t === 'worker' || s.t === ' · ' && s.id).map(s => s.id), ['view:a0', 'view:a0']);
+  assert.match(agentLines([{ ...typed('Explore')[0], description: '' }], 120)[0], /→ Explore {10}/);
+});
+
+test('an agent with no type, or launched as none, has its row as it would be with no types at all', () => {
+  const bare = typed(undefined).map(({ type, ...a }) => a);
+  for (const width of [120, 68, 50]) {
+    assert.deepEqual(rowsCard(typed('teammate'), width), rowsCard(bare, width));
+    assert.deepEqual(rowsCard(typed(''), width), rowsCard(bare, width));
+  }
+  assert.match(agentLines(bare, 120)[0], /→ Store who/);
+});
+
+test('a short row gives up the effort, then the end of a long type, then the model, then the type', () => {
+  // types listed, then the smallest framed width that still shows: effort, the long type whole, the model, the type
+  const table = [
+    [['worker'], 74, null, 67, 57],
+    [['requirements-reviewer', 'code-reviewer'], 89, 82, 74, 64],
+    [['requirements-reviewer', 'general-purpose'], 89, 82, 76, 66],
+  ];
+  for (const [types, effort, whole, model, type] of table) {
+    const row = width => agentLines(typed(...types), width)[0];
+    const at = (width, what, shown) => assert.equal(what.test(row(width)), shown, `${types} at ${width}: ${row(width)}`);
+    at(effort, /medium/, true); at(effort - 1, /medium/, false);
+    at(model, /Sonnet/, true); at(model - 1, /Sonnet/, false);
+    at(type, / · /, true); at(type - 1, / · /, false);
+    if (whole) { at(whole, /→ requirements-reviewer · /, true); at(whole - 1, /→ requirements… · /, true); }
+  }
+  assert.match(agentLines(typed('abcdefghijklmnopqrst'), 70)[0], /→ abcdefghijklmn… · /);
+});
+
+test("an agent's effort stands one space after its model, and the pair takes only the width of the widest listed", () => {
+  const [a] = typed(undefined), of = (id, model, effort) => ({ ...a, id, model, effort, spark: [1] });
+  const agents = [of('a', 'claude-sonnet-5-5', 'medium'), of('b', 'claude-opus-5-6', 'high'), of('c', 'claude-haiku-5-5', ''), of('d', '', 'low')];
+  for (const width of [80, 120]) {
+    const rows = agentLines(agents, width);
+    const column = what => rows.map(l => l.search(what));
+    const at = column(/Sonnet|Opus|Haiku|low/);
+    assert.ok(at[0] > 0 && at.every(x => x === at[0]), rows.join('\n'));
+    if (width < 120) continue;
+    assert.match(rows[0], /Sonnet 5\.5 medium {2}▁/);
+    assert.match(rows[1], /Opus 5\.6 high {6}▁/);
+    assert.match(rows[2], /Haiku 5\.5 {10}▁/);
+    assert.match(rows[3], / {2}low {16}▁/);
+    // A narrower pair moves its own left edge alone.
+    const narrow = agentLines([agents[1]], width)[0];
+    assert.equal(narrow.search(/Opus/), at[1] + 4);
+    assert.equal(narrow.search(/▁/), column(/▁/)[1]);
+    assert.equal(narrow.slice(narrow.search(/▁/)), rows[1].slice(rows[1].search(/▁/)));
+  }
+});
+
+test('a row too short for a model or an effort is drawn without either', () => {
+  assert.equal(agentLines(typed('worker'), 55)[0], '│ → Store who a list is…       ▁▁▁▁▁▁▁▁    9k      1m │');
+});
+
+test('once the type has gone, the card is exactly the one drawn for agents without types', () => {
+  const [a] = typed(undefined), of = (id, type, model, effort) => ({ ...a, id, type, model, effort });
+  const lists = [
+    [of('a', 'requirements-reviewer', 'claude-opus-5-6', 'low')],
+    [of('a', 'worker', 'claude-sonnet-5-5', 'medium'), of('b', 'lcw:code-reviewer', 'claude-opus-5-6', 'high'), of('c', 'probe', 'claude-haiku-5-5', '')],
+  ];
+  for (const agents of lists) {
+    const bare = agents.map(({ type, ...x }) => x);
+    let gone = 0;
+    for (let width = 44; width <= 100; width++) {
+      if (agentLines(agents, width).some(l => l.includes(' · '))) continue;
+      gone++;
+      assert.deepEqual(rowsCard(agents, width), rowsCard(bare, width), 'at ' + width);
+    }
+    assert.ok(gone > 10, 'the type goes within these widths');
+  }
 });
