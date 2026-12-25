@@ -4,8 +4,9 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { tmp } from './helpers.mjs'
 
-process.env.TZ = 'UTC'
+process.env.TZ = 'Etc/GMT-14' // fourteen hours ahead of UTC, so a UTC time or day shown anywhere is seen
 process.env.LCW_HOME = tmp('home')
+const { isoLocal } = await import('../../lib/format.mjs')
 const { activityFile, asksFile } = await import('../../lib/key.mjs')
 const { alike, breaksProtection, heaviest, judgeSession, lookPart, readLedger, readSession, standing } = await import('../../scripts/lib/whip-watch.mjs')
 
@@ -144,8 +145,8 @@ test('the person\'s words are shown whole, and a press is marked, saying so when
   w.say(typed(long), asked('Rebuild the index?'), asked('Rebuild the cache?', 'about 10 minutes'), asked('Rebuild the log?', 'about two hours'), reply('I will add a migration first.'))
   w.read()
   const out = w.part()
-  assert.ok(out.includes(`The person said, 12:00: "${long}"`))
-  assert.match(out, /The person pressed, 12:00: "Rebuild", on the question "Rebuild the index\?" \(the question showed no price\)/)
+  assert.ok(out.includes(`The person said, 02:00: "${long}"`))
+  assert.match(out, /The person pressed, 02:00: "Rebuild", on the question "Rebuild the index\?" \(the question showed no price\)/)
   assert.match(out, /on the question "Rebuild the cache\?"\n/)
   assert.match(out, /on the question "Rebuild the log\?"(\n|$)/)
   assert.doesNotMatch(out, /migration/, 'its own account is left out')
@@ -208,7 +209,7 @@ test('the last outside reading shows its points, what answered each and the piec
   w.was.workedMs = 3 * HOUR
   w.was.seenAt = NOON - 5 * HOUR
   const out = w.part(NOON)
-  assert.match(out, /last saw this 11:00:\n- P2 "Guarding[^\n]*It has not answered\. Perhaps still being worked on: "guard the download folder"\./)
+  assert.match(out, /last saw this 01:00:\n- P2 "Guarding[^\n]*It has not answered\. Perhaps still being worked on: "guard the download folder"\./)
   assert.doesNotMatch(out, /No fresh reader/, 'the reading is newer than the work')
 })
 
@@ -292,8 +293,8 @@ test('a run\'s ledger gives what landed and what the person answered, not its de
   assert.deepEqual(was.fresh, { done: 1, landed: 1 })
   assert.deepEqual(was.answers, [{ at: NOON, question: 'Which?', text: 'both' }])
   assert.equal(was.round, 5)
-  readLedger(was, `- ${at(NOON)} answered (pressed): Q: Where? A: here`)
-  assert.equal(was.answers.at(-1).text, 'here')
+  readLedger(was, `- ${isoLocal(NOON)} answered (pressed): Q: Where? A: here`)
+  assert.deepEqual(was.answers.at(-1), { at: NOON, question: 'Where?', text: 'here', pressed: true })
 })
 
 const open = (id, root, title, changed = {}, scope) => ({ id, name: title, root, changed, wroteAt: NOON, run: { dir: '/r', state: { title, scope } } })
@@ -354,7 +355,7 @@ test('the person\'s words that answered a point are shown with their end, in the
   json(`${w.dir}/outside/outside.json`, { checks: CHECKS, points })
   const [trip] = judge(w.was, w.s, NOON).trips
   assert.ok(trip.text.includes(words), trip.text)
-  assert.match(trip.text, /starts here[^"]*\d+ characters left out[^"]*ends here"/)
+  assert.match(trip.text, /words of 2026-12-02, "starts here[^"]*\d+ characters left out[^"]*ends here"/)
   w.was.workedAt = NOON
   json(`${w.dir}/outside/outside.json`, { checks: CHECKS.slice(0, 1), points })
   assert.ok(w.part(NOON).includes(words))
@@ -418,7 +419,7 @@ test('an answer the builder typed up is told as its record, a press and words th
   w.say(typed('use the green waxed twine', NOON - MIN), reply('On it.'))
   w.read()
   const out = w.part()
-  assert.match(out, /The person said, 11:59: "use the green waxed twine", to the question "Which twine\?"/)
+  assert.match(out, /The person said, 01:59: "use the green waxed twine", to the question "Which twine\?"/)
   assert.equal(out.split('use the green waxed twine').length, 2, 'words typed as an answer are shown once')
   assert.match(out, /They answered \(pressed\) "the white one" to "Which glue\?"/)
   assert.match(out, /They answered \(pressed\) "Blue: one tin" to "Paint them\?"/)

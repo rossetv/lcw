@@ -103,7 +103,7 @@ function files(dir, base = dir) {
   })
 }
 // the two passes run a moment apart, so their clocks differ, and each new quota setting gets a random id
-const timeless = (text) => text.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z/g, '<iso>').replace(/\b1[6-9]\d{11}\b/g, '<ms>')
+const timeless = (text) => text.replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})/g, '<iso>').replace(/\b1[6-9]\d{11}\b/g, '<ms>')
   .replace(/\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/g, '<uuid>')
 
 async function pass(pristine, world, door, calls, extraEnv) {

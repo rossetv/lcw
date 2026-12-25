@@ -5,6 +5,7 @@ import { fakeClaude, tmp } from './helpers.mjs'
 import { repoKey } from '../../lib/key.mjs'
 import { scopeChange, scopeEnd, scopesIn, scopeLines, sharedFolders } from '../../scripts/lib/scopes.mjs'
 
+process.env.TZ = 'Etc/GMT-3' // three hours ahead of UTC, so a UTC time shown anywhere is seen
 process.env.LCW_HOME = tmp('home')
 let repos = 0
 
@@ -52,7 +53,7 @@ test('says what each other run holds, and names one that has not said its area',
     quiet: { title: 'Tidy the cache' },
   })
   const out = scopeLines(key, 'mine')
-  assert.match(out, /exports.*"Everything about exports".*src\/export, web\/export.*since 2026-03-04 09:30 UTC.*agreed with yours/)
+  assert.match(out, /exports.*"Everything about exports".*src\/export, web\/export.*since 2026-03-04 12:30, agreed with yours/)
   assert.match(out, /quiet "Tidy the cache": has not said/)
   assert.match(out, /lcw scope "<area>"/)
 })

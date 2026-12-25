@@ -5,6 +5,8 @@ import { execFileSync } from 'node:child_process'
 import { CLI, begin, cli, fakeClaude, makeRepo, readJson, tmp } from './helpers.mjs'
 import { shippedWaves } from './sweep-kit.mjs'
 
+process.env.TZ = 'Etc/GMT-3' // three hours ahead of UTC, so a UTC time shown anywhere is seen
+
 // stands in for claude: answers every reader with the same words
 const bin = tmp('claude-bin')
 fs.writeFileSync(`${bin}/claude`, `#!/bin/sh
@@ -76,7 +78,8 @@ test('a session with no run is read and asked, and its records are kept under it
   assert.match(await ok('check', '--wait'), /P1 \(reading 1\)/)
   assert.match(await ok('ask', 'which kite first'), /guarded for nothing[\s\S]*\nRead: .+\/skills\/lcw\/when\/outside\.md/)
   assert.match(await ok('judge', '- one says paint, one says glue'), /guarded for nothing/)
-  assert.match(await ok('answer', 'P1', 'words', 'fly the red kite first'), /Found: the person said it on 2026-03-01/)
+  assert.match(await ok('answer', 'P1', 'words', 'fly the red kite first'), /Found: the person said it on 2026-03-01 13:00\./)
+  assert.match(await ok('show'), /\(said on 2026-03-01 13:00\)/)
   assert.equal(readJson(`${home}/outside/lone-session/outside.json`).checks.length, 3)
 })
 

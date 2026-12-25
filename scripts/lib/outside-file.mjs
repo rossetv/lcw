@@ -3,6 +3,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { isoLocal } from '../../lib/format.mjs'
 import { repoKey, runsDir, sessionFile, runPaths } from '../../lib/key.mjs'
 import { home, readJson, readText, writeJson, mainCheckout, namesUnder } from './store.mjs'
 import { listRuns } from './runs.mjs'
@@ -13,7 +14,7 @@ const LONG = 1500 // a message is never cut shorter than this to make room
 const HOUR = 3600_000
 
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${process.env.HOME}/.claude`
-const stamp = (at) => new Date(at).toISOString().slice(0, 16)
+const stamp = (at) => isoLocal(at).slice(0, 16)
 const squash = (text) => String(text).replace(/\s+/g, ' ').trim()
 const parse = (line) => { try { return JSON.parse(line) } catch { return null } }
 const within = (dir, roots) => roots.some((r) => dir === r || dir.startsWith(`${r}/`))
@@ -293,7 +294,7 @@ export function latestWords({ transcript, room }) {
 function entries(file, now) {
   const list = []
   for (const line of (readText(file) ?? '').split('\n')) {
-    const m = /^- (\d{4}-\d\d-\d\dT[\d:.]+Z) (.*)/.exec(line)
+    const m = /^- (\d{4}-\d\d-\d\dT[\d:.]+(?:Z|[+-]\d\d:\d\d)) (.*)/.exec(line)
     if (m) list.push({ at: Date.parse(m[1]), text: m[2] })
     else if (list.length && line.trim()) list.at(-1).text += ` ${line.trim()}`
   }
@@ -659,7 +660,7 @@ export function buildFile({ run, sessionId, repoRoot, now = Date.now(), points =
 
   for (const b of blocks) b.lines = b.lines.map(scrub)
   const render = (note) => [
-    '# What the person said in this repository, in their own words (oldest first, UTC)', '',
+    '# What the person said in this repository, in their own words (oldest first, local time)', '',
     ...(note.length ? [`Too long for one reader, so left out: ${note.join('; ')}.`, ''] : []),
     ...words.map((w) => w.line()), '',
     `# What this ${thing} ${run ? 'is doing' : 'did'} (collected by a script; now is ${stamp(now)})`, '',

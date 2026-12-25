@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tokens, duration, modelName, family, len, clip, clipWord, wrap, resetsIn, ageText, stamp } from '../../lib/format.mjs';
+import { tokens, duration, modelName, family, len, clip, clipWord, wrap, resetsIn, ageText, stamp, isoLocal, stampOf } from '../../lib/format.mjs';
 import { glyphs } from '../../lib/theme.mjs';
 
 test('token counts are shortened to k and M, rounding up into the next unit', () => {
@@ -96,4 +96,17 @@ test('a clip of text never ends on a dot or a slash before its "…"', () => {
 test('a moment west of UTC is written with a minus before its distance', () => {
   process.env.TZ = 'America/St_Johns';
   assert.equal(stamp(Date.parse('2020-01-01T02:04:05Z')), '2019-12-31 22:34:05 -03:30');
+});
+
+test('a moment as one local word, east or west of UTC, reads back as the same moment', () => {
+  const ms = Date.parse('2020-01-01T02:04:05.067Z');
+  for (const [zone, said] of [['America/St_Johns', '2019-12-31T22:34:05.067-03:30'], ['Asia/Kolkata', '2020-01-01T07:34:05.067+05:30']]) {
+    process.env.TZ = zone;
+    assert.equal(isoLocal(ms), said);
+    assert.equal(Date.parse(said), ms);
+  }
+});
+
+test('a stored time that cannot be read is shown as it was stored', () => {
+  assert.equal(stampOf('some day last week', 10), 'some day last week');
 });

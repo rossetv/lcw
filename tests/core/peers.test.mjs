@@ -5,6 +5,7 @@ import path from 'node:path'
 import { tmp, fakeClaude } from './helpers.mjs'
 import { peers, roomHint } from '../../scripts/lib/peers.mjs'
 
+process.env.TZ = 'Etc/GMT-3' // three hours ahead of UTC, so a UTC time shown anywhere is seen
 const lcwHome = tmp('home')
 const claudeDir = tmp('claude')
 process.env.LCW_HOME = lcwHome
@@ -158,7 +159,7 @@ const scope = (area) => ({ area, folders: [], since: '2026-03-04T09:30:00.000Z',
 test('gives each open session\'s area on its own line, or that it has not said, and says to state one\'s own', () => {
   const { run } = repo(['tidy', { driver: 'other', scope: scope('Exports') }], ['bugs', { driver: 'third' }])
   const out = ask(run)
-  assert.match(out, /"tidy", .*Its area: "Exports", since 2026-03-04 09:30 UTC\./)
+  assert.match(out, /"tidy", .*Its area: "Exports", since 2026-03-04 12:30\./)
   assert.match(out, /"bugs", .*It has not said its area\./)
   assert.equal(out.match(/Exports/g).length, 1)
   assert.match(out, /lcw scope "<area>"/)

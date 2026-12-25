@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { begin, fakeClaude, git, makeRepo, tmp } from './helpers.mjs'
 
+process.env.TZ = 'Etc/GMT-14' // fourteen hours ahead of UTC, so a UTC time or day shown anywhere is seen
 const AT = '2026-03-01T10:00:00Z'
 const row = (more) => ({ timestamp: AT, ...more })
 const typed = (text, kind = 'human') => row({ type: 'user', origin: { kind }, message: { content: text } })
@@ -41,7 +42,7 @@ test('words typed in another session are shown whole and record nothing until th
   await passes(t, 'approval', 'Go')
 
   const shown = await passes(t, 'approval', '--from', 'aaaa1111', 'you have my go')
-  assert.match(shown, /2026-03-01 10:00 UTC, typed in another session:\n {2}> Take the search page off my hands\.\n {2}> You have my Go for it\./)
+  assert.match(shown, /2026-03-02 00:00, typed in another session:\n {2}> Take the search page off my hands\.\n {2}> You have my Go for it\./)
   assert.match(shown, /If these words cover this work: lcw approval --from "aaaa1111" "you have my go" --for "<the share, as you understand it>"/)
   assert.ok(t.state().approval)
   assert.equal(t.state().approved, undefined)
@@ -51,7 +52,7 @@ test('words typed in another session are shown whole and record nothing until th
   const s = t.state()
   assert.equal(s.approval, null)
   assert.deepEqual([s.approved.for, s.approved.said.text, s.approved.said.at], ['the search page', 'Take the search page off my hands.\nYou have my Go for it.', '2026-03-01T10:00:00.000Z'])
-  assert.match(ledger(), /approved by the person's own words of 2026-03-01, typed in another session: "Take the search page off my hands\. You have my Go for it\.", for: "the search page"/)
+  assert.match(ledger(), /approved by the person's own words of 2026-03-02, typed in another session: "Take the search page off my hands\. You have my Go for it\.", for: "the search page"/)
   assert.doesNotMatch(ledger(), /aaaa1111/)
   await passes(t, 'stage', 'Spec')
 })

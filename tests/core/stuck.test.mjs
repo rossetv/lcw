@@ -4,7 +4,9 @@ import fs from 'node:fs'
 import { tmp, makeRepo, git } from './helpers.mjs'
 import { look } from '../../scripts/lib/stuck.mjs'
 import { runningFor, marks } from '../../lib/stuck.mjs'
+import { isoLocal } from '../../lib/format.mjs'
 
+process.env.TZ = 'Etc/GMT-3'
 const T0 = Date.parse('2026-01-05T08:00:00Z')
 const H = 3600e3
 const at = (h) => new Date(T0 + h * H).toISOString()
@@ -16,6 +18,11 @@ test('the running time leaves out the time paused, past and present, and stops w
   const still = ledger + line(6, 'paused (human)')
   assert.equal(runningFor({ createdAt: T0, status: 'paused', pausedAt: at(6) }, still, T0 + 10 * H), 4 * H)
   assert.equal(runningFor({ createdAt: T0, status: 'finished', finishedAt: T0 + 5 * H }, ledger, T0 + 90 * H), 3 * H)
+})
+
+test('a pause noted with a UTC stamp and ended with a local one is measured right', () => {
+  const ledger = line(1, 'paused (human)') + `- ${isoLocal(T0 + 3 * H)} resumed\n`
+  assert.equal(runningFor({ createdAt: T0 }, ledger, T0 + 10 * H), 8 * H)
 })
 
 const wave = (n, more = {}) => ({ n, status: 'running', stage: 'Ship', stageSince: T0, step: null, round: 0, ...more })
