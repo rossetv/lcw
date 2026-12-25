@@ -6,9 +6,9 @@ import { execFileSync, spawn } from 'node:child_process'
 import { git, makeRepo, run, tmp, LIMIT_HOOK, START_HOOK } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { contextFile, newsFile, sessionFile } from '../../lib/key.mjs'
-import { goals, joinGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
+import { chatterFile, goals, joinGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
 import { writeOwn } from '../../scripts/lib/lines.mjs'
-import { begin, markRead, tell } from '../../scripts/lib/news.mjs'
+import { begin, markRead, newest, tell } from '../../scripts/lib/news.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
 import { sweepNews } from '../../scripts/lib/store.mjs'
 
@@ -1252,4 +1252,34 @@ test('a main that is only in packed-refs is not read from there again until the 
   assert.match(await prompt(m, 'mine', tree), new RegExp(`Main has moved to ${tip.slice(0, 7)}`))
   const next = land(repo, 'a.txt')
   assert.match(await prompt(m, 'mine', tree), new RegExp(`Main has moved to ${next}`), 'its own file wins over the packed one')
+})
+
+test('a line is shown without its writer\'s own name at the start, and kept as it was written', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const cwd = repo
+  for (const id of ['o1', 'mine']) open(m, id, cwd)
+  const writer = { id: 'o1', name: 'Kiln: Session (B)' }
+  const live = () => true
+  openGoal('one goal', writer, { live })
+  joinGoal('one-goal', { id: 'mine', name: 'name-mine' }, { live })
+  await tellings(m, 'mine', cwd)
+  const lines = [
+    ['Kiln: Session (B): the till is in', 'the till is in'],
+    ['session (b), the oven is off', 'the oven is off'],
+    ['Session (B) here:  the glaze dried', 'the glaze dried'],
+    ['Session (B): Session (B): twice', 'Session (B): twice'],
+    ['the rack, Session (B): as said', 'the rack, Session (B): as said'],
+    ['Session (A): another writer', 'Session (A): another writer'],
+    ['Session (B) fired the pots', 'Session (B) fired the pots'],
+    ['Session (B):', 'Session (B):'],
+  ]
+  for (const [line] of lines) say('one-goal', writer, line)
+  await tell(['mine'])
+  const told = (await tellings(m, 'mine', cwd)).join('\n')
+  const [goal] = goals({ live })
+  for (const rows of [told.split('\n'), newest(goal, 20).rows]) {
+    assert.deepEqual(rows.flatMap((r) => /Session \(B\): "(.*)"$/.exec(r)?.[1] ?? []), lines.map(([, shown]) => shown))
+  }
+  assert.match(fs.readFileSync(chatterFile(goal), 'utf8'), /\n {4}Kiln: Session \(B\): the till is in\n/)
 })
