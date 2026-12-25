@@ -11,10 +11,10 @@ function plain(text) {
   let letters = ''
   const spans = []
   for (const m of text.matchAll(/[\p{L}\p{N}]/gu)) {
-    for (const c of m[0].toLowerCase()) {
-      letters += c
-      spans.push([m.index, m.index + m[0].length])
-    }
+    const lower = m[0].toLowerCase()
+    letters += lower
+    // one span for each unit indexOf counts, and a character can take two
+    for (let i = 0; i < lower.length; i++) spans.push([m.index, m.index + m[0].length])
   }
   return { letters, spans }
 }
@@ -96,7 +96,10 @@ export function everyBypass() {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const two = (n) => String(n).padStart(2, '0')
-const cut = (text) => (text.length > 200 ? `${text.slice(0, 197)}...` : text)
+const cut = (text) => {
+  const chars = [...text]
+  return chars.length > 200 ? `${chars.slice(0, 197).join('')}...` : text
+}
 
 /** The list as text: the time, run and command, and the reason under the command. Local time. */
 export function printBypasses(list) {

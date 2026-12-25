@@ -1,8 +1,11 @@
 // What "passed" means for a Build and a wave, and what a refusal tells the session to do next.
 import { isOpenWave } from '../../lib/banner.mjs'
-import { git } from './store.mjs'
+import { gitWithin } from './store.mjs'
 
 const BUILD_STAGES = ['Brainstorm', 'Spec', 'Plan', 'Build', 'Review', 'Ship']
+const OUTSIDE = 'publishing outside the sweep\'s branches waits for `lcw finish`, or is for another session'
+// the hook reads these, so none may hang it
+const git = (repoRoot, ...args) => gitWithin(10_000, repoRoot, ...args)
 
 export const openTasks = (of) => (of.tasks ?? []).filter((t) => t.status === 'todo' || t.status === 'running').map((t) => `${t.id} ${t.status}`)
 
@@ -20,7 +23,9 @@ export const anyForced = (of) => Boolean(of.forced?.length || of.forcedDrops?.le
 export function passedReview(wave) {
   if (wave.status === 'shipped') return !anyForced(wave)
   const reviewed = wave.stage === 'Ship' || (wave.stage === 'Review' && (wave.step === 'closures' || wave.step === 'final checks'))
-  return reviewed && !openTasks(wave).length && !unsettled(wave).length && !anyForced(wave)
+  // a wave with nothing on record, or only parked fixes, had nothing judged
+  const judged = (wave.requirements ?? []).some((r) => r.status === 'pass' || r.status === 'partial')
+  return reviewed && judged && !openTasks(wave).length && !unsettled(wave).length && !anyForced(wave)
 }
 
 /** Whether the run's publishing is checked at all. */
@@ -39,17 +44,27 @@ export function madeHere(repoRoot, wave, commit) {
     .map(([sha]) => sha)
 }
 
-const succeeds = (repoRoot, ...args) => { try { git(repoRoot, ...args); return true } catch { return false } }
+/** Git's yes or no, told by exit status 0 or 1. Anything else is a failure and throws. */
+function answers(repoRoot, ...args) {
+  try {
+    git(repoRoot, ...args)
+    return true
+  } catch (e) {
+    if (e.status === 1) return false
+    throw e
+  }
+}
 
 /** The first wave that keeps the sweep's branch from being pushed, or null. */
 export function holdsUnpassed(state) {
   const { repoRoot } = state
-  const landed = (sha) => succeeds(repoRoot, 'merge-base', '--is-ancestor', sha, `refs/heads/${state.branch}`)
+  const there = (branch) => answers(repoRoot, 'rev-parse', '--verify', '-q', `refs/heads/${branch}`)
+  const landed = (sha) => answers(repoRoot, 'merge-base', '--is-ancestor', sha, `refs/heads/${state.branch}`)
   return (state.sweep?.waves ?? []).find((wave) => {
     if (passedReview(wave)) return false
     if (wave.status === 'shipped') return true
     // a queued wave has no branch, and one whose branch is gone has no log to tell by
-    if (!wave.branch || !succeeds(repoRoot, 'rev-parse', '--verify', '-q', `refs/heads/${wave.branch}`)) return false
+    if (!wave.branch || !there(wave.branch) || !there(state.branch)) return false
     return madeHere(repoRoot, wave, `refs/heads/${wave.branch}`).some(landed)
   }) ?? null
 }
@@ -75,19 +90,23 @@ function redo(of, flag) {
 /** The next honest command, in one line, for the Build or the wave given. */
 export function nextStep(state, wave) {
   if (state.shape === 'sweep' && !wave) {
-    const open = (state.sweep?.waves ?? []).find((w) => isOpenWave(state, w) && w.stage)
-    return open ? nextStep(state, open) : 'publishing outside the sweep\'s branches waits for `lcw finish`, or is for another session'
+    const waves = state.sweep?.waves ?? []
+    const first = waves.find((w) => w.status === 'running' && w.stage) ?? waves.find((w) => w.status === 'shipped' && anyForced(w))
+    return first ? nextStep(state, first) : OUTSIDE
   }
   const of = wave ?? state
   const flag = wave ? ` --wave ${wave.n}` : ''
   if (of.stage === 'Ship' || wave?.status === 'shipped') {
-    if (anyForced(of)) return redo(of, flag) || 'publishing outside the sweep\'s branches waits for `lcw finish`, or is for another session'
+    if (anyForced(of)) return redo(of, flag) || OUTSIDE
+    if (wave?.status === 'shipped') return OUTSIDE
+    if (wave?.step === 'merging') return `push its branch and open its pull request, then \`lcw wave shipped${flag}\``
     if (wave) return `run \`lcw wave step merging${flag}\``
     return `record what has not passed, \`lcw req <id> pass --by <its reviewer's agent id>\`, or go back with \`lcw stage Review\``
   }
   if (of.stage === 'Review') {
-    const suites = wave ? `after its closures run the whole suites with \`lcw wave step "final checks"${flag}\`, record each verdict` : 'run the whole suites on this computer, record each verdict'
-    return `${suites} with \`lcw req <id> pass --by <its reviewer's agent id>${flag}\`, then \`lcw stage Ship${flag}\`; the branch is pushed there`
+    const verdicts = `record each verdict with \`lcw req <id> pass --by <its reviewer's agent id>${flag}\``
+    const first = wave ? `${verdicts}, after its closures run the whole suites with \`lcw wave step "final checks"${flag}\`` : `run the whole suites on this computer, ${verdicts}`
+    return `${first}, then \`lcw stage Ship${flag}\`; the branch is pushed there`
   }
   if (of.stage === 'Build') return `close the open tasks, then \`lcw stage Review${flag}\`; what is partly fixed goes in the ledger, its verdict comes in Review`
   const next = wave ? 'Build' : BUILD_STAGES[BUILD_STAGES.indexOf(of.stage) + 1]

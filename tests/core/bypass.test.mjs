@@ -29,6 +29,18 @@ test('the forms a refusal shows are accepted once a reason replaces <why>, and n
   }
 })
 
+test('a reason with characters outside the basic plane is read, not thrown on', () => {
+  const why = 'it merges the 𠮷 page 𝐚𝐛𝐜 elsewhere'
+  assert.equal(reasonIn(`false positive: ${why}. ${SENTENCE}`), `false positive: ${why}`)
+  assert.equal(reasonIn(`false positive: ${SENTENCE} ${why}`), `false positive: ${why}`)
+  assert.equal(reasonIn(`false positive: ${'𠮷 '.repeat(90)}`), null)
+})
+
+test('a long command is cut without splitting a character', () => {
+  const list = [{ at: 0, run: 'r', stage: null, command: '𠮷'.repeat(300),reason: 'false positive: r' }]
+  assert.equal(printBypasses(list).isWellFormed(), true)
+})
+
 test('a bypass line reads back, with a semicolon and quotes in the command', () => {
   const command = 'cd /w; gh pr merge 12 --squash --body "a; b"'
   const written = bypassLine({ stage: 'wave 3, Build', command, reason: `false positive: ${WHY}`, past: 'LCW: refused.' })
@@ -90,6 +102,14 @@ test('a wave has passed its review in Ship, or in Review once it is at closures 
   assert.equal(passedReview(wave({ status: 'shipped', forced: ['merging'] })), false)
 })
 
+test('a wave not shipped has passed only with a fix or a closures item judged', () => {
+  for (const requirements of [[], [{ id: 'F1', status: 'parked' }]]) {
+    for (const more of [{ stage: 'Ship' }, { step: 'closures' }, { step: 'final checks' }]) assert.equal(passedReview(wave({ ...more, requirements })), false, JSON.stringify({ more, requirements }))
+    assert.equal(passedReview(wave({ status: 'shipped', requirements })), true)
+  }
+  for (const item of [{ id: 'C1', status: 'pass' }, { id: 'F1', status: 'partial' }]) assert.equal(passedReview(wave({ stage: 'Ship', requirements: [item, { id: 'F2', status: 'parked' }] })), true, item.id)
+})
+
 test('a Build is held until Ship, and in Ship while anything in it went past a refusal', () => {
   const build = (more) => ({ shape: 'build', status: 'running', stage: 'Ship', requirements: [passed], ...more })
   assert.equal(held(build({ stage: 'Build' })), true)
@@ -124,6 +144,25 @@ test('the next step is an honest command for where the run stands', () => {
   assert.match(nextStep({ ...sweep, sweep: { waves: [wave({ n: 2, stage: 'Build' })] } }), /`lcw stage Review --wave 2`/)
 })
 
+test('in a sweep the next step is for a running wave, and a shipped one only when nothing runs and something was forced', () => {
+  const shipped = (more) => wave({ n: 1, status: 'shipped', stage: 'Ship', ...more })
+  const sweep = (...waves) => ({ shape: 'sweep', stage: 'Ship', sweep: { prs: 'merged', waves } })
+  const running = wave({ n: 2, stage: 'Build' })
+  assert.match(nextStep(sweep(shipped(), running)), /`lcw stage Review --wave 2`/)
+  assert.match(nextStep(sweep(shipped({ forced: ['merging'], requirements: [{ ...passed, forced: ['verdict'] }] }), running)), /--wave 2/)
+  assert.match(nextStep(sweep(shipped({ requirements: [{ ...passed, forced: ['verdict'] }] }))), /`lcw req R1 pass\|failing .* --wave 1`/)
+  assert.doesNotMatch(nextStep(sweep(shipped())), /--wave/)
+  assert.doesNotMatch(nextStep(sweep(), shipped()), /merging/)
+})
+
+test('a wave at its merging step is told to open its pull request, and one in Review to record verdicts before its final checks', () => {
+  const sweep = { shape: 'sweep', stage: 'Ship', sweep: { waves: [] } }
+  const merging = nextStep(sweep, wave({ n: 3, stage: 'Ship', step: 'merging' }))
+  assert.match(merging, /push .*pull request.*`lcw wave shipped --wave 3`/)
+  assert.doesNotMatch(merging, /wave step merging/)
+  assert.match(nextStep(sweep, wave({ n: 3 })), /`lcw req <id> pass .*`lcw wave step "final checks" --wave 3`.*`lcw stage Ship --wave 3`/)
+})
+
 test('the facts say how much is built and reviewed, per wave in a sweep', () => {
   const reqs = (...statuses) => statuses.map((status, i) => ({ id: `R${i + 1}`, status }))
   const tasks = [done, { id: 'T2', status: 'todo' }]
@@ -144,6 +183,8 @@ test('the sweep branch is held by a wave that has not passed once it holds a com
   const one = wave({ stage: 'Build', branch: 'lcw/s-1', base: git(repoRoot, 'rev-parse', 'main') })
   const state = { shape: 'sweep', repoRoot, branch: 'lcw/s', sweep: { waves: [{ n: 2, status: 'queued', branch: null }, one] } }
   assert.equal(holdsUnpassed(state), null)
+  // git failing is no answer, so it is not read as "nothing landed"
+  assert.throws(() => holdsUnpassed({ ...state, repoRoot: tmp('no-repo') }), /git/)
   git(repoRoot, 'branch', '-f', 'lcw/s', 'lcw/s-1')
   assert.equal(holdsUnpassed(state), one)
   Object.assign(one, { stage: 'Ship' })

@@ -170,9 +170,11 @@ export function sweepNews(lcwHome) {
 
 const signals = (pid) => { try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' } }
 
-export function git(cwd, ...args) {
-  return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+export function gitWithin(timeout, cwd, ...args) {
+  return execFileSync('git', args, { cwd, timeout, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 }
+
+export const git = (cwd, ...args) => gitWithin(undefined, cwd, ...args)
 
 /** Root of the main working tree, also when called from a worktree. Outside git: cwd. */
 export function mainCheckout(cwd) {
