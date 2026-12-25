@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="830" height="762" viewBox="0 0 830 762" role="img" aria-label="Two sessions in one project, Shop: Hana and Shop: Omar, each with a line that nobody writes. Both change cart.js, and Omar, the later one, is told. Hana waits on you: the status line of your tab says so, and /sessions lists every open session with Hana and her question at the top. Hana and Tom, from two projects, share an announcements board and a chatter board."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="828" viewBox="0 0 830 828" role="img" aria-label="Two sessions in one project, Shop: Hana and Shop: Omar, each with a line that says what it is on. Both change cart.js, and Omar, the later one, is told. Hana waits on you: the status line of your tab says so, and /sessions lists the sessions by team, with who speaks to you, then those on their own, then those you can close. Hana and Tom, from two projects, are one team and share an announcements board and a chatter board."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
 .f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-mono{font:700 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
 .c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
 .tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
 .marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:8s linear infinite}
 @keyframes k0{0%,12.58%{opacity:0}15.09%,43.4%{opacity:1}45.28%,100%{opacity:0}}@keyframes k1{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,43.4%{opacity:0;transform:none}46.16%,100%{opacity:1;transform:none}}@keyframes k2{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,33.96%{opacity:0;transform:translateX(8px)}36.73%,100%{opacity:1;transform:none}}@keyframes k3{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,38.36%{opacity:0;transform:translateX(-8px)}41.13%,100%{opacity:1;transform:none}}@keyframes k4{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,38.36%{opacity:0;transform:none}41.13%,100%{opacity:1;transform:none}}@keyframes k5{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,21.38%{opacity:0;transform:none}24.15%,100%{opacity:1;transform:none}}@keyframes k6{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,26.42%{opacity:0;transform:none}29.18%,100%{opacity:1;transform:none}}@keyframes k7{0%,12.58%{opacity:0}15.09%,58.49%{opacity:1}60.38%,100%{opacity:0}}@keyframes k8{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,58.49%{opacity:0;transform:none}61.26%,100%{opacity:1;transform:none}}@keyframes k9{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,53.46%{opacity:0;transform:none}56.23%,100%{opacity:1;transform:none}}@keyframes k10{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,53.9%{opacity:0;transform:none}56.67%,100%{opacity:1;transform:none}}@keyframes k11{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,54.34%{opacity:0;transform:none}57.11%,100%{opacity:1;transform:none}}@keyframes k12{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,54.78%{opacity:0;transform:none}57.55%,100%{opacity:1;transform:none}}@keyframes k13{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,55.22%{opacity:0;transform:none}57.99%,100%{opacity:1;transform:none}}@keyframes k14{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,55.66%{opacity:0;transform:none}58.43%,100%{opacity:1;transform:none}}@keyframes k15{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,56.1%{opacity:0;transform:none}58.87%,100%{opacity:1;transform:none}}@keyframes k16{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,56.54%{opacity:0;transform:none}59.31%,100%{opacity:1;transform:none}}@keyframes k17{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,56.98%{opacity:0;transform:none}59.75%,100%{opacity:1;transform:none}}@keyframes k18{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,49.69%{opacity:0;transform:none}52.45%,100%{opacity:1;transform:none}}@keyframes k19{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,58.49%{opacity:0;transform:translateX(10px)}61.26%,100%{opacity:1;transform:none}}@keyframes k20{0%,12.58%{opacity:1;transform:none}15.09%{opacity:0;transform:none}15.72%,73.58%{opacity:0;transform:translateY(8px)}76.35%,100%{opacity:1;transform:none}}@keyframes k21{0%,16.35%{opacity:0}18.87%,18.87%{opacity:1}21.38%,100%{opacity:0}}@keyframes k22{0%,17.61%{opacity:0;stroke-dashoffset:63}17.86%{opacity:1;stroke-dashoffset:63}21.38%,25.16%{opacity:1;stroke-dashoffset:0}28.93%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k23{0%,17.61%{transform:translate(314px,268px);opacity:0}17.99%{transform:translate(314px,268px);opacity:1}21.38%{transform:translate(377px,268px);opacity:1}23.9%,100%{transform:translate(377px,268px);opacity:0}}@keyframes k24{0%,21.38%{opacity:0}23.9%,23.9%{opacity:1}26.42%,100%{opacity:0}}@keyframes k25{0%,22.64%{opacity:0;stroke-dashoffset:63}22.89%{opacity:1;stroke-dashoffset:63}26.42%,30.19%{opacity:1;stroke-dashoffset:0}33.96%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k26{0%,22.64%{transform:translate(516px,268px);opacity:0}23.02%{transform:translate(516px,268px);opacity:1}26.42%{transform:translate(453px,268px);opacity:1}28.93%,100%{transform:translate(453px,268px);opacity:0}}@keyframes k27{0%,26.42%{opacity:0;stroke-dashoffset:127.2}26.67%{opacity:1;stroke-dashoffset:127.2}30.82%,34.59%{opacity:1;stroke-dashoffset:0}38.36%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k28{0%,26.42%{transform:translate(415px,326px);opacity:0}26.79%{transform:translate(415px,326px);opacity:1}27.46%{transform:translate(415px,347px);opacity:1}27.69%{transform:translate(417.3px,353.8px);opacity:1}27.91%{transform:translate(424px,356px);opacity:1}30.82%{transform:translate(516px,356px);opacity:1}33.33%,100%{transform:translate(516px,356px);opacity:0}}@keyframes k29{0%,30.82%{opacity:0}33.33%,39.62%{opacity:1}42.14%,100%{opacity:0}}@keyframes k30{0%,43.4%{opacity:0}45.91%,47.17%{opacity:1}49.69%,100%{opacity:0}}@keyframes k31{0%,45.91%{opacity:0;stroke-dashoffset:120}46.16%{opacity:1;stroke-dashoffset:120}49.69%,53.46%{opacity:1;stroke-dashoffset:0}57.23%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k32{0%,45.91%{transform:translate(300px,312px);opacity:0}46.29%{transform:translate(300px,312px);opacity:1}49.69%{transform:translate(300px,432px);opacity:1}52.2%,100%{transform:translate(300px,432px);opacity:0}}@keyframes k33{0%,49.69%{opacity:0}52.2%,59.75%{opacity:1}62.26%,100%{opacity:0}}@keyframes k34{0%,58.49%{opacity:0}61.01%,66.67%{opacity:1}69.18%,100%{opacity:0}}@keyframes k35{0%,70.44%{opacity:0}72.96%,75.47%{opacity:1}77.99%,100%{opacity:0}}@keyframes k36{0%,74.21%{opacity:0}76.73%,85.53%{opacity:1}88.05%,100%{opacity:0}}@keyframes k37{0%,13.21%{opacity:1}15.72%,90.57%{opacity:0}93.71%,100%{opacity:1}}@keyframes k38{0%,16.35%{opacity:0}18.87%,39.62%{opacity:1}42.14%,100%{opacity:0}}@keyframes k39{0%,43.4%{opacity:0}45.91%,66.67%{opacity:1}69.18%,100%{opacity:0}}@keyframes k40{0%,70.44%{opacity:0}72.96%,88.05%{opacity:1}90.57%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
-<rect x=".5" y=".5" width="829" height="761" rx="14" class="page"/>
+<rect x=".5" y=".5" width="829" height="827" rx="14" class="page"/>
 <g transform="translate(758 22)"><path d="M4.8 0h38.4v10.1h-38.4z" fill="#f0807a"/><path d="M0 9.6h48v9.6h-48z" fill="#f0807a"/><path d="M9.6 19.2h28.8v19.2h-28.8z" fill="#ead9b8"/><circle cx="14.4" cy="9.6" r="2" fill="#fff"/><circle cx="33.6" cy="9.6" r="2" fill="#fff"/><circle cx="14.4" cy="28.8" r="2" fill="#23221f"/><circle cx="33.6" cy="28.8" r="2" fill="#23221f"/><path d="M19.68 27.84q0 3.36 2.16 3.36t2.16 -2.88q0 2.88 2.16 2.88t2.16 -3.36" fill="none" stroke="#23221f" stroke-width="1" stroke-linecap="round"/></g>
 <rect x="24" y="100" width="782" height="296" rx="14" class="tint-grey"/>
 <path d="M170 204h18l4 14h-26z" class="solid-grey"/>
@@ -21,7 +21,7 @@
 <rect x="44" y="224" width="270" height="88" rx="10" class="card"/>
 <rect x="36" y="217" width="286" height="9" rx="4.5" class="solid-orange"/>
 <text x="58" y="246" textLength="83.4" class="f-head c-ink">Shop: Hana</text>
-<text x="58" y="265" textLength="192.8" class="f-small c-quiet">“let people pay with a saved card”</text>
+<text x="58" y="265" textLength="139.6" class="f-small c-quiet">paying with a saved card</text>
 <rect x="58" y="277" width="92.6" height="24" rx="6" class="tint-yellow"/>
 <g transform="translate(65 281.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
 <text x="84" y="293.2" textLength="50.6" class="f-file c-yellow">cart.js</text>
@@ -41,18 +41,18 @@
 <rect x="516" y="224" width="270" height="88" rx="10" class="card"/>
 <rect x="508" y="217" width="286" height="9" rx="4.5" class="solid-purple"/>
 <text x="530" y="246" textLength="85.6" class="f-head c-ink">Shop: Omar</text>
-<text x="530" y="265" textLength="152.5" class="f-small c-quiet">“make the cart load faster”</text>
+<text x="530" y="265" textLength="151.8" class="f-small c-quiet">making the cart load faster</text>
 <rect x="530" y="277" width="92.6" height="24" rx="6" class="tint-yellow"/>
 <g transform="translate(537 281.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
 <text x="556" y="293.2" textLength="50.6" class="f-file c-yellow">cart.js</text>
 <rect x="630.6" y="277" width="100.7" height="24" rx="6" class="tint-grey"/>
 <g transform="translate(637.6 281.5) scale(0.625)" class="icon s-grey"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
 <text x="656.6" y="293.2" textLength="57.8" class="f-file c-grey">queue.js</text>
-<text x="772" y="246" text-anchor="end" textLength="43.8" class="f-label c-green">at work</text>
-<circle cx="719.208984375" cy="242" r="3.8" class="solid-green"/>
+<text x="772" y="246" text-anchor="end" textLength="47.2" class="f-label c-green">working</text>
+<circle cx="715.833984375" cy="242" r="3.8" class="solid-green"/>
 <g class="play off" style="animation-name:k0">
-<text x="300" y="246" text-anchor="end" textLength="43.8" class="f-label c-green">at work</text>
-<circle cx="247.208984375" cy="242" r="3.8" class="solid-green"/>
+<text x="300" y="246" text-anchor="end" textLength="47.2" class="f-label c-green">working</text>
+<circle cx="243.833984375" cy="242" r="3.8" class="solid-green"/>
 </g>
 <g class="play" style="animation-name:k1">
 <text x="300" y="246" text-anchor="end" textLength="73.6" class="f-label c-red">waits on you</text>
@@ -104,9 +104,9 @@
 <g transform="translate(531.4 346.4) scale(0.8)" class="icon s-white"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
 <text x="568" y="352" textLength="188.4" class="f-bold c-ink">Hana has changed cart.js too.</text>
 <text x="568" y="369" textLength="186.3" class="f-small c-quiet">Omar is told. Nothing is stopped.</text>
-<text x="58" y="345" textLength="213.5" class="f-small c-quiet">Its line: name, your words, files, state.</text>
-<text x="58" y="361.5" textLength="198.2" class="f-small c-quiet">Nobody writes it. The others see it.</text>
-<rect x="24" y="432" width="512" height="306" rx="14" class="tint-grey"/>
+<text x="58" y="345" textLength="219.1" class="f-small c-quiet">Its line: name, what it is on, files, state.</text>
+<text x="58" y="361.5" textLength="150.7" class="f-small c-quiet">It writes what it is on itself.</text>
+<rect x="24" y="432" width="512" height="372" rx="14" class="tint-grey"/>
 <circle cx="44" cy="453" r="5.5" fill="#ff5f57"/>
 <circle cx="62" cy="453" r="5.5" fill="#febc2e"/>
 <circle cx="80" cy="453" r="5.5" fill="#28c840"/>
@@ -123,7 +123,7 @@
 <path d="M38 638H522M38 666H522" fill="none" stroke-width="1" style="stroke:var(--edge)"/>
 </g>
 <g class="play" style="animation-name:k8">
-<path d="M38 638H222M38 666H222" fill="none" stroke-width="1" style="stroke:var(--edge)"/>
+<path d="M38 638H208M38 666H208" fill="none" stroke-width="1" style="stroke:var(--edge)"/>
 </g>
 <text x="38" y="656" textLength="7.2" class="f-file c-quiet">></text>
 <g class="play" style="animation-name:k9">
@@ -157,37 +157,53 @@
 <text x="76" y="692" textLength="57.8" class="f-file c-purple">Opus 5.6</text>
 <text x="148.2" y="692" textLength="21.7" class="f-file c-ink">29%</text>
 <g class="play" style="animation-name:k18">
-<g transform="translate(78 713) scale(0.9)"><path d="M0 0V-11" class="s-red" fill="none" stroke-width="1.6" stroke-linecap="round"/><path d="M0 -11H8.5L6 -8.2L8.5 -5.4H0z" class="solid-red"/></g>
-<text x="91" y="712" textLength="122.8" class="f-mono c-red">Hana waits on you</text>
+<g transform="translate(74 713) scale(0.9)"><path d="M0 0V-11" class="s-red" fill="none" stroke-width="1.6" stroke-linecap="round"/><path d="M0 -11H8.5L6 -8.2L8.5 -5.4H0z" class="solid-red"/></g>
+<text x="87" y="712" textLength="122.8" class="f-mono c-red">Hana waits on you</text>
 </g>
 <g class="play" style="animation-name:k19">
-<path d="M232 470V738" fill="none" stroke-width="1" style="stroke:var(--edge)"/>
-<path d="M249.6 485.5l4 4.400l-4 4.400l-4 -4.400z" class="solid-pink"/>
-<text x="260.4" y="494" textLength="57.8" class="f-mono c-pink">Sessions</text>
-<text x="518" y="494" text-anchor="end" textLength="43.3" class="f-file c-quiet">4 open</text>
-<g transform="translate(247 520) scale(0.9)"><path d="M0 0V-11" class="s-red" fill="none" stroke-width="1.6" stroke-linecap="round"/><path d="M0 -11H8.5L6 -8.2L8.5 -5.4H0z" class="solid-red"/></g>
-<text x="260.4" y="519" textLength="86.7" class="f-file c-red">Waits on you</text>
-<text x="260.4" y="535" textLength="72.2" class="f-mono c-ink">Shop: Hana</text>
-<text x="518" y="535" text-anchor="end" textLength="79.5" class="f-file c-quiet">since 14:02</text>
-<text x="260.4" y="551" textLength="245.6" class="f-file c-quiet">“let people pay with a saved card”</text>
-<text x="260.4" y="567" textLength="36.1" class="f-file c-red">asks:</text>
-<text x="303.8" y="567" textLength="166.2" class="f-file c-ink">which card comes first?</text>
-<circle cx="249.4" cy="590" r="3.8" class="solid-green"/>
-<text x="260.4" y="594" textLength="50.6" class="f-file c-green">At work</text>
-<text x="260.4" y="610" textLength="72.2" class="f-mono c-ink">Shop: Omar</text>
-<text x="347.1" y="610" textLength="57.8" class="f-file c-quiet">this tab</text>
-<text x="260.4" y="626" textLength="195.1" class="f-file c-quiet">“make the cart load faster”</text>
-<text x="260.4" y="642" textLength="122.8" class="f-file c-quiet">cart.js, queue.js</text>
-<text x="260.4" y="665" textLength="101.1" class="f-mono c-ink">Phone app: Tom</text>
-<text x="260.4" y="681" textLength="216.7" class="f-file c-quiet">“add saved cards to the phone”</text>
-<circle cx="249.4" cy="702" r="3.2" class="s-quiet" fill="none" stroke-width="1.3"/>
-<text x="260.4" y="706" textLength="36.1" class="f-file c-quiet">Quiet</text>
-<text x="260.4" y="722" textLength="72.2" class="f-mono c-ink">Notes: Wen</text>
-<text x="347.1" y="722" textLength="108.4" class="f-file c-quiet">since yesterday</text>
+<path d="M216 470V804" fill="none" stroke-width="1" style="stroke:var(--edge)"/>
+<path d="M231.6 483.5l4 4.400l-4 4.400l-4 -4.400z" class="solid-pink"/>
+<text x="242.4" y="492" textLength="57.8" class="f-mono c-pink">Sessions</text>
+<text x="473.6" y="492" textLength="43.3" class="f-file c-quiet">4 open</text>
+<text x="228" y="507.5" textLength="101.1" class="f-file c-red">1 waits on you</text>
+<text x="336.4" y="507.5" textLength="7.2" class="f-file c-quiet">·</text>
+<text x="350.8" y="507.5" textLength="65" class="f-file c-green">2 working</text>
+<text x="423.1" y="507.5" textLength="7.2" class="f-file c-quiet">·</text>
+<text x="228" y="523" textLength="108.4" class="f-file c-blue">1 you can close</text>
+<text x="228" y="546.5" textLength="28.9" class="f-file c-quiet">Team</text>
+<text x="271.3" y="546.5" textLength="79.5" class="f-mono c-pink">Saved cards</text>
+<text x="452" y="546.5" textLength="65" class="f-file c-quiet">2 members</text>
+<text x="228" y="562" textLength="173.4" class="f-file c-quiet">Shop: Hana speaks to you</text>
+<g transform="translate(243.44921875 586.5) scale(0.9)"><path d="M0 0V-11" class="s-red" fill="none" stroke-width="1.6" stroke-linecap="round"/><path d="M0 -11H8.5L6 -8.2L8.5 -5.4H0z" class="solid-red"/></g>
+<text x="256.9" y="585.5" textLength="72.2" class="f-mono c-ink">Shop: Hana</text>
+<text x="372.5" y="585.5" textLength="86.7" class="f-file c-red">waits on you</text>
+<text x="480.9" y="585.5" textLength="36.1" class="f-file c-quiet">4 min</text>
+<text x="256.9" y="601" textLength="173.4" class="f-file c-ink">paying with a saved card</text>
+<text x="256.9" y="616.5" textLength="36.1" class="f-file c-red">asks:</text>
+<text x="300.2" y="616.5" textLength="166.2" class="f-file c-ink">which card comes first?</text>
+<circle cx="245.84921875" cy="636" r="3.8" class="solid-green"/>
+<text x="256.9" y="640" textLength="101.1" class="f-mono c-ink">Phone app: Tom</text>
+<text x="408.6" y="640" textLength="50.6" class="f-file c-green">working</text>
+<text x="480.9" y="640" textLength="36.1" class="f-file c-quiet">9 min</text>
+<text x="256.9" y="655.5" textLength="173.4" class="f-file c-ink">saved cards on the phone</text>
+<text x="228" y="679" textLength="86.7" class="f-mono c-ink">On their own</text>
+<text x="452" y="679" textLength="65" class="f-file c-quiet">1 session</text>
+<circle cx="245.84921875" cy="698.5" r="3.8" class="solid-green"/>
+<text x="256.9" y="702.5" textLength="72.2" class="f-mono c-ink">Shop: Omar</text>
+<text x="408.6" y="702.5" textLength="50.6" class="f-file c-green">working</text>
+<text x="480.9" y="702.5" textLength="36.1" class="f-file c-quiet">2 min</text>
+<text x="256.9" y="718" textLength="195.1" class="f-file c-ink">making the cart load faster</text>
+<text x="228" y="741.5" textLength="7.2" class="f-file c-blue">✓</text>
+<text x="242.4" y="741.5" textLength="137.3" class="f-mono c-blue">You can close these</text>
+<text x="408.6" y="741.5" textLength="108.4" class="f-file c-quiet">nothing is lost</text>
+<text x="242.4" y="765" textLength="72.2" class="f-mono c-ink">Notes: Wen</text>
+<text x="329.1" y="765" textLength="93.9" class="f-file c-ink">release notes</text>
+<text x="452" y="765" textLength="28.9" class="f-file c-quiet">idle</text>
+<text x="495.3" y="765" textLength="21.7" class="f-file c-quiet">3 h</text>
 </g>
 <path d="M300 312L300 432" class="line"/>
 <path d="M296.4 427.2L300 432L303.6 427.2" class="line"/>
-<rect x="558" y="432" width="248" height="306" rx="14" class="tint-grey"/>
+<rect x="558" y="432" width="248" height="372" rx="14" class="tint-grey"/>
 <rect x="572" y="454" width="26" height="26" rx="7.3" class="solid-orange"/>
 <g transform="translate(576.7 458.7) scale(0.693)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
 <text x="605" y="465" textLength="32.7" class="f-bold c-ink">Hana</text>
@@ -199,38 +215,38 @@
 <path d="M647 467L683 467" class="line"/>
 <path d="M678.2 463.4L683 467L678.2 470.6" class="line"/>
 <path d="M651.8 463.4L647 467L651.8 470.6" class="line"/>
-<rect x="572" y="494" width="220" height="82" rx="8" class="solid-yellow"/>
-<rect x="577" y="499" width="210" height="72" rx="4" class="tint-yellow"/>
-<text x="586" y="515" textLength="96" class="f-label c-yellow">Announcements</text>
-<rect x="572" y="586" width="220" height="100" rx="8" class="solid-yellow"/>
-<rect x="577" y="591" width="210" height="90" rx="4" class="tint-yellow"/>
-<text x="586" y="607" textLength="44.7" class="f-label c-yellow">Chatter</text>
-<rect x="584" y="523.5" width="196" height="44" rx="4" class="shade"/>
-<rect x="584" y="522" width="196" height="44" rx="4" class="card"/>
-<circle cx="682" cy="523" r="3.6" class="solid-red"/>
-<rect x="591" y="529" width="16" height="16" rx="4.5" class="solid-orange"/>
-<g transform="translate(593.9 531.9) scale(0.427)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
-<text x="614" y="541" textLength="117.4" class="f-small c-ink">Saved cards work on</text>
-<text x="614" y="557" textLength="85" class="f-small c-ink">the test server.</text>
-<rect x="584" y="615.5" width="196" height="28" rx="4" class="shade"/>
-<rect x="584" y="614" width="196" height="28" rx="4" class="card"/>
-<circle cx="682" cy="615" r="3.6" class="solid-red"/>
-<rect x="591" y="621" width="16" height="16" rx="4.5" class="solid-orange"/>
-<g transform="translate(593.9 623.9) scale(0.427)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
-<text x="614" y="633" textLength="123.2" class="f-small c-ink">Who can try a phone?</text>
+<rect x="572" y="504" width="220" height="92" rx="8" class="solid-yellow"/>
+<rect x="577" y="509" width="210" height="82" rx="4" class="tint-yellow"/>
+<text x="586" y="525" textLength="96" class="f-label c-yellow">Announcements</text>
+<rect x="572" y="618" width="220" height="110" rx="8" class="solid-yellow"/>
+<rect x="577" y="623" width="210" height="100" rx="4" class="tint-yellow"/>
+<text x="586" y="639" textLength="44.7" class="f-label c-yellow">Chatter</text>
+<rect x="584" y="537.5" width="196" height="44" rx="4" class="shade"/>
+<rect x="584" y="536" width="196" height="44" rx="4" class="card"/>
+<circle cx="682" cy="537" r="3.6" class="solid-red"/>
+<rect x="591" y="543" width="16" height="16" rx="4.5" class="solid-orange"/>
+<g transform="translate(593.9 545.9) scale(0.427)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="614" y="555" textLength="117.4" class="f-small c-ink">Saved cards work on</text>
+<text x="614" y="571" textLength="85" class="f-small c-ink">the test server.</text>
+<rect x="584" y="651.5" width="196" height="28" rx="4" class="shade"/>
+<rect x="584" y="650" width="196" height="28" rx="4" class="card"/>
+<circle cx="682" cy="651" r="3.6" class="solid-red"/>
+<rect x="591" y="657" width="16" height="16" rx="4.5" class="solid-orange"/>
+<g transform="translate(593.9 659.9) scale(0.427)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="614" y="669" textLength="123.2" class="f-small c-ink">Who can try a phone?</text>
 <g class="play" style="animation-name:k20">
-<rect x="584" y="649.5" width="196" height="28" rx="4" class="shade"/>
-<rect x="584" y="648" width="196" height="28" rx="4" class="card"/>
-<circle cx="682" cy="649" r="3.6" class="solid-red"/>
-<rect x="591" y="655" width="16" height="16" rx="4.5" class="solid-teal"/>
-<g transform="translate(593.9 657.9) scale(0.427)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
-<text x="614" y="667" textLength="110.2" class="f-small c-ink">I can. It works here.</text>
+<rect x="584" y="687.5" width="196" height="28" rx="4" class="shade"/>
+<rect x="584" y="686" width="196" height="28" rx="4" class="card"/>
+<circle cx="682" cy="687" r="3.6" class="solid-red"/>
+<rect x="591" y="693" width="16" height="16" rx="4.5" class="solid-teal"/>
+<g transform="translate(593.9 695.9) scale(0.427)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="614" y="705" textLength="110.2" class="f-small c-ink">I can. It works here.</text>
 </g>
-<text x="682" y="708" text-anchor="middle" textLength="179.6" class="f-small c-quiet">Each is shown only what is new.</text>
-<text x="682" y="724" text-anchor="middle" textLength="100.1" class="f-small c-quiet">Nobody is woken.</text>
+<text x="682" y="764" text-anchor="middle" textLength="179.6" class="f-small c-quiet">Each is shown only what is new.</text>
+<text x="682" y="780" text-anchor="middle" textLength="100.1" class="f-small c-quiet">Nobody is woken.</text>
 <text x="24" y="40" textLength="316.1" class="f-title c-ink">Your sessions know each other</text>
 <g class="play" style="animation-name:k37">
-<text x="24" y="63" textLength="447.8" class="f-sub c-quiet">Each has a line that nobody writes. The others see it, and so do you.</text>
+<text x="24" y="63" textLength="371.2" class="f-sub c-quiet">Each says what it is on. The others see it, and so do you.</text>
 </g>
 <g class="play off" style="animation-name:k21">
 <rect x="43" y="223" width="272" height="90" rx="11" class="ring l-orange"/>
@@ -253,16 +269,16 @@
 <path d="M300 312L300 432" stroke-dasharray="120" class="play off hot l-red" style="animation-name:k31"/>
 <g class="play off" style="animation-name:k32"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
 <g class="play off" style="animation-name:k33">
-<rect x="71" y="697" width="154" height="22" rx="6" class="ring l-red"/>
+<rect x="67" y="697" width="150" height="22" rx="6" class="ring l-red"/>
 </g>
 <g class="play off" style="animation-name:k34">
-<rect x="239" y="504" width="290" height="70" rx="7" class="ring l-red"/>
+<rect x="223" y="571.5" width="303" height="51" rx="7" class="ring l-red"/>
 </g>
 <g class="play off" style="animation-name:k35">
-<rect x="557" y="431" width="250" height="308" rx="15" class="ring l-pink"/>
+<rect x="557" y="431" width="250" height="374" rx="15" class="ring l-pink"/>
 </g>
 <g class="play off" style="animation-name:k36">
-<rect x="571" y="585" width="222" height="102" rx="9" class="ring l-teal"/>
+<rect x="571" y="617" width="222" height="112" rx="9" class="ring l-teal"/>
 </g>
 <g class="play off" style="animation-name:k38">
 <text x="24" y="63" textLength="199.9" class="f-sub c-yellow">Same file: the later one is told.</text>
@@ -277,6 +293,6 @@
 <text x="50" y="104.2" textLength="106.4" class="f-label c-grey">One project: Shop</text>
 <rect x="40" y="421" width="116.8" height="22" rx="11" class="on-page"/>
 <text x="50" y="436.2" textLength="86.4" class="f-label c-blue">You, in any tab</text>
-<rect x="574" y="421" width="168.6" height="22" rx="11" class="on-page"/>
-<text x="584" y="436.2" textLength="132.7" class="f-label c-pink">One goal, two projects</text>
+<rect x="574" y="421" width="173.6" height="22" rx="11" class="on-page"/>
+<text x="584" y="436.2" textLength="137.2" class="f-label c-pink">One team, two projects</text>
 </svg>
