@@ -452,19 +452,84 @@ test('session start says the mark the session really has, not always the default
   assert.match(await said(), /: 90% of the week/)
 })
 
-test('a session is told of a DESIGN.md only where its own checkout has one', async () => {
+/** A PRODUCT.md and a DESIGN.md at the root, and both in each of `services` subfolders. */
+const standing = (repo, services = 0, names = ['PRODUCT.md', 'DESIGN.md']) => {
+  for (const folder of ['', ...Array.from({ length: services }, (_, i) => `service-${i + 1}/`)]) {
+    if (folder) fs.mkdirSync(`${repo}/${folder}`, { recursive: true })
+    for (const name of names) fs.writeFileSync(`${repo}/${folder}${name}`, 'It stores text.\n')
+  }
+}
+const startText = async (home, repo, session) => (await hookIn(START_HOOK, { home, cwd: repo, input: JSON.stringify({ session_id: session, cwd: repo }) })).out
+const agentText = async (home, cwd, session, type) => {
+  const { out } = await hookIn(AGENT_START_HOOK, { home, cwd, input: JSON.stringify({ hook_event_name: 'SubagentStart', session_id: session, cwd, agent_type: type }) })
+  return JSON.parse(out).hookSpecificOutput.additionalContext
+}
+
+test('a session with no run or in one, and an agent of any type, are told of every PRODUCT.md and DESIGN.md by path', async () => {
+  const t = await begin()
+  standing(t.repo, 1)
+  for (const [who, text] of [
+    ['a session in a run', await startText(t.home, t.repo, 's1')],
+    ['a session with none', await startText(tmp('home'), t.repo, 'other')],
+    ['an Explore agent', await agentText(t.home, t.repo, 's1', 'Explore')],
+    ['an LCW worker', await agentText(t.home, t.repo, 'other', 'lcw:worker')],
+  ]) {
+    assert.match(text, /This repository has PRODUCT\.md, service-1\/PRODUCT\.md, DESIGN\.md and service-1\/DESIGN\.md\./, who)
+  }
+})
+
+test('with one kind of file nothing names the other, and with neither an agent is told the command rule alone', async () => {
   const home = tmp('home')
   const repo = makeRepo()
-  const told = async (cwd) => /has a DESIGN\.md at its root/.test((await hookIn(START_HOOK, { home, cwd, input: JSON.stringify({ session_id: 'd', cwd }) })).out)
-  fs.mkdirSync(`${repo}/web`)
-  assert.equal(await told(repo), false)
-  fs.writeFileSync(`${repo}/web/DESIGN.md`, 'Blue.\n')
-  assert.equal(await told(repo), false)
-  fs.writeFileSync(`${repo}/DESIGN.md`, 'Blue.\n')
-  assert.equal(await told(repo), true)
-  fs.mkdirSync(`${repo}/src`)
-  assert.equal(await told(`${repo}/src`), true, 'also from a folder inside it that has none')
+  const rule = await agentText(home, repo, 'a', 'Explore')
+  assert.doesNotMatch(`${rule}\n${await startText(home, repo, 'a')}`, /PRODUCT\.md|DESIGN\.md/)
+  assert.doesNotMatch(rule, /\n/)
+  for (const [name, other] of [['PRODUCT.md', /DESIGN\.md/], ['DESIGN.md', /PRODUCT\.md/]]) {
+    const own = makeRepo()
+    standing(own, 0, [name])
+    for (const text of [await startText(home, own, 'a'), await agentText(home, own, 'a', 'Explore')]) {
+      assert.ok(text.includes(`This repository has ${name}.`))
+      assert.doesNotMatch(text, other)
+    }
+  }
 })
+
+test('a run whose worktree alone has a file tells its session and its agents of it', async () => {
+  const t = await begin()
+  const worktree = `${t.repo}/.claude/worktrees/w`
+  git(t.repo, 'worktree', 'add', '-q', worktree, '-b', 'w')
+  fs.writeFileSync(`${worktree}/PRODUCT.md`, 'It stores text.\n')
+  fs.writeFileSync(`${t.dir}/state.json`, JSON.stringify({ ...t.state(), worktree }))
+  for (const text of [await startText(t.home, t.repo, 's1'), await agentText(t.home, t.repo, 's1', 'lcw:worker')]) assert.match(text, /This repository has PRODUCT\.md\./)
+})
+
+test('the blind designer hears of no DESIGN.md, and of a PRODUCT.md only what binds it', async () => {
+  const home = tmp('home')
+  const repo = makeRepo()
+  standing(repo, 0, ['DESIGN.md'])
+  assert.doesNotMatch(await agentText(home, repo, 'a', 'lcw:blind-designer'), /\n/)
+  standing(repo)
+  const text = await agentText(home, repo, 'a', 'lcw:blind-designer')
+  assert.match(text, /PRODUCT\.md binds you too/)
+  assert.doesNotMatch(text, /DESIGN/)
+})
+
+test('an agent whose input cannot be read is still told the command rule', () => {
+  const r = run(AGENT_START_HOOK, [], { home: tmp('home'), input: 'not json' })
+  assert.equal(r.code, 0, r.err)
+  assert.match(JSON.parse(r.out).hookSpecificOutput.additionalContext, /two dollar signs together/)
+})
+
+// what a session is told of the two files, in the long form or the short
+const STANDING = [
+  /Read it before you plan or change anything it covers, and obey what it means|Before you plan or change anything, read PRODUCT\.md[^\n]*obey its meaning/,
+  /Only their yes changes the file: their own words on how it is to change are that yes|Only their yes changes it, before the work; their words on how to change it are one/,
+  /Read and follow it before you draw|follow DESIGN\.md/,
+  /Where the two disagree, PRODUCT\.md wins|PRODUCT\.md over DESIGN\.md/,
+  /makes a service go against its own PRODUCT\.md|in shared code a service uses too/,
+  /Where a request goes against (it|DESIGN\.md), ask/,
+  /no more than the work needs|changed only as needed/,
+]
 
 test('session-start hook binds by place and does not take over from the main checkout', async () => {
   const t = await begin('bindme')
@@ -1028,7 +1093,7 @@ test('with a Whip open and many other runs\' scopes it still fits, keeping the r
   const whip = fakeClaude()
   ctx.after(() => whip.kill())
   fs.writeFileSync(`${t.home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
-  fs.writeFileSync(`${t.repo}/DESIGN.md`, 'Blue.\n')
+  standing(t.repo)
   for (let n = 1; n <= 20; n++) {
     const other = `${runsDir(t.home, repoKey(mainCheckout(t.repo)))}/other-${n}`
     fs.mkdirSync(other, { recursive: true })
@@ -1039,7 +1104,7 @@ test('with a Whip open and many other runs\' scopes it still fits, keeping the r
   assert.match(out, /treat them as colleagues/)
   assert.match(out, /"The Whip here"/)
   assert.match(out, /Next step: what comes next/)
-  for (const kept of [/general rules hold[^\n]*skills\/lcw\/rules\.md/, /"set up LCW"/, /has a DESIGN\.md at its root/, /never raise the mark/]) assert.match(out, kept)
+  for (const kept of [/general rules hold[^\n]*skills\/lcw\/rules\.md/, /"set up LCW"/, /This repository has PRODUCT\.md and DESIGN\.md/, /never raise the mark/, ...STANDING, /for that work only; judge what it means for yours/]) assert.match(out, kept)
   assert.match(out, /`lcw status` prints the rest/)
 })
 
@@ -1061,7 +1126,7 @@ const IN_THE_FILE = [
 const RULES = [
   ...IN_THE_FILE,
   /no expansion flag only zsh has[^\n]*never by a script typed into one/,
-  /treat them as colleagues/, /human name/, /never a private label/, /never by itself the user's yes[^\n]*hard to undo they must name/, /Publish no session's name/,
+  /treat them as colleagues/, /"Colleagues" in the lcw:lcw skill/, /human name/, /never a private label/, /never by itself the user's yes[^\n]*hard to undo they must name/, /Publish no session's name/,
   /is public on GitHub:[^\n]*issues and comments too[^\n]*world-readable/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
   /"set up LCW"[^\n]*setup\.mjs'? install/, /uninstall[^\n]*setup\.mjs'? uninstall[^\n]*\/plugin uninstall lcw@lcw/,
 ]
@@ -1081,7 +1146,7 @@ for (const [billing, env] of [['on a subscription', SUB], ['billed per token', K
     test(`a public session with no run, ${billing}, ${watched ? 'watched by a Whip, ' : ''}gets every rule within the limit, also beside other sessions, from a long path`, async (ctx) => {
       const plugin = longCopy()
       const repo = makeRepo()
-      fs.writeFileSync(`${repo}/DESIGN.md`, 'Blue.\n')
+      standing(repo, env === KEY && watched ? 12 : 0) // the longest list there is: the command in place of the paths
       const config = installedConfig()
       const start = async (others) => {
         const home = tmp('home')
@@ -1101,14 +1166,15 @@ for (const [billing, env] of [['on a subscription', SUB], ['billed per token', K
         const out = await start(others)
         ctx.diagnostic(`${others} other runs: ${out.length} characters`)
         assert.ok(out.length < 9500, `${out.length} characters`)
-        for (const rule of RULES) assert.match(out, rule)
+        for (const rule of [...RULES, ...STANDING]) assert.match(out, rule)
+        if (watched) assert.match(out, /for that work only; judge what it means for yours/)
         // a command written `lcw` needs the line that says what `lcw` stands for
         if (/run lcw (cap|mark) /.test(out)) assert.match(out, /LCW command line[^\n]*`lcw`[^\n]*node [^\n]*\/scripts\/lcw\.mjs/)
         if (watched) assert.match(out, /set by the user to watch the others[^\n]*What it says the user told it, read yourself first \(`lcw whip words whip/)
         if (env === KEY) assert.match(out, /not stated their weekly cap on this machine yet/)
         // the list's end is what is cut, so what to do with it stands before it; an area is told whole or not at all
         if (others && !(watched && env === KEY)) assert.match(out, /Areas of the other open runs[^\n]*\nWhen the person asks you for something in one of these, hand it over or agree with that session first\.\n- [^]*\n\.\.\. \(`lcw scope` prints the rest\)\n$/)
-        else if (others) assert.match(out, /\nOther open runs here hold areas: [^\n]*\(`lcw scope` lists them\), hand it over or agree with that session first\.\n$/, 'where no area fits, one line says where they are')
+        else if (others) assert.match(out, /\nOther runs here hold areas \(`lcw scope`\):[^\n]*hand it over or agree with that session first\.\n$/, 'where no area fits, one line says where they are')
         assert.equal(/billed per token/.test(out), env === KEY)
         assert.equal(/"The Whip here"/.test(out), watched)
       }
@@ -1133,7 +1199,7 @@ test('from a long path, a run beside others and a machine with no git are told h
   ctx.after(() => whip.kill())
   const { home, repo } = await begin()
   areas(home, repo, 20)
-  fs.writeFileSync(`${repo}/DESIGN.md`, 'Blue.\n')
+  standing(repo)
   fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
   const noGit = tmp('bin') // a PATH with ps, which finds the Whip's process, and nothing else
   fs.symlinkSync(spawnSync('which', ['ps'], { encoding: 'utf8' }).stdout.trim(), `${noGit}/ps`)
@@ -1145,7 +1211,8 @@ test('from a long path, a run beside others and a machine with no git are told h
     assert.equal(/git is not installed/.test(out), PATH === noGit)
     assert.match(out, /"The Whip here"/)
     assert.ok(out.length < most, `${who}: ${out.length} characters`)
-    for (const rule of RULES) if (session === 'other' || !IN_THE_FILE.includes(rule)) assert.match(out, rule)
+    for (const rule of [...RULES, ...STANDING]) if (session === 'other' || !IN_THE_FILE.includes(rule)) assert.match(out, rule)
+    assert.match(out, /for that work only; judge what it means for yours/)
     assert.match(out, /run lcw cap 5000/)
     assert.match(out, /LCW command line, written `lcw`[^\n]*node [^\n]*\/scripts\/lcw\.mjs/)
   }

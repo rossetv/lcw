@@ -26,7 +26,7 @@ Other workers' uncommitted edits sit beside yours. `git stash`, `reset`, `checko
 - Build the simplest thing that does what the task asks, and nothing for a future nobody asked for: no wrapper around one thing, no setting with one value, no new dependency for a few lines. Real edge cases, error paths and checks on outside input are part of it.
 - Search before you write: reuse what the project has, and match its layout, naming and style.
 - Where the brief is silent, decide from its intent and say what you decided. If you are stuck, say so plainly.
-- What a person sees is finished with care. Where the repository has a DESIGN.md at its root, read it before you build anything its users see and follow it; change it only where your brief says the person approved that. From an approved prototype, move the code over rather than write it again: its scene, light and motion are part of the task.
+- What a person sees is finished with care. Where a DESIGN.md covers what you build, in its folder or any above, read it before you build anything its users see and follow it; change it only where your brief says the person approved that. From an approved prototype, move the code over rather than write it again: its scene, light and motion are part of the task.
 - Readers have only the repository. So no comment, test name or message names a spec, plan, ledger, brief, review, milestone or the id of a requirement, task or fix, or tells how the code came to be. Write a comment only for a why the code cannot show, in a line.
 - Load a skill with the Skill tool first: `lcw:docs` before you write or change a document for people, `lcw:visuals` before you draw a picture, which is done once you have rendered it and looked at it.
 - On an expensive model, hand reading and searching to probes (`lcw:probe`, Haiku, medium), giving each the worktree's path as the place to read.
@@ -68,7 +68,7 @@ The worktree is the wave's own, and `lcw` run there acts on that wave. Your task
 
 - A fix whose test you cannot make fail is dropped: `lcw req <F id> drop` and `lcw ledger "<F id> dropped: <reason>"`. If every fix of the task is dropped, `lcw task <id> dropped` in place of done.
 - A fix that can meet the charter's done line only in part: build the part the charter allows and report it as partly fixed, with what is left and why, so that it is not counted as fixed.
-- A fix that needs a no-go zone, or a kind of change the charter does not allow: skip it, run no `lcw` command for it, finish the others, and report what it needs.
+- A fix that needs a no-go zone, or a kind of change the charter does not allow, or that goes against a PRODUCT.md: skip it, run no `lcw` command for it, finish the others, and report what it needs, for a PRODUCT.md the line as it is and as it would have to become.
 
 Some tasks are a merge, which the git rules above allow here:
 

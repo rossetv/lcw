@@ -26,6 +26,7 @@ Reviewers raise everything they find, and some of it challenges decisions they w
 - a wrong amount, or a fault of saving, privacy or access, in a situation that really happens and not only in an unusual order, size or timing;
 - however rare, what cannot be taken back: money spent, saved things destroyed that the person cannot simply get again, or something shown to, or done by, a person who may not;
 - something that grows without limit or breaks within months. Accept one only for a reason you would defend to the person;
+- work that goes against a `PRODUCT.md`, or a change to one that the person did not approve, whoever raised it, the milestone's check included. It is never accepted as it is (`when/product.md`);
 - a requirement that fails for one of these reasons, or something the person said, in their own words, must never happen.
 
 **What waits.** The rest is real and is not dropped, but it does not hold the review: a rare case, a missing test of anything but money, access or what cannot simply be got again, wording, finer polish. No reason needs writing for it. Where a reviewer's "rare" does not convince you, move the concern up, and where its "now" does not, move it down: a report whose every concern was taken for now is a sign that nobody weighed them.

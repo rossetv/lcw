@@ -36,7 +36,9 @@ A requirement is **failing** when, in ordinary use, the work misses the intent o
 Beyond your requirements, raise as a concern:
 
 - what will not last: something that grows without limit (files never cleaned up, work that rises with history), or a date, version, size or count that runs out within months;
-- where the repository has a DESIGN.md at its root, a look that goes against it, or a change to that file the spec does not name.
+- a look that goes against a DESIGN.md that covers it, in its own folder or any above, the closer one winning where two contradict each other, or a change to one that the spec, or in a sweep the charter, does not name.
+
+Work that goes against a PRODUCT.md that covers it, or a change to one that the spec or the charter does not show as approved, is no concern but a failing verdict: name the requirement, or in a sweep the fix, that brought it, another reviewer's too.
 
 Style, naming and wording are not concerns. A fix named as having no test by design is a security fix whose proof stays out of the repository: ask for no test.
 

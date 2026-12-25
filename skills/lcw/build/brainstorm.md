@@ -16,6 +16,8 @@ Tell the person in a line or two what you took from it. Play an earlier decision
 
 Take over the person's words, not the rulebook an earlier session built on them, which has been followed as if it were theirs. Write what you took in brainstorm.md under "From earlier runs", with each run's id.
 
+**What must the product never do?** Where a `PRODUCT.md` covers the work, or the person states a lasting "never" about the product, read `when/product.md`.
+
 ## Finding what they mean
 
 From their words, work out why they want it, who it is for, what done means, the edge cases and the priorities. Settle three things by name, since the pull request shows them back as a brief table:
@@ -44,7 +46,7 @@ Pictures other than prototypes are Claude artifacts where you have those tools, 
 
 A screen is drawn by one of the three design agents (`SKILL.md` says which): launch it as early, and go on with your other questions while it draws.
 
-A mock of the product follows the DESIGN.md at the repository's root, except the blind designer's (`redesign.md`). Where there is none and a look is being settled, you may offer once to write a short one; write it only on their yes.
+A mock of the product follows every `DESIGN.md` that covers the screen, from its folder up to the root, except the blind designer's (`redesign.md`). Where there is none and a look is being settled, you may offer once to write a short one; write it only on their yes.
 
 The brainstorm is not finished until they have approved a direction they saw drawn, where there is anything to look at, and have seen how the parts fit, where there are more than a few. Each picture, transcript or table they approve is an approved example, which Review compares the build with.
 
