@@ -45,7 +45,7 @@ For the brainstorm, a prototype — a mock the human can click through — is a 
 
 For the brainstorm's other pictures — a diagram, a chart, a static mock, options side by side — look first for the artifact tools: one tool named Artifact, or those of the claude-artifacts server (`mcp__claude-artifacts__guide`, `mcp__claude-artifacts__publish_files` and others). Either may have to be loaded first with ToolSearch (`select:Artifact,mcp__claude-artifacts__guide,mcp__claude-artifacts__publish_files`), or be reached from inside a script: list the tools you have there. If you have them, publish those pictures as an artifact, even where a local page would be quicker to make.
 
-Before you write either kind, load the skills your client lists for designing artifacts, for diagrams and for charts, where it lists any. They are the reference for how a picture should look, for a local page as much as for an artifact; where they and this skill differ, they win. Only their rules about publishing do not apply to a local page.
+Before you write either kind, load the skills your client lists for designing artifacts, for diagrams and for charts, where it lists any. They are the reference for how a picture should look, for a local page as much as for an artifact; where they and this skill differ, they win, except that everything is there all the time, as SKILL.md says. Only their rules about publishing do not apply to a local page.
 
 **1. A Claude artifact, when the tools exist and the picture is not a prototype.**
 

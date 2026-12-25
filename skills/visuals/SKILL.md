@@ -44,8 +44,8 @@ finish(190, 'A scan is read')
 
 **Build, check, look.**
 - `node <this skill's folder>/picture.mjs build <page.html> <file.svg>` makes the file and says what is wrong with the page.
-- `node <this skill's folder>/picture.mjs check <file.svg>` measures every text against its box, and says when a text cannot be seen at some moment of the loop. Fix until it says "Nothing to fix".
-- `node <this skill's folder>/picture.mjs render <file.svg> <folder> [seconds...]` draws it light and dark, and stopped at those seconds. Look at each PNG, whole and at a moment inside each story, where nothing may be missing: the check sees text only, not a box that has gone, a crossing arrow or an uneven gap. Fix what you see.
+- `node <this skill's folder>/picture.mjs check <file.svg>` measures every text against its box, and says when a text cannot be seen, or grows fainter, at some moment of the loop. Fix until it says "Nothing to fix".
+- `node <this skill's folder>/picture.mjs render <file.svg> <folder> [seconds...]` draws it light and dark, and stopped at those seconds. Look at each PNG, whole and at a moment inside each story, where nothing may be missing: the check sees text only, not a box that has gone, a crossing arrow or an uneven gap, and even a text can be wiped, covered or recoloured out of sight without it. Fix what you see.
 
 Draw steps two flows share once. A brainstorm's diagram takes this look, not this file. Draw every box as a `rect`, or the check misses its text. A picture that fails the check is shown to nobody. A document's SVG goes in the repository, and where the repository has a style its page goes beside that, in `docs/pictures/source/`, so that a correction starts from it. A page kept there loads the kit as `kit.js` alone, with no folder, and `build` gives it its own: no path of your machine is committed. PNGs never go in.
 
