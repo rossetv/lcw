@@ -196,7 +196,7 @@
 <rect x="120" y="1034" width="30" height="30" rx="8.4" class="solid-orange"/>
 <g transform="translate(125.4 1039.4) scale(0.8)" class="icon s-white"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
 <text x="160" y="1047" textLength="222.7" class="f-bold c-ink">The Whip calls you, with both sides</text>
-<text x="160" y="1063" textLength="145.4" class="f-small c-quiet">a box in its tab, and a ring</text>
+<text x="160" y="1063" textLength="293.4" class="f-small c-quiet">a box in its tab, a ring, and your phone if you allow it</text>
 <rect x="120" y="1079.5" width="209.3" height="60" rx="10" class="shade"/>
 <rect x="120" y="1078" width="209.3" height="60" rx="10" class="card"/>
 <text x="132" y="1101" textLength="55.8" class="f-label c-orange">The Whip</text>
