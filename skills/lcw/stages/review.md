@@ -30,7 +30,7 @@ Reviewers raise everything they find, and some of it challenges decisions they w
 
 **What waits.** The rest is real and is not dropped, but it does not hold the review: a rare case, a missing test of anything but money, access or what cannot simply be got again, wording, finer polish. No reason needs writing for it. Where a reviewer's "rare" does not convince you, move the concern up, and where its "now" does not, move it down: a report whose every concern was taken for now is a sign that nobody weighed them.
 
-**When a fix brings the next problem**, first make the fix smaller: where its reviewer says that taking out what it added beyond its problem answers it, that is the fix. Guard a fix with a second one only where taking it out would open the first problem again. In one run the fixes of a small feature came to more lines than the feature.
+**When a fix brings the next problem**, first make the fix smaller: where its reviewer says that taking out what it added beyond its problem answers it, that is the fix. Guard what it added with a second fix only where the reviewer says the first problem would come back without it. In one run the fixes of a small feature came to more lines than the feature.
 
 **When it is good enough.** The review ends when you have made the call on every concern of a round, none needs a change now, and your own check finds nothing that does. Then stop: another round would find something to say and make nothing better for the person.
 
