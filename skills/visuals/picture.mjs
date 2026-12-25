@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node picture.mjs build <page.html> <file.svg>            run a page that lays a picture out, in its repository's style if there is one, and save the SVG it leaves in #picture
-// node picture.mjs check <file.svg>...                      measure every text against its box, the picture's edge and the other texts
+// node picture.mjs check <file.svg>...                      measure every text against its box, the picture's edge and the other texts, and see that it is there in full at rest and all through the loop
 // node picture.mjs render <file.svg> <folder> [seconds...]  draw it light and dark, whole and at rest; with seconds, also stopped at each
 // Needs a Chromium-family browser. LCW_BROWSER names one that is installed somewhere else.
 import { execFile, spawnSync } from 'node:child_process'
@@ -50,12 +50,33 @@ const ROOM = { card: 8, small: 4, pictureEdge: 8 }
 // How far a text may pass its box's bottom. What is measured ends where the tail of a g does, give or take a pixel by the font.
 const BELOW = 1
 
+// When a text cannot be seen, in words. `rest` is true when it cannot at rest; each span is [from, to] in seconds of
+// the loop, with `to` null when it lasts to the end.
+function unseen({ rest, spans }) {
+  const whole = spans.length === 1 && spans[0][0] === 0 && spans[0][1] === null
+  if (rest && (whole || !spans.length)) return 'at rest'
+  if (whole) return 'at any moment of its loop'
+  const said = spans.map(([from, to]) => (to === null ? `from ${from} s to the end of its loop` : `from ${from} to ${to} s`)).join(' and ')
+  return rest ? `at rest, nor ${said}` : said
+}
+
 /**
- * What is wrong with the measured texts, one line each. `wider` is the pass drawn with wider letters and no fixed
- * lengths, where a text may come close to its box but must not cross it.
+ * What is wrong with the measured texts, one line each; texts that cannot be seen at the same time share a line.
+ * `wider` is the pass drawn with wider letters and no fixed lengths, where a text may come close to its box but must
+ * not cross it.
  */
 export function faults(measured, { wider = false } = {}) {
-  const out = []
+  const out = [], gone = new Map()
+  for (const t of measured.hidden ?? []) {
+    const when = unseen(t)
+    gone.set(when, [...(gone.get(when) ?? []), `"${t.text}"`])
+  }
+  // First, since only so many lines are printed.
+  for (const [when, said] of gone) {
+    const last = said.length > 3 ? `${said.length - 3} more` : said.length > 1 ? said.at(-1) : null
+    const named = last ? `${said.slice(0, Math.min(3, said.length - 1)).join(', ')} and ${last}` : said[0]
+    out.push(`${named} cannot be seen ${when}`)
+  }
   for (const t of measured.texts) {
     const said = `"${t.text}"`
     if (t.box) {
@@ -71,14 +92,26 @@ export function faults(measured, { wider = false } = {}) {
   return out
 }
 
-// Runs in the page: every text that is shown, with the room it has in the smallest box it starts in.
-const MEASURE = `
+// Runs in the page once it has loaded, since SMIL time cannot be set before: every text, with the room it has in the
+// smallest box it starts in and, where LOOP asks for it, when it cannot be seen. The loop is stepped through in this one
+// page, in steps that no fade of a fifth of a second falls between.
+const MEASURE = String.raw`
+addEventListener('load', () => setTimeout(() => {
 const svg = document.querySelector('svg')
-const shown = (el) => { for (let e = el; e && e !== document; e = e.parentNode) { const s = getComputedStyle(e); if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return false } return true }
+svg.pauseAnimations()
+svg.setCurrentTime(0)
+// How much of its ink an element has: 1 in full, 0 none. Opacities multiply down the tree.
+const ink = (el) => {
+  const own = getComputedStyle(el)
+  let left = own.visibility === 'visible' ? +own.fillOpacity : 0
+  for (let e = el; e && e !== document; e = e.parentNode) { const s = getComputedStyle(e); left *= s.display === 'none' ? 0 : +s.opacity }
+  return left
+}
 const round = (n) => Math.round(n * 10) / 10
 const page = svg.getBoundingClientRect()
 const boxes = [...svg.querySelectorAll('rect')].map((r) => r.getBoundingClientRect()).filter((r) => r.width < page.width - 2 || r.height < page.height - 2)
-const texts = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim()).map((t) => ({ t, b: t.getBoundingClientRect(), shown: shown(t) })).filter(({ b }) => b.width > 0)
+const all = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim() && !t.closest('defs,symbol,clipPath,mask,marker,pattern'))
+const texts = all.map((t) => ({ t, b: t.getBoundingClientRect(), shown: ink(t) > 0 })).filter(({ b }) => b.width > 0)
 const out = { texts: [], overlaps: [] }
 for (const { t, b } of texts) {
   const x = b.left + Math.min(b.width, 4), y = b.top + b.height / 2
@@ -94,7 +127,59 @@ for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++
   if (!texts[i].shown || !texts[j].shown) continue
   if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 3) out.overlaps.push([texts[i].t.textContent.trim().slice(0, 32), texts[j].t.textContent.trim().slice(0, 32)])
 }
+if (LOOP) {
+  // A text's words may sit in parts of it that are styled on their own.
+  const parts = all.map((t) => [t, ...t.querySelectorAll('tspan,textPath,a')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())))
+  const faded = () => parts.map((p) => p.some((e) => ink(e) < 0.99))
+  const atRest = faded()
+  document.getElementById('rest').remove()
+  const css = document.getAnimations()
+  const smil = [...svg.querySelectorAll('animate,set,animateTransform,animateMotion')]
+  const clock = (v) => { const m = /^\s*([+-]?[\d.]+)\s*(ms|s|min|h)?\s*$/.exec(v || ''); return m ? m[1] * ({ ms: 0.001, min: 60, h: 3600 }[m[2]] || 1) : null }
+  // How long after its start a SMIL animation still changes something: one with no end of its own is looked at for a second.
+  const lengthOf = (a, start) => {
+    const dur = clock(a.getAttribute('dur')), end = clock(a.getAttribute('end'))
+    if (dur !== null) return dur * (+a.getAttribute('repeatCount') || 1)
+    return end !== null ? end - start + 0.1 : 1
+  }
+  // When it starts, which may be said by another's start or end, or null when only an event starts it.
+  const startOf = (a, seen = []) => {
+    for (const value of (a.getAttribute('begin') || '0').split(';')) {
+      if (clock(value) !== null) return clock(value)
+      const m = /^\s*(.+)\.(begin|end)\s*(?:([+-])(.*))?$/.exec(value)
+      const other = m && document.getElementById(m[1])
+      if (!other || seen.includes(other)) continue
+      const from = startOf(other, [...seen, a])
+      if (from !== null) return from + (m[2] === 'end' ? lengthOf(other, from) : 0) + (m[3] ? clock(m[4]) * (m[3] === '-' ? -1 : 1) : 0)
+    }
+    return null
+  }
+  const loop = Math.max(0,
+    ...css.map((a) => {
+      const { delay, duration, iterations } = a.effect.getComputedTiming()
+      return (Math.max(0, delay) + duration * Math.min(iterations, a.effect.getTiming().direction.startsWith('alternate') ? 2 : 1)) / 1000
+    }),
+    ...smil.map((a) => { const from = startOf(a); return from === null ? 0 : from + lengthOf(a, from) }))
+  // A tenth of a second, but never more than a thousand steps, or a picture with a very long loop would hang the browser.
+  const step = Math.max(0.1, loop / 1000)
+  const spans = all.map(() => [])
+  for (const a of css) a.pause()
+  for (let k = 0, last = !loop; !last; k++) {
+    last = k * step > loop - step / 2
+    // Just short of the end, where a repeating animation would be back at its start.
+    const now = last ? loop - 0.001 : k * step
+    for (const a of css) a.currentTime = now * 1000
+    svg.setCurrentTime(now)
+    faded().forEach((is, i) => {
+      const open = spans[i].at(-1)?.[1] === null
+      if (is && !open) spans[i].push([round(now), null])
+      if (!is && open) spans[i].at(-1)[1] = round(now)
+    })
+  }
+  out.hidden = all.map((t, i) => ({ text: t.textContent.trim().slice(0, 48), rest: atRest[i], spans: spans[i] })).filter((t) => t.rest || t.spans.length)
+}
 const pre = document.createElement('pre'); pre.id = 'measured'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre)
+}))
 `
 
 const LONGEST_LOOP = 10
@@ -254,10 +339,9 @@ async function build(browser, page, file) {
 }
 
 async function measure(browser, file, svg, wider) {
-  // At rest, so that what an animation hides or moves does not change the answer.
-  let drawn = styled(svg, '*{animation:none!important}')
-  if (wider) drawn = styled(drawn.replace(/ textLength="[^"]*"/g, ''), 'text{font-family:Verdana,"DejaVu Sans",sans-serif!important}')
-  const html = `<!doctype html><meta charset="utf-8"><body style="margin:0">${drawn}<script>${MEASURE}</script>`
+  const drawn = wider ? styled(svg.replace(/ textLength="[^"]*"/g, ''), 'text{font-family:Verdana,"DejaVu Sans",sans-serif!important}') : svg
+  // Measured at rest, so that what an animation hides or moves does not change the answer. The loop is played after, once.
+  const html = `<!doctype html><meta charset="utf-8"><body style="margin:0"><style id="rest">*{animation:none!important}</style>${drawn}<script>const LOOP = ${!wider}\n${MEASURE}</script>`
   const dom = await inTemp('measure.html', html, (page) => dump(browser, pathToFileURL(page).href, `measuring ${file}`))
   const found = dom.match(/<pre id="measured">([\s\S]*?)<\/pre>/)
   if (!found) throw new Error(`the browser did not measure ${file}`)
@@ -280,6 +364,7 @@ async function check(browser, files) {
     console.log(`${path.basename(file)}: ${asDrawn.texts.length} texts measured, ${inBoxes} of them in a box. ${found.length ? `${found.length} to fix:` : 'Nothing to fix.'}`)
     for (const line of found.slice(0, 20)) console.log(`  ${line}`)
     if (found.length > 20) console.log(`  and ${found.length - 20} more`)
+    if (asDrawn.hidden?.length) console.log('  Everything a reader reads is there the whole time, in full ink: let the motion add a mark instead, as a ring, a dot or a line drawn over an arrow.')
     sayLoop(svg)
     bad += found.length
   }
