@@ -327,6 +327,19 @@ const until = async (fn) => {
   return fn()
 }
 
+test('the runner asked for a refresh that is due runs the command once in a window, however many ask', async () => {
+  const count = `${tmp('spend-due')}/count`
+  const home = homeWith(`echo x >> '${count}'; echo 1240`)
+  const due = (at) => spawnSync(process.execPath, [RUNNER, '--due'], { env: { ...process.env, LCW_HOME: home, LCW_NOW: String(at) } })
+  due(T0)
+  due(T0 + 1000)
+  assert.ok(await until(() => readReading(home)?.at === T0), 'the first asked for is saved')
+  due(T0 + 2000)
+  due(T0 + 60000)
+  assert.ok(await until(() => readReading(home)?.at === T0 + 60000), 'the next window runs it again')
+  assert.equal(fs.readFileSync(count, 'utf8'), 'x\nx\n')
+})
+
 /** Starts `argv`, waits for the command below it to have its shell, a child and a grandchild up, signals it, and returns what is left. */
 async function interrupt(argv, env, signal, pidFile) {
   const proc = spawn(process.execPath, argv, { env: { ...process.env, ...env }, stdio: 'ignore' })
