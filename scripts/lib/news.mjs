@@ -369,7 +369,7 @@ export function newest(goal, most, room = Infinity, lines) {
   let at = from.length
   while (at && rows.length < most) {
     const l = from[at - 1]
-    const row = `  ${l.n}. ${saidAt(l)}, ${writer(l)}${l.struck ? ' (struck)' : ''}: "${words(goal, l)}"${mark(l)}`
+    const row = `  ${l.n}. ${saidAt(l)}, ${byline(l)}${l.struck ? ' (struck)' : ''}: "${words(goal, l)}"${mark(l)}`
     if (row.length >= room) break
     room -= row.length + 1
     rows.unshift(row)
@@ -380,7 +380,9 @@ export function newest(goal, most, room = Infinity, lines) {
   return { rows, older }
 }
 
-const binds = (l) => cut(l.holds, 60)
+// whom a line binds while it holds, wherever it is printed to a session; a struck one binds nobody
+const binds = (l) => (l.holds && !l.struck ? `binds ${cut(l.holds, 60)}` : '')
+const byline = (l) => [writer(l), binds(l)].filter(Boolean).join(', ')
 
 /**
  * The block of the decisions that go on holding, `holding` newest first, in `room` characters, those it has no room for
@@ -394,7 +396,7 @@ export function inView(goal, holding, most = Infinity, room = most) {
   const size = (more, k) => [HOLDING_HEAD, ...more, ...counted(k)].join('\n').length
   if (size([], holding.length) > room) return { rows, shown }
   for (const l of holding) {
-    const row = `  ${l.n}. binds ${binds(l)}: "${words(goal, l)}"${mark(l)}`
+    const row = `  ${l.n}. ${binds(l)}: "${words(goal, l)}"${mark(l)}`
     if (size([...rows, row], holding.length - shown.length - 1) > Math.min(most, room)) continue
     rows.push(row)
     shown.push(l)
@@ -446,7 +448,7 @@ function catchUp(goal, me, sessions, now, room, { chatterFile, decisions }) {
 }
 
 /** A chatter line as a member at work is told it. */
-const chatterLine = (goal, l) => `[${titled(goal)}] ${saidAt(l)}, ${writer(l)}${l.holds ? `, binds ${binds(l)}` : ''}: "${words(goal, l)}"${mark(l)}`
+const chatterLine = (goal, l) => `[${titled(goal)}] ${saidAt(l)}, ${byline(l)}: "${words(goal, l)}"${mark(l)}`
 
 // members are kept in the order they joined
 const joinedAfter = (goal, who) => goal.members.slice(goal.members.findIndex((m) => m.who.id === who.id) + 1)

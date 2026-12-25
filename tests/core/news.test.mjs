@@ -1349,3 +1349,12 @@ test('the decisions take at most a third of the room, newest first, and those le
   assert.equal(Number(/(\d+) more/.exec(block.at(-1))[1]), 20 - shown.length)
   assert.match(after, /fact-21/, 'the newest lines have the rest of the room')
 })
+
+test('a decision with no room in the block still says whom it binds among the newest lines', async () => {
+  const { m, repo, who, decide } = deciding()
+  decide(`the receipt keeps the old layout ${'and every detail of it '.repeat(35)}`, 'name-b')
+  say('one-goal', who('a'), 'the parser is taken')
+  const given = await compacted(m, repo)
+  assert.match(given, /\n {2}1 more: lcw goal show one-goal --holding\n/)
+  assert.match(given, /\n {2}1\. [\d :-]+, name-a, binds name-b: "the receipt keeps/)
+})
