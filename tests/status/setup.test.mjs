@@ -231,6 +231,34 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     assert.equal(fs.readdirSync(home + '/backup').length, 2)
   })
 
+  test('a new backup leaves the newest five copies of the settings, and everything else in the folder', async () => {
+    const home = tmp('home'), settings = tmp('s') + '/settings.json', dir = home + '/backup'
+    const copy = (year) => `settings-${year}-01-01T00-00-00-000Z.json`
+    const others = ['memory-notes-2001-01-01T00-00-00-000Z', 'team', 'settings-mine.json', copy(2000) + '.bak']
+    // a folder under a copy's name cannot be removed as a file is
+    const stuck = copy(2001)
+    for (const d of [others[0], others[1], stuck]) fs.mkdirSync(`${dir}/${d}`, { recursive: true })
+    for (const f of [others[2], others[3], ...[2002, 2003, 2004, 2005, 2006, 2007].map(copy)]) fs.writeFileSync(`${dir}/${f}`, f)
+    fs.writeFileSync(settings, JSON.stringify({ theme: 'dark' }))
+
+    const r = await setup(home, settings, 'statusline')
+    assert.equal(r.code, 0, r.err)
+    const made = r.out.match(/settings-[\dTZ-]+\.json/)[0]
+    assert.deepEqual(fs.readdirSync(dir).sort(), [...others, stuck, ...[2004, 2005, 2006, 2007].map(copy), made].sort())
+    assert.deepEqual(read(settings).statusLine, lcwLine(home))
+  })
+
+  test('the backup just made stays when the older copies are dated after it', async () => {
+    const home = tmp('home'), settings = tmp('s') + '/settings.json', dir = home + '/backup'
+    fs.mkdirSync(dir)
+    for (const year of [9001, 9002, 9003, 9004, 9005]) fs.writeFileSync(`${dir}/settings-${year}-01-01T00-00-00-000Z.json`, '{}')
+    fs.writeFileSync(settings, JSON.stringify({ theme: 'dark' }))
+    const r = await setup(home, settings, 'statusline')
+    const made = r.out.match(/settings-[\dTZ-]+\.json/)[0]
+    assert.deepEqual(read(`${dir}/${made}`), { theme: 'dark' })
+    assert.equal(fs.readdirSync(dir).length, 5)
+  })
+
   test('auto turns attribution off keeping the rest of it, saves the original once, tells once, and puts it back off when turned on again', async () => {
     const home = tmp('home'), settings = tmp('s') + '/settings.json'
     const original = { commit: 'Co-Authored-By: x', sessionUrl: false }

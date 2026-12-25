@@ -68,13 +68,19 @@ function save(settings) {
   if (fs.existsSync(settingsPath)) {
     const dir = `${lcw}/backup`
     fs.mkdirSync(dir, { recursive: true })
-    const newest = fs.readdirSync(dir).filter((f) => f.startsWith('settings-')).sort().pop()
+    // only the names given below: the folder holds other things, and the dates in these sort by age
+    const copies = fs.readdirSync(dir).filter((f) => /^settings-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d-\d{3}Z\.json$/.test(f)).sort()
+    const newest = copies.at(-1)
     // a backup the same as the newest one is not written again: something that keeps changing a setting back would add one a session
     if (newest && fs.readFileSync(`${dir}/${newest}`, 'utf8') === fs.readFileSync(settingsPath, 'utf8')) backup = `${dir}/${newest}`
     else {
       backup = `${dir}/settings-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
       fs.copyFileSync(settingsPath, backup)
       out(`backup: ${backup}`)
+      // a secret once in the settings must not stay in a copy for good: the one just made and the four newest others stay
+      for (const old of copies.filter((f) => `${dir}/${f}` !== backup).slice(0, -4)) {
+        try { fs.rmSync(`${dir}/${old}`) } catch {}
+      }
     }
   }
   put(JSON.stringify(settings, null, 2) + '\n')
