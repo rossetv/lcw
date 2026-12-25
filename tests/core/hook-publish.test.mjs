@@ -47,7 +47,8 @@ const tasks = [{ id: 'T1', status: 'done' }, { id: 'T2', status: 'todo' }]
 const build = (stage, more = {}) => ({ shape: 'build', stage, begun: true, tasks, requirements: [{ id: 'R1', status: 'todo' }], ...more })
 const marked = (command, why = 'the person asked for this typo fix elsewhere') => `${command} # lcw-bypass: false positive: ${why}. ${SENTENCE}`
 
-const EVERY = ['git push', 'git push origin x', 'gh pr create --draft', 'gh pr merge 12 --squash', 'gh release create v1', 'gh workflow run deploy.yml']
+const EVERY = ['git push', 'git push origin x', 'gh pr create --draft', 'gh pr merge 12 --squash', 'gh release create v1', 'gh workflow run deploy.yml',
+  'gh repo create acme/new --source=. --push', 'npm publish', 'cargo publish']
 
 test('a Build is held in every stage before Ship, in Ship when something was forced, and back in Review', async () => {
   for (const state of [...['Spec', 'Plan', 'Build', 'Review'].map((s) => build(s)), build('Ship', { forced: ['Ship'] }),
@@ -81,7 +82,8 @@ test('a forced verdict keeps a Build in Ship held until it is recorded again', a
 
 test('commands that only mention publishing pass', async () => {
   const t = run(build('Build'))
-  for (const command of ['grep -rn "git push" .', 'git commit -m "feat: gh pr merge"', 'echo release', 'git push --dry-run', 'gh pr view 3', 'lcw merge 1', 'git status']) await t.passes(command)
+  for (const command of ['grep -rn "git push" .', 'git commit -m "feat: gh pr merge"', 'echo release', 'git push --dry-run', 'gh pr view 3', 'lcw merge 1', 'git status',
+    'gh repo create acme/new --source=.', 'npm publish --dry-run', 'npm run publish-docs', 'npm view x', 'git commit -m "docs: how to publish"']) await t.passes(command)
 })
 
 test('the refusal gives the facts, the capitals where main or a deploy is at stake, the next command and the bypass', async () => {
@@ -155,6 +157,41 @@ test('the sweep\'s branch is free only while it holds no wave short of its Revie
   await sweep(wave()).refused('gh pr create --head lcw/tidy')
   await sweep(wave(passed)).passes('git push origin lcw/tidy')
   await sweep(wave({ base: git(sweepRepo, 'rev-parse', 'HEAD') })).passes('git push origin lcw/tidy')
+})
+
+test('a sweep refuses a publish that follows, on the same line, what may change what it publishes', async () => {
+  const t = sweep(wave(passed))
+  for (const command of ['git switch lcw/tidy-w2 && git push', 'git merge other && git push origin lcw/tidy-w1',
+    'git switch lcw/tidy && git merge other && git push origin lcw/tidy', 'git checkout other && gh pr create --fill', 'git reset --hard other && git push']) {
+    const said = await t.refused(command)
+    assert.match(said, /^LCW: refused, because this line runs `git \w+` before .*as a command of its own/, command)
+    assert.doesNotMatch(said, /^Next: .*`lcw /m, command)
+  }
+  for (const command of ['git fetch && git push', 'git status && git push', 'git add fix.txt && git commit -m x && git push',
+    'git branch --show-current && git push', 'git checkout -- fix.txt && git push', 'git push && git switch lcw/tidy']) await t.passes(command)
+  // the merge of the current branch's pull request is read from the same repository
+  const shipped = sweep(wave({ ...passed, status: 'shipped', pr: 7 }))
+  await shipped.refused('git switch other && gh pr merge')
+  await shipped.passes('git switch other && gh pr merge 7')
+})
+
+test('a repository made and pushed in one command is never one of a sweep\'s own', async () => {
+  const t = sweep(wave({ ...passed, status: 'shipped' }))
+  assert.match(await t.refused('gh repo create acme/new --source=. --push'), /YOU ARE NOT ALLOWED/)
+})
+
+test('a package is published after a wave has shipped, and from the default or the sweep\'s branch', async () => {
+  const shipped = sweep(wave({ ...passed, status: 'shipped' }), wave({ n: 2, branch: 'lcw/tidy-w2' }))
+  const own = `${tmp('own')}/tree`
+  git(sweepRepo, 'worktree', 'add', '-q', own, 'lcw/tidy')
+  try {
+    await shipped.passes('npm publish', { cwd: own })
+    await sweep(wave(passed)).refused('npm publish', { cwd: own })
+  } finally {
+    git(sweepRepo, 'worktree', 'remove', '--force', own)
+  }
+  // the repository itself has wave 1's branch checked out
+  for (const cwd of [sweepRepo, detached(), plainRepo]) await shipped.refused('npm publish', { cwd })
 })
 
 test('a sweep refuses what is not one of its own branches in its own repository', async () => {
@@ -333,8 +370,8 @@ test('the shell file starts Node only for a command that may publish, and says s
   fs.mkdirSync(`${plugin}/scripts`)
   fs.copyFileSync(path.join(root, 'scripts/hook-publish.sh'), `${plugin}/scripts/hook-publish.sh`)
   fs.writeFileSync(`${plugin}/scripts/hook-publish.mjs`, 'import "./gone.mjs"\n')
-  for (const command of ['ls -la', 'gh issue list', 'git status']) wiring(shell(t, command, { plugin }), 0)
-  for (const command of ['git push', 'gh pr create', 'gh release create v1', 'gh workflow run x', 'lcw stage Ship --bypass x']) {
+  for (const command of ['ls -la', 'gh issue list', 'git status', 'npm view x']) wiring(shell(t, command, { plugin }), 0)
+  for (const command of ['git push', 'gh pr create', 'gh release create v1', 'gh workflow run x', 'npm publish', 'lcw stage Ship --bypass x']) {
     const r = shell(t, command, { plugin })
     assert.equal(r.status, 0, command)
     assert.match(JSON.parse(r.stdout).hookSpecificOutput.additionalContext, /If this session drives an LCW run/, command)

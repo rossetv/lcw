@@ -3,7 +3,7 @@
 in=$(cat)
 c=${in#*'"command":'}
 case $c in
-  *push* | *release* | *workflow* | *--bypass*) ;;
+  *push* | *release* | *workflow* | *publish* | *--bypass*) ;;
   *gh*) case $c in *pr*) ;; *) exit 0 ;; esac ;;
   *) exit 0 ;;
 esac

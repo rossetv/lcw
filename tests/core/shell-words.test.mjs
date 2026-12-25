@@ -3,9 +3,10 @@ import assert from 'node:assert/strict'
 import { readCommands, actsIn, bypassed } from '../../scripts/lib/shell-words.mjs'
 
 // an act as one line: what it is, then each thing it names
-const said = ({ act, dir, remote, refs, all, tags, delete: deletes, head, ref, repo }) => [act,
+const said = ({ act, dir, remote, refs, all, tags, delete: deletes, head, ref, repo, packaged, after }) => [packaged ? 'publish' : act,
   dir === undefined ? 'dir=?' : dir && `dir=${dir}`,remote && `remote=${remote}`, ...(refs ?? []).map((r) => `${r.from ?? ''}>${r.to}`),
-  all && 'all', tags && 'tags', deletes && 'delete', head && `head=${head}`, ref && `ref=${ref}`, repo && `repo=${repo}`]
+  all && 'all', tags && 'tags', deletes && 'delete', head && `head=${head}`, ref && `ref=${ref}`, repo && `repo=${repo}`,
+  after && `after=${after}`]
   .filter(Boolean).join(' ')
 
 const CASES = [
@@ -75,6 +76,56 @@ const CASES = [
   ['gh workflow run -r lcw/x deploy.yml', 'release ref=lcw/x'],
   ['gh release create v1 --target main --notes "--target other"', 'release ref=main'],
   ['git push && gh pr create', 'push', 'pr'],
+  // a new repository's first push
+  ['gh repo create acme/new --private --source=. --push', 'push dir=. all'],
+  ['gh repo new x -s /w -r up --push', 'push dir=/w all'],
+  ['gh repo create x --source . --push=false'],
+  ['gh repo create x --public -d "--push"'],
+  ['gh repo create x --clone'],
+  // packages
+  ['npm publish', 'publish'],
+  ['npm --registry https://r.example publish --access public', 'publish'],
+  ['pnpm -r --filter a publish', 'publish'],
+  ['cd /w && pnpm -C pkg publish', 'publish dir=/w/pkg'],
+  ['yarn publish --new-version 1.0.0', 'publish'],
+  ['yarn npm publish', 'publish'],
+  ['yarn workspace a npm publish', 'publish'],
+  ['yarn workspaces foreach -A npm publish', 'publish'],
+  ['cargo +nightly publish -p a', 'publish'],
+  ['npm publish --dry-run'],
+  ['cargo publish -n'],
+  ['npm publish --help'],
+  ['npm run publish-docs'],
+  ['npm run publish'],
+  ['npm view publish'],
+  ['npm install publish'],
+  ['echo "npm publish"'],
+  // what can change a branch, or the one checked out, before a later publish
+  ['git switch x && git push', 'push after=git switch'],
+  ['git -C /w merge x; gh pr create', 'pr after=git merge'],
+  ['git pull --rebase && git push', 'push after=git pull'],
+  ['git rebase main && git push', 'push after=git rebase'],
+  ['git cherry-pick a1 && git push', 'push after=git cherry-pick'],
+  ['git reset --hard other && git push', 'push after=git reset'],
+  ['git checkout other && git push', 'push after=git checkout'],
+  ['git checkout other -- && git push', 'push after=git checkout'],
+  ['git branch -f mine other && git push', 'push after=git branch'],
+  ['git branch -D mine && git push', 'push after=git branch'],
+  ['git am x.patch && git push', 'push after=git am'],
+  ['git update-ref refs/heads/mine other && git push', 'push after=git update-ref'],
+  ['git symbolic-ref HEAD refs/heads/other && git push', 'push after=git symbolic-ref'],
+  ['git fetch . other:mine && git push', 'push after=git fetch'],
+  ['gh pr checkout 3 && git push', 'push after=gh pr checkout'],
+  ['bash -c "git switch x" && npm publish', 'publish after=git switch'],
+  ['git switch x && gh pr merge', 'merge after=git switch'],
+  ['git push && git switch x', 'push'],
+  ['git fetch origin && git push', 'push'],
+  ['git fetch git@github.com:acme/x.git main && git push', 'push'],
+  ['git status && git add a && git commit -m "git switch" && git push', 'push'],
+  ['git branch --show-current && git branch -a -vv && git branch new && git push', 'push'],
+  ['git checkout -- a.txt && git reset -q -- b.txt && git push', 'push'],
+  ['git symbolic-ref --short HEAD && git push', 'push'],
+  ['git stash && git push', 'push'],
   // text that cannot be split
   ['git push; echo "open', 'push'],
   ['git push; echo $(', 'push'],

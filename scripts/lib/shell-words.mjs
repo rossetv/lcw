@@ -218,14 +218,20 @@ function parsed(words, withValue) {
 const GIT_WITH_VALUE = ['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env']
 const PUSH_WITH_VALUE = ['-o', '--push-option', '--repo', '--receive-pack', '--exec']
 
-function gitAct(words, from) {
+/** git's own command, after the options that precede it, and the folder it runs in. */
+function gitVerb(words, from) {
   let [i, dir] = [1, from]
   for (; words[i]?.startsWith('-'); i++) {
     if (words[i] === '-C' && words[i + 1] !== undefined) dir = moved(dir, words[i + 1])
     if (GIT_WITH_VALUE.includes(words[i])) i++
   }
-  if (words[i] !== 'push') return null
-  const push = parsed(words.slice(i + 1), PUSH_WITH_VALUE)
+  return { verb: words[i], args: words.slice(i + 1), dir }
+}
+
+function gitAct(words, from) {
+  const { verb, args, dir } = gitVerb(words, from)
+  if (verb !== 'push') return null
+  const push = parsed(args, PUSH_WITH_VALUE)
   if (push.has('-n', '--dry-run', '-h', '--help')) return null
   const [remote = push.of('--repo'), ...specs] = push.rest
   let all = push.has('--all', '--branches', '--mirror')
@@ -261,13 +267,22 @@ const RELEASE_WITH_VALUE = {
   workflow: ['-r', '--ref', '-f', '--raw-field', '-F', '--field'],
 }
 const GH_REPO = ['-R', '--repo']
+const NEW_REPO_WITH_VALUE = ['-d', '--description', '-g', '--gitignore', '-h', '--homepage', '-l', '--license', '-r', '--remote',
+  '-s', '--source', '-t', '--team', '-p', '--template']
 
 function ghAct(words, from) {
   const [group, verb] = parsed(words.slice(1), [...GH_REPO, '--hostname']).rest
   const action = verb === 'new' ? 'create' : verb
-  const withValue = group === 'pr' ? GH_WITH_VALUE[action] ?? [] : RELEASE_WITH_VALUE[group] ?? []
+  const withValue = group === 'pr' ? GH_WITH_VALUE[action] ?? []
+    : group === 'repo' ? NEW_REPO_WITH_VALUE : RELEASE_WITH_VALUE[group] ?? []
   const gh = parsed(words.slice(1), [...GH_REPO, '--hostname', ...withValue])
   if (gh.has('--help')) return null
+  // a new repository's first push goes to its default branch
+  if (group === 'repo' && action === 'create') {
+    if (!gh.has('--push') || gh.of('--push') === 'false') return null
+    const source = gh.of('-s', '--source')
+    return { act: 'push', dir: source ? moved(from, source) : from, remote: null, refs: [], all: true, tags: false, delete: false }
+  }
   const at = { dir: from, repo: gh.of(...GH_REPO) }
   if (group === 'pr' && action === 'create') return { act: 'pr', ...at, head: gh.of('-H', '--head') }
   if (group === 'pr' && action === 'merge') return gh.has('--disable-auto') ? null : { act: 'merge', ...at, ref: gh.rest[2] ?? null }
@@ -277,12 +292,64 @@ function ghAct(words, from) {
   return released ? { act: 'release', ...at, ref: group === 'workflow' ? gh.of('-r', '--ref') : gh.of('--target') } : null
 }
 
-/** What the commands publish, in their order. */
+// the options each takes a value for, where it may come before `publish`
+const PACKAGE_WITH_VALUE = {
+  npm: ['-w', '--workspace', '--prefix', '--registry', '--userconfig', '--cache', '--loglevel', '--otp', '--tag', '--access'],
+  pnpm: ['-C', '--dir', '-F', '--filter', '--registry', '--loglevel', '--otp', '--tag', '--access'],
+  yarn: ['--cwd', '--registry', '--otp', '--tag', '--access'],
+  cargo: ['-C', '-Z', '--config', '--color'],
+}
+const PACKAGE_FOLDER = { pnpm: ['-C', '--dir'], yarn: ['--cwd'], cargo: ['-C'] }
+
+/** A package sent to its registry, which is a release of the folder it is run in. */
+function packageAct(program, words, from) {
+  const line = parsed(words.slice(1), PACKAGE_WITH_VALUE[program])
+  let verbs = line.rest
+  if (program === 'cargo' && verbs[0]?.startsWith('+')) verbs = verbs.slice(1)
+  if (program === 'yarn') {
+    if (verbs[0] === 'workspace' || verbs[0] === 'workspaces') verbs = verbs.slice(2)
+    if (verbs[0] === 'npm') verbs = verbs.slice(1)
+  }
+  if (verbs[0] !== 'publish' || line.has('-h', '--help') || (program === 'cargo' && line.has('-n'))) return null
+  if (line.has('--dry-run') && line.of('--dry-run') !== 'false') return null
+  const to = line.of(...PACKAGE_FOLDER[program] ?? [])
+  return { act: 'release', dir: to ? moved(from, to) : from, ref: null, packaged: true }
+}
+
+// git commands that can change what a branch holds, or which one is checked out
+const MOVES = ['switch', 'checkout', 'merge', 'pull', 'rebase', 'cherry-pick', 'reset', 'branch', 'am', 'update-ref', 'symbolic-ref', 'fetch']
+const BRANCH_CHANGES = ['-f', '--force', '-d', '-D', '--delete', '-m', '-M', '--move', '-c', '-C', '--copy', '-u', '--set-upstream-to', '--unset-upstream']
+
+/** The command's name where it may change what a later publish on the same line sends, or null. */
+function moves(words) {
+  const program = posixName(words[0])
+  if (program === 'gh') {
+    const [group, verb] = parsed(words.slice(1), GH_REPO).rest
+    return group === 'pr' && verb === 'checkout' ? 'gh pr checkout' : null
+  }
+  if (program !== 'git') return null
+  const { verb, args } = gitVerb(words, null)
+  if (!MOVES.includes(verb)) return null
+  const paths = args.indexOf('--')
+  // with paths after `--`, only files change
+  if ((verb === 'checkout' || verb === 'reset') && paths >= 0 && paths < args.length - 1) return null
+  if (verb === 'branch' && !parsed(args, []).has(...BRANCH_CHANGES)) return null
+  if (verb === 'symbolic-ref' && parsed(args, ['-m']).rest.length < 2) return null
+  // a fetch writes a local branch only where a refspec after the remote names one
+  if (verb === 'fetch' && !parsed(args, ['--depth', '-j', '--jobs', '-o']).rest.slice(1).some((spec) => spec.includes(':'))) return null
+  return `git ${verb}`
+}
+
+/** What the commands publish, in their order, each with the command before it that `moves` names, as `after`. */
 export function actsIn(commands) {
+  let after = null
   return commands.flatMap(({ words, dir }) => {
     const program = posixName(words[0])
-    const act = program === 'git' ? gitAct(words, dir) : program === 'gh' ? ghAct(words, dir) : null
-    return act ? [act] : []
+    const act = program === 'git' ? gitAct(words, dir) : program === 'gh' ? ghAct(words, dir)
+      : Object.hasOwn(PACKAGE_WITH_VALUE, program) ? packageAct(program, words, dir) : null
+    const found = act ? [after ? { ...act, after } : act] : []
+    after ??= moves(words)
+    return found
   })
 }
 

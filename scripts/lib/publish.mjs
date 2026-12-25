@@ -103,6 +103,8 @@ function sweepRefuses(act, state) {
     }
     return { cannot, wave: named[0] }
   }
+  // the repository is read as it stands before the line runs; a merge that names its pull request does not depend on it
+  if (act.after && !(act.act === 'merge' && act.ref) && (act.act !== 'release' || act.packaged)) return { after: act.after }
   if (act.act === 'push') {
     if (!act.folder) return no([], 'path')
     if (!sameRepo(act.folder, state)) return no()
@@ -116,7 +118,10 @@ function sweepRefuses(act, state) {
     if (!namesOrigin(act.repo, state)) return no()
   } else if (!act.folder) return no([], 'path')
   else if (!sameRepo(act.folder, state)) return no()
-  if (act.act === 'release') return releaseFree(act, state) ? null : no()
+  if (act.act === 'release') {
+    // a package goes out from what is checked out, and a detached head is no branch a release may leave from
+    return releaseFree(act.packaged ? { ref: currentBranch(act.folder) ?? '' } : act, state) ? null : no()
+  }
   if (act.act === 'pr') {
     let head = act.head
     if (!head) {
@@ -164,6 +169,7 @@ function stillHeld(state) {
   ])
 }
 
+const WHAT = { push: 'the push', pr: 'the pull request', merge: 'the merge', release: 'the publish' }
 const SPELL = { path: 'The command does not tell which folder it acts in: write the path out.', branch: 'The command does not tell which branch it acts on: write the branch out.' }
 
 /** The words of a refusal of the acts `judge` gave. */
@@ -172,8 +178,12 @@ export function refusal(state, refused, { agent = false } = {}) {
   const sweep = state.shape === 'sweep'
   const past = stillHeld(state)
   const carrying = refused.find((r) => r.held)
+  const chained = refused.find((r) => r.after)
+  const other = refused.find((r) => !r.after)
   return [
-    `LCW: refused. ${factsOf(state)}`,
+    ...(chained
+      ? [`LCW: refused, because this line runs \`${chained.after}\` before ${WHAT[chained.act]}: run ${WHAT[chained.act]} as a command of its own, after the rest. The line is checked before it runs, so what would then be published cannot be told. Run alone, it is judged on that, with no bypass needed to split the line.`, factsOf(state)]
+      : [`LCW: refused. ${factsOf(state)}`]),
     ...(past.length ? [`Still held, since ${past.join('; ')}.`] : []),
     ...(refused.some((r) => r.capitals) ? [CAPITALS] : []),
     ...(refused.some((r) => r.act === 'push' || r.act === 'pr')
@@ -183,7 +193,7 @@ export function refusal(state, refused, { agent = false } = {}) {
     ...[...new Set(refused.map((r) => r.cannot).filter(Boolean))].map((what) => SPELL[what]),
     carrying
       ? `Next: get wave ${carrying.held.n} through its Review first: ${nextStep(state, carrying.held)}. One that changes nothing of its own is closed with \`lcw wave shipped --wave ${carrying.held.n}\` instead.`
-      : `Next: ${nextStep(state, first.wave)}.`,
+      : other ? `Next: ${nextStep(state, other.wave)}.` : 'Next: run what comes before first, then the rest as a command of its own.',
     'Another route (a script, ssh, an API) is the same breach. The person\'s leave to merge, urgency, a small or ready piece, or a piece with its own reviewers is no reason: tell the person.',
     ...(agent
       ? ['An agent cannot bypass this: report it to your orchestrator.']

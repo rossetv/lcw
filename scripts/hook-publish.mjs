@@ -13,7 +13,7 @@ import { reasonIn, bypassLine, failedLine } from './lib/bypass.mjs'
 function mentions(raw) {
   const from = raw.indexOf('"command":')
   const text = from < 0 ? raw : raw.slice(from)
-  return /push|release|workflow|--bypass/.test(text) || (text.includes('gh') && text.includes('pr'))
+  return /push|release|workflow|publish|--bypass/.test(text) || (text.includes('gh') && text.includes('pr'))
 }
 
 const context = (text) => JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: text } })
