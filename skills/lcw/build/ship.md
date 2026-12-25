@@ -1,0 +1,43 @@
+# Ship, in a Build
+
+What a Build adds to `stages/ship.md`.
+
+## The pull request
+
+1. `lcw set health="Opening the draft pull request."`, or `"Leaving the branch for your review."` with no GitHub remote.
+2. Wait until the ledger says "docs: checked" or "docs: none needed": the pages' worker commits in the same worktree, and its commit goes out with this push.
+3. Where the product runs for the person, tell them how many of the main things they asked for were used for real, of how many, and which were not tried live. One that never was is used now, as your own check in `stages/review.md` says.
+4. Write the text from brainstorm.md, spec.md and the ledger. Check also names, a line each, what left.md marks "still open". What you would add beyond what was agreed is offered in the conversation. Where left.md holds anything still to fix, add under Scope `<n> rare cases the review found are fixed in a follow-up.`, and name one in Check only where the person might not want to merge before it is fixed.
+5. Open it. `decisionsToCheck` counts the lines in Check that are choices made during the run.
+
+```
+git -C <worktree> push -u origin lcw/<name>
+gh pr create --draft --head lcw/<name> --base <default branch> --title "<title>" --body-file <file>
+lcw set closing.decisionsToCheck=<n> closing.parked=<n>
+lcw finish --pr <url>
+```
+
+Where the draft was opened in Review, push if the branch has moved, and `gh pr edit <n> --title "<title>" --body-file <file>` in place of opening another. With no way to push, `lcw finish --branch lcw/<name>`. Where left.md holds anything still to fix, the follow-up comes before `lcw finish`: `lcw set pr=<url>` meanwhile.
+
+Tell the person the link, the lines of Check in a sentence or two, and any page in another repository that waits until this is live. Do not wait for CI on what you hand over: that is their part of checking it. Review has waited for the test jobs plan.md names.
+
+## The follow-up
+
+What waits in left.md is fixed now, together, so that it held nothing up.
+
+1. Tell the person, in the conversation and on the card: `lcw set health="Your pull request is ready. The rare cases the review found are being fixed in a second one."`
+2. Go through left.md once. Drop what is settled, fixed or there twice. Leave alone a case whose fix is riskier than the problem: `lcw ledger "left alone: <the case>, because <why>"`.
+3. `git -C <worktree> switch -c lcw/<name>-follow-up`, then a task and a worker for each area, side by side where their files differ: `lcw task add L1 "<area: its cases>" --model sonnet --effort medium`. Each case is a commit of its own, so that one can be taken out alone. The run stays in Ship: `lcw checkpoint "Ship: the follow-up, build/ship.md; the first pull request is open; <its tasks, its agents' ids, what is left>"`.
+4. A fresh code-reviewer (Sonnet, high) reads the commits, each with its case: does it do its job, and what did it break? Many cases take one for each area. Cases that change how an amount is worked out, what is saved, what is deleted that cannot simply be got again, or who may see or do what go to one on Opus; a case that changes what a person sees, to a requirements-reviewer (Sonnet, high) who uses the product.
+5. **A fix that broke something is taken out, not fixed again**, which keeps this from becoming a second review: once every worker has reported, one runs `git revert <its commit>`, and the case is left alone as in step 2.
+6. Push the branch and open a second draft based on `lcw/<name>`: a sentence and a line for each case, no pictures. It opens with "Merge #<the first> first, with a merge commit, then point this one at <default branch>. After a squash, ask Claude to move this one over.", since merged before that it lands on the first one's branch alone. Correct the count in the first one's text. The suites run once, on GitHub or here as in Review; a test a case broke takes that case out.
+7. `lcw finish --pr <the first one's url>`, and tell the person the second link and each case left alone, with your pick.
+
+- **No case fixed:** no second pull request. `git -C <worktree> switch lcw/<name>`, delete the follow-up's branch, and take its line out of the first one's text.
+- **The first is merged already:** base the second on the default branch. After a squash or rebase merge, a worker first moves the commits over (`git fetch origin`, then `git rebase --onto origin/<default branch> <the first pull request's head>`), and a reviewer reads any conflict it settled before the push.
+- **No remote:** the follow-up stays on its branch, named to the person beside the first.
+- **The person has you merge the first:** before that, `gh pr edit <second> --base <default branch>`, since the merge deletes the branch it is based on.
+
+## Clean up
+
+As `stages/ship.md` says, for `lcw/<name>` and `lcw/<name>-follow-up`. First, `git -C <worktree> ls-files --others --ignored --exclude-standard --directory` prints nothing: `git worktree remove` deletes ignored files, such as a `.env`, without asking. If this session itself entered the worktree, leave it with ExitWorktree, action "keep".
