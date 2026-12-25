@@ -10,7 +10,9 @@
 
 **Your repository stays clean.** A run keeps its records in `~/.lcw`.
 
-**Nothing unreviewed reaches GitHub.** In a public repository whose checks run the tests, a Build opens its draft once its reviewers have nothing left to change, and GitHub runs them there. The final text and pictures follow.
+**Sessions see each other without reporting.** A session's line is read, when someone looks, from Claude Code's own session records and transcripts and from git. What a session writes on it, and the shared goals' boards, stay in `~/.lcw` on this computer.
+
+**Nothing unreviewed reaches GitHub.** In a public repository whose checks run the tests, a Build opens its draft once its reviewers have nothing left to change, and GitHub runs them there. The final text and pictures follow. Outside a run too, a session has a reviewer read its diff before publishing it.
 
 **A second pull request may follow a Build's first.** It fixes the rare cases the review found, so the first is ready sooner. You can merge the first without waiting.
 

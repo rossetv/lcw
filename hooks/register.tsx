@@ -17,6 +17,7 @@ import type { OutsideState } from '../lib/outside.mjs'
 import { holding, marks, runningFor } from '../lib/stuck.mjs'
 import { isWhip, LOOK_MS as WHIP_LOOK_MS, nextFile, openCalls, phoneText, RESET, resetDue, whipFile, whipRows } from '../lib/whip.mjs'
 import type { Whip, WhipNext } from '../lib/whip.mjs'
+import { sessionsRows } from '../lib/sessions.mjs'
 import { aliasRows, anchorName, rowsBilling, runMark, sessionPick } from '../lib/session.mjs'
 import { activeQuota, CLAIM_MS, evaluateQuota, quotaOff, REFRESH_MS } from '../lib/quota.mjs'
 import type { QuotaView } from '../lib/quota.mjs'
@@ -24,8 +25,9 @@ import {
   addTotals, addUsage, buttons, carryDue, carryFailed, carryPrompt, completionPrompt, countsTurn, compactInstructions, cardMotion, cardPace, gateFor, isShown, layout, measureStep,
   idleBuild, idleBuildPrompt, idlePrompt, idleSweep, longNudges, nudgeable, quietCounts, reopenDue, reopenPrompt, replacesGate, resumePrompt, sittingPrompt, sittingWaves, stallNudges, stallPrompt, stuckPrompt, themeFrom, trackAgents, usageFrom, usdWakePrompt,
   wakeable, wakeDue, wakePrompt, quotaWakeEvidence, quotaBilling, gateIdentity, waveOfBrief, isHuntBrief, briefOf,
+  sessionsLook,
 } from './lcw-mod.mjs'
-import type { CardAgent, Carry, Idle, Nudged, Row, Sat, Seen, Span, Told, Totals } from './lcw-mod.mjs'
+import type { CardAgent, Carry, Idle, Nudged, Row, Sat, Seen, SessionsSeen, Span, Told, Totals } from './lcw-mod.mjs'
 import {
   AWAKE_EVERY_MS, RUNS_EVERY_MS, awakeApplies, awakeCheckWanted, claudeCommand, dismissKeys, markSpell, openWhipCommand, pressPlan, ringKey, proxyQuotaEndpoint, proxyQuotaHost, runFact, said, sameBox, spendFailingFact,
   statusLineFact, unfinishedCandidates, unfinishedFact, usageFact, weeklyDue, weeklyIdle,
@@ -71,8 +73,22 @@ type Outside = {
   sayAt: number; saying: boolean
 }
 
+type SessionsList = {
+  seen: SessionsSeen | null
+  failed: boolean
+  wholeAt: number
+  // What the pane last drew, as text, and the room it had.
+  drawn: string
+  cols: number
+  maxRows: number
+  timer?: { cancel: () => void }
+}
+
 const S = {
   started: false,
+  list: null as SessionsList | null,
+  listLooking: false,
+  listCommand: false,
   home: '',
   run: null as Run | null,
   agents: [] as CardAgent[],
@@ -1550,6 +1566,80 @@ async function lcw($: EngineInterface, args: string[], timeoutMs: number) {
 
 const whipCli = ($: EngineInterface, args: string[]) => lcw($, ['whip', ...args], 50000)
 
+const SESSIONS = 'sessions'
+const SESSIONS_QUICK_MS = 3000
+const SESSIONS_WHOLE_MS = 20000
+
+// The list's rows as the pane last asked for them; `failed` marks a list the latest look did not renew.
+function sessionsView(list: SessionsList, cols: number, now: number, maxRows: number): Row[] {
+  const line = (t: string): Row => [{ t, c: 'dim' }]
+  if (!list.seen) return [line(list.failed ? 'The open sessions could not be read' : 'Looking for open sessions')]
+  const note = list.failed ? [line('From an earlier moment: the latest look failed')] : []
+  return [...note, ...sessionsRows(list.seen, cols, now, maxRows - note.length)]
+}
+
+async function lookSessions($: EngineInterface, list: SessionsList) {
+  if (S.list !== list || S.listLooking) return
+  S.listLooking = true
+  try {
+    // A pane dropped without a word to its opener, as one whose drawing threw is, ends the looks too.
+    const panes = await $.ui.panes().catch(() => null)
+    if (panes && !panes.some((p) => p.id === SESSIONS)) return S.list === list ? closeList() : undefined
+    const now = await $.clock.now()
+    const whole = now - list.wholeAt >= SESSIONS_WHOLE_MS
+    if (whole) list.wholeAt = now
+    const printed = await lcw($, ['sessions', '--pane', ...(whole ? [] : ['--quick'])], whole ? 20000 : 10000)
+    const seen = sessionsLook(printed, list.seen, whole)
+    list.failed = !seen
+    if (seen) list.seen = seen
+    if (S.list !== list) return
+    if (JSON.stringify(sessionsView(list, list.cols, await $.clock.now(), list.maxRows)) !== list.drawn) S.dirty = true
+  } finally {
+    S.listLooking = false
+  }
+}
+
+function openList($: EngineInterface) {
+  closeList()
+  const list: SessionsList = { seen: null, failed: false, wholeAt: -Infinity, drawn: '', cols: 80, maxRows: 40 }
+  S.list = list
+  const look = () => void lookSessions($, list).catch(() => {})
+  list.timer = $.clock.every(SESSIONS_QUICK_MS, look)
+  look()
+}
+
+function closeList() {
+  S.list?.timer?.cancel()
+  S.list = null
+}
+
+const paneIds = ($: EngineInterface) => $.ui.panes().then((panes) => panes.filter((p) => p.isPlaced).map((p) => p.id))
+
+async function toggleSessions($: EngineInterface) {
+  const up = await paneIds($).then((ids) => ids.includes(SESSIONS), () => !!S.list)
+  try {
+    if (up) {
+      closeList()
+      await $.ui.close({ id: SESSIONS })
+      return {}
+    }
+    const opened = await $.ui.open({ id: SESSIONS, title: 'Sessions', rows: 40 })
+    if (opened.isPlaced) {
+      openList($)
+      return {}
+    }
+    await $.ui.close({ id: SESSIONS })
+    return { text: `The list of sessions cannot be shown: ${opened.reason}` }
+  } catch {
+    closeList()
+    return { text: 'The list of sessions cannot be shown here.' }
+  }
+}
+
+const spanText = ($Text: any, s: Span) => (
+  <$Text color={s.c ? hex(S.theme, s.c) ?? s.c : undefined} backgroundColor={s.bg ? hex(S.theme, s.bg) ?? s.bg : undefined} weight={s.b ? 'bold' : undefined}>{String(s.t ?? '')}</$Text>
+)
+
 const mainIdle = () => !S.turnRunning && !S.compacting && !S.carry && !S.owed && !S.pressing
 
 // The session's conversation is on disk: one opened and left has none, and is not worth a name.
@@ -1971,7 +2061,39 @@ export const register: Register = (on) => {
     S.atPrompt = e.isInteractive === true
     S.interactive = S.atPrompt || e.surface != null || (await $.session.surfaces().catch(() => [])).length > 0
     await start($).catch(() => {})
+    try {
+      // immediate: the list opens while a turn runs, not after it.
+      await $.command.register({ name: SESSIONS, description: 'Show or hide the list of open sessions', immediate: true })
+      S.listCommand = true
+    } catch {}
+    // A reload of this code leaves the pane up.
+    if (S.listCommand && !S.list && (await paneIds($).catch(() => [] as string[])).includes(SESSIONS)) openList($)
     return result
+  })
+
+  // Answered here, ahead of the hook below that takes a command of the person's as their taking over from a carry-on.
+  on('command.run', { command: SESSIONS }, ($, e, next) => (S.listCommand ? toggleSessions($) : next(e)))
+
+  on('ui.close', async ($, e, next) => {
+    const result = await next(e)
+    if (e.id === SESSIONS) closeList()
+    return result
+  })
+
+  on('ui.render', { component: 'Pane', requestId: SESSIONS }, async ($, e, next) => {
+    const list = S.list
+    if (!list) return next(e)
+    try {
+      const { Box, Text } = $.ui.resolve(e)
+      list.cols = e.props.bodyColumns
+      list.maxRows = e.props.scroll.bodyRows
+      const rows = sessionsView(list, list.cols, await $.clock.now(), list.maxRows)
+      list.drawn = JSON.stringify(rows)
+      // An empty Text takes no row.
+      return <Box flexDirection="column">{rows.map((row) => <Text wrap="truncate-end">{row.length ? row.map((s) => spanText(Text, s)) : ' '}</Text>)}</Box>
+    } catch {
+      return next(e)
+    }
   })
 
   // A surface that joins later, such as the desktop app, makes the session a watched one; once the last one has left,
@@ -2021,7 +2143,9 @@ export const register: Register = (on) => {
   on('prompt.submit', async ($, e, next) => {
     const result = await next(e)
     const kind = (e as any).origin?.kind
-    if (!e.isMeta && (!kind || PERSON.includes(kind)) && !(result as any)?.drop) {
+    // Looking at the list of sessions is not taking over from anything.
+    const looking = S.listCommand && e.command?.name === SESSIONS
+    if (!looking && !e.isMeta && (!kind || PERSON.includes(kind)) && !(result as any)?.drop) {
       S.personAt = await $.clock.now().catch(() => S.personAt)
       // A slash command is no answer to the approval box; only a prompt is.
       if (!e.command) {
@@ -2051,6 +2175,8 @@ export const register: Register = (on) => {
 
   // An ended session's marker is lowered and stays down: after a /clear the process goes on under a new id.
   on('session.end', async ($, e, next) => {
+    // /clear starts no session, so nothing else would take the pane down.
+    if (S.list) { closeList(); await $.ui.close({ id: SESSIONS }).catch(() => {}) }
     const result = await next(e)
     await inTurn(async () => {
       const file = afterFile(await lcwHome($), e.sessionId ?? await $.session.id())
@@ -2227,10 +2353,7 @@ export const register: Register = (on) => {
       }
 
       const { Box, Text, Button, Link } = $.ui.resolve(e)
-      const colour = (name?: string) => (name ? hex(S.theme, name) ?? name : undefined)
-      const text = (s: Span) => (
-        <Text color={colour(s.c)} backgroundColor={colour(s.bg)} weight={s.b ? 'bold' : undefined}>{String(s.t ?? '')}</Text>
-      )
+      const text = (s: Span) => spanText(Text, s)
       const used: Record<string, number> = {}
       const keyOf = (id: string) => { used[id] = (used[id] ?? 0) + 1; return used[id] > 1 ? id + '#' + used[id] : id }
       const draw = (row: Row, i: number) => {

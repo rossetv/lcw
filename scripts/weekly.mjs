@@ -4,14 +4,15 @@
 // Sonnet probe do the looking. Never a stack trace.
 // update: run at the start of every session. Compares the installed LCW with its marketplace in code, and asks only when
 // a newer version is out that the banner has no bullets for yet and no other session has just asked about.
-// due: the weekly cleanup check of this repository. The asked time is recorded here, so a crash or a declined prompt does
-// not ask again for a week.
+// due: the weekly cleanup check of this repository, or, when that has nothing to ask, the weekly check of the memory notes
+// on this computer. The asked time is recorded here, so a crash or a declined prompt does not ask again for a week.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { home, git, readJson, writeJson, mainCheckout } from './lib/store.mjs'
 import { candidates, recorded, boxFile, boxCurrent } from './lib/cleanup.mjs'
 import { updatable, marketVersion, newer } from './lib/update.mjs'
+import { list as ruleNotes } from './memory-notes.mjs'
 import { checksFile, repoChecksFile, noticesFile, repoKey, updateFile } from '../lib/key.mjs'
 
 const WEEK = 7 * 24 * 3600 * 1000
@@ -29,6 +30,7 @@ const overdue = (at) => !Number.isFinite(at) || now() - at > WEEK
 // The briefs live in the lcw:weekly skill; the line carries only what the skill cannot know, where the scripts are.
 const updatePrompt = () => `LCW weekly check: load the lcw:weekly skill and run its update check. Scripts: ${sh(scripts)}.`
 const cleanupPrompt = () => `LCW weekly check: load the lcw:weekly skill and run its cleanup check in this folder. Scripts: ${sh(scripts)}.`
+const memoryPrompt = () => `LCW weekly check: load the lcw:weekly skill and run its memory check. Scripts: ${sh(scripts)}.`
 
 // Runs fn holding the lock file, or returns false when another session holds it. A lock older than staleMs was left
 // behind by a crash and is taken over.
@@ -73,8 +75,7 @@ function update() {
   }) || null
 }
 
-function due(cwd) {
-  const lcwHome = home()
+function cleanup(cwd, lcwHome) {
   try { git(cwd, 'rev-parse', '--git-dir') } catch { return null } // not a repository: nothing to claim or record
   const key = repoKey(mainCheckout(cwd))
   if (readJson(noticesFile(lcwHome))?.[`cleanup:${key}`]) return null
@@ -86,6 +87,16 @@ function due(cwd) {
   // the time is taken even when the survey finds nothing, so an idle session does not look again for a week
   if (!claim(repoChecksFile(lcwHome, key), 'cleanup')) return null
   return candidates(cwd, lcwHome).length ? cleanupPrompt() : null
+}
+
+function memory(lcwHome) {
+  if (!claim(checksFile(lcwHome), 'memory')) return null
+  return ruleNotes(lcwHome).length ? memoryPrompt() : null
+}
+
+function due(cwd) {
+  const lcwHome = home()
+  return cleanup(cwd, lcwHome) || memory(lcwHome)
 }
 
 const cmd = process.argv[2]

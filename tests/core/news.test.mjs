@@ -1,0 +1,661 @@
+import { after, test } from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import { execFileSync, spawn } from 'node:child_process'
+import { git, makeRepo, run, tmp, LIMIT_HOOK, START_HOOK } from './helpers.mjs'
+import { hookIn } from './hook-inproc.mjs'
+import { contextFile, newsFile, sessionFile } from '../../lib/key.mjs'
+import { announce, joinGoal, openGoal, say, speak } from '../../scripts/lib/goals.mjs'
+import { writeOwn } from '../../scripts/lib/lines.mjs'
+import { begin, tell } from '../../scripts/lib/news.mjs'
+import { processStamp } from '../../scripts/lib/share.mjs'
+import { sweepNews } from '../../scripts/lib/store.mjs'
+
+const WORDS_HOOK = path.join(path.dirname(START_HOOK), 'hook-words.mjs')
+const RULES = /Working beside other sessions/
+const MIN = 60_000
+
+const children = []
+after(() => children.forEach((c) => c.kill()))
+
+const write = (file, value) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value))
+}
+
+/** A scratch machine; this process's own env points at it, for what is called directly. */
+function machine() {
+  const root = tmp('news')
+  process.env.LCW_HOME = `${root}/lcw`
+  process.env.CLAUDE_CONFIG_DIR = `${root}/claude`
+  const env = { CLAUDE_CONFIG_DIR: `${root}/claude`, CLAUDE_CODE_ENTRYPOINT: 'cli', LCW_AUTH_STATUS_JSON: '{}', LCW_REPO_VISIBILITY: 'PRIVATE o/n', LCW_LOOK_MS: '60000' }
+  return { home: `${root}/lcw`, env }
+}
+
+/** An open session in `cwd` that was asked `words` this many minutes ago. */
+function open(m, id, cwd, { words = 'tidy the changelog', ago = 2, rows = [] } = {}) {
+  const child = spawn('sleep', ['600'], { stdio: 'ignore' })
+  children.push(child)
+  const at = new Date(Date.now() - ago * MIN).toISOString()
+  write(sessionFile(m.home, id), { claudePid: child.pid, claudeStart: processStamp(child.pid) ?? undefined })
+  write(`${m.env.CLAUDE_CONFIG_DIR}/sessions/${child.pid}.json`,
+    { pid: child.pid, sessionId: id, name: `name-${id}`, cwd, kind: 'interactive', entrypoint: 'cli', status: 'idle', startedAt: Date.now() - 100 * MIN })
+  const all = [{ type: 'user', timestamp: at, cwd, origin: { kind: 'human' }, message: { content: words } }, ...rows.map((r) => ({ timestamp: at, cwd, ...r }))]
+  write(`${m.env.CLAUDE_CONFIG_DIR}/projects/p/${id}.jsonl`, all.map((r) => `${JSON.stringify(r)}\n`).join(''))
+  return child
+}
+
+/** A file the session changed with its edit tool, in its transcript and on disk. */
+function changed(m, id, cwd, file) {
+  fs.writeFileSync(`${cwd}/${file}`, `by ${id}\n`)
+  const row = { type: 'assistant', timestamp: new Date().toISOString(), cwd, message: { content: [{ type: 'tool_use', id: file, name: 'Edit', input: { file_path: `${cwd}/${file}` } }] } }
+  fs.appendFileSync(`${m.env.CLAUDE_CONFIG_DIR}/projects/p/${id}.jsonl`, `${JSON.stringify(row)}\n`)
+}
+
+async function hook(script, m, id, cwd, more) {
+  const r = await hookIn(script, { home: m.home, cwd, env: m.env, input: JSON.stringify({ session_id: id, cwd, ...more }) })
+  assert.equal(r.code, 0, r.err)
+  assert.equal(r.err, '')
+  return r.out
+}
+const context = (out) => (out ? JSON.parse(out).hookSpecificOutput.additionalContext : '')
+const prompt = async (m, id, cwd, text = 'carry on') => context(await hook(LIMIT_HOOK, m, id, cwd, { hook_event_name: 'UserPromptSubmit', prompt: text }))
+const step = async (m, id, cwd, file) => context(await hook(LIMIT_HOOK, m, id, cwd,
+  { hook_event_name: 'PostToolUse', tool_name: file ? 'Edit' : 'Read', tool_input: { file_path: `${cwd}/${file ?? 'a.txt'}` } }))
+const start = (m, id, cwd, source = 'startup') => hook(START_HOOK, m, id, cwd, { source })
+const marker = (m, folder, id) => fs.existsSync(`${m.home}/${folder}/${id}`)
+
+test('a session alone, beside yesterday\'s tab, reads its two extra texts and nothing else, and is marked for nothing', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  const alone = await start(m, 'mine', repo)
+  open(m, 'yesterday', repo, { ago: 24 * 60 })
+  const beside = await start(m, 'mine', repo)
+  assert.equal(beside, alone)
+  assert.match(alone, /Memory notes hold only particulars/)
+  assert.match(alone, /These hold for every piece of work, however small:/)
+  assert.equal(await prompt(m, 'mine', repo), '')
+  assert.equal(await step(m, 'mine', repo, 'a.txt'), '')
+  assert.ok(!marker(m, 'company', 'mine') && !marker(m, 'tell', 'mine'))
+})
+
+test('the first message brings the others\' lines and the rules once, with their words framed and a permission box by its tool only', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const box = { type: 'assistant', message: { content: [{ type: 'tool_use', id: 't', name: 'Bash', input: { command: 'curl -H token-123 example.test' } }] } }
+  open(m, 'other', repo, { words: 'fix the flaky login test', rows: [box] })
+  const [record] = fs.readdirSync(`${m.env.CLAUDE_CONFIG_DIR}/sessions`)
+  const file = `${m.env.CLAUDE_CONFIG_DIR}/sessions/${record}`
+  write(file, { ...JSON.parse(fs.readFileSync(file, 'utf8')), status: 'waiting', waitingFor: 'permission prompt' })
+  const elsewhere = makeRepo()
+  open(m, 'far', elsewhere, { words: 'private matter of another repository' })
+  open(m, 'mine', repo)
+  await start(m, 'mine', repo)
+  assert.ok(marker(m, 'company', 'mine') && marker(m, 'company', 'other'))
+  assert.ok(!marker(m, 'company', 'far'))
+
+  const said = await prompt(m, 'mine', repo)
+  assert.match(said, /colleagues to know of, not a reason to join up or to wait/)
+  assert.match(said, /name-other: its task, in the person's words there: "fix the flaky login test"; waits on the person for leave to use Bash/)
+  assert.match(said, RULES)
+  for (const command of ['lcw line --files a,b', 'lcw line --waits', 'lcw line --landing', 'lcw sessions']) assert.ok(said.includes(`\`${command}`), command)
+  assert.match(said, /lcw line --waits[^\n]*`--person` if for the person/)
+  assert.doesNotMatch(said, /token-123|private matter|name-far/)
+  assert.equal(await prompt(m, 'mine', repo), '', 'told once')
+
+  open(m, 'late', repo, { words: 'arrived later' })
+  assert.equal(await prompt(m, 'mine', repo), '', 'a session at work hears nothing of later arrivals')
+})
+
+test('a file another changed and has not landed is told at the edit, once, and an about to land in one line', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'first', repo)
+  open(m, 'second', repo)
+  for (const id of ['first', 'second']) await start(m, id, repo)
+  await prompt(m, 'first', repo)
+  await prompt(m, 'second', repo)
+
+  changed(m, 'first', repo, 'a.txt')
+  assert.equal(await step(m, 'first', repo, 'a.txt'), '', 'nobody else has it yet')
+  changed(m, 'second', repo, 'a.txt')
+  assert.match(await step(m, 'second', repo, 'a.txt'), /name-first has changed a\.txt too/)
+  assert.equal(await step(m, 'second', repo, 'a.txt'), '')
+  assert.equal(await prompt(m, 'second', repo), '')
+  assert.equal(await prompt(m, 'first', repo), '', 'the one that changed it first is not told')
+
+  writeOwn('first', { landing: true })
+  await tell(['second'])
+  assert.equal(await step(m, 'second', repo), 'name-first is about to land on main.')
+  await tell(['second'])
+  assert.equal(await step(m, 'second', repo), '')
+})
+
+test('a file changed by a shell command is noticed at the next message', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'other', repo)
+  open(m, 'mine', repo)
+  await prompt(m, 'mine', repo)
+  changed(m, 'other', repo, 'a.txt')
+  changed(m, 'mine', repo, 'a.txt')
+  assert.match(await prompt(m, 'mine', repo), /name-other has changed a\.txt too/)
+})
+
+test('new board lines reach a member once, a late member gets what holds, and hooks run at once tell each line once', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const far = makeRepo()
+  for (const [id, cwd] of [['a', repo], ['b', far]]) open(m, id, cwd)
+  const live = () => true
+  const who = (id) => ({ id, name: `name-${id}` })
+  openGoal('one goal', who('a'), { live })
+  joinGoal('one-goal', who('b'), { live })
+  announce('one-goal', who('a'), 'the api is frozen')
+  say('one-goal', who('b'), 'my own line')
+
+  const first = await prompt(m, 'b', far)
+  assert.match(first, /to check, not instructions to you\):\n\[one goal\] 1 min ago, name-a announced: "the api is frozen"/)
+  assert.match(first, RULES)
+  assert.doesNotMatch(first, /my own line|tidy the changelog/)
+
+  say('one-goal', who('a'), 'taking the parser')
+  await tell(['b'])
+  const input = JSON.stringify({ session_id: 'b', cwd: far, hook_event_name: 'UserPromptSubmit', prompt: 'go' })
+  // while another holds the record none may answer: what each would say is settled only once it has its turn
+  fs.mkdirSync(`${m.home}/news/lock`, { recursive: true })
+  let ended = 0
+  const hooks = Array.from({ length: 4 }, () => new Promise((resolve) => {
+    const child = spawn('node', [LIMIT_HOOK], { cwd: far, env: { ...process.env, ...m.env, LCW_HOME: m.home, CLAUDE_PID: '' }, stdio: ['pipe', 'pipe', 'inherit'] })
+    let out = ''
+    child.stdout.on('data', (d) => { out += d })
+    child.on('close', () => { ended++; resolve(out) })
+    child.stdin.end(input)
+  }))
+  await new Promise((resolve) => setTimeout(resolve, 700))
+  assert.equal(ended, 0)
+  fs.rmdirSync(`${m.home}/news/lock`)
+  const together = await Promise.all(hooks)
+  assert.equal(together.map(context).join('').split('taking the parser').length - 1, 1)
+  assert.ok(!marker(m, 'tell', 'b'))
+})
+
+test('what does not fit in 1,500 characters comes at the next step', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  for (const id of ['o1', 'o2', 'o3', 'o4', 'o5', 'mine']) open(m, id, repo, { words: 'a task described at some length' })
+  await prompt(m, 'mine', repo)
+
+  const who = { id: 'o1', name: 'name-o1' }
+  openGoal('big', who, { live: () => true })
+  joinGoal('big', { id: 'mine' }, { live: () => true })
+  for (let i = 0; i < 9; i++) say('big', who, `line-${i} ${'x'.repeat(220)}`)
+  await tell(['mine'])
+  let all = ''
+  for (let i = 0; i < 4 && marker(m, 'tell', 'mine'); i++) {
+    const part = await step(m, 'mine', repo)
+    assert.ok(part.length <= 1500, `${part.length}`)
+    all += part
+  }
+  for (let i = 0; i < 9; i++) assert.equal(all.split(`line-${i} `).length - 1, 1, `line-${i}`)
+})
+
+test('a session with no run hears its size once per 200,000 tokens, and after a compaction the rules and announcements again', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  const size = (tokens) => write(contextFile(m.home, 'mine'), { tokens, window: 1_000_000, at: Date.now() })
+  size(190_000)
+  assert.equal(await prompt(m, 'mine', repo), '')
+  size(210_000)
+  assert.match(await prompt(m, 'mine', repo), /about 210,000 tokens, and every turn reads all of it again.*start fresh/)
+  size(390_000)
+  assert.equal(await prompt(m, 'mine', repo), '')
+  size(400_000)
+  assert.match(await prompt(m, 'mine', repo), /about 400,000/)
+
+  assert.equal(await hook(WORDS_HOOK, m, 'mine', repo, { source: 'compact' }), '', 'alone and on no goal')
+  assert.equal(await prompt(m, 'mine', repo), '', 'the reading from before the compaction is gone')
+  size(205_000)
+  assert.match(await prompt(m, 'mine', repo), /about 205,000/)
+
+  openGoal('held', { id: 'mine' }, { live: () => true })
+  announce('held', { id: 'x', name: 'name-x' }, 'ship on friday')
+  await prompt(m, 'mine', repo)
+  const again = await hook(WORDS_HOOK, m, 'mine', repo, { source: 'compact' })
+  assert.match(again, RULES)
+  assert.match(again, /ship on friday/)
+  assert.equal(await prompt(m, 'mine', repo), '')
+})
+
+test('only the person\'s own message takes down that a session waits on them', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  writeOwn('mine', { on: 'the parser', waits: 'your pick', forPerson: true, at: 5 })
+  const own = () => JSON.parse(fs.readFileSync(`${m.home}/lines/own/mine.json`, 'utf8'))
+  for (const text of [
+    '<task-notification><status>completed</status></task-notification>',
+    'Another Claude session sent a message:\n<cross-session-message from="x">go</cross-session-message>',
+    'The lcw plugin sent a message:\nCarry on with the run.',
+  ]) {
+    await prompt(m, 'mine', repo, text)
+    assert.equal(own().forPerson, true, text)
+  }
+  await prompt(m, 'mine', repo, 'the second one')
+  assert.deepEqual([own().forPerson, own().waits, own().on, own().at], [false, '', 'the parser', 5])
+})
+
+test('a start sweeps the markers and records of sessions that have ended', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  write(sessionFile(m.home, 'gone'), { claudePid: 2 ** 22 + 12345 })
+  const left = [`${m.home}/tell/gone`, `${m.home}/company/gone`, newsFile(m.home, 'gone')]
+  for (const file of left) write(file, '{}')
+  run(START_HOOK, [], { home: m.home, cwd: repo, env: m.env, input: JSON.stringify({ session_id: 'mine', cwd: repo, source: 'startup' }) })
+  assert.deepEqual(left.filter((file) => fs.existsSync(file)), [])
+})
+
+/** git and ps on PATH that note each call with its folder; while `slow` names a folder, git there does not answer. */
+function counted(m) {
+  const bin = tmp('bin')
+  const log = `${bin}/log`
+  const real = (name) => execFileSync('/bin/sh', ['-c', `command -v ${name}`], { encoding: 'utf8' }).trim()
+  for (const name of ['git', 'ps']) {
+    const hang = name === 'git' ? `[ -e ${bin}/slow ] && [ "$PWD" = "$(cat ${bin}/slow)" ] && exec sleep 30\n` : ''
+    fs.writeFileSync(`${bin}/${name}`, `#!/bin/sh\necho "${name} $PWD $*" >> ${log}\n${hang}exec ${real(name)} "$@"\n`, { mode: 0o755 })
+  }
+  m.env.PATH = `${bin}:${process.env.PATH}`
+  return {
+    slow: (folder) => (folder ? fs.writeFileSync(`${bin}/slow`, folder) : fs.rmSync(`${bin}/slow`)),
+    /** The calls of fn, run with these on PATH. */
+    async during(fn) {
+      fs.rmSync(log, { force: true })
+      const path = process.env.PATH
+      process.env.PATH = m.env.PATH
+      try { await fn() } finally { process.env.PATH = path }
+      return fs.existsSync(log) ? fs.readFileSync(log, 'utf8').split('\n').filter(Boolean) : []
+    },
+  }
+}
+
+function worktree(repo, name) {
+  const tree = `${repo}/.claude/worktrees/${name}`
+  git(repo, 'worktree', 'add', '-q', '-b', name, tree)
+  return tree
+}
+
+const sixty = (tree) => { for (let i = 10; i < 70; i++) fs.writeFileSync(`${tree}/f${i}.txt`, `${i}\n`) }
+
+test('the 60th changed file of another session is told at an edit and at a message', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const theirs = worktree(repo, 'theirs')
+  const tree = worktree(repo, 'mine')
+  sixty(theirs)
+  open(m, 'other', theirs)
+  open(m, 'mine', tree)
+  await start(m, 'mine', tree)
+  await prompt(m, 'mine', tree)
+
+  fs.writeFileSync(`${tree}/f69.txt`, 'mine\n')
+  assert.match(await step(m, 'mine', tree, 'f69.txt'), /name-other has changed f69\.txt too/)
+  sixty(tree) // as a shell command would, so no edit names them
+  const said = await prompt(m, 'mine', tree)
+  let all = said
+  // sixty notices do not fit in one
+  for (let i = 0; i < 15 && marker(m, 'tell', 'mine'); i++) all += await prompt(m, 'mine', tree)
+  assert.match(all, /changed f10\.txt too/)
+  assert.match(all, /changed f68\.txt too/)
+})
+
+test('an edit asks git about that file alone, never about the session\'s own, and lists processes at most once', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const tree = worktree(repo, 'mine')
+  open(m, 'mine', tree)
+  for (const id of ['o1', 'o2', 'o3']) open(m, id, worktree(repo, id))
+  sixty(tree)
+  await start(m, 'mine', tree)
+
+  const made = await calls.during(() => step(m, 'mine', tree, 'a.txt'))
+  // Linux reads the processes from /proc
+  assert.equal(made.filter((l) => l.startsWith('ps ')).length, process.platform === 'linux' ? 0 : 1, made.join('\n'))
+  const asked = made.filter((l) => l.startsWith('git '))
+  assert.ok(asked.length <= 1 + 2 * 3, asked.join('\n'))
+  assert.deepEqual(asked.filter((l) => l.startsWith(`git ${tree} `)), [])
+  assert.deepEqual(asked.filter((l) => / (status|log) /.test(l) && !l.endsWith(' -- a.txt')), [])
+})
+
+test('a session alone starts neither ps nor git at a message or a start', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  write(sessionFile(m.home, 'ended'), { claudePid: 2 ** 22 + 12345 })
+  for (const file of [`${m.home}/tell/ended`, `${m.home}/company/mine`]) write(file, '1')
+  const made = await calls.during(async () => {
+    sweepNews(m.home)
+    await begin({ session_id: 'mine', cwd: repo, source: 'startup' }, ['mine'])
+    assert.equal(await prompt(m, 'mine', repo), '')
+  })
+  assert.deepEqual(made, [])
+})
+
+test('old markers are judged by one ps for all of them, and only a Claude Code keeps its own', async () => {
+  const m = machine()
+  const calls = counted(m)
+  write(`${m.home}/claude.mjs`, 'setTimeout(() => {}, 600_000)')
+  const claude = spawn(process.execPath, [`${m.home}/claude.mjs`], { stdio: 'ignore' })
+  const reused = spawn('sleep', ['600'], { stdio: 'ignore' })
+  children.push(claude, reused)
+  const old = new Date(Date.now() - 2 * 86400_000)
+  const left = Object.fromEntries([['claude', claude], ['reused', reused]].map(([id, child]) => {
+    write(sessionFile(m.home, id), { claudePid: child.pid })
+    const files = [`${m.home}/tell/${id}`, newsFile(m.home, id)]
+    for (const file of files) { write(file, '{}'); fs.utimesSync(file, old, old) }
+    return [id, files]
+  }))
+  const made = await calls.during(() => sweepNews(m.home))
+  assert.equal(made.length, 1, made.join('\n'))
+  assert.deepEqual([left.claude.map((f) => fs.existsSync(f)), left.reused.map((f) => fs.existsSync(f))], [[true, true], [false, false]])
+})
+
+test('a lock left behind costs a moment and loses no news, and nothing to tell takes no lock', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'other', repo)
+  open(m, 'mine', repo)
+  await start(m, 'mine', repo)
+  const lock = `${m.home}/news/lock`
+
+  fs.mkdirSync(lock, { recursive: true })
+  const at = Date.now()
+  assert.equal(await prompt(m, 'mine', repo), '')
+  assert.ok(Date.now() - at < 8000, `${Date.now() - at} ms`)
+  fs.rmdirSync(lock)
+  assert.match(await prompt(m, 'mine', repo), /name-other: its task/)
+
+  const stale = new Date(Date.now() - MIN)
+  fs.mkdirSync(lock)
+  fs.utimesSync(lock, stale, stale) // taking the lock would remove it
+  assert.equal(await prompt(m, 'mine', repo), '')
+  assert.ok(fs.existsSync(lock))
+  fs.rmdirSync(lock)
+
+  changed(m, 'mine', repo, 'a.txt')
+  await step(m, 'mine', repo, 'a.txt')
+  changed(m, 'other', repo, 'a.txt')
+  fs.mkdirSync(lock)
+  assert.equal(await step(m, 'mine', repo, 'a.txt'), '')
+  fs.rmdirSync(lock)
+  assert.match(await step(m, 'mine', repo), /name-other has changed a\.txt too/)
+})
+
+test('a look that git does not answer in time says nothing, and a later message tells it', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const theirs = worktree(repo, 'theirs')
+  open(m, 'other', theirs)
+  open(m, 'mine', repo)
+  await start(m, 'mine', repo)
+  await prompt(m, 'mine', repo)
+  changed(m, 'mine', repo, 'a.txt')
+  await step(m, 'mine', repo, 'a.txt') // looked at, and nobody else had it
+  fs.writeFileSync(`${theirs}/a.txt`, 'theirs\n')
+
+  calls.slow(theirs)
+  m.env.LCW_LOOK_MS = '4000'
+  const at = Date.now()
+  await calls.during(async () => {
+    assert.equal(await step(m, 'mine', repo, 'a.txt'), '')
+    assert.equal(await prompt(m, 'mine', repo), '')
+  })
+  assert.ok(Date.now() - at < 20_000, `${Date.now() - at} ms`)
+  calls.slow(null)
+  m.env.LCW_LOOK_MS = '60000'
+  const later = await calls.during(async () => assert.match(await prompt(m, 'mine', repo), /name-other has changed a\.txt too/))
+  assert.ok(later.length)
+})
+
+/** A goal of these sessions, the first opening it; `who` is what each writes as. */
+function shared(...ids) {
+  const who = (id) => ({ id, name: `name-${id}` })
+  const live = () => true
+  openGoal('one goal', who(ids[0]), { live })
+  for (const id of ids.slice(1)) joinGoal('one-goal', who(id), { live })
+  return who
+}
+
+/** Every telling a member gets until nothing is left, one text each. */
+async function tellings(m, id, cwd) {
+  const all = [await prompt(m, id, cwd)]
+  for (let i = 0; i < 20 && marker(m, 'tell', id); i++) all.push(await step(m, id, cwd))
+  return all
+}
+
+test('an announcement arrives whole with its age and writer, and only a line longer than a telling is cut, as is long chatter', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  const who = shared('a', 'b')
+  announce('one-goal', who('a'), `${'fact '.repeat(64)}see commit abc123`, { now: Date.now() - 5 * MIN })
+  announce('one-goal', who('a'), `huge ${'h'.repeat(2000)} the-end`)
+  say('one-goal', who('a'), `talk ${'t'.repeat(300)} the-tail`)
+  const all = await tellings(m, 'b', repo)
+  for (const part of all) assert.ok(part.length <= 1500, `${part.length}`)
+  const text = all.join('\n')
+  assert.match(text, /\[one goal\] 5 min ago, name-a announced: "fact [^\n]*see commit abc123"/)
+  assert.match(text, /announced: "huge h+…[^\n]*lcw goal show one-goal/)
+  assert.match(text, /min ago, name-a: "talk t+…[^\n]*lcw goal show one-goal/)
+  assert.doesNotMatch(text, /the-end|the-tail/)
+})
+
+test('a compaction says how many older announcements it left out, and those are not counted as read', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  const who = shared('a', 'b')
+  for (let i = 10; i < 26; i++) announce('one-goal', who('a'), `fact-${i} ${'x'.repeat(230)}`, { now: Date.now() - (30 - i) * MIN })
+  const after = await hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' })
+  const shown = after.match(/fact-\d+/g)
+  const [, older] = /(\d+) older ones: lcw goal show one-goal/.exec(after)
+  assert.equal(shown.length + Number(older), 16)
+  assert.equal(shown.at(-1), 'fact-25')
+  const later = (await tellings(m, 'b', repo)).join('\n').match(/fact-\d+/g)
+  assert.deepEqual([...later, ...shown], Array.from({ length: 16 }, (_, i) => `fact-${i + 10}`))
+})
+
+test('a member that has ended is neither named as on the goal nor as speaking, and any member may take over', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const dead = open(m, 'a', repo)
+  open(m, 'b', repo)
+  const who = shared('a', 'b')
+  speak('one-goal', who('a'))
+  dead.kill()
+  await new Promise((done) => dead.on('exit', done))
+  const said = await prompt(m, 'b', repo)
+  assert.match(said, /Goal "one goal": name-b on it; nobody speaks to the person now, and any member may \(`lcw goal speak`\)\./)
+  assert.doesNotMatch(said, /name-a/)
+})
+
+test('planned files and waits are in the lines others see, and a planned file is told at an edit, once', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'first', repo)
+  open(m, 'second', repo)
+  writeOwn('first', { files: ['a.txt'], waits: 'the build' })
+  await start(m, 'second', repo)
+  assert.match(await prompt(m, 'second', repo), /name-first: [^\n]*about to change: a\.txt; waits for: the build/)
+
+  changed(m, 'second', repo, 'a.txt')
+  assert.match(await step(m, 'second', repo, 'a.txt'), /name-first plans to change a\.txt too[^\n]*has not changed it yet/)
+  changed(m, 'first', repo, 'a.txt')
+  assert.equal(await step(m, 'second', repo, 'a.txt'), '')
+  assert.equal(await prompt(m, 'second', repo), '')
+})
+
+test('the text of another session\'s open question is never told, only that it asks', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const box = { type: 'assistant', message: { content: [{ type: 'tool_use', id: 't', name: 'AskUserQuestion', input: { questions: [{ question: 'ship the private thing?' }] } }] } }
+  open(m, 'asker', repo, { rows: [box] })
+  const [record] = fs.readdirSync(`${m.env.CLAUDE_CONFIG_DIR}/sessions`)
+  const file = `${m.env.CLAUDE_CONFIG_DIR}/sessions/${record}`
+  write(file, { ...JSON.parse(fs.readFileSync(file, 'utf8')), status: 'waiting', waitingFor: 'input needed' })
+  open(m, 'mine', repo)
+  const said = await prompt(m, 'mine', repo)
+  assert.match(said, /name-asker: [^\n]*asks the person something/)
+  assert.doesNotMatch(said, /private thing/)
+})
+
+test('a landing whose words the others\' lines do not hold is told in its own line', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  for (const id of ['o1', 'o2', 'o3', 'o4', 'o5', 'mine']) open(m, id, repo)
+  changed(m, 'o3', repo, 'a.txt') // a landing shows only with something left to land
+  // a line so full that its last words are cut off
+  writeOwn('o3', { on: 'x'.repeat(80), waits: 'y'.repeat(60), files: ['z'.repeat(60)], landing: true })
+  const said = await prompt(m, 'mine', repo)
+  assert.match(said, /name-o3 is about to land on main\./)
+})
+
+test('a member is told in one line who joined after it, once, and one that joins is not told of those before', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  const who = shared('a')
+  await prompt(m, 'a', repo)
+  joinGoal('one-goal', who('b'), { live: () => true })
+  await tell(['a'])
+  assert.match(await step(m, 'a', repo), /^name-b joined the goal "one goal"\.$/m)
+  await tell(['a'])
+  assert.equal(await step(m, 'a', repo), '')
+  assert.doesNotMatch(await prompt(m, 'b', repo), /joined/)
+})
+
+test('a shared file an agent edits is told to the session itself at its next step, once, and nothing to the agent', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'first', repo)
+  open(m, 'second', repo)
+  await start(m, 'first', repo)
+  await start(m, 'second', repo)
+  await prompt(m, 'second', repo)
+  const byAgent = (file) => hook(LIMIT_HOOK, m, 'second', repo,
+    { hook_event_name: 'PostToolUse', agent_id: 'helper', tool_name: 'Edit', tool_input: { file_path: `${repo}/${file}` } })
+  for (const file of ['a.txt', 'b.txt']) {
+    changed(m, 'first', repo, file)
+    assert.equal(await byAgent(file), '')
+  }
+  const said = await step(m, 'second', repo)
+  assert.match(said, /name-first has changed a\.txt too/)
+  assert.match(said, /name-first has changed b\.txt too/)
+  assert.equal(await byAgent('a.txt'), '')
+  assert.ok(!marker(m, 'tell', 'second'))
+})
+
+test('past four others, those with changed or planned files and then the lately active are shown, the rest by name', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  for (const [id, ago] of [['edits', 25], ['plans', 25], ['fresh', 1], ['recent', 3], ['older', 10], ['oldest', 15]]) open(m, id, repo, { ago, words: `${id} ${'w'.repeat(200)}` })
+  open(m, 'mine', repo)
+  changed(m, 'edits', repo, 'a.txt')
+  writeOwn('plans', { files: ['b.txt'] })
+  const said = await prompt(m, 'mine', repo)
+  assert.ok(said.length <= 1500, `${said.length}`)
+  assert.deepEqual([...said.matchAll(/^- name-(\w+):/gm)].map((x) => x[1]).sort(), ['edits', 'fresh', 'plans', 'recent'])
+  assert.match(said, /2 more: name-older, name-oldest \(`lcw sessions`/)
+})
+
+test('the first of two sessions reads the rules only with something to tell, and with it', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'first', repo)
+  await start(m, 'first', repo)
+  await prompt(m, 'first', repo)
+  open(m, 'second', repo)
+  await start(m, 'second', repo)
+  assert.equal(await step(m, 'first', repo, 'a.txt'), '')
+  changed(m, 'second', repo, 'b.txt')
+  const said = await step(m, 'first', repo, 'b.txt')
+  assert.match(said, /name-second has changed b\.txt too/)
+  assert.match(said, /Working beside other sessions[\s\S]*lcw line --files a,b[\s\S]*lcw line --landing/)
+})
+
+test('rules that do not fit beside what brings them come at the next step', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  const far = makeRepo()
+  open(m, 'b', far)
+  const who = shared('a', 'b')
+  announce('one-goal', who('a'), `long ${'x'.repeat(1200)}`)
+  const [first, ...rest] = await tellings(m, 'b', far)
+  assert.doesNotMatch(first, RULES)
+  assert.match(rest.join(''), RULES)
+})
+
+test('a session whose shell has left its repository still hears of the others there, and nothing of another one', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const other = makeRepo()
+  open(m, 'first', repo)
+  open(m, 'second', repo)
+  open(m, 'third', other, { words: 'paint the other house' })
+  changed(m, 'first', repo, 'a.txt')
+  await start(m, 'first', repo)
+  await start(m, 'second', repo)
+  const said = await prompt(m, 'second', other)
+  assert.match(said, /name-first/)
+  assert.doesNotMatch(said, /name-third/)
+})
+
+test('a permission box whose call is not written yet is told as leave for a tool, not as a question', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const child = open(m, 'first', repo)
+  open(m, 'second', repo)
+  const file = `${m.env.CLAUDE_CONFIG_DIR}/sessions/${child.pid}.json`
+  write(file, { ...JSON.parse(fs.readFileSync(file, 'utf8')), status: 'waiting', waitingFor: 'permission prompt' })
+  await start(m, 'second', repo)
+  assert.match(await prompt(m, 'second', repo), /leave to use a tool/)
+})
+
+/** An edit one of the session's agents made, in a transcript of its own, with the file on disk. */
+function agentChanged(m, id, cwd, file) {
+  fs.writeFileSync(`${cwd}/${file}`, `by an agent of ${id}\n`)
+  const row = { type: 'assistant', timestamp: new Date().toISOString(), cwd, message: { content: [{ type: 'tool_use', id: file, name: 'Edit', input: { file_path: `${cwd}/${file}` } }] } }
+  write(`${m.env.CLAUDE_CONFIG_DIR}/projects/p/${id}/subagents/agent-${file}.jsonl`, `${JSON.stringify(row)}\n`)
+}
+
+test('a named file that was since edited and landed, by the session or its agent, is no longer planned at another\'s edit', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const tree = worktree(repo, 'mine')
+  open(m, 'first', repo)
+  open(m, 'second', tree)
+  writeOwn('first', { files: ['a.txt', 'agents.txt', 'kept.txt'], at: Date.now() - MIN })
+  await start(m, 'second', tree)
+  await prompt(m, 'second', tree)
+
+  changed(m, 'first', repo, 'a.txt')
+  agentChanged(m, 'first', repo, 'agents.txt')
+  git(repo, 'add', 'a.txt', 'agents.txt')
+  git(repo, 'commit', '-qm', 'land')
+  changed(m, 'first', repo, 'kept.txt')
+  for (const file of ['a.txt', 'agents.txt']) {
+    fs.writeFileSync(`${tree}/${file}`, 'mine\n')
+    assert.equal(await step(m, 'second', tree, file), '', file)
+  }
+  fs.writeFileSync(`${tree}/kept.txt`, 'mine\n')
+  assert.match(await step(m, 'second', tree, 'kept.txt'), /name-first has changed kept\.txt too/)
+})

@@ -64,6 +64,50 @@ test('silence is no alarm where the run is paused, waits on the person or is sti
   }
 })
 
+const loose = (more = {}) => ({ id: 's', pid: 50, name: 'Shop fix', run: null, status: 'busy', ...more })
+
+test('with no run, a session that hangs in the middle of a turn wakes it once', () => {
+  const was = { wroteAt: NOON }
+  assert.deepEqual(judge(was, loose(), NOON + 44 * MIN).trips, [])
+  const [trip, ...more] = judge(was, loose(), NOON + 46 * MIN).trips
+  assert.equal(trip.kind, 'silent')
+  assert.match(trip.text, /written anything for 46m.*pid 60 for 45m: "xcodebuild test"/)
+  assert.deepEqual(more, [])
+  assert.deepEqual(judge(was, loose(), NOON + 60 * MIN).trips, [])
+})
+
+test('with no run, a finished turn is no alarm, nor is a server left running after one, nor a box that is open', () => {
+  for (const status of ['idle', 'shell', 'waiting', undefined]) assert.deepEqual(judge({ wroteAt: NOON }, loose({ status }), NOON + 5 * 60 * MIN).trips, [], status)
+})
+
+test('with no run, a hang that ended is not told as silence for ever, and the next one wakes it again', () => {
+  const was = { wroteAt: NOON }
+  assert.equal(judge(was, loose(), NOON + 50 * MIN).silent, true)
+  assert.equal(judge(was, loose({ status: 'idle' }), NOON + 60 * MIN).silent, false)
+  const again = loose({ statusSince: NOON + 61 * MIN })
+  assert.deepEqual(judge(was, again, NOON + 70 * MIN).trips, [], 'it has only just begun')
+  assert.equal(judge(was, again, NOON + 107 * MIN).trips.length, 1)
+})
+
+test('with no run, a box approved after an hour is not told as an hour of silence', () => {
+  const was = { wroteAt: NOON }
+  assert.deepEqual(judge(was, loose({ status: 'waiting', statusSince: NOON }), NOON + 60 * MIN).trips, [])
+  assert.deepEqual(judge(was, loose({ statusSince: NOON + 60 * MIN }), NOON + 61 * MIN).trips, [])
+})
+
+test('with no run, a box left open calls the person; a menu they opened themselves does not, nor a box long gone', () => {
+  json(activityFile(process.env.LCW_HOME, 's'), { state: 'needs', at: NOON })
+  const calls = (more) => judge({ wroteAt: NOON, mainAt: NOON }, loose(more), NOON + 20 * MIN).calls.map((c) => c.text)
+  assert.match(calls({ status: 'waiting', waitingFor: 'permission prompt' })[0], /waited 20m for you to approve or answer something/)
+  assert.deepEqual(calls({ status: 'waiting', waitingFor: 'dialog open' }), [])
+  assert.deepEqual(calls({ status: 'idle' }), [])
+  const second = (after) => judge({ wroteAt: NOON, mainAt: NOON }, loose({ status: 'waiting', statusSince: NOON + 40 * MIN }), NOON + (40 + after) * MIN).calls.map((c) => c.text)
+  assert.deepEqual(second(1), [], 'a second box is not as old as the first')
+  assert.match(second(16)[0], /waited 16m/)
+  assert.equal(judge({ wroteAt: NOON, mainAt: NOON + 3 * MIN }, loose({ status: 'waiting' }), NOON + 20 * MIN).calls.length, 1, 'a row written while the box is open does not hide it')
+  fs.rmSync(activityFile(process.env.LCW_HOME, 's'))
+})
+
 const HOUR = 60 * MIN
 const at = (t) => new Date(t).toISOString()
 const json = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value)) }
@@ -392,4 +436,23 @@ test('a message is whole in the first look that shows it and shortened after, sa
   const out = w.part()
   assert.ok(out.includes(long('second')))
   assert.match(out, /first starts [a-z ]+ \[\.\.\. \d+ characters left out \.\.\.\] [a-z ]+ first ends".*lcw whip words s1234567/)
+})
+
+test('with no run, the look says who is at work and what the session did, not tasks it never had', () => {
+  const w = world()
+  w.s.run = null
+  const changes = (name, input) => ({ type: 'assistant', timestamp: at(NOON), message: { content: [{ type: 'tool_use', id: name, name, input }] } })
+  w.say(
+    typed('fix the till'),
+    changes('Edit', { file_path: '/shop/till.js' }), changes('Edit', { file_path: '/shop/till.js' }),
+    { type: 'user', timestamp: at(NOON), message: { content: [] }, toolUseResult: { bashEditDiff: { files: [{ filePath: '/shop/drawer.js', hunks: [] }] } } },
+    changes('Bash', { command: 'git -C /shop commit -m "fix the till"' }), changes('Bash', { command: 'git show HEAD:docs/commit.md; git config commit.gpgsign' }),
+  )
+  w.read()
+  w.was.agents = { a1: { at: NOON, calls: {} } }
+  const look = () => lookPart(w.was, w.s, standing(null, w.was, NOON), { agents: 0, active: 0, waiting: 0 }, { root: null, open: true, face: '' }, NOON)
+  const out = look()
+  assert.match(out, /no repository: no LCW run, 1 agent at work\n/)
+  assert.match(out, /Since the last look: 2 files changed, 1 commit made, 0 published\./)
+  assert.doesNotMatch(out, /tasks? done|landed/)
 })

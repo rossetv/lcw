@@ -13,6 +13,7 @@ import { readMoney, recordSpend, dropSpend, setBilling } from './lib/money.mjs'
 import { settle, replied } from '../lib/billing.mjs'
 import { mergeUsage } from '../lib/usage.mjs'
 import { gitOf } from './lib/diff.mjs'
+import { waitingOnPerson } from './lib/session-record.mjs'
 import { workOf } from '../lib/banner.mjs'
 import { noteQuotaSession, readSessionQuota, sessionQuota, quotaUsage, sessionIdentity } from './lib/quota-session.mjs'
 import { readQuotaState } from './lib/quota-command.mjs'
@@ -204,6 +205,10 @@ function readRecords(inp, now, gitFresh = undefined) {
     } catch {}
   }
   if (runTree && runBranch) input.branch = runBranch
+  try {
+    const waits = waitingOnPerson({ home: h, pids: ids.map((id) => readJson(sessionFile(h, id))?.claudePid).filter(Boolean) })
+    if (waits.length) input.waits = waits
+  } catch {}
   // The git figures are kept for 15 seconds, and frames drawn ahead show them no longer than that.
   const gits = [mapped.git]
   try {
