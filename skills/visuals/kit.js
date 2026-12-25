@@ -23,6 +23,7 @@
 // search check cross question clock bell send gauge switches lock shield globe phone terminal blocks database image merge.
 // Classes for put(), right in light and dark: card (a white box), tint-blue (a tinted one), solid-blue (a full fill),
 // hot l-blue (a coloured line), line (a thin grey one), dash, f-small with c-ink, c-quiet or c-blue (a text).
+// A repository's style file changes the tables below with Object.assign: COLORS, BASE, FONTS and FAMILIES (the typefaces).
 //
 // The picture is 830 wide. The loop's length is worked out from what plays in it: 6 to 8 seconds is right. At its start, and for a reader who
 // asked for less motion, everything but what during() draws is there and still. The check does not see what during()
@@ -31,6 +32,9 @@
 const WIDTH = 830, REST = 1, FADE = 0.25
 const SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'
 const MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace'
+// what the fonts are drawn and measured in; SANS and MONO stay as they are for a page that reads them
+const FAMILIES = { sans: SANS, mono: MONO }
+// weight, size, and 1 for monospace
 const FONTS = { title: [700, 22], sub: [500, 14], head: [650, 15], bold: [600, 13], text: [400, 13], small: [400, 12], label: [600, 12], code: [600, 13, 1], file: [500, 12, 1] }
 // tint, edge, ink, solid: light, then dark
 const COLORS = {
@@ -102,7 +106,7 @@ const escaped = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const pencil = document.createElement('canvas').getContext('2d')
 function measure(s, font) {
   const [weight, size, mono] = FONTS[known(FONTS, font, 'font')]
-  pencil.font = `${weight} ${size}px ${mono ? MONO : SANS}`
+  pencil.font = `${weight} ${size}px ${mono ? FAMILIES.mono : FAMILIES.sans}`
   return pencil.measureText(s).width
 }
 /** The lines of s, each at most nine tenths of the room, since other systems draw the same letters wider. */
@@ -290,7 +294,7 @@ function css() {
     .concat(Object.entries(COLORS).flatMap(([k, v]) => ['tint', 'edge', 'ink', 'solid'].map((part, i) => `--${k}-${part}:${v[i + 4 * dark]}`))).join(';')
   const share = (t) => `${+(100 * t / (longest + 0.5)).toFixed(2)}%`
   return `:root{${colors(0)}}@media (prefers-color-scheme:dark){:root{${colors(1)}}}\n`
-    + Object.entries(FONTS).map(([k, [weight, size, mono]]) => `.f-${k}{font:${weight} ${size}px ${mono ? MONO : SANS}}`).join('')
+    + Object.entries(FONTS).map(([k, [weight, size, mono]]) => `.f-${k}{font:${weight} ${size}px ${mono ? FAMILIES.mono : FAMILIES.sans}}`).join('')
     + '\n.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}\n'
     + Object.keys(COLORS).map((k) => `.tint-${k}{fill:var(--${k}-tint);stroke:var(--${k}-edge)}.c-${k}{fill:var(--${k}-ink)}.s-${k}{stroke:var(--${k}-ink)}.solid-${k}{fill:var(--${k}-solid)}.l-${k}{stroke:var(--${k}-solid)}`).join('')
     + '\n.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}'

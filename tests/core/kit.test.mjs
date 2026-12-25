@@ -33,3 +33,10 @@ test('a chip has as much room before its icon as after its name, however long th
     assert.ok(Math.abs(before - after) < 0.5, `${before} before and ${after} after`)
   }
 })
+
+test('a style that sets a typeface has its texts drawn in it and measured in it', { skip: browserless }, () => {
+  const { svg } = draw("Object.assign(FAMILIES, { sans: 'monospace' }); note(24, 100, 'iiiiiiii'); note(24, 120, 'MMMMMMMM')")
+  assert.match(svg, /\.f-small\{font:400 12px monospace\}/)
+  const [thin, wide] = ['iiiiiiii', 'MMMMMMMM'].map((words) => new RegExp(`textLength="([\\d.]+)"[^>]*>${words}<`).exec(svg)[1])
+  assert.equal(thin, wide) // as only a monospace has them
+})
