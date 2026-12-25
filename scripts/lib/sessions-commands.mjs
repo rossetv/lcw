@@ -363,7 +363,7 @@ function teamList(all, live) {
   return [
     ...shown.flatMap(teamRows),
     ...(more ? [`${many(more, 'more team')}: lcw goal list --all`] : []),
-    'These files are on this computer only; where a line reported a decision of the person, their own words are kept in them.',
+    "These files are on this computer only; a line said with --words keeps the person's own message with it.",
   ].join('\n')
 }
 

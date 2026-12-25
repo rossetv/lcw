@@ -532,7 +532,7 @@ test('goal list gives open teams before ended ones, newest first, two of one nam
   assert.match(heads[3], /opened 2020-01-03 \d\d:\d\d, last written to \d{4}-\d\d-\d\d \d\d:\d\d; 1 line, 1 member$/)
   assert.ok(out.includes(`\n  ${first}/chatter.txt\n  ${first}/messages.txt\n`), out)
   assert.ok(out.includes(`\n  ${again}/chatter.txt\n`) && !out.includes(`${again}/messages.txt`), out)
-  assert.match(out, /on this computer only.*their own words[^\n]*\n$/)
+  assert.match(out, /on this computer only; a line said with --words keeps the person's own message with it\.\n$/)
 })
 
 test('goal list stops at twenty teams unless --all, and names a record it cannot read', async () => {
