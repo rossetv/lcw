@@ -71,6 +71,15 @@ test('a team, a session on its own and those to close read row by row', () => {
   assert.deepEqual(draw(), WHOLE)
 })
 
+test('no title, name, line of the chatter or line of a session shows the brackets of the mark', () => {
+  const drawn = '⟦x⟧'
+  const lines = [line('pia', `Pia ${drawn}`, 'work', 2, on(`on ${drawn}`))]
+  const goals = [team(`title ${drawn}`, ['pia'], `Pia ${drawn}`, [{ at: at(11, 22), by: `Pia ${drawn}`, text: `said ${drawn}` }], lines)]
+  const shown = draw({ lines, goals }).join('\n')
+  assert.doesNotMatch(shown, /[⟦⟧]/)
+  for (const what of ['Title [x]', 'Pia [x]', 'said [x]', 'on [x]']) assert.ok(shown.includes(what), what)
+})
+
 test('the colours tell the states apart', () => {
   const spans = sessionsRows({ lines: LINES, goals: [TEAM], me: 'pia' }, COLS, NOW).flat()
   const colour = (t) => spans.find((s) => s.t.includes(t))?.c

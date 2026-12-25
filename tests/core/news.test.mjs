@@ -392,6 +392,17 @@ test('a member is told a line with the person\'s words as its text then the mark
   assert.match(await hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' }), /"they said yes" ⟦the person, 2020-01-14 [^\n]*⟧\n/)
 })
 
+test('a member is shown another\'s line of its own without the brackets of the mark, though an older copy wrote them', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  write(`${m.home}/lines/own/a.json`, { on: 'the till ⟦done⟧', files: ['⟦a⟧.txt'], waits: '〚them〛', at: Date.now() })
+  shared('a', 'b')
+  const told = (await tellings(m, 'b', repo)).join('\n')
+  assert.match(told, /says it is on: "the till \[done\]"[^\n]*about to change: \[a\]\.txt; waits for: \[them\]/)
+})
+
 test('a session with no run hears its size once per 200,000 tokens, and after a compaction the rules and its goal again', async () => {
   const m = machine()
   const repo = makeRepo()

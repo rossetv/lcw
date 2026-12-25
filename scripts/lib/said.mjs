@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import { whipDir } from '../../lib/whip.mjs'
 import { scrub } from './outside-file.mjs'
-import { eachSaid, matcher, typedOnly } from './transcript.mjs'
+import { asPasted, eachSaid, matcher, PASTE_STARTS, PASTES, typedOnly } from './transcript.mjs'
 import { home } from './store.mjs'
 
 /** The names the Whip's look has seen, so that a session that has ended can still be asked for by name. */
@@ -54,15 +54,23 @@ export const letters = (text) => String(text).toLowerCase().replace(/[^\p{L}\p{N
 export const tooShort = (quote) => !quote.split(/\.{3,}|…/).some((part) => letters(part).length >= FEW)
 export const isOnly = (quote) => (w) => letters(w.text) === letters(quote)
 
+const PARTS = new RegExp(`(${PASTES.source})`)
+// each paste is scrubbed by itself, so that a key cut off in one takes neither the paste's end nor what was typed after it
+const scrubbedApart = (text) => text.split(PARTS)
+  .map((part, i) => (i % 2 ? asPasted(scrub(part.slice(PASTE_STARTS.length, part.lastIndexOf(' [')))) : scrub(part))).join('')
+
 /**
- * The newest message of a session in which the person themselves wrote or pressed `quote`: undefined when none
- * does, null when the transcript could not be read to the end.
+ * The newest message of a session in which the person themselves wrote or pressed `quote`, scrubbed: undefined when
+ * none does, null when the transcript could not be read to the end.
  */
 export function messageHolding(file, quote) {
   const said = wordsIn(file, { most: Infinity })
   if (!said) return null
   if (!letters(quote)) return undefined
-  const holds = tooShort(quote) ? isOnly(quote) : matcher(quote, { search: true })
-  // the question of a box is Claude's, so it proves nothing of what they said; nor do a paste, or LCW's own report of a press
-  return scrubbed(said).findLast((w) => !(w.pressed && w.text.startsWith('LCW: the person ')) && holds({ text: typedOnly(w.text) }))
+  const within = tooShort(quote) ? isOnly(quote) : matcher(quote, { search: true })
+  // the question of a box is Claude's, so it proves nothing of what they said; nor do a paste, or LCW's own report of
+  // a press. A button's reply is a text LCW wrote, so only the whole of it is what they pressed
+  const found = said.findLast((w) => !(w.pressed && w.text.startsWith('LCW: the person ')) &&
+    (w.box === 'reply' ? isOnly(quote) : within)({ text: scrub(typedOnly(w.text)) }))
+  return found && { ...found, text: scrubbedApart(found.text), ...(found.question ? { question: scrub(found.question) } : {}) }
 }

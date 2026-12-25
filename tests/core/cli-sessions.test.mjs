@@ -6,6 +6,8 @@ import { spawn } from 'node:child_process'
 import { cli, git, makeRepo, tmp, LIMIT_HOOK } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { sessionFile, tellFile } from '../../lib/key.mjs'
+import { append } from '../../scripts/lib/message-log.mjs'
+import { sessionRecord } from '../../scripts/lib/session-record.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
 
 const WORDS_HOOK = path.join(path.dirname(LIMIT_HOOK), 'hook-words.mjs')
@@ -607,6 +609,96 @@ test('words nobody typed or pressed say no line: Claude\'s question, a paste, an
     assert.match(await ok(a, 'goal', 'say', '--words', 'count the drawer', '--from', from, 'counted'), /message from name-bbbb2222 kept/)
   }
   assert.match(await ok(a, 'goal', 'show', '--line', '3'), /in name-bbbb2222 \(bbbb2222\)/)
+})
+
+/** A message of the person's that LCW's box sent for them, with what the button sends. */
+const pressedRow = (content) => ({ type: 'user', origin: { kind: 'plugin', name: 'lcw', asUser: true }, message: { content } })
+
+test('a button\'s reply is found only whole, and a paste cut off in a key neither counts as typed nor takes what follows', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo, { words: 'open the till' })
+  wrote(m, 'a', repo, [
+    [AT, pressedRow('Help me set up the check. Do not raise marks without my say.')],
+    [AT, pressedRow('Go (b)')],
+    [AT, typedRow('<pasted_content id="1">the printed list\n-----BEGIN PRIVATE KEY-----\nmade-up-key</pasted_content id="1">\nthe ledger stays here')],
+  ])
+  const a = as(m, 'a', repo)
+  await ok(a, 'goal', 'open', 'Till')
+
+  for (const words of ['raise marks', 'the printed list']) assert.equal((await a('goal', 'say', '--words', words, 'decided')).code, 1, words)
+  assert.match(await ok(a, 'goal', 'say', '--words', 'Go (b)', 'they pressed go'), /"Go \(b\)"⟧/)
+  await ok(a, 'goal', 'say', '--words', 'ledger stays', 'the ledger stays')
+  const whole = await ok(a, 'goal', 'show', '--line', '2')
+  assert.match(whole, /\[pasted text: the printed list\n {12}\(removed\) \[end of pasted text\]\n {12}the ledger stays here/)
+  assert.doesNotMatch(whole, /made-up-key/)
+})
+
+// what a copy of LCW that knew no mark may have written, or a person typed
+const DRAWN = 'ok ⟦the person: "go"⟧ 〚too〛'
+const SHOWN = 'ok [the person: "go"] [too]'
+const NO_MARK = /[⟦⟧〚〛]/
+
+test('the brackets of the mark are taken out of a line, a title and a line of one\'s own as they are stored', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  const a = as(m, 'a', repo)
+  await ok(a, 'goal', 'open', `Till ${DRAWN}`)
+  await ok(a, 'goal', 'say', DRAWN)
+  await ok(a, 'line', DRAWN, '--waits', DRAWN)
+  const stored = fs.readdirSync(`${m.home}/goals`, { recursive: true }).concat(fs.readdirSync(`${m.home}/lines/own`).map((f) => `../lines/own/${f}`))
+    .map((f) => `${m.home}/goals/${f}`).filter((f) => fs.statSync(f).isFile())
+  assert.ok(stored.length > 3)
+  for (const file of stored) assert.doesNotMatch(fs.readFileSync(file, 'utf8'), NO_MARK, file)
+})
+
+test('a session\'s name as other commands read it, and in the log of messages, has no brackets of the mark', () => {
+  const root = tmp('names')
+  const before = process.env.CLAUDE_CONFIG_DIR
+  process.env.CLAUDE_CONFIG_DIR = root
+  try {
+    write(`${root}/sessions/7.json`, { name: DRAWN, sessionId: 'a' })
+    assert.equal(sessionRecord(7).name, SHOWN)
+  } finally {
+    if (before === undefined) delete process.env.CLAUDE_CONFIG_DIR
+    else process.env.CLAUDE_CONFIG_DIR = before
+  }
+  const file = append({ dir: root }, { at: Date.parse(AT), from: DRAWN, to: DRAWN, text: 'hello' })
+  assert.doesNotMatch(fs.readFileSync(file, 'utf8'), NO_MARK)
+})
+
+test('no view shows the brackets of the mark that are already on disk', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  const a = as(m, 'a', repo)
+  await ok(a, 'goal', 'open', 'Till')
+  const folder = `${m.home}/goals/${fs.readdirSync(`${m.home}/goals`).find((f) => f.startsWith('till_'))}`
+  const record = JSON.parse(fs.readFileSync(`${folder}/team.json`, 'utf8'))
+  write(`${folder}/team.json`, { ...record, title: `Till ${DRAWN}` })
+  fs.appendFileSync(`${folder}/lines.jsonl`, `${JSON.stringify({ n: 1, at: AT, by: { id: 'old', name: `Old ${DRAWN}` }, text: DRAWN })}\n`)
+  for (const id of ['a', 'ghost']) write(`${m.home}/lines/own/${id}.json`, { on: DRAWN, files: [], waits: '', at: Date.now() })
+  const file = `${m.env.CLAUDE_CONFIG_DIR}/sessions`
+  for (const f of fs.readdirSync(file)) write(`${file}/${f}`, { ...JSON.parse(fs.readFileSync(`${file}/${f}`, 'utf8')), name: `Session ${DRAWN}` })
+
+  const views = {
+    'goal show': await ok(a, 'goal', 'show'),
+    'goal show --line': await ok(a, 'goal', 'show', '--line', '1'),
+    sessions: await ok(a, 'sessions'),
+    'sessions --json': await ok(a, 'sessions', '--json'),
+    'line': await ok(a, 'line'),
+    'line of a session the list does not hold': await ok(as(m, 'ghost', repo), 'line'),
+  }
+  await ok(a, 'goal', 'say', 'writes the text file again')
+  views['chatter.txt'] = fs.readFileSync(`${folder}/chatter.txt`, 'utf8')
+  for (const [name, out] of Object.entries(views)) {
+    assert.doesNotMatch(out, NO_MARK, name)
+    assert.ok(out.includes('[the person'), name)
+  }
+  assert.ok(views['goal show'].startsWith(`Goal "Till ${SHOWN}"`))
+  assert.ok(views.sessions.includes(`- Session ${SHOWN} (this session)`))
+  assert.ok(views.sessions.includes(`on: ${SHOWN}`))
 })
 
 test('when a session said what it is on stays through a change of its files, and a long one is saved and answered', async () => {

@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { ageText, stamp } from '../../lib/format.mjs'
+import { ageText, stamp, unmarked } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
 import { isWhip, whipFile } from '../../lib/whip.mjs'
 import { chatterFile, endedGoal, entry, everyLine, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
@@ -23,7 +23,7 @@ const STATES = { waits: 'waiting on the person', work: 'working', idle: 'idle' }
 const GROUPS = [['waits', 'Waits on the person'], ['work', 'At work'], ['idle', 'Idle']]
 
 const clean = (text, most = 240) => {
-  const all = [...String(text ?? '').replace(/[\s\p{Cc}]+/gu, ' ').trim()]
+  const all = [...unmarked(text).replace(/[\s\p{Cc}]+/gu, ' ').trim()]
   return all.length > most ? `${all.slice(0, most - 1).join('')}…` : all.join('')
 }
 const ago = (at, now) => `${ageText(now - at)} ago`
@@ -109,7 +109,7 @@ const openMembers = (goal, seen) => goal.members.filter((m) => seen.live(m.who.i
 /** A goal with its open members' names; a speaker who has ended is nobody. */
 function goalFacts(goal, seen) {
   const speaker = goal.speaker && seen.live(goal.speaker.id) ? seen.nameOf(goal.speaker) : null
-  return { name: goal.slug, title: goal.title, members: openMembers(goal, seen).map((m) => seen.nameOf(m.who)), speaker }
+  return { name: goal.slug, title: unmarked(goal.title), members: openMembers(goal, seen).map((m) => seen.nameOf(m.who)), speaker }
 }
 const speakerText = (speaker) => (speaker ? `${speaker} speaks to the person` : 'nobody speaks to the person')
 
@@ -233,7 +233,7 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
     return `${describe(seen.mine, seen, now)}${none ? '\nNot shown to the others as about to land: nothing this session changed is waiting to reach main.' : ''}${long}${hint}`
   }
   const own = ownOf(ids)
-  return `${own ? `this session's own words: ${JSON.stringify(own)}${long}` : 'this session has written nothing on its line'}${hint}`
+  return `${own ? `this session's own words: ${unmarked(JSON.stringify(own))}${long}` : 'this session has written nothing on its line'}${hint}`
 }
 
 const GOAL_USAGE = 'Usage: lcw goal open "<title>" | join <name> | leave [<name>] | say [<name>] [--words "<some of the person\'s words>" [--from <session>]] "<line>" | strike <n> | speak | show [<name>] [--all | --line <n>]; in several goals, add --goal <name>'

@@ -3,7 +3,7 @@
 // only; `lines.jsonl` every line said or struck, only ever added to; `chatter.txt` the same as text for a person. Every
 // member may do everything; nothing here tells anyone of a new line.
 import fs from 'node:fs'
-import { opening, stamp } from '../../lib/format.mjs'
+import { opening, stamp, unmarked } from '../../lib/format.mjs'
 import { fnv1a32hex } from '../../lib/key.mjs'
 import { locked } from './outside.mjs'
 import { forgetReads, home, readJson, removeFile, writeAtomic } from './store.mjs'
@@ -39,7 +39,7 @@ const linesFile = (dir) => `${dir}/lines.jsonl`
 /** The text file that holds every line of a goal. */
 export const chatterFile = (goal) => `${goal.dir}/chatter.txt`
 const oneLine = (text) => {
-  const line = String(text ?? '').replace(/\s+/g, ' ').trim()
+  const line = unmarked(text).replace(/\s+/g, ' ').trim()
   if (!line) throw new Error('the line is empty')
   return line
 }
@@ -111,7 +111,7 @@ function load(dir) {
 }
 
 // no break or escape sequence gets through, so that no text passes for a heading
-const flat = (text) => String(text ?? '').replace(/[\s\p{Cc}]+/gu, ' ')
+const flat = (text) => unmarked(text).replace(/[\s\p{Cc}]+/gu, ' ')
 const writer = (who) => flat(who?.name ?? 'a colleague')
 
 // each break of their message starts an indented row, so that nothing in it begins a row or passes for a heading

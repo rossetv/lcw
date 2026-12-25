@@ -4,7 +4,7 @@
 // The hooks load this at every step, so the heavy modules are imported only where there is something to look at.
 import fs from 'node:fs'
 import path from 'node:path'
-import { ageText, opening, stamp } from '../../lib/format.mjs'
+import { ageText, opening, stamp, unmarked } from '../../lib/format.mjs'
 import { asksDir, companyFile, contextFile, idName, newsFile, tellFile } from '../../lib/key.mjs'
 import { forgetReads, home, readJson, readText, removeFile, writeAtomic, writeJson } from './store.mjs'
 import { sessionIdentity } from './quota-session.mjs'
@@ -57,15 +57,16 @@ export const RULES = [
 // a session nobody types into is told nothing
 const headless = () => String(process.env.CLAUDE_CODE_ENTRYPOINT).startsWith('sdk-')
 const there = (file) => fs.existsSync(file)
+// whatever a line, a name or a title is cut by takes the mark's brackets out of it
 const cut = (text, most) => {
-  const all = [...String(text ?? '').replace(/\s+/g, ' ').trim()]
+  const all = [...unmarked(text).replace(/\s+/g, ' ').trim()]
   return all.length > most ? `${all.slice(0, most - 1).join('')}…` : all.join('')
 }
 const nameOf = (line) => cut(line.name, 40)
 
 /** The text in `most` characters, cut between two words. */
 function brief(text, most) {
-  const all = String(text ?? '').replace(/\s+/g, ' ').trim()
+  const all = unmarked(text).replace(/\s+/g, ' ').trim()
   if ([...all].length <= most) return all
   const some = [...all].slice(0, most).join('')
   return `${some.slice(0, some.lastIndexOf(' ') > 0 ? some.lastIndexOf(' ') : -1).replace(/[\uD800-\uDBFF]$/, '')}…`
@@ -143,7 +144,7 @@ function describe(line, now) {
   else if (state === 'idle') { if (!bare) parts.push('has not said what it was on') }
   else if (line.words) parts.push(`the person last wrote there: "${gist(line.words)}"`)
   if (own?.files?.length && !list.length) {
-    const names = own.files.join(', ')
+    const names = unmarked(own.files.join(', '))
     parts.push(`about to change: ${names.length <= 60 ? names : `${own.files.length} files`}`)
   }
   if (own?.waits) parts.push(`waits for: ${brief(own.waits, ON_MOST)}`)
@@ -339,10 +340,8 @@ const noteAll = (r, goal) => note(r, goal, Array.from({ length: goal.last }, (_,
 /** Holds every line of a goal as read by a member shown them by other means, so that they are not told to it as new. */
 export const markRead = (identity, goal) => record(identity, (r) => noteAll(r, goal))
 
-// no name or line can hold the mark's brackets, or ones drawn like them, so no writer can draw the mark
-const unmarked = (text) => text.replace(/[⟦〚]/g, '[').replace(/[⟧〛]/g, ']')
-const writer = (l) => unmarked(cut(l.by?.name ?? 'a colleague', 40))
-const titled = (goal) => unmarked(cut(goal.title, 40))
+const writer = (l) => cut(l.by?.name ?? 'a colleague', 40)
+const titled = (goal) => cut(goal.title, 40)
 const saidAt = (l) => stamp(Date.parse(l.at)).slice(0, 19)
 /** The lines of a goal that have not been struck, which are those a session is shown and counts. */
 export const standing = (goal) => goal.chatter.filter((l) => !l.struck)
