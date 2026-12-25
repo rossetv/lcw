@@ -78,6 +78,11 @@
   arrow(main)
   put(`<path d="M${FROM} ${A}H${LANDS - 9}" class="hot l-${INES}"/><path d="M${FROM} ${B}H${TAKES}" class="hot l-${OTTO}"/>`)
   const lands = [[LANDS - 9, A], [LANDS, A], [LANDS, M - 6]], takes = [[TAKES, M], [TAKES, B - 6]], ends = [[ENDS - 9, B], [ENDS, B], [ENDS, M + 6]]
+  // A lane's turn into main, in the lane's own colour up to its tip.
+  const turn = (points, color) => {
+    const [x, y] = points.at(-1), back = y - 4.8 * Math.sign(y - points.at(-2)[1])
+    put(`<path d="${curve(points).d}M${x - 3.6} ${back}L${x} ${y}L${x + 3.6} ${back}" class="hot l-${color}"/>`)
+  }
   for (const x of [150, 188, 226]) dot(x, A, INES)
   for (const x of [150, 188, 226]) dot(x, B, OTTO)
   dot(FROM, M, 'grey')
@@ -92,7 +97,7 @@
   enter(3.6, () => bubble('right', LEFT + ALL, THREE + 22, 'I change how cart.js sends an order. Do we clash?', { icon: 'claude', color: OTTO }))
   enter(4.2, () => bubble('left', LEFT, THREE + 62, 'No, I only add the time to it. I land first.', { icon: 'claude', color: INES }))
   enter(5.15, () => {
-    arrow(lands)
+    turn(lands, INES)
     dot(LANDS, M, INES)
     pill(LANDS + 14, A - 11, 'Landed', { color: 'green', icon: 'check' })
   }, 'none')
@@ -107,7 +112,7 @@
   }, 'none')
   enter(6.5, () => {
     put(`<path d="M${TAKES} ${B}H${ENDS - 9}" class="hot l-${OTTO}"/>`)
-    arrow(ends)
+    turn(ends, OTTO)
     dot(600, B, OTTO)
     dot(ENDS, M, OTTO)
   }, 'none')

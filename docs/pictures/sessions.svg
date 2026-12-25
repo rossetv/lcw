@@ -115,8 +115,7 @@
 <text x="219.4" y="598.5" text-anchor="middle" textLength="234.7" class="f-text c-ink">No, I only add the time to it. I land first.</text>
 </g>
 <g class="play" style="animation-name:k3">
-<path d="M261 698L265.5 698Q270 698 270 702.5L270 738" class="line"/>
-<path d="M266.4 733.2L270 738L273.6 733.2" class="line"/>
+<path d="M261 698L265.5 698Q270 698 270 702.5L270 738M266.4 733.2L270 738L273.6 733.2" class="hot l-orange"/>
 <circle cx="270" cy="744" r="5" class="solid-orange"/>
 <rect x="284" y="687" width="85" height="22" rx="11" class="solid-green"/>
 <g transform="translate(292 691) scale(0.583)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
@@ -146,8 +145,7 @@
 </g>
 <g class="play" style="animation-name:k6">
 <path d="M520 790H675" class="hot l-teal"/>
-<path d="M675 790L679.5 790Q684 790 684 785.5L684 750" class="line"/>
-<path d="M680.4 754.8L684 750L687.6 754.8" class="line"/>
+<path d="M675 790L679.5 790Q684 790 684 785.5L684 750M680.4 754.8L684 750L687.6 754.8" class="hot l-teal"/>
 <circle cx="600" cy="790" r="5" class="solid-teal"/>
 <circle cx="684" cy="744" r="5" class="solid-teal"/>
 </g>
