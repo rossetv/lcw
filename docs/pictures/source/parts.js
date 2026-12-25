@@ -13,7 +13,7 @@
 //                                                   A section is { name, text } or { name, height }; returns each one's
 //                                                   free box [x, y, w, h], to draw in
 //   pill(x, y, 'Draft', { color, icon })            a small solid mark, 22 high; returns its width
-//   usageBar([x, y, width], 42, { color, at })      how much of the week is used, 8 high, with the line at the mark; 0 is
+//   usageBar([x, y, width], 42, { color })          how much of the week is used, 8 high, with the line at the mark; 0 is
 //                                                   an empty, dashed one: nothing is known
 //   pointer(x, y)                                   the mouse's arrow, its tip at [x, y]
 //   sideLabel(x, y, 'words')                        words set upright into a line that runs up a side, centred on [x, y]
@@ -182,10 +182,10 @@ function pullRequest([x, y, w, h], { repo = 'you/bakery', title, state = 'Draft'
 }
 
 // ---- the week's usage, and the mouse
-function usageBar([x, y, w], percent, { color = 'yellow', at = 75 } = {}) {
+function usageBar([x, y, w], percent, { color = 'yellow' } = {}) {
   rect(x, y, w, 8, 'bar', percent ? 'tint-grey' : 'card dash')
   if (percent) rect(x, y, w * percent / 100, 8, 'bar', `solid-${known(COLORS, color, 'color')}`)
-  put(`<path d="M${round(x + w * at / 100)} ${round(y - 4)}v16" class="line s-ink"/>`)
+  put(`<path d="M${round(x + w * 75 / 100)} ${round(y - 4)}v16" class="line s-ink"/>`)
 }
 function pointer(x, y) { put(`<path transform="translate(${round(x)} ${round(y)})" d="M0 0V17L4 13.2L6.6 19L9.4 17.8L6.8 12.2H12Z" class="solid-blue s-white"/>`) }
 
