@@ -16,7 +16,8 @@
 //                                                   round the box of a node, panel, bubble or chip, a coloured line and a
 //                                                   dot along the path of an arrow. A step may be { box | path, color,
 //                                                   time }; leave time out. The captions, about eight words each, stand
-//                                                   under the heading the whole time, and the kit makes their room
+//                                                   under the heading the whole time, and the kit makes their room.
+//                                                   Returns { from, to }, the seconds it plays between
 //   finish(height, 'what the picture shows, for a reader who cannot see it')
 //   put('<svg markup>')                             anything else, drawn by hand
 //
@@ -282,7 +283,9 @@ function story(caption, color, steps) {
   }
   clock += 0.3
   told.push([from, clock, caption, color])
+  const times = { from, to: clock }
   clock += 0.1
+  return times
 }
 /** Every story's caption, there the whole time, under the line under the title. Returns the room they take. */
 function legend() {

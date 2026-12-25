@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // node picture.mjs build <page.html> <file.svg>            run a page that lays a picture out, in its repository's style if there is one, and save the SVG it leaves in #picture
-// node picture.mjs check <file.svg>...                      measure every text against its box, the picture's edge and the other texts, and see that it is there at rest and never goes or grows fainter in the loop
+// node picture.mjs check <file.svg>...                      measure every text against its box, the picture's edge and the other texts, and see that none comes, goes or grows fainter in the loop
 // node picture.mjs render <file.svg> <folder> [seconds...]  draw it light and dark, whole and at rest; with seconds, also stopped at each
 // Needs a Chromium-family browser. LCW_BROWSER names one that is installed somewhere else.
 import { execFile, spawnSync } from 'node:child_process'
@@ -57,7 +57,10 @@ function unseen({ rest, spans }) {
   const whole = spans.length === 1 && spans[0][0] === 0 && spans[0][1] === null
   if (rest && (whole || !spans.length)) return 'cannot be seen at rest'
   if (whole) return spans[0][2] ? 'cannot be seen at any moment of its loop' : 'grow fainter for the whole of its loop'
-  const times = (gone) => spans.filter((s) => s[2] === gone).map(([from, to]) => (to === null ? `from ${from} s to the end of its loop` : `from ${from} to ${to} s`)).join(' and ')
+  const times = (gone) => {
+    const said = spans.filter((s) => s[2] === gone).map(([from, to]) => (to === null ? `from ${from} s to the end of its loop` : `from ${from} to ${to} s`))
+    return said.length > 3 ? `${said.slice(0, 3).join(' and ')} and ${said.length - 3} more times` : said.join(' and ')
+  }
   const lost = times(true), dim = times(false)
   const never = rest ? `at rest${lost ? `, nor ${lost}` : ''}` : lost
   return [never && `cannot be seen ${never}`, dim && `grow fainter ${dim}`].filter(Boolean).join(', and ')
@@ -133,11 +136,12 @@ for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++
 if (LOOP) {
   // A text's words may sit in parts of it that are styled on their own.
   const parts = all.map((t) => [t, ...t.querySelectorAll('tspan,textPath,a')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())))
-  const inks = () => parts.map((p) => p.map(ink))
+  // A text scaled to nothing or moved off the picture is as gone as one faded out.
+  const away = (t) => { const r = t.getBoundingClientRect(); return r.width < 2 || r.height < 2 || r.right <= page.left || r.left >= page.right || r.bottom <= page.top || r.top >= page.bottom }
+  const inks = () => parts.map((p, i) => { const off = away(all[i]); return p.map((e) => (off ? 0 : ink(e))) })
   // Below this a text is not there at all. A quiet one that stays as faint as it is at rest is no fault.
   const GONE = 0.05
   const still = inks()
-  const atRest = still.map((p) => p.some((v) => v < GONE))
   document.getElementById('rest').remove()
   const css = document.getAnimations()
   const smil = [...svg.querySelectorAll('animate,set,animateTransform,animateMotion')]
@@ -160,31 +164,36 @@ if (LOOP) {
     }
     return null
   }
-  const loop = Math.max(0,
+  // No more than 100 seconds are stepped through, or a very long loop would hang the browser.
+  const loop = Math.min(100, Math.max(0,
     ...css.map((a) => {
       const { delay, duration, iterations } = a.effect.getComputedTiming()
       return (Math.max(0, delay) + duration * Math.min(iterations, a.effect.getTiming().direction.startsWith('alternate') ? 2 : 1)) / 1000
     }),
-    ...smil.map((a) => { const from = startOf(a); return from === null ? 0 : from + lengthOf(a, from) }))
-  // A tenth of a second, but never more than a thousand steps, or a picture with a very long loop would hang the browser.
-  const step = Math.max(0.1, loop / 1000)
-  const spans = all.map(() => [])
+    ...smil.map((a) => { const from = startOf(a); return from === null ? 0 : from + lengthOf(a, from) })))
+  const moments = []
   for (const a of css) a.pause()
   for (let k = 0, last = !loop; !last; k++) {
-    last = k * step > loop - step / 2
+    last = k / 10 > loop - 0.05
     // Just short of the end, where a repeating animation would be back at its start.
-    const now = last ? loop - 0.001 : k * step
+    const now = last ? loop - 0.001 : k / 10
     for (const a of css) a.currentTime = now * 1000
     svg.setCurrentTime(now)
-    inks().forEach((p, i) => {
-      const gone = p.some((v) => v < GONE), faint = gone || p.some((v, j) => v < still[i][j] - 0.01)
-      const span = spans[i].at(-1), open = span?.[1] === null
-      if (faint && !open) spans[i].push([round(now), null, gone])
-      else if (faint) span[2] ||= gone
-      else if (open) span[1] = round(now)
-    })
+    moments.push([round(now), inks()])
   }
-  out.hidden = all.map((t, i) => ({ text: t.textContent.trim().slice(0, 48), rest: atRest[i], spans: spans[i] })).filter((t) => t.rest || t.spans.length)
+  out.hidden = all.map((t, i) => {
+    // What is never there, at rest or later, such as the words for dark mode seen in light, comes and goes for nobody.
+    const seen = still[i].map((v, j) => v >= GONE || moments.some(([, m]) => m[i][j] >= GONE))
+    const spans = []
+    for (const [now, m] of moments) {
+      const gone = m[i].some((v, j) => seen[j] && v < GONE), faint = gone || m[i].some((v, j) => seen[j] && v < still[i][j] - 0.01)
+      const span = spans.at(-1), open = span?.[1] === null
+      if (faint && !open) spans.push([now, null, gone])
+      else if (faint) span[2] ||= gone
+      else if (open) span[1] = now
+    }
+    return { text: t.textContent.trim().slice(0, 48), rest: still[i].some((v, j) => seen[j] && v < GONE), spans }
+  }).filter((t) => t.rest || t.spans.length)
 }
 const pre = document.createElement('pre'); pre.id = 'measured'; pre.textContent = JSON.stringify(out); document.body.appendChild(pre)
 }))
