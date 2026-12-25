@@ -41,7 +41,7 @@ A change of styling, spacing, copy or comments alone needs no tests: look at the
 This holds for any task that fixes a problem someone found.
 
 - **See it fail first.** Write a test that shows the problem and see it fail before you change the code; the fix is done when it passes. Where the fix is already written, or the problem is a missing test, break the line the test guards with the Edit tool, see the test go red and put the line back at once. If that line is in a file you do not own, report the test as not seen failing, and what it guards.
-- **The smallest change that takes the problem away at its cause.** A remedy in your brief is a suggestion: where less does it, build less, and say in your report what you left out.
+- **The smallest change that takes the problem away at its cause.** Where your brief gives a remedy as a suggestion, build less where less does it, and say in your report what you left out.
 - **If you cannot make it fail**, the problem may not be real as described: change nothing for it and report what you tried.
 - **Without a test**: a change of looks is proved by looking, before and after. A document, a version or a setting has nothing to test. Where no test could show the problem, such as a race, say why and how you checked instead.
 - **Put the mistake right wherever it sits.** Search your files, and the code beside them that does the same job, for the same mistake. Fix each place you own, with the same proof, and report those you fixed, those you left and where you looked.
