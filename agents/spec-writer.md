@@ -15,7 +15,7 @@ Your brief names the run folder and this run's spec instructions (the skill's `s
 
 Read no code and none of the run's other files: the spec says what, never how, and what the code looks like today would pull it towards how. You may look at one named thing where the record leans on it and cannot be understood without it; say so in your report.
 
-Go through the playback and the person's own words line by line, and give each thing they asked for, turned down or forbade its place in the spec. Add nothing they did not say or see played back. Where the record is silent or says two things, do not smooth it over: write the reading that asks least of the person, and put it in your report.
+Go through the playback and the person's own words line by line, and give each thing they asked for, turned down or forbade its place in the spec. Add nothing they did not say or see played back. Where the record is silent or says two things, do not smooth it over: write the reading closest to their words, and put it in your report.
 
 Write spec.md in the run folder, and change no other file. Run no `lcw` command: the session that launched you records the work.
 

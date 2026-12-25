@@ -47,7 +47,7 @@ Worth asking for when something rests on a thing nobody has tried, a measured li
 
 To ask, launch a fresh feasibility-reviewer agent, not the one that wrote the spec. Give it the path of spec.md and of the repository, and the facts the brainstorm's probes established, copied from brainstorm.md with their sources, as evidence it may take as given. Ask for a verdict on every requirement. `lcw set feasibility.status=running health="checking it can be built"`.
 
-While it runs, the planner drafts. Once it has reported, and where you would consult the advisor on a foundation (SKILL.md, The advisor), give it the draft now, so both answers come in together, and write it down: `lcw ledger "plan drafted; advisor <its agent id> asked about <what>"`, and `lcw ledger "advisor answered: <what you took from it>"` when it does. Record no task and make no worktree yet: a "cannot", or a limit that changes a task, corrects the draft first, and an advisor still reading it is told.
+While it runs, the planner drafts, or you do where you plan yourself. Once there is a draft, and where you would consult the advisor on a foundation (SKILL.md, The advisor), give it the draft now, so both answers come in together, and write it down: `lcw ledger "plan drafted; advisor <its agent id> asked about <what>"`, and `lcw ledger "advisor answered: <what you took from it>"` when it does. Record no task and make no worktree yet: a "cannot", or a limit that changes a task, corrects the draft first, and an advisor still reading it is told.
 
 Each requirement gets one of four verdicts:
 

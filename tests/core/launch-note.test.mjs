@@ -77,6 +77,8 @@ test('a run refuses another kind of agent until the launch gives --bypass and a 
   const refused = await inRun(gp('Design it.'))
   assert.equal(refused.code, 2)
   assert.match(refused.err, /LCW's agents only/)
+  const ours = fs.readdirSync(new URL('../../agents', import.meta.url)).map((name) => `lcw:${name.replace(/\.md$/, '')}`)
+  assert.deepEqual(ours.filter((name) => !refused.err.includes(name)), [], 'the refusal names every agent there is')
   assert.match(refused.err, /--bypass "<why>" as the first line/)
   assert.equal((await inRun(gp('--bypass ""\nDesign it.'))).code, 2)
   assert.equal((await inRun(gp('Design it.\n--bypass "later"'))).code, 2)

@@ -28,4 +28,4 @@ Then go through the requirements once and see that each is served by a task, and
 
 When you are resumed with a correction to the spec, a review's limit or an answer, change the plan where it touches it and say what moved. If the person talks to you directly, what they say counts: follow it and report it.
 
-Claude Code stops a command it cannot be sure it has read, and waits for a person to approve it. So use no expansion flag only zsh has, no `rm` of a relative path after a `cd`, and no two dollar signs together in a command. Print only the lines you need.
+Claude Code stops a command it cannot be sure it has read, and waits for a person to approve it. So use no expansion flag only zsh has, no `rm` of a relative path after a `cd`, and no two dollar signs together in a command, and write files with the Write and Edit tools, never by a script typed into one. Print only the lines you need.

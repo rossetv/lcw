@@ -110,7 +110,7 @@ A run started only to take a share of work the person already asked for in anoth
 
 Once you have asked, send nothing else until they answer. If something you learn meanwhile changes the playback, send the whole playback again with what changed marked, not a note beside the old one.
 
-If they correct something, fix it, play back what changed, and ask again. When they approve, write the playback into brainstorm.md word for word, with their approval under it: the agent that writes the spec was not here and has only that file. Then:
+If they correct something, fix it, play back what changed, and ask again. When they approve, write the whole playback into brainstorm.md as they finally approved it, word for word, each correction in place of what it replaced, with their approval under it: the agent that writes the spec was not here and has only that file. Then:
 
 ```
 lcw ledger "intent approved: <one line>"
@@ -121,4 +121,4 @@ and read stages/spec.md.
 
 ## When the brainstorm reopens
 
-A feasibility review can find that part of the intent cannot be built. Only the human can change the intent, so come back: `lcw stage Brainstorm` and `lcw set health="part of it cannot be built"`. Tell them what cannot be built and the evidence, offer the alternatives you see, agree the changed intent, and get their approval. Then go back to Spec: a new blind review, and a feasibility review if worth it: `lcw set blindReview.passed=false feasibility.status=pending`.
+A feasibility review can find that part of the intent cannot be built. Only the human can change the intent, so come back: `lcw stage Brainstorm` and `lcw set health="part of it cannot be built"`. Tell them what cannot be built and the evidence, offer the alternatives you see, agree the changed intent, and get their approval. Put the change into the approved playback in brainstorm.md, in place of what it replaced, and tell the planner if one is at work. Then go back to Spec: a new blind review, and a feasibility review if worth it: `lcw set blindReview.passed=false feasibility.status=pending`.
