@@ -18,6 +18,8 @@ export interface Banner {
   tagName?: string
   choices?: { ids: string[]; meaning: string }[]
   note?: string
+  /** The answer box with no options: what its short form says in place of these. */
+  short?: { tag: string; tagName?: string; title: string; bullets: string[] }
   /** The question box: the question it puts. */
   questionId?: string
   /** The answer box drawing an ask's options: that ask's number. */
@@ -39,7 +41,7 @@ type Time = number | string
 
 export interface BannerRun {
   id: string; title: string; stage?: string; status?: string; pausedReason?: string; pausedAt?: Time; runningSince?: Time
-  /** at: when the question was asked; numbers come back once their question is answered, times do not. */
+  /** at: when the question was asked; an LCW of before gave a number again once its question was answered; a time never comes back. */
   done?: number; left?: number; asks?: { n: number; text: string; waiting?: number; at?: Time; nowait?: boolean }[]
   awake?: boolean; guide?: boolean; firstOnMachine?: boolean
   /** 'sweep' asks for the charter's approval; anything else is a build. */
@@ -106,6 +108,8 @@ export function approveKey(run: BannerRun & { approval: NonNullable<BannerRun['a
 /** tight: the approval box without its plain line, for where the full one does not fit. */
 /** clicks: false where a click reaches no button, so the box says to type or names the keys. */
 export function bannerRows(banner: Banner | null, cols: number, overCard?: boolean, tight?: boolean, clicks?: boolean): Row[]
+/** The rows of the first form of the box that fits `room`: full, short or 3 rows; the short one where none does. fullRoom: what the full form may take, where a card needs some. */
+export function fittingRows(banner: Banner, cols: number, room: number, overCard?: boolean, clicks?: boolean, fullRoom?: number): Row[]
 
 export type OpenWave = { n: number; stage: string; step: string | null; waiting: boolean; worktree?: string; tasks: any[]; requirements: any[] }
 /** Whether a wave of a sweep's state is open: running, or shipped and unmerged while the charter merges as it goes, never an empty one. */

@@ -12,28 +12,37 @@ const namesOf = (ids) => {
   return mine.length ? [...new Set([sessionIdentity(mine[0]), ...mine])] : []
 }
 
+// A file is its asks and one entry { last }, the highest number given: with no n, an LCW of before drops it as no ask.
 const read = (name) => {
   const kept = readJson(asksFile(home(), name))
-  return Array.isArray(kept) ? kept.filter((a) => Number.isInteger(a?.n)) : []
+  return Array.isArray(kept) ? kept : []
 }
 
-const all = (names) => names.flatMap(read).sort((a, b) => a.n - b.n)
+const isAsk = (a) => Number.isInteger(a?.n)
+const all = (names) => names.flatMap(read).filter(isAsk).sort((a, b) => a.n - b.n)
+const highest = (entries) => Math.max(0, ...entries.map((e) => e?.n ?? e?.last).filter(Number.isInteger))
 
 /** The open asks of the session known by these ids. Where nobody has asked yet, one look. */
 export const asksOf = (ids) => (fs.existsSync(asksDir(home())) ? all(namesOf(ids)) : [])
 
-/** Changes them under their lock: fn gets them and gives those that stay. */
+/**
+ * Changes them under their lock: fn gets them, with the highest number the session was ever given, and gives those that
+ * stay. An entry { last: n } among those records a number given elsewhere, by its run.
+ */
 export function changeAsks(ids, fn, waitMs) {
   return locked(asksDir(home()), () => {
     forgetReads()
     const names = namesOf(ids)
     const was = all(names)
     const before = JSON.stringify(was)
-    const next = fn(was)
-    if (JSON.stringify(next) === before) return next
-    if (next.length) writeJson(asksFile(home(), names[0]), next)
+    const given = highest(names.flatMap(read))
+    const entries = fn(was, given)
+    const next = entries.filter(isAsk)
+    const last = Math.max(given, highest(entries))
+    if (!names.length || (last === given && JSON.stringify(next) === before)) return next
+    writeJson(asksFile(home(), names[0]), [...next, { last }])
     // one file: what stayed under another name would come back
-    for (const name of next.length ? names.slice(1) : names) removeFile(asksFile(home(), name))
+    for (const name of names.slice(1)) removeFile(asksFile(home(), name))
     return next
   }, waitMs)
 }
