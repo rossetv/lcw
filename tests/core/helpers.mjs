@@ -8,6 +8,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const CLI = `${root}/scripts/lcw.mjs`
 export const START_HOOK = `${root}/scripts/hook-session-start.mjs`
+export const AGENT_START_HOOK = `${root}/scripts/hook-agent-start.mjs`
 export const GATE_HOOK = `${root}/scripts/hook-agent-gate.mjs`
 export const LIMIT_HOOK = `${root}/scripts/hook-limit.mjs`
 export const ACTIVITY_HOOK = `${root}/scripts/hook-activity.mjs`

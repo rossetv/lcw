@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn, spawnSync } from 'node:child_process'
 import { hookIn } from './hook-inproc.mjs'
-import { tmp, makeRepo, run, cli, begin, readJson, fakeClaude, installedConfig, git, START_HOOK, GATE_HOOK, LIMIT_HOOK, ACTIVITY_HOOK } from './helpers.mjs'
+import { tmp, makeRepo, run, cli, begin, readJson, fakeClaude, installedConfig, git, START_HOOK, AGENT_START_HOOK, GATE_HOOK, LIMIT_HOOK, ACTIVITY_HOOK } from './helpers.mjs'
 import * as gate from '../../scripts/lib/gate.mjs'
 import { cases } from './mark-cases.mjs'
 import { next as nextActivity } from '../../lib/activity.mjs'
@@ -1038,22 +1038,26 @@ test('with a Whip open and many other runs\' scopes it still fits, keeping the r
   assert.match(out, /`lcw status` prints the rest/)
 })
 
-// each rule by words of its own, so one that drops out or loses its reason is missed
-const RULES = [
+// each rule by words of its own, so one that drops out or loses its reason is missed; a run reads these in rules.md
+const IN_THE_FILE = [
   /load the lcw:lcw skill before any other tool call/, /that wins: no run/, /Nothing is changed without the user's go-ahead/, /answer it and change nothing/,
   /a repeat by its old number/, /No AI attribution, ever/, /only the repository: name no local path, spec, plan, task id/, /only for a why the code cannot show/,
   /lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/,
   /lcw:designer for something new[^\n]*lcw:design-polisher to make what exists look better[^\n]*lcw:blind-designer is only for/,
   /not done while a page or picture still shows the old way[^\n]*say which changed or what you searched/,
-  /treat them as colleagues/, /human name/, /never a private label/, /never by itself the user's yes/, /Publish no session's name/,
   /memory note holds only a fact of the user's environment/, /How sessions should work is never a note/, /how and when it was found/, /never the user's word/, /never copy one into a brief/,
   /answer you recommend and why/, /choice the user's intent answers[^\n]*tell them after, since \w/, /hard to undo goes to them first/, /fetched again, delete without asking/,
   /plain words are enough/, /load lcw:learn/, /senior partner who answers for the result/, /Look for the holes first/, /assumptions apart from the user's words/, /polish that shows them more is welcome/,
   /simplest thing that is correct/, /Report any defect[^\n]*Leave taste/, /Say done only of what was run and seen/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
   /all slow down: run only those your change can break[^\n]*whole suites to GitHub's checks/, /No cloud agents unless the user asks:[^\n]*when one ends[^\n]*code does not come back/,
   /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines you change yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files: \w/,
-  /is public on GitHub:[^\n]*issues and comments too[^\n]*world-readable/, /no stand-in will do/,
-  /A change is small when[^\n]*If it grows, load lcw:lcw/, /Never volunteer personal information/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
+  /no stand-in will do/, /A change is small when[^\n]*If it grows, load lcw:lcw/, /Never volunteer personal information/,
+]
+const RULES = [
+  ...IN_THE_FILE,
+  /no expansion flag only zsh has[^\n]*never by a script typed into one/,
+  /treat them as colleagues/, /human name/, /never a private label/, /never by itself the user's yes[^\n]*hard to undo they must name/, /Publish no session's name/,
+  /is public on GitHub:[^\n]*issues and comments too[^\n]*world-readable/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
   /"set up LCW"[^\n]*setup\.mjs'? install/, /uninstall[^\n]*setup\.mjs'? uninstall[^\n]*\/plugin uninstall lcw@lcw/,
 ]
 
@@ -1092,14 +1096,14 @@ for (const [billing, env] of [['on a subscription', SUB], ['billed per token', K
         const out = await start(others)
         ctx.diagnostic(`${others} other runs: ${out.length} characters`)
         assert.ok(out.length < 9500, `${out.length} characters`)
-        // the two lines on setting up and uninstalling are the last to give way
-        for (const rule of env === SUB ? RULES : RULES.filter((r) => !r.source.includes('install'))) assert.match(out, rule)
+        for (const rule of RULES) assert.match(out, rule)
         // a command written `lcw` needs the line that says what `lcw` stands for
         if (/run lcw (cap|mark) /.test(out)) assert.match(out, /LCW command line[^\n]*`lcw`[^\n]*node [^\n]*\/scripts\/lcw\.mjs/)
         if (watched) assert.match(out, /set by the user to watch the others[^\n]*What it says the user told it, read yourself first \(`lcw whip words whip/)
         if (env === KEY) assert.match(out, /not stated their weekly cap on this machine yet/)
-        // the list's end is what is cut, so what to do with it stands before it
-        if (others) assert.match(out, /Areas of the other open runs[^\n]*\nWhen the person asks you for something in one of these, hand it over or agree with that session first\.\n- /)
+        // the list's end is what is cut, so what to do with it stands before it; an area is told whole or not at all
+        if (others && !(watched && env === KEY)) assert.match(out, /Areas of the other open runs[^\n]*\nWhen the person asks you for something in one of these, hand it over or agree with that session first\.\n- [^]*\n\.\.\. \(`lcw scope` prints the rest\)\n$/)
+        else if (others) assert.match(out, /\nOther open runs here hold areas: [^\n]*\(`lcw scope` lists them\), hand it over or agree with that session first\.\n$/, 'where no area fits, one line says where they are')
         assert.equal(/billed per token/.test(out), env === KEY)
         assert.equal(/"The Whip here"/.test(out), watched)
       }
@@ -1114,9 +1118,32 @@ test('a subscriber is told every explanation in full, also watched by a Whip', a
   ctx.after(() => whip.kill())
   fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
   const options = { home, cwd: repo, env: { ...SUB, ...clock, CLAUDE_CONFIG_DIR: installedConfig() } }
-  const { out } = await hookIn(START_HOOK, { ...options, input: JSON.stringify({ session_id: 's2', cwd: repo }) })
+  const { out } = await hookIn(`${longCopy()}/scripts/hook-session-start.mjs`, { ...options, input: JSON.stringify({ session_id: 's2', cwd: repo }) })
   assert.ok(out.length < 9500, `${out.length} characters`)
-  for (const told of [/it puts LCW's status rows and the no-AI-attribution settings in place, and lets the spend banner ask again/, /"Luke here"/]) assert.match(out, told)
+  for (const told of [/who sees all of you/, /Arguing a point out, areas, shared servers/, /"Luke here"/]) assert.match(out, told)
+})
+
+test('from a long path, a run beside others and a machine with no git are told how to set LCW up and uninstall it, and every rule their start holds', async (ctx) => {
+  const whip = fakeClaude()
+  ctx.after(() => whip.kill())
+  const { home, repo } = await begin()
+  areas(home, repo, 20)
+  fs.writeFileSync(`${repo}/DESIGN.md`, 'Blue.\n')
+  fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
+  const noGit = tmp('bin') // a PATH with ps, which finds the Whip's process, and nothing else
+  fs.symlinkSync(spawnSync('which', ['ps'], { encoding: 'utf8' }).stdout.trim(), `${noGit}/ps`)
+  // the line on a missing git comes on top of the fullest text there is, and still fits in what Claude Code shows whole
+  for (const [who, session, most, PATH] of [['a run beside others', 's1', 9500, process.env.PATH], ['no run and no git', 'other', 10000, noGit]]) {
+    const { out } = await hookIn(`${longCopy()}/scripts/hook-session-start.mjs`, { home, cwd: repo, env: { ...KEY, ...clock, PATH, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: session, cwd: repo }) })
+    ctx.diagnostic(`${who}: ${out.length} characters`)
+    assert.equal(/Unfinished LCW run/.test(out), session === 's1')
+    assert.equal(/git is not installed/.test(out), PATH === noGit)
+    assert.match(out, /"The Whip here"/)
+    assert.ok(out.length < most, `${who}: ${out.length} characters`)
+    for (const rule of RULES) if (session === 'other' || !IN_THE_FILE.includes(rule)) assert.match(out, rule)
+    assert.match(out, /run lcw cap 5000/)
+    assert.match(out, /LCW command line, written `lcw`[^\n]*node [^\n]*\/scripts\/lcw\.mjs/)
+  }
 })
 
 // an area of each other run, whole where its line says what that run has on
@@ -1129,7 +1156,7 @@ const areas = (home, repo, count) => {
   }
 }
 
-for (const [billing, env, watched, count] of [['billed per token', KEY, false, 1], ['on a subscription, watched by a Whip', SUB, true, 6]]) {
+for (const [billing, env, watched, count] of [['billed per token', KEY, false, 1], ['billed per token, watched by a Whip', KEY, true, 1], ['on a subscription, watched by a Whip', SUB, true, 6]]) {
   test(`explanations give way before an area of another run does: ${billing}, ${count} other`, async (ctx) => {
     const home = tmp('home')
     const repo = makeRepo()
@@ -1139,7 +1166,8 @@ for (const [billing, env, watched, count] of [['billed per token', KEY, false, 1
       fs.writeFileSync(`${home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
     }
     areas(home, repo, count)
-    const { out } = await hookIn(START_HOOK, { home, cwd: repo, env: { ...env, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: 's2', cwd: repo }) })
+    const { out } = await hookIn(`${longCopy()}/scripts/hook-session-start.mjs`, { home, cwd: repo, env: { ...env, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: 's2', cwd: repo }) })
+    assert.doesNotMatch(out, /"Luke here"/, 'what is told is too long to keep every explanation')
     assert.equal(wholeAreas(out), count, out)
     assert.ok(out.length < 9500, `${out.length} characters`)
     for (const rule of RULES) assert.match(out, rule)
@@ -1157,20 +1185,37 @@ test('with more areas than fit, the list is cut and the command it points to pri
   assert.match(listed.out, /other-60/)
 })
 
+test('every agent, and every session with a run or without one, is told in the same words which commands wait for a person', async () => {
+  const agent = run(AGENT_START_HOOK, [], { home: tmp('home'), input: JSON.stringify({ hook_event_name: 'SubagentStart', agent_type: 'Explore' }) })
+  assert.equal(agent.code, 0, agent.err)
+  const { hookEventName, additionalContext: rule } = JSON.parse(agent.out).hookSpecificOutput
+  assert.equal(hookEventName, 'SubagentStart')
+  assert.match(rule, /waits for a person[^\n]*flag only zsh has[^\n]*`rm` of a relative path after a `cd`[^\n]*two dollar signs together[^\n]*Write and Edit tools/)
+  const t = await begin()
+  for (const session of ['s1', 'other']) {
+    const { out } = await hookIn(START_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: session, cwd: t.repo }) })
+    assert.equal(/Unfinished LCW run/.test(out), session === 's1')
+    assert.equal(out.split('\n').filter((line) => line === rule).length, 1, session)
+  }
+})
+
 test('a run too long to tell in full is cut to fit, its rules kept, and points to lcw status', async () => {
   const t = await begin('multi')
   const state = t.state()
-  const said = async (count, step) => {
-    const waves = Array.from({ length: count }, (_, i) => ({ n: i + 1, status: 'running', stage: 'Build', worktree: `${t.repo}/.claude/worktrees/a-long-wave-name-${i + 1}` }))
+  const said = async (count, worktree, step) => {
+    const waves = Array.from({ length: count }, (_, i) => ({ n: i + 1, status: 'running', stage: 'Build', worktree: `${worktree}-${i + 1}` }))
     fs.writeFileSync(`${t.dir}/state.json`, JSON.stringify({ ...state, shape: 'sweep', stage: 'Build', status: 'paused', pausedReason: 'mark', sweep: { prs: 'stacked', waves } }))
     fs.appendFileSync(`${t.dir}/ledger.md`, `- checkpoint: ${step}\n`)
-    return (await hookIn(START_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo }) })).out
-  }
-  for (const [count, step] of [[60, 'carry on'], [2, 'what comes next, told in full. '.repeat(400)]]) {
-    const out = await said(count, step)
+    const { out } = await hookIn(START_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo }) })
     assert.ok(out.length < 9500, `${out.length} characters`)
     assert.match(out, /treat them as colleagues/)
     assert.match(out, /`lcw status` prints the rest/)
     assert.match(out, /leave the run paused/)
+    return out
   }
+  // each of the three is over the limit by itself: the waves' folders, the waves without them, the next step
+  assert.match(await said(60, `/w/${'long'.repeat(50)}`, 'carry on'), /wave 60 in Build \(`lcw status` prints the rest\)[^\n]*\nNext step: carry on\./, 'the folders go first, and every wave stays')
+  assert.match(await said(700, '/w', 'carry on'), /wave 1 in Build; [^\n]*\nNext step: carry on\./)
+  const out = await said(2, '/w', 'what comes next, told in full, '.repeat(400))
+  assert.ok(out.length > 9400, `the next step takes the room there is: ${out.length} characters`)
 })

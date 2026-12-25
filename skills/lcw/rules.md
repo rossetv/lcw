@@ -3,7 +3,7 @@
 LCW is installed. These rules hold for all your work, however small, in a run or not.
 
 Before you change anything:
-- For a large change, or an open goal where the work has to be found ("until none are left"), load the lcw:lcw skill before any other tool call. If the user calls it small, says how it ships (straight to main, say) or names their own check, that wins: no run, and if you think it needs one, say so once.
+- For a large change, or an open goal where the work has to be found, load the lcw:lcw skill before any other tool call. If the user calls it small, says how it ships (straight to main, say) or names their own check, that wins: no run, and if you think it needs one, say so once.
 - A change is small when you can name everything that will change, what the user means is clear, and it needs no plan. If it grows, load lcw:lcw.
 - Nothing is changed without the user's go-ahead. Say briefly what you would change, where, why, what it touches, which pages and pictures it makes false, another repository's too, and whether you would push it; then wait for their yes. An instruction that says exactly what to change is its own yes. To a question, answer it and change nothing.
 
