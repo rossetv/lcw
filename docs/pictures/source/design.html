@@ -1,0 +1,153 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script>
+{
+  title('Who draws your screens', 'Your words decide which of three agents it is. You see pictures before any code.')
+  cornerMascot()
+
+  const W = 246, X = [24, 292, 560], IN = 12, PAGE = W - 2 * IN
+  const down = (x, from, to) => { const path = [[x, from], [x, to]]; arrow(path); return path }
+  const middle = (i) => X[i] + W / 2
+  const words = (x, y, s, font = 'small', color = 'ink', anchor) => note(x, y, s, { font, color, anchor })
+  const hair = (x, y, to) => put(`<path d="M${x} ${y}H${to}" class="line hair"/>`)
+  const ground = (at) => { corners.set(at.join(), 14); rect(...at, 14, 'tint-grey') }
+
+  // ---- the bakery's order page, as it is and as each agent draws it
+  const BREADS = [['Rye loaf', '€4.50', 1], ['Bun', '€1.00', 0], ['Bagel', '€1.50', 3]]
+  const LOAF = [
+    ['M-13 8V-1Q-13 -8 -6 -8H6Q13 -8 13 -1V8Z', 'M-6 -4L-3 2M0 -4L3 2M6 -4L9 2'],
+    ['M-11 6Q-12 -8 0 -8Q12 -8 11 6Q0 9 -11 6Z', 'M-4 -3Q0 -5 4 -3'],
+    ['M-10 0A10 10 0 1 1 10 0A10 10 0 1 1 -10 0ZM-3.5 0A3.5 3.5 0 1 0 3.5 0A3.5 3.5 0 1 0 -3.5 0Z', 'M-5 -5L-4.5 -4.5M1 -7L1.5 -6.5M6 -3L6.5 -2.5'],
+  ]
+  const bread = (i, x, y, size = 1) => put(`<g transform="translate(${x} ${y}) scale(${size})"><path d="${LOAF[i][0]}" class="solid-yellow"/><path d="${LOAF[i][1]}" class="icon s-white"/></g>`)
+  const sheet = (x, y, h) => {
+    box([x, y, PAGE, h], 'card')
+    rect(x + 12, y + 10, 10, 10, 'bar', 'solid-teal')
+    words(x + 28, y + 19.5, 'Bakery', 'label')
+    hair(x, y + 29, x + PAGE)
+  }
+  const plainRows = (x, y) => BREADS.forEach(([name, price, count], i) => {
+    const at = y + i * 23
+    words(x + 12, at + 13, name)
+    words(x + 112, at + 13, price, 'small', 'quiet')
+    rect(x + PAGE - 46, at, 34, 18, 'bar', 'tint-grey')
+    words(x + PAGE - 29, at + 13.2, String(count), 'small', 'ink', 'middle')
+  })
+  const plainFoot = (x, y) => {
+    words(x + 12, y + 14, 'Total €9.00')
+    rect(x + PAGE - 58, y, 46, 20, 'bar', 'solid-grey')
+    words(x + PAGE - 35, y + 14.2, 'Order', 'small', 'white', 'middle')
+  }
+  const today = (x, y) => { sheet(x, y, 138); plainRows(x, y + 38); plainFoot(x, y + 109) }
+
+  // One new part, in the page's own style; all else as it was.
+  const added = (x, y) => {
+    sheet(x, y, 174)
+    plainRows(x, y + 38)
+    rect(x + 6, y + 107, PAGE - 12, 30, 'chip', 'tint-purple')
+    words(x + 12, y + 126, 'Deliver at')
+    ;['8:00', '9:00'].forEach((time, i) => {
+      rect(x + PAGE - 96 + i * 44, y + 113, 40, 18, 'bar', i ? 'solid-teal' : 'card')
+      words(x + PAGE - 76 + i * 44, y + 126.2, time, 'small', i ? 'white' : 'ink', 'middle')
+    })
+    plainFoot(x, y + 145)
+  }
+  // The same page, its own colour and parts put to better use.
+  const polished = (x, y) => {
+    sheet(x, y, 174)
+    BREADS.forEach(([name, price, count], i) => {
+      const at = y + 35 + i * 33
+      bread(i, x + 27, at + 16, 0.9)
+      words(x + 48, at + 13, name, 'label')
+      words(x + 48, at + 27, price, 'small', 'quiet')
+      const right = x + PAGE - 12
+      for (const [from, sign] of [[right - 66, 'M-3 0H3'], [right - 18, 'M-3 0H3M0 -3V3']]) {
+        rect(from, at + 7, 18, 18, 'chip', 'tint-teal')
+        put(`<path transform="translate(${from + 9} ${at + 16})" d="${sign}" class="icon s-teal"/>`)
+      }
+      words(right - 33, at + 20.2, String(count), 'label', 'ink', 'middle')
+    })
+    rect(x + 12, y + 138, PAGE - 24, 26, 'chip', 'solid-teal')
+    words(x + 24, y + 155.2, 'Order', 'label', 'white')
+    words(x + PAGE - 24, y + 155.2, '€9.00', 'label', 'white', 'end')
+  }
+  // Nothing of the page there was: a tray you tap.
+  const fresh = (x, y) => {
+    box([x, y, PAGE, 174], 'tint-pink')
+    words(x + PAGE / 2, y + 25, 'Fill your tray', 'head', 'pink', 'middle')
+    BREADS.forEach(([name, price, count], i) => {
+      const wide = 64, left = x + 10 + i * (wide + 5)
+      rect(left, y + 42, wide, 82, 'card', 'card')
+      bread(i, left + wide / 2, y + 68, 1.25)
+      words(left + wide / 2, y + 98, name, 'small', 'ink', 'middle')
+      words(left + wide / 2, y + 114, price, 'small', 'quiet', 'middle')
+      if (!count) return
+      rect(left + wide - 25, y + 34, 26, 20, 'pill', 'solid-pink')
+      words(left + wide - 12, y + 48.2, String(count), 'label', 'white', 'middle')
+    })
+    rect(x + 36, y + 136, PAGE - 72, 28, 'panel', 'solid-pink')
+    words(x + PAGE / 2, y + 154.4, 'Order for €9.00', 'label', 'white', 'middle')
+  }
+
+  // ---- what you say
+  const SAY = 88, SEE = 182, AGENT = 372, DRAWN = 472, THEN = 736
+  const says = ['“Add a delivery time to the order page”', '“The order page looks dated. Make it better”', '“Redesign the order page completely”']
+    .map((text, i) => { const at = [X[i], SAY, W, 66]; node(at, { icon: 'person', color: 'blue', title: 'You say', text, tint: true }); return at })
+
+  // ---- what each is shown before it draws
+  const seen = [X[0], SEE, X[1] + W - X[0], 162], unseen = [X[2], SEE, W, 162]
+  const toSee = [0, 1, 2].map((i) => down(middle(i), SAY + 66, SEE))
+  ground(seen)
+  ground(unseen)
+  today(X[0] + IN, SEE + 12)
+  const list = (x, head, first, rows) => {
+    words(x, SEE + 36, head, 'bold')
+    words(x, SEE + 54, first, 'small', 'quiet')
+    rows.forEach(([name, text], i) => { icon(x, SEE + 71 + i * 26, 16, name, 'purple'); words(x + 25, SEE + 83.5 + i * 26, text) })
+  }
+  list(X[1] + IN + 4, 'Today’s page', 'Both look before they draw:', [['eye', 'at your screens as they are'], ['page', 'at their code and styles'], ['list', 'at DESIGN.md, if you have one']])
+  list(X[2] + IN + 4, 'Not shown today’s page', 'Only what the page must do:', [['check', 'show each bread and its price'], ['check', 'take how many you want'], ['check', 'add it up, and order']])
+
+  // ---- the three agents, and what they draw
+  const agents = [
+    ['blocks', 'The designer', 'something new, in the style you have'],
+    ['pen', 'The design polisher', 'what you have, made better to see and use'],
+    ['image', 'The blind designer', 'starts over, bound by nothing of today’s look'],
+  ].map(([name, head, text], i) => { const at = [X[i], AGENT, W, 72]; node(at, { icon: name, color: 'purple', title: head, text }); return at })
+  const toAgent = [0, 1, 2].map((i) => down(middle(i), SEE + 162, AGENT))
+  const toDrawn = [0, 1, 2].map((i) => down(middle(i), AGENT + 72, DRAWN))
+  const drawn = [[added, 'One part added, the rest as it was'], [polished, 'Better, and it still does all it did'], [fresh, 'A completely different way']].map(([draw, text], i) => {
+    const at = [X[i], DRAWN, W, 224]
+    ground(at)
+    draw(X[i] + IN, DRAWN + 12)
+    words(middle(i), DRAWN + 209, text, 'small', 'quiet', 'middle')
+    return at
+  })
+
+  // ---- the same for all three
+  const toThen = [0, 1, 2].map((i) => down(middle(i), DRAWN + 224, THEN))
+  panel([X[0], THEN, X[2] + W - X[0], 140], 'Then')
+  const STEP = THEN + 26
+  const steps = [
+    { icon: 'eye', color: 'blue', title: 'You see pictures', text: 'before anything is built', tint: true },
+    { icon: 'person', color: 'blue', title: 'You say yes', text: 'or what to change, and it is drawn again', tint: true },
+    { icon: 'hammer', color: 'purple', title: 'The ui-worker builds', text: 'exactly what was drawn' },
+  ].map((step, i) => { const at = [X[i] + IN, STEP, PAGE, 72]; node(at, step); return at })
+  const across = [0, 1].map((i) => { const path = [[X[i] + W - IN, STEP + 36], [X[i + 1] + IN, STEP + 36]]; arrow(path); return path })
+  icon(X[0] + IN + 2, STEP + 85, 16, 'search', 'purple')
+  words(X[0] + IN + 26, STEP + 97.5, 'In a Sweep, your yes to the charter already covers a fix that keeps the design.', 'small', 'quiet')
+
+  const way = (i, sight) => [
+    { box: says[i], time: 0.24 }, { path: toSee[i], time: 0.1 }, { box: sight, color: 'purple', time: 0.24 }, { path: toAgent[i], color: 'purple', time: 0.1 },
+    { box: agents[i], color: 'purple', time: 0.24 }, { path: toDrawn[i], color: 'purple', time: 0.1 }, { box: drawn[i], color: 'purple', time: 0.3 },
+  ]
+  story('Something new: the designer.', 'blue', way(0, seen))
+  story('Made better: the design polisher.', 'blue', way(1, seen))
+  story('A complete redesign: the blind designer.', 'blue', [
+    ...way(2, unseen), { path: toThen[2], time: 0.1 }, { box: steps[0], time: 0.2 }, { box: steps[1], time: 0.2 }, { box: steps[2], color: 'purple', time: 0.2 },
+  ])
+  finish(THEN + 140 + 24, 'Three agents draw screens, and your words decide which. Ask for something new and the designer adds it in the style you have; ask for something better and the design polisher improves what is there, both after looking at today’s page; ask for a complete redesign and the blind designer starts over without being shown it. You then see pictures and say yes, and the ui-worker builds exactly what was drawn; in a Sweep, your yes to the charter covers a fix that keeps the design.')
+}
+</script></body>
