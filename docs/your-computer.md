@@ -6,14 +6,14 @@
 
 Installing the plugin changes no setting by itself. LCW edits your user settings, `~/.claude/settings.json` (or the one under `CLAUDE_CONFIG_DIR`), **by itself** when an interactive session with LCW loaded first draws on your screen, when you **say** "set up LCW", and when you **press** a button in a box it shows.
 
-| Setting | What LCW does | By itself | "set up LCW" | A button |
-|---|---|---|---|---|
-| `attribution.commit`, `attribution.pr` | Sets both to `""`: no AI attribution in commits or pull requests | Yes, and again later if you turn it back on | Yes | |
-| `statusLine` | Puts in its status rows | Only if you have none | Yes, and saves yours | **Put LCW's back**: the same |
-| `tui` | Sets `"fullscreen"`, so its buttons can be clicked | Once, only from the classic renderer and if you have chosen none. `/tui default` goes back | | |
-| `env` | Sets `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `"5"` (agents nested five deep) and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` to `"80"` (agents at once) | | Each only if unset | **Raise them** (or **Raise it**): also over a lower figure of yours |
-| `permissions.additionalDirectories` | Adds the full path of `~/.lcw`, so a run can write its records unattended | | Yes | |
-| `advisorModel` | Removes the value an older LCW set, if you have not changed it | | Yes | |
+| Setting | What LCW does | When |
+|---|---|---|
+| `attribution.commit`, `attribution.pr` | Sets both to `""`: no AI attribution in commits or pull requests | By itself, and again later if you turn it back on. Also on "set up LCW" |
+| `statusLine` | Puts in its status rows | By itself only if you have none. On "set up LCW" always, and yours is saved. The **Put LCW's back** button does the same |
+| `tui` | Sets `"fullscreen"`, so its buttons can be clicked | By itself, once, only from the classic renderer and if you have chosen none. `/tui default` goes back |
+| `env` | Sets `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `"5"` (agents nested five deep) and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` to `"80"` (agents at once) | On "set up LCW", each only if unset. The **Raise them** (or **Raise it**) button also raises a lower figure of yours |
+| `permissions.additionalDirectories` | Adds the full path of `~/.lcw`, so a run can write its records unattended | On "set up LCW" |
+| `advisorModel` | Removes the value an older LCW set, if you have not changed it | On "set up LCW" |
 
 By itself, LCW also leaves `statusLine` and `tui` alone where the project's own `.claude` settings set them. **Raise them** is offered in a session whose limits are lower than LCW's.
 
