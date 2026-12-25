@@ -18,9 +18,9 @@ Each detail brainstorm.md leaves to Claude, decided by what serves the intent an
 
 ## Check it
 
-While the probe checks the plan (`stages/plan.md`), take the planner's report and settle what it decided or left open from the brainstorm: you know what the person cares about, and neither agent does.
+The plan is drafted while the spec's reviews are still out, so settle the draft first: against the limits of the feasibility review and the advisor's answer, where either was asked, and against the planner's report. What it decided or left open you settle from the brainstorm: you know what the person cares about, and neither agent does. The probe that checks the plan (`stages/plan.md`) starts only then, with the spec approved and the planner done with what you sent it: one sent earlier compares a plan and a spec that still change after it.
 
-Put small things right yourself; send a wrong shape, or a requirement no task serves, back to the planner with the reason. Settle the draft against the feasibility review's limits, and the advisor's answer if the ledger shows one was asked. Then `lcw ledger "plan checked against the spec by <the probe's agent id>: <what was changed>; left open by the planner: <how each was settled>"`, and a `check:` line for each detail left to Claude.
+Put small things it finds right yourself; send a wrong shape, or a requirement no task serves, back to the planner with the reason. Then `lcw ledger "plan checked against the spec by <the probe's agent id>: <what was changed>; left open by the planner: <how each was settled>"`, and a `check:` line for each detail left to Claude.
 
 With the plan checked and its tasks recorded:
 
