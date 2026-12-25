@@ -46,8 +46,8 @@
 <rect x="48" y="433" width="30" height="30" rx="8.4" class="solid-blue"/>
 <g transform="translate(53.4 438.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
 <text x="88" y="436" textLength="73.9" class="f-bold c-ink">You say yes</text>
-<text x="88" y="452.5" textLength="94" class="f-small c-quiet">nothing changes</text>
-<text x="88" y="469" textLength="62.4" class="f-small c-quiet">before that</text>
+<text x="88" y="452.5" textLength="131.5" class="f-small c-quiet">unless you already said</text>
+<text x="88" y="469" textLength="130.7" class="f-small c-quiet">exactly what to change</text>
 <rect x="36" y="503.5" width="216" height="72" rx="10" class="shade"/>
 <rect x="36" y="502" width="216" height="72" rx="10" class="card"/>
 <rect x="48" y="523" width="30" height="30" rx="8.4" class="solid-purple"/>
