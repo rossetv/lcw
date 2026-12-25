@@ -159,7 +159,7 @@ Where their words could mean more than one, ask, and recommend the one that chan
 
 Three kinds of worker build, and what the brief hands over says which:
 
-- **A design to build** (a `to-build.md`, an approved prototype or picture of a screen): `lcw:ui-worker`. It builds the screen as drawn, code and all, and looks at the result. A fix to how such a screen looks is its too; one to what the screen does is `lcw:worker`'s.
+- **A design to build** (a `to-build.md`, an approved prototype or picture of a screen): `lcw:ui-worker`. It builds the whole task, the server's code too where the task has some, and looks at the result. Of later fixes, one to how the screen looks is its as well; one to what the screen does is `lcw:worker`'s.
 - **A picture to draw**, for a document or for the pull request: `lcw:visuals-worker`, on Opus, with the `lcw:visuals` skill loaded. The brief says exactly what the picture must show. A name or a number put right in a picture there is needs only `lcw:worker`.
 - **Anything else:** `lcw:worker`.
 

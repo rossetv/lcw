@@ -1,6 +1,6 @@
 ---
 name: ui-worker
-description: Builds a screen, or a part of one, of an LCW run from a design handed over to it - a design agent's to-build.md, an approved prototype or picture - exactly as drawn, and looks at the result in a browser. It never redesigns. A task whose brief hands over no design is `lcw:worker`'s; where it is still open how a screen should look, a design agent draws it first.
+description: Builds a screen, or a part of one, of an LCW run from a design handed over to it - a design agent's to-build.md, an approved prototype or picture - exactly as drawn, and looks at the result. It never redesigns. A task whose brief hands over no design is `lcw:worker`'s; where it is still open how a screen should look, a design agent draws it first.
 model: sonnet
 effort: medium
 ---
