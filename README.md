@@ -27,7 +27,7 @@ LCW changes some of Claude Code's settings: [what, when and how to undo it](docs
 
 Say what you want, in your own words. Claude tells whether it is a small change, a Build or a Sweep.
 
-<p align="center"><img src="docs/pictures/how.svg" width="830" alt="How LCW works, from top to bottom. You say what you want, and Claude tells how big it is: a small change is made after your yes, a large one becomes a Build with a brainstorm and a spec, an open goal a Sweep with a charter and a hunt, each approved by you once. Both then plan, build, review and ship on their own, with a check at each step; a Build ends in a draft pull request, and a Sweep hunts again until a round finds nothing to fix."></p>
+<p align="center"><img src="docs/pictures/how.svg" width="830" alt="How LCW works, from top to bottom. You say what you want, and Claude tells how big it is: a small change is made after your yes, a large one becomes a Build with a brainstorm and a spec, an open goal a Sweep with a charter and a hunt, each approved by you once. Both then plan, build, review and ship on their own, with a check at each step; a Build ends in a draft pull request, and a Sweep hunts again until a round finds nothing to fix. A Sweep’s work arrives as you chose: a draft for each wave, one draft at the end, or merged by LCW on criteria you give. At your usage mark, 75% of your week unless you raise it, the work stops."></p>
 
 ## Leaving it running
 
