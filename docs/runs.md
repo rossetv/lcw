@@ -56,7 +56,7 @@ Claude and its agents read it before they plan or change anything, with a run or
 
 Ask for voice memos here and Claude shows you the last line and what it would become, "It stores voice memos, and no other audio.", and builds none of them until you answer. On a yes the line changes first; on a no the file stands. A pull request that changes a line shows it before and after.
 
-`PRODUCT.md` and `DESIGN.md` work in subfolders too. A file covers its folder and everything below. The files above the work apply together, and where two contradict each other the closer one wins. What counts is where the work is, not where you opened the session. Say the root, `chat/` and `wallet/` each have a `PRODUCT.md`:
+`PRODUCT.md` and `DESIGN.md` work in subfolders too. A file covers its folder and everything below. A git submodule is a repository of its own, so no file counts across its edge. The files above the work apply together, and where two contradict each other the closer one wins. What counts is where the work is, not where you opened the session. Say the root, `chat/` and `wallet/` each have a `PRODUCT.md`:
 
 | Work in | Obeys |
 |---|---|
