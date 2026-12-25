@@ -162,7 +162,7 @@ const cutRows = (text, over, command) => {
   const upTo = (count) => [...rows.slice(0, count), rest(command)].join('\n')
   let count = rows.length - 1
   while (count > 2 && upTo(count).length > text.length - over) count--
-  return count > 2 ? upTo(count) : `Other open runs here hold areas (\`${command}\` lists them): when the person asks for something in one, hand it over or agree with that session first.`
+  return count > 2 ? upTo(count) : `Other runs here hold areas (\`${command}\`): for work in one, hand it over or agree with that session first.`
 }
 
 // a session with no run is told the rules themselves; one in a run reads them with the skill, so it is told where they are
@@ -239,7 +239,7 @@ try {
   // words of the rules that lose no rule; registered last, so that they are the last to go
   for (const phrase of [', not an assistant who takes orders', ', so "2: yes" means one thing', '; in LCW\'s box it is the pink button', ' (it draws outside the repository)', ', such as a rename,']) why(phrase)
   why('LCW is installed. These rules', 'These rules')
-  for (const phrase of [' (ran, read or guess)', ': LCW counts this machine\'s spend over 7 days', '\nMore: "Colleagues" in the lcw:lcw skill.']) why(phrase)
+  for (const phrase of [' (ran, read or guess)', ': LCW counts this machine\'s spend over 7 days']) why(phrase)
   let scopes = ''
   // what other runs hold is a help, never a reason for a session to start without the rest
   try { scopes = (await import('./lib/scopes.mjs')).scopeLines(repoKey(mainCheckout(cwd)), run?.state.id, !run) } catch {}

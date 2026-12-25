@@ -1126,7 +1126,7 @@ const IN_THE_FILE = [
 const RULES = [
   ...IN_THE_FILE,
   /no expansion flag only zsh has[^\n]*never by a script typed into one/,
-  /treat them as colleagues/, /human name/, /never a private label/, /never by itself the user's yes[^\n]*hard to undo they must name/, /Publish no session's name/,
+  /treat them as colleagues/, /"Colleagues" in the lcw:lcw skill/, /human name/, /never a private label/, /never by itself the user's yes[^\n]*hard to undo they must name/, /Publish no session's name/,
   /is public on GitHub:[^\n]*issues and comments too[^\n]*world-readable/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
   /"set up LCW"[^\n]*setup\.mjs'? install/, /uninstall[^\n]*setup\.mjs'? uninstall[^\n]*\/plugin uninstall lcw@lcw/,
 ]
@@ -1174,7 +1174,7 @@ for (const [billing, env] of [['on a subscription', SUB], ['billed per token', K
         if (env === KEY) assert.match(out, /not stated their weekly cap on this machine yet/)
         // the list's end is what is cut, so what to do with it stands before it; an area is told whole or not at all
         if (others && !(watched && env === KEY)) assert.match(out, /Areas of the other open runs[^\n]*\nWhen the person asks you for something in one of these, hand it over or agree with that session first\.\n- [^]*\n\.\.\. \(`lcw scope` prints the rest\)\n$/)
-        else if (others) assert.match(out, /\nOther open runs here hold areas \(`lcw scope` lists them\): [^\n]*hand it over or agree with that session first\.\n$/, 'where no area fits, one line says where they are')
+        else if (others) assert.match(out, /\nOther runs here hold areas \(`lcw scope`\):[^\n]*hand it over or agree with that session first\.\n$/, 'where no area fits, one line says where they are')
         assert.equal(/billed per token/.test(out), env === KEY)
         assert.equal(/"The Whip here"/.test(out), watched)
       }
