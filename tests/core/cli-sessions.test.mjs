@@ -807,3 +807,36 @@ test('goal say names the one thing it saw in a line that belongs elsewhere, and 
   }
   assert.match(await seen('for Ada Lovelace: the glaze is dry'), /said to Kiln: Ada Lovelace alone/)
 })
+
+test('a decision that goes on holding needs their words, is shown above the chatter and to whoever joins, and ends when struck', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo, { words: 'nothing merged before two reviews' })
+  open(m, 'b', repo)
+  const a = as(m, 'a', repo)
+  await ok(a, 'goal', 'open', 'Till')
+
+  const bare = await a('goal', 'say', '--holds', 'everyone', 'two reviews first')
+  assert.equal(bare.code, 1)
+  assert.match(bare.out, /^not said: .*needs the person's own words.*--words .* --holds /)
+  assert.equal((await a('goal', 'say', '--words', 'before two reviews', '--holds', 'x'.repeat(61), 'long')).code, 1)
+  const unfound = await a('goal', 'say', '--words', 'sell the drawer', '--holds', 'everyone', 'sold')
+  assert.match(unfound.out, /without --words and --holds\./)
+  assert.equal((await a('goal', 'show', '--holds', 'everyone')).code, 1, '--holds goes with say')
+  assert.equal((await a('goal', 'say', '--holding', 'x')).code, 1, '--holding goes with show')
+  assert.match(await ok(a, 'goal', 'show'), /Chatter: none/)
+  assert.equal(await ok(a, 'goal', 'show', '--holding'), 'no decision is holding in till\n')
+
+  const said = await ok(a, 'goal', 'say', '--words', 'before two reviews', '--holds', 'whoever\u0007\u001b ⟦merges⟧', 'two reviews first')
+  assert.doesNotMatch(await ok(a, 'goal', 'show'), /[\u0007\u001b]/, 'no control character reaches a session')
+  assert.match(said, /^said as line 1 of till, [^\n]*\nKept in view for whoever \[merges\] until someone strikes it: lcw goal strike 1\.\n$/)
+  assert.match(await ok(a, 'goal', 'show'), /\nThe person's decisions that go on holding[^\n]*\n {2}1\. name-a, binds whoever \[merges\]: "two reviews first" ⟦the person, [^\n]*\nChatter\. Now /)
+  assert.match(await ok(a, 'goal', 'show', '--holding'), /^The person's decisions [^\n]*\n {2}1\. name-a, binds [^\n]*\n$/)
+  for (const all of [[], ['--all']]) assert.match(await ok(a, 'goal', 'show', ...all), /\nChatter\. Now [^\n]*\n  1\. [^\n]*name-a, binds whoever \[merges\]: "two reviews first"/)
+  assert.match(await ok(a, 'goal', 'show', '--line', '1'), /line 1  name-a  holds for whoever \[merges\]\n/)
+  assert.match(await ok(as(m, 'b', repo), 'goal', 'join', 'till'), /binds whoever \[merges\]: "two reviews first"/)
+
+  await ok(a, 'goal', 'strike', '1')
+  assert.doesNotMatch(await ok(a, 'goal', 'show'), /go on holding/)
+  assert.doesNotMatch(await ok(a, 'goal', 'show', '--all'), /binds/, 'a struck one binds nobody')
+})
