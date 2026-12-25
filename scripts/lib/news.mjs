@@ -4,7 +4,7 @@
 // The hooks load this at every step, so the heavy modules are imported only where there is something to look at.
 import fs from 'node:fs'
 import path from 'node:path'
-import { ageText, stamp } from '../../lib/format.mjs'
+import { ageText, opening, stamp } from '../../lib/format.mjs'
 import { asksDir, companyFile, contextFile, idName, newsFile, tellFile } from '../../lib/key.mjs'
 import { forgetReads, home, readJson, readText, removeFile, writeAtomic, writeJson } from './store.mjs'
 import { sessionIdentity } from './quota-session.mjs'
@@ -339,14 +339,24 @@ const noteAll = (r, goal) => note(r, goal, Array.from({ length: goal.last }, (_,
 /** Holds every line of a goal as read by a member shown them by other means, so that they are not told to it as new. */
 export const markRead = (identity, goal) => record(identity, (r) => noteAll(r, goal))
 
-const writer = (l) => cut(l.by?.name ?? 'a colleague', 40)
+// no name or line can hold the mark's brackets, or ones drawn like them, so no writer can draw the mark
+const unmarked = (text) => text.replace(/[⟦〚]/g, '[').replace(/[⟧〛]/g, ']')
+const writer = (l) => unmarked(cut(l.by?.name ?? 'a colleague', 40))
+const titled = (goal) => unmarked(cut(goal.title, 40))
 const saidAt = (l) => stamp(Date.parse(l.at)).slice(0, 19)
 /** The lines of a goal that have not been struck, which are those a session is shown and counts. */
 export const standing = (goal) => goal.chatter.filter((l) => !l.struck)
 
+/** What a line ends in when LCW found the person's message as it was said, with its first words; '' for any other. */
+export function mark(l) {
+  if (!l.words) return ''
+  const at = stamp(Date.parse(l.words.at)).slice(0, 19)
+  return ` ⟦the person, ${at.slice(0, 10) === saidAt(l).slice(0, 10) ? at.slice(11) : at}: "${unmarked(opening(l.words.text))}"⟧`
+}
+
 /** A line's text, whole unless no hook could carry it. */
 function words(goal, l) {
-  const text = l.text.replace(/[\s\p{Cc}]+/gu, ' ')
+  const text = unmarked(l.text.replace(/[\s\p{Cc}]+/gu, ' '))
   if (text.length <= LINE_MOST) return text
   const rest = `… (the rest: lcw goal show ${goal.slug} --all)`
   return `${text.slice(0, LINE_MOST - rest.length).replace(/[\uD800-\uDBFF]$/, '')}${rest}`
@@ -359,7 +369,7 @@ export function newest(goal, most, room = Infinity, lines) {
   let at = from.length
   while (at && rows.length < most) {
     const l = from[at - 1]
-    const row = `  ${l.n}. ${saidAt(l)}, ${writer(l)}${l.struck ? ' (struck)' : ''}: "${words(goal, l)}"`
+    const row = `  ${l.n}. ${saidAt(l)}, ${writer(l)}${l.struck ? ' (struck)' : ''}: "${words(goal, l)}"${mark(l)}`
     if (row.length >= room) break
     room -= row.length + 1
     rows.unshift(row)
@@ -404,7 +414,7 @@ function catchUp(goal, me, sessions, now, room, chatterFile) {
 }
 
 /** A chatter line as a member at work is told it. */
-const chatterLine = (goal, l) => `[${cut(goal.title, 40)}] ${saidAt(l)}, ${writer(l)}: "${words(goal, l)}"`
+const chatterLine = (goal, l) => `[${titled(goal)}] ${saidAt(l)}, ${writer(l)}: "${words(goal, l)}"${mark(l)}`
 
 // members are kept in the order they joined
 const joinedAfter = (goal, who) => goal.members.slice(goal.members.findIndex((m) => m.who.id === who.id) + 1)

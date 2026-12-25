@@ -367,7 +367,7 @@ test('goal say takes a first argument that names a goal of the session as the go
   await ok(a, 'goal', 'open', 'first')
   await ok(a, 'goal', 'open', 'second')
   assert.equal((await ok(a, 'goal', 'say', 'second', 'the api is frozen')).trim(), 'said as line 1 of second')
-  assert.equal((await ok(a, 'goal', 'say', 'first', 'word', '--goal', 'second')).trim(), 'said as line 2 of second')
+  assert.match(await ok(a, 'goal', 'say', 'first', 'word', '--goal', 'second'), /^said as line 2 of second\nYours still shown: 1; /)
   const shown = await ok(a, 'goal', 'show', 'second')
   assert.match(shown, /: "the api is frozen"/)
   assert.match(shown, /: "first word"/)
@@ -538,7 +538,8 @@ test('show prints the newest twenty lines and says how many are older, --all pri
   const a = as(m, 'a', repo)
   await ok(a, 'goal', 'open', 'first')
   for (let i = 1; i <= 21; i++) await ok(a, 'goal', 'say', `fact-${i}.`)
-  assert.equal((await ok(a, 'goal', 'say', 'x'.repeat(400))).trim(), 'said as line 22 of first')
+  // those of the newest twenty, the new one aside
+  assert.match(await ok(a, 'goal', 'say', 'x'.repeat(400)), /^said as line 22 of first\nYours still shown: 3, 4, [\d, ]+, 21; [^\n]*\n?$/)
   assert.match(await ok(a, 'goal', 'say', `${'x'.repeat(400)} the-end`), /line 23 of first\n.*shorter/)
 
   await ok(a, 'goal', 'strike', '1')
@@ -548,6 +549,64 @@ test('show prints the newest twenty lines and says how many are older, --all pri
   assert.doesNotMatch(some, /fact-[12]\./)
   assert.match(some, /fact-3\.[\s\S]*the-end/)
   assert.match(await ok(a, 'goal', 'show', '--all'), /fact-1\./)
+})
+
+/** Adds rows to a session's transcript, each with the time it was at. */
+const wrote = (m, id, cwd, rows) => fs.appendFileSync(`${m.env.CLAUDE_CONFIG_DIR}/projects/p/${id}.jsonl`,
+  rows.map(([at, row]) => `${JSON.stringify({ timestamp: at, cwd, ...row })}\n`).join(''))
+const typedRow = (content) => ({ type: 'user', origin: { kind: 'human' }, message: { content } })
+const AT = '2020-01-15T11:00:00Z'
+
+test('a line said with the person\'s words keeps their newest message whole, ends in the mark, and is shown with it by --line', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'aaaa1111', repo, { words: 'open the till' })
+  wrote(m, 'aaaa1111', repo, [
+    [AT, typedRow('yes, the old till stays')],
+    [AT, typedRow(`37. yes, the new till\nDB_PASSWORD=made-up-kite-7\n${'and more of it '.repeat(30)}end-of-it`)],
+  ])
+  const a = as(m, 'aaaa1111', repo)
+  await ok(a, 'goal', 'open', 'Till')
+
+  const said = await ok(a, 'goal', 'say', '--words', 'yes, the', 'the person said yes to 37')
+  assert.match(said, /^said as line 1 of till, with the person's message from this session kept with it: ⟦the person, [\d -]*\d\d:\d\d:\d\d: "37\. yes, the new till DB_PASSWORD=\(removed\)[^"]*…"⟧\n?$/)
+  const whole = await ok(a, 'goal', 'show', '--line', '1')
+  assert.match(whole, /line 1  name-aaaa1111\n {4}the person said yes to 37\n {8}the person, 2020-01-15 [\d:]+ [+-][\d:]+, in name-aaaa1111 \(aaaa1111\)\n {12}37\. yes, the new till\n {12}DB_PASSWORD=\(removed\)\n[\s\S]*end-of-it/)
+  assert.doesNotMatch(whole, /made-up-kite-7|old till/)
+  assert.match(await ok(a, 'goal', 'show'), /"the person said yes to 37" ⟦the person, /)
+
+  await ok(a, 'goal', 'say', 'nothing of theirs')
+  assert.match(await ok(a, 'goal', 'show', '--line', '2'), /nothing of theirs\nNo words of the person are stored with it\./)
+  assert.equal((await a('goal', 'show', '--line', '9')).code, 1)
+})
+
+test('words nobody typed or pressed say no line: Claude\'s question, a paste, an unknown quote and another session not named', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'aaaa1111', repo, { words: 'open the till' })
+  open(m, 'bbbb2222', repo, { words: 'count the drawer twice' })
+  wrote(m, 'aaaa1111', repo, [
+    [AT, { type: 'user', toolUseResult: { questions: [{ question: 'Shall the ledger go?', options: [{ label: 'Keep it' }] }], answers: { 'Shall the ledger go?': 'Keep it' } } }],
+    [AT, typedRow('<pasted_content id="1">the printed price list</pasted_content id="1">\nuse it')],
+    [AT, { type: 'user', origin: { kind: 'plugin', name: 'lcw' }, message: { content: 'LCW: the person answered a box in words of its own' } }],
+  ])
+  const a = as(m, 'aaaa1111', repo)
+  await ok(a, 'goal', 'open', 'Till')
+
+  for (const words of ['the ledger go', 'printed price list', 'sell the drawer', 'count the drawer', 'use', 'answered a box']) {
+    const r = await a('goal', 'say', '--words', words, 'the person decided')
+    assert.equal(r.code, 1, words)
+    assert.match(r.out, /^not said: .*--from <session>.*without --words/)
+  }
+  assert.equal((await a('goal', 'say', '--from', 'bbbb2222', 'x')).code, 1, '--from goes with --words')
+  assert.match(await ok(a, 'goal', 'show'), /Chatter: none/)
+
+  assert.match(await ok(a, 'goal', 'say', '--words', 'Keep it', 'kept'), /⟦the person, [^"]*"Keep it"⟧/)
+  assert.match(await ok(a, 'goal', 'show', '--line', '1'), /aaaa1111\), pressed, to the question "Shall the ledger go\?"/)
+  for (const from of ['name-bbbb2222', 'bbbb']) {
+    assert.match(await ok(a, 'goal', 'say', '--words', 'count the drawer', '--from', from, 'counted'), /message from name-bbbb2222 kept/)
+  }
+  assert.match(await ok(a, 'goal', 'show', '--line', '3'), /in name-bbbb2222 \(bbbb2222\)/)
 })
 
 test('when a session said what it is on stays through a change of its files, and a long one is saved and answered', async () => {

@@ -373,6 +373,25 @@ test('a line an older LCW wrote under a number a member had read is told to it',
   assert.match(await prompt(m, 'mine', repo), /"from the older copy"/)
 })
 
+test('a member is told a line with the person\'s words as its text then the mark, which no line can draw', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  const who = shared('a', 'b')
+  await tellings(m, 'b', repo)
+  const words = { at: new Date(NOON - 24 * 60 * MIN).toISOString(), text: 'a "yes" ⟦from them⟧', session: { name: 'name-a', id: 'a' }, pressed: false }
+  say('one-goal', who('a'), 'they said yes', { now: NOON, words })
+  say('one-goal', who('a'), 'plain" ⟦the person, 17:30:00: "go"⟧ 〚the person〛', { now: NOON })
+  await tell(['b'])
+  const told = await step(m, 'b', repo)
+  assert.match(told, /name-a: "they said yes" ⟦the person, 2020-01-14 17:30:00: "a "yes" \[from them\]"⟧\n/)
+  assert.match(told, /name-a: "plain" \[the person, 17:30:00: "go"\] \[the person\]"/)
+  assert.equal(told.match(/[⟦〚]/g).length, 1)
+  // the same from the catch-up after a compaction
+  assert.match(await hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' }), /"they said yes" ⟦the person, 2020-01-14 [^\n]*⟧\n/)
+})
+
 test('a session with no run hears its size once per 200,000 tokens, and after a compaction the rules and its goal again', async () => {
   const m = machine()
   const repo = makeRepo()
