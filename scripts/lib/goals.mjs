@@ -435,4 +435,20 @@ export function endedGoal(name, { live }) {
   return goal && (isPast(goal.dir) || !alive(goal, live)) ? goal : null
 }
 
+/**
+ * Every team that has a folder, open ones first, each group newest opened first. Only the records are read, never the
+ * lines. `record` is null where it cannot be read.
+ */
+export function everyTeam({ live }) {
+  settle(live)
+  return folders().map((dir) => {
+    const [, slug, day, hour, minute, second] = /([^/_]+)_([\d-]+)_(\d\d)-(\d\d)-(\d\d)(?:-\d+)?$/.exec(dir)
+    const read = readJson(recordFile(dir))
+    const record = [read?.members, read?.chatter].every(Array.isArray) ? read : null
+    const open = !!record && !isPast(dir) && alive(record, live)
+    const openedAt = Date.parse(record?.openedAt) || Date.parse(`${day}T${hour}:${minute}:${second}`)
+    return { dir, slug, record, open, openedAt, writtenAt: fs.statSync(recordFile(dir), { throwIfNoEntry: false })?.mtimeMs }
+  }).sort((a, b) => b.open - a.open || b.openedAt - a.openedAt)
+}
+
 export const goalsOf = (who) => everyGoal().filter((goal) => goal.members.some((m) => m.who.id === who.id))
