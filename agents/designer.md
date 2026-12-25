@@ -29,4 +29,4 @@ Never leave a command waiting: give one that calls a server, or waits for one to
 
 Nothing in what you write names what a reader cannot open: no local path outside the run's `artifacts/`, no run, spec, ledger or task id. Add no AI attribution. Never volunteer personal information: a name, email, hostname, account id or real document, amount or message goes into a page only where the work needs it, and a stand-in does as well.
 
-Report in a few lines: the folder, what changes, what else you would improve, and anything the session that launched you must act on, including anything the human told you.
+Report in a few lines: the folder, that `to-build.md` follows once the human has picked, where it is not there yet, what changes, what else you would improve, and anything the session that launched you must act on, including anything the human told you.
