@@ -21,7 +21,7 @@ Write spec.md in the run folder, and change no other file. Run no `lcw` command:
 
 Then read your spec once beside the playback, and report, short:
 
-- **Left open:** each point the record does not settle and a builder would have to know, with the reading you wrote and its requirement. This is the most useful thing you return, so leave none out to look finished. "None" only when it is true.
+- **Left open:** each point the record does not settle and a builder would have to know, with the reading you wrote and its requirement; what the spec leaves to the plan is not one. This is the most useful thing you return, so leave none out to look finished. "None" only when it is true.
 - **Said twice, differently:** where the record contradicts itself or the playback, and which you followed.
 - **Left out on purpose:** anything the person said that is in no requirement, and why.
 - How many requirements and scenarios there are.
