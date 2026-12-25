@@ -4,9 +4,9 @@ import os from 'node:os'
 import path from 'node:path'
 import { sessionFile } from '../../lib/key.mjs'
 import { listRuns } from './runs.mjs'
-import { sessionRecord } from './session-record.mjs'
+import { attended, sessionRecord } from './session-record.mjs'
 import { claudeStarts, processes } from './share.mjs'
-import { home, readJson, writeJson } from './store.mjs'
+import { home, mainCheckout, readJson, writeJson } from './store.mjs'
 import { liveWhip } from './whip.mjs'
 
 // short, from many places, and no two that sound alike
@@ -59,6 +59,15 @@ function lentOut(title, pid) {
   return !!name && openNames(pid).some((other) => other.endsWith(`: ${name}`))
 }
 
+/** Whether LCW gave this title to an earlier session of the same process: /clear starts a new one, which still carries it. */
+function fromBefore(title, pid) {
+  if (!NAMES.some((n) => title.endsWith(`: ${n}`))) return false
+  return fs.readdirSync(`${home()}/sessions`).some((file) => {
+    const s = file.endsWith('.json') && readJson(`${home()}/sessions/${file}`)
+    return !!s && s.claudePid === pid && Array.isArray(s.givenNames) && s.givenNames.includes(title)
+  })
+}
+
 /** Whether an open session has this title, or the name at its end as a word of its own. */
 function takenBy(title, others) {
   const name = NAMES.find((n) => title.endsWith(`: ${n}`))?.toLowerCase()
@@ -99,17 +108,19 @@ export function nameSession({ run, root, sessionId, keep, random = Math.random }
     const { name } = sessionRecord(pid)
     const given = Array.isArray(session.givenNames) ? session.givenNames : []
     // Claude Code records LCW's own rename as the person's too: only the titles LCW gave tell the two apart
-    const theirs = record.nameSource === 'user' && !given.includes(name)
+    const theirs = record.nameSource === 'user' && !given.includes(name) && !fromBefore(name, pid)
     const kept = given.at(-1) ?? own?.state.sessionName ?? ''
     if (theirs || (name && name === kept && !lentOut(name, pid))) {
       if (name) tell(name, 'this session keeps the name it was given:')
+      // a driver cleared mid-run keeps the run's name, and must still own it once the run is over
+      if (!theirs && !given.length) writeJson(file, { ...readJson(file), givenNames: [name] })
       return ''
     }
     return underLock(() => {
       const others = openNames(pid)
       let title = name !== kept && kept && !takenBy(kept, others) ? kept : ''
       if (!title) {
-        const used = new Set([...others, ...keptElsewhere(own?.dir)].flatMap(words))
+        const used = new Set([...others, name, ...keptElsewhere(own?.dir)].flatMap(words))
         const free = NAMES.filter((n) => !used.has(n.toLowerCase()))
         if (!free.length) return ''
         title = `${projectName(own?.state.repoRoot ?? root)}: ${free[Math.floor(random() * free.length)]}`
@@ -118,6 +129,21 @@ export function nameSession({ run, root, sessionId, keep, random = Math.random }
       tell(title, 'this session is now called')
       return title
     })
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * The title for a session at its first prompt, or '' when it has had one, nobody sits at it, or it is bound to a run:
+ * the mod names that one with `lcw name`, which writes the title to the run too, and any session this misses.
+ */
+export function firstName({ sessionId, cwd }) {
+  try {
+    const session = readJson(sessionFile(home(), sessionId))
+    if (!session?.claudePid || session.runDir || session.givenNames?.length) return ''
+    if (!attended(readJson(`${claudeRecords()}/${session.claudePid}.json`))) return ''
+    return nameSession({ run: null, root: mainCheckout(cwd), sessionId })
   } catch {
     return ''
   }

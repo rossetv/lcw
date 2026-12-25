@@ -12,7 +12,7 @@ import { projectName } from './names.mjs'
 import { scrub } from './outside-file.mjs'
 import { saysNothing } from './peers.mjs'
 import { open } from './runs.mjs'
-import { menuOpen } from './session-record.mjs'
+import { attended, menuOpen } from './session-record.mjs'
 import { claudeStarts, envSession, folders, liveSessions, marksOf, owners, processes, psEnvironments, runFolders } from './share.mjs'
 import { home, loadState, namesUnder, readJson, readText, removeFile, writeJson } from './store.mjs'
 import { added, bare, eachLine, PASTES, saidOn } from './transcript.mjs'
@@ -1298,8 +1298,7 @@ export function openLines({ now = Date.now(), repo, want = [], budget, until } =
   const listed = []
   for (const [pid, entry] of sessions) {
     const record = records.get(pid)
-    // `claude -p` calls itself interactive; its entry point tells it apart
-    if ((record?.kind && record.kind !== 'interactive') || String(record?.entrypoint).startsWith('sdk-')) continue
+    if (!attended(record)) continue
     const s = session(pid, entry, record)
     try { look(s, deadline, budget === undefined) } catch { s.unread = true }
     listed.push(s)

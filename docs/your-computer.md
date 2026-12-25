@@ -40,7 +40,7 @@ LCW's own records are in `~/.lcw`, never in your repository:
 - Its hooks tell Claude LCW's rules when a session starts, and add notes as it works, run or not.
 - It reads Claude Code's own session records and transcripts on this computer, for example to show what your other sessions are doing.
 - It reads the process list to tell which session a running process belongs to and, for those it cannot otherwise place, their environment and working folder.
-- It renames each interactive session after its project, such as `Bakery: Ines`, once its conversation has begun. A name you gave stays.
+- It renames each interactive session after its project, such as `Bakery: Ines`, at your first prompt, and again after `/clear`. A name you gave stays.
 
 ## In your projects
 

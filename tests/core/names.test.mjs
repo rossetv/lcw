@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
-import { cli, fakeClaude, readJson, tmp } from './helpers.mjs'
+import { hookIn } from './hook-inproc.mjs'
+import { cli, fakeClaude, LIMIT_HOOK, readJson, tmp } from './helpers.mjs'
 import { placeFile, repoKey } from '../../lib/key.mjs'
 import { NAMES, projectName } from '../../scripts/lib/names.mjs'
 
@@ -295,4 +296,70 @@ test('status shows the session\'s own name', async () => {
   assert.match(await pc.status('s'), /^session: Night importer$/m)
   pc.session('s', mine, { name: '' }, dir)
   assert.match(await pc.status('s'), /^session: Shop: Luke$/m)
+})
+
+/** The title Claude Code is handed at a prompt of the session, if any. */
+const prompted = async (pc, id, cwd) => {
+  const input = JSON.stringify({ hook_event_name: 'UserPromptSubmit', session_id: id, cwd, prompt: 'hello' })
+  const { out } = await hookIn(LIMIT_HOOK, { home: pc.home, cwd, input, env: { CLAUDE_CONFIG_DIR: pc.config } })
+  return out ? JSON.parse(out).hookSpecificOutput.sessionTitle : undefined
+}
+
+test('the first prompt names the session, a later one does not, and the mod has nothing left to do', async () => {
+  const pc = computer()
+  const cwd = shop()
+  pc.session('s', mine, { ...auto, kind: 'interactive', entrypoint: 'cli' })
+  const title = await prompted(pc, 's', cwd)
+  assert.match(title, /^Shop: \p{L}+$/u)
+  assert.equal(await prompted(pc, 's', cwd), undefined)
+  pc.record(mine, { sessionId: 's', name: title, nameSource: 'hook' })
+  assert.equal((await pc.name('s', cwd)).out, '')
+})
+
+test('a session cleared under a new id gets another name, whichever way LCW gave the old one', async () => {
+  for (const nameSource of ['hook', 'user']) {
+    const pc = computer()
+    const [old, free] = NAMES.slice(-2)
+    // every other name is taken by an open session's title
+    pc.record(other, { name: NAMES.slice(0, -2).join(' '), nameSource: 'user' })
+    fs.writeFileSync(`${pc.home}/sessions/before.json`, JSON.stringify({ claudePid: mine, givenNames: [`Shop: ${old}`] }))
+    pc.session('cleared', mine, { name: `Shop: ${old}`, nameSource })
+    assert.equal(await prompted(pc, 'cleared', shop()), `Shop: ${free}`, nameSource)
+  }
+})
+
+test('a driver cleared during its run keeps its name, also once the run is over', async () => {
+  for (const nameSource of ['hook', 'user']) {
+    const pc = computer()
+    const run = { driver: 'cleared', sessionName: 'Shop: Luke' }
+    const dir = pc.addRun('a', run)
+    fs.writeFileSync(`${pc.home}/sessions/before.json`, JSON.stringify({ claudePid: mine, givenNames: ['Shop: Luke'] }))
+    pc.session('cleared', mine, { name: 'Shop: Luke', nameSource }, dir)
+    assert.equal((await pc.name('cleared')).out, '', nameSource)
+    pc.addRun('a', { ...run, status: 'finished' })
+    assert.equal((await pc.name('cleared')).out, '', nameSource)
+  }
+})
+
+test('a prompt does not name over the name the person gave', async () => {
+  const pc = computer()
+  pc.session('s', mine, { name: 'Night importer', nameSource: 'user' })
+  assert.equal(await prompted(pc, 's', shop()), undefined)
+})
+
+test('a prompt to a session nobody sits at uses up no name', async () => {
+  const pc = computer()
+  for (const record of [{ kind: 'interactive', entrypoint: 'sdk-cli' }, { kind: 'bg', entrypoint: 'cli' }]) {
+    pc.session('s', mine, { ...auto, ...record })
+    assert.equal(await prompted(pc, 's', shop()), undefined)
+    assert.equal(pc.kept('s').givenNames, undefined)
+  }
+})
+
+test('the driver of a run is left to the mod, which writes the name to the run', async () => {
+  const pc = computer()
+  const dir = pc.addRun('a', { driver: 's' })
+  pc.session('s', mine, auto, dir)
+  assert.equal(await prompted(pc, 's', shop()), undefined)
+  assert.equal((await pc.name('s')).out.trim(), pc.state(dir).sessionName)
 })
