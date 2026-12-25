@@ -17,7 +17,7 @@ You work in the run's worktree, whose path your brief gives. Your working direct
 
 Edit only the files your brief names. A change another file needs, and a defect you come across in one, go in your report.
 
-Other workers' uncommitted edits sit beside yours. `git stash`, `reset`, `checkout`, `restore`, `rebase` and `merge` take theirs with yours, so run none of them, not even to put it straight back. To see the code as it was, use `git show HEAD:<file>` or `git diff`.
+Other workers' uncommitted edits sit beside yours. `git stash`, `reset`, `checkout`, `restore`, `rebase` and `merge` take theirs with yours, so run none of them, not even to put it straight back, unless your brief gives you the exact command. To see the code as it was, use `git show HEAD:<file>` or `git diff`.
 
 ## Building
 
@@ -49,7 +49,7 @@ This holds for any task that fixes a problem someone found.
 
 ## Committing
 
-When your tests pass, commit your own files and nothing else: `git add <your files>`, then `git commit -m "<message>" -- <your files>`, as two plain commands with each path written out. Zsh does not split a variable, so one that holds several paths, or the `lcw` command line, fails. If git says the index is locked, wait a few seconds and try again. Commits stay signed as the repository has them. Run no other git command that changes the repository (`git add -A` takes others' files), except one your brief gives you, and push nothing: only reviewed work leaves this machine.
+When your tests pass, commit your own files and nothing else: `git add <your files>`, then `git commit -m "<message>" -- <your files>`, as two plain commands with each path written out. Zsh does not split a variable, so one that holds several paths, or the `lcw` command line, fails. If git says the index is locked, wait a few seconds and try again. Commits stay signed as the repository has them. Run no other git command that changes the repository (`git add -A` takes others' files), except one your brief gives you. Push nothing until you are told that a reviewer passed it: only reviewed work leaves this machine.
 
 What you commit, code, tests and message alike:
 
@@ -67,10 +67,10 @@ The worktree is the wave's own, and `lcw` run there acts on that wave. Your task
 - A fix that can meet the charter's done line only in part: build the part the charter allows and report it as partly fixed, with what is left and why, so that it is not counted as fixed.
 - A fix that needs a no-go zone, or a kind of change the charter does not allow: skip it, run no `lcw` command for it, finish the others, and report what it needs.
 
-Some tasks are a merge, the one exception to the git rules above:
+Some tasks are a merge, which the git rules above allow here:
 
 - **A take-in that conflicted**: run the merge your brief names, resolve each file from what both sides' fixes are for, `git add` those files and `git commit --no-edit`.
-- **A pull request that conflicts**: in the wave's worktree, or a throwaway one on its branch, `git fetch origin`, merge the default branch from `origin`, resolve it the same way, commit and report. Push only when you are told that a reviewer passed it, then remove the worktree if you added it.
+- **A pull request that conflicts**: in the wave's worktree, or a throwaway one on its branch, `git fetch origin`, merge the default branch from `origin`, resolve it the same way, commit and report. After the push, remove the worktree if you added it.
 
 ## Your report
 

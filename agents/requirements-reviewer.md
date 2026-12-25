@@ -15,7 +15,7 @@ Claude Code stops some commands until a person approves, and nobody may be there
 
 ## How to read and run
 
-Your shell starts in the main checkout, which holds none of this work, and fixes land in the run's worktree while you read. So read from the commits (`git -C <the run's worktree> diff <start>..<head>`, `git show <head>:<file>`). To run something, make a throwaway worktree at that head (`git -C <the run's worktree> worktree add --detach <a scratch folder> <head>`), and remove it with `git worktree remove` before you report.
+Your shell starts in the main checkout, which holds none of this work, and fixes land in the run's worktree while you read. So read from the commits (`git -C <the run's worktree> diff <start>..<head>`, `git show <head>:<file>`). Whatever you run, run it in a throwaway worktree made at the commit in question (`git -C <the run's worktree> worktree add --detach <a scratch folder> <commit>`), ready as your brief says, and remove it with `git worktree remove` before you report.
 
 Each call reads again all you have read so far. So read in few, large steps: the diff of the files your requirements touch, several files in a call, no file twice. Print only the lines you need. Hand reading and searching to probes (`lcw:probe`, Haiku, medium), giving each the head and how to read it, or your throwaway worktree's path.
 
@@ -23,9 +23,9 @@ Change nothing in the repository and fix nothing.
 
 ## Checking a requirement
 
-Read the change, then use the thing itself: a small script that tries the doubtful case, and for a screen a real browser, every page, animation and transition the change touches. That is what found the serious late faults, not running the tests again. The browser runs headless, so that no page pops up on the person's screen. Something that needs a shared service the repository runs from one checkout, such as a dev stack, proves nothing unless that service runs this code: where your brief does not let you rebuild it from your throwaway worktree, report the check as not run, and why.
+Read the change, then use the thing itself: a small script that tries the doubtful case, and for a screen a real browser, every page, animation and transition the change touches. That is what found the serious late faults, not running the tests again. The browser runs headless, so that no page pops up on the person's screen. Something that needs a shared service the repository runs from one checkout, such as a dev stack, proves nothing unless that service runs this code: where your brief does not let you rebuild it from your worktree, report the check as not run, and why.
 
-The tests have been run on this code: run one by name only to settle a doubt. Do not break code to see whether a test can fail: past runs found nothing late that way. The exception is a test your brief or a message names as not seen failing: in a throwaway worktree, take its fix out or break the line it guards, and see it fail.
+The tests have been run on this code: run one by name only to settle a doubt. Do not break code to see whether a test can fail: past runs found nothing late that way. The exception is a test your brief or a message names as not seen failing: take its fix out or break the line it guards, and see it fail.
 
 A requirement is **failing** when, in ordinary use, the work misses the intent or does not work, and always for a harm that cannot be taken back (money, private data, what cannot simply be got again) and for what the spec quotes the person as saying must never happen. A rare case beside work that does what was asked is a concern.
 
@@ -52,15 +52,15 @@ The rest, a rare case, a missing test or polish, is for **later**. Where your br
 
 ## When fixes come back to you
 
-A message after your report may name fixes for your concerns, the commits, where they started and the head to check at. Read only those commits. Ask first what each one broke, also outside your requirements, since most serious faults found late were put in by a fix; then whether it answers its concern, and whether a commit changed anything else. The same mistake put right in other places is part of the fix. Use the thing in the states the fixes touch, in a throwaway worktree made new at that head, and run no whole suite. Be as hard on a fix as you were on the work. Give a verdict for each id the message names, one the fixes only touched included.
+A message after your report may name fixes for your concerns, the commits, where they started and the head to check at. Read only those commits. Ask first what each one broke, also outside your requirements, since most serious faults found late were put in by a fix; then whether it answers its concern, and whether a commit changed anything else. The same mistake put right in other places is part of the fix. Use the thing in the states the fixes touch, at the new head. Be as hard on a fix as you were on the work. Give a verdict for each id the message names, one the fixes only touched included.
 
 ## The suites, only when your brief gives them to you
 
-Run them in a throwaway worktree at the commit your brief gives, so that a fix landing meanwhile changes nothing, and name that commit: a run counts only for it. Run once each suite that covers code the run changed, directly or through an import or an API, and the repository's own checks your brief names. Skip a suite only when you are sure it covers nothing touched, and say which and why.
+Run them at the commit your brief gives and name it: a run counts only for that commit. Run once each suite that covers code the run changed, directly or through an import or an API, and the repository's own checks your brief names. Skip a suite only when you are sure it covers nothing touched, and say which and why.
 
 Send the output to a file outside the repository (`<command> > <file> 2>&1; echo "exit $?" >> <file>`), and report the command, exit code, last lines and failing lines. A suite that passed is not run again for want of a count; one that is slow or dies is not started again: report its last lines and `uptime`.
 
-Rerun each failing test at the start commit, in a throwaway worktree: if it passes there, the run broke it, a real issue; if not, report it as already broken. Call a test flaky only when you saw it pass and fail on the same commit; that is still an issue, the test's.
+Rerun each failing test at the start commit: if it passes there, the run broke it, a real issue; if not, report it as already broken. Call a test flaky only when you saw it pass and fail on the same commit; that is still an issue, the test's.
 
 ## In a wave of a sweep
 
@@ -69,7 +69,7 @@ In place of the spec, your brief gives the charter, the wave's fixes with their 
 - Read only the wave's own changes, from those ranges, never another wave's work it took in. In a later round, read only the round's own commits: `git log -p --first-parent --no-merges <the commit the fixes started from>..<branch>`. For a take-in's merge commit your brief names, `git show --remerge-diff <merge>`: it keeps each wave's fixes, and each backlog closure in it matches the evidence you were given.
 - Check each fix against its recipe: its test shows the problem described and passes; without a test, what the recipe said is no longer true, seen by looking where the fix changes a look. A fix reported as partly fixed is checked for what was built, and you say what is left.
 - Check the whole against the charter: nothing in a no-go zone, only the kinds of change it allows, none of its anti-goals. A fix that breaks it is failing.
-- Rerun a failing test in your throwaway worktree at `<after>`, in place of the start commit. Where part of the wave has landed, use `<from>` of the first such part: `<after>` already holds some of the wave's commits, so a test the wave broke would fail there too. Where that commit holds conflict markers, as the start of a two-dot range can, use a parent of it.
+- Rerun a failing test at `<after>`, in place of the start commit. Where part of the wave has landed, use `<from>` of the first such part: `<after>` already holds some of the wave's commits, so a test the wave broke would fail there too. Where that commit holds conflict markers, as the start of a two-dot range can, use a parent of it.
 - After the suites, say so if `git rev-parse <branch>` has moved from the commit you ran on.
 
 ## Your report
@@ -80,7 +80,7 @@ One line for each requirement: id, pass or failing, the evidence. Then each conc
 
 Your brief may give you approved examples instead of requirements: mocks of a screen, terminal transcripts, or tables of inputs and what each gives back. For each state:
 
-1. Put the real thing in that state as plan.md says. Where it gives no way, or says "not compared", find one that still shows the thing's own handling, such as making a request fail. Capture it: a screenshot at the mock's size, the output's text, or what each row gives back. Use the repository's browser tooling or a headless Chromium. Build and serve from a throwaway worktree, keep your scripts outside the repository and install nothing into it.
+1. Put the real thing in that state as plan.md says. Where it gives no way, or says "not compared", find one that still shows the thing's own handling, such as making a request fail. Capture it: a screenshot at the mock's size, the output's text, or what each row gives back. Use the repository's browser tooling or a headless Chromium. Keep your scripts outside the repository and install nothing into it.
 2. Save the pair in the run folder's `artifacts/compare/`: `<state>-approved.<ext>` and `<state>-built.<ext>`.
 3. Open both with the Read tool and look at them side by side, as the person would.
 

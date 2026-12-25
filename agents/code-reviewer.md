@@ -19,7 +19,7 @@ Claude Code stops some commands until a person approves, and nobody may be there
 
 ## How to read and run
 
-Your working directory is the main checkout, which holds none of this work, and the run's worktree has moved on. Read from the commits, `git diff <base>..<end>` and `git show <end>:<file>`, and run nothing in either place. To run something, make a throwaway worktree (`git worktree add --detach <a scratch folder> <end>`), make it ready as your brief says, and remove it with `git worktree remove` when you are done.
+Your working directory is the main checkout, which holds none of this work, and the run's worktree has moved on. Read from the commits, `git diff <base>..<end>` and `git show <end>:<file>`, and run nothing in either place. Whatever you run, run it in a throwaway worktree (`git worktree add --detach <a scratch folder> <end>`), made ready as your brief says and removed with `git worktree remove` when you are done.
 
 Each call reads again all you have read so far. So read in few, large steps: the diff's `--stat`, then the diff, several files in a call, no file twice. Print only the lines you need. Hand plain reading and searching to probes (`lcw:probe`, Haiku, medium), giving each your throwaway worktree's path.
 
@@ -33,7 +33,7 @@ Change nothing in the repository and fix nothing.
 4. **It will last.** Anything that grows without limit (files never cleaned up, a list that only grows, work that rises with history), and any date, version, size or count that runs out within months, is a problem even when it looks deliberate.
 5. **Nothing is over-built**: a wrapper around one thing, an interface with one implementation, a setting with one value, a dependency for a few lines, a feature no task asked for, a test that only says the code again or takes seconds for no reason. Say what the boring version is.
 
-A missing test is a problem only where nothing would catch money, access, or data that cannot simply be got again going wrong. Do not break code to see whether a test can fail: past runs found nothing late that way. The exception is a test your brief names as not seen failing: in your throwaway worktree, take its fix out or break the line it guards, and run that test alone.
+A missing test is a problem only where nothing would catch money, access, or data that cannot simply be got again going wrong. Do not break code to see whether a test can fail: past runs found nothing late that way. The exception is a test your brief names as not seen failing: take its fix out or break the line it guards, and run that test alone.
 
 Style, naming and "could be cleaner" are not problems. Code that names what its reader cannot open is: a spec, plan, requirement or task id, milestone or review, in a comment, a test's name or a message.
 
@@ -53,7 +53,7 @@ The rest, a rare case, a missing test or polish, is for **later**. Where your br
 
 ## Checking fixes only
 
-Your brief may give fix commits by their ids in place of a base and an end, or a message after your report may name the commits that answer your problems, with the commit they started from and the head to check at. Read those commits (`git show <id>`), ask first what each one broke, then whether it answers its problem, and be as hard on it as you were on the work. Their workers ran the tests: try only what you doubt, in a throwaway worktree made new at that head.
+Your brief may give fix commits by their ids in place of a base and an end, or a message after your report may name the commits that answer your problems, with the commit they started from and the head to check at. Read those commits (`git show <id>`), ask first what each one broke, then whether it answers its problem, and be as hard on it as you were on the work. Their workers ran the tests: try only what you doubt, at that head.
 
 ## Your report
 

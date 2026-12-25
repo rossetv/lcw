@@ -54,7 +54,7 @@ When every task is done, parked or dropped, record the commit it ends at the sam
 - a test a worker did not see fail, only where it guards money, access or data that cannot simply be got again: breaking code to test other tests found nothing late;
 - the path of left.md in the run folder.
 
-Judge each problem it raises; it has not seen the decisions. What a person meets in ordinary use, what harms money, access, privacy or saved data, and what will not last is fixed now, by a worker, all such fixes at once. The rest waits in left.md. Brief a fix to put its mistake right wherever it sits: its task owns the files where the same mistake may be too.
+Judge each problem it raises; it has not seen the decisions. What a person meets in ordinary use, what harms money, access, privacy or saved data, and what will not last is fixed now, all such fixes at once, each a task of its own: `lcw task add <id> "<fix>" --model <model> --effort <effort>`, with an id no other task has, then a worker launched on that model and effort (Sonnet, medium, unless the approach is still open), briefed as above and to put the mistake right wherever it sits: its task owns the files where the same mistake may be too. The rest waits in left.md.
 
 Write each fix's commits down, since the next check reads them: `lcw ledger "milestone <n> fixes: <ids>, for <the problem>"`. Only a fix that changes how an amount is worked out, what is saved or deleted that cannot simply be got again, or who may see or do what gets a check of its own: a fresh code-reviewer, given the commits by their ids. Where a worker could make no test show the problem, weigh what it tried: drop the task (`lcw task <task> dropped`, the reason in the ledger) or send it again with what was missing.
 
@@ -73,7 +73,7 @@ The worktree your brief names is the wave's own, and `lcw` run there acts on tha
 - **Skipped** by a worker, for a no-go zone or a kind of change the charter forbids: `lcw ledger "<F id> skipped: <reason>"`, and list it in your report, so that the main session parks it. It is not retried. A task with nothing built: `lcw task <task> parked`.
 - **Partly fixed**: `lcw req <F id> partial` and `lcw ledger "<F id> partly fixed: <what is left>"`, and list it in your report.
 - **Dropped** because no test could be made to fail: it stays dropped.
-- Fix tasks you add are named X1, X2 and on. What is for later goes in your report and the check's, not in left.md.
+- Fix tasks are X1, X2 and on. What is for later goes in your report and the check's, not in left.md.
 - Tell the check which fixes findings.md marks "no proof in the repository": they have no test by design.
 
 ## Your report
