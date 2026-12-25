@@ -112,6 +112,8 @@ export function nameSession({ run, root, sessionId, keep, random = Math.random }
     const kept = given.at(-1) ?? own?.state.sessionName ?? ''
     if (theirs || (name && name === kept && !lentOut(name, pid))) {
       if (name) tell(name, 'this session keeps the name it was given:')
+      // a driver cleared mid-run keeps the run's name, and must still own it once the run is over
+      if (!theirs && !given.length) writeJson(file, { ...readJson(file), givenNames: [name] })
       return ''
     }
     return underLock(() => {

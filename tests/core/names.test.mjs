@@ -328,6 +328,19 @@ test('a session cleared under a new id gets another name, whichever way LCW gave
   }
 })
 
+test('a driver cleared during its run keeps its name, also once the run is over', async () => {
+  for (const nameSource of ['hook', 'user']) {
+    const pc = computer()
+    const run = { driver: 'cleared', sessionName: 'Shop: Luke' }
+    const dir = pc.addRun('a', run)
+    fs.writeFileSync(`${pc.home}/sessions/before.json`, JSON.stringify({ claudePid: mine, givenNames: ['Shop: Luke'] }))
+    pc.session('cleared', mine, { name: 'Shop: Luke', nameSource }, dir)
+    assert.equal((await pc.name('cleared')).out, '', nameSource)
+    pc.addRun('a', { ...run, status: 'finished' })
+    assert.equal((await pc.name('cleared')).out, '', nameSource)
+  }
+})
+
 test('a prompt does not name over the name the person gave', async () => {
   const pc = computer()
   pc.session('s', mine, { name: 'Night importer', nameSource: 'user' })
