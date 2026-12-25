@@ -268,14 +268,14 @@ const plain = (options) => {
 const SAID = 'docs/pictures/source/style.js'
 
 test('a page that knows nothing of the repository\'s style is drawn in it, with its shapes, and leaves no copy behind', { skip: browserless }, () => {
-  const temp = tmp('temp')
-  const r = plain({ cwd: repository('#123456'), env: { TMPDIR: temp } })
+  const temp = tmp('temp'), top = repository('#123456')
+  const r = plain({ cwd: top, env: { TMPDIR: temp } })
   assert.equal(r.status, 0, r.stdout + r.stderr)
   const svg = fs.readFileSync(r.file, 'utf8')
   assert.match(svg, /--blue-solid:#123456/)
   assert.match(svg, /class="stamp" data-of="#123456"/)
   assert.match(svg, /its own words/)
-  assert.ok(r.stdout.includes(SAID), r.stdout)
+  assert.ok(r.stdout.includes(` ${top}/${SAID}.\n`), r.stdout) // whole, or a build run from another repository would not show whose style it took
   assert.deepEqual(fs.readdirSync(temp).filter((name) => name.startsWith('lcw-picture-')), [])
 })
 
@@ -323,12 +323,12 @@ test('a page with a kit.js of its own beside it is drawn with that one', { skip:
   assert.match(fs.readFileSync(r.file, 'utf8'), /its own kit/)
 })
 
-test('when a page fails with the repository\'s style, the error names the style, which its author may not know of', { skip: browserless }, () => {
+test('when a page fails with the repository\'s style, the error names the style file by its full path, since the author may not know of it', { skip: browserless }, () => {
   const top = repository('#123456')
   fs.writeFileSync(`${top}/${SAID}`, 'const STYLE = {')
   const r = plain({ cwd: top })
   assert.notEqual(r.status, 0)
-  assert.ok(r.stdout.includes(SAID), r.stdout)
+  assert.ok(r.stdout.includes(` ${top}/${SAID}. `), r.stdout)
 })
 
 test('a page that sets a colour of its own is told so, not sent to the style file, and is built all the same', { skip: browserless }, () => {

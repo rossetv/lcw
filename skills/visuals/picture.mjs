@@ -231,21 +231,22 @@ function sayOwnLook(html) {
 
 async function build(browser, page, file) {
   const source = fs.readFileSync(page, 'utf8'), folder = path.dirname(path.resolve(page))
-  const copy = completed(source, folder, styleFiles(folder))
+  const files = styleFiles(folder), copy = completed(source, folder, files)
   const run = (html) => dump(browser, pathToFileURL(path.resolve(html)).href, `running ${page}`)
   // An older picture stays, since it may be the only copy. It is named, since the check would pass it as if it were this page's.
   const unwritten = `Nothing was written.${fs.existsSync(file) ? ` ${file} is still the old picture: it was not built again.` : ''}`
   const dom = await (copy ? inTemp('page.html', copy.html, run) : run(page)).catch((err) => { throw new Error(`${err.message} ${unwritten}`) })
   const wrong = dom.match(/<pre id="picture-error">([\s\S]*?)<\/pre>/)
   // The browser does not say which file failed, and the page's author may not know that a style was loaded.
-  if (wrong) throw new Error(`${page}: ${unescape(wrong[1]).trim()}. ${copy?.styled ? `It was run with this repository's style, ${STYLE}. ` : ''}${unwritten}`)
+  if (wrong) throw new Error(`${page}: ${unescape(wrong[1]).trim()}. ${copy?.styled ? `It was run with the style kept in ${files[0]}. ` : ''}${unwritten}`)
   const left = dom.match(/<(textarea|pre)[^>]*\bid="picture"[^>]*>([\s\S]*?)<\/\1>/)
   if (!left || !left[2].trim()) throw new Error(`${page} left no SVG in an element with the id "picture". ${unwritten}`)
   fs.writeFileSync(file, `${unescape(left[2]).trim()}\n`)
   const why = await unreadable(browser, file)
   if (why) throw new Error(`${file} was written, and is not a valid SVG file: ${why}`)
   console.log(file)
-  if (copy?.styled) console.log(`  Drawn in this repository's style: ${STYLE}.`)
+  // By its full path: a page outside every repository takes the style of the one this runs in, which may not be the one it is for.
+  if (copy?.styled) console.log(`  Drawn in the style kept in ${files[0]}.`)
   sayLoop(fs.readFileSync(file, 'utf8'))
   sayOwnLook(source)
 }
