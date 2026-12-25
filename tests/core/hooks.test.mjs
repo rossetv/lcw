@@ -421,6 +421,17 @@ test('session-start hook says why a run is paused: a pause by the user stays unt
   assert.match(mark, fromElsewhere)
 })
 
+test('a session in a run that was compacted or cleared is told to read the rules again, not only if it lacks them', async () => {
+  const t = await begin('reread')
+  const said = async (source) => (await hookIn(START_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo, source }) })).out.split('\n')[0]
+  for (const source of ['compact', 'clear']) {
+    const line = await said(source)
+    assert.match(line, /skills\/lcw\/rules\.md again now/, source)
+    assert.doesNotMatch(line, /unless this conversation/, source)
+  }
+  for (const source of ['startup', 'resume']) assert.match(await said(source), /skills\/lcw\/rules\.md before anything else, unless this conversation already holds it/, source)
+})
+
 test('session start finds the run of a resumed session by its transcript', async () => {
   const t = await begin('resumed')
   const input = JSON.stringify({ session_id: 'process-7', transcript_path: '/x/projects/y/s1.jsonl', cwd: t.repo })

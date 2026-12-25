@@ -200,7 +200,9 @@ try {
     run = findRun({ sessionId: id, cwd })
     if (run) break
   }
-  if (run && RULES) lines[0] = `LCW is installed. Its general rules hold for all your work, in a run too: read ${RULES_FILE} before anything else, unless this conversation already holds it.`
+  // a compaction or a clearing drops the file, while what is left may still mention it
+  const dropped = input.source === 'compact' || input.source === 'clear'
+  if (run && RULES) lines[0] = `LCW is installed. Its general rules hold for all your work, in a run too: read ${RULES_FILE} ${dropped ? `again now: the ${input.source === 'clear' ? 'clearing' : 'compaction'} dropped it.` : 'before anything else, unless this conversation already holds it.'}`
   const now = Number(process.env.LCW_NOW) || Date.now()
   const signedIn = signIn()
   noteQuotaSession(ids, { startup: true, defaultBilling: signedIn })
