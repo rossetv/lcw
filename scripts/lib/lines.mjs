@@ -14,7 +14,7 @@ import { open } from './runs.mjs'
 import { menuOpen } from './session-record.mjs'
 import { claudeStarts, envSession, folders, liveSessions, marksOf, owners, processes, psEnvironments, runFolders } from './share.mjs'
 import { home, loadState, readJson, readText, removeFile, writeJson } from './store.mjs'
-import { added, eachLine, PASTES, saidOn } from './transcript.mjs'
+import { added, bare, eachLine, PASTES, saidOn } from './transcript.mjs'
 
 const MIN = 60_000
 const LATELY_MS = 30 * MIN
@@ -291,6 +291,41 @@ function cronsTell(kept, row) {
 const NOT_SAID = [/```[\s\S]*?(?:```|$)/g, /`[^`\n]*`/g, /^[ \t]*>.*$/gm, /!?\[[^\]\n]*\]\([^)\n]*\)/g, /\b[a-z]+:\/\/\S*[^\s?.,)]/gi, /"[^"\n]*"|“[^”\n]*”/g]
 const asking = (text) => /[?？]/.test(NOT_SAID.reduce((rest, part) => rest.replace(part, ' '), text))
 
+// what takes the next word as its value
+const PUSH_VALUE = ['-o', '--push-option', '--repo', '--receive-pack', '--exec']
+
+/** The branch a `git push` sends to, by its words after `push`; null where they name none. */
+function pushed(words) {
+  if (words.includes('--delete') || words.includes('-d')) return null
+  const [, ...refs] = words.filter((word, i) => !word.startsWith('-') && !PUSH_VALUE.includes(words[i - 1]))
+  if (refs.length !== 1 || refs[0].startsWith(':')) return null
+  return refs[0].replace(/^\+/, '').split(':').pop().replace(/^refs\/heads\//, '')
+}
+
+/**
+ * The head of the pull request a command opens: what --head names, or else the push before it. null where neither
+ * tells, undefined where the command opens none.
+ */
+function openedFrom(command) {
+  // a quoted word is kept, as a branch may be written so; longer quoted text only speaks of commands
+  const plain = bare(filledIn(command).replace(/\\\n/g, ' ').replace(/(["'])([\w./:@+-]+)\1/g, '$2'))
+  let [head, push, creates] = [null, null, 0]
+  for (const part of plain.split(/[;&|()\n]+/)) {
+    const words = part.split(/\d*[<>]/)[0].trim().split(/\s+/)
+    const run = words.join(' ')
+    const [, sent] = /(?:^| )git(?: -[Cc] \S+)* push(?: (.*))?$/.exec(run) ?? []
+    if (sent) push = pushed(sent.split(' '))
+    if (!/(^| )gh pr create( |$)/.test(run)) continue
+    const flag = words.findIndex((word) => /^(--head(=|$)|-H$)/.test(word))
+    const named = flag < 0 ? push : words[flag].split('=')[1] ?? words[flag + 1]
+    head = named?.split(':').pop() || null
+    creates++
+  }
+  if (!creates) return undefined
+  // of two, a link does not say which it is from; and what a shell fills in cannot be told from here
+  return creates > 1 || !head || /[$"'`]|^(main|master|HEAD)$/.test(head) ? null : head
+}
+
 /** Takes one line of a transcript into what is kept of a session; `main` is its own conversation, not an agent's. */
 function keep(kept, line, main, last) {
   if (main) {
@@ -300,7 +335,12 @@ function keep(kept, line, main, last) {
       const blocks = [message?.content].flat()
       // the last message to end a turn says whether it asks, as in a team most turns are begun by no person
       const ends = type === 'assistant' && message?.model !== '<synthetic>' && message?.stop_reason !== 'tool_use' && !blocks.some((b) => b?.type === 'tool_use')
-      if (ends) kept.asked = asking(blocks.filter((b) => b?.type === 'text').map((b) => b.text).join('\n'))
+      if (ends) {
+        const asks = asking(blocks.filter((b) => b?.type === 'text').map((b) => b.text).join('\n'))
+        // except one asked of the person in a turn they began, which stands until they speak
+        kept.held ||= kept.theirs && asks
+        kept.asked = kept.held || asks
+      }
     }
     if (line.includes('"away_summary"')) {
       const row = parsed(line)
@@ -313,21 +353,26 @@ function keep(kept, line, main, last) {
       if (due) kept.wake = { due, at: Date.parse(row.timestamp) }
     }
     if ((line.includes('"type":"assistant"') || line.includes('"type":"user"')) && !localRow(line)) last.row = line
-    for (const said of saidOn(line)) {
-      kept.asked = false
+    const theirs = saidOn(line)
+    for (const said of theirs) {
+      kept.asked = kept.held = false
       // an answer or a press says what was chosen, not what the session is on
       if (!said.question && !said.pressed && saysSomething(said.text)) {
         kept.words = oneLine(said.text)
         kept.wordsAt = said.at
       }
     }
+    if (theirs.length) kept.theirs = true
+    // a colleague's message or a task's notice begins a turn that is not the person's
+    else if (line.includes('"origin"') && line.includes('"type":"user"')) {
+      const row = parsed(line)
+      if (row?.type === 'user' && row.origin) kept.theirs = false
+    }
   }
   if (!last.first) {
     last.first = /"timestamp":"([^"]+)"/.exec(line)?.[1]
     if (last.first) kept.began = Math.min(kept.began ?? Infinity, Date.parse(last.first) || Infinity)
   }
-  const on = main && /"gitBranch":"([^"\\]+)"/.exec(line)?.[1]
-  if (on) kept.on = on
   const was = last.stood ?? kept.cwd
   const cwd = /"cwd":"([^"\\]+)"/.exec(line)?.[1]
   if (cwd && cwd !== last.stood) {
@@ -342,9 +387,12 @@ function keep(kept, line, main, last) {
       const key = `${row.prRepository}#${row.prNumber}`
       kept.prs[key] = Date.parse(row.timestamp) || 0
       kept.prOn ??= {}
-      if (main && !(key in kept.prOn)) kept.prOn[key] = /^(main|master|HEAD)$/.test(kept.on ?? '') ? null : kept.on ?? null
+      // only a number first seen while one command opening a pull request is unanswered is known to be that one's
+      const heads = Object.values(kept.creating)
+      if (main && !(key in kept.prOn)) kept.prOn[key] = heads.length === 1 ? heads[0] : null
     }
   }
+  if (line.includes('"tool_result"')) for (const id of Object.keys(kept.creating)) if (line.includes(id)) delete kept.creating[id]
   if (line.includes('"tool_result"') && Object.keys(kept.crons).some((id) => line.includes(id))) cronsTell(kept, parsed(line))
   const calls = line.includes('"type":"tool_use"') && /"command":|"name":"(?:EnterWorktree|ScheduleWakeup|Cron)/.test(line)
   if (!calls && !line.includes('_path"') && !line.includes('"bashEditDiff"')) return
@@ -355,6 +403,10 @@ function keep(kept, line, main, last) {
     callsTell(kept, row, at, main, [...new Set([row.cwd, was].filter(Boolean))])
   }
   const content = row?.type === 'assistant' && Array.isArray(row.message?.content) ? row.message.content : []
+  for (const b of main ? content : []) {
+    const head = b?.name === 'Bash' && typeof b.input?.command === 'string' ? openedFrom(b.input.command) : undefined
+    if (head !== undefined) kept.creating[b.id] = head
+  }
   const edited = content.map((b) => ['Edit', 'Write', 'NotebookEdit'].includes(b?.name) && (b.input?.file_path ?? b.input?.notebook_path))
   const diff = row?.toolUseResult?.bashEditDiff?.files
   if (Array.isArray(diff)) edited.push(...diff.map((f) => f?.filePath))
@@ -661,7 +713,8 @@ function filesBehind([dir, from, rels], tip) {
 
 /** Whether a branch still holds work main lacks: it may have landed under another number, or by a rebase. */
 function holdsWork(repo, branch) {
-  const refs = [`refs/heads/${branch}`, `refs/remotes/origin/${branch}`].filter((ref) => unmergedRefs(repo).has(ref))
+  // under any remote, as a branch may have been pushed to a fork
+  const refs = [...unmergedRefs(repo).keys()].filter((ref) => ref === `refs/heads/${branch}` || (ref.startsWith('refs/remotes/') && ref.split('/').slice(3).join('/') === branch))
   return refs.some((ref) => {
     const files = committedIn(repo, ref, undefined, mainRefs(repo), []).map((rel) => ({ rel, ref }))
     return unlanded(repo, files, landedRefs(repo)).length > 0
@@ -1038,7 +1091,7 @@ function session(pid, { ids, runDirs }, record) {
   const current = typeof record?.sessionId === 'string' && /^[\w-]+$/.test(record.sessionId) ? record.sessionId : null
   const id = current ?? ids[0]
   const name = typeof record?.name === 'string' ? record.name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
-  return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { read: {}, edits: {}, made: {}, entered: {}, created: {}, repos: {}, paths: {}, prs: {}, crons: {} }, earlier: [] }
+  return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { read: {}, edits: {}, made: {}, entered: {}, created: {}, repos: {}, paths: {}, prs: {}, crons: {}, creating: {} }, earlier: [] }
 }
 
 /** Fills in what the session's records, run and transcript say. */

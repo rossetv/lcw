@@ -107,7 +107,7 @@ test('with nothing to close there is no such group, and with everything closable
 test('a session not known to be closable stands among the idle, with what it holds only where it holds something', () => {
   for (const [more, held] of [
     [{}, null],
-    [{ asked: true, pr: 8, wakes: true }, '    keep it: its last message asks you something'],
+    [{ asked: true, pr: 8, wakes: true }, '    keep it: its question to you is unanswered'],
     [{ pr: 8, wakes: true }, '    keep it: #8 is not merged yet'],
     [{ files: { list: ['a', 'b'], more: 0 }, wakes: true }, '    keep it: 2 changed files are not on main'],
     [{ wakes: true, shells: 1 }, '    keep it: it wakes by itself later'],
