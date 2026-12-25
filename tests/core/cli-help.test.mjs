@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { cli, begin } from './helpers.mjs'
+import { cli, begin, inReview, REVIEWER } from './helpers.mjs'
 
 const listed = (out) => /^lcw commands: (.+)$/m.exec(out)[1].split(' ')
 
@@ -54,8 +54,11 @@ test('a task or a requirement typed in another plain way is taken for what it me
   assert.equal((await t.cli('task', 'T4', 'add', 'Build', 'it')).code, 0)
   await t.cli('req', 'add', 'R1', 'rows')
   await t.cli('req', 'add', 'R2', 'columns')
+  // before the run is in Review, where a drop needs the person's words
+  assert.equal((await t.cli('req', 'R2', 'dropped')).code, 0)
+  inReview(t.dir)
   const status = async (...a) => {
-    const r = await t.cli(...a)
+    const r = await t.cli(...a, ...(a[0] === 'req' ? ['--by', REVIEWER] : []))
     assert.equal(r.code, 0, `${a.join(' ')}: ${r.out}`)
     const s = t.state()
     return [...s.tasks, ...s.requirements].find((x) => a.join(' ').includes(x.id))?.status
@@ -68,7 +71,6 @@ test('a task or a requirement typed in another plain way is taken for what it me
   assert.equal(await status('req', 'R1 fail'), 'failing')
   assert.equal(await status('req', 'passes', 'R1'), 'pass')
   assert.equal(await status('req', 'R1 failed'), 'failing')
-  assert.equal((await t.cli('req', 'R2', 'dropped')).code, 0)
   assert.deepEqual(t.state().requirements.map((r) => r.id), ['R1'])
   assert.equal(t.state().tasks.find((x) => x.id === 'T4').title, 'Build it')
 })
@@ -109,12 +111,13 @@ test('a command that records names the options and words it ignored, and says no
   await t.cli('task', 'add', 'T1', 'x')
   await t.cli('req', 'add', 'R1', 'rows')
   await t.cli('ask', 'which?')
+  inReview(t.dir)
   const ignored = async (...a) => {
     const r = await t.cli(...a)
     assert.equal(r.code, 0, `${a.join(' ')}: ${r.out}`)
     return /^ignored, with nothing done with it: (.*)$/m.exec(r.out)?.[1]
   }
-  assert.equal(await ignored('req', 'R1', 'pass', 'and', 'a note'), '"and a note"')
+  assert.equal(await ignored('req', 'R1', 'pass', 'and', 'a note', '--by', REVIEWER), '"and a note"')
   assert.equal(await ignored('task', 'T1', 'done', '--model', 'opus', '--effort', 'high'), '--model, --effort')
   assert.equal(await ignored('set', 'health=ok', '--wave', '9'), '--wave')
   assert.equal(await ignored('stage', 'Spec', 'Build'), '"Build"')

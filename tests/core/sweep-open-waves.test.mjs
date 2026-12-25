@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { tmp, git, cli } from './helpers.mjs'
+import { tmp, git, cli, REVIEWER } from './helpers.mjs'
 import { hunting, shipping, commit, overlapping, bothShipping, shippedWaves, twoOpen, three, holdingWithClosure } from './sweep-kit.mjs'
 
 /** A fix on record for the running wave, or wave n, passed by its review, so that the wave's work may land. */
 async function passedFix(t, n) {
   const at = n ? ['--wave', String(n)] : []
   await t.cli('req', 'add', `F9${n ?? 0}`, 'a fix', ...at)
-  await t.cli('req', `F9${n ?? 0}`, 'pass', ...at)
+  await t.cli('req', `F9${n ?? 0}`, 'pass', '--by', REVIEWER, ...at)
 }
 
 test('with two waves open a wave command needs --wave, except inside a wave\'s worktree, where that wave is meant', async () => {
@@ -81,7 +81,7 @@ test('a sweep from before waves kept their own records has its running wave\'s s
   })
   assert.match((await t.cli('status')).out, /waves\/2\/plan.md/, 'status shows the wave as it will be')
   assert.equal(t.state().sweep.waves[1].stage, undefined, 'status changes nothing')
-  assert.equal((await t.cli('req', 'F1', 'pass')).code, 0)
+  assert.equal((await t.cli('req', 'F1', 'pass', '--by', REVIEWER)).code, 0)
   const s = t.state()
   const w = s.sweep.waves[1]
   assert.deepEqual([w.stage, w.stageSince, w.round, w.worktree, w.base, w.after, w.milestone, w.plan.tasks], ['Review', 1234, 1, wt, 'abc', 'lcw/tidy', '1 of 1', 2])
@@ -118,7 +118,7 @@ test('a shipped wave held for its merge is not the default wave: run-level comma
 test('a shipped wave drops only its parked fixes, and a fix that passed keeps its count', async () => {
   const t = await shipping(2)
   await t.cli('req', 'add', 'F1', 'one')
-  await t.cli('req', 'F1', 'pass')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
   await t.cli('req', 'add', 'F2', 'two')
   await t.cli('req', 'F2', 'park')
   commit(t.wt, 'b.txt', 'fix\n')
@@ -360,7 +360,7 @@ test('merging from Review enters Ship by Ship\'s own rules, and with no final ch
   assert.equal(open.code, 1)
   assert.match(open.out, /F1/, 'a fix with no verdict holds it')
   assert.equal(t.state().sweep.waves[0].stage, 'Review')
-  await t.cli('req', 'F1', 'pass')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
   const r = await t.cli('wave', 'step', 'merging')
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /went ahead: no final checks are on record for wave 1\./)

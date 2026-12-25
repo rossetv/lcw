@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { cli, begin } from './helpers.mjs'
+import { cli, begin, inReview, REVIEWER } from './helpers.mjs'
 
 test('set milestone shows in the state, and a new stage clears it', async () => {
   const t = await begin()
@@ -54,7 +54,8 @@ test('tasks and requirements', async () => {
   await t.cli('task', 'add', 'T1', 'Build it', '--model', 'sonnet', '--effort', 'medium')
   await t.cli('task', 'T1', 'running')
   await t.cli('req', 'add', 'R1', 'rows')
-  await t.cli('req', 'R1', 'pass')
+  inReview(t.dir)
+  await t.cli('req', 'R1', 'pass', '--by', REVIEWER)
   const s = t.state()
   assert.deepEqual(s.tasks[0], { id: 'T1', title: 'Build it', status: 'running', model: 'sonnet', effort: 'medium' })
   assert.equal(s.requirements[0].status, 'pass')

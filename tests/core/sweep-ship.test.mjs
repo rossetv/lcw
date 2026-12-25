@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { tmp, makeRepo, git, cli, begin } from './helpers.mjs'
+import { tmp, makeRepo, git, cli, begin, REVIEWER } from './helpers.mjs'
 import { sweep, hunting, shipping, commit, overlapping } from './sweep-kit.mjs'
 
 /** Records every fix of wave n as passed, one added where it has none: what a wave in Review needs before it ships. */
@@ -9,7 +9,7 @@ async function passed(t, n) {
   const ids = () => t.state().sweep.waves[n - 1].requirements.map((r) => r.id)
   const ok = async (...a) => { const r = await t.cli(...a, '--wave', String(n)); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`) }
   if (!ids().length) await ok('req', 'add', `F${n}`, 'fix')
-  for (const id of ids()) await ok('req', id, 'pass')
+  for (const id of ids()) await ok('req', id, 'pass', '--by', REVIEWER)
 }
 
 /** As overlapping(), with both waves reviewed and in Ship, and a closure committed on wave 1. */
@@ -54,7 +54,7 @@ test('a sweep with one wave open at a time runs end to end with no --wave', asyn
     commit(t.wt, file, 'fix\n')
     await ok('stage', 'Review')
     await ok('req', 'add', 'F1', 'fix it')
-    await ok('req', 'F1', 'pass')
+    await ok('req', 'F1', 'pass', '--by', REVIEWER)
     await ok('wave', 'step', 'closures')
     await ok('stage', 'Ship')
     await ok('wave', 'step', 'final checks')
@@ -174,8 +174,8 @@ test('wave shipped fast-forwards the sweep\'s branch, counts what passed and wha
   await t.start()
   await t.cli('stage', 'Review')
   for (const id of ['F1', 'F2', 'F3']) await t.cli('req', 'add', id, `fix ${id}`)
-  await t.cli('req', 'F1', 'pass')
-  await t.cli('req', 'F2', 'pass')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
+  await t.cli('req', 'F2', 'pass', '--by', REVIEWER)
   await t.cli('req', 'F3', 'drop')
   await t.cli('stage', 'Ship')
   const tip = commit(t.wt, 'b.txt', 'fixed\n')
@@ -206,8 +206,8 @@ test('a partly fixed fix ships but is not counted as fixed, and status says how 
   await t.cli('req', 'add', 'F1', 'fix one')
   await t.cli('req', 'add', 'F2', 'fix two')
   await t.cli('stage', 'Review')
-  await t.cli('req', 'F1', 'pass')
-  assert.equal((await t.cli('req', 'F2', 'partial')).code, 0)
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
+  assert.equal((await t.cli('req', 'F2', 'partial', '--by', REVIEWER)).code, 0)
   await t.cli('stage', 'Ship')
   commit(t.wt, 'b.txt', 'fix\n')
   assert.match((await t.ship()).out, /1 fixed, 1 partly fixed/)

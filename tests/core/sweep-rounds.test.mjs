@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { tmp, makeRepo, git, cli, readJson } from './helpers.mjs'
+import { tmp, makeRepo, git, cli, readJson, REVIEWER } from './helpers.mjs'
 import { sweep, hunting, shipping, commit, fakeGh, overlapping, shippedWaves } from './sweep-kit.mjs'
 
 /** A fix on record for the running wave, or wave n, passed by its review, so that the wave's work may land. */
 async function passedFix(t, n) {
   const at = n ? ['--wave', String(n)] : []
   await t.cli('req', 'add', `F9${n ?? 0}`, 'a fix', ...at)
-  await t.cli('req', `F9${n ?? 0}`, 'pass', ...at)
+  await t.cli('req', `F9${n ?? 0}`, 'pass', '--by', REVIEWER, ...at)
 }
 
 test('status prints the choice, the round, each wave and the totals', async () => {
@@ -193,7 +193,7 @@ test('req park takes a fix out of the running wave once, and the wave ships coun
   assert.deepEqual(t.state().sweep.waves[0].requirements.map((r) => r.status), ['parked', 'todo', 'todo'])
   assert.equal(t.state().sweep.parked, 1)
   await t.cli('stage', 'Review')
-  await t.cli('req', 'F2', 'pass')
+  await t.cli('req', 'F2', 'pass', '--by', REVIEWER)
   await t.cli('req', 'F3', 'park')
   await t.cli('stage', 'Ship')
   commit(t.wt, 'b.txt', 'fix\n')
@@ -330,10 +330,10 @@ test('a fix parked in a shipped wave is refused a status with the way to take it
   commit(t.wt, 'b.txt', 'other work\n')
   await passedFix(t)
   assert.equal((await t.ship()).code, 0)
-  const r = await t.cli('req', 'F1', 'pass', '--wave', '1')
+  const r = await t.cli('req', 'F1', 'pass', '--wave', '1', '--by', REVIEWER)
   assert.equal(r.code, 1, r.out)
   assert.match(r.out, /lcw req add F1 "<name>" --wave/)
-  assert.match((await t.cli('req', 'F1', 'pass')).out, /parked in wave 1, which has shipped: lcw req add F1 "<name>" --wave/)
+  assert.match((await t.cli('req', 'F1', 'pass', '--by', REVIEWER)).out, /parked in wave 1, which has shipped: lcw req add F1 "<name>" --wave/)
 })
 
 test('a round that found nothing does not say the sweep ends while a wave is still to be built, and names it', async () => {
@@ -476,7 +476,7 @@ test('a wave does not ship while a fix recorded after it entered Ship has no ver
   assert.equal(r.code, 1)
   assert.match(r.out, /Wave 1.*F1/, 'it names the wave and the fix that blocks')
   assert.equal(t.state().sweep.waves[0].status, 'running')
-  await t.cli('req', 'F1', 'pass')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
   assert.equal((await t.cli('wave', 'shipped')).code, 0)
   assert.equal(t.state().sweep.fixed, 1)
 })
@@ -590,10 +590,10 @@ test('a parked fix is taken up again, leaving the parked count once, and counts 
     await t.cli('req', id, 'park')
   }
   await t.cli('stage', 'Review')
-  const r = await t.cli('req', 'F1', 'failing')
+  const r = await t.cli('req', 'F1', 'failing', '--by', REVIEWER)
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /went ahead: F1 was parked for the person/)
-  await t.cli('req', 'F1', 'pass')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
   const wave = () => t.state().sweep.waves[0]
   assert.deepEqual([wave().requirements[0].status, t.state().sweep.parked], ['pass', 1])
   assert.equal(fs.readFileSync(`${t.dir}/waves/1/ledger.md`, 'utf8').match(/went ahead: /g).length, 1)
@@ -625,7 +625,7 @@ test('dropping a parked fix of a shipped wave counts it dropped once, and the sh
   await passedFix(t)
   await t.ship()
   assert.deepEqual([t.state().sweep.parked, t.state().sweep.dropped], [1, 0])
-  assert.equal((await t.cli('req', 'F1', 'pass', '--wave', '1')).code, 1, 'a shipped wave\'s lists stay as they shipped')
+  assert.equal((await t.cli('req', 'F1', 'pass', '--wave', '1', '--by', REVIEWER)).code, 1, 'a shipped wave\'s lists stay as they shipped')
   assert.equal((await t.cli('req', 'F1', 'drop', '--wave', '1')).code, 0)
   assert.deepEqual([t.state().sweep.parked, t.state().sweep.dropped, t.state().sweep.waves[0].dropped], [0, 1, 0])
 })
@@ -760,9 +760,10 @@ test('a fix whose question is used leaves the parked count once, whether it is t
   const parked = () => t.state().sweep.parked
   await use('Q1', 'F1')
   assert.equal(parked(), 3)
-  await t.cli('req', 'F1', 'pass')
+  await t.cli('stage', 'Review')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
   assert.equal(parked(), 3, 'used, then taken up')
-  await t.cli('req', 'F2', 'pass')
+  await t.cli('req', 'F2', 'pass', '--by', REVIEWER)
   await use('Q2', 'F2')
   assert.equal(parked(), 2, 'taken up, then used')
   await use('Q3', 'F3')
@@ -786,7 +787,7 @@ test('a fix parked in a shipped wave is taken up in a later one, which records i
   assert.deepEqual([t.state().sweep.parked, t.state().sweep.waves[0].requirements[0].takenBy], [0, 2])
   assert.equal((await t.cli('req', 'F1', 'drop', '--wave', '1')).code, 0)
   await t.cli('stage', 'Review')
-  await t.cli('req', 'F1', 'pass')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
   await t.cli('stage', 'Ship')
   await t.ship()
   assert.deepEqual([t.state().sweep.fixed, t.state().sweep.parked, t.state().sweep.dropped], [1, 0, 0])

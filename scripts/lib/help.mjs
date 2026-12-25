@@ -58,12 +58,12 @@ const PARAGRAPHS = [
     ['merge', 'merge <wave> [--wait <minutes>] [--pr <number>], or merge --wave <n>, merges a shipped wave\'s pull request, or records one GitHub has merged already.'],
     ['status', 'status shows where the run stands, and status <n> or status --wave <n> shows one wave.'],
     ['task', 'task add <id> "<title>" [--model <m>] [--effort <e>] adds a task; task <id> <todo|running|done|parked|dropped> records its state; task <id> shows one, and task alone lists them.'],
-    ['req', 'req add <id> "<name>" adds a requirement; req <id> <todo|pass|failing> records its state, or partial in a sweep; req <id> shows one, and req alone lists them.'],
+    ['req', 'req add <id> "<name>" adds a requirement; req <id> <todo|pass|failing> records its state, or partial in a sweep; a verdict (pass, failing, partial) is a reviewer\'s, given from Review on with --by <its reviewer\'s agent id>; req <id> shows one, and req alone lists them.'],
     ['wave', 'wave alone lists a sweep\'s waves, and wave <n> shows one.'],
     ['mark', 'mark <1-100 | 80% | 5500usd> moves the usage mark, on the person\'s words alone.'],
     ['cap', 'cap <usd> sets the weekly dollar cap for this machine.'],
     ['pause', 'pause [human|mark] pauses the run.'],
-    ['pictures', 'pictures <file>... [--wave <n>] pushes them and prints their links.'],
+    ['pictures', 'pictures <file>... [--wave <n>] pushes them and prints their links; in a run it waits, as every push does, for Ship, or for the wave\'s merging step.'],
   ],
   [
     ['set finish', 'In a build, set pr=<url> records the draft pull request opened before the run is finished, and pr= or pr=null clears it.'],
@@ -96,7 +96,7 @@ const PARAGRAPHS = [
     ['*', 'A flag and its value may be one word, --wave=<n>.'],
   ],
   [
-    ['req', 'req <id> rename "<name>" and req <id> drop change a requirement when what is built changes;'],
+    ['req', 'req <id> rename "<name>" and req <id> drop change a requirement when what is built changes; in a build, once its review has begun, each takes --words "<some of the person\'s words>", said since then, in which they ask for it;'],
     ['req wave', 'in a sweep\'s running wave req <id> park takes a fix out of the wave for the person, and req <id> partial marks a fix that was built but leaves the charter\'s done line unmet: it is not counted as fixed.'],
     ['req', 'req <id> drop --wave <n> drops a fix a shipped wave parked. A parked fix is taken up again by recording another status on it, or, once its wave has shipped, by req add <the same id> "<name>" --wave <later wave>; LCW says it was parked for the person.'],
   ],
@@ -119,7 +119,7 @@ const PARAGRAPHS = [
     ['*', '--bypass "false positive: <why>. I understand that this run\'s work must pass its Review before it is pushed, merged to main or deployed." (any command);'],
     ['start', 'start --title --shape;'],
     ['task', 'task --model --effort --wave;'],
-    ['req', 'req --wave;'],
+    ['req', 'req --wave --by --words;'],
     ['set', 'set --wave;'],
     ['stage', 'stage --wave;'],
     ['ledger', 'ledger --wave;'],
@@ -162,7 +162,7 @@ const PARAGRAPHS = [
     ['worktree wave status', 'worktrees already made stay where they are, and status prints the folder as worktrees in.'],
   ],
   [
-    ['stage finish wave', '--bypass is for a false positive alone: the command ships nothing of the run\'s work. It takes the form every command\'s flags show, with a reason of three words or more, and one covers every refusal of that one command: a build\'s stage moving out of order or past unfinished or unreviewed work, finishing early, and a wave entering Ship with a fix that has no verdict. It writes a BYPASS line to the ledger for the person to review (lcw bypasses); tell the person at once. A stage entered by it stays held until it is entered again without one. The usage mark, approval and what cannot work never give way. A command that meets no refusal says the flag was not needed. A run\'s main session and orchestrators launch LCW\'s agents only: the launch hook refuses any other kind unless the launch\'s prompt starts with --bypass "<why>", and writes the same BYPASS line to the ledger.'],
+    ['stage finish wave', '--bypass is for a false positive alone: the command ships nothing of the run\'s work. It takes the form every command\'s flags show, with a reason of three words or more, and one covers every refusal of that one command: a build\'s stage moving out of order or past unfinished or unreviewed work, finishing early, a wave entering Ship with a fix that has no verdict, a verdict before Review or from no reviewer, a drop or rewording without the person\'s words, and pictures pushed too soon. It writes a BYPASS line to the ledger for the person to review (lcw bypasses); tell the person at once. A stage entered by it stays held until it is entered again without one. The usage mark, approval and what cannot work never give way. A command that meets no refusal says the flag was not needed. A run\'s main session and orchestrators launch LCW\'s agents only: the launch hook refuses any other kind unless the launch\'s prompt starts with --bypass "<why>", and writes the same BYPASS line to the ledger.'],
   ],
   [
     ['whip', 'whip start|stop|brief|words|nudge|settle|odd|cause|call|clear|notes is the Whip\'s own: the one session the person set to watch the others (the lcw:whip skill). Its texts come on standard input, in a quoted here-document.'],

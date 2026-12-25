@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { tmp, makeRepo, git, cli } from './helpers.mjs'
+import { tmp, makeRepo, git, cli, REVIEWER } from './helpers.mjs'
 import { sweep, hunting, shipping, commit, overlapping, bothShipping, twoOpen, three } from './sweep-kit.mjs'
 
 /** A fix on record for the running wave, or wave n, passed by its review, so that the wave's work may land. */
 async function passedFix(t, n) {
   const at = n ? ['--wave', String(n)] : []
   await t.cli('req', 'add', `F9${n ?? 0}`, 'a fix', ...at)
-  await t.cli('req', `F9${n ?? 0}`, 'pass', ...at)
+  await t.cli('req', `F9${n ?? 0}`, 'pass', '--by', REVIEWER, ...at)
 }
 
 test('a take-in goes ahead with a task of the wave still marked running, and says so only when it merges', async () => {
@@ -150,13 +150,13 @@ test('wave files lists only what the newest built wave lacks of an older wave at
 test('a wave leaves Review only once every fix has its verdict', async () => {
   const t = await overlapping()
   for (const id of ['F1', 'F2', 'F3']) await t.at(1, 'req', 'add', id, `fix ${id}`)
-  await t.at(1, 'req', 'F1', 'pass')
-  await t.at(1, 'req', 'F3', 'failing')
+  await t.at(1, 'req', 'F1', 'pass', '--by', REVIEWER)
+  await t.at(1, 'req', 'F3', 'failing', '--by', REVIEWER)
   const r = await t.at(1, 'stage', 'Ship')
   assert.equal(r.code, 1)
   assert.match(r.out, /F2 todo, F3 failing/)
   assert.equal(t.w(1).stage, 'Review')
-  await t.at(1, 'req', 'F2', 'partial')
+  await t.at(1, 'req', 'F2', 'partial', '--by', REVIEWER)
   await t.at(1, 'req', 'F3', 'park')
   assert.equal((await t.at(1, 'stage', 'Ship')).code, 0)
 })
@@ -164,8 +164,8 @@ test('a wave leaves Review only once every fix has its verdict', async () => {
 test('a wave enters Ship from any stage only with every fix given its verdict, is told of a take-in it lacks, and an emptied wave still does', async () => {
   const t = await overlapping()
   for (const id of ['F1', 'F2']) await t.at(1, 'req', 'add', id, `fix ${id}`)
-  await t.at(1, 'req', 'F1', 'pass')
-  await t.at(1, 'req', 'F2', 'failing')
+  await t.at(1, 'req', 'F1', 'pass', '--by', REVIEWER)
+  await t.at(1, 'req', 'F2', 'failing', '--by', REVIEWER)
   assert.equal((await t.at(1, 'stage', 'Ship')).code, 1)
   await t.at(1, 'stage', 'Build')
   commit(t.wt1, 'c.txt', 'review fix\n')
@@ -179,7 +179,7 @@ test('a wave enters Ship from any stage only with every fix given its verdict, i
   assert.equal(w2.code, 0, 'every fix parked or dropped')
   assert.match(w2.out, /not taken in the latest of wave 1,/, 'wave 2 lacks wave 1\'s review fix')
   await t.at(1, 'stage', 'Review')
-  await t.at(1, 'req', 'F2', 'pass')
+  await t.at(1, 'req', 'F2', 'pass', '--by', REVIEWER)
   assert.equal((await t.at(1, 'stage', 'Ship')).code, 0)
 })
 

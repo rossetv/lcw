@@ -2,14 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { spawn } from 'node:child_process'
-import { tmp, makeRepo, git, cli, CLI } from './helpers.mjs'
+import { tmp, makeRepo, git, cli, CLI, REVIEWER } from './helpers.mjs'
 import { sweep, shipping, commit, fakeGh, shippedWaves, checks, waiting } from './sweep-kit.mjs'
 
 /** A wave in Ship with a fix on record, passed by its review, so that what is committed to it may land. */
 async function shippingFix() {
   const t = await shipping(1)
   await t.cli('req', 'add', 'F9', 'a fix')
-  await t.cli('req', 'F9', 'pass')
+  await t.cli('req', 'F9', 'pass', '--by', REVIEWER)
   return t
 }
 

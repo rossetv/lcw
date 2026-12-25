@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import { fnv1a32hex, repoKey } from '../../lib/key.mjs'
 import { inWsl } from '../../scripts/lib/awake.mjs'
 import { spawn } from 'node:child_process'
-import { tmp, makeRepo, git, cli, readJson, begin, fakeClaude } from './helpers.mjs'
+import { tmp, makeRepo, git, cli, readJson, begin, fakeClaude, inReview, REVIEWER } from './helpers.mjs'
 import { SENTENCE } from '../../scripts/lib/bypass.mjs'
 
 const OK = `false positive: this run builds nothing here. ${SENTENCE}`
@@ -98,15 +98,16 @@ test('a finished run is not found', async () => {
 test('a Build finished past a refusal still takes its verdict from the session that finished it', async () => {
   const t = await begin()
   for (const id of ['R1', 'R2', 'R3']) await t.cli('req', 'add', id, 'a requirement')
-  await t.cli('req', 'R2', 'pass')
-  await t.cli('req', 'R3', 'failing')
+  inReview(t.dir)
+  await t.cli('req', 'R2', 'pass', '--by', REVIEWER)
+  await t.cli('req', 'R3', 'failing', '--by', REVIEWER)
   const done = await t.cli('finish', '--bypass', OK)
   assert.equal(done.code, 0, done.out)
   assert.equal(t.state().status, 'finished')
 
-  const other = await cli(['req', 'R1', 'pass'], { ...t.o, session: 'stranger' })
+  const other = await cli(['req', 'R1', 'pass', '--by', REVIEWER], { ...t.o, session: 'stranger' })
   assert.equal(other.code, 1, 'another session does not reach it')
-  assert.equal((await t.cli('req', 'R1', 'passed')).code, 0)
+  assert.equal((await t.cli('req', 'R1', 'passed', '--by', REVIEWER)).code, 0)
   assert.deepEqual(t.state().requirements.map((r) => r.status), ['pass', 'pass', 'failing'])
   assert.equal(t.state().status, 'finished', 'a verdict does not open the run again')
   assert.equal((await t.cli('req', 'add', 'R4', 'too late')).code, 1, 'only a verdict reaches a finished run')
@@ -117,7 +118,8 @@ test('a sweep names each fix still open as it finishes', async () => {
   const o = { home, cwd: makeRepo(), session: 's1' }
   await cli(['start', 'tidy', '--title', 'Tidy', '--shape', 'sweep'], o)
   for (const id of ['F1', 'F2']) await cli(['req', 'add', id, 'a fix'], o)
-  await cli(['req', 'F2', 'pass'], o)
+  inReview(/^folder: (.+)$/m.exec((await cli(['status'], o)).out)[1])
+  await cli(['req', 'F2', 'pass', '--by', REVIEWER], o)
   const done = await cli(['finish'], o)
   assert.equal(done.code, 0, done.out)
   assert.match(done.out, /F1 todo/)
@@ -129,7 +131,7 @@ test('a verdict goes to the session\'s open run, not to the one it finished befo
   await t.cli('req', 'add', 'R1', 'a requirement')
   await t.cli('finish', '--bypass', OK)
   await t.cli('start', 'second', '--title', 'Second')
-  assert.equal((await t.cli('req', 'R1', 'pass')).code, 1, 'the new run has no R1')
+  assert.equal((await t.cli('req', 'R1', 'pass', '--by', REVIEWER)).code, 1, 'the new run has no R1')
   assert.equal(t.state().requirements[0].status, 'todo')
 })
 

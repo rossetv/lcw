@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { tmp, git, begin, makeRepo, cli } from './helpers.mjs'
+import { tmp, git, begin, makeRepo, cli, REVIEWER } from './helpers.mjs'
 import { hunting, shipping, commit } from './sweep-kit.mjs'
 
 /** A bare repository that takes t.repo's pushes, a pre-push hook that notes the folder it runs in, and a picture to push. */
@@ -41,6 +41,8 @@ test('every wave\'s pictures stay reachable, each pushed from its own wave\'s wo
   const first = t.wt
   await t.start()
   assert.notEqual(t.wt, first)
+  // a wave's branch is pushed from its merging step on
+  t.edit((s) => { for (const w of s.sweep.waves) Object.assign(w, { stage: 'Ship', step: 'merging' }) })
   const linked = []
   for (const n of ['1', '2']) {
     fs.appendFileSync(k.file, `<!-- wave ${n} -->`)
@@ -59,7 +61,7 @@ test('pictures of a sweep with no wave open are pushed from the last wave\'s wor
   const k = pictureKit(t)
   commit(t.wt, 'b.txt', 'two\n')
   await t.cli('req', 'add', 'F1', 'a fix')
-  await t.cli('req', 'F1', 'pass')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
   await t.ship()
   assert.equal(t.state().sweep.waves[0].status, 'shipped')
   const r = await t.cli('pictures', k.file)
@@ -73,7 +75,7 @@ test('one pull request at the end takes its pictures from the last wave that lan
   await t.cli('set', 'sweep.prs=end')
   commit(t.wt, 'b.txt', 'two\n')
   await t.cli('req', 'add', 'F1', 'a fix')
-  await t.cli('req', 'F1', 'pass')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
   await t.ship()
   const landed = t.wt
   await t.cli('wave', 'add', '2')

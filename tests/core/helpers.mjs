@@ -56,12 +56,26 @@ export function makeRepo() {
   return dir
 }
 
+/** An agent id that a verdict recorded through lcw() or cli() can name with --by: a reviewer of the calling session. */
+export const REVIEWER = 'a11review'
+let records = null
+// only for a command that names the reviewer, so that no other test finds a Claude Code config folder of its own
+function withReviewer(args, env, session, more) {
+  if (!args.includes(REVIEWER) || more.CLAUDE_CONFIG_DIR) return
+  records ??= tmp('reviewers')
+  const dir = `${records}/projects/x/${session ?? 's1'}/subagents`
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(`${dir}/agent-${REVIEWER}.meta.json`, JSON.stringify({ agentType: 'lcw:requirements-reviewer' }))
+  env.CLAUDE_CONFIG_DIR = records
+}
+
 export function run(script, args, { home, cwd, session, input, env: more = {} } = {}) {
   const env = { ...process.env, ...gitEnv, LCW_HOME: home, LCW_LOAD: '0' } // the machine's real load would add a line
   delete env.CLAUDE_CODE_SESSION_ID
   delete env.CLAUDE_PID // the hook would read the real Claude Code's command line
   if (session) env.CLAUDE_CODE_SESSION_ID = session
   Object.assign(env, more)
+  withReviewer(args, env, session, more)
   const r = spawnSync('node', [script, ...args], { cwd, env, input, encoding: 'utf8' })
   return { code: r.status, out: r.stdout, err: r.stderr }
 }
@@ -88,6 +102,7 @@ export function cli(args, { home, cwd, session, env: more = {} } = {}) {
     delete env.CLAUDE_PID
     if (session) env.CLAUDE_CODE_SESSION_ID = session
     Object.assign(env, more)
+    withReviewer(args, env, session, more)
     const { main } = await import(CLI)
     const { code, out } = await main(args, { cwd, env })
     return { code, out, err: '' }
@@ -104,6 +119,12 @@ export function fakeClaude(life = 30000) {
   return child
 }
 export const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'))
+
+/** Puts the run in `dir` into Review by hand, for a test that wants its verdicts and not the way there. */
+export function inReview(dir) {
+  const f = `${dir}/state.json`
+  fs.writeFileSync(f, JSON.stringify({ ...readJson(f), stage: 'Review', begun: true }))
+}
 
 /** A scratch Claude Code config folder whose records name `plugin` as the installed LCW; pass it as CLAUDE_CONFIG_DIR. */
 export function installedConfig(plugin = root) {

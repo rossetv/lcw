@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { tmp, git, cli } from './helpers.mjs'
+import { tmp, git, cli, REVIEWER } from './helpers.mjs'
 import { isOpenWave } from '../../lib/banner.mjs'
 import { hunting, shipping, holdingWithClosure, commit, overlapping } from './sweep-kit.mjs'
 
@@ -129,7 +129,7 @@ test('during a hunt, a shipped wave held for its merge is reached with --wave an
   commit(t.wt, 'b.txt', 'fix\n')
   await t.cli('stage', 'Review')
   await t.cli('req', 'add', 'F1', 'a fix')
-  await t.cli('req', 'F1', 'pass')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
   await t.cli('stage', 'Ship')
   assert.equal((await t.ship('--pr', '5')).code, 0)
   const held = t.state().sweep.waves[0]

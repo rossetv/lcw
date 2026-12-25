@@ -35,7 +35,8 @@ import { nameSession } from './lib/names.mjs'
 import { look } from './lib/stuck.mjs'
 import { COMMANDS, helpFor } from './lib/help.mjs'
 import { reasonIn, howTo, bypassLine, readBypass, readFailed, everyBypass, printBypasses } from './lib/bypass.mjs'
-import { openTasks, unsettled, anyForced, nextStep } from './lib/stages.mjs'
+import { openTasks, unsettled, anyForced, nextStep, held as heldBack } from './lib/stages.mjs'
+import { reviewerOf, saidSince } from './lib/verdicts.mjs'
 import { others } from './lib/whip-watch.mjs'
 
 class Fail extends Error {}
@@ -68,7 +69,7 @@ const now = () => (Number.isFinite(Number(process.env.LCW_NOW)) && process.env.L
 
 // flags each command takes (all take a value); --session and --bypass are accepted everywhere
 const COMMAND_FLAGS = {
-  start: ['title', 'shape'], status: ['wave'], answer: ['wave'], milestone: ['wave'], task: ['model', 'effort', 'wave'], req: ['wave'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend', 'keep'],
+  start: ['title', 'shape'], status: ['wave'], answer: ['wave'], milestone: ['wave'], task: ['model', 'effort', 'wave'], req: ['wave', 'by', 'words'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend', 'keep'],
   approval: ['meaning', 'recommend', 'from', 'for'], finish: ['pr', 'branch'], stop: ['pr'], worktree: ['in'],
   hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in', 'at', 'passed'], pictures: ['wave'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend', 'fix'], merge: ['wait', 'pr', 'wave'],
   outside: ['shown', 'why'], scope: ['folders', 'with'],
@@ -625,6 +626,29 @@ function pushPictures(root, from, name) {
   git(from, 'push', '-q', 'origin', `${commit}:refs/lcw/pictures/${name}-${commit.slice(0, 12)}`)
   return { names, urls: names.map((n) => `https://github.com/${repo}/raw/${commit}/${encodeURIComponent(n)}`) }
 }
+/** lcw pictures pushes from inside lcw, where no hook sees it, so it asks here what the hook would. */
+function mayPushPictures(run, wave) {
+  const s = run.state
+  if (!heldBack(s)) return
+  if (isSweep(s)) {
+    if (!wave || ((wave.status === 'shipped' || wave.step === 'merging') && !anyForced(wave))) return
+    block(`LCW: refused to push pictures: wave ${wave.n}'s branch is not pushed before its Review has passed and it is at its merging step, and it is in ${wave.stage}.`, s, { wave })
+  } else {
+    block(`LCW: refused to push pictures: nothing of a run is pushed before its Review has passed and it is in Ship, and it is in ${s.stage}${anyForced(s) ? ', with something past a bypass' : ''}.`, s)
+  }
+  if (!passed.length) return
+  // pictures is no command of change(), which writes these for the others
+  withLock(run.dir, () => {
+    const state = loadState(run.paths)
+    state.bypasses = (Number(state.bypasses) || 0) + passed.length
+    save(run.paths, state)
+  })
+  for (const went of passed.splice(0)) {
+    const line = bypassLine({ ...went, command: commandLine })
+    appendLedger(run.paths, line, wave)
+    out(line, 'Tell the person of this bypass now, in your next words to them.')
+  }
+}
 /** Whether cwd is in a git repository other than the one at root. */
 function inOtherRepo(root) {
   try { git(cwd, 'rev-parse', '--show-toplevel') } catch { return false }
@@ -724,7 +748,7 @@ const commands = {
     const state = {
       version: 1, id, name: runName, title: flags.title, repoRoot: mainCheckout(cwd), worktree: null, branch: null,
       createdAt: at, updatedAt: at, finishedAt: null, stage: sweep ? 'Charter' : 'Brainstorm', stageSince: at, status: 'with-you',
-      pausedReason: null, health: sweep ? 'agreeing the charter with you' : 'working out what you want', markPercent: sessionMark(sessionId), driver: sessionId, weekAtStart: week ?? null,
+      pausedReason: null, health: sweep ? 'agreeing the charter with you' : 'working out what you want', markPercent: sessionMark(sessionId), driver: sessionId, drivers: [], weekAtStart: week ?? null,
       shareBefore: 0, usdBefore: 0, usdAtStart: cumOf(sessionId) ?? 0, weekResetsAt: sevenDay?.resetsAt ?? null, weekUsed: week ?? null,
       ...(sweep ? {
         shape: 'sweep',
@@ -1407,6 +1431,7 @@ const commands = {
     const landed = () => s.sweep.waves.filter((w) => w.status === 'shipped').reverse().sort((a, b) => last(b) - last(a)).map((w) => w.worktree)
     const own = whole ? landed() : [wave ? wave.worktree : s.worktree]
     const from = own.find((wt) => wt && fs.existsSync(wt)) ?? root
+    mayPushPictures(run, wave)
     const { names, urls } = pushPictures(root, from, s.name)
     appendLedger(run.paths, `pictures pushed for the pull request: ${names.join(', ')}`, wave)
     const unnamed = isSweep(s) && !wave && !whole
@@ -2487,7 +2512,8 @@ function finishLacks(s) {
 /** What a Build's move leaves on record: a stage entered by a bypass, until it is entered without one, and when it first got to Review. */
 function recordEntry(s, stage, bypass) {
   // a run from before this was recorded may stand in Review or Ship already
-  if (STAGES.indexOf(stage) >= STAGES.indexOf('Review')) s.firstReviewAt ??= s.stage === 'Review' || s.stage === 'Ship' ? s.stageSince : now()
+  const reviewed = s.stage === 'Review' || s.stage === 'Ship'
+  if (reviewed || STAGES.indexOf(stage) >= STAGES.indexOf('Review')) s.firstReviewAt ??= reviewed ? s.stageSince : now()
   if (stage !== 'Review' && stage !== 'Ship') return
   const others = (s.forced ?? []).filter((x) => x !== stage)
   if (bypass) s.forced = [...others, stage]
@@ -3070,6 +3096,44 @@ function showItems(run, cmd, field, id) {
   out(...(lines.length ? lines : [`no ${field}`]))
 }
 
+const VERDICTS = ['pass', 'failing', 'partial']
+
+/** Puts or takes off the mark that something of this item went past a refusal. */
+function markForced(item, what, on) {
+  const rest = (item.forced ?? []).filter((x) => x !== what)
+  if (on) item.forced = [...rest, what]
+  else if (rest.length) item.forced = rest
+  else delete item.forced
+}
+
+/** A verdict is a reviewer's, given from Review on. What the ledger's line adds, and whether a bypass went past. */
+function asReviewed(s, wave, id, status) {
+  const of = wave ?? s
+  const early = of.status !== 'shipped' && of.stage !== 'Review' && of.stage !== 'Ship'
+  const who = flags.by === undefined ? null : reviewerOf(s, flags.by, { sessionId, since: of.firstReviewAt })
+  const lacks = [
+    ...(early ? [`a verdict is given from Review on, and ${wave ? `wave ${wave.n}` : isSweep(s) ? 'the sweep' : 'the build'} is in ${of.stage}`] : []),
+    ...(!who ? ['no reviewer is named, with --by <its reviewer\'s agent id>'] : who.ok ? [] : [who.why]),
+  ]
+  if (lacks.length) block(`LCW: refused to record ${id} as ${status}: ${lacks.join('; ')}.`, s, { wave })
+  return { by: who?.ok ? ` by ${flags.by}${who.unchecked ? ', reviewer not checked' : ''}` : '', forced: lacks.length > 0 }
+}
+
+/** Since a Build's first Review, a requirement is dropped or reworded only on the person's own words. */
+function onTheirWord(s, doing) {
+  const since = s.firstReviewAt ?? (s.stage === 'Review' || s.stage === 'Ship' ? s.stageSince : undefined)
+  // in a wave a drop or a rewording is never refused
+  if (isSweep(s) || since === undefined) return { note: '', forced: false }
+  const found = flags.words ? saidSince(s, flags.words, since, sessionId) : { ok: false, why: '--words quotes none of them' }
+  if (!found.ok) {
+    block(`LCW: refused to ${doing}: since its review began, a requirement is dropped or reworded only on the person's own words, and ${found.why}.`, s)
+    return { note: '', forced: true }
+  }
+  // the person and the Whip judge whether these words ask for this
+  const text = found.said.text.replace(/\s+/g, ' ').trim()
+  return { note: `; on the person's words, ${new Date(found.said.at).toISOString()}: "${text.length > 300 ? `${text.slice(0, 300)}...` : text}"`, forced: false }
+}
+
 function listItem(cmd, field, statuses, make) {
   const run = need()
   rest = listWords(cmd, rest)
@@ -3081,7 +3145,9 @@ function listItem(cmd, field, statuses, make) {
   const wave = (closing && flags.wave === undefined && shippedHere(run.state)) || waveOf(run.state, { shipped: true })
   const list = wave ? (wave[field] ??= []) : run.state[field]
   const of = wave ?? undefined
-  if (wave && wave.status !== 'running' && !closing && !(cmd === 'req' && rest[1] === 'drop')) {
+  // a shipped wave's verdict that went past a refusal is recorded again, which is all that changes there
+  const again = cmd === 'req' && VERDICTS.includes(rest[1]) && list.find((x) => x.id === rest[0])?.forced?.includes('verdict')
+  if (wave && wave.status !== 'running' && !closing && !again && !(cmd === 'req' && rest[1] === 'drop')) {
     const parked = cmd === 'req' && list.find((x) => x.id === rest[0] && x.status === 'parked' && !x.takenBy)
     fail(`Wave ${wave.n} has shipped, so its ${cmd === 'task' ? 'tasks can only be marked done or dropped' : 'requirements stay as they are'}.${parked ? ` ${parked.id} is parked there: lcw req add ${parked.id} "<name>" --wave <a later wave> takes it up.` : ''} Nothing was changed.`)
   }
@@ -3095,6 +3161,7 @@ function listItem(cmd, field, statuses, make) {
     if (parkedIn) goAhead(`${id} was parked for the person in wave ${parkedIn.n}; wave ${wave.n} takes it up, and it no longer counts as parked.`)
     change(run, `${cmd} ${id} added: ${label}`, (s) => {
       list.push(make(id, label))
+      if (cmd === 'req' && s.forcedDrops) s.forcedDrops = s.forcedDrops.filter((d) => d.id !== id)
       if (!parkedIn) return
       unpark(s, id)
       const old = parkedIn.requirements.find((r) => r.id === id)
@@ -3110,8 +3177,12 @@ function listItem(cmd, field, statuses, make) {
     const name = words.join(' ')
     if (!name) fail('Usage: lcw req <id> rename "<name>"')
     const item = find(list, 'id', id)
-    change(run, `req ${id} renamed: ${name}`, () => { item.name = name }, of)
-    return out(`${id} renamed`)
+    const word = onTheirWord(run.state, `rename ${id}`)
+    change(run, `req ${id} renamed: ${name}${word.note}`, () => {
+      item.name = name
+      markForced(item, 'name', word.forced)
+    }, of)
+    return out(`${id} renamed${word.note}`)
   }
   if (cmd === 'req' && status === 'park') {
     if (!isSweep(run.state)) fail(`req park is for a sweep; run ${run.state.id} is a build. Nothing was changed.`)
@@ -3121,6 +3192,7 @@ function listItem(cmd, field, statuses, make) {
     if (item.status === 'parked' && !run.state.sweep.unparked?.includes(id)) return out(`${id} is parked already`)
     change(run, `req ${id} parked in wave ${wave.n}: ${item.name}`, (s) => {
       item.status = 'parked'
+      markForced(item, 'verdict', false)
       s.sweep.parked++
       s.sweep.unparked = s.sweep.unparked?.filter((x) => x !== id)
     }, of)
@@ -3129,11 +3201,22 @@ function listItem(cmd, field, statuses, make) {
   if (cmd === 'req' && status === 'drop') {
     const shippedIn = flags.wave === undefined && !list.some((x) => x.id === id) ? (run.state.sweep?.waves ?? []).find((x) => x.status === 'shipped' && (x.requirements ?? []).some((r) => r.id === id)) : null
     if (shippedIn) fail(`${id} is a fix of wave ${shippedIn.n}, which has shipped: lcw req ${id} drop --wave ${shippedIn.n}. Nothing was changed.`)
+    // one dropped past a refusal is off the list already, and is dropped again to settle it
+    const gone = !wave && !list.some((x) => x.id === id) ? run.state.forcedDrops?.find((d) => d.id === id) : null
+    if (gone) {
+      const word = onTheirWord(run.state, `drop ${id}`)
+      change(run, `req ${id} dropped: ${gone.name}${word.note}`, (s) => {
+        if (!word.forced) s.forcedDrops = s.forcedDrops.filter((d) => d.id !== id)
+      }, of)
+      return out(`${id} dropped${word.note}`)
+    }
     const item = find(list, 'id', id)
     // a running wave counts its dropped fixes when it ships; a shipped wave has counted its own already
     const running = wave?.status === 'running'
     if (wave && !running && item.status !== 'parked') fail(`${id} is ${item.status} in wave ${wave.n}, which has shipped; a shipped wave drops only its parked fixes. Nothing was changed.`)
-    change(run, `req ${id} dropped: ${item.name}`, (s) => {
+    const word = onTheirWord(run.state, `drop ${id}`)
+    change(run, `req ${id} dropped: ${item.name}${word.note}`, (s) => {
+      if (word.forced) s.forcedDrops = [...(s.forcedDrops ?? []), { id, name: item.name }]
       if (item.status === 'parked') {
         // one a later wave took up may be parked again there, under the same id
         if (!item.takenBy) unpark(s, id)
@@ -3143,7 +3226,7 @@ function listItem(cmd, field, statuses, make) {
       list.splice(list.indexOf(item), 1)
       if (running) wave.dropped++
     }, of)
-    return out(`${id} dropped`)
+    return out(`${id} dropped${word.note}`)
   }
   if (!statuses.includes(status)) fail(`Usage: lcw ${cmd} <id> <${statuses.join('|')}>, or lcw ${cmd} add <id> "<title>" to add one. Nothing was changed.`)
   const leftIn = cmd === 'req' && flags.wave === undefined && !list.some((x) => x.id === id) ? (run.state.sweep?.waves ?? []).find((w) => w.status === 'shipped' && w.requirements?.some((r) => r.id === id && r.status === 'parked' && !r.takenBy)) : null
@@ -3151,10 +3234,12 @@ function listItem(cmd, field, statuses, make) {
   const item = find(list, 'id', id)
   const takenUp = cmd === 'req' && item.status === 'parked' && status !== 'parked'
   if (takenUp) goAhead(`${id} was parked for the person; it is taken up again, and no longer counts as parked.`)
+  const verdict = cmd === 'req' && VERDICTS.includes(status) ? asReviewed(run.state, wave, id, status) : null
   // work has started for the wave, so what it was waiting for is over
-  change(run, `${cmd} ${id}: ${status}`, (s) => {
+  change(run, `${cmd} ${id}: ${status}${verdict?.by ?? ''}`, (s) => {
     if (takenUp) unpark(s, id)
     item.status = status
+    if (verdict) markForced(item, 'verdict', verdict.forced)
     if (cmd === 'task' && status === 'running') delete (wave ?? s).waits
   }, of)
   out(`${id} ${status}`)
@@ -3212,6 +3297,8 @@ function adopt(run) {
   // what the run has spent so far stays with it; the new session counts from where its own meter stands
   s.usdBefore = runSpend(s, (known ? cumOf(s.driver) : null) ?? s.usdAtStart ?? 0)
   s.usdAtStart = cumOf(sessionId) ?? 0
+  // a run from before drivers were kept cannot say who drove it, so the field stays absent there
+  if (s.drivers && known && !s.drivers.includes(s.driver)) s.drivers.push(s.driver)
   s.driver = sessionId
   const mark = sessionMark(sessionId)
   if (known && mark !== s.markPercent) {
@@ -3490,7 +3577,7 @@ async function exec(argv, dir) {
     const looks = command === 'wave' ? showsWave(rest) : (command === 'task' || command === 'req') && showsItems(command, listWords(command, rest))
     let run = byId ? namedRun() : MUTATING.includes(command) && !looks ? findRun({ sessionId, cwd }) : null
     // a verdict still reaches the run this session has just finished, whose week figures and driver stay as they ended
-    const late = !run && command === 'req' && ['pass', 'failing', 'partial'].includes(listWords(command, rest)[1])
+    const late = !run && command === 'req' && VERDICTS.includes(listWords(command, rest)[1])
     if (late) run = finishedRun(sessionId)
     if (command === 'merge' && flags.wait !== undefined) await waitForChecks()
     if (run) withLock(run.dir, () => {

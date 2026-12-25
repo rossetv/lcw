@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { begin } from './helpers.mjs'
+import { begin, REVIEWER } from './helpers.mjs'
 import { SENTENCE } from '../../scripts/lib/bypass.mjs'
 
 const OK = `false positive: this run builds nothing here. ${SENTENCE}`
@@ -18,11 +18,11 @@ async function build(stage, { tasks = {}, reqs = {} } = {}) {
   for (const id of Object.keys(reqs)) await t.cli('req', 'add', id, 'a thing')
   for (const s of order.slice(1, order.indexOf(stage) + 1)) {
     // verdicts are given in Review, on the way to Ship
-    if (s === 'Ship') for (const [id, status] of Object.entries(reqs)) await t.cli('req', id, status)
+    if (s === 'Ship') for (const [id, status] of Object.entries(reqs)) await t.cli('req', id, status, '--by', REVIEWER)
     const r = await t.cli('stage', s)
     assert.equal(r.code, 0, r.out)
   }
-  if (stage === 'Review') for (const [id, status] of Object.entries(reqs)) await t.cli('req', id, status)
+  if (stage === 'Review') for (const [id, status] of Object.entries(reqs)) await t.cli('req', id, status, '--by', REVIEWER)
   t.ledger = () => fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
   return t
 }
@@ -79,7 +79,7 @@ test('a Build finishes only from Ship, with every requirement passed', async () 
   assert.equal(early.state().status, 'finished')
 
   const failing = await build('Ship', { reqs: { R1: 'pass' } })
-  await failing.cli('req', 'R1', 'failing')
+  await failing.cli('req', 'R1', 'failing', '--by', REVIEWER)
   await refusedThenBypassed(failing, ['finish'], /requirements not passed: R1 failing/)
 
   const open = await build('Ship', { reqs: { R1: 'pass' } })
@@ -112,7 +112,7 @@ test('a stage entered by a bypass stays marked until it is entered again without
   assert.deepEqual(t.state().forced, ['Ship'])
 
   assert.equal((await t.cli('stage', 'Review')).code, 0)
-  await t.cli('req', 'R1', 'pass')
+  await t.cli('req', 'R1', 'pass', '--by', REVIEWER)
   assert.equal((await t.cli('stage', 'Ship')).code, 0)
   assert.deepEqual(t.state().forced, [])
   assert.equal(t.state().firstReviewAt, first)
@@ -122,7 +122,7 @@ test('a clean entry into Ship settles a bypassed entry into Review', async () =>
   const t = await build('Build', { tasks: { T1: 'running' }, reqs: { R1: 'todo' } })
   await t.cli('stage', 'Review', '--bypass', OK)
   await t.cli('task', 'T1', 'done')
-  await t.cli('req', 'R1', 'pass')
+  await t.cli('req', 'R1', 'pass', '--by', REVIEWER)
   assert.deepEqual(t.state().forced, ['Review'])
   assert.equal((await t.cli('stage', 'Ship')).code, 0)
   assert.deepEqual(t.state().forced, [])

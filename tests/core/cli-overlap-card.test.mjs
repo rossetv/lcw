@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { tmp, makeRepo, git, cli, readJson } from './helpers.mjs'
+import { tmp, makeRepo, git, cli, readJson, REVIEWER } from './helpers.mjs'
 import { buildView, renderCard } from '../../lib/card.mjs'
 import { toAnsi } from '../../lib/paint.mjs'
 
@@ -51,7 +51,7 @@ test('the state the cli writes for two open waves is drawn as a lane for each, w
   await t.at(1, 'stage', 'Review')
   for (const [id, status] of [['R1', 'pass'], ['R2', 'pass'], ['R3', 'pass'], ['R4', 'failing'], ['R5', 'todo']]) {
     await t.at(1, 'req', 'add', id, `fix ${id}`)
-    if (status !== 'todo') await t.at(1, 'req', id, status)
+    if (status !== 'todo') await t.at(1, 'req', id, status, '--by', REVIEWER)
   }
   await t.at(1, 'wave', 'round')
 
@@ -78,9 +78,9 @@ test('the state the cli writes for two open waves is drawn as a lane for each, w
   await t.at(2, 'stage', 'Review')
   for (const [id, status] of [['R1', 'pass'], ['R2', 'todo']]) {
     await t.at(2, 'req', 'add', id, `fix ${id}`)
-    if (status !== 'todo') await t.at(2, 'req', id, status)
+    if (status !== 'todo') await t.at(2, 'req', id, status, '--by', REVIEWER)
   }
-  for (const id of ['R4', 'R5']) await t.at(1, 'req', id, 'pass')
+  for (const id of ['R4', 'R5']) await t.at(1, 'req', id, 'pass', '--by', REVIEWER)
   await t.at(1, 'stage', 'Ship')
   await t.at(1, 'wave', 'step', 'final checks')
 
