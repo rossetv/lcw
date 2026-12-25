@@ -119,6 +119,40 @@ test('another with nothing written is told of by its recap', async () => {
   assert.match(told, /name-near: [^\n]*its recap: "Goal: make the importer faster\." \(/)
 })
 
+test('an idle one that says something of itself keeps a short row, and a team is joined only on its own condition', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  open(m, 'near', repo, { rows: [{ type: 'system', subtype: 'away_summary', content: 'Goal: tidy.' }] })
+  open(m, 'spoke', repo)
+  writeOwn('spoke', { on: 'the importer', waits: 'the build' })
+  openGoal('new tills', shared('near')('near'), { live: () => true })
+  const told = await prompt(m, 'mine', repo)
+  assert.match(told, /- name-spoke: idle for [^;]*; says it is on: "the importer"; waits for: the build\n/)
+  assert.match(told, /Idle, holding nothing: name-near\./)
+  assert.match(told, /If your goal is theirs: `lcw goal join /)
+})
+
+test('files are named once, and a colleague\'s message asks once about a wait that is not for the person', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  open(m, 'near', repo)
+  changed(m, 'near', repo, 'importer.js')
+  writeOwn('near', { files: ['importer.js'] })
+  const told = await prompt(m, 'mine', repo)
+  assert.match(told, /changed, not on main: importer\.js/)
+  assert.doesNotMatch(told, /about to change/)
+
+  const message = 'Another Claude session sent a message:\n<cross-session-message from="x">the build is done</cross-session-message>'
+  writeOwn('mine', { waits: 'the build' })
+  const first = await prompt(m, 'mine', repo, message)
+  assert.match(first, /Your line says you wait for "the build": change it if this was it\./)
+  assert.doesNotMatch(await prompt(m, 'mine', repo, message), /Your line says you wait/)
+  writeOwn('mine', { waits: 'a yes', forPerson: true })
+  assert.doesNotMatch(await prompt(m, 'mine', repo, message), /Your line says you wait/)
+})
+
 test('a file another changed and has not landed is told at the edit, once, and an about to land in one line', async () => {
   const m = machine()
   const repo = makeRepo()
@@ -692,12 +726,12 @@ test('a team of six with long lines is stated once, in whole rows, within the ro
   const said = await prompt(m, 'mine', repo, 'go on')
   assert.ok(said.length <= 1500, `${said.length}`)
   assert.match(said, /^Team "one goal": [^\n]*name-ada[^\n]*; name-ada speaks to the person\.\nOther sessions/)
-  assert.doesNotMatch(said, /To join/)
+  assert.doesNotMatch(said, /lcw goal join/)
   assert.equal(said.match(/Team "/g).length, 1)
   const rows = said.split('\n').filter((row) => row.startsWith('- name-'))
   assert.ok(rows.length >= 1 && rows.length < others.length, `${rows.length}`)
   for (const row of rows) {
-    assert.ok(row.includes(`"${on}" (said 4 min ago)`) && row.includes('about to change: 2 files'), row)
+    assert.ok(row.includes(`"${on}" (said 4 min ago)`) && !row.includes('about to change'), row)
     assert.match(row, /waits for: (word )*word…; changed, not on main: /)
   }
   assert.match(said, new RegExp(`\\n${others.length - rows.length} more: name-`))

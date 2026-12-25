@@ -74,7 +74,7 @@ test('the lines of all sessions hide a box\'s text and another repository\'s pat
   assert.match(text, /name-mine \(this session\)/)
   assert.match(text, /name-near[^\n]*idle for[^\n]*\n {4}has not said what it was on\n {4}changed, not on main: login\.txt/)
   assert.doesNotMatch(text, /"fix the login test"/)
-  assert.match(text, /own words: on: the far one; about to change: 1 file\n {4}asks leave to use Bash\n {4}changed, not on main: 2 files/)
+  assert.match(text, /\n {4}on: the far one; about to change: 1 file\n {4}asks leave to use Bash\n {4}changed, not on main: 2 files/)
   assert.match(text, /asks the person something/)
   const data = await ok(mine, 'sessions', '--json')
   for (const out of [text, data]) assert.doesNotMatch(out, /token-123|private thing|hidden-/)
@@ -120,6 +120,19 @@ test('a session that wrote nothing is told of by its recap, to the person and in
   assert.match(await ok(mine, 'sessions'), /name-near[^\n]*\n {4}its recap: "Goal: make the importer faster\." \(/)
   const quick = JSON.parse(await ok(mine, 'sessions', '--pane', '--quick'))
   assert.equal(quick.lines.find((l) => l.id === 'near').recap.text, 'Goal: make the importer faster.')
+})
+
+test('the text of the sessions names a project once and writes durations as the list does', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const project = path.basename(repo).replace(/^./, (c) => c.toUpperCase())
+  open(m, 'mine', repo)
+  const child = open(m, 'near', repo)
+  const record = `${m.env.CLAUDE_CONFIG_DIR}/sessions/${child.pid}.json`
+  write(record, { ...JSON.parse(fs.readFileSync(record, 'utf8')), name: `${project}: Ada` })
+  const text = await ok(as(m, 'mine', repo), 'sessions')
+  assert.match(text, new RegExp(`- ${project}: Ada: idle for \\d+ min\\n`))
+  assert.match(text, new RegExp(`- name-mine \\(this session\\), ${project}: idle for \\d+ min\\n`))
 })
 
 test('a session writes its own words, changes only what it gives, and clears them; about to land marks its neighbours', async () => {

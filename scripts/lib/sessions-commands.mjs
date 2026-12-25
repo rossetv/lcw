@@ -4,7 +4,7 @@ import { ageText } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
 import { announce, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
 import { openLines, ownOf, writeOwn } from './lines.mjs'
-import { CANNOT_TELL, cannotTell } from '../../lib/sessions.mjs'
+import { CANNOT_TELL, cannotTell, lasted } from '../../lib/sessions.mjs'
 import { markRead, ON_MOST, tell } from './news.mjs'
 import { sessionIdentity } from './quota-session.mjs'
 import { forgetReads, home, mainCheckout, readJson } from './store.mjs'
@@ -64,19 +64,20 @@ const some = (files) => files && (files.count ?? files.list.length + files.more)
 /** One session's line as text. */
 function describe(line, seen, now) {
   const l = seenLine(line, seen)
-  const rows = [`- ${l.name}${line === seen.mine ? ' (this session)' : ''}${l.project ? `, ${l.project}` : ''}: ${STATES[l.state]} for ${ageText(now - l.since)}`]
+  const project = l.project && !l.name.toLowerCase().startsWith(l.project.toLowerCase()) ? `, ${l.project}` : ''
+  const rows = [`- ${l.name}${line === seen.mine ? ' (this session)' : ''}${project}: ${STATES[l.state]} for ${lasted(now - l.since)}`]
   const add = (text) => rows.push(`    ${text}`)
   // the person's first words say little of a session once it has stopped, or once it says itself what it is on
-  if (!l.own?.on && l.recap) add(`its recap: "${l.recap.text}" (${ago(l.recap.at, now)})`)
+  if (!l.own?.on && l.recap) add(`its recap: "${l.recap.text}" (${lasted(now - l.recap.at)} ago)`)
   else if (!l.own?.on && l.state === 'idle') add('has not said what it was on')
   else if (!l.own?.on && l.words) add(`the person last wrote there: "${l.words}"`)
   const own = l.own && [
-    l.own.on && `on: ${l.own.on}${now - l.own.onAt > HOUR ? ` (said ${ago(l.own.onAt, now)})` : ''}`,
+    l.own.on && `on: ${l.own.on}${now - l.own.onAt > HOUR ? ` (said ${lasted(now - l.own.onAt)} ago)` : ''}`,
     some(l.own.files) && `about to change: ${fileText(l.own.files)}`,
     l.own.waits && `waits${l.own.forPerson ? ' on the person' : ''} for: ${l.own.waits}`,
     !l.own.waits && l.own.forPerson && 'waits on the person',
   ].filter(Boolean)
-  if (own?.length) add(`the session's own words: ${own.join('; ')}`)
+  if (own?.length) add(own.join('; '))
   if (l.asks?.kind === 'permission') add(`asks leave to use ${l.asks.tool ?? 'a tool'}`)
   else if (l.asks && !l.own?.forPerson) add('asks the person something')
   if (some(l.files)) add(`changed, not on main: ${fileText(l.files)}`)
@@ -101,7 +102,7 @@ function goalFacts(goal, seen) {
 }
 const speakerText = (speaker) => (speaker ? `${speaker} speaks to the person` : 'nobody speaks to the person')
 
-const PANE_FIELDS = ['id', 'name', 'state', 'since', 'words', 'asks', 'own', 'files', 'agents', 'shells', 'run', 'landing', 'pr', 'close', 'asked', 'wakes', 'recap', 'unsure']
+const PANE_FIELDS = ['id', 'name', 'project', 'state', 'since', 'words', 'asks', 'own', 'files', 'agents', 'shells', 'run', 'landing', 'pr', 'close', 'asked', 'wakes', 'recap', 'unsure']
 
 export function sessions({ flags, sessionId, cwd, now }) {
   const quick = !!flags.pane && !!flags.quick

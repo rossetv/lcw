@@ -24,6 +24,7 @@ const TEAMS_MOST = 600
 const WHEN_DONE = 'When the work is done, write what was finished: the person decides from it which tabs to close.'
 // what reaches a session as a prompt and was not typed there
 const SENT = /^\s*(?:Another Claude session|The \S+ plugin) sent a message:/
+const COLLEAGUE = /^\s*Another Claude session sent a message:\s*<cross-session-message\b/
 const LOCK_MS = 1000
 // tests set it, so that a loaded machine does not decide what they see
 const lookMs = (most) => Number(process.env.LCW_LOOK_MS) || most
@@ -121,12 +122,15 @@ const STATES = { waits: 'waiting on the person', work: 'working', idle: 'idle' }
 /** The line of one other session, whole, each part of it short; of a permission box only the tool is shown. */
 function describe(line, now) {
   const { own, state } = line
+  const list = line.files?.list ?? []
+  // an idle one that only says something of itself gets a short row
+  const bare = state === 'idle' && saysOfItself(line) && !list.length && !own.files?.length && !line.landing
   const parts = [`${STATES[state]} for ${ageText(now - line.since)}`]
-  if (own?.on) parts.push(`says it is on: "${brief(own.on, ON_MOST)}" (said ${ageText(now - own.onAt)} ago)`)
+  if (own?.on) parts.push(`says it is on: "${brief(own.on, ON_MOST)}"${bare ? '' : ` (said ${ageText(now - own.onAt)} ago)`}`)
   else if (line.recap) parts.push(`its recap: "${brief(line.recap.text, ON_MOST)}" (${ageText(now - line.recap.at)} ago)`)
-  else if (state === 'idle') parts.push('has not said what it was on')
+  else if (state === 'idle') { if (!bare) parts.push('has not said what it was on') }
   else if (line.words) parts.push(`the person last wrote there: "${gist(line.words)}"`)
-  if (own?.files?.length) {
+  if (own?.files?.length && !list.length) {
     const names = own.files.join(', ')
     parts.push(`about to change: ${names.length <= 60 ? names : `${own.files.length} files`}`)
   }
@@ -139,7 +143,6 @@ function describe(line, now) {
         : 'asks the person something')
     }
   }
-  const list = line.files?.list ?? []
   if (list.length) {
     const more = list.length - 3 + line.files.more
     const names = `${list.slice(0, 3).join(', ')}${more > 0 ? ` and ${more} more` : ''}`
@@ -153,8 +156,10 @@ const landingMark = (line) => (line.own?.landing ? line.own.landingAt : 'run')
 
 const hasFiles = (line) => Number(!!(line.changed?.length || line.own?.files?.length))
 
+const saysOfItself = (line) => !!(line.own?.on || line.own?.waits)
+
 // one whose files could not be looked at may hold something
-const holdsNothing = (line) => line.state === 'idle' && line.files?.list.length === 0 && !line.own?.files?.length && !line.landing
+const holdsNothing = (line) => line.state === 'idle' && line.files?.list.length === 0 && !line.own?.files?.length && !line.landing && !saysOfItself(line)
 
 /** A goal in one line: who is on it and who speaks for them. `open` gives the open sessions' names. */
 function team(goal, me, open) {
@@ -166,7 +171,7 @@ function team(goal, me, open) {
     ? `${name(goal.speaker)} speaks to the person`
     : mine ? 'nobody speaks to the person now, and any member may (`lcw goal speak`)' : 'nobody speaks to the person'
   const names = members.map((m) => `${name(m.who)}${m.who.id === me ? ' (you)' : ''}`)
-  return `Team "${brief(goal.title, 60)}": ${listed(names, 250)}; ${speaker}.${mine ? '' : ` To join: \`lcw goal join ${goal.slug}\`.`}`
+  return `Team "${brief(goal.title, 60)}": ${listed(names, 250)}; ${speaker}.${mine ? '' : ` If your goal is theirs: \`lcw goal join ${goal.slug}\`.`}`
 }
 
 function linesItem(others, { teams, me, open, now }) {
@@ -182,8 +187,9 @@ function linesItem(others, { teams, me, open, now }) {
   if (told.length < teams.length) top.push(`${teams.length - told.length} more goals: \`lcw sessions\` lists them.`)
   top.push(head)
   const still = others.filter(holdsNothing)
-  // those most likely to be in the way: with files changed or planned, then lately active
-  const ranked = others.filter((l) => !holdsNothing(l)).sort((a, b) => hasFiles(b) - hasFiles(a) || b.at - a.at)
+  // those most likely to be in the way: at work or with files changed or planned, then lately active
+  const busy = (l) => Number(l.state !== 'idle' || !!hasFiles(l))
+  const ranked = others.filter((l) => !holdsNothing(l)).sort((a, b) => busy(b) - busy(a) || hasFiles(b) - hasFiles(a) || b.at - a.at)
   const tail = (rest) => [
     ...(rest.length ? [`${rest.length} more: ${listed(rest.map(nameOf), 200)} (\`lcw sessions\` lists all their lines).`] : []),
     ...(still.length ? [`Idle, holding nothing: ${listed(still.map(nameOf), 200)}.`] : []),
@@ -306,11 +312,18 @@ const untold = (r, goal, who) => !r.read?.[goalKey(goal)] || joinedAfter(goal, w
 
 const typed = (content) => ({ type: 'user', origin: { kind: 'human' }, message: { content } })
 
+/** A colleague's message may be what the session's line still says it waits for: asked once for each wait. */
+function waitItem(own, kept) {
+  if (!own?.waits || own.forPerson || kept.waitAsked === own.waits) return []
+  const text = `Your line says you wait for "${brief(own.waits, ON_MOST)}": change it if this was it.`
+  return [{ text, quiet: true, told: (r) => r.waitAsked === own.waits, mark: (r) => { r.waitAsked = own.waits } }]
+}
+
 async function nudgeItems(input, ids, kept, now) {
   const prompt = String(input.prompt ?? '')
-  if (SENT.test(prompt)) return []
-  const { saidIn } = await import('./transcript.mjs')
   const { ownOf, saysSomething } = await import('./lines.mjs')
+  if (SENT.test(prompt)) return COLLEAGUE.test(prompt) ? waitItem(ownOf([...ids, sessionIdentity(ids[0])]), kept) : []
+  const { saidIn } = await import('./transcript.mjs')
   if (!saidIn(typed(prompt)).some((said) => saysSomething(said.text))) return []
   // when the person last said something, for the next message
   const noted = { text: '', quiet: true, told: () => false, mark: (r) => { r.saidAt = now } }

@@ -88,7 +88,7 @@ test('with no team there is no "on their own" heading, and the entries follow th
 
 test('a session on two teams stands under the first and is named under the second', () => {
   const rows = draw({ goals: [TEAM, team('faster imports', ['ada', 'mika'])] })
-  const second = rows.slice(rows.findIndex((r) => r.startsWith('Team  faster')))
+  const second = rows.slice(rows.findIndex((r) => r.startsWith('Team  Faster')))
   assert.equal(second.includes('  Shop: Ada is also on it, listed above'), true)
   assert.equal(rows.filter((r) => r.startsWith('  ● ') && r.includes('Ada')).length, 1)
   assert.equal(second.some((r) => r.startsWith('  ○ Blog: Mika')), true)
@@ -99,7 +99,7 @@ test('with nothing to close there is no such group, and with everything closable
   const gone = LINES.slice(3, 6)
   const rows = draw({ lines: gone, goals: [team('tills', ['omar', 'luke', 'marta'])], me: 'luke' })
   assert.deepEqual(rows.slice(0, 5), [
-    spread('◆ Sessions', '3 open'), '3 you can close', '', spread('Team  tills', '3 members'), '',
+    spread('◆ Sessions', '3 open'), '3 you can close', '', spread('Team  Tills', '3 members'), '',
   ])
   assert.equal(rows[5], '  Omar, Luke and Marta are done: see "You can close these"')
 })
@@ -186,7 +186,7 @@ test('at 40 columns a long name and title are cut and every name, question and s
   const lines = LINES.map((l) => (l.id === 'pia' ? { ...l, name: 'Shop: Pia who looks after the whole of the tills' } : l))
   const rows = draw({ lines, goals: [{ ...TEAM, title: 'a title that goes on and on well past the edge of any pane at all' }], cols: 40 })
   assert.equal(rows.every((r) => len(r) <= 40), true, rows.join('\n'))
-  assert.match(rows.join('\n'), /Team  a title .*… +6 members/)
+  assert.match(rows.join('\n'), /Team  A title .*… +6 members/)
   assert.match(rows.join('\n'), /⚑ Pia wh.*… +waits on you +4 min/)
   assert.match(rows.join('\n'), /asks: which card comes/)
 })
@@ -303,6 +303,19 @@ test('a settled session kept from closing only because that could not be told sa
   assert.equal(said(29, { unsure: true }), false, 'not settled')
   assert.equal(said(30, {}), false, 'a quick look alone')
   assert.equal(said(30, { unsure: true, pr: 8 }), false, 'it has a reason')
+})
+
+test('a session with no name shows its project, and the idle on their own come shortest first', () => {
+  const lines = [
+    line('0a1b2c3d-99', '0a1b2c3d', 'idle', 90, { project: 'Home' }),
+    line('b', 'Bo', 'idle', 10), line('c', 'Cy', 'work', 1),
+  ]
+  const rows = draw({ lines, goals: [], me: 'b' })
+  assert.deepEqual(rows.filter((r) => /^  [●○] /.test(r)).map((r) => r.slice(4).split('  ')[0]), ['Cy', 'Bo', 'Home, no name'])
+})
+
+test('a team\'s title is drawn with a capital', () => {
+  assert.equal(draw({ goals: [{ ...TEAM, title: 'the new tills' }] }).some((r) => r.startsWith('Team  The new tills')), true)
 })
 
 test('escape codes and control characters in a session\'s text never reach the screen', () => {

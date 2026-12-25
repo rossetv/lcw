@@ -3,7 +3,9 @@ import type { Row } from '../hooks/lcw-mod.mjs'
 /** One open session, as the list shows it. Times are milliseconds since the epoch. */
 export interface SessionLine {
   id: string
+  /** The id's first eight characters where no name is on record. */
   name: string
+  project?: string | null
   state: 'waits' | 'work' | 'idle'
   since: number
   words?: string | null
