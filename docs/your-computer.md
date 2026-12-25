@@ -22,7 +22,7 @@ Installing the plugin changes no setting by itself. LCW edits your user settings
 | `permissions.additionalDirectories` | Adds the full path of `~/.lcw`, so a run can write its records unattended | "set up LCW" only |
 | `advisorModel` | Removes the value an older LCW set, if you have not changed it | "set up LCW" |
 
-By itself, LCW also leaves `statusLine` and `tui` alone where the project's own `.claude` settings set them. That button appears in a session whose limits are lower than LCW's.
+By itself, LCW also leaves `statusLine` and `tui` alone where the project's own `.claude` settings set them. The **Raise them** button appears in a session whose limits are lower than LCW's.
 
 Before it writes over the file, LCW copies it to `~/.lcw/backup/`. The copies are whole, so anything secret in your settings is in them too, and LCW does not delete them.
 
@@ -31,6 +31,7 @@ Before it writes over the file, LCW copies it to `~/.lcw/backup/`. The copies ar
 LCW's own records are in `~/.lcw`, never in your repository:
 
 - each run's records under `repos/`, with what you asked for in your own words, the plan, the log and any pictures
+- a copy of the messages you typed in a repository, sessions with no run included, in `words.jsonl` under `repos/`, with the secrets LCW recognises taken out. It is made from Claude Code's transcripts and prompt history, so it stays after Claude Code deletes those and after you uninstall, until you delete it
 - what each session is doing, team chatter and the messages between a team's sessions
 - your choices, such as the weekly cap and the boxes you dismissed
 - the status line's files and the settings backups
@@ -39,9 +40,9 @@ LCW's hooks run in every session, run or not: they tell Claude LCW's rules when 
 
 ## In your projects
 
-A run edits files in a git worktree of its own, by default under `.claude/worktrees/`, and runs your project's commands, such as its tests, under your Claude Code permissions. It adds a line to `.git/info/exclude` to keep the worktree out of `git status`, works on branches named `lcw/...`, pushes them and opens draft pull requests. Pictures for a pull request are pushed to refs named `refs/lcw/pictures/...`.
+A run edits files in a git worktree of its own, by default under `.claude/worktrees/`, and runs your project's commands, such as its tests, under your Claude Code permissions. It adds a line to `.git/info/exclude` to keep the worktree out of `git status`, works on branches named `lcw/...`, pushes them and opens draft pull requests. Pictures for a pull request are pushed to refs named `refs/lcw/pictures/...`. When a run starts, LCW fetches and fast-forwards your main checkout if it has no uncommitted changes and no commits of its own, and Claude does the same after merging.
 
-It merges only when you say so, or in a Sweep where you [chose that](runs.md). A run removes its own worktree when it is done with it. Once a week, in an idle session, LCW asks Claude to look for merged branches and worktrees. They go only when you press **Clean Up**.
+It merges only when you say so, or in a Sweep where you [chose that](runs.md). A run removes its own worktree when it is done with it, and its local branch once GitHub holds the work. Once a week, in an idle session, LCW asks Claude to look for other merged branches and worktrees. They go only when you press **Clean Up**, or agree to it after **Discuss it**.
 
 ## The Whip
 

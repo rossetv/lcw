@@ -52,7 +52,7 @@ LCW merges only if you allow it in the charter. You name the checks that count, 
 
 ## In both
 
-A fix is the smallest change that takes the problem away. When a fix breaks something, Claude first takes out what it added, before adding more.
+A fix is the smallest change that takes the problem away. When a fix breaks something, Claude first takes out what it added, before adding more. Whatever its size, in a run or not, a change also corrects the pages and pictures it made false, in the same push, and Claude says which.
 
 A run works on a branch of its own, in a separate worktree, so you can keep working in your checkout. It stops at your usage mark, 75% of your weekly limit unless you raise it, and carries on when the limit resets; on an API key the mark is in [dollars](billing.md). Say "hold on" to pause and "carry on" to resume. More of what you can say is in [Using it](using-it.md).
 
