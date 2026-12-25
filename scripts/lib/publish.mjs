@@ -77,7 +77,8 @@ function reachesDefault(act) {
 }
 
 const waves = (state) => state.sweep?.waves ?? []
-const waveFree = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && !notRight(wave)
+// a wave shipped empty has nothing of its own to publish, and its branch may hold another's unreviewed commits
+const waveFree = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && !wave.empty && !notRight(wave)
 const branchFree = (state, name) => waves(state).some((w) => w.branch === name && waveFree(w))
   || (name === state.branch && !holdsUnpassed(state))
 

@@ -198,6 +198,11 @@ test('a merge by hand is free only for a shipped wave\'s own pull request', asyn
   await sweep(wave({ ...passed, pr: 7 })).refused('gh pr merge 7')
 })
 
+test('a wave shipped empty frees neither a push nor a pull request of its branch, which may hold another\'s unreviewed commits', async () => {
+  const t = sweep(wave({ ...passed, status: 'shipped', empty: true, requirements: [] }), wave({ n: 2, branch: 'lcw/tidy-w2' }))
+  for (const command of ['git push origin lcw/tidy-w1', 'git push', 'gh pr create --head lcw/tidy-w1']) await t.refused(command)
+})
+
 test('a wave with a fix failing or unjudged is held at its merging step and after shipping, and says which', async () => {
   for (const status of ['failing', 'todo']) {
     const requirements = [{ id: 'F1', status: 'pass' }, { id: 'F2', status }]
