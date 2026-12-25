@@ -110,8 +110,8 @@ test('the refusal names every agent LCW has, and no other', async () => {
   assert.deepEqual(/only \(([^)]*)\)/.exec(r.err)[1].split(', ').sort(), files.sort())
 })
 
-test('both designers are asked for better visuals, whoever launches them and with whatever brief', () => {
-  for (const name of ['designer', 'blind-designer']) {
+test('every design agent is asked for better visuals, whoever launches them and with whatever brief', () => {
+  for (const name of ['designer', 'design-polisher', 'blind-designer']) {
     assert.match(fs.readFileSync(new URL(`../../agents/${name}.md`, import.meta.url), 'utf8'), /Make visuals look better\./, name)
   }
 })
