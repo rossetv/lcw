@@ -209,9 +209,9 @@ test('the rows of the wanted sample, as drawn at 101 columns', () => {
   const full = renderCard(view, { width: 101, frame: true })
   const lines = draw(renderCard(view, { width: 101, frame: true, maxRows: full.length - 1 }), 101)
   for (const want of [
-    '│   → Add from/to date filters to the export API        Sonnet 5.5 medium    ▁▁▁▁▁▁▁▁   18k     41s │',
-    '│ ▾ ◈ Own the billing workstream                        Haiku 5.5  low       ▁▁▁▁▁▁▁▁   19k     41s │',
-    '│     → Move the tax rules into one module              Haiku 5.5  low       ▁▁▁▁▁▁▁▁   22k     57s │',
+    '│   → Add from/to date filters to the export API          Sonnet 5.5 medium  ▁▁▁▁▁▁▁▁   18k     41s │',
+    '│ ▾ ◈ Own the billing workstream                          Haiku 5.5 low      ▁▁▁▁▁▁▁▁   19k     41s │',
+    '│     → Move the tax rules into one module                Haiku 5.5 low      ▁▁▁▁▁▁▁▁   22k     57s │',
   ]) assert.ok(lines.includes(want), want + '\n' + lines.join('\n'))
   assert.ok(lines.some((l) => /^│ ▸ 2 more agents +117k tokens in flight │$/.test(l)), lines.join('\n'))
 })
