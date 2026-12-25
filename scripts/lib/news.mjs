@@ -261,18 +261,21 @@ function sharedItems(files, others, has, unknown) {
  */
 async function movedItems(input, ids, kept, mine, { now, until }) {
   const { behindMain, mainAt, mainSince, openLines, repositoryOf, withFiles } = await import('./lines.mjs')
-  let unanswered = () => []
+  const out = []
+  let unanswered = () => out
   try {
-    const at = mainAt(repositoryOf(input.session_id) ?? (input.cwd || process.cwd()))
-    if (!at) return []
-    const { repo, tip } = at
+    const at = mainAt(repositoryOf(input.session_id) ?? (input.cwd || process.cwd()), kept.packed)
+    if (!at) return out
+    const { repo, tip, read } = at
+    // kept whether or not main moved, so that an unchanged file is not read again
+    if (read) out.push({ text: '', quiet: true, told: () => false, mark: (r) => { (r.packed ??= {})[repo] = read } })
     const was = kept.main?.[repo]
-    if (was === tip) return []
-    const item = (text) => [{ text, quiet: true, told: (r) => r.main?.[repo] === tip, mark: (r) => { (r.main ??= {})[repo] = tip } }]
+    if (!tip || was === tip) return out
+    const item = (text) => [...out, { text, quiet: true, told: (r) => r.main?.[repo] === tip, mark: (r) => { (r.main ??= {})[repo] = tip } }]
     if (!was) return item('')
     // counted, so that a repository git cannot look through in time is not looked through for good; only at a message,
     // which gives git the most time
-    if (input.hook_event_name === 'UserPromptSubmit') unanswered = () => [{ text: '', quiet: true, told: () => false, mark: (r) => {
+    if (input.hook_event_name === 'UserPromptSubmit') unanswered = () => [...out, { text: '', quiet: true, told: () => false, mark: (r) => {
       const n = r.tried?.[repo]?.tip === tip ? r.tried[repo].n + 1 : 1
       ;(r.tried ??= {})[repo] = { tip, n }
       if (n >= MOVE_TRIES) (r.main ??= {})[repo] = tip
