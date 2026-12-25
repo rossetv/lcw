@@ -34,19 +34,29 @@ import { scopeChange, scopeEnd, scopeLines, sharedFolders, areaSaid, sessionName
 import { nameSession } from './lib/names.mjs'
 import { look } from './lib/stuck.mjs'
 import { COMMANDS, helpFor } from './lib/help.mjs'
+import { reasonIn, howTo, bypassLine, readBypass, readFailed, everyBypass, printBypasses } from './lib/bypass.mjs'
+import { openTasks, unsettled, anyForced, nextStep } from './lib/stages.mjs'
 import { others } from './lib/whip-watch.mjs'
 
 class Fail extends Error {}
 const fail = (msg) => { throw new Fail(msg) }
-// the process refusals --bypass went past in this call, each with its own reason, which change() writes to the ledger
+// the refusals a bypass went past in this call, which change() writes to the ledger
 let passed = []
-// how many of this call's --bypass reasons a refusal has used
-let met = 0
-/** A refusal of LCW's process, not of what cannot work: with --bypass "<why>" it is recorded and the command goes on. Each --bypass goes past one refusal. */
-const block = (msg) => {
-  if (flags.bypass === undefined) fail(`${msg} If this rule is wrong here (not standard LCW): add --bypass "<why>".`)
-  if (met >= flags.bypass.length) fail(`${msg} This command's --bypass has gone past ${met > 1 ? `${met} refusals` : 'one refusal'} already, and each refusal needs its own reason: add another --bypass "<why>" for this one.`)
-  passed.push({ refusal: msg.replace(/ Nothing was changed\.$/, ''), why: flags.bypass[met++] })
+// whether this call's --bypass went past a refusal
+let bypassed = false
+// this call's command line without its --bypass, as the ledger keeps it
+let commandLine = ''
+const asTyped = (argv) => ['lcw', ...argv.filter((a, i) => !/^--bypass(=|\s|$)/.test(a) && argv[i - 1] !== '--bypass')]
+  .map((w) => (/^[\w@%+=:,./<>-]+$/.test(w) ? w : shellWord(w))).join(' ')
+/**
+ * A refusal of LCW's process, not of what cannot work: with a well-formed --bypass it is recorded and the command goes on.
+ * next names the way on where the refusal knows it better than the stage does.
+ */
+const block = (msg, state, { wave, next = `Next: ${nextStep(state, wave)}.` } = {}) => {
+  const reason = flags.bypass === undefined ? null : reasonIn(flags.bypass)
+  if (!reason) fail([msg, next, 'If this looks wrong, tell the person.', ...howTo('lcw')].join('\n'))
+  bypassed = true
+  passed.push({ stage: wave ? `wave ${wave.n}, ${wave.stage}` : state.stage, reason, past: msg.split(/(?<=\.)\s/)[0] })
 }
 // what this call goes past that LCW advises against: no refusal and no reason, only said and written by change()
 let ahead = []
@@ -125,9 +135,7 @@ function parse(argv) {
       const next = /^--([a-z]+(?:-[a-z]+)*)(?:=|$)/.exec(argv[i + 1] ?? '')?.[1]
       if (joined === undefined && (i + 1 >= argv.length || (next && (next === 'session' || next === 'bypass' || allowed.includes(next) || switches.includes(next))))) refuse(`${a} needs a value`)
       const value = joined === undefined ? argv[++i] : joined.trim()
-      // one reason for each refusal the command may meet, in the order it meets them
-      if (name === 'bypass') (flags.bypass ??= []).push(value)
-      else flags[name] = value
+      flags[name] = value
     } else {
       const own = [...allowed.map((n) => `--${n} <value>`), ...switches.map((n) => `--${n}`), '--session <id>']
       // a line of text that starts with "-" lands here too
@@ -137,10 +145,6 @@ function parse(argv) {
   }
   ;[command, ...rest] = quotaWords ? ['quota-command', ...quotaWords] : spendWords ? ['spend-command', ...spendWords] : args
   if (command === 'help') help(rest[0])
-  if (flags.bypass !== undefined) {
-    flags.bypass = flags.bypass.map((why) => String(why).replace(/\s+/g, ' ').trim())
-    if (flags.bypass.some((why) => !why)) refuse(`--bypass needs the reason this run leaves standard LCW, as --bypass "<why>", for the person to review. ${SEE_HELP}`)
-  }
   if (argv[0] !== command && argv.length) refuse(`The command must come first, as in "lcw status --session <id>". ${SEE_HELP}`)
   if (command === 'milestone' && rest.length) [command, rest] = ['set', [`milestone=${rest.join(' ')}`]]
   // lcw merge <n> and lcw wave pr <n> <pr> name their wave as a word, so --wave <n> there says the same
@@ -210,7 +214,7 @@ const weekLine = (usage) => (usage?.sevenDay ? `week: ${usage.sevenDay.percentUs
 /**
  * Change the state, save it atomically, note it in the ledger. A run that starts running notes since when; one that
  * stops being 'running' (pauses, goes back to the person, finishes or stops) lets the computer sleep again.
- * Each process refusal --bypass went past gets a BYPASS line beside the note, for the person to review, and each thing
+ * Each refusal a bypass went past gets a BYPASS line beside the note, for the person to review, and each thing
  * gone ahead past a "went ahead" line.
  */
 function change(run, note, fn, wave) {
@@ -225,10 +229,10 @@ function change(run, note, fn, wave) {
   save(run.paths, s)
   const about = wave === undefined ? ledgerWave(s) : wave
   appendLedger(run.paths, note, about)
-  for (const { refusal, why } of passed.splice(0)) {
-    const line = `BYPASS, not standard LCW: ${why}; went past: ${refusal}`
+  for (const went of passed.splice(0)) {
+    const line = bypassLine({ ...went, command: commandLine })
     appendLedger(run.paths, line, about)
-    out(`${line} (list it to the person at the end)`)
+    out(line, 'Tell the person of this bypass now, in your next words to them.')
   }
   for (const msg of ahead.splice(0)) {
     const line = `went ahead: ${msg}`
@@ -761,7 +765,8 @@ const commands = {
     if (named !== undefined) return showWave(run, waveOf(s, { shipped: true, queued: true, named }))
     const lines = fs.readFileSync(p.ledger, 'utf8').split('\n').filter(Boolean)
     const ledger = lines.slice(-15)
-    const bypasses = lines.filter((l) => /^- \S+ BYPASS, not standard LCW: /.test(l)).length
+    const bypasses = lines.filter(readBypass).length
+    const unchecked = lines.filter(readFailed).length
     const money = readMoney({ sessionId: s.driver ?? sessionId, now: now() })
     const quota = readSessionQuota(s.driver ?? sessionId, now(), driverMark(s))
     const name = sessionNames()(s)
@@ -771,6 +776,7 @@ const commands = {
       `mark: ${money ? moneyMark(money) : `${driverMark(s)}%`}${s.worktree ? `  worktree: ${s.worktree}  branch: ${s.branch}` : ''}${s.base ? `  base: ${s.base}` : ''}`,
       ...(quota ? [quotaLine(quota), ...(quota.hold ? ['new work held'] : [])] : []),
       ...(bypasses ? [`bypasses: ${bypasses}`] : []),
+      ...(unchecked ? [`the check before publishing failed and let a command through: ${unchecked} time${unchecked > 1 ? 's' : ''}`] : []),
       ...(name ? [`session: ${name}`] : []),
       ...(s.pr ? [`pull request: ${prSaid(s.pr)}`] : []),
       ...(s.waits ? [`waits: ${s.waits}`] : []),
@@ -803,6 +809,14 @@ const commands = {
     } else if (flags.wave !== undefined) fail(`--wave is for a wave's stages, ${WAVE_STAGES.join(', ')}. Nothing was changed.`)
     closing = readLine(stageFiles(run.state, stage))
     if (run.state.sweep && run.state.stage === 'Charter' && stage === 'Charter' && !run.state.approved) return out('stage Charter')
+    const build = !isSweep(run.state)
+    // a repeat of Review or Ship is no move, so it cannot settle how the stage was first entered
+    if (build && stage === run.state.stage && (stage === 'Review' || stage === 'Ship')) {
+      const back = STAGES[STAGES.indexOf(stage) - 1]
+      return out(`stage ${stage}`, ...((run.state.forced ?? []).includes(stage) ? [`It was entered by a bypass, so the hook still holds this run: go back with \`lcw stage ${back}\`, then \`lcw stage ${stage}\` again.`] : []))
+    }
+    const lacks = build ? moveLacks(run.state, stage) : []
+    if (lacks.length) block(`The run cannot move from ${run.state.stage} to ${stage}: ${lacks.join('; ')}. Nothing was changed.`, run.state)
     if (stage === 'Hunt') {
       // a repeat changes nothing, except after an early round that was sorted and found nothing to fix: once every
       // open wave holds in Ship, the round that follows it starts
@@ -865,9 +879,11 @@ const commands = {
         s.intent = { ...s.intent, settled: [...(s.intent.settled ?? []), ...now], now: '', next: [], questionsOpen: 0 }
       }
       if (stage === 'Charter' && s.sweep) s.sweep.approvedAt = null // the charter is put to the person again before Hunt
+      if (build) recordEntry(s, stage, lacks.length > 0)
       enterStage(s, stage)
     })
-    out(`stage ${stage}`, ...(latest ? [latest.note] : []), ...(early ? [early] : []), ...(taken ? [taken] : []))
+    out(`stage ${stage}`, ...(latest ? [latest.note] : []), ...(early ? [early] : []), ...(taken ? [taken] : []),
+      ...(build && stage === 'Ship' && anyForced(run.state) ? [`The hook still holds this run, for what went past a refusal: ${nextStep(run.state)}.`] : []))
     if (stage === 'Plan') tellPeers(run, 'plan')
   },
 
@@ -1209,6 +1225,10 @@ const commands = {
     out(`External quota command set: ${result.result.weekly.percentUsed}% used${result.result.blocked ? '; provider blocked' : ''}.`)
   },
 
+  bypasses() {
+    out(printBypasses(everyBypass()))
+  },
+
   usage() {
     const run = findRun({ sessionId, cwd })
     const at = now()
@@ -1305,6 +1325,12 @@ const commands = {
 
   finish() {
     const run = need()
+    const lacks = isSweep(run.state) ? [] : finishLacks(run.state)
+    if (lacks.length) {
+      const close = run.state.stage === 'Ship' && !unsettled(run.state).length
+      block(`The run cannot finish: ${lacks.join('; ')}. Nothing was changed.`, run.state,
+        close ? { next: 'Next: close each open task with `lcw task <id> done|dropped`, then `lcw finish`.' } : {})
+    }
     const written = readJson(`${run.dir}/totals.json`)
     const share = readSessionQuota(run.state.driver, now(), driverMark(run.state)) ? null : weekShare(run.state, readUsage()?.sevenDay)
     const spent = readMoney({ sessionId: run.state.driver ?? sessionId, now: now(), state: run.state })?.runUsd
@@ -1323,7 +1349,7 @@ const commands = {
       if (flags.pr) s.pr = prOf(flags.pr, s.repoRoot)
       else if (flags.branch) s.pr = { branch: flags.branch }
     })
-    out(`finished ${run.state.id}`, ...(dropped ? [dropped] : []), ...leftOpen(run.state))
+    out(`finished ${run.state.id}`, ...(dropped ? [dropped] : []), ...(isSweep(run.state) ? leftOpen(run.state) : []))
     if ((flags.pr || flags.branch) && !samePr(had, run.state.pr)) tellPeers(run, 'landed')
   },
 
@@ -2432,8 +2458,46 @@ function changedFiles(s, waves) {
   return [files.length ? 'files the open waves have changed:' : 'files the open waves have changed: none', ...files]
 }
 
+/** What a Build's move to a later stage lacks; a move back lacks nothing. */
+function moveLacks(s, stage) {
+  const from = STAGES.indexOf(s.stage)
+  const to = STAGES.indexOf(stage)
+  if (to <= from) return []
+  const lacks = to > from + 1 ? [`a Build goes one stage at a time, and ${STAGES[from + 1]} is next`] : []
+  if (stage !== 'Review' && stage !== 'Ship') return lacks
+  const open = openTasks(s)
+  if (open.length) lacks.push(`tasks still open: ${open.join(', ')}`)
+  if (stage !== 'Ship') return lacks
+  const failed = unsettled(s)
+  if (failed.length) lacks.push(`requirements not passed: ${failed.join(', ')}`)
+  if (!s.requirements.length) lacks.push('no requirement is on record, so nothing was judged')
+  return lacks
+}
+
+function finishLacks(s) {
+  const open = openTasks(s)
+  const failed = unsettled(s)
+  return [
+    ...(s.stage === 'Ship' ? [] : [`it is in ${s.stage}, and a Build finishes only from Ship`]),
+    ...(open.length ? [`tasks still open: ${open.join(', ')}`] : []),
+    ...(failed.length ? [`requirements not passed: ${failed.join(', ')}`] : []),
+  ]
+}
+
+/** What a Build's move leaves on record: a stage entered by a bypass, until it is entered without one, and when it first got to Review. */
+function recordEntry(s, stage, bypass) {
+  // a run from before this was recorded may stand in Review or Ship already
+  if (STAGES.indexOf(stage) >= STAGES.indexOf('Review')) s.firstReviewAt ??= s.stage === 'Review' || s.stage === 'Ship' ? s.stageSince : now()
+  if (stage !== 'Review' && stage !== 'Ship') return
+  const others = (s.forced ?? []).filter((x) => x !== stage)
+  if (bypass) s.forced = [...others, stage]
+  // a move into Ship that is not refused settles a bypassed entry into Review too
+  else if (s.forced) s.forced = stage === 'Ship' ? [] : others
+}
+
 /** What entering a stage does to the run itself. */
 function enterStage(s, stage) {
+  if (!withYou(stage) || !withYou(s.stage)) s.begun = true
   s.stage = stage
   s.stageSince = now()
   s.approval = null // asked for the playback of this Brainstorm only
@@ -2494,11 +2558,8 @@ function followWave(s, stage) {
 function mustBeReadyToShip(s, wave, nothing = false, landing = false) {
   if (!nothing) adviseRange(s, wave, wave.checked, landing)
   const open = unsettled(wave)
-  if (open.length) block(`Wave ${wave.n} cannot enter Ship with ${open.join(', ')}: nothing unreviewed goes to GitHub. Record each fix as its review found it, lcw req <id> pass|partial --wave ${wave.n}, or take it out with lcw req <id> park|drop --wave ${wave.n}. Nothing was changed.`)
+  if (open.length) block(`Wave ${wave.n} cannot enter Ship with ${open.join(', ')}: nothing unreviewed goes to GitHub. Record each fix as its review found it, lcw req <id> pass|partial --wave ${wave.n}, or take it out with lcw req <id> park|drop --wave ${wave.n}. Nothing was changed.`, s, { wave })
 }
-
-/** The wave's fixes with no verdict, as "F1 todo": also one set back for a later round and never judged again, which would ship uncounted. */
-const unsettled = (w) => (w.requirements ?? []).filter((r) => r.status === 'todo' || r.status === 'failing').map((r) => `${r.id} ${r.status}`)
 
 /** What finish says of the requirements still todo or failing, in the run's list and in each wave's. */
 function leftOpen(s) {
@@ -3369,7 +3430,7 @@ Object.assign(commands, {
 
 // how many words a command that records takes after its name, where it does not take them all
 const TAKES = {
-  start: 1, stage: 1, pause: 1, resume: 0, stop: 0, finish: 0, worktree: 0, take: 1, abandon: 1, hunt: 0, merge: 1, awake: 0, tidy: 1, task: 2, req: 2,
+  start: 1, stage: 1, pause: 1, resume: 0, stop: 0, finish: 0, worktree: 0, take: 1, abandon: 1, hunt: 0, merge: 1, awake: 0, bypasses: 0, tidy: 1, task: 2, req: 2,
   'wave start': 1, 'wave files': 1, 'wave take': 1, 'wave shipped': 1, 'wave round': 2, 'wave defer': 2, 'question add': 2, 'question pick': 3, 'question used': 2, 'outside check': 1,
 }
 
@@ -3399,9 +3460,10 @@ async function exec(argv, dir) {
   flags = {}
   args = []
   passed = []
+  bypassed = false
+  commandLine = asTyped(argv)
   ahead = []
   closing = null
-  met = 0
   held = null
   lockHeld = null
   passedHead = null
@@ -3443,7 +3505,7 @@ async function exec(argv, dir) {
     else await commands[command]()
     if (closing) out(closing)
     // a reason that nothing asked for is a habit forming: say so, so that the flag is kept for a refusal that names it
-    if (flags.bypass !== undefined && met < flags.bypass.length) out(met ? `--bypass: ${met} of its ${flags.bypass.length} reasons went past a refusal; the rest were not needed` : '--bypass was not needed: this command met no refusal. Leave it off until a refusal names it.')
+    if (flags.bypass !== undefined && !bypassed) out('--bypass was not needed: this command met no refusal. Leave it off until a refusal names it.')
     const ignored = [...typed.filter((k) => !read.has(k)).map((k) => `--${k}`), ...(extraWords().length ? [`"${extraWords().join(' ')}"`] : [])]
     if (ignored.length) out(`ignored, with nothing done with it: ${ignored.join(', ')}`)
     // A reminder above the line, on the commands the orchestrator runs; workers' lcw calls never see it.

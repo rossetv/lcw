@@ -555,10 +555,14 @@ test('finish and stop take a pull request as a bare number or a URL', async () =
   }
   const o = { home: tmp('home'), cwd: makeRepo(), session: 'f1' }
   const dir = /^folder: (.+)$/m.exec((await cli(['start', 'f', '--title', 'F'], o)).out)[1]
+  // finishing needs a Build in Ship, which this test is not about
+  const inShip = (d) => fs.writeFileSync(`${d}/state.json`, JSON.stringify({ ...readJson(`${d}/state.json`), stage: 'Ship' }))
+  inShip(dir)
   await cli(['finish', '--pr', '9'], o)
   assert.equal(readJson(`${dir}/state.json`).pr.number, 9)
   const u = { ...o, session: 'f2' }
   const dir2 = /^folder: (.+)$/m.exec((await cli(['start', 'g', '--title', 'G'], u)).out)[1]
+  inShip(dir2)
   await cli(['finish', '--pr', 'https://github.com/acme/widgets/pull/11'], u)
   assert.equal(readJson(`${dir2}/state.json`).pr.number, 11)
 })

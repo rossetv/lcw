@@ -48,6 +48,9 @@ test('a launch with several things to say says them in one JSON object', async (
   assert.match(model, /Fable never implements[\s\S]*\nLCW: machine busy/)
 })
 
+// finishing needs a Build in Ship, which these tests are not about
+const inShip = (dir) => fs.writeFileSync(`${dir}/state.json`, JSON.stringify({ ...JSON.parse(fs.readFileSync(`${dir}/state.json`, 'utf8')), stage: 'Ship' }))
+
 test('start, stage Plan and a landed pull request list the other runs, each at its moment, and a pull request only once', async () => {
   const home = tmp('home')
   const repo = makeRepo()
@@ -55,11 +58,14 @@ test('start, stage Plan and a landed pull request list the other runs, each at i
   const o = { home, cwd: repo, session: 's1' }
   const lcw = async (...a) => (await cli(a, o)).out
 
-  assert.match(await lcw('start', 'mine', '--title', 'Mine'), AT_START)
+  const started = await lcw('start', 'mine', '--title', 'Mine')
+  assert.match(started, AT_START)
+  await lcw('stage', 'Spec')
   assert.match(await lcw('stage', 'Plan'), PLANNING)
   assert.doesNotMatch(await lcw('stage', 'Build'), PEERS)
   assert.match(await lcw('set', 'pr=https://github.com/acme/widgets/pull/7'), LANDED)
   assert.doesNotMatch(await lcw('set', 'pr=https://github.com/acme/widgets/pull/7'), PEERS)
+  inShip(/^folder: (.+)$/m.exec(started)[1])
   assert.doesNotMatch(await lcw('finish', '--pr', 'https://github.com/acme/widgets/pull/7'), PEERS)
 })
 
@@ -69,11 +75,13 @@ test('finish --pr lists the other runs where the pull request was not recorded b
   git(t.repo, 'remote', 'add', 'origin', 'https://github.com/acme/widgets.git')
   await t.cli('set', 'pr=7')
   assert.deepEqual(t.state().pr, { number: 7, url: 'https://github.com/acme/widgets/pull/7' })
+  inShip(t.dir)
   assert.match((await t.cli('finish', '--pr', '8')).out, LANDED)
 })
 
 test('a lone run is listed nothing', async () => {
   const t = await begin()
+  await t.cli('stage', 'Spec')
   assert.doesNotMatch((await t.cli('stage', 'Plan')).out, PEERS)
   assert.doesNotMatch((await t.cli('set', 'pr=https://github.com/acme/widgets/pull/7')).out, PEERS)
 })
@@ -121,6 +129,7 @@ test('a sweep stopped with its pull request, and a build finished on a branch, l
   assert.match((await s.cli('stop', '--pr', '9')).out, LANDED)
   const b = await begin()
   await neighbour(b)
+  inShip(b.dir)
   assert.match((await b.cli('finish', '--branch', 'lcw/demo')).out, LANDED)
 })
 

@@ -31,6 +31,7 @@ const FEW = {
   awake: 'keep the computer awake',
   hunt: 'record a hunt round',
   wave: 'a sweep\'s waves of fixes',
+  bypasses: 'the refusals gone past on this machine',
   merge: 'merge a wave\'s pull request',
   whip: 'the watcher\'s own',
   tidy: 'free disk from finished runs',
@@ -49,9 +50,11 @@ const PARAGRAPHS = [
   [
     ['start', 'start <name> --title "<line>" [--shape build|sweep] starts a run, a build by default.'],
     ['start stage', 'A build\'s stages are Brainstorm Spec Plan Build Review Ship, a sweep\'s Charter Hunt Plan Build Review Ship; stage takes only the run\'s own.'],
+    ['stage', 'A build\'s stages go forward one at a time, and back freely. Forward into Review needs every task closed; into Ship also every requirement passed or partial, and at least one on record. Nothing of the run is pushed, merged or deployed before Ship.'],
   ],
   [
-    ['finish', 'finish [--pr <url>] [--branch <name>] ends the run as finished, recording its pull request or, with none, its branch; it names each requirement still todo or failing, and req <id> pass|failing|partial still reaches that run from this session until it takes up another.'],
+    ['finish', 'finish [--pr <url>] [--branch <name>] ends the run as finished, recording its pull request or, with none, its branch; a build finishes only from Ship, with every task closed and every requirement passed or partial. For a sweep it names each fix still todo or failing, and req <id> pass|failing|partial still reaches that run from this session until it takes up another.'],
+    ['bypasses', 'bypasses lists the refusals a bypass went past in every run on this machine, newest first, each with its time, run, stage, command and reason.'],
     ['merge', 'merge <wave> [--wait <minutes>] [--pr <number>], or merge --wave <n>, merges a shipped wave\'s pull request, or records one GitHub has merged already.'],
     ['status', 'status shows where the run stands, and status <n> or status --wave <n> shows one wave.'],
     ['task', 'task add <id> "<title>" [--model <m>] [--effort <e>] adds a task; task <id> <todo|running|done|parked|dropped> records its state; task <id> shows one, and task alone lists them.'],
@@ -113,7 +116,7 @@ const PARAGRAPHS = [
   ],
   [
     ['*', 'flags: --session <id> (any command);'],
-    ['*', '--bypass "<why>" (any command);'],
+    ['*', '--bypass "false positive: <why>. I understand that this run\'s work must pass its Review before it is pushed, merged to main or deployed." (any command);'],
     ['start', 'start --title --shape;'],
     ['task', 'task --model --effort --wave;'],
     ['req', 'req --wave;'],
@@ -159,7 +162,7 @@ const PARAGRAPHS = [
     ['worktree wave status', 'worktrees already made stay where they are, and status prints the folder as worktrees in.'],
   ],
   [
-    ['stage wave', '--bypass "<why>" goes past the one refusal of LCW\'s process that takes it, a wave entering Ship with a fix that has no verdict, and writes "BYPASS, not standard LCW: <why>; went past: <refusal>" to the ledger for the person to review; the usage mark, approval and what cannot work never give way. A command that meets no refusal says the flag was not needed. A run\'s main session and orchestrators launch LCW\'s agents only: the launch hook refuses any other kind unless the launch\'s prompt starts with --bypass "<why>", and writes the same BYPASS line to the ledger.'],
+    ['stage finish wave', '--bypass is for a false positive alone: the command ships nothing of the run\'s work. It takes the form every command\'s flags show, with a reason of three words or more, and one covers every refusal of that one command: a build\'s stage moving out of order or past unfinished or unreviewed work, finishing early, and a wave entering Ship with a fix that has no verdict. It writes a BYPASS line to the ledger for the person to review (lcw bypasses); tell the person at once. A stage entered by it stays held until it is entered again without one. The usage mark, approval and what cannot work never give way. A command that meets no refusal says the flag was not needed. A run\'s main session and orchestrators launch LCW\'s agents only: the launch hook refuses any other kind unless the launch\'s prompt starts with --bypass "<why>", and writes the same BYPASS line to the ledger.'],
   ],
   [
     ['whip', 'whip start|stop|brief|words|nudge|settle|odd|cause|call|clear|notes is the Whip\'s own: the one session the person set to watch the others (the lcw:whip skill). Its texts come on standard input, in a quoted here-document.'],

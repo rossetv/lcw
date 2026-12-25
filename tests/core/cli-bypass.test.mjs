@@ -2,8 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmp, makeRepo, git, cli, readJson } from './helpers.mjs'
+import { SENTENCE } from '../../scripts/lib/bypass.mjs'
 
-const BYPASS = /BYPASS, not standard LCW: /
+const BYPASS = /BYPASS, not standard LCW/
+const bypass = (why) => `false positive: ${why}. ${SENTENCE}`
+const EARLY = bypass('the review ran early by hand')
 
 /** A sweep in Hunt with wave 1 started, in Plan. */
 async function planning() {
@@ -60,21 +63,22 @@ test('a process refusal names --bypass, and with a reason the command goes ahead
   assert.match(refused.out, /R1 todo: nothing unreviewed goes to GitHub.*lcw req <id> pass\|partial --wave 1.*park\|drop.*--bypass/s)
   assert.equal(t.wave().stage, 'Plan')
 
-  const r = await t.cli('stage', 'Ship', '--bypass', 'the review ran early by hand')
+  const r = await t.cli('stage', 'Ship', '--bypass', EARLY)
   assert.equal(r.code, 0, r.out)
   assert.equal(t.wave().stage, 'Ship')
-  const line = /BYPASS, not standard LCW: the review ran early by hand; went past: Wave 1 cannot enter Ship with R1 todo/
+  const line = /BYPASS, not standard LCW, in wave 1, Plan: lcw stage Ship; reason: false positive: the review ran early by hand; went past: Wave 1 cannot enter Ship with R1 todo/
   assert.match(r.out, line)
   assert.match(t.ledger(), line)
   assert.match(t.waveLedger(), line)
 })
 
-test('an empty bypass reason is refused and changes nothing', async () => {
+test('a bypass missing its parts gets the same refusal again and changes nothing', async () => {
   const t = await unjudged()
-  for (const flag of [['--bypass', ''], ['--bypass=  ']]) {
+  const plain = await t.cli('stage', 'Ship')
+  for (const flag of [['--bypass', ''], ['--bypass=  '], ['--bypass', 'the review ran early by hand'], ['--bypass', `false positive: ${SENTENCE}`]]) {
     const r = await t.cli('stage', 'Ship', ...flag)
     assert.equal(r.code, 1)
-    assert.match(r.out, /--bypass needs the reason/)
+    assert.equal(r.out, plain.out, flag.join(' '))
   }
   assert.equal(t.wave().stage, 'Plan')
   assert.doesNotMatch(t.ledger(), BYPASS)
@@ -85,7 +89,7 @@ test('a --bypass that meets no refusal says it was not needed and writes no bypa
   await t.cli('stage', 'Ship')
   await t.cli('task', 'add', 'T1', 'fix it')
   await t.cli('task', 'T1', 'running')
-  const r = await t.cli('wave', 'step', 'final checks', '--bypass', 'the worker only writes its report')
+  const r = await t.cli('wave', 'step', 'final checks', '--bypass', bypass('the worker only writes its report'))
   assert.equal(r.code, 0, r.out)
   assert.equal(t.wave().step, 'final checks')
   assert.match(r.out, /--bypass was not needed/)
@@ -94,15 +98,10 @@ test('a --bypass that meets no refusal says it was not needed and writes no bypa
   // a refusal that names the flag is silent about it once its reason is used
   await t.cli('stage', 'Plan')
   await t.cli('req', 'add', 'R1', 'the 409')
-  const used = await t.cli('stage', 'Ship', '--bypass', 'the review ran early by hand')
+  const used = await t.cli('stage', 'Ship', '--bypass', EARLY)
   assert.equal(used.code, 0, used.out)
   assert.doesNotMatch(used.out, /not needed/)
-  // and of two reasons where one refusal is met, the spare one is said
-  await t.cli('stage', 'Plan')
-  const spare = await t.cli('stage', 'Ship', '--bypass', 'a second early round', '--bypass', 'in case')
-  assert.equal(spare.code, 0, spare.out)
-  assert.match(spare.out, /1 of its 2 reasons/)
-  assert.equal(t.state().bypasses, 2)
+  assert.equal(t.state().bypasses, 1)
 })
 
 test('refusals that are hard, or that come first, never give way to --bypass, name it, or write a bypass', async () => {
@@ -216,6 +215,6 @@ test('status counts the bypasses in the ledger', async () => {
   const t = await unjudged()
   await t.cli('ledger', 'the person asked what BYPASS, not standard LCW: means')
   assert.doesNotMatch((await t.cli('status')).out, /bypasses:/, 'a note that quotes one is not a bypass')
-  await t.cli('stage', 'Ship', '--bypass', 'the review ran early by hand')
+  await t.cli('stage', 'Ship', '--bypass', EARLY)
   assert.match((await t.cli('status')).out, /^bypasses: 1$/m)
 })

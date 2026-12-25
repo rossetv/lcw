@@ -76,7 +76,7 @@ after(() => claude?.kill())
 
 async function building() {
   const t = await begin()
-  await t.cli('stage', 'Build')
+  await t.cli('stage', 'Spec')
   const file = `${t.home}/sessions/s1.json`
   claude ??= fakeClaude()
   fs.writeFileSync(file, JSON.stringify({ ...readJson(file), claudePid: claude.pid }))

@@ -5,6 +5,9 @@ import { fnv1a32hex, repoKey } from '../../lib/key.mjs'
 import { inWsl } from '../../scripts/lib/awake.mjs'
 import { spawn } from 'node:child_process'
 import { tmp, makeRepo, git, cli, readJson, begin, fakeClaude } from './helpers.mjs'
+import { SENTENCE } from '../../scripts/lib/bypass.mjs'
+
+const OK = `false positive: this run builds nothing here. ${SENTENCE}`
 
 test('start creates the run, binds the session, prints paths', async () => {
   const t = await begin('export-csv')
@@ -82,22 +85,24 @@ test('findRun: a session in the main checkout that did not start the run is not 
   assert.ok(!fs.existsSync(`${t.home}/sessions/stranger.json`))
 })
 
+// finishing needs a Build in Ship, which these tests are not about
+const inShip = (dir) => fs.writeFileSync(`${dir}/state.json`, JSON.stringify({ ...JSON.parse(fs.readFileSync(`${dir}/state.json`, 'utf8')), stage: 'Ship' }))
+
 test('a finished run is not found', async () => {
   const t = await begin()
+  inShip(t.dir)
   await t.cli('finish')
   assert.equal((await t.cli('where')).code, 1)
 })
 
-test('finish names each requirement still open, and the session that finished can still record its verdict', async () => {
+test('a Build finished past a refusal still takes its verdict from the session that finished it', async () => {
   const t = await begin()
   for (const id of ['R1', 'R2', 'R3']) await t.cli('req', 'add', id, 'a requirement')
   await t.cli('req', 'R2', 'pass')
   await t.cli('req', 'R3', 'failing')
-  const done = await t.cli('finish')
-  assert.equal(done.code, 0)
+  const done = await t.cli('finish', '--bypass', OK)
+  assert.equal(done.code, 0, done.out)
   assert.equal(t.state().status, 'finished')
-  assert.match(done.out, /R1 todo, R3 failing/)
-  assert.doesNotMatch(done.out, /R2/)
 
   const other = await cli(['req', 'R1', 'pass'], { ...t.o, session: 'stranger' })
   assert.equal(other.code, 1, 'another session does not reach it')
@@ -107,10 +112,22 @@ test('finish names each requirement still open, and the session that finished ca
   assert.equal((await t.cli('req', 'add', 'R4', 'too late')).code, 1, 'only a verdict reaches a finished run')
 })
 
+test('a sweep names each fix still open as it finishes', async () => {
+  const home = tmp('home')
+  const o = { home, cwd: makeRepo(), session: 's1' }
+  await cli(['start', 'tidy', '--title', 'Tidy', '--shape', 'sweep'], o)
+  for (const id of ['F1', 'F2']) await cli(['req', 'add', id, 'a fix'], o)
+  await cli(['req', 'F2', 'pass'], o)
+  const done = await cli(['finish'], o)
+  assert.equal(done.code, 0, done.out)
+  assert.match(done.out, /F1 todo/)
+  assert.doesNotMatch(done.out, /F2/)
+})
+
 test('a verdict goes to the session\'s open run, not to the one it finished before', async () => {
   const t = await begin('first')
   await t.cli('req', 'add', 'R1', 'a requirement')
-  await t.cli('finish')
+  await t.cli('finish', '--bypass', OK)
   await t.cli('start', 'second', '--title', 'Second')
   assert.equal((await t.cli('req', 'R1', 'pass')).code, 1, 'the new run has no R1')
   assert.equal(t.state().requirements[0].status, 'todo')
@@ -196,6 +213,7 @@ test('a run counts its own dollars: the session meter at the start, carried over
   assert.equal((await cli(['set', 'health=carrying on'], later)).code, 0)
   assert.deepEqual([t.state().usdBefore, t.state().usdAtStart], [30, 500], 'what s1 spent stays with the run; the new session counts from its own meter')
   meter('later', 520)
+  inShip(t.dir)
   assert.equal((await cli(['finish'], later)).code, 0)
   assert.equal(t.state().totals.usd, 50)
 })
@@ -218,6 +236,7 @@ test('finish stores no dollars for a session that is not billed per token', asyn
   const t = await begin('plain')
   fs.mkdirSync(`${t.home}/spend`, { recursive: true })
   fs.writeFileSync(`${t.home}/spend/s1.json`, JSON.stringify({ v: 1, base: 0, max: 80, q: { 1: 80 } }))
+  inShip(t.dir)
   await t.cli('finish')
   assert.ok(!('usd' in t.state().totals))
 })
@@ -227,7 +246,7 @@ test('awake holds only for a Claude Code process on record, not any live process
   const stubs = tmp('stubs')
   for (const f of ['caffeinate', 'systemd-inhibit']) fs.writeFileSync(`${stubs}/${f}`, '#!/bin/sh\nwhile kill -0 "$STUB_WAIT_PID" 2>/dev/null; do sleep 0.1; done\n', { mode: 0o755 })
   const t = await begin()
-  await t.cli('stage', 'Build')
+  await t.cli('stage', 'Spec')
   const pidOnRecord = (pid) => fs.writeFileSync(`${t.home}/sessions/s1.json`, JSON.stringify({ runDir: t.dir, claudePid: pid }))
   const other = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)'], { stdio: 'ignore' })
   const claude = fakeClaude()

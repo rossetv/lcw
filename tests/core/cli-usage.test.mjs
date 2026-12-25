@@ -24,16 +24,21 @@ const sessionJson = (home, id = 's1') => readJson(`${home}/sessions/${id}.json`)
 const usageAt = (home, p, resetsAt = null) => fs.writeFileSync(`${home}/usage.json`, JSON.stringify({ at: 1, sevenDay: { percentUsed: p, resetsAt }, source: 'statusline' }))
 const gateAt = (t, resetsAt) => fs.writeFileSync(`${t.dir}/gate`, JSON.stringify({ reason: 'mark', markPercent: 75, usedPercent: 80, resetsAt, at: 1 }))
 
+// finishing needs a Build in Ship, which these tests are not about
+const inShip = (dir) => fs.writeFileSync(`${dir}/state.json`, JSON.stringify({ ...JSON.parse(fs.readFileSync(`${dir}/state.json`, 'utf8')), stage: 'Ship' }))
+
 test('finish copies totals.json and works out the share of the week', async () => {
   const u = await begin('two')
   await u.cli('set', 'weekAtStart=10')
   fs.writeFileSync(`${u.dir}/totals.json`, JSON.stringify({ agents: 31, tokens: 6200000 }))
   usageAt(u.home, 25)
+  inShip(u.dir)
   await u.cli('finish')
   assert.deepEqual(u.state().totals, { agents: 31, tokens: 6200000, sharePercent: 15 })
   const w = await begin('three')
   usageAt(w.home, 5)
   await w.cli('set', 'weekAtStart=40')
+  inShip(w.dir)
   await w.cli('finish')
   assert.deepEqual(w.state().totals, { agents: 0, tokens: 0, sharePercent: 0 })
 })
@@ -43,7 +48,7 @@ test('the share of the week carries over a weekly reset', async () => {
   const week1 = '2099-01-08T00:00:00.000Z', week2 = '2099-01-15T00:00:00.000Z'
   usageAt(t.home, 40, week1)
   await t.cli('set', 'weekAtStart=40', 'weekResetsAt="' + week1 + '"', 'weekUsed=40')
-  await t.cli('stage', 'Build')
+  await t.cli('stage', 'Spec')
   usageAt(t.home, 70, week1)
   await t.cli('pause', 'mark')
   assert.equal(t.state().weekUsed, 70)
@@ -52,6 +57,7 @@ test('the share of the week carries over a weekly reset', async () => {
   const s = t.state()
   assert.deepEqual([s.shareBefore, s.weekAtStart, s.weekResetsAt, s.weekUsed], [30, 0, week2, 12])
   usageAt(t.home, 20, week2)
+  inShip(t.dir)
   await t.cli('finish')
   assert.equal(t.state().totals.sharePercent, 50)
 })
