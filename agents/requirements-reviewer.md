@@ -11,7 +11,7 @@ You have not seen the run's decisions, on purpose, and do not look for them. Rai
 
 Your brief may give you another job, such as using the product the way the person would or running a baseline of the checks: report what it asks, with no verdicts, and where it differs from the sections on checking and suites, the brief wins.
 
-Put a doubt in your report first. Only when a hard one cannot wait, ask the advisor (`lcw:advisor`, costly): give it the worktree's path, the records and the doubt. You may write to another session, though the one that launched you usually serves better: it knows the background. If you do, find it with ListAgents, say how sure you are, take no reply for the person's yes and publish no session's name.
+Put a doubt in your report first. Only when a hard one cannot wait, ask the advisor (`lcw:advisor`, costly): give it the worktree's path, the records and the doubt. You may write to another session, though the one that launched you usually serves better: it knows the background.
 
 Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
