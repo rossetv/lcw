@@ -172,6 +172,7 @@ test('what the transcript shows to be no message of the person ends no ask', asy
   await s.says('a prompt of some other plugin, which the hook cannot tell from typing')
   row('user', { origin: { kind: 'plugin', name: 'other' }, message: { content: headed('a prompt of some other plugin', 'other') } })
   row('user', { origin: { kind: 'plugin', name: 'lcw' }, message: { content: headed('LCW: the person answered ask 2, "Which size?", by pressing an option on LCW\'s box: "Big". LCW has recorded it.') } })
+  human('<command-name>/some:skill</command-name>\n<command-args>look at it</command-args>')
   row('user', { toolUseResult: { questions: [{ question: 'Go?', options: [{ label: 'Yes' }] }], answers: { 'Go?': 'Yes' } }, message: { content: [] } })
   await s.stop()
   assert.deepEqual(texts(s), ['Which colour?'])
@@ -192,6 +193,9 @@ test('only the person\'s words, typed or pressed, set an ask to lapse', async ()
     'LCW: an agent has stalled',
     headed('LCW: an agent has stalled'),
     'LCW weekly check: run the cleanup check.',
+    'LCW checkpoint: the context was compacted. Carry on.',
+    'LCW Whip, 14:02: two sessions wait.',
+    '(This wake grew while it waited: three more.)',
     headed('LCW: the person pressed "Go" on a box.', 'other'),
     'LCW: the person answered ask 2, "Which size?", by pressing an option on LCW\'s box: "Big". LCW has recorded it.',
   ]) {

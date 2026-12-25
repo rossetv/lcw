@@ -45,8 +45,8 @@ export function markDue(asks, transcript) {
   return asks.map((a) => ({ ...a, due: Date.now(), from }))
 }
 
-// a press that answered an ask closed that one alone, and a dialog's answer is no message
-const wrote = (said) => said.box !== 'ask' && said.offered === undefined
+// a press that answered an ask closed that one alone, and neither a dialog's answer nor a slash command is a message
+const wrote = (said) => said.box !== 'ask' && said.offered === undefined && !/^\/[\w:-]+(?:\s|$)/.test(said.text)
 
 /**
  * The asks left when a turn ends: one the person wrote past, neither kept nor asked anew, is answered. The transcript

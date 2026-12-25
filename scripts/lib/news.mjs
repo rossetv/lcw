@@ -30,7 +30,7 @@ const TEAMS_MOST = 600
 const WHEN_DONE = 'When the work is done, write what was finished: the person decides from it which tabs to close.'
 // What reaches a session as a prompt and was not typed there. Claude Code writes the line that says who sent it only in
 // the transcript, so a hook gets the bare text.
-const SENT = /^\s*(?:(?:Another Claude session|The \S+ plugin) sent a message:|<cross-session-message\b|LCW: |LCW weekly check\b)/
+const SENT = /^\s*(?:(?:Another Claude session|The \S+ plugin) sent a message:|<cross-session-message\b|LCW(?::| checkpoint:| Whip,| weekly check\b)|\(This wake grew )/
 const COLLEAGUE = /^\s*(?:Another Claude session sent a message:\s*)?<cross-session-message\b/
 const LOCK_MS = 1000
 // tests set it, so that a loaded machine does not decide what they see
