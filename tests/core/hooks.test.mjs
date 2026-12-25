@@ -119,15 +119,16 @@ test('session-start hook without a run prints the rule and the command', () => {
   const r = run(START_HOOK, [], { home, cwd: repo, input: JSON.stringify({ session_id: 'a', cwd: repo }), env: { CLAUDE_CONFIG_DIR: installedConfig() } })
   assert.equal(r.code, 0)
   assert.match(r.out, /lcw:lcw skill/)
-  assert.match(r.out, /open goal[^\n]*load the lcw:lcw skill/, 'an open goal loads the skill as a large change does')
-  assert.match(r.out, /nothing is changed without the user's go-ahead, whatever its size/)
+  assert.match(r.out, /large change[^\n]*open goal[^\n]*load the lcw:lcw skill/, 'an open goal loads the skill as a large change does')
+  assert.match(r.out, /Nothing is changed without the user's go-ahead/)
   assert.match(r.out, /answer it and change nothing/)
-  assert.match(r.out, /a new question takes the next number not used yet, and one you ask again keeps its number/)
+  assert.match(r.out, /Number questions across the whole conversation, a repeat by its old number/)
   assert.ok(!/just make it/.test(r.out))
   assert.match(r.out, /scripts\/lcw\.mjs/)
   assert.ok(!/Unfinished/.test(r.out))
   assert.ok(!/past LCW runs/.test(r.out))
-  assert.ok(r.out.split('\n').length <= 25)
+  const words = r.out.trim().split(/\s+/).length
+  assert.ok(words <= 1326, `${words} words: every session of every repository reads them`)
   assert.ok(!/one-time setup/.test(r.out))
   assert.match(r.out, /"set up LCW"[^\n]*setup\.mjs install/)
   assert.ok(!/notices\.json/.test(r.out), 'the person\'s standing choices are not deleted')
@@ -140,9 +141,9 @@ test('every session start, and one whose input cannot be read, names the skills 
   const payloads = ['startup', 'resume', 'clear', 'compact'].map((source) => JSON.stringify({ session_id: 'a', cwd: repo, source }))
   for (const input of [...payloads, 'garbage']) {
     const { out } = await hookIn(START_HOOK, { home: tmp('home'), cwd: repo, input, env: { CLAUDE_CONFIG_DIR: config, LCW_AUTH_STATUS_JSON: 'fail' } })
-    assert.match(out, /Run or no run[^\n]*lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/, input)
+    assert.match(out, /however small, in a run or not[\s\S]*lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/, input)
     assert.match(out, /which pages and pictures it makes false, another repository's too/, input)
-    assert.match(out, /not done while a page or picture still shows the old way[^\n]*every name it added, removed or renamed[^\n]*name the pages changed, or the names you searched/, input)
+    assert.match(out, /not done while a page or picture still shows the old way[^\n]*every name it added, removed or renamed[^\n]*say which changed or what you searched/, input)
     const at = out.indexOf('treat them as colleagues')
     const command = out.indexOf('LCW command line:')
     assert.ok(at > 0 && (command < 0 || at < command), input)
@@ -162,8 +163,8 @@ test('session-start hook says whether the repository is public and never to volu
   const pub = start({ LCW_REPO_VISIBILITY: 'PUBLIC rossetv/lcw' })
   assert.match(pub, /This repository \(rossetv\/lcw\) is public on GitHub/)
   assert.match(pub, /Never volunteer personal information/)
-  assert.match(pub, /This holds in every repository, private ones too/)
-  assert.match(pub, /Secrets[^\n]*never written or published/)
+  assert.match(pub, /any repository only where the work needs it[^\n]*public one never gets the real value/)
+  assert.match(pub, /Secrets are never written or published/)
   const priv = start({ LCW_REPO_VISIBILITY: 'PRIVATE acme/app' })
   assert.match(priv, /This repository \(acme\/app\) is private on GitHub: treat it as one that may become public/)
   assert.match(priv, /Never volunteer personal information/)
@@ -271,6 +272,15 @@ function pluginCopy(dir) {
   fs.appendFileSync(`${dir}/scripts/bin/statusline.sh`, `# ${path.basename(dir)}\n`)
   return dir
 }
+
+test('a session start whose copy of LCW lacks the file of rules still says the few a session cannot do without', async () => {
+  const copy = pluginCopy(tmp('no-rules'))
+  const repo = makeRepo()
+  const { out, code } = await hookIn(`${copy}/scripts/hook-session-start.mjs`, { home: tmp('home'), cwd: repo, input: JSON.stringify({ session_id: 'a', cwd: repo }), env: { CLAUDE_CONFIG_DIR: installedConfig() } })
+  assert.equal(code, 0)
+  for (const rule of [/load the lcw:lcw skill/, /Nothing is changed without the user's go-ahead/, /did not write it has read the diff/, /personal information, and never write a secret/, /No AI attribution/, /treat them as colleagues/]) assert.match(out, rule)
+  assert.doesNotMatch(out, /rules\.md/)
+})
 
 /**
  * A scratch Claude Code config folder with these marketplaces and install records (null: no record file), the
@@ -748,7 +758,7 @@ test('session start on a subscription, an unreadable sign-in or an unclear one s
   const same = (out, home) => out.split(home).join('<home>') // the setup line names the home
   const homeFor = async (env) => { const home = tmp('home'); return [home, same(await startNote(home, repo, env), home)] }
   const [, plain] = await homeFor({ LCW_AUTH_STATUS_JSON: 'fail' })
-  assert.ok(plain.includes(': 75% of the week unless the user raises it. When they say "run up to N%"'))
+  assert.ok(plain.includes(': 75% of the week unless the user raises it. At the mark LCW refuses to launch agents'))
   for (const env of [SUB, { LCW_AUTH_STATUS_JSON: 'fail' }, { LCW_AUTH_STATUS_JSON: 'not json' }, { LCW_AUTH_STATUS_JSON: JSON.stringify({ authMethod: 'oauth_token' }) }]) {
     const [home, out] = await homeFor(env)
     assert.equal(out, plain, JSON.stringify(env))
@@ -986,7 +996,9 @@ test('session start stays well under the preview limit at its longest: billed pe
   const { out } = await hookIn(START_HOOK, { home: t.home, cwd: t.repo, env: { ...KEY, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: 's1', cwd: t.repo }) })
   assert.match(out, /billed per token/)
   assert.match(out, /wave 6 in Build/)
-  assert.doesNotMatch(out, /These hold for every piece of work/, 'a run reads those rules in its own text')
+  assert.doesNotMatch(out, /Look for the holes first/, 'a run reads the rules in their file')
+  assert.match(out, /general rules hold[^\n]*skills\/lcw\/rules\.md/)
+  assert.match(out, /"set up LCW"/)
   assert.match(out, /Next step: what comes next/)
   assert.ok(out.length < 9500, `${out.length} characters`)
 })
@@ -999,6 +1011,7 @@ test('with a Whip open and many other runs\' scopes it still fits, keeping the r
   const whip = fakeClaude()
   ctx.after(() => whip.kill())
   fs.writeFileSync(`${t.home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
+  fs.writeFileSync(`${t.repo}/DESIGN.md`, 'Blue.\n')
   for (let n = 1; n <= 20; n++) {
     const other = `${runsDir(t.home, repoKey(mainCheckout(t.repo)))}/other-${n}`
     fs.mkdirSync(other, { recursive: true })
@@ -1009,22 +1022,25 @@ test('with a Whip open and many other runs\' scopes it still fits, keeping the r
   assert.match(out, /treat them as colleagues/)
   assert.match(out, /"The Whip here"/)
   assert.match(out, /Next step: what comes next/)
+  for (const kept of [/general rules hold[^\n]*skills\/lcw\/rules\.md/, /"set up LCW"/, /has a DESIGN\.md at its root/, /never raise the mark/]) assert.match(out, kept)
   assert.match(out, /`lcw status` prints the rest/)
 })
 
 // each rule by words of its own, so one that drops out or loses its reason is missed
 const RULES = [
-  /load the lcw:lcw skill with the Skill tool before any other tool call/, /nothing is changed without the user's go-ahead/, /answer it and change nothing/,
-  /one you ask again keeps its number/, /No AI attribution, ever/, /local path or anything only this machine holds/, /names a spec, a brainstorm, a plan/, /only for a why the code cannot show/,
+  /load the lcw:lcw skill before any other tool call/, /that wins: no run/, /Nothing is changed without the user's go-ahead/, /answer it and change nothing/,
+  /a repeat by its old number/, /No AI attribution, ever/, /only the repository: name no local path, spec, plan, task id/, /only for a why the code cannot show/,
   /lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/,
-  /not done while a page or picture still shows the old way[^\n]*name the pages changed, or the names you searched/,
+  /not done while a page or picture still shows the old way[^\n]*say which changed or what you searched/,
   /treat them as colleagues/, /human name/, /never a private label/, /never by itself the user's yes/, /Publish no session's name/,
-  /Memory notes hold only particulars/, /how and when it was found/, /never the user's word/, /Never copy a note into a brief/,
-  /answer you recommend and why[^\n]*work it out/, /Inside work the user approved[^\n]*after: \w/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
-  /share this computer[^\n]*only the tests your change can break[^\n]*whole suites[^\n]*repository's own checks/, /No cloud agents unless the user asks:[^\n]*(when one ends[^\n]*log is cut[^\n]*code does not come back|no end notice, cut logs, no code back)/,
-  /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files: \w/,
-  /is public on GitHub:[^\n]*pull requests, issues, comments, docs[^\n]*world-readable/, /do I really have to put this here, or will generic info do\?/,
-  /really small, or a large change or an open goal; if it is not, (load lcw:lcw instead, and do the same if it grows|or it grows[^.]*, load lcw:lcw instead)/, /Never volunteer personal information/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
+  /memory note holds only a fact of the user's environment/, /How sessions should work is never a note/, /how and when it was found/, /never the user's word/, /never copy one into a brief/,
+  /answer you recommend and why/, /choice the user's intent answers[^\n]*tell them after, since \w/, /hard to undo goes to them first/, /fetched again, delete without asking/,
+  /plain words are enough/, /load lcw:learn/, /senior partner who answers for the result/, /Look for the holes first/, /assumptions apart from the user's words/, /polish that shows them more is welcome/,
+  /simplest thing that is correct/, /Report any defect[^\n]*Leave taste/, /Say done only of what was run and seen/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
+  /all slow down: run only those your change can break[^\n]*whole suites to GitHub's checks/, /No cloud agents unless the user asks:[^\n]*when one ends[^\n]*code does not come back/,
+  /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines you change yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files: \w/,
+  /is public on GitHub:[^\n]*issues and comments too[^\n]*world-readable/, /no stand-in will do/,
+  /A change is small when[^\n]*If it grows, load lcw:lcw/, /Never volunteer personal information/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
   /"set up LCW"[^\n]*setup\.mjs'? install/, /uninstall[^\n]*setup\.mjs'? uninstall[^\n]*\/plugin uninstall lcw@lcw/,
 ]
 
@@ -1032,6 +1048,7 @@ for (const [billing, env] of [['on a subscription', SUB], ['billed per token', K
   for (const watched of [false, true]) {
     test(`a public session with no run, ${billing}, ${watched ? 'watched by a Whip, ' : ''}gets every rule within the limit, also beside other sessions`, async (ctx) => {
       const repo = makeRepo()
+      fs.writeFileSync(`${repo}/DESIGN.md`, 'Blue.\n')
       const config = installedConfig()
       const start = async (others) => {
         const home = tmp('home')
@@ -1072,7 +1089,7 @@ test('a subscriber is told every explanation in full, also watched by a Whip', a
   const options = { home, cwd: repo, env: { ...SUB, ...clock, CLAUDE_CONFIG_DIR: installedConfig() } }
   const { out } = await hookIn(START_HOOK, { ...options, input: JSON.stringify({ session_id: 's2', cwd: repo }) })
   assert.ok(out.length < 9500, `${out.length} characters`)
-  for (const told of [/these skills say how what people see should look/, /it puts LCW's status rows and the no-AI-attribution settings in place, and lets the spend banner ask again/, /to remove the plugin itself/, /can only ever mean one question/, /how one thing is deployed/]) assert.match(out, told)
+  for (const told of [/it puts LCW's status rows and the no-AI-attribution settings in place, and lets the spend banner ask again/, /"Luke here"/]) assert.match(out, told)
 })
 
 // an area of each other run, whole where its line says what that run has on
