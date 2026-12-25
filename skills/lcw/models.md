@@ -12,9 +12,10 @@ This table is guidance, not a rule.
 |---|---|---|
 | Brainstorm and its diagrams, settling what the spec's and the plan's writers and reviewers report, top orchestrator (which leaves code to agents), final judgment against the intent, the pull request's text | the human's own session (Fable recommended) | the human's (high recommended) |
 | Spec writer (`lcw:spec-writer`), planner (`lcw:planner`) | Opus | high |
-| Worker: any task whose approach is settled, screens already designed, risky code, review fixes and documents included | Sonnet | medium |
+| Worker (`lcw:worker`): any task whose approach is settled, risky code, review fixes and documents included | Sonnet | medium |
+| A screen from a design handed over (`lcw:ui-worker`) | Sonnet | medium |
 | Worker on a task that is still open after a better brief | Opus | medium |
-| The design agents (`lcw:designer`, `lcw:design-polisher`, `lcw:blind-designer`), and the worker that draws pictures | Opus | medium |
+| The design agents (`lcw:designer`, `lcw:design-polisher`, `lcw:blind-designer`), and pictures for a document or a pull request (`lcw:visuals-worker`) | Opus | medium |
 | Review against the spec | Sonnet | high |
 | Review against the spec, for a group whose requirements are rules about who may do or see what | Opus | high |
 | The milestone check | Sonnet | high |
@@ -28,7 +29,7 @@ This table is guidance, not a rule.
 | Extra orchestrators | Opus | medium |
 | Advisor, when designing a foundation later work will stand on (an app's design, a skeleton, a schema or contract, security, risky work), when stuck or failing repeatedly, or when the human sounds angry or frustrated | Fable | high |
 
-- **Opus on a worker says why.** Put a line in its brief, `Why Opus: <what is still open>`, and the same few words beside the task in plan.md. "It is complex" is no reason; what nobody has settled yet is. Without the line the launch still goes ahead, and a note asks you for it.
+- **Opus on a worker says why**, a `lcw:ui-worker` too; a `lcw:visuals-worker` is on Opus by its own file and needs no reason. Put a line in its brief, `Why Opus: <what is still open>`, and the same few words beside the task in plan.md. "It is complex" is no reason; what nobody has settled yet is. Without the line the launch still goes ahead, and a note asks you for it.
 - **One Opus pass over risky code, not two.** Review against the spec checks given requirements one by one, the well-scoped work Sonnet does well. The milestone check is the open-ended hunt for what goes wrong, where Opus earns its cost, and it reads the same code, a milestone at a time. Only the spec reviewer knows who was meant to be allowed what, so a group of such rules keeps Opus.
 - **Fable never implements.** It advises, as the advisor (`lcw:advisor`).
 - **A task that failed twice** goes to a fresh Opus agent at medium effort with what was learned, to find the cause and finish it. If that fails, Opus at high effort, with a fresh diagnosis (escalate to the advisor too, with the two failures and the attempt's approach). If that fails as well, park it with what was learned. It is never simply retried.
