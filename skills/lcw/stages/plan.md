@@ -6,7 +6,7 @@ You decide HOW. Do not ask the human: they care that what they asked for gets bu
 
 ## Who writes it
 
-In a Build, an agent with fresh eyes writes plan.md and you own it. Launch the planner once you have checked the spec, beside the blind reviewer (stages/spec.md), with the paths of the run folder, the repository and this file, what the other open runs here have taken (`lcw` lists them), and whether GitHub's checks count (below); nothing of what you would plan. It reads the spec, the brainstorm and the code itself, and reports what it decided and what needs an answer.
+In a Build, an agent with fresh eyes writes plan.md and you own it. Launch the planner once you have checked the spec, beside the blind reviewer (stages/spec.md), with the paths of the run folder, the repository and this file, what the other open runs here have taken (`lcw scope` lists them), and whether GitHub's checks count (below); nothing of what you would plan. It reads the spec, the brainstorm and the code itself, and reports what it decided and what needs an answer.
 
 For a plan of a few tasks you may write it yourself, from map.md in the run folder, which the probes launched during Spec filled. The map covers the code the change touches, how it is built and tested, where the seams are, how the repository writes its commits, and which checks it asks for before a pull request (lint, type checks, formatting, or a list in a contributing guide, CLAUDE.md or a gates file). For each test suite it gives the command that runs a part of it (by file, name or pattern) and, where a past CI run, an earlier run's ledger or the repository says, how long the whole takes; no probe runs a long suite to time it. It also names the git hooks that run checks, and what they run.
 
