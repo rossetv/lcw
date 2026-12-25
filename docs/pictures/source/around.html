@@ -1,0 +1,120 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('What sits around your session', 'LCW adds three parts to Claude Code, and touches three places.')
+  cornerMascot()
+
+  // Three columns above, and the three places below on their own three.
+  const LEFT = 24, SIDE = 226, WIN = 292, WIDE = 298, EAST = 628, RIGHT = 806, TOP = 92
+  const inner = WIN + 14, room = WIDE - 28
+
+  // The session's window: each part of it stands beside what draws it.
+  const window_ = [WIN, TOP, WIDE, 364]
+  terminalWindow(window_, 'Your session in Claude Code')
+  const claude = [inner, TOP + 40, room, 52], ask = [inner, TOP + 108, room, 44], card = [inner, TOP + 168, room, 48]
+  const prompt = [inner, TOP + 232, room, 40], rows = [inner, TOP + 288, room, 64]
+  const words = (x, y, head, text) => { note(x, y, head, { font: 'bold', color: 'ink' }); note(x, y + 16.5, text) }
+
+  box(claude, 'tint-orange')
+  tile(claude[0] + 12, claude[1] + 13, 26, 'claude', 'orange')
+  words(claude[0] + 50, claude[1] + 22.5, 'Claude', 'leads the run, launches agents')
+
+  box(ask, 'tint-pink')
+  words(ask[0] + 14, ask[1] + 18.5, 'The box', 'what needs you, with buttons')
+  box(card, 'card')
+  words(card[0] + 14, card[1] + 19.5, 'The card', 'the run: stages, tasks, agents')
+  // Its tasks: the last of the done ones is filled as it is recorded.
+  const task = (i, color) => rect(card[0] + 76 + i * 13, card[1] + 11, 10, 7, 'bar', color)
+  for (let i = 0; i < 14; i++) task(i, i < 8 ? 'solid-green' : 'tint-grey')
+
+  box(prompt, 'card')
+  note(prompt[0] + 14, prompt[1] + 24.5, '›', { font: 'code', color: 'blue' })
+  note(prompt[0] + 28, prompt[1] + 24.2, 'Let customers pick a delivery time', { font: 'text', color: 'ink' })
+
+  box(rows, 'card')
+  mascot(rows[0] + 12, rows[1] + 17, 34)
+  words(rows[0] + 58, rows[1] + 20, 'The two rows', 'model, context, your week')
+  const week = [rows[0] + 58, rows[1] + 46, room - 72, 7], at = week[0] + week[2] * 0.75
+  rect(...week, 'bar', 'tint-grey')
+  rect(week[0], week[1], week[2] * 0.41, 7, 'bar', 'solid-yellow')
+  put(`<path d="M${at} ${week[1] - 3}v13" class="line s-ink"/>`)
+
+  // What stands on the left, and where it reaches into the window.
+  const hooks = [LEFT, TOP, SIDE, 96], mod = [LEFT, TOP + 110, SIDE, 92], you = [LEFT, TOP + 216, SIDE, 64], status = [LEFT, TOP + 294, SIDE, 70]
+  node(hooks, { icon: 'switches', color: 'teal', title: 'The hooks', text: 'tell Claude about its run; hold new agents at your usage mark' })
+  node(mod, { icon: 'blocks', color: 'teal', title: 'The mod', text: 'draws the box and the card above your prompt' })
+  node(you, { icon: 'person', color: 'blue', title: 'You', text: 'say what you want, and press the buttons', tint: true })
+  node(status, { icon: 'gauge', color: 'teal', title: 'The status line', text: 'draws the two rows under your prompt' })
+  const into = ([, y, , h]) => { const path = [[LEFT + SIDE, y + h / 2], [inner, y + h / 2]]; arrow(path); return path }
+  const [tell, , drawCard, say, drawRows] = [claude, ask, card, prompt, rows].map(into)
+
+  // On the right, the other sessions.
+  const others = [EAST, TOP, RIGHT - EAST, 164]
+  panel(others, 'Your other sessions')
+  const session = (y, name) => { tile(EAST + 14, y, 26, 'terminal', 'grey'); note(EAST + 50, y + 17.5, name, { font: 'bold', color: 'ink' }) }
+  session(TOP + 24, 'Bakery: Otto')
+  session(TOP + 58, 'Courier: Maeve')
+  note(EAST + 14, TOP + 110, 'They send each other messages and share out work.', { width: RIGHT - EAST - 20 })
+  arrow([[WIN + WIDE, claude[1] + 26], [EAST, claude[1] + 26]], { both: true })
+  const whip = [EAST, TOP + 216, RIGHT - EAST, 148]
+  box(whip, 'card dash')
+  tile(EAST + 14, whip[1] + 18, 26, 'eye', 'pink')
+  note(EAST + 50, whip[1] + 35.5, 'The Whip', { font: 'bold', color: 'ink' })
+  note(EAST + 14, whip[1] + 68, 'Only if you start it with /whip: a session that watches the others and nudges them.', { width: RIGHT - EAST - 20 })
+  arrow([[EAST + 89, whip[1]], [EAST + 89, others[1] + others[3]]], { dash: true, label: 'nudges' })
+  arrow([[EAST, rows[1] + 32], [WIN + WIDE, rows[1] + 32]], { dash: true })
+
+  // The three places.
+  const UNDER = TOP + 364, PLACES = UNDER + 70, W = 246, X = [24, 292, 560], TALL = 196
+  const repo = [X[0], PLACES, W, TALL], home = [X[1], PLACES, W, TALL], settings = [X[2], PLACES, W, TALL]
+  panel(repo, 'Your repository', { color: 'blue', tint: 'blue' })
+  panel(home, '~/.lcw', { color: 'yellow', tint: 'yellow' })
+  panel(settings, 'Claude Code’s settings', { color: 'orange', tint: 'orange' })
+  const TURN = UNDER + 38
+  const work = [[WIN + 24, UNDER], [WIN + 24, TURN], [X[0] + 200, TURN], [X[0] + 200, PLACES]]
+  arrow(work)
+  note(X[0] + 188, TURN + 4, 'the work, and only that', { anchor: 'end' })
+  const keep = [[X[1] + 123, UNDER], [X[1] + 123, PLACES]]
+  arrow(keep, { both: true })
+  note(X[1] + 135, UNDER + 30, 'the records, which')
+  note(X[1] + 135, UNDER + 46.5, 'the card is drawn from')
+  const set = [[X[2] + 12, UNDER], [X[2] + 12, PLACES]]
+  arrow(set)
+  note(X[2] + 24, TURN + 4, 'a few, when it is set up')
+
+  const LINES = [0, 1, 2].map((i) => PLACES + 24 + i * 44)
+  const item = (x, y, name, color, head, text, font = 'bold') => { tile(x + 14, y, 28, name, color); note(x + 52, y + 11, head, { font, color: 'ink' }); note(x + 52, y + 27.5, text) }
+  item(X[0], LINES[0], 'folder', 'blue', 'A worktree of its own', 'in .claude/worktrees/')
+  item(X[0], LINES[1], 'merge', 'blue', 'A branch of its own', 'lcw/delivery-time')
+  item(X[0], LINES[2], 'send', 'blue', 'A draft pull request', 'for you to review')
+  item(X[1], LINES[0], 'list', 'yellow', 'Each run’s records', 'your words, the plan, the log')
+  item(X[1], LINES[1], 'chat', 'yellow', 'Teams', 'their sessions’ messages')
+  item(X[1], LINES[2], 'database', 'yellow', 'Backups', 'your settings, before a change')
+  const foot = (x, words) => { put(`<path d="M${x + 14} ${PLACES + 156}H${x + W - 14}" class="line hair"/>`); note(x + 14, PLACES + 177, words) }
+  foot(X[0], 'None of LCW’s records go in here.')
+  foot(X[1], 'It stays when you uninstall LCW.')
+  foot(X[2], 'Say “uninstall LCW” to undo them.')
+  ;[['attribution', 'no AI attribution'], ['statusLine', 'the two rows'], ['tui', 'buttons you can click'], ['env', 'higher agent limits'], ['permissions', 'may write in ~/.lcw']].forEach(([key, what], i) => {
+    note(X[2] + 14, PLACES + 36 + i * 25, key, { font: 'file', color: 'orange' })
+    note(X[2] + 104, PLACES + 36 + i * 25, what)
+  })
+
+  const quick = (time, ...parts) => parts.map((part) => (Array.isArray(part[0]) ? { path: part, time } : { box: part, time }))
+  story('You ask. The work and the records part ways.', 'blue', [
+    ...quick(0.2, you, say, prompt), { path: tell, color: 'teal', time: 0.2 }, { box: claude, color: 'orange', time: 0.35 },
+    { path: work, time: 0.45 }, { box: repo, time: 0.4 },
+    { path: keep, color: 'yellow', time: 0.3 }, { box: home, color: 'yellow', time: 0.45 },
+  ])
+  const back = [...keep].reverse()
+  enter(clock + 0.85, () => task(8, 'solid-green'))
+  story('What is recorded is drawn on your screen.', 'teal', [
+    { path: back, color: 'yellow', time: 0.3 }, ...quick(0.25, mod, drawCard), { box: card, time: 0.5 },
+    ...quick(0.25, status, drawRows), { box: rows, time: 0.5 },
+  ])
+  finish(PLACES + TALL + 24, 'What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold new agents at your usage mark, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets only the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back.')
+}
+</script></body>
