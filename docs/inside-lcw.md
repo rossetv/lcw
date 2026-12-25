@@ -24,8 +24,8 @@ It checks whether your session has drifted from what you said.
 
 <p align="center"><img src="pictures/fresh-eyes.svg" width="830" alt="You said the test orders are made up and to delete them, but the run made up a rule: keep a copy of each. About every two hours of work a script puts everything you said and the list of open work in one file, and a fresh reader who sees nothing else says that this makes no sense. The run then drops the rule, or shows why not with your own words or a fact it checked, or disagrees: a second fresh reader hears both sides, and if the point comes up again you settle it."></p>
 
-In a run, one starts about every two hours of work, and sooner if you complain about the time or the sense of it. There are at most twelve a day, and none when nothing is new. The work carries on meanwhile.
+One starts sooner if you complain about the time or the sense of the work. There are at most twelve a day in a run, and none when nothing is new. The work carries on meanwhile.
 
 The reader is a separate Claude (Opus) on your account, with no tools. It gets your own messages in this repository, including those to your other sessions, a list of the work, and what earlier readers said and were answered. Secrets LCW recognises are taken out first. What LCW keeps of this is in [LCW on your computer](your-computer.md#what-it-keeps).
 
-What is left for you to settle comes in a box above your prompt, or from [the Whip](the-whip.md) when one is watching.
+A point made twice that you have not settled appears in a box above your prompt. With [a Whip](the-whip.md) watching, the Whip calls you instead.
