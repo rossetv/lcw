@@ -20,9 +20,11 @@ The tab renames itself "The Whip". When it is woken it can clear its conversatio
 
 Sessions get its advice as messages. Each checks it, then acts or says why not. The Whip stops nobody, and never edits, merges or approves anything.
 
-It also looks for sessions going in circles, two on the same work, a strained computer, and private data on its way out. Add names, addresses and domains it must guard, one a line, to `~/.lcw/whip/private.txt`.
+Besides asking whether the work makes sense, the Whip looks for sessions going in circles, two on the same work, a strained computer, and private data on its way out ([what it guards, and how to add to it](your-computer.md#the-whip)).
 
 To be called on your phone, turn on Remote Control in its tab and allow push notifications in `/config`. At night the phone rings only for what cannot wait.
+
+Once a week the Whip removes, without asking, [memory notes](your-computer.md#the-whip) that are only rules on how sessions should work. It tells you which went. Ask, and it puts a note back for good.
 
 ## Talk to it
 
@@ -33,14 +35,10 @@ To be called on your phone, turn on Remote Control in its tab and allow push not
 | "Run up to 90%" | works on past its usual mark |
 | "Stop whipping" | stops, and tells you what happened |
 
-When you come back, it sums up what happened, what waits on you and what is filling your disk. It clears a place only when you say yes to that one.
+When you come back, it sums up what happened, what waits on you and what is filling your disk.
 
 ## What it uses
 
-LCW looks every minute without calling a model. To judge whether work makes sense, the Whip has a fresh reader on Opus: at most 12 readings a day for each session, and none when nothing is new.
+LCW looks every minute without calling a model. The fresh reader runs on Opus, at most 12 times a day for each session, and not when nothing is new.
 
 At its usage mark, 75% of your week unless you say otherwise ([dollars](billing.md) on an API key), it rests. LCW still calls you about what needs no judgment, such as a session that stopped on an error.
-
-## Your memory notes
-
-Once a week the Whip reads up to ten of the notes sessions keep in Claude Code's memory, and removes those that are only rules on how sessions should work: these belong in LCW or your own instructions. It is the one thing it removes without asking. It copies each first and tells you which went. Ask, and it puts a note back for good.
