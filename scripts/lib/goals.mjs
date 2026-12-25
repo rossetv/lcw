@@ -45,13 +45,14 @@ const oneLine = (text) => {
 /**
  * The goal in a file, its `chatter` every line; null when there is none that can be read. An older LCW trims `chatter`
  * to a day and 40 lines at any write and keeps its own `announcements`, but writes `log` back as it found it.
+ * Struck lines are kept under `struck`, which no older LCW reads, so that none gives them again, and each writes back.
  */
 function load(file) {
   const goal = readJson(file)
   if (![goal?.members, goal?.chatter].every(Array.isArray)) return null
-  const { log, ...rest } = goal
+  const { log, struck, ...rest } = goal
   // two different lines may hold one number, so a line is the same only where all of it is
-  const lines = new Map([log, goal.chatter, goal.announcements].flatMap((l) => l ?? []).map((l) => [JSON.stringify([l.n, l.at, l.by?.id, l.text]), l]))
+  const lines = new Map([log, goal.chatter, goal.announcements, struck].flatMap((l) => l ?? []).map((l) => [JSON.stringify([l.n, l.at, l.by?.id, l.text]), l]))
   return { ...rest, announcements: [], chatter: [...lines.values()].sort((a, b) => a.n - b.n || Date.parse(a.at) - Date.parse(b.at)) }
 }
 
@@ -69,8 +70,9 @@ const asText = (goal) => [
 
 function save(file, goal) {
   // an older LCW reads a goal only where `announcements` is an array, so one stays
-  const newest = goal.chatter.filter((l) => !l.struck).slice(-OLD_READERS_MOST)
-  writeJson(file, { ...goal, log: goal.chatter, chatter: newest })
+  const log = goal.chatter.filter((l) => !l.struck)
+  const struck = goal.chatter.filter((l) => l.struck)
+  writeJson(file, { ...goal, struck, log, chatter: log.slice(-OLD_READERS_MOST) })
   writeAtomic(textOf(file), asText(goal), 0o600)
 }
 

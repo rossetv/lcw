@@ -65,16 +65,17 @@ test('the text file is the record whole after every change, for its owner alone,
   assert.equal(fs.statSync(chatterFile('the-thing')).mode & 0o777, 0o600)
 })
 
-test('an older LCW keeps the mark of a struck line, and one that reads only the newest lines is not given it', () => {
+test('an older LCW is never given a struck line, and its write keeps the mark', () => {
   openGoal('g', ana, at)
   say('g', ana, 'wrong', later)
   say('g', ana, 'right', later)
   strike('g', 1, ana, later)
-  olderSays('g', bo, 'from the older one')
-  assert.deepEqual(JSON.parse(fs.readFileSync(fileOf('g'), 'utf8')).chatter.map((l) => l.text), ['right', 'from the older one'])
-  assert.deepEqual(the('g').chatter.map((l) => [l.text, !!l.struck]), [['wrong', true], ['right', false], ['from the older one', false]])
+  assert.deepEqual(releasedSays('g', bo, 'from the released one'), ['right'])
+  olderSays('g', bo, 'from the oldest one')
+  assert.deepEqual(JSON.parse(fs.readFileSync(fileOf('g'), 'utf8')).chatter.map((l) => l.text), ['right', 'from the released one', 'from the oldest one'])
+  assert.deepEqual(the('g').chatter.map((l) => [l.text, !!l.struck]), [['wrong', true], ['right', false], ['from the released one', false], ['from the oldest one', false]])
   say('g', ana, 'after', later)
-  assert.match(textFile('g'), /struck [^)]* by Ana\)\n    wrong\n[\s\S]*from the older one/)
+  assert.match(textFile('g'), /struck [^)]* by Ana\)\n    wrong\n[\s\S]*from the oldest one/)
 })
 
 test('one who takes over speaking says so in the chatter, once', () => {
@@ -180,6 +181,17 @@ const olderSays = (name, by, text, { announced = false, n } = {}) => {
   goal.chatter = goal.chatter.slice(-40)
   goal.announcements = goal.announcements.slice(-20)
   fs.writeFileSync(fileOf(name), JSON.stringify(goal))
+}
+
+// the released LCW merges `log` back into the chatter and knows no mark; a key it does not know it writes back
+const releasedSays = (name, by, text) => {
+  const { log, ...goal } = JSON.parse(fs.readFileSync(fileOf(name), 'utf8'))
+  const lines = new Map([log, goal.chatter, goal.announcements].flatMap((l) => l ?? []).map((l) => [JSON.stringify([l.n, l.at, l.by?.id, l.text]), l]))
+  const chatter = [...lines.values()].sort((a, b) => a.n - b.n || Date.parse(a.at) - Date.parse(b.at))
+  const read = texts(chatter)
+  chatter.push({ n: ++goal.last, at: new Date(NOON).toISOString(), by, text })
+  fs.writeFileSync(fileOf(name), JSON.stringify({ ...goal, announcements: [], log: chatter, chatter: chatter.slice(-40) }))
+  return read
 }
 
 test('a write by an older LCW loses no line of the log, and it reads the newest 40', () => {
