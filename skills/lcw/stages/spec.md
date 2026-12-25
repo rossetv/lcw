@@ -14,7 +14,7 @@ A shape that works: what this is and why; what matters most; numbered requiremen
 
 You alone were there, so this check is yours, and it is a comparison: a draft read through reads well, and what is missing from it does not show.
 
-1. **From the playback to the spec.** Take the approved playback point by point: each goal, non-goal, anti-goal, reading, and state of an approved example. Then the person's own words in brainstorm.md. Name for each the requirement or line that carries it. One with none is a hole.
+1. **From the playback to the spec.** Take the approved playback point by point: each goal, non-goal, anti-goal, reading, and state of an approved example. Then the person's own words in brainstorm.md. Name for each the requirement or line that carries it. One with none is a hole. Something they asked for that the playback lacked goes into the spec and brainstorm.md, and you tell them so in a line, without waiting for an answer: they approved a playback that did not say it.
 2. **From the spec back.** A requirement that rests on nothing they said or saw goes.
 3. **What the writer left open.** Settle each point from the conversation, which the writer did not have, and write the answer into brainstorm.md as well as the spec, since the record lacked it. Where they never settled it, keep the reading closest to their words, and record it: `lcw ledger "check: <the reading and why>"`.
 
@@ -33,7 +33,7 @@ Launch the blind-reviewer agent with the path of spec.md in its prompt and nothi
 
 Then judge, holding the whole brainstorm: does its explanation match what the human meant? The review passes when it does. Judge by the explanation, not by the doubts. A fresh reviewer always lists doubts, and treating them as the test becomes an endless nitpick loop. The doubts are advice: act only on one whose two readings would make a builder build different things, where the spec does not decide between them.
 
-If the explanation misses or misstates the intent, the spec said it badly: fix the spec there, and give the new spec to a new blind reviewer, never one that has read an earlier version. Record each round; `lcw set` replaces the whole list:
+If the explanation misses or misstates the intent, the spec said it badly: fix the spec there, and give the new spec to a new blind reviewer, never one that has read an earlier version. A line made plainer for a doubt, after a review that passed, needs no new one unless it changes what is built. Record each round; `lcw set` replaces the whole list:
 
 ```
 lcw set 'blindReview.done=[{"reviewer":1,"caught":"row cap fixed"}]' 'blindReview.now={"reviewer":2}'

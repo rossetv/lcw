@@ -84,7 +84,7 @@ If it is the wrong shape and you picked it, tell the human in one line which sha
 
 ## Ending the brainstorm
 
-Before the playback: mark in brainstorm.md which lines are the person's words and which are yours, so that a later you does not read yours as theirs. With other runs open in the repository, say what area this one takes (`lcw scope`, SKILL.md, "Colleagues: other sessions").
+Before the playback: mark in brainstorm.md which lines are the person's words and which are yours, so that a later you does not read yours as theirs. Then hold the record against everything they typed, which `lcw whip words <this session's id>` prints, also after a compaction: a wish that never reached brainstorm.md is one nobody after you can miss. With other runs open in the repository, say what area this one takes (`lcw scope`, SKILL.md, "Colleagues: other sessions").
 
 When nothing is open and no probe whose answer could change the intent is still running, play the whole intent back in one message. Wait for those probes first: a playback that goes out before the facts are in gets approved on a guess.
 
