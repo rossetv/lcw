@@ -3259,6 +3259,17 @@ const TAKES = {
   'wave start': 1, 'wave files': 1, 'wave take': 1, 'wave shipped': 1, 'wave round': 2, 'wave defer': 2, 'question add': 2, 'question pick': 3, 'question used': 2, 'outside check': 1,
 }
 
+// the commands for the sessions open on this computer: loaded only when typed, and none needs a run
+Object.assign(COMMAND_FLAGS, { line: ['files', 'waits'], goal: ['goal'] })
+Object.assign(SWITCHES, { sessions: ['json', 'pane', 'quick'], line: ['person', 'landing', 'clear'] })
+TAKES.sessions = 0
+for (const name of ['sessions', 'line', 'goal']) {
+  commands[name] = async () => {
+    const all = await import('./lib/sessions-commands.mjs')
+    out(await all[name]({ words: rest, flags, sessionId, cwd, now: now(), fail }))
+  }
+}
+
 /** The words this command line holds that nothing was done with. */
 function extraWords() {
   const [a, b] = rest

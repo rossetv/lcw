@@ -1,3 +1,4 @@
+import type { SessionGoal, SessionLine } from '../lib/sessions.mjs'
 export type Span = { t: string; c?: string; bg?: string; b?: boolean; id?: string; r?: boolean; href?: string; plain?: string }
 export type Row = Span[]
 export type CardAgent = {
@@ -79,3 +80,5 @@ export type Carry = { firstAt: number; kind: string; tries: number; dueAt: numbe
 export function carryFailed(carry: Carry | null | undefined, kind: string, now: number): Carry | null
 export function carryDue(carry: Carry | null | undefined, now: number, blocked: boolean): { carry: Carry | null | undefined; send: number }
 export function carryPrompt(kind: string, tries: number): string
+export type SessionsSeen = { me?: string; lines: SessionLine[]; goals: SessionGoal[] }
+export function sessionsLook(printed: string | null, last: SessionsSeen | null, whole: boolean): SessionsSeen | null

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { tmp } from './helpers.mjs'
 
 const { hooks } = JSON.parse(fs.readFileSync(fileURLToPath(new URL('../../hooks/hooks.json', import.meta.url)), 'utf8'))
-const command = hooks.PostToolUse[0].hooks[0].command
+const [command, editCommand] = hooks.PostToolUse.map((group) => group.hooks[0].command)
 
 // A plugin root whose hook-limit script records its stdin, and a home to run in.
 function setup() {
@@ -16,13 +16,13 @@ function setup() {
   fs.mkdirSync(path.join(root, 'scripts'), { recursive: true })
   const ran = path.join(dir, 'ran')
   fs.writeFileSync(path.join(root, 'scripts/hook-limit.mjs'),
-    `import fs from 'node:fs'\nfs.writeFileSync(${JSON.stringify(ran)}, fs.readFileSync(0, 'utf8'))\nprocess.stdout.write('stub-out')\n`)
+    `import fs from 'node:fs'\nfs.writeFileSync(${JSON.stringify(ran)}, fs.readFileSync(0, 'utf8'))\nprocess.stdout.write(process.env.STUB_OUT ?? 'stub-out')\n`)
   const home = path.join(dir, 'home')
   fs.mkdirSync(home)
   const env = { PATH: process.env.PATH, HOME: home, LCW_HOME: path.join(home, 'lcw'), CLAUDE_PLUGIN_ROOT: root }
   return { dir, home, env, ran, stubRan: () => (fs.existsSync(ran) ? fs.readFileSync(ran, 'utf8') : null) }
 }
-const sh = (env, input = '{"tool":"x"}') => spawnSync('/bin/sh', ['-c', command], { env, input, encoding: 'utf8' })
+const sh = (env, input = '{"tool":"x"}', cmd = command) => spawnSync('/bin/sh', ['-c', cmd], { env, input, encoding: 'utf8' })
 const silentSkip = (r) => { assert.equal(r.status, 0); assert.equal(r.stdout, ''); assert.equal(r.stderr, '') }
 
 for (const [name, prepare] of [
@@ -67,6 +67,91 @@ test('with LCW_HOME unset the gate looks in $HOME/.lcw', () => {
   fs.writeFileSync(path.join(t.home, '.lcw/after/s1'), '1')
   sh(env, 'fallback')
   assert.equal(t.stubRan(), 'fallback')
+})
+
+function marked(...files) {
+  const t = setup()
+  for (const file of files) {
+    fs.mkdirSync(path.dirname(path.join(t.env.LCW_HOME, file)), { recursive: true })
+    fs.writeFileSync(path.join(t.env.LCW_HOME, file), '1')
+  }
+  return { ...t, env: { ...t.env, CLAUDE_CODE_SESSION_ID: 'me' } }
+}
+const starts = (t, cmd) => { const r = sh(t.env, 'in', cmd); assert.equal(r.status, 0); assert.equal(r.stderr, ''); return t.stubRan() === 'in' }
+
+test('a session that has its id starts the check for its own markers only', () => {
+  assert.equal(starts(marked('after/other', 'tell/other', 'company/me'), command), false)
+  assert.equal(starts(marked('after/me'), command), true)
+  assert.equal(starts(marked('tell/me'), command), true)
+})
+
+test('after an edit the check starts only with company, and never beside the other gate', () => {
+  assert.equal(starts(marked('company/other'), editCommand), false)
+  assert.equal(starts(marked('company/me'), editCommand), true)
+  for (const up of ['after/me', 'tell/me']) assert.equal(starts(marked('company/me', up), editCommand), false, up)
+})
+
+test('without a session id, or on Windows, the gate after an edit starts nothing', () => {
+  const t = marked('company/me')
+  delete t.env.CLAUDE_CODE_SESSION_ID
+  assert.equal(starts(t, editCommand), false)
+  const w = marked('company/me')
+  w.env.OS = 'Windows_NT'
+  assert.equal(starts(w, editCommand), false)
+})
+
+const written = (file_path, content = 'x') => JSON.stringify({ hook_event_name: 'PostToolUse', tool_input: { file_path, content } })
+const told = (r) => {
+  assert.equal(r.status, 0)
+  assert.equal(r.stderr, '')
+  return JSON.parse(r.stdout).hookSpecificOutput.additionalContext
+}
+
+test('writing a memory note gets a word from the shell alone', () => {
+  const t = setup()
+  const out = told(sh(t.env, written(`${t.home}/.claude/projects/p/memory/a note.md`), editCommand))
+  assert.match(out, /you wrote a memory note/)
+  assert.match(out, /"How to apply"/)
+  const config = `${t.dir}/other config`
+  assert.match(told(sh({ ...t.env, CLAUDE_CONFIG_DIR: `${config}/` }, written(`${config}/projects/p/memory/a.md`), editCommand)), /memory note/)
+  assert.equal(t.stubRan(), null)
+})
+
+test('the word on a memory note takes back only what was just added, in every shell, and leaves older notes to the user', () => {
+  const t = setup()
+  const input = written(`${t.home}/.claude/projects/p/memory/a.md`)
+  const said = ['/bin/sh', '/bin/bash', '/bin/dash', '/bin/zsh'].filter((shell) => fs.existsSync(shell))
+    .map((shell) => told(spawnSync(shell, ['-c', editCommand], { env: t.env, input, encoding: 'utf8' })))
+  assert.equal(new Set(said).size, 1, said.join('\n'))
+  assert.match(said[0], /what you have just added is a rule about how sessions should work, take that out again and tell the user it belongs in LCW or/)
+  assert.match(said[0], /older note is the user's to strike, so leave it[^.]*weekly list/)
+  assert.doesNotMatch(said[0], /with its line in the index/)
+})
+
+test('an edit of anything but a note gets nothing, whatever its content says', () => {
+  const t = setup()
+  const memory = `${t.home}/.claude/projects/p/memory`
+  for (const input of [
+    written(`${memory}/MEMORY.md`),
+    written(`${memory}/a.txt`),
+    written(`${t.home}/repo/memory/a.md`),
+    written(`${t.home}/.claude/projects/p/a.md`),
+    written('/repo/src/a.js', `"file_path":"${memory}/a.md"`),
+    written('/repo/README.md', `see ${memory}/a.md`),
+  ]) silentSkip(sh(t.env, input, editCommand))
+  assert.equal(t.stubRan(), null)
+  silentSkip(sh({ ...t.env, OS: 'Windows_NT' }, written(`${memory}/a.md`), editCommand))
+})
+
+test('a note written in company gets one answer that holds both, and the check reads the same input', () => {
+  const t = marked('company/me')
+  const input = written(`${t.home}/.claude/projects/p/memory/a.md`, 'two\nlines \\ %s')
+  const news = JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: 'news "quoted" \\n' } })
+  const out = told(sh({ ...t.env, STUB_OUT: `${news}\n` }, input, editCommand))
+  assert.match(out, /memory note/)
+  assert.ok(out.endsWith('\nnews "quoted" \\n'), out)
+  assert.equal(t.stubRan(), input)
+  assert.match(told(sh({ ...t.env, STUB_OUT: '' }, input, editCommand)), /memory note/)
 })
 
 const pwsh = spawnSync('pwsh', ['-NoProfile', '-Command', 'exit 0']).error ? null : 'pwsh'

@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { sessionFile } from '../../lib/key.mjs'
+import { isClaude } from '../../lib/claude.mjs'
 
 export const home = () => process.env.LCW_HOME || `${process.env.HOME}/.lcw`
 
@@ -66,7 +67,7 @@ export const writeJson = (file, value) => writeAtomic(file, JSON.stringify(value
  * each session start would cost more with every run.
  */
 export function sweepTemp(lcwHome, now = Date.now()) {
-  for (const dir of [lcwHome, ...['bin', 'cache', 'sessions', 'spend', 'activity', 'places', 'told'].map((d) => `${lcwHome}/${d}`)]) {
+  for (const dir of [lcwHome, ...['bin', 'cache', 'sessions', 'spend', 'activity', 'places', 'told', 'news'].map((d) => `${lcwHome}/${d}`)]) {
     let names = []
     try { names = fs.readdirSync(dir) } catch { continue }
     for (const name of names) {
@@ -114,6 +115,42 @@ export function sweepAfter(lcwHome, isAlive) {
     } catch {}
   }
 }
+
+/**
+ * Removes what was kept to tell sessions of each other once theirs has ended: the two markers and the record of what
+ * it was told. One with no recorded process goes by its age, as above, and so does one whose pid may be another's by now.
+ */
+export function sweepNews(lcwHome) {
+  const now = Date.now()
+  const old = []
+  for (const [folder, ending, maxAgeMs] of [['tell', '', 600_000], ['company', '', 600_000], ['news', '.json', 86400_000]]) {
+    let names = []
+    try { names = fs.readdirSync(`${lcwHome}/${folder}`) } catch { continue }
+    for (const name of names) {
+      try {
+        if (!name.endsWith(ending) || name === 'lock') continue
+        const file = `${lcwHome}/${folder}/${name}`
+        const pid = readJson(sessionFile(lcwHome, name.slice(0, name.length - ending.length)))?.claudePid
+        const aged = now - fs.statSync(file).mtimeMs >= maxAgeMs
+        if (pid ? !signals(pid) : aged) fs.rmSync(file, { force: true })
+        else if (pid && aged) old.push({ pid, file })
+      } catch {}
+    }
+  }
+  if (!old.length) return
+  // one listing for all of them: a start must not run a command for each
+  let out
+  try {
+    out = execFileSync('ps', ['-ww', '-o', 'pid=,args=', '-p', [...new Set(old.map((o) => o.pid))].join(',')], { encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] })
+  } catch (e) {
+    if (e.status !== 1) return // unknown: they stay for a later start
+    out = String(e.stdout)
+  }
+  const claudes = new Set(out.split('\n').map((l) => /^\s*(\d+)\s+(.*)$/.exec(l)).filter((m) => m && isClaude(m[2])).map((m) => Number(m[1])))
+  for (const { pid, file } of old) if (!claudes.has(pid)) try { fs.rmSync(file, { force: true }) } catch {}
+}
+
+const signals = (pid) => { try { process.kill(pid, 0); return true } catch (e) { return e.code === 'EPERM' } }
 
 export function git(cwd, ...args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'pipe'] }).trim()

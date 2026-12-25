@@ -12,11 +12,18 @@
 | "stop the run" | It ends for good; its records stay |
 | "run up to 90%" | This session's usage mark moves from 75% of the week |
 | "why is this slow?" | Claude says where the time went and what you could cut |
+| `/sessions` | A list of your open sessions, beside the conversation; type it again to close it: [several sessions](several-sessions.md) |
 | `/whip` | This session watches your others: [the Whip](the-whip.md) |
 | "what would lcw tidy clear?" | Claude lists the large files finished runs left; say "clear them" to do it |
 | "how does LCW work?" | Claude teaches you, a step at a time |
 | "set up LCW" | The status rows come back |
 | "uninstall LCW" | Your settings go back; then run `/plugin uninstall lcw@lcw` |
+
+## What LCW brings up
+
+A session with no run is told when its conversation passes 200,000 tokens, and again each further 200,000: it should write down where the work stands and start fresh. Once a week, an idle session may list up to ten of your memory notes that read like rules, those marked as feedback first; say which to strike. One you keep comes back only if what reads as a rule in it changes, or, where nothing does, on any change.
+
+A session that writes a memory note is reminded to keep facts about your setup there, not rules on how sessions should work: tell those to LCW, or write them in your own instructions.
 
 ## If something is off
 
