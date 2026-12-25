@@ -504,6 +504,46 @@ const unmergedRefs = (repo) => once(`unmerged ${repo}`, () => new Map(git(repo, 
   '--format=%(refname)%00%(committerdate:unix)%00%(upstream:track)', 'refs/heads', 'refs/remotes', 'refs/stash']).split('\n').filter(Boolean)
   .map((l) => l.split('\0')).map(([ref, at, track]) => [ref, { at: at * 1000, track }])))
 
+/**
+ * The repository `dir` is in and the commit its main branch is at, the one `landedRefs` puts first: { repo, tip }, read
+ * from git's own files so that asking at every step starts no process. null where they do not say.
+ */
+export function mainAt(dir) {
+  const { repo } = placeOf(dir)
+  if (!repo) return null
+  const { common } = gitDirs(repo)
+  const packed = () => (readText(`${common}/packed-refs`) ?? '').split('\n')
+  const read = (ref) => {
+    const own = readText(`${common}/${ref}`)?.trim()
+    if (own?.startsWith('ref: ')) return read(own.slice('ref: '.length))
+    return own || packed().find((line) => line.endsWith(` ${ref}`))?.split(' ')[0]
+  }
+  for (const ref of ['remotes/origin/HEAD', 'remotes/origin/main', 'remotes/origin/master', 'heads/main', 'heads/master']) {
+    const tip = read(`refs/${ref}`)
+    if (tip) return { repo, tip }
+  }
+  return null
+}
+
+/**
+ * What the main branch gained from one commit to another, { commits, files }; nothing where git no longer has one of
+ * them, and it throws where git gives no answer by `until`.
+ */
+export function mainSince(repo, from, to, { until } = {}) {
+  return within(until, () => {
+    try {
+      const commits = Number(git(repo, ['rev-list', '--count', `${from}..${to}`]))
+      return { commits, files: git(repo, ['diff', '--name-only', '--no-renames', '-z', from, to]).split('\0').filter(Boolean) }
+    } catch (e) {
+      if (e.status === 128) return { commits: 0, files: [] } // a rewritten main, its old commit since pruned
+      throw e
+    }
+  })
+}
+
+/** The files that main's commit is still to reach in these places of work; throws where git does not say. */
+export const behindMain = (places, tip, { until } = {}) => within(until, () => places.flatMap((place) => filesBehind(place, tip)))
+
 /** Where work at `from` parted from the main branch; '' where they share nothing or nothing is committed. */
 const forkOf = (cwd, from, refs) => once(`fork ${cwd} ${from} ${refs}`, () => {
   try { return git(cwd, ['merge-base', from, ...refs]).trim() } catch { return '' }
@@ -581,7 +621,27 @@ const remotesOf = (repo) => once(`remotes ${repo}`, () => [...(readText(`${gitDi
 function addsNothing(repo, ref, refs) {
   const tip = mainTip(refs)
   if (!tip) return false
-  try { return git(repo, ['merge-tree', '--write-tree', tip, ref]).split('\n')[0] === git(repo, ['rev-parse', `${tip}^{tree}`]).trim() } catch { return false }
+  try { return mergesAway(repo, tip, ref) } catch { return false }
+}
+
+/** Whether merging `from` into `tip` gives the tree `tip` already has; throws where git gives no answer. */
+const mergesAway = (cwd, tip, from) => git(cwd, ['merge-tree', '--write-tree', tip, from]).split('\n')[0] === git(cwd, ['rev-parse', `${tip}^{tree}`]).trim()
+
+/**
+ * The files of a place of work, [folder, commit, files], that main's commit is still to reach: none where it is held
+ * there, and only the uncommitted ones where main already has all the place would merge, as after a squash or a
+ * rebase. Throws where git gives no answer in time.
+ */
+function filesBehind([dir, from, rels], tip) {
+  const fork = git(dir, ['merge-base', tip, from]).trim()
+  if (fork === tip) return []
+  let landed = false
+  try { landed = !!fork && mergesAway(dir, tip, from) } catch (e) {
+    if (e.status == null) throw e // any exit code is a git that cannot try the merge, so the place counts as behind
+  }
+  if (!landed) return rels
+  const dirty = from === 'HEAD' ? uncommitted(dir) : []
+  return rels.filter((rel) => dirty.includes(rel))
 }
 
 /** Whether a branch has commits of its own and all they hold has landed, which is how a merge by rebase leaves it. */
@@ -713,7 +773,7 @@ function heldTrees(s, repo = s.repo) {
   })
 }
 
-/** The files a session has changed and not landed, `left`, newest edits first; `only` asks of one file. */
+/** The files a session has changed and not landed, `left`, newest edits first, and `on`, the [folder, commit, files] they were found at; `only` asks of one file. */
 function filesOf(s, only) {
   const { repo, run } = s
   const bases = new Map((run ? [run.state, ...(run.state.sweep?.waves ?? [])] : []).map((w) => [w.worktree, w.base]))
@@ -723,8 +783,17 @@ function filesOf(s, only) {
   for (const { tree, all: its } of trees) all.push(...changedIn(tree, repo, only, bases.get(tree) ?? [...bases].find(([t]) => t && real(t) === real(tree))?.[1], its))
   const gone = branchFiles(s, new Set(whole.map((tree) => headOf(tree).branch)), only)
   all.push(...gone)
-  const left = [...new Set((repo ? unlanded(repo, all) : all).map((f) => f.rel))]
-  return { left, from: trees.length || gone.length ? 'git' : 'edits' }
+  const open = repo ? unlanded(repo, all) : all
+  const left = [...new Set(open.map((f) => f.rel))]
+  const places = new Map()
+  for (const f of open) {
+    const [dir, from] = f.ref ? [repo, f.ref] : [f.tree, 'HEAD']
+    const key = `${dir}\0${from}`
+    if (!places.has(key)) places.set(key, [dir, from, []])
+    places.get(key)[2].push(f.rel)
+  }
+  const on = [...places.values()]
+  return { left, on, from: trees.length || gone.length ? 'git' : 'edits' }
 }
 
 /**
@@ -1047,10 +1116,11 @@ function lineOf(s, context) {
   part(() => {
     if (!want.includes('files')) return
     readAgents(s, deadline)
-    const { left, from } = filesOf(s)
+    const { left, on, from } = filesOf(s)
     line.files = { list: left.slice(0, MOST_FILES), more: Math.max(0, left.length - MOST_FILES), from }
     // the uncut list, for comparing; not part of what is shown or handed on
     Object.defineProperty(line, 'changed', { value: left })
+    Object.defineProperty(line, 'on', { value: on })
   })
   let untold = true
   part(() => {

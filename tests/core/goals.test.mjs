@@ -4,6 +4,7 @@ import { fork } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { append } from '../../scripts/lib/message-log.mjs'
 import { chatterFile, endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
 
 process.env.TZ = 'Asia/Kolkata' // half an hour off, so that the minutes of the distance show
@@ -163,6 +164,59 @@ test('a name that points elsewhere stays inside the folder', () => {
   say('../x', ana, 'here', later)
   assert.deepEqual(fs.readdirSync(dir), ['goals'])
   assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')), ['x.chatter.txt', 'x.json'])
+})
+
+test('a title used again starts new files: the ended team keeps its direct messages and whatever else carries its name', () => {
+  const folder = path.join(dir, 'goals')
+  const files = () => fs.readdirSync(folder).filter((f) => f !== 'lock').sort()
+  openGoal('g', ana, at)
+  append('g', { at: NOON, from: 'Ana', to: 'Cy', text: 'the first team' })
+  fs.writeFileSync(path.join(folder, 'g.later-kind.txt'), 'a kind of file added one day')
+  // another team's files begin alike and stay where they are
+  openGoal('g two', ana, at)
+  append('g-two', { at: NOON, from: 'Ana', to: 'Cy', text: 'the other team' })
+
+  // no chatter line was written, and still nothing of the ended team is written over
+  const ended = { live: (id) => id === bo.id, now: NOON + 5 }
+  openGoal('g', bo, ended)
+  append('g', { at: NOON + 5, from: 'Bo', to: 'Di', text: 'the second team' })
+  const aside = `g.${NOON + 5}`
+  assert.deepEqual(files(), [`${aside}.chatter.txt`, `${aside}.later-kind.txt`, `${aside}.log`, `${aside}.messages.txt`, 'g-two.chatter.txt', 'g-two.json', 'g-two.messages.txt', 'g.chatter.txt', 'g.json', 'g.messages.txt'].sort())
+  const read = (f) => fs.readFileSync(path.join(folder, f), 'utf8')
+  assert.match(read(`${aside}.messages.txt`), /the first team/)
+  assert.doesNotMatch(read(`${aside}.messages.txt`), /the second team/)
+  assert.match(read('g.messages.txt'), /the second team/)
+  assert.doesNotMatch(read('g.messages.txt'), /the first team/)
+  assert.match(read('g-two.messages.txt'), /the other team/)
+
+  // the second team ends too, and the title is used a third time: each of the three has its own
+  openGoal('g', ana, { live: (id) => id === ana.id, now: NOON + 9 })
+  assert.match(read(`g.${NOON + 9}.messages.txt`), /the second team/)
+  assert.match(read(`${aside}.messages.txt`), /the first team/)
+  assert.ok(!fs.existsSync(path.join(folder, 'g.messages.txt')))
+})
+
+test('a title opened again by a team that wrote nothing leaves no empty copy behind', () => {
+  openGoal('g', ana, at)
+  say('g', ana, 'a real line', later)
+  for (const [who, now] of [[bo, NOON + 1], [ana, NOON + 2], [bo, NOON + 3]]) openGoal('g', who, { live: (id) => id === who.id, now })
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')).filter((f) => f !== 'lock').sort(), [`g.${NOON + 1}.chatter.txt`, `g.${NOON + 1}.log`, 'g.chatter.txt', 'g.json'])
+})
+
+test('an ended team that only wrote direct messages is kept past 14 days, and is found with its own file', () => {
+  const folder = path.join(dir, 'goals')
+  openGoal('only messages', bo, at)
+  append('only-messages', { at: NOON, from: 'Bo', to: 'Di', text: 'kept' })
+  openGoal('nothing', bo, at)
+  const old = new Date(NOON - 15 * 24 * HOUR)
+  for (const f of fs.readdirSync(folder)) fs.utimesSync(path.join(folder, f), old, old)
+  const none = { live: () => false, now: NOON }
+  openGoal('new', ana, { live: (id) => id === ana.id, now: NOON })
+  assert.equal(endedGoal('nothing', none), null, 'one with nothing is cleared as before')
+  const found = endedGoal('only messages', none)
+  assert.equal(found.asideAs, path.join(folder, `only-messages.${NOON}`))
+  assert.match(fs.readFileSync(`${found.asideAs}.messages.txt`, 'utf8'), /kept/)
+  assert.ok(!fs.existsSync(path.join(folder, 'only-messages.messages.txt')))
 })
 
 test('opening a goal clears ended ones with no line, and never a log or one with an open member', () => {

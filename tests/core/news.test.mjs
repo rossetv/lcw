@@ -358,18 +358,21 @@ test('a start sweeps the markers and records of sessions that have ended', async
   assert.deepEqual(left.filter((file) => fs.existsSync(file)), [])
 })
 
-/** git and ps on PATH that note each call with its folder; while `slow` names a folder, git there does not answer. */
+/** git and ps on PATH that note each call with its folder; while `slow` names a folder, git there does not answer, and
+ * while `fail` names a git command, that command fails. */
 function counted(m) {
   const bin = tmp('bin')
   const log = `${bin}/log`
   const real = (name) => execFileSync('/bin/sh', ['-c', `command -v ${name}`], { encoding: 'utf8' }).trim()
   for (const name of ['git', 'ps']) {
     const hang = name === 'git' ? `[ -e ${bin}/slow ] && [ "$PWD" = "$(cat ${bin}/slow)" ] && exec sleep 30\n` : ''
-    fs.writeFileSync(`${bin}/${name}`, `#!/bin/sh\necho "${name} $PWD $*" >> ${log}\n${hang}exec ${real(name)} "$@"\n`, { mode: 0o755 })
+    const broken = name === 'git' ? `[ -e ${bin}/fail ] && case "$*" in *"$(cat ${bin}/fail)"*) exit 128;; esac\n` : ''
+    fs.writeFileSync(`${bin}/${name}`, `#!/bin/sh\necho "${name} $PWD $*" >> ${log}\n${hang}${broken}exec ${real(name)} "$@"\n`, { mode: 0o755 })
   }
   m.env.PATH = `${bin}:${process.env.PATH}`
   return {
     slow: (folder) => (folder ? fs.writeFileSync(`${bin}/slow`, folder) : fs.rmSync(`${bin}/slow`)),
+    fail: (command) => (command ? fs.writeFileSync(`${bin}/fail`, command) : fs.rmSync(`${bin}/fail`)),
     /** The calls of fn, run with these on PATH. */
     async during(fn) {
       fs.rmSync(log, { force: true })
@@ -859,7 +862,7 @@ test('a named file that was since edited and landed, by the session or its agent
   changed(m, 'first', repo, 'kept.txt')
   for (const file of ['a.txt', 'agents.txt']) {
     fs.writeFileSync(`${tree}/${file}`, 'mine\n')
-    assert.equal(await step(m, 'second', tree, file), '', file)
+    assert.doesNotMatch(await step(m, 'second', tree, file), /name-first/, file)
   }
   fs.writeFileSync(`${tree}/kept.txt`, 'mine\n')
   assert.match(await step(m, 'second', tree, 'kept.txt'), /name-first has changed kept\.txt too/)
@@ -957,4 +960,191 @@ test('a session is asked to say what it is on when the person\'s message names w
   await written({ on: 'the lexer', files: ['a.txt'] })
   assert.equal(await prompt(m, 'mine', repo, 'yes please'), '')
   assert.equal(await prompt(m, 'mine', repo, 'fix the lexer'), '', 'what only agrees is no message since')
+})
+
+let landings = 0
+/** A commit on the main checkout that writes these files: main moves under the sessions in their worktrees. */
+function land(repo, ...files) {
+  for (const file of files) fs.writeFileSync(`${repo}/${file}`, `main's ${file} ${++landings}\n`)
+  git(repo, 'add', ...files)
+  git(repo, 'commit', '-q', '-m', 'landed')
+  return git(repo, 'rev-parse', '--short=7', 'HEAD')
+}
+
+/** A session in a worktree of its own that has already had its first message. */
+async function worker(m, repo, id = 'mine') {
+  const tree = worktree(repo, id)
+  open(m, id, tree)
+  await prompt(m, id, tree)
+  return tree
+}
+
+test('a main that moved is told once, for where it is now, with the files it shares with what has not landed', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  changed(m, 'mine', tree, 'mine.txt')
+  assert.deepEqual(await calls.during(async () => assert.equal(await prompt(m, 'mine', tree), '')), [], 'alone and unmoved: no git, no ps')
+
+  land(repo, 'other.txt')
+  land(repo, 'a.txt')
+  const tip = land(repo, 'more.txt')
+  assert.equal(await prompt(m, 'mine', tree),
+    `Main has moved to ${tip}, 3 new commits, and it changed a.txt too, which you have changed and not landed. A branch not yet landed takes main in before it does.`)
+  assert.equal(await prompt(m, 'mine', tree), '')
+
+  const next = land(repo, 'other.txt')
+  assert.equal(await prompt(m, 'mine', tree),
+    `Main has moved to ${next}, 1 new commit, none of them to your files. A branch not yet landed takes main in before it does.`)
+})
+
+test('a main that moved is told at an edit, beside others', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'near', repo, { words: 'something else' })
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  land(repo, 'a.txt')
+  assert.match(await step(m, 'mine', tree, 'a.txt'), /Main has moved to \w{7}, 1 new commit, and it changed a\.txt too/)
+})
+
+test('a session with nothing unlanded is told of no move, the one that landed it included', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const idle = await worker(m, repo, 'idle')
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  git(tree, 'commit', '-q', '-a', '-m', 'mine')
+  git(repo, 'merge', '-q', '--no-ff', '-m', 'merge', 'mine')
+  assert.equal(await prompt(m, 'mine', tree), '')
+  assert.equal(await prompt(m, 'idle', idle), '')
+  changed(m, 'idle', idle, 'b.txt')
+  assert.equal(await prompt(m, 'idle', idle), '', 'a move from before it had anything is not told later')
+})
+
+test('where the repository has a remote, main is what was last fetched of it, packed or not', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
+  git(repo, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+  git(repo, 'pack-refs', '--all')
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  const tip = land(repo, 'a.txt')
+  assert.equal(await prompt(m, 'mine', tree), '', 'committed on the local main and never pushed')
+  git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
+  assert.match(await prompt(m, 'mine', tree), new RegExp(`Main has moved to ${tip}, 1 new commit`))
+})
+
+test('a move git cannot be asked about in time is not guessed at, and a later message tells it', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  land(repo, 'a.txt')
+  calls.slow(repo)
+  m.env.LCW_LOOK_MS = '1500'
+  await calls.during(async () => assert.equal(await prompt(m, 'mine', tree), ''))
+  calls.slow(null)
+  m.env.LCW_LOOK_MS = '60000'
+  assert.match(await prompt(m, 'mine', tree), /changed a\.txt too/)
+})
+
+test('a session whose work already holds the new main is not told to take it in, one branch behind is enough to tell', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'mine.txt')
+  land(repo, 'other.txt')
+  git(tree, 'merge', '-q', 'main')
+  assert.equal(await prompt(m, 'mine', tree), '')
+
+  changed(m, 'mine', repo, 'left.txt') // on main's own checkout, which holds every move
+  git(tree, 'add', 'mine.txt')
+  git(tree, 'commit', '-q', '-m', 'mine')
+  land(repo, 'more.txt')
+  assert.match(await prompt(m, 'mine', tree), /Main has moved to \w{7}, 1 new commit,/)
+})
+
+test('a branch main holds by a squash or a rebase is not told to take main in, unless something there is uncommitted', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const lines = (at, n, text) => fs.writeFileSync(`${at}/long.txt`, Array.from({ length: 30 }, (_, i) => (i === n ? text : `line ${i}`)).join('\n'))
+  lines(repo)
+  git(repo, 'add', 'long.txt')
+  git(repo, 'commit', '-q', '-m', 'long')
+  const trees = {}
+  for (const [id, line] of [['squashed', 2], ['rebased', 8], ['stray', 14]]) {
+    trees[id] = await worker(m, repo, id)
+    changed(m, id, trees[id], 'long.txt')
+    lines(trees[id], line, id)
+    git(trees[id], 'commit', '-q', '-a', '-m', id)
+  }
+  fs.writeFileSync(`${trees.stray}/stray.txt`, 'not committed\n')
+  const text = fs.readFileSync(`${repo}/long.txt`, 'utf8')
+  fs.writeFileSync(`${repo}/long.txt`, text.replace('line 25', 'main'))
+  git(repo, 'commit', '-q', '-a', '-m', 'main')
+
+  for (const id of ['squashed', 'stray']) {
+    git(repo, 'merge', '-q', '--squash', id)
+    git(repo, 'commit', '-q', '-m', id)
+  }
+  assert.doesNotMatch(await prompt(m, 'squashed', trees.squashed), /Main has moved/)
+  assert.match(await prompt(m, 'stray', trees.stray), /Main has moved to \w{7}, \d new commits, none of them to your files\./, 'its landed file is not named')
+  git(repo, 'cherry-pick', 'rebased')
+  assert.doesNotMatch(await prompt(m, 'rebased', trees.rebased), /Main has moved/)
+})
+
+test('a move git never answers about is given up after a few tries, and then costs nothing', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  land(repo, 'a.txt')
+  calls.fail('status') // as it does where it cannot finish in time
+  for (let i = 0; i < 3; i++) assert.ok((await calls.during(async () => assert.equal(await prompt(m, 'mine', tree), ''))).some((c) => c.includes(' status ')), `try ${i}`)
+  assert.deepEqual(await calls.during(async () => assert.equal(await prompt(m, 'mine', tree), '')), [])
+})
+
+test('where git fails to say whether main was taken in, nothing is said or noted, and a later message tells it', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'mine.txt')
+  land(repo, 'other.txt')
+  calls.fail('merge-base')
+  await calls.during(async () => assert.equal(await prompt(m, 'mine', tree), ''))
+  calls.fail(null)
+  assert.match(await prompt(m, 'mine', tree), /Main has moved/)
+})
+
+test('a git too old to try a merge still tells a session whose commits are behind main', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  git(tree, 'commit', '-q', '-a', '-m', 'mine')
+  land(repo, 'other.txt')
+  calls.fail('--write-tree') // exit 128, as before git 2.38
+  await calls.during(async () => assert.match(await prompt(m, 'mine', tree), /Main has moved/))
+})
+
+test('a step that git does not answer counts as no try, so the next message still tells the move', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  open(m, 'near', repo, { words: 'something else' })
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  land(repo, 'a.txt')
+  calls.fail('status')
+  await calls.during(async () => { for (let i = 0; i < 3; i++) assert.doesNotMatch(await step(m, 'mine', tree, 'a.txt'), /Main has moved/) })
+  calls.fail(null)
+  assert.match(await prompt(m, 'mine', tree), /Main has moved/)
 })
