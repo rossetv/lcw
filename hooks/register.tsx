@@ -1331,6 +1331,8 @@ async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
   }
   if ('fill' in plan && !(await fillAnswer($, plan.fill))) {
     S.banner.answerFill = String(banner.key)
+    // the box says it only in its full form
+    $.ui.toast(`LCW could not fill your prompt. Type your answer there, starting with ${plan.fill}:`, { timeoutMs: 10000 })
     S.dirty = true
     return
   }
@@ -2325,11 +2327,11 @@ export const register: Register = (on) => {
         if (drawn.length && (choosing || shown?.kind === 'answer')) banner = drawn = fittingRows(shown!, cols, room, true, S.clicks, choosing ? room - 1 - Math.min(CARD_ROOM, card.length) : room)
         // Where both do not fit, the approval or the question box (or an ask's options, an ask that holds nothing, or the session's own) stays
         // and the card takes what is left, or goes: only the box asks it. So does any ask's box in a window too low for its full form, which
-        // would cut the card as well. Any other box waits and the card keeps the rows it needs (up to
+        // would cut the card as well, where a lower form fits. Any other box waits and the card keeps the rows it needs (up to
         // CARD_ROOM), since the card carries what that box says.
         const left = room - drawn.length - 1
         if (drawn.length && left < Math.min(CARD_ROOM, card.length)) {
-          if (shown?.kind === 'approve' || choosing || shown?.forYou || shown?.own || (low && shown?.kind === 'answer')) {
+          if (shown?.kind === 'approve' || choosing || shown?.forYou || shown?.own || (low && shown?.kind === 'answer' && drawn.length <= room)) {
             card = draw(left, boxed)
             if (card.length > left) card = []
           } else {

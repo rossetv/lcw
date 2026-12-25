@@ -599,8 +599,9 @@ test('the 3 rows carry the first question in the border, cut to the width, and a
   const long = { ...BARE, n: 2, text: 'Which colour should the button on the last page of the checkout have in the evening?' }
   const b = bannerFor({ session: own([long, { ...BARE, n: 3 }]) })
   const rows = fittingRows(b, 60, 3)
-  assert.match(plainRows(rows)[0], /^╭─ ◆ LCW · 2: Which colour should .*…─*╮$/)
+  assert.match(plainRows(rows)[0], /^╭─ ◆ LCW · 2: Which colour should .*… ─+╮$/)
   assert.deepEqual([...new Set(rows.map(cells))], [60])
+  assert.equal(fittingRows(b, 60, 2).length, bannerRows({ ...b, ...b.short, lines: [] }, 60).length, 'nor where the room is under 3 rows')
   const wide = bannerFor({ session: own([{ ...MINE, options: MINE.options.map((o) => ({ ...o, label: 'A label of thirty characters..' })) }]) })
   assert.deepEqual(fittingRows(wide, 60, 3), bannerRows({ ...wide, choices: undefined, lines: [] }, 60), 'the short form stays')
 })

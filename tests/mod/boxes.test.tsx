@@ -303,6 +303,10 @@ test("over a run's card a window too low for the box alone gives an ask its 3 ro
   expect(await low.find({ type: 'Text', text: /◆ LCW · Which format\?/ })).toBeDefined()
   expect(await low.find({ type: 'Text', text: /^LCW Build · $/ })).toBeUndefined()
   await low.unmount()
+  const none = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 3, bodyColumns: 80 } })
+  expect(await none.find({ type: 'Text', text: /◆ LCW · / })).toBeUndefined()
+  expect(await none.find({ type: 'Text', text: /^LCW Build · $/ })).toBeDefined()
+  await none.unmount()
   // where the box fits alone and not with the card, the card says the ask
   const mid = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 10 } })
   expect(await mid.find({ type: 'Text', text: /needs your answer/ })).toBeUndefined()
@@ -412,6 +416,15 @@ test('an answer pressed while a reopen prompt still waits to be sent reaches the
   expect(all).toMatch(/reopened/)
   expect(all).toMatch(/answered ask 1/)
   await band.unmount()
+})
+
+test('in its lower forms too, an answer button that cannot fill the prompt says what to type', async ($, on) => {
+  const w = engine(on, asking([{ n: 2, text: 'Which format?' }]), { fills: false })
+  await start($)
+  const low = await $.ui.mount({ ...BAND, props: { ...BAND.props, maxRows: 4, bodyColumns: 80 } })
+  await low.press({ key: 'banner:answer:now' })
+  expect(w.toasts).toEqual(['LCW could not fill your prompt. Type your answer there, starting with 2:'])
+  await low.unmount()
 })
 
 test("an ask's Other puts its number in the prompt, as Answer now does", async ($, on) => {
