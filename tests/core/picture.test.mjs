@@ -2,9 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { faults, findBrowser, loopLength, ownLook, testBrowsers } from '../../skills/visuals/picture.mjs'
+import { browse, faults, findBrowser, loopLength, ownLook, testBrowsers } from '../../skills/visuals/picture.mjs'
 import { git, tmp } from './helpers.mjs'
 
 const roomy = { left: 40, right: 40 }
@@ -102,6 +102,67 @@ require('node:fs').copyFileSync(fileURLToPath(args.at(-1)), args.find((a) => a.s
   assert.deepEqual(drawn('2', '4.5'), [...rest, 'a-2s-light.png', 'a-2s-dark.png', 'a-4.5s-light.png', 'a-4.5s-dark.png'])
   assert.doesNotMatch(fs.readFileSync(`${dir}/a-light.png`, 'utf8'), /paused/)
   assert.match(fs.readFileSync(`${dir}/a-2s-light.png`, 'utf8'), /paused.*-2s/)
+})
+
+/** A stand-in for the browser, in a folder of its own: a shell script. */
+function standIn(script) {
+  const dir = tmp('stand-in'), browser = `${dir}/browser`
+  fs.writeFileSync(browser, `#!/bin/sh\n${script.replaceAll('DIR', dir)}\n`, { mode: 0o755 })
+  return { dir, browser, use: (...args) => spawnSync(process.execPath, [TOOL, ...args], { encoding: 'utf8', env: { ...process.env, LCW_BROWSER: browser } }) }
+}
+// Deaf to a gentle signal, as a browser that hangs may be.
+const HANGS = 'trap "" TERM; echo $$ > DIR/pid.part; mv DIR/pid.part DIR/pid; exec sleep 60'
+const until = async (done, what) => {
+  for (const end = Date.now() + 10_000; !done();) {
+    assert.ok(Date.now() < end, what)
+    await new Promise((later) => setTimeout(later, 20))
+  }
+}
+const ended = (dir) => { try { process.kill(+fs.readFileSync(`${dir}/pid`, 'utf8'), 0); return false } catch (err) { return err.code === 'ESRCH' } }
+
+test('a picture whose size is no size is refused before a browser starts, which would hang on it', () => {
+  const { dir, use } = standIn('echo "$@" >> DIR/log; for a in "$@"; do case $a in --screenshot=*) : > "${a#--screenshot=}";; esac; done')
+  const drawn = (box) => { fs.writeFileSync(`${dir}/a.svg`, `<svg viewBox="${box}"></svg>`); return use('render', `${dir}/a.svg`, dir) }
+  for (const box of ['0 0 0 100', '0 0 100 undefined', '0 0 NaN 100', '0 0 100 1.2.3', '0 0 100 -5', '0 0 100', '0 0 10001 100']) {
+    const r = drawn(box)
+    assert.equal(r.status, 2, box)
+    assert.ok(r.stdout.includes(`its viewBox is "${box}"`) && /above 0 and at most 10000/.test(r.stdout), r.stdout)
+  }
+  assert.ok(!fs.existsSync(`${dir}/log`))
+  assert.equal(drawn('-5 -5 10000 99.5').status, 0)
+  assert.match(fs.readFileSync(`${dir}/log`, 'utf8'), /--window-size=10000,100 /)
+})
+
+test('a browser that hangs is ended at the time limit, and what it was doing is said', async () => {
+  const { dir, browser } = standIn(HANGS)
+  await assert.rejects(browse(browser, [], 'reading a.svg', 1), /hung while reading a\.svg, and was ended after 1 seconds?\./)
+  await until(() => ended(dir), 'the browser lives on')
+})
+
+test('stopping the tool ends its browser too, and leaves no temporary folder', async () => {
+  const { dir, browser } = standIn(HANGS), temp = tmp('temp')
+  fs.writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 10 10"></svg>')
+  const tool = spawn(process.execPath, [TOOL, 'render', `${dir}/a.svg`, dir], { env: { ...process.env, LCW_BROWSER: browser, TMPDIR: temp }, stdio: 'ignore' })
+  const closed = new Promise((done) => tool.on('close', done))
+  await until(() => fs.existsSync(`${dir}/pid`), 'the browser never started')
+  tool.kill('SIGTERM')
+  assert.notEqual(await closed, 0)
+  await until(() => ended(dir), 'the browser lives on')
+  assert.deepEqual(fs.readdirSync(temp), [])
+})
+
+test('a browser that fails never leaves a command saying all is well', () => {
+  const page = '<pre id="picture">&lt;svg/&gt;</pre><pre id="measured">{"texts":[],"overlaps":[]}</pre>'
+  // It ends with an error though it gave an answer, it gives none, or it answers once, for the page, and fails at reading the picture.
+  for (const script of [`echo '${page}'; exit 1`, 'exit 0', `[ -e DIR/once ] && exit 0; : > DIR/once; echo '${page}'`]) {
+    for (const command of ['build', 'check', 'render']) {
+      const { dir, use } = standIn(script)
+      for (const name of ['page.html', 'a.svg']) fs.writeFileSync(`${dir}/${name}`, '<svg viewBox="0 0 10 10"></svg>')
+      for (const name of ['a-light.png', 'a-dark.png']) fs.writeFileSync(`${dir}/${name}`, 'of an earlier run')
+      const r = use(command, ...{ build: [`${dir}/page.html`, `${dir}/a.svg`], check: [`${dir}/a.svg`], render: [`${dir}/a.svg`, dir] }[command])
+      assert.equal(r.status, 2, `${command} with ${script}: ${r.stdout}`)
+    }
+  }
 })
 
 const browserless = findBrowser() ? false : 'this machine has no browser to draw with'
