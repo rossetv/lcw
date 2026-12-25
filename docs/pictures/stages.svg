@@ -63,7 +63,7 @@
 <rect x="440" y="305" width="26" height="26" rx="7.3" class="b-sv"/>
 <g transform="translate(444.7 309.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
 <text x="475" y="314.5" textLength="44.8" class="f-b c-so">Sonnet</text>
-<text x="523.2" y="314.5" textLength="51.3" class="f-p c-ink">reviewer</text>
+<text x="523.2" y="314.5" textLength="137.3" class="f-p c-ink">requirements-reviewer</text>
 <text x="475" y="331" textLength="227.6" class="f-s c-quiet">the baseline: your checks, before any fix</text>
 <rect x="38" y="348" width="141.2" height="24" rx="6" class="t-wa"/>
 <g transform="translate(45 352.5) scale(0.625)" class="i s-wa"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
@@ -106,7 +106,7 @@
 <rect x="47" y="515" width="26" height="26" rx="7.3" class="b-sv"/>
 <g transform="translate(51.7 519.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
 <text x="82" y="524.5" textLength="33.2" class="f-b c-op">Opus</text>
-<text x="118.6" y="524.5" textLength="87.1" class="f-p c-ink">blind-reviewer</text>
+<text x="118.6" y="524.5" textLength="86.5" class="f-p c-ink">spec-reviewer</text>
 <text x="82" y="541" textLength="239.3" class="f-s c-quiet">gets the spec’s text alone; explains it back</text>
 <rect x="38" y="558" width="345" height="44" rx="9" class="card dash"/>
 <rect x="47" y="567" width="26" height="26" rx="7.3" class="b-sv"/>
@@ -199,7 +199,7 @@
 <text x="326" y="936.5" textLength="44.8" class="f-b c-so">Sonnet</text>
 <text x="374.2" y="936.5" textLength="12.5" class="f-p c-quiet">or</text>
 <text x="390.3" y="936.5" textLength="33.2" class="f-b c-op">Opus</text>
-<text x="426.9" y="936.5" textLength="116" class="f-p c-ink">milestone-reviewer</text>
+<text x="426.9" y="936.5" textLength="87.4" class="f-p c-ink">code-reviewer</text>
 <text x="326" y="953" textLength="162.1" class="f-s c-quiet">blind: the code only, no spec</text>
 <rect x="570" y="918" width="206" height="44" rx="9" class="card dash"/>
 <rect x="579" y="927" width="26" height="26" rx="7.3" class="b-sv"/>
@@ -216,28 +216,28 @@
 <text x="77" y="1010.2" textLength="41.9" class="f-sb c-sv">Review</text>
 <text x="40" y="1038" textLength="591.3" class="f-p c-quiet">Checked against the spec, requirement by requirement. The full suites run once, on this computer</text>
 <text x="40" y="1055" textLength="213.4" class="f-p c-quiet">or in the pull request’s own checks.</text>
-<rect x="38" y="1073.5" width="238" height="44" rx="9" class="shade"/>
-<rect x="38" y="1072" width="238" height="44" rx="9" class="card"/>
+<rect x="38" y="1073.5" width="466" height="44" rx="9" class="shade"/>
+<rect x="38" y="1072" width="466" height="44" rx="9" class="card"/>
 <rect x="47" y="1081" width="26" height="26" rx="7.3" class="b-sv"/>
 <g transform="translate(51.7 1085.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
 <text x="82" y="1090.5" textLength="44.8" class="f-b c-so">Sonnet</text>
 <text x="130.2" y="1090.5" textLength="12.5" class="f-p c-quiet">or</text>
 <text x="146.3" y="1090.5" textLength="33.2" class="f-b c-op">Opus</text>
-<text x="182.9" y="1090.5" textLength="51.3" class="f-p c-ink">reviewer</text>
+<text x="182.9" y="1090.5" textLength="137.3" class="f-p c-ink">requirements-reviewer</text>
 <text x="82" y="1107" textLength="138.8" class="f-s c-quiet">a few requirements each</text>
-<rect x="288" y="1073.5" width="216" height="44" rx="9" class="shade"/>
-<rect x="288" y="1072" width="216" height="44" rx="9" class="card"/>
-<rect x="297" y="1081" width="26" height="26" rx="7.3" class="b-sv"/>
-<g transform="translate(301.7 1085.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
-<text x="332" y="1090.5" textLength="44.8" class="f-b c-so">Sonnet</text>
-<text x="380.2" y="1090.5" textLength="51.3" class="f-p c-ink">reviewer</text>
-<text x="332" y="1107" textLength="110.7" class="f-s c-quiet">the full suites, once</text>
-<rect x="516" y="1072" width="260" height="44" rx="9" class="card dash"/>
+<rect x="516" y="1073.5" width="260" height="44" rx="9" class="shade"/>
+<rect x="516" y="1072" width="260" height="44" rx="9" class="card"/>
 <rect x="525" y="1081" width="26" height="26" rx="7.3" class="b-sv"/>
 <g transform="translate(529.7 1085.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
 <text x="560" y="1090.5" textLength="44.8" class="f-b c-so">Sonnet</text>
-<text x="608.2" y="1090.5" textLength="51.3" class="f-p c-ink">reviewer</text>
-<text x="560" y="1107" textLength="190.4" class="f-s c-quiet">the build against approved mocks</text>
+<text x="608.2" y="1090.5" textLength="137.3" class="f-p c-ink">requirements-reviewer</text>
+<text x="560" y="1107" textLength="110.7" class="f-s c-quiet">the full suites, once</text>
+<rect x="516" y="1124" width="260" height="44" rx="9" class="card dash"/>
+<rect x="525" y="1133" width="26" height="26" rx="7.3" class="b-sv"/>
+<g transform="translate(529.7 1137.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
+<text x="560" y="1142.5" textLength="44.8" class="f-b c-so">Sonnet</text>
+<text x="608.2" y="1142.5" textLength="137.3" class="f-p c-ink">requirements-reviewer</text>
+<text x="560" y="1159" textLength="190.4" class="f-s c-quiet">the build against approved mocks</text>
 <rect x="38" y="1125.5" width="466" height="44" rx="9" class="shade"/>
 <rect x="38" y="1124" width="466" height="44" rx="9" class="card"/>
 <rect x="47" y="1133" width="26" height="26" rx="7.3" class="b-sv"/>
