@@ -1073,7 +1073,7 @@ test('every plain way of saying every check is taken as GitHub, so a check that 
     const t = await shippedWaves()
     const r = await t.cli('set', `sweep.checks=${said}`)
     assert.equal(t.state().sweep.checks, 'GitHub', said)
-    assert.match(r.out, /taken as GitHub/, said)
+    assert.match(r.out, /taken as GitHub.*met where it has none: name the checks that have to run/, said)
   }
   const t = await namedWave('Core tests; all checks', ['Core tests', 'all checks'])
   assert.equal(t.state().sweep.checks, 'Core tests; GitHub')
@@ -1086,6 +1086,8 @@ test('set says which names are taken for one check each, and what GitHub means, 
   assert.match(await set('all checks must pass; GitHub; make check'), /one check each: "all checks must pass", "make check"\. GitHub means every check/)
   assert.equal(t.state().sweep.checks, 'all checks must pass; GitHub; make check', 'recorded as said')
   for (const names of ['GitHub', 'none', '']) assert.doesNotMatch(await set(names), /one check each/, names)
+  assert.match(await set('github; make check'), /GitHub is met where the pull request has no checks: name the checks that have to run/)
+  for (const names of ['make check', 'none', '']) assert.doesNotMatch(await set(names), /is met where/, names)
 })
 
 test('a wave shipped with no pull request on record is told the command that records one, which works', async () => {

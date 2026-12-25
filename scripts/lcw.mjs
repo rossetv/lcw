@@ -12,6 +12,7 @@ import { findRun, bindSession, unbindSession, listRuns, open, runOf, lastShown, 
 import { around } from './lib/transcript.mjs'
 import { sessionFolders, hiddenEdit } from './lib/cleanup.mjs'
 import { loadNote } from './lib/share.mjs'
+import { driverNote } from './lib/launch-note.mjs'
 import { peers, roomHint, wordsFrom } from './lib/peers.mjs'
 import { canHold, inWsl, heldByOther, keptHold, startHold, releaseHold, alive, claudeAlive } from './lib/awake.mjs'
 import { readUsage, applyGate, atMark, sessionMark, setSessionMark, DEFAULT_MARK, driverMark } from './lib/gate.mjs'
@@ -682,6 +683,8 @@ const commands = {
     if (readSessionQuota(sessionId, at, state.markPercent)) applyGate(paths, state, null, at)
     const lines = [`Run ${id}`, `folder: ${dir}`, ...Object.entries(files).map(([k, f]) => `${k}: ${f}`), `artifacts: ${paths.artifacts}`]
     if (!sessionId) lines.push('note: no session id (CLAUDE_CODE_SESSION_ID or --session), so this session is not bound to the run')
+    const onModel = driverNote(outside.modelOf(sessionId))
+    if (onModel) lines.push(onModel)
     try { if (!git(cwd, 'remote')) lines.push('note: this repository has no remote; the run will end on a local branch, not a pull request') } catch {}
     out(...lines, readLine(runFiles(state)))
     tellPeers({ dir, state }, 'start')
@@ -829,8 +832,9 @@ const commands = {
       const every = key === 'sweep.checks' ? checkNames(value).filter((x) => EVERY_CHECK.test(x)) : []
       if (every.length) {
         value = checkNames(checkNames(value).map((x) => (EVERY_CHECK.test(x) ? 'GitHub' : x)).join(';')).join('; ')
-        taken.push(`"${every.join('", "')}" is taken as GitHub, which means every check the pull request has there`)
+        taken.push(`"${every.join('", "')}" is taken as GitHub, which means every check the pull request has there, and is met where it has none: name the checks that have to run`)
       }
+      else if (key === 'sweep.checks' && everyCheck(checkNames(value))) taken.push('GitHub is met where the pull request has no checks: name the checks that have to run')
       const single = key === 'sweep.checks' ? oneByOne(checkNames(value)) : []
       if (single.length) taken.push(`recorded as the name of one check each: "${single.join('", "')}". GitHub means every check the pull request has there`)
       if (top === 'sweep') checkSweepSetting(run.state, key, value)
