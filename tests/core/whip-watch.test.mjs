@@ -520,7 +520,7 @@ test('with no run, a question is told when a recommendation or more is said afte
     'Which till goes? I\u2019d keep the left one.',
     '**Which one?**\n- **Red (recommended):** as today\n- **Blue:** new\n\nPress one in the box, or tell me.',
     '**Which one?**\n\nI recommend the red one.',
-    'Which one do you keep?\n\n- Red: as today\n- Blue: new\n\nI recommend the red one.',
+    'Which one goes?\n\n- Red: as today\n- Blue: new\n\nI recommend the red one.',
     'Which one goes?\n\n| Till | Age |\n|---|---|\n| Red | new |\n\nI recommend the red one.',
     'Shall I publish it? No tests failed.',
     'Shall I publish it? Yes means both go out.',
