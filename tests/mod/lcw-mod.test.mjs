@@ -434,35 +434,35 @@ test('while the work is still being agreed, a long agent is named after 20 minut
 })
 
 test('the early notice asks first whether the person has seen anything, and says to show what there is', () => {
-  const p = stallPrompt([{ ...stalling('w1', 0, { listedMs: 21 * MIN, tokens: 1200000 }), why: 'unseen' }], [])
+  const p = stallPrompt([{ ...stalling('w1', 0, { listedMs: 21 * MIN, tokens: 1200000 }), why: 'unseen' }], [], '/plug')
   assert.match(p, /^LCW: the agent "Build the w1".*21 minutes and has used 1\.2M tokens\. Has the person seen anything yet\?/)
   for (const fact of ['show them now what there is', 'no copy of the product', 'let it carry on']) assert.ok(p.includes(fact), fact)
 })
 
 test('the prompt tells a held agent and a long one apart from a stalled one, each with what to do', () => {
-  const held = stallPrompt([{ ...stalling('p1', 0, { heldMs: 16 * MIN }), times: 1, why: 'held' }], [])
+  const held = stallPrompt([{ ...stalling('p1', 0, { heldMs: 16 * MIN }), times: 1, why: 'held' }], [], '/plug')
   for (const fact of ['Build the p1', 'id p1', 'gave its report 16 minutes ago', 'ListAgents may call it completed', 'Do not message it', 'TaskStop with its id', 'leave it', 'told this once for each report.']) assert.ok(held.includes(fact), fact)
-  assert.ok(!held.includes('When an agent stalls'))
-  const long = stallPrompt([{ ...stalling('w1', 0, { listedMs: 61 * MIN, tokens: 1200000 }), why: 'long' }], [])
+  assert.ok(!held.includes('/plug/skills/lcw/when/stalled.md'))
+  const long = stallPrompt([{ ...stalling('w1', 0, { listedMs: 61 * MIN, tokens: 1200000 }), why: 'long' }], [], '/plug')
   for (const fact of ['Build the w1', 'id w1', '61 minutes', '1.2M tokens', 'a check, not a fault', 'do nothing', 'told this once']) assert.ok(long.includes(fact), fact)
-  const both = stallPrompt([{ ...stalling('a', 15), times: 1, why: 'still' }, { ...stalling('p1', 0, { heldMs: 15 * MIN }), times: 1, why: 'held' }], []).split('\n\n')
+  const both = stallPrompt([{ ...stalling('a', 15), times: 1, why: 'still' }, { ...stalling('p1', 0, { heldMs: 15 * MIN }), times: 1, why: 'held' }], [], '/plug').split('\n\n')
   assert.equal(both.length, 2)
-  assert.ok(both[0].includes('has not moved for 15 minutes') && both[0].includes('When an agent stalls'))
-  assert.ok(both[1].includes('gave its report 15 minutes ago') && !both[1].includes('When an agent stalls'))
+  assert.ok(both[0].includes('has not moved for 15 minutes') && both[0].includes('/plug/skills/lcw/when/stalled.md'))
+  assert.ok(both[1].includes('gave its report 15 minutes ago') && !both[1].includes('/plug/skills/lcw/when/stalled.md'))
 })
 
 test('the stall prompt names the agent, how long, who launched it, and where to read what to do', () => {
   const orch = stalling('o1', 0, { description: 'Drive the API milestone' })
-  const one = stallPrompt([{ ...stalling('w1', 16, { parentId: 'o1' }), times: 1 }], [orch])
-  for (const fact of ['Build the w1', 'id w1', 'Drive the API milestone', 'id o1', '16 minutes', 'When an agent stalls']) assert.ok(one.includes(fact), fact)
-  const two = stallPrompt([{ ...stalling('w1', 21), times: 2 }, { ...stalling('w2', 15), times: 1 }], [])
+  const one = stallPrompt([{ ...stalling('w1', 16, { parentId: 'o1' }), times: 1 }], [orch], '/plug')
+  for (const fact of ['Build the w1', 'id w1', 'Drive the API milestone', 'id o1', '16 minutes', '/plug/skills/lcw/when/stalled.md']) assert.ok(one.includes(fact), fact)
+  const two = stallPrompt([{ ...stalling('w1', 21), times: 2 }, { ...stalling('w2', 15), times: 1 }], [], '/plug')
   for (const fact of ['2 agents', 'Build the w1', '21 minutes', 'second time', 'Build the w2', '15 minutes']) assert.ok(two.includes(fact), fact)
 })
 
 test('a stall notice can arrive after the agent has moved on, so it asks for action only if the agent is still stalled', () => {
-  const one = stallPrompt([{ ...stalling('w1', 16), times: 1 }], [])
+  const one = stallPrompt([{ ...stalling('w1', 16), times: 1 }], [], '/plug')
   assert.match(one, /16 minutes\. If it is still stalled, /)
-  const two = stallPrompt([{ ...stalling('w1', 21), times: 1 }, { ...stalling('w2', 15), times: 1 }], [])
+  const two = stallPrompt([{ ...stalling('w1', 21), times: 1 }, { ...stalling('w2', 15), times: 1 }], [], '/plug')
   assert.match(two, /15 minutes\. If they are still stalled, /)
 })
 
@@ -552,7 +552,7 @@ test('the front queued wave is named once it has been queued ten minutes, not wh
   const asked = (prs) => {
     const s = { ...two, sweep: { ...two.sweep, prs } }
     const { sat } = sittingWaves(s, on(1, 2), {}, NOW)
-    return sittingPrompt(sittingWaves(s, on(1, 2), sat, NOW + 10 * MIN).due)
+    return sittingPrompt(sittingWaves(s, on(1, 2), sat, NOW + 10 * MIN).due, 0, '/plug')
   }
   assert.match(asked('merged'), /Wave 3 has been queued.*queued behind it \(wave 4: lcw wave start --wave <n>\)/)
   assert.match(asked('end'), /queued behind it/)
@@ -577,13 +577,13 @@ test('the notice names each wave, how long, what was recorded for it, and how to
     { n: 18, queued: false, stage: 'Build', waits: '', ms: 12 * MIN, again: false },
     { n: 19, queued: false, stage: 'Review', waits: 'its screens need the player files', ms: 58 * MIN, again: true },
     { n: 24, queued: true, stage: '', waits: '', ms: 135 * MIN, again: false },
-  ], 2)
+  ], 2, '/plug')
   for (const fact of [/^LCW: work is sitting in this sweep\./, /wave 18 \(in Build, 12 minutes\) and wave 19 \(in Review, 58 minutes, as when you were last asked; you recorded "its screens need the player files", so see whether that still holds\)/,
-    /start now whatever can run/, /lcw set waits="<why>" --wave <n>: the card shows it under that wave, and you are asked about that wave again only once a wave has changed stage, started, reached merging, shipped or merged; a wave with no reason recorded is asked about again once a task has ended or a wave has moved\./, /Wave 24 has been queued for 135 minutes: see whether it can start now/, /2 agents are at work whose wave LCW could not read/]) assert.match(p, fact)
-  const one = sittingPrompt([{ n: 24, queued: true, stage: '', waits: '', ms: 10 * MIN, again: false }])
+    /start now whatever can run/, /lcw set waits="<why>" --wave <n>: the card shows it under that wave, and you are asked about that wave again only once a wave has changed stage, started, reached merging, shipped or merged; a wave with no reason recorded is asked about again once a task has ended or a wave has moved\./, /Wave 24 has been queued for 135 minutes: see whether it can start now, as \/plug\/skills\/lcw\/sweep\/plan\.md says at step 1/, /2 agents are at work whose wave LCW could not read/]) assert.match(p, fact)
+  const one = sittingPrompt([{ n: 24, queued: true, stage: '', waits: '', ms: 10 * MIN, again: false }], 0, '/plug')
   assert.doesNotMatch(one, /No agent is at work|could not read|you recorded/)
   assert.match(one, /lcw set waits="<why>" --wave 24/, 'a queued wave can say why it has not started')
-  const held = sittingPrompt([{ n: 24, queued: true, stage: '', waits: 'needs the player files of wave 23', ms: 40 * MIN, again: true }])
+  const held = sittingPrompt([{ n: 24, queued: true, stage: '', waits: 'needs the player files of wave 23', ms: 40 * MIN, again: true }], 0, '/plug')
   assert.match(held, /Wave 24 has been queued for 40 minutes; you recorded "needs the player files of wave 23", so see whether that still holds/)
 })
 
@@ -840,9 +840,9 @@ test('an agent\'s brief is the first line of its transcript, as text or as block
 
 test('the notices about long work and waiting work ask whether it still makes sense', () => {
   const asks = /still makes sense for what the person wants, or could be cut or done the crude way/
-  assert.match(stallPrompt([{ ...stalling('w1', 0, { listedMs: 61 * MIN }), why: 'long' }], []), asks)
-  assert.doesNotMatch(stallPrompt([{ ...stalling('w1', 16), times: 1 }], []), asks)
-  assert.match(sittingPrompt([{ n: 2, queued: false, stage: 'Build', waits: '', ms: 12 * MIN, again: false }]), asks)
+  assert.match(stallPrompt([{ ...stalling('w1', 0, { listedMs: 61 * MIN }), why: 'long' }], [], '/plug'), asks)
+  assert.doesNotMatch(stallPrompt([{ ...stalling('w1', 16), times: 1 }], [], '/plug'), asks)
+  assert.match(sittingPrompt([{ n: 2, queued: false, stage: 'Build', waits: '', ms: 12 * MIN, again: false }], 0, '/plug'), asks)
 })
 
 test('the notice of stuck work says each mark, asks for the cause and the sense of it, and orders no stop', () => {

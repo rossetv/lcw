@@ -190,7 +190,7 @@ test('says who has room when this run has at least three and another at most hal
     ['idle', { driver: 'third', sweep: waves(1, 0) }],
   )
   const said = hint(run, { tasks: tasks(4, 2) })
-  assert.match(said, /^.+ has 1 wave open and none queued; "Quiet otter" has 1 task at work and 2 to come\. Offer what you cannot start soon \(Colleagues, in the skill\); if nobody has room, carry on\.$/)
+  assert.match(said, /^.+ has 1 wave open and none queued; "Quiet otter" has 1 task at work and 2 to come\. Offer what you cannot start soon \(colleagues: .+\/skills\/lcw\/SKILL\.md\); if nobody has room, carry on\.$/)
   assert.equal(said.split('\n').length, 1)
 })
 

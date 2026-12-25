@@ -161,7 +161,7 @@ export function longNudges(agents, told, agreeing = false, longMs = (agreeing ? 
  * their report, long at work, long at work before the person agreed to anything. Each says what to do, since the session's skill text may be older than this.
  * all is every live agent, to name a parent.
  */
-export function stallPrompt(due, all) {
+export function stallPrompt(due, all, root) {
   const name = (a) => {
     const parent = (all ?? []).find((p) => p.id === a.parentId)
     return `"${a.description || 'an agent'}" (${a.model || 'model unknown'}, id ${a.id}${parent ? `, launched by "${parent.description}", id ${parent.id}` : ''})`
@@ -172,7 +172,7 @@ export function stallPrompt(due, all) {
   const kinds = [
     ['still', (a) => `${name(a)} has not moved for ${mins(a.quietMs)} minutes${again(a)}`, 'agents have stalled',
       // The notice waits for a turn to end, and the agent may have moved on by the time it is read.
-      (n) => `If ${n === 1 ? 'it is' : 'they are'} still stalled, do not keep waiting. Act now as the lcw skill says under "When an agent stalls": ask it once what it is doing; if it has already been asked, or is going round in circles, stop it and give its work to a fresh agent.`],
+      (n) => `If ${n === 1 ? 'it is' : 'they are'} still stalled, do not keep waiting. Act now as ${root}/skills/lcw/when/stalled.md says: ask it once what it is doing; if it has already been asked, or is going round in circles, stop it and give its work to a fresh agent.`],
     ['held', (a) => `${name(a)} gave its report ${mins(a.heldMs)} minutes ago and has not ended${again(a)}`, 'agents have reported and not ended',
       'Such an agent ended its turn with background work of its own still running, such as a command that never ended, and until that work ends it stays on LCW\'s card, though ListAgents may call it completed. Do not message it: a message would start it working again. If its report was complete, stop it now, TaskStop with its id, which ends that work too: its turn has ended, and it still needs this stop. If its report said it was waiting for that work, leave it: it will report again. You are told this once for each report.'],
     ['long', worked, 'agents have been at work for a long time',
@@ -243,7 +243,7 @@ export function sittingWaves(state, agents, sat, now, sitMs = TH.waveSitsAfterMi
  * The prompt that asks the orchestrator about the waves due. It says what to do and how to record a reason, since
  * the session's skill text may be older than this. unplaced: agents at work whose wave could not be read.
  */
-export function sittingPrompt(due, unplaced = 0) {
+export function sittingPrompt(due, unplaced, root) {
   const mins = (ms) => Math.floor(ms / 6e4)
   const list = (items) => (items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items.at(-1) : items[0])
   const open = due.filter((x) => !x.queued), queued = due.filter((x) => x.queued)
@@ -252,7 +252,7 @@ export function sittingPrompt(due, unplaced = 0) {
     'LCW: work is sitting in this sweep.',
     'First ask yourself whether the waiting work still makes sense for what the person wants, or could be cut or done the crude way, holding it against their own words.',
     open.length && `No agent is at work for ${list(open.map(one))}. Look at what each is waiting for and whether that has happened, and start now whatever can run, beside the work already running: the person should never have to ask why a wave has no agent. Where a wave cannot move yet, record why in a few words the person would understand, lcw set waits="<why>" --wave <n>: the card shows it under that wave, and you are asked about that wave again only once a wave has changed stage, started, reached merging, shipped or merged; a wave with no reason recorded is asked about again once a task has ended or a wave has moved.`,
-    ...queued.map((x) => `Wave ${x.n} has been queued for ${mins(x.ms)} minutes${x.waits ? `; you recorded "${x.waits}", so see whether that still holds` : ''}: see whether it can start now, as stages/plan.md says under "In a sweep"${x.behind ? `, or one queued behind it (wave ${list(x.behind.map(String))}: lcw wave start --wave <n>)` : ''}. Where it cannot yet, record why, lcw set waits="<why>" --wave ${x.n}, and it is asked about again only once a wave has changed stage, started, reached merging, shipped or merged.`),
+    ...queued.map((x) => `Wave ${x.n} has been queued for ${mins(x.ms)} minutes${x.waits ? `; you recorded "${x.waits}", so see whether that still holds` : ''}: see whether it can start now, as ${root}/skills/lcw/sweep/plan.md says at step 1${x.behind ? `, or one queued behind it (wave ${list(x.behind.map(String))}: lcw wave start --wave <n>)` : ''}. Where it cannot yet, record why, lcw set waits="<why>" --wave ${x.n}, and it is asked about again only once a wave has changed stage, started, reached merging, shipped or merged.`),
     unplaced > 0 && `${unplaced === 1 ? 'One agent is' : unplaced + ' agents are'} at work whose wave LCW could not read; ${unplaced === 1 ? 'it' : 'one of them'} may be working for a wave named here.`,
   ].filter(Boolean).join(' ')
 }
@@ -262,7 +262,7 @@ export function stuckPrompt(root, marks, build = false) {
   return [
     'LCW: ' + (marks ?? []).map((m) => m.text).join(' '),
     'Find the cause, and whether the work still makes sense for what the person wants, or could be cut or done the crude way. Act on what you find, and tell the person only what they would want to know.',
-    build && `If the main things the person asked for work and they have not chosen Ship now already, let them call it good enough, and carry on until they answer: \`${cli(root)} ask "It works: <what they can do now>. Still open: <what they would notice>. I recommend <one, and why>." --no-wait --a "Ship now: <what it takes>" --b "Keep going: <what they get for it>" --recommend <a|b>\`. Take back an older box that asks the same first, and act on the press as stages/review.md says under "Ship now". If a main thing does not work yet, tell them which, and what you would cut.`,
+    build && `If the main things the person asked for work and they have not chosen Ship now already, let them call it good enough, and carry on until they answer: \`${cli(root)} ask "It works: <what they can do now>. Still open: <what they would notice>. I recommend <one, and why>." --no-wait --a "Ship now: <what it takes>" --b "Keep going: <what they get for it>" --recommend <a|b>\`. Take back an older box that asks the same first, and act on the press as ${root}/skills/lcw/build/review.md says. If a main thing does not work yet, tell them which, and what you would cut.`,
     `Where something is rightly waiting, record what for in words the person would understand: \`${cli(root)} set waits="<why>"\`, with --wave <n> for a wave.`,
   ].filter(Boolean).join(' ')
 }
