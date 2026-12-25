@@ -2203,6 +2203,8 @@ export const register: Register = (on) => {
       await seekFailure($).catch(() => {})
     }
     await countTurn($, e).catch(() => {})
+    // Esc with nothing typed withdraws it too.
+    if (!e.agentId && e.isAborted) await personSent($)
     if (!e.agentId && !e.isAborted) await checkpoint($).catch(() => {})
     return result
   })

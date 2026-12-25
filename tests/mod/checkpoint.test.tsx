@@ -324,3 +324,14 @@ test('a command of the person\'s drops the request too', async ($, on) => {
   await w.clock.advance(1000)
   expect(w.compacts.length).toBe(0)
 })
+
+test('a turn the person stops drops the request: a later turn from a colleague compacts and prompts nothing', async ($, on) => {
+  const w = engine(on, asked(STEP))
+  await start($)
+  await turnEnds($, { isAborted: true, reason: 'aborted' })
+  await $.prompt.submit({ text: 'a colleague says hello', wait: false, origin: { kind: 'peer' } } as any)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(0)
+  expect(w.resumes().length).toBe(0)
+})

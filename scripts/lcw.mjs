@@ -628,7 +628,7 @@ function ownCheckpoint() {
   mySession()
   const ctx = contextOf(sessionId)
   writeJson(compactFile(home(), sessionIdentity(sessionId)), { step: rest.join(' '), at: now() })
-  out(`${ctx ? `context ${tokensText(ctx.tokens)}` : 'context size unknown'}: the compaction happens when this turn ends, so end your turn now, and say in your last message that you are compacting yourself and what comes next.`,
+  out(`${ctx ? `context ${tokensText(ctx.tokens)}` : 'context size unknown'}: the compaction happens when this turn ends, so end your turn now, and say in your last message that you are compacting yourself and what comes next. A message from the person, or their stopping the turn, before then cancels it; run this again if you still want it.`,
     ...(ctx && ctx.tokens < SMALL_CONTEXT ? ['A compaction this small saves little and loses detail.'] : []))
 }
 

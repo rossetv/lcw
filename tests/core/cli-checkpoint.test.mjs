@@ -119,6 +119,7 @@ test('with no run, --compact records the step in the session\'s own file and say
   assert.equal(t.asked().step, 'write the migration')
   assert.ok(t.asked().at >= before)
   assert.match(r.out, /320K.*end your turn now.*last message/s)
+  assert.match(r.out, /message from the person.*stopping the turn.*cancels/)
   assert.doesNotMatch(r.out, /saves little/)
 })
 
