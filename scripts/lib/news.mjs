@@ -235,7 +235,8 @@ function linesItem(others, { teams, me, open, now }) {
     told: (r) => r.met,
     mark: (r) => {
       r.met = true
-      noteKnown(r, others.map((l) => sessionIdentity(l.id)))
+      // one only counted as idle is still to be told of, once it says or holds something
+      noteKnown(r, ranked.map((l) => sessionIdentity(l.id)))
       noteLandings(r, ranked.slice(0, rows.length))
     },
   }
