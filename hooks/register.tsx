@@ -3,7 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { LcwCompletion } from '../types'
 
 import {
-  activityFile, afterFile, asksFile, capFile, cleanupFile, noticesFile, proxyQuotaNoticeFile, quotaFile, runPaths, runsDir, sessionFile, sessionNames, spendCommandFile, spendDir, spendFile, spendReadingFile, updateFile, usageFile,
+  activityFile, afterFile, asksFile, capFile, cleanupFile, compactFile, COMPACT_STANDS_MS, noticesFile, proxyQuotaNoticeFile, quotaFile, runPaths, runsDir, sessionFile, sessionNames, spendCommandFile, spendDir, spendFile, spendReadingFile, updateFile, usageFile,
 } from '../lib/key.mjs'
 import { bannerFor, bannerRows, limitsShort } from '../lib/banner.mjs'
 import type { Banner, BannerFacts } from '../lib/banner.mjs'
@@ -22,7 +22,7 @@ import { aliasRows, anchorName, rowsBilling, runMark, sessionPick } from '../lib
 import { activeQuota, CLAIM_MS, evaluateQuota, quotaOff, REFRESH_MS } from '../lib/quota.mjs'
 import type { QuotaView } from '../lib/quota.mjs'
 import {
-  addTotals, addUsage, buttons, carryDue, carryFailed, carryPrompt, completionPrompt, countsTurn, compactInstructions, cardMotion, cardPace, gateFor, isShown, layout, measureStep,
+  addTotals, addUsage, buttons, carryDue, carryFailed, carryPrompt, completionPrompt, countsTurn, compactInstructions, ownCompactInstructions, ownResumePrompt, cardMotion, cardPace, gateFor, isShown, layout, measureStep,
   idleBuild, idleBuildPrompt, idlePrompt, idleSweep, longNudges, nudgeable, quietCounts, reopenDue, reopenPrompt, replacesGate, resumePrompt, sittingPrompt, sittingWaves, stallNudges, stallPrompt, stuckPrompt, themeFrom, trackAgents, usageFrom, usdWakePrompt,
   wakeable, wakeDue, wakePrompt, quotaWakeEvidence, quotaBilling, gateIdentity, waveOfBrief, isHuntBrief, briefOf,
   sessionsLook,
@@ -611,7 +611,8 @@ const submitSoon = ($: EngineInterface, text: string) =>
 const RETRY_MS = 30000
 const retryLater = ($: EngineInterface, fn: () => void) => void $.clock.after(RETRY_MS, fn)
 
-// A prompt that carries the run on, tried again until sent while this session drives the unfinished run; the person's own takes over.
+// A prompt that carries the work on, tried again until sent; the person's own takes over. A run's (runDir set) is
+// dropped once this session no longer shows that run unfinished.
 function owe($: EngineInterface, runDir: string, text: string, wait = 700) {
   const owed = { runDir, text }
   S.owed = owed
@@ -619,7 +620,7 @@ function owe($: EngineInterface, runDir: string, text: string, wait = 700) {
   const due = () => void (async () => {
     if (S.owed !== owed) return
     if (!S.refreshed) return void $.clock.after(700, due)
-    if (S.run?.runDir !== runDir || S.run.state.status === 'finished') { S.owed = null; keepOwed($); return }
+    if (runDir && (S.run?.runDir !== runDir || S.run.state.status === 'finished')) { S.owed = null; keepOwed($); return }
     const sent = await submit($, { text })
     if (S.owed !== owed) return
     if (sent) { S.owed = null; keepOwed($) } else owe($, runDir, text, RETRY_MS)
@@ -928,6 +929,13 @@ async function measureSpend($: EngineInterface, e: { cost?: { usd: number } }, r
 
 const lcwCli = ($: EngineInterface) => `${$.plugin.root}/scripts/lcw.mjs`
 
+// The names this session's own files are under: the identity it keeps across ids, then its id.
+async function ownNames($: EngineInterface, home: string, id: string) {
+  const row = await readJson($, sessionFile(home, id))
+  const identity: string = await lentAnchor($, id, row) ? row.sessionCanonicalId : id
+  return [...new Set([identity, id])]
+}
+
 // The asks this session raised with no run, under the id and the identity it keeps across ids, with the name it goes
 // by, from Claude Code's own record of it; null with none open.
 async function sessionFact($: EngineInterface): Promise<BannerFacts['session']> {
@@ -936,9 +944,9 @@ async function sessionFact($: EngineInterface): Promise<BannerFacts['session']> 
   const entries = await folder($, home)
   if (entries && !entries.has('asks')) return null
   const id = await $.session.id()
-  const row = await readJson($, sessionFile(home, id))
-  const identity: string = await lentAnchor($, id, row) ? row.sessionCanonicalId : id
-  const asks = ownAsks(await Promise.all([...new Set([identity, id])].map((name) => readJson($, asksFile(home, name)))))
+  const names = await ownNames($, home, id)
+  const identity = names[0]!
+  const asks = ownAsks(await Promise.all(names.map((name) => readJson($, asksFile(home, name)))))
   if (!asks.length) return null
   const config = (await $.env.get('CLAUDE_CONFIG_DIR')) || `${await $.env.get('HOME')}/.claude`
   const record = await readJson($, `${config}/sessions/${await claudePid($)}.json`)
@@ -1402,22 +1410,38 @@ async function heartbeat($: EngineInterface) {
   if (S.holdsCard && S.alive.runDir === S.run.runDir) await writeAlive($, S.run, now)
 }
 
+// What lcw checkpoint --compact wrote for a session with no run; a request too old to stand is removed.
+async function ownRequest($: EngineInterface) {
+  const home = await lcwHome($)
+  const files = (await ownNames($, home, await $.session.id())).map((name) => compactFile(home, name))
+  const [newest] = (await Promise.all(files.map((file) => readJson($, file))))
+    .filter((r) => typeof r?.at === 'number').sort((a, b) => b.at - a.at)
+  if (!newest) return null
+  const drop = () => $.process.run(['rm', '-f', ...files], { timeoutMs: 5000 }).catch(() => {}).finally(() => files.forEach(forget))
+  if (await $.clock.now() - newest.at > COMPACT_STANDS_MS) { await drop(); return null }
+  return { step: String(newest.step ?? '').trim(), drop }
+}
+
 async function checkpoint($: EngineInterface) {
   const run = await readRun($, await $.clock.now())
-  if (!run) return
-  const step = String((await readText($, run.paths.checkpoint)) ?? '').trim()
-  if (!step || S.compacting) return
+  const runStep = run ? String((await readText($, run.paths.checkpoint)) ?? '').trim() : ''
+  const own = runStep ? null : await ownRequest($)
+  if ((!runStep && !own) || S.compacting) return
   S.compacting = true
+  const step = own ? own.step : runStep
+  const runDir = own ? '' : run!.runDir
   // The step stays in its file until the compaction has happened: one refused because a turn has started, or
   // vetoed by a hook, is tried again when a turn next ends.
   $.clock.after(700, () => void (async () => {
-    const done = await $.session.compact({ instructions: compactInstructions(run.state, run.runDir, step) })
+    const instructions = own ? step && ownCompactInstructions(step) : compactInstructions(run!.state, runDir, step)
+    const done = await $.session.compact(instructions ? { instructions } : {})
     if (done?.skip) return
-    const text = resumePrompt($.plugin.root, step)
+    const text = !step ? '' : own ? ownResumePrompt(step) : resumePrompt($.plugin.root, step)
     // Kept before the step leaves its file, so a reload in between still sends it.
-    await keepOwed($, { runDir: run.runDir, text })
-    await write($, run.paths.checkpoint, '')
-    owe($, run.runDir, text, 0)
+    if (text) await keepOwed($, { runDir, text })
+    if (own) await own.drop()
+    else await write($, run!.paths.checkpoint, '')
+    if (text) owe($, runDir, text, 0)
   })().catch(() => {}).finally(() => { S.compacting = false }))
 }
 

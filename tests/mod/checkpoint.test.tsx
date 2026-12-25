@@ -48,6 +48,10 @@ function engine(on: any, files: Record<string, string>, opts: { refuse?: number;
     prompts.push(e.text)
     return { text: e.text }
   })
+  on('process.run', (_: any, e: any) => {
+    if (e.argv[0] === 'rm') for (const path of e.argv.slice(2)) delete files[path]
+    return { value: { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+  })
   on('agent.list', () => ({ value: [] }))
   on('config.list', () => ({ value: [] }))
   on('ui.invalidate', () => ({ value: undefined }))
@@ -167,4 +171,71 @@ test('two agents that finish at the same moment both count in the run\'s totals'
   const usage = { input_tokens: 100, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, model: 'm' }
   await Promise.all([turnEnds($, { agentId: 'a1', turnId: 't1', usage }), turnEnds($, { agentId: 'a2', turnId: 't2', usage })])
   expect(JSON.parse(w.files[RUN + '/totals.json']!).used.agents).toBe(200)
+})
+
+// A session with no run, which asked for its own compaction with lcw checkpoint --compact.
+const OWN = '/lcw/compact/s1.json'
+const asked = (step: string, ago = 1000) => ({ [OWN]: JSON.stringify({ step, at: NOW - ago }) })
+
+test('a session with no run is compacted from its own request when the turn ends, then prompted with the step', async ($, on) => {
+  const w = engine(on, asked(STEP))
+  await start($)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(1)
+  expect(JSON.stringify(w.compacts[0])).toContain(STEP)
+  expect(OWN in w.files).toBe(false)
+  expect(w.resumes()).toEqual([`LCW checkpoint: the context was compacted. Carry on with the next step: ${STEP}`])
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(1)
+})
+
+test('a request with no step compacts and prompts nothing', async ($, on) => {
+  const w = engine(on, asked(''))
+  await start($)
+  await turnEnds($)
+  await w.clock.advance(60000)
+  expect(w.compacts.length).toBe(1)
+  expect(OWN in w.files).toBe(false)
+  expect(w.resumes().length).toBe(0)
+})
+
+test('a request over an hour old is removed and nothing is compacted', async ($, on) => {
+  const w = engine(on, asked(STEP, 2 * 3600_000))
+  await start($)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(0)
+  expect(OWN in w.files).toBe(false)
+})
+
+test('a request whose compaction is skipped stays, and the next turn to end tries again', async ($, on) => {
+  const w = engine(on, asked(STEP), { veto: 1 })
+  await start($)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(OWN in w.files).toBe(true)
+  expect(w.resumes().length).toBe(0)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(2)
+  expect(OWN in w.files).toBe(false)
+  expect(w.resumes().length).toBe(1)
+})
+
+test('a request kept under the identity a session has across ids is its own, and a dropped prompt is sent later, even across a reload', async ($, on) => {
+  const w = engine(on, {
+    '/lcw/sessions/s1.json': JSON.stringify({ sessionCanonicalId: 'c1' }),
+    '/lcw/sessions/c1.json': JSON.stringify({ sessionCanonicalId: 'c1' }),
+    '/lcw/compact/c1.json': JSON.stringify({ step: STEP, at: NOW - 1000 }),
+  }, { drops: 1 })
+  await start($)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(1)
+  expect(w.resumes().length).toBe(0)
+  await start($)
+  await w.clock.advance(120000)
+  expect(w.resumes().length).toBe(1)
 })

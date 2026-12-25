@@ -587,6 +587,15 @@ export function resumePrompt(root, step) {
   return `LCW checkpoint: the context was compacted. Run \`${cli(root)} status\`, then carry on with the next step: ${step}`
 }
 
+// The same two for a session with no run, whose next step may be none.
+export function ownCompactInstructions(step) {
+  return `Keep this exactly, the next step: ${step}`
+}
+
+export function ownResumePrompt(step) {
+  return `LCW checkpoint: the context was compacted. Carry on with the next step: ${step}`
+}
+
 export function wakePrompt(root) {
   return `LCW: the weekly usage limit has reset. Run \`${cli(root)} resume\`, then \`${cli(root)} status\`, and carry on from the ledger.`
 }

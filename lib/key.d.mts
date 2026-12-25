@@ -31,3 +31,5 @@ export function sessionNames(
   transcript: string | null | undefined, id: string | null | undefined,
   row: (name: string) => { claudePid?: unknown } | null | undefined, alive: (pid: unknown) => boolean, pid: number,
 ): string[]
+export function compactFile(lcwHome: string, sessionId: string): string
+export const COMPACT_STANDS_MS: number

@@ -7,7 +7,7 @@ import { eachLine, saidOn } from './transcript.mjs'
 import { forgetReads, home, readJson, removeFile, writeJson } from './store.mjs'
 
 // the identity it keeps across ids first, then the ids it is known by: a file under any of them is its own
-const namesOf = (ids) => {
+export const namesOf = (ids) => {
   const mine = ids.filter(Boolean)
   return mine.length ? [...new Set([sessionIdentity(mine[0]), ...mine])] : []
 }

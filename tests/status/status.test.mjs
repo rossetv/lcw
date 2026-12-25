@@ -493,3 +493,15 @@ test('the mascot counts the open waves of a sweep, not the empty run-level lists
   fs.writeFileSync(dir + '/state.json', JSON.stringify(sweep))
   assert.ok(await face() > baseline, 'a failing requirement of an open wave makes it cry')
 })
+
+test('the status line says a session is compacting itself while its request is under an hour old', async () => {
+  const home = tmp('home')
+  const input = JSON.stringify({ session_id: 's1', cwd: tmp('cwd') })
+  const asked = (ago) => fs.writeFileSync(`${home}/compact/s1.json`, JSON.stringify({ step: 'go on', at: Date.now() - ago }))
+  fs.mkdirSync(`${home}/compact`)
+  assert.doesNotMatch((await line(input, { home })).out, /compacting itself/)
+  asked(1000)
+  assert.match((await line(input, { home })).out, /compacting itself/)
+  asked(2 * 3600_000)
+  assert.doesNotMatch((await line(input, { home })).out, /compacting itself/)
+})

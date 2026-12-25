@@ -529,7 +529,7 @@ function sizeItem(ids, kept) {
   return {
     quiet: true, // of this session alone, so no reason for the rules of company
     text: level > (kept.size ?? 0)
-      ? `This conversation is about ${Math.round(reading.tokens / 1000)},000 tokens, and every turn reads all of it again. Write down where the work stands, then start fresh or hand the next piece to a fresher session. This is advice: nothing is compacted or stopped.`
+      ? `This conversation is about ${Math.round(reading.tokens / 1000)},000 tokens, and every turn reads all of it again, also each time a colleague's message wakes it. Once what matters is written down, \`lcw checkpoint --compact "<next step>"\` compacts it when the turn ends and prompts it with the step (no step: it stays idle), or hand the next piece to a fresher session. Advice only: nothing compacts unless you run that.`
       : '',
     told: (r) => (r.size ?? 0) === level,
     mark: (r) => { r.size = level },

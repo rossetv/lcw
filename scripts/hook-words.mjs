@@ -1,6 +1,6 @@
-// After a compaction of a session that drives a run, its context gets the person's latest messages back, word for
-// word, since a summary may lose or bend them. A session that works beside others or on a goal, run or not, gets back
-// what it was told of that. It prints nothing when there is nothing to show or anything fails.
+// After a compaction of a session that drives a run, or has none, its context gets the person's latest messages back,
+// word for word, since a summary may lose or bend them. A session that works beside others or on a goal, run or not,
+// gets back what it was told of that. It prints nothing when there is nothing to show or anything fails.
 import fs from 'node:fs'
 
 const ROOM = 9000 // Claude Code shows only a preview of a hook's output past 10,000 characters
@@ -22,6 +22,6 @@ try {
   const driver = run?.state.driver
   // after /clear the driver is the same Claude Code under its old session id
   const drives = driver && (ids.includes(driver) || Number(process.env.CLAUDE_PID) === readJson(sessionFile(home(), driver))?.claudePid)
-  const words = drives && input.transcript_path ? await latestWords({ transcript: input.transcript_path, room: ROOM - standing.length }) : ''
+  const words = (drives || !run) && input.transcript_path ? await latestWords({ transcript: input.transcript_path, room: ROOM - standing.length }) : ''
   if (words) console.log(`${HEAD}\n${words}`)
 } catch {}
