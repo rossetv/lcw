@@ -20,6 +20,8 @@ test('after a tool call a shell gate starts Node only when something is to be to
   assert.equal(post.matcher, '*')
   assert.deepEqual(scripts('PostToolUse', '*'), ['hook-limit.mjs'])
   assert.deepEqual(scripts('PostToolUse', 'Edit|Write|NotebookEdit'), ['hook-limit.mjs'])
+  // only a message sent starts the script that writes it down
+  assert.deepEqual(scripts('PostToolUse', 'SendMessage'), ['hook-message.mjs'])
   assert.deepEqual(hooks.PostToolUseFailure.flatMap((group) => group.hooks.map((h) => h.command)), ['node "${CLAUDE_PLUGIN_ROOT}/scripts/hook-activity.mjs"'])
 })
 

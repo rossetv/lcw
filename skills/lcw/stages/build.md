@@ -64,6 +64,7 @@ Judge each problem it reports by the bar in `stages/review.md`. What has to chan
 
 `lcw task add <id> "<fix>" --model sonnet --effort medium`, with a worker's brief as above, and:
 
+- **It is the smallest change that takes the problem away at its cause.** The brief gives the problem and who meets it, and the report's remedy as a suggestion: the worker has the code open, and you do not. What a remedy adds beyond its problem is new work, weighed like any other concern.
 - **It puts the mistake right wherever it sits**, not only on the line reported. The task owns the files where the same mistake may be too, which the report or a probe's search names. One cut-off mark was once fixed seven times, each fix leaving the same cut a few lines away.
 - **Its tests** are its own and the unit tests of the package it changes, from plan.md's pattern. A fix to how something looks is proved by looking, before and after.
 - **Where a running task owns the file**, that task's worker takes the fix (SendMessage to its id) and its milestone's check reads it, or the fix waits for the task to end. All other fixes launch at once, together. Tell the workers whose work builds on what a fix changes.

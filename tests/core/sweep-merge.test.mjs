@@ -752,6 +752,15 @@ test('where every check counts, a pass is believed only once two looks in a row 
   assert.equal(same.gh.calls().filter((c) => c.startsWith('pr checks')).length, 2)
 })
 
+test('a named check whose other job GitHub lists only on the second look is not passed on the first, with or without a wait', async () => {
+  const late = [shown({ 'Core tests (node 22)': 'pass' }), shown({ 'Core tests (node 22)': 'pass', 'Core tests (node 24)': 'fail' })].join('|')
+  await stops(await namedWave('Core tests'), late, /Core tests \(failed on GitHub: Core tests \(node 24\)\)/)
+  await stops(await namedWave('Core tests'), late, /Core tests \(failed on GitHub: Core tests \(node 24\)\)/, '--wait', '60')
+  // a name met only by a pass recorded on this machine, with no check of that name on GitHub, needs no second look
+  const here = await goes(await namedWave('make check', ['make check']), shown({ other: 'pass' }))
+  assert.equal(here.gh.calls().filter((c) => c.startsWith('pr checks')).length, 1)
+})
+
 test('merge --wait that could not read the pull request before waiting merges nothing and says to run it again', async () => {
   const t = await shippedWaves()
   const gh = waiting(checks('fail'))
@@ -928,7 +937,8 @@ test('a check run on this machine that the charter names beside GitHub still has
 test('merge --wait waits for the named checks only, and ends when one fails or never shows', async () => {
   const t = await namedWave('Core tests')
   const r = await goes(t, [shown({ 'Core tests': 'pending', other: 'fail' }), shown({ 'Core tests': 'pass', other: 'pending' })].join('|'), '--wait', '60')
-  assert.equal(r.gh.calls().filter((c) => c.startsWith('pr checks')).length, 2)
+  // pending, passed, and the look that agrees with it
+  assert.equal(r.gh.calls().filter((c) => c.startsWith('pr checks')).length, 3)
   await stops(await namedWave('Core tests'), shown({ 'Core tests': 'fail' }), /Core tests \(failed/, '--wait', '60')
   await stops(await namedWave('Core tests'), shown({ other: 'pending' }), /Core tests \(no pass recorded/, '--wait', '1')
   await stops(await namedWave('Core tests'), shown({ 'Core tests': 'pending' }), /Core tests \(still running/, '--wait', '1')
