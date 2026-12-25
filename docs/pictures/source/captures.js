@@ -79,7 +79,7 @@ const CAPTURES = {
     [{ t: '╰──────────────────────────────────────────────────────────────────────────────────────────╯', c: 'Fable' }],
   ],
   'status-rows': [
-    [{ t: 'Fable 5.2', c: 'Fable', b: true }, { t: ' · ', c: 'dim' }, { t: 'high', c: 'mid' }, { t: '  ', c: 'dim' }, { t: '       ', bg: 'resourceUsed' }, { t: ' ', bg: 'resourceUsed@60/contextTrack' }, { t: '            ', bg: 'contextTrack' }, { t: ' 38%', c: 'text' }, { t: ' of 1M', c: 'dim' }, { t: 'bakery', c: 'text', r: true }, { t: ' · ', c: 'dim' }, { t: 'main', c: 'mid' }, { t: ' ' }, { t: '│', c: 'hairline' }, { t: ' ' }, { t: '+', c: 'ok' }, { t: '214', c: 'text' }],
+    [{ t: 'Fable 5.2', c: 'Fable', b: true }, { t: ' · ', c: 'dim' }, { t: 'high', c: 'mid' }, { t: '  ', c: 'dim' }, { t: '       ', bg: 'resourceUsed' }, { t: ' ', bg: 'resourceUsed@60/contextTrack' }, { t: '            ', bg: 'contextTrack' }, { t: ' 38%', c: 'text' }, { t: ' of 1M', c: 'dim' }, { t: 'bakery', c: 'text', r: true }, { t: ' · ', c: 'dim' }, { t: 'lcw/delivery-time', c: 'mid' }, { t: ' ' }, { t: '│', c: 'hairline' }, { t: ' ' }, { t: '+', c: 'ok' }, { t: '214', c: 'text' }],
     [{ t: '41% ', c: 'text', b: true }, { t: '▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰▰', c: 'resourceUsed' }, { t: '▰', c: 'resourceUsed@40/dim' }, { t: '▱▱▱▱▱▱▱▱▱▱▱▱▱', c: 'dim' }, { t: '|', c: 'text' }, { t: '▱▱▱▱▱▱▱▱▱', c: 'dim' }, { t: ' 75%', c: 'mid' }, { t: 'resets in 3d', c: 'dim', r: true }, { t: ' · ', c: 'dim' }, { t: '11% spare', c: 'ok' }, { t: ' ' }, { t: '│', c: 'hairline' }, { t: ' ' }, { t: ' −', c: 'needsYou' }, { t: '37', c: 'text' }],
   ],
   'status-rows-team': [

@@ -244,9 +244,9 @@
 <text x="199" y="706.4" textLength="32" class="f-term t-mid">high</text>
 <text x="415" y="706.4" textLength="24" class="f-term t-text">38%</text>
 <text x="447" y="706.4" textLength="40" class="f-term t-dim">of 1M</text>
-<text x="623" y="706.4" textLength="48" class="f-term t-text">bakery</text>
-<text x="679" y="706.4" textLength="8" class="f-term t-dim">·</text>
-<text x="695" y="706.4" textLength="32" class="f-term t-mid">main</text>
+<text x="519" y="706.4" textLength="48" class="f-term t-text">bakery</text>
+<text x="575" y="706.4" textLength="8" class="f-term t-dim">·</text>
+<text x="591" y="706.4" textLength="136" class="f-term t-mid">lcw/delivery-time</text>
 <path d="M739 693L739 711" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="751" y="706.4" textLength="8" class="f-term t-ok">+</text>
 <text x="759" y="706.4" textLength="24" class="f-term t-text">214</text>

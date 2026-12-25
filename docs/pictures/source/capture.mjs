@@ -86,7 +86,7 @@ const question = bannerFor({
 const boxRoom = bannerRows(question, COLS).length
 
 const status = (more) => renderStatusRows({
-  model: 'Fable 5.2', effort: 'high', contextPercent: 38, contextWindow: '1M', repo: 'bakery', branch: 'main',
+  model: 'Fable 5.2', effort: 'high', contextPercent: 38, contextWindow: '1M', repo: 'bakery', branch: 'lcw/delivery-time',
   weekUsedPercent: 41, weekElapsedPercent: 46, markPercent: 75, diff: { added: 214, removed: 37 }, ...more,
 }, { width: COLS, now: NOW })
 const team = 'Delivery times'
@@ -136,7 +136,7 @@ const captures = {
   'box-three-rows': fittingRows(question, COLS, 3),
   'status-rows': status(),
   'status-rows-team': status({ repo: 'courier', branch: 'driver-times', contextPercent: 24, team: { name: team } }),
-  'status-rows-speaker': status({ branch: 'lcw/delivery-time', team: { name: team, speaks: true } }),
+  'status-rows-speaker': status({ team: { name: team, speaks: true } }),
   'sessions-pane': sessionsRows({ lines, goals, me: 'ines' }, LIST_COLS, NOW),
   'whip-card': whipRows(watched, whip, COLS, NOW),
 }
