@@ -2,7 +2,7 @@
 
 ## Who writes it
 
-An agent with fresh eyes writes plan.md, and you own it. Launch the planner once you have checked the spec, beside the spec reviewer (`build/spec.md`), with the paths of the run folder, the repository, `stages/plan.md`, this file and `models.md`, what the other open runs here have taken (`lcw scope` lists them), and whether the repository is public; nothing of what you would plan. It reads the spec, the brainstorm and the code itself, and reports what it decided and what needs an answer.
+An agent with fresh eyes writes plan.md, and you own it. Launch the planner as soon as you have settled what the spec writer left open, beside the spec reviewer (`build/spec.md`), with the paths of the run folder, the repository, `stages/plan.md`, this file and `models.md`, what the other open runs here have taken (`lcw scope` lists them), and whether the repository is public; nothing of what you would plan. It reads the spec, the brainstorm and the code itself, and reports what it decided and what needs an answer.
 
 For a plan of a few tasks you may write it yourself, from map.md, which Spec's probes filled. Send more only for what it leaves open.
 
@@ -18,15 +18,9 @@ Each detail brainstorm.md leaves to Claude, decided by what serves the intent an
 
 ## Check it
 
-The plan is yours: the workers do what it says, and you answer for it. A draft read through reads well, so compare:
+While the probe checks the plan (`stages/plan.md`), take the planner's report and settle what it decided or left open from the brainstorm: you know what the person cares about, and neither agent does.
 
-- **Each requirement and scenario has a task that builds it**, and each approved state a way to reach it. Each "must never happen" is written in the task it could happen in.
-- **Each task is needed by the spec.** One that is not goes.
-- **It holds up in the code.** Have a probe (Sonnet, medium) look at the two or three places it leans on hardest, and say whether they are as the plan has them.
-- **Each task can be handed over.** Would a worker who sees only its brief build the right thing? No two tasks of a milestone own the same file, or can break each other's test command half-way.
-- **What the planner decided or left open.** Settle each from the brainstorm: you know what the person cares about, and it does not.
-
-Put small things right yourself; send a wrong shape, or a requirement no task serves, back to the planner with the reason. Settle the draft against the feasibility review's limits, and the advisor's answer if the ledger shows one was asked. Then `lcw ledger "plan checked against the spec: <what was changed>; left open by the planner: <how each was settled>"`, and a `check:` line for each detail left to Claude.
+Put small things right yourself; send a wrong shape, or a requirement no task serves, back to the planner with the reason. Settle the draft against the feasibility review's limits, and the advisor's answer if the ledger shows one was asked. Then `lcw ledger "plan checked against the spec by <the probe's agent id>: <what was changed>; left open by the planner: <how each was settled>"`, and a `check:` line for each detail left to Claude.
 
 With the plan checked and its tasks recorded:
 

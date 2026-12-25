@@ -96,8 +96,8 @@
 <circle cx="451" cy="444" r="9" class="b-sv"/>
 <text x="447.2" y="448.2" textLength="7.6" class="f-sb c-white">2</text>
 <text x="470" y="448.2" textLength="28.7" class="f-sb c-sv">Hunt</text>
-<text x="40" y="476" textLength="250.4" class="f-p c-quiet">Your intent, written down, never how. The</text>
-<text x="40" y="493" textLength="273.5" class="f-p c-quiet">session checks it against what you approved.</text>
+<text x="40" y="476" textLength="270.6" class="f-p c-quiet">Your intent, written down, never how. A fresh</text>
+<text x="40" y="493" textLength="267.1" class="f-p c-quiet">reader checks it against what you approved.</text>
 <text x="433" y="476" textLength="250.8" class="f-p c-quiet">Each problem comes with a recipe, and is</text>
 <text x="433" y="493" textLength="254.7" class="f-p c-quiet">sorted: fix, park for you, or drop. The fixes</text>
 <text x="433" y="510" textLength="272.7" class="f-p c-quiet">queue up as waves, each in its own worktree.</text>
@@ -114,7 +114,7 @@
 <g transform="translate(51.7 571.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
 <text x="82" y="576.5" textLength="33.2" class="f-b c-op">Opus</text>
 <text x="118.6" y="576.5" textLength="86.5" class="f-p c-ink">spec-reviewer</text>
-<text x="82" y="593" textLength="239.3" class="f-s c-quiet">gets the spec’s text alone; explains it back</text>
+<text x="82" y="593" textLength="251.8" class="f-s c-quiet">explains it cold, then holds it to the playback</text>
 <rect x="38" y="610" width="345" height="44" rx="9" class="card dash"/>
 <rect x="47" y="619" width="26" height="26" rx="7.3" class="b-sv"/>
 <g transform="translate(51.7 623.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>

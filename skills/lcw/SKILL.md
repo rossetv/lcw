@@ -63,7 +63,7 @@ A Build goes through Brainstorm, Spec, Plan, Build, Review and Ship. A Sweep goe
 | A Build's stage | Ends when |
 |---|---|
 | Brainstorm | the person approves that the intent is understood: the one approval a Build needs |
-| Spec | you have checked the spec against the approved playback, the blind review of it passes, and the feasibility review where you asked for one; the person approves nothing here |
+| Spec | the blind review of the spec passes, what it found missing against the approved playback is settled, and the feasibility review where you asked for one; the person approves nothing here |
 | Plan | plan.md is written and checked against the spec, the tasks are recorded and the run's worktree is made |
 | Build | every task is done, parked or dropped, and the run's branch works |
 | Review | a round leaves nothing you decide to change, or the person chose Ship now and its last fixes are checked |
@@ -75,7 +75,7 @@ Each run works in a git worktree of its own, so that several can go on at once: 
 
 ## Records
 
-The run folder is outside the repository, so that nothing in it is committed. You write its documents with the file tools, except a Build's spec.md and plan.md: agents write those, and you check and correct them. Only `lcw` writes state.json and the ledger. A mock, a diagram, sample data or what a probe found goes in its `artifacts/` folder, never in the repository; nor are notes about LCW or its runs committed.
+The run folder is outside the repository, so that nothing in it is committed. You write its documents with the file tools, except a Build's spec.md and plan.md: agents write those, others compare them, and you decide on their reports and correct them. Only `lcw` writes state.json and the ledger. A mock, a diagram, sample data or what a probe found goes in its `artifacts/` folder, never in the repository; nor are notes about LCW or its runs committed.
 
 Captures once filled the disk, so `lcw tidy` may remove a finished run's large files that no record names. Name what must outlive the run, such as a picture the person approved or evidence a later run needs, by its file.
 

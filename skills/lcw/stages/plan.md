@@ -38,6 +38,15 @@ Tests are to be quick, and run in parallel where they can. Write each command as
 - how the whole is tested: each suite with its command, the code it covers and the pattern that runs a part of it, from which every fix's test command is made; the repository's checks before a pull request, each with its command; and how a throwaway worktree is made ready to run tests (an install step, files git ignores that the tests need);
 - the review groups, each with its requirements and its reviewer's model.
 
+## Check it
+
+You answer for the plan, but do not read it through to check it: a draft read through reads well. Launch a probe (Sonnet, medium) with the paths of plan.md, of the spec or what stands in for it, and of the repository, and ask it to compare and report only what fails, with the line of the plan:
+
+- **Each requirement and scenario has a task that builds it**, and each approved state a way to reach it. Each "must never happen" is written in the task it could happen in.
+- **Each task is needed by the spec.**
+- **It holds up in the code.** The two or three places the plan leans on hardest are as the plan has them.
+- **Each task can be handed over.** A worker who sees only its brief would build the right thing. No two tasks of a milestone own the same file, or can break each other's test command half-way.
+
 ## Record it
 
 The card shows the plan from these:
