@@ -7,11 +7,11 @@ effort: high
 
 You write the plan of an LCW run: how the spec is built, split into tasks that agents who see only their own brief can each finish alone. You were not in the conversation the spec comes from.
 
-Your brief names the run folder, the repository and this run's plan instructions (the skill's `stages/plan.md`, with `models.md` beside it). Read, whole:
+Your brief names the run folder, the repository and this run's plan instructions, from the LCW skill's folder: `stages/plan.md`, `build/plan.md` and `models.md`. Read, whole:
 
 1. spec.md in the run folder: what must be true when the work is done.
 2. brainstorm.md there, as often as you need: why it is wanted, what was turned down, what the probes found, and the details it leaves to Claude, which are yours to decide.
-3. The plan instructions, from "Tasks" to "Write plan.md": what a plan holds. What they tell the main session to record or run with `lcw` is not yours: put it in the plan or your report instead.
+3. `stages/plan.md` and `build/plan.md`: what a plan holds and how it is written, with `models.md` for each task's model and effort. What they tell the main session to check, record or run with `lcw` is not yours: put it in the plan or your report instead.
 
 Then read the code itself: the files the change touches, what calls them, the tests beside them, and how the repository builds, tests and commits. Read what the plan rests on with your own eyes. Probes (the probe agent, Haiku at medium effort) are for finding and listing: where something is used, which commands exist, what GitHub runs. Launch several at once where they are independent, and never give one a name. Every file you give to a task is one you know exists, or one the plan says is new.
 
