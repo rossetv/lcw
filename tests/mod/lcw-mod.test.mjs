@@ -628,7 +628,7 @@ test('a sweep is not idle while a wave is open or queued, hunters are out, its c
 
 test('the idle notice says what to start, how to hold on the person\'s word, and when it is the last', () => {
   const first = idlePrompt('/plugin', { ms: 12 * MIN, time: 1, most: 3 })
-  for (const fact of [/^LCW: this sweep is running and nothing in it is/, /nothing has been at work for 12 minutes/, /node "\/plugin\/scripts\/lcw\.mjs" wave add/, /stages\/hunt\.md/, /Ending the sweep/, /lcw\.mjs" pause human/]) assert.match(first, fact)
+  for (const fact of [/^LCW: this sweep is running and nothing in it is/, /nothing has been at work for 12 minutes/, /node "\/plugin\/scripts\/lcw\.mjs" wave add/, /start the next round as \/plugin\/skills\/lcw\/sweep\/hunt\.md says/, /end the sweep as \/plugin\/skills\/lcw\/sweep\/hunt\.md says\./,/lcw\.mjs" pause human/]) assert.match(first, fact)
   assert.doesNotMatch(first, /not be told this again/)
   assert.match(idlePrompt('/plugin', { ms: 75 * MIN, time: 3, most: 3 }), /not be told this again/)
 })

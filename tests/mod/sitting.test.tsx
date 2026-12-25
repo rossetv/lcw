@@ -226,7 +226,7 @@ test('a running sweep with no wave open or queued and no agent at work is told t
   expect(idle(w).length).toBe(0)
   await w.pass(2)
   expect(idle(w).length).toBe(1)
-  for (const fact of [/wave add/, /stages\/hunt\.md/, /pause human/]) expect(idle(w)[0]).toMatch(fact)
+  for (const fact of [/wave add/, /sweep\/hunt\.md/,/pause human/]) expect(idle(w)[0]).toMatch(fact)
   expect(sitting(w).length).toBe(0)
   await answered($, w)
   await w.pass(20)

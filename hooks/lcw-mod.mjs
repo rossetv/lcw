@@ -325,7 +325,7 @@ export function idlePrompt(root, due) {
   return [
     `LCW: this sweep is running and nothing in it is: no wave is open, none is queued, and nothing has been at work for ${Math.floor(due.ms / 6e4)} minutes.`,
     'A sweep ends as charter.md says or at the usage mark, and never so that the person can test what has shipped: tell them what to test, and carry on.',
-    `Do the first of these that holds. Something is known and is in no wave, such as an ask of the person's, a leftover, or a fix held for files that have since landed: queue it and start it (\`${cli(root)} wave add\`, then \`wave start\`). Otherwise, if the last hunt round sorted fixes, start the next round as stages/hunt.md says. Otherwise it found nothing to fix: end the sweep as stages/hunt.md says under "Ending the sweep".`,
+    `Do the first of these that holds. Something is known and is in no wave, such as an ask of the person's, a leftover, or a fix held for files that have since landed: queue it and start it (\`${cli(root)} wave add\`, then \`wave start\`). Otherwise, if the last hunt round sorted fixes, start the next round as ${root}/skills/lcw/sweep/hunt.md says. Otherwise it found nothing to fix: end the sweep as ${root}/skills/lcw/sweep/hunt.md says.`,
     `If the person told you to hold, run \`${cli(root)} pause human\`, so that the card shows the sweep paused.`,
     due.time >= due.most && 'You will not be told this again.',
   ].filter(Boolean).join(' ')
