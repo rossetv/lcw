@@ -1,6 +1,6 @@
 ---
 name: lcw
-description: Large Change Workflow. Use when the user asks for a large change (several features, a new module, a rework), or hands over an open goal where the work has to be found ("fix all the backlog items", "find and fix any bugs", "until none are left") - it captures what they really mean, then plans, builds, reviews and ships it as draft pull requests on its own. Not for a small change such as a fix or a tweak; that needs no run, only the person's go-ahead. If the user says which way they want it, that wins.
+description: Large Change Workflow. Use as soon as the user asks for a large change (several features, a new module, a rework), asks whether or how one could be done, or hands over an open goal where the work has to be found ("fix all the backlog items", "find and fix any bugs", "until none are left"). Loading it builds nothing and needs no yes, so never ask whether to start, or wait for a go. It first works out with them what they really mean, and after their one approval plans, builds, reviews and ships it as draft pull requests on its own. Not for a small change such as a fix or a tweak; that needs no run, only the person's go-ahead. If the user says which way they want it, that wins.
 user-invocable: false
 ---
 
@@ -23,7 +23,7 @@ What matters most, in this order: what the person really means, since the finish
 From the person's words, decide which of three they ask for.
 
 - **No run**: a small change, as `rules.md` describes it.
-- **A Build**: one change with one intent, which one spec can say: several features, a new module, a rework. You know what is to be built, if not yet how, and the person has choices and edge cases to agree. One brainstorm, one spec, one draft pull request.
+- **A Build**: one change with one intent, which one spec can say: several features, a new module, a rework. You know what is to be built, if not yet how, and the person has choices and edge cases to agree. One brainstorm, one spec, one draft pull request. A question whether or how such a change could be done starts one too: its brainstorm begins at whether to build it at all.
 - **A Sweep**: an open goal, with many separate problems to be found or proved real, each judged on its own: "fix all the backlog items", "find and fix any security holes", "until none are left". You agree a charter, hunt, and fix what you find in waves until none is left.
 
 The person's own choice wins; if you think it is the wrong one, say why once. If you cannot tell a Build from a Sweep, ask: "One change, or should I hunt for every case and fix them in waves?" Once they approve the playback or the charter, the pick stays.

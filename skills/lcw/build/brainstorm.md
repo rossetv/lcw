@@ -1,6 +1,6 @@
 # Brainstorm
 
-The person has said what they want. Find out what they really mean: everything later is built from what you capture now, and after this you build alone.
+The person has said what they want, or asked whether it could be done. Find out what they really mean: everything later is built from what you capture now, and after this you build alone.
 
 ## Before the first question
 
@@ -24,7 +24,7 @@ From their words, work out why they want it, who it is for, what done means, the
 - **Non-goals**: what it does not attempt.
 - **Anti-goals**: what must never happen. That is something they said themselves, or a harm that cannot be taken back: money, private data, what they cannot get again. A "never" of your own is only a reading, and gets built for the rarest case there is: "the page never jumps" once cost hours of fixes nobody had asked for.
 
-Take one topic at a time and ask as many questions as you need. Your best reading with the alternatives is easier to answer than an open question. Stress-test the options: what each costs, how it breaks, which you would pick and why, and whether the thing should be built at all. A weak idea agreed to now costs a whole run.
+Take one topic at a time and ask as many questions as you need. Your best reading with the alternatives is easier to answer than an open question. Stress-test the options: what each costs, how it breaks, which you would pick and why, and whether the thing should be built at all. A weak idea agreed to now costs a whole run. If they decide against it, write why in brainstorm.md, `lcw stop`, and tell them: a later run reads it.
 
 What you infer and they would notice is a **reading**: play it back as yours, so they can strike it, and say so where it makes the work much larger, such as holding for 500 pages when they showed you 3. What they would not notice, such as which of two sensible refusals applies, goes in brainstorm.md under "Left to Claude", and Plan decides it, with how it is built.
 
