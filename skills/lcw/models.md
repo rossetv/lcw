@@ -4,20 +4,20 @@
 
 Sonnet at medium effort is the default and needs no reason. Try a settled piece whole with one Sonnet agent before splitting it: in one comparison it did as well as Opus on work split in three. That is one test, not a rule. Sonnet does well when a task is well defined and well scoped: the brief says what to build, where, and how to tell it is done. Opus does better when a task is open-ended or not yet well defined: a design, a cause nobody has found, an approach nobody has chosen.
 
-So a task that looks hard is first a brief to improve. Settle the approach yourself, with a probe for the facts, put it in the brief, and give Sonnet the settled task. A risky task or a screen is no exception once its approach or its look is settled.
+So a task that looks hard is first a brief to improve. Settle the approach yourself, with a probe for the facts, put it in the brief, and give Sonnet the settled task. A risky task is no exception once its approach is settled. Nor is a screen once it is designed: Opus designs it, and Sonnet builds it under that design, from a brief that hands the design over and says exactly what to build.
 
 This table is guidance, not a rule.
 
 | Job | Model | Effort |
 |---|---|---|
 | Brainstorm and the pictures it shows, spec, plan, top orchestrator (which leaves code to agents), final judgment against the intent, the pull request's text | the human's own session (Fable recommended) | the human's (high recommended) |
-| Worker: any task whose approach is settled, screens, risky code, review fixes and documents included | Sonnet | medium |
+| Worker: any task whose approach is settled, screens already designed, risky code, review fixes and documents included | Sonnet | medium |
 | Worker on a task that is still open after a better brief | Opus | medium |
 | Designer (`lcw:designer`), and the worker that draws pictures | Opus | medium |
 | Review against the spec | Sonnet | high |
 | Review against the spec, for a group whose requirements are rules about who may do or see what | Opus | high |
 | The milestone check | Sonnet | high |
-| The milestone check where a miss costs money, security or data that cannot simply be got again | Opus | high |
+| The milestone check where the code changes what people see or use, or a miss costs money, security or data that cannot simply be got again | Opus | high |
 | Comparing the built thing with the approved examples | Sonnet | high |
 | Running the suites, checking closures, resolving a merge and checking it | Sonnet | medium |
 | Probe that needs a judgment, hunts an open area, or runs a small real test | Sonnet | medium |
