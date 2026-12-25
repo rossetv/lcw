@@ -19,7 +19,7 @@ In Claude Code:
 
 Then start a new session.
 
-You need macOS or Linux, an up-to-date Claude Code (2.1.353 or later), Node 18.17 or later, git, and the GitHub CLI (`gh`), signed in, for pull requests.
+You need macOS or Linux, an up-to-date Claude Code (2.1.353 or later for every feature), Node 18.17 or later, git, and the GitHub CLI (`gh`), signed in, for pull requests.
 
 LCW adds its status rows if you have no status line. If you have one, it stays until you say "set up LCW", which saves it and puts LCW's in its place. LCW also changes some Claude Code settings: [what, when and how to undo it](docs/your-computer.md).
 
