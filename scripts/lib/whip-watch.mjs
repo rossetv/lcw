@@ -204,12 +204,29 @@ function choicesFrom(lines) {
   }
   return 0
 }
-/** The last paragraph of a message that ends with a question, with the choices listed under it, else ''. */
+const TO_THE_PERSON = /\b(?:shall|may|should|can|could) (?:I|we)\b|\b(?:do|would|will|are) you\b|\bwant me to\b|\bfor me to\b|\bok(?:ay)?\b/i
+const ADVICE = /\brecommend|\bmy (?:pick|choice|advice)\b|\bI['\u2019]d\b/i
+const ANSWERED = /^[*_]*(?:yes|no)[*_]*(?:[,.:;!]|$)/i
+const QUOTED = /`[^`\n]*`|"[^"\n]*"|\u201c[^\u201c\u201d\n]*\u201d/g
+/** Whether a paragraph asks the person something and goes on: a question put to them, or one with advice after it. */
+function asksOn(paragraph, after) {
+  const said = paragraph.replace(QUOTED, '\u2026').split('\n').filter((line) => !/^\s*[|>]/.test(line)).flatMap((line) => line.split(/(?<=[.!?\uff1f][*_)`]*)\s+/))
+  return said.some((one, i) => ENDS_ASKING.test(one) && !ANSWERED.test(said[i + 1] ?? '') && (TO_THE_PERSON.test(one) || ADVICE.test([...said.slice(i + 1), after()].join(' '))))
+}
+/** What stands under a paragraph: the choices or the table after it, and the first paragraph that is neither. */
+function under(paragraphs, i) {
+  let end = i + 1
+  while (/^\s*\|/.test(paragraphs[end] ?? '') || CHOICE.test(paragraphs[end] ?? '')) end++
+  return paragraphs.slice(i + 1, end + 1).join('\n')
+}
+/** What a message leaves the person to answer: the question it ends with and the choices under it, or its last one with more said after it; else ''. */
 function closingQuestion(text) {
   const lines = text.trim().split('\n')
   const asks = ENDS_ASKING.test(lines.at(-1)) ? lines.length : choicesFrom(lines)
-  if (!asks) return ''
-  return [lines.slice(0, asks).join('\n').trimEnd().split(/\n\s*\n/).at(-1), ...lines.slice(asks)].join('\n')
+  if (asks) return [lines.slice(0, asks).join('\n').trimEnd().split(/\n\s*\n/).at(-1), ...lines.slice(asks)].join('\n')
+  const paragraphs = text.trim().replace(/^[ \t]*```[^]*?^[ \t]*```/gm, '').split(/\n\s*\n/)
+  const last = paragraphs.findLastIndex((p, i) => asksOn(p, () => under(paragraphs, i)))
+  return last < 0 ? '' : paragraphs[last].trim()
 }
 
 const touched = (was, file) => { (was.fresh.files ??= {})[file] = 1 }
@@ -450,7 +467,7 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   if (saysSo && !(s.status === 'waiting' && boxOpen(s)) && now - was.wait.since >= ASKED_MS) calls.push({ key: `ask:${s.id}:${was.wait.since}`, waits: true, phone: 'Work waits on your answer.', text: `It has waited ${duration(now - was.wait.since)} on your answer${waitsFor ? `: ${quoted(waitsFor, 220)}` : '.'}` })
   const { question, at: askedAt } = was.closing ?? {}
   const unanswered = !!question && now - askedAt >= ASKED_MS && now - askedAt < 24 * HOUR && (was.personAt ?? 0) <= askedAt
-  trip('asked', !s.run && !saysSo && unanswered && ['idle', 'shell'].includes(s.status), !unanswered, () => `its last message ends with a question nobody has answered for ${duration(now - askedAt)}: ${quoted(bothEnds(question, 600), Infinity)}. Call the person where only they can answer it (lcw whip call ${s.id.slice(0, 8)} asked, which goes once they write there); an offer they may well have left is no call`)
+  trip('asked', !s.run && !saysSo && unanswered && ['idle', 'shell'].includes(s.status), !unanswered, () => `its last message asks what nobody has answered for ${duration(now - askedAt)}: ${quoted(bothEnds(question, 600), Infinity)}. Call the person where only they can answer it (lcw whip call ${s.id.slice(0, 8)} asked, which goes once they write there); an offer they may well have left is no call`)
   if (ask && running(s.run)) calls.push({ key: `ask:${s.run.state.id}:${ask.at}`, waits: true, phone: 'Work waits on your answer.', text: `Work waits on your answer: ${quoted(ask.text, 220)}` })
   return { trips, calls, hour, share, silent: silent || !!was.told.silent }
 }
