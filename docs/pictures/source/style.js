@@ -5,9 +5,8 @@
 //
 // A page loads skills/visuals/kit.js, then this file, then parts.js, then captures.js where it shows a terminal.
 // A picture says what it shows; its shapes ask for colours, fonts and corners by the names below.
-// A style holds each text's weight, size and whether it is monospace, not its typeface: the family names are SANS and
-// MONO in skills/visuals/kit.js. `rules` can change the family, but the kit's measure() does not see them, so text is
-// still measured in the kit's fonts.
+// A style holds each text's weight, size and whether it is monospace. The typefaces and the corners are the kit's
+// FAMILIES and CORNERS tables, in skills/visuals/kit.js, which a style changes with Object.assign.
 
 const STYLE = {
   // The page and what has no colour of its own: light, then dark.
