@@ -90,16 +90,17 @@
   // The creature takes seven columns. The last five spans count changed lines: beside them LCW has no room for the
   // team's name at this width, and without them the rows are what it draws.
   const COLS = 92, PET = 7, IN = (RIGHT - LEFT - COLS * 8) / 2
-  const status = (y, name, title) => {
+  const status = (y, name, title, face) => {
     const at = [LEFT, y, RIGHT - LEFT, 30 + 36 + 24], [, top] = terminalWindow(at, title), shown = CAPTURES[name].map((row) => row.slice(0, -5))
-    mascot(LEFT + IN, top, 5 * 8)
+    mascot(LEFT + IN, top, 5 * 8, { face })
     terminalRows(LEFT + IN + PET * 8, top, shown, { cols: COLS - PET })
     const right = shown[0].slice(shown[0].findIndex((s) => s.r)), named = right.findIndex((s) => s.t.includes('Delivery times')) + 1
     return [LEFT + IN + (COLS - cells(right)) * 8 - 6, top - 1, cells(right.slice(0, named)) * 8 + 12, 20]
   }
   const LINES = list[1] + list[3] + 44
   note(LEFT, LINES - 14, 'And on each member’s status line: the team, with the crown only on hers', { font: 'bold', color: 'ink' })
-  const hers = status(LINES, 'status-rows-speaker', 'Bakery: Ines')
+  // Its eyes are wide while a session waits on you, as Ines does here.
+  const hers = status(LINES, 'status-rows-speaker', 'Bakery: Ines', '●●')
   const other = status(LINES + 102, 'status-rows-team', 'Courier: Maeve')
   for (const [x, y, w, h] of [hers, other]) rect(x, y, w, h, 'chip', 'icon s-yellow')
 
