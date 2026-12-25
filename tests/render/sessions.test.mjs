@@ -334,3 +334,23 @@ test('escape codes and control characters in a session\'s text never reach the s
   assert.equal(rows.includes('    “ared one row end”'), true)
   assert.equal(/[\x00-\x1f\x7f-\x9f\u202e]/.test(rows.join('')), false)
 })
+
+const ASKED = 'which card comes first at the till, the saved one or the new-one'
+const asking = (name) => LINES.map((l) => (l.id === 'pia' ? { ...l, name, asks: { kind: 'question', text: ASKED } } : l))
+
+test('a short pane cuts a question only after the detail of the working and the idle', () => {
+  const lines = asking('Shop: Pia')
+  const whole = draw({ lines, cols: 44 }).length
+  for (let max = whole; max > 6; max--) {
+    const all = draw({ lines, cols: 44, max }).join('\n')
+    if (/teaching the|fixing the poster/.test(all)) assert.match(all, /new-one/, `at ${max}:\n${all}`)
+  }
+})
+
+test('a long name leaves some of the question to be seen where each session has one row', () => {
+  const lines = asking('Shop: Pia who looks after the whole of the tills')
+  for (const max of [9, 4]) {
+    const rows = draw({ lines, cols: 44, max })
+    assert.match(rows.join('\n'), /⚑ .*asks: which/, `at ${max}:\n${rows.join('\n')}`)
+  }
+})

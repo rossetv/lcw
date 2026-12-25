@@ -41,7 +41,7 @@ function look({ sessionId, cwd }, want = []) {
 
 const needWho = (seen, fail) => seen.who ?? fail('this needs a session: run it inside Claude Code, or name one with --session <id>')
 
-/** A line as another session may see it: no text of a box, and of another repository only how many files. */
+/** A line as another session may see it: no text of a box, and of another repository only how many files, and no recap. */
 function seenLine(line, seen) {
   const here = line === seen.mine || (!!line.repo && line.repo === seen.repo)
   const files = (list, more = 0) => (here ? { list, more } : { count: list.length + more })
@@ -51,7 +51,7 @@ function seenLine(line, seen) {
     asks: asks && { kind: asks.kind, tool: asks.tool },
     own: own && { ...own, on: clean(own.on), waits: clean(own.waits), files: own.files.length ? files(own.files) : null },
     files: line.files && files(line.files.list, line.files.more),
-    agents, shells, run, landing, pr, close, asked, wakes, recap: recap && { ...recap, text: clean(recap.text) }, unsure,
+    agents, shells, run, landing, pr, close, asked, wakes, recap: here && recap ? { ...recap, text: clean(recap.text) } : null, unsure,
   }
 }
 

@@ -328,8 +328,8 @@ function catchUp(goal, me, sessions, now, room) {
   const members = goal.members.filter((m) => m.who.id === me || open.has(m.who.id)).map((m) => {
     const line = by.get(m.who.id)
     if (!line) return `- ${cut(m.who.name ?? 'a session', 40)}`
-    // of another repository, not the paths it is about to change
-    return describe(line.repo && line.repo === repo ? line : { ...line, own: line.own && { ...line.own, files: [] } }, now)
+    // of another repository, not what may name its files
+    return describe(line.repo && line.repo === repo ? line : { ...line, recap: null, own: line.own && { ...line.own, files: [] } }, now)
   })
   const head = [team(goal, me, open), 'Members:', ...members]
   return [...head, ...latest(goal, now, room - head.join('\n').length - NEWEST.length - 100)].join('\n')

@@ -8,6 +8,8 @@ import { hookIn } from './hook-inproc.mjs'
 import { sessionFile, tellFile } from '../../lib/key.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
 
+const WORDS_HOOK = path.join(path.dirname(LIMIT_HOOK), 'hook-words.mjs')
+
 const children = []
 after(() => children.forEach((c) => c.kill()))
 
@@ -82,6 +84,26 @@ test('the lines of all sessions hide a box\'s text and another repository\'s pat
   assert.equal(json.me, 'mine')
   assert.deepEqual(json.lines.find((l) => l.id === 'perm').files, { count: 2 })
   assert.deepEqual(json.lines.find((l) => l.id === 'near').files, { list: ['login.txt'], more: 0 })
+})
+
+test('the recap of a session in another repository is for the person\'s list alone', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const far = makeRepo()
+  open(m, 'mine', repo)
+  open(m, 'far', far)
+  const row = { type: 'system', subtype: 'away_summary', content: 'Goal: rework login.txt.', timestamp: new Date().toISOString() }
+  fs.appendFileSync(`${m.env.CLAUDE_CONFIG_DIR}/projects/p/far.jsonl`, `${JSON.stringify(row)}\n`)
+  const mine = as(m, 'mine', repo)
+  await ok(mine, 'goal', 'open', 'Far')
+  const joined = await ok(as(m, 'far', far), 'goal', 'join', 'far')
+  const given = await hookIn(WORDS_HOOK, { home: m.home, cwd: repo, env: m.env, input: JSON.stringify({ session_id: 'mine', cwd: repo, source: 'compact' }) })
+  assert.match(given.out, /name-far/)
+  for (const out of [await ok(mine, 'sessions'), await ok(mine, 'sessions', '--json'), await ok(mine, 'goal', 'join', 'far'), given.out]) {
+    assert.doesNotMatch(out, /rework login/)
+  }
+  assert.match(joined, /rework login/, 'its own member row is its own to see')
+  assert.equal(JSON.parse(await ok(mine, 'sessions', '--pane')).lines.find((l) => l.id === 'far').recap.text, 'Goal: rework login.txt.')
 })
 
 test('the list for the person has the box\'s text, and quick reads no files, agents or shells', async () => {
