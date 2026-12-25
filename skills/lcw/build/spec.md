@@ -4,7 +4,7 @@ The spec turns the approved intent into a document that agents who were not in t
 
 ## What a spec holds
 
-What to build, as the person meant it, and no code: no file names, functions or schemas either, unless they made one part of the intent. All of it comes from brainstorm.md; what you would add goes to the person first, as a reading. Details left to Claude stay out, since Plan decides them.
+What to build, as the person meant it, and no code: no file names, functions or schemas either, unless they made one part of the intent. All of it comes from brainstorm.md; what you would add goes to the person first, as a reading. The details brainstorm.md leaves to Claude are not requirements, since Plan decides them: name them in one closing line, "Left to the plan: ...", so that no reader takes them for a gap.
 
 - **What this is and why.**
 - **What matters most**, **What it does not attempt** and **What must never happen**: the approved goals, non-goals and anti-goals. Keep these headings and the person's words, a few to a line, since the pull request copies them into its table. In the last, what they said stands in quotation marks.
@@ -38,7 +38,7 @@ lcw set health="the spec reviewer is explaining the spec back" 'blindReview.now=
 
 You hold the brainstorm, so you judge its report:
 
-- **The explanation.** The review passes when it matches what the person meant. Every fresh reviewer has doubts; act on one only where its two readings would build different things and the spec does not decide.
+- **The explanation.** The review passes when it matches what the person meant. Every fresh reviewer has doubts; act on one only where its two readings would build different things and the spec does not decide. A doubt about something on the "Left to the plan" line goes to the planner, not into the spec.
 - **What is missing.** Put each approved point that nothing carries into the spec. Something they asked for, and did not later drop, that the playback lacked goes into the spec and brainstorm.md, and you tell them so in a line, without waiting for an answer: they approved a playback that did not say it.
 - **What rests on nothing.** Take it out, unless it is a reading you kept above, an approved picture shows it, which the reviewer does not open, or you know from the conversation what it rests on; then write that into brainstorm.md.
 
