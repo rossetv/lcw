@@ -808,3 +808,63 @@ test('what the Whip finds odd itself is kept with what it found so far, and a wr
   run('odd', { args: ['1'], input: 'A download at the same time took 2 seconds.', now: NOON + 49 * MIN })
   assert.match(part('Odd things', NOON + 50 * MIN), /it was not: The network is slow.*A download/)
 })
+
+const memoryNote = (name, text) => { const file = `${claudeDir}/projects/p/memory/${name}`; write(file, text); return file }
+
+test('once a week a look at work says the memory notes are due, until the Whip takes them up', () => {
+  world()
+  const due = /memory notes is due.*lcw whip notes/
+  const works = (minute) => { add(log(SHOP), { type: 'assistant', timestamp: at(NOON + minute * MIN), message: { content: [{ type: 'text', text: 'On with it.' }] } }); lookAt(minute) }
+  works(50)
+  assert.doesNotMatch(wake(), due, 'no note reads as a rule')
+  const rule = memoryNote('rule.md', 'Always ask first.\n')
+  for (let i = 0; i < 10; i++) memoryNote(`fact${i}.md`, 'The disk must be plugged in.\n')
+  lookAt(98)
+  assert.doesNotMatch(wake(), due, 'it wakes nobody by itself')
+  works(150)
+  assert.match(wake(), due)
+  write(nextFile(home), { ...readJson(nextFile(home)), wake: null })
+  works(200)
+  assert.match(wake(), /regular look/)
+  assert.doesNotMatch(wake(), due, 'once a day')
+  works(150 + 24 * 60)
+  assert.match(wake(), due, 'again while nobody took it up')
+  const { out } = run('notes', { now: NOON + 1600 * MIN })
+  assert.ok(out.includes(rule), out)
+  assert.equal(out.match(/^- .*\/memory\/.*\.md$/gm).length, 10, 'ten at a time')
+  assert.match(out, /In doubt.*it stays/)
+  write(nextFile(home), { ...readJson(nextFile(home)), wake: null })
+  assert.equal(run('notes', { args: ['keep', rule], now: NOON + 1600 * MIN }).code, 0)
+  works(1590 + 2 * 24 * 60)
+  assert.match(wake(), /regular look/)
+  assert.doesNotMatch(wake(), due)
+  works(1600 + 7 * 24 * 60)
+  assert.match(wake(), due)
+})
+
+test('the Whip strikes notes with what the person reads, which its brief and its memory repeat; a refusal changes nothing', () => {
+  world()
+  const rule = memoryNote('rule.md', 'Always ask first.\n')
+  const fact = memoryNote('fact.md', 'The disk must be plugged in.\n')
+  const strike = (args, input = 'Removed: "Ask first".', as) => run('notes', { args: ['strike', ...args], input, as })
+  assert.match(strike([rule], 'x', SHOP).out, /not the Whip/)
+  assert.match(strike([rule], '').out, /Usage/)
+  assert.match(strike([rule, `${claudeDir}/projects/p/memory/MEMORY.md`]).out, /Not a memory note.*Nothing was changed/)
+  assert.ok(fs.existsSync(rule))
+  assert.equal(strike([rule]).code, 0)
+  assert.equal(run('notes', { args: ['keep', fact] }).code, 0)
+  assert.equal(fs.existsSync(rule), false)
+  assert.match(run('notes').out, /No memory note is left/)
+  for (const said of [run('brief', { now: NOON + MIN }).out, run('memory', { now: NOON + MIN }).out]) {
+    assert.match(said, /Removed: "Ask first"/)
+    assert.ok(said.includes(rule), said)
+  }
+  const later = (days) => run('brief', { now: NOON + days * 24 * 60 * MIN }).out
+  assert.doesNotMatch(later(8), /Removed:/, 'a brief has shown it')
+  assert.match(run('notes', { args: ['back', fact] }).out, /has not removed.*Nothing was changed/)
+  assert.equal(run('notes', { args: ['back', rule] }).code, 0)
+  assert.equal(fs.readFileSync(rule, 'utf8'), 'Always ask first.\n')
+  assert.doesNotMatch(run('memory', { now: NOON + 2 * MIN }).out, /Removed:/)
+  assert.equal(strike([rule], 'Removed again.').code, 0)
+  assert.match(later(30), /Removed again/, 'older than a week, and shown in no brief yet')
+})

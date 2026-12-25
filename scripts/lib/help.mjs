@@ -161,7 +161,7 @@ const PARAGRAPHS = [
     ['stage wave', '--bypass "<why>" goes past the one refusal of LCW\'s process that takes it, a wave entering Ship with a fix that has no verdict, and writes "BYPASS, not standard LCW: <why>; went past: <refusal>" to the ledger for the person to review; the usage mark, approval and what cannot work never give way. A command that meets no refusal says the flag was not needed. A run\'s main session and orchestrators launch LCW\'s agents only: the launch hook refuses any other kind unless the launch\'s prompt starts with --bypass "<why>", and writes the same BYPASS line to the ledger.'],
   ],
   [
-    ['whip', 'whip start|stop|brief|words|nudge|settle|odd|cause|call|clear is the Whip\'s own: the one session the person set to watch the others (the lcw:whip skill). Its texts come on standard input, in a quoted here-document.'],
+    ['whip', 'whip start|stop|brief|words|nudge|settle|odd|cause|call|clear|notes is the Whip\'s own: the one session the person set to watch the others (the lcw:whip skill). Its texts come on standard input, in a quoted here-document.'],
   ],
   [
     ['tidy', 'tidy [<runId>] [--all] [--check] removes from this repository\'s finished runs (with --all, every repository\'s) the large files in their artifacts that no record of any run names; with --check it only says what would go. Records are never touched.'],
