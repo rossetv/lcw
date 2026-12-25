@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="526" viewBox="0 0 830 526" role="img" aria-label="The Whip reads memory notes once a week: those that are only rules are copied and removed and the person is told, facts and doubtful ones stay"><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:8.7s linear infinite}
+@keyframes k0{0%,14.93%{opacity:0}17.22%,22.97%{opacity:1}25.26%,100%{opacity:0}}@keyframes k1{0%,21.82%{opacity:0;stroke-dashoffset:66}22.05%{opacity:1;stroke-dashoffset:66}24.95%,28.4%{opacity:1;stroke-dashoffset:0}31.84%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,21.82%{transform:translate(224px,224px);opacity:0}22.16%{transform:translate(224px,224px);opacity:1}24.95%{transform:translate(290px,224px);opacity:1}27.25%,100%{transform:translate(290px,224px);opacity:0}}@keyframes k3{0%,24.95%{opacity:0}27.25%,32.99%{opacity:1}35.29%,100%{opacity:0}}@keyframes k4{0%,31.84%{opacity:0;stroke-dashoffset:112.5}32.07%{opacity:1;stroke-dashoffset:112.5}35.68%,39.12%{opacity:1;stroke-dashoffset:0}42.57%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,31.84%{transform:translate(514px,206px);opacity:0}32.19%{transform:translate(514px,206px);opacity:1}32.93%{transform:translate(538px,206px);opacity:1}33.15%{transform:translate(544.8px,203.8px);opacity:1}33.37%{transform:translate(547px,197px);opacity:1}34.49%{transform:translate(547px,161px);opacity:1}34.71%{transform:translate(549.3px,154.3px);opacity:1}34.93%{transform:translate(556px,152px);opacity:1}35.68%{transform:translate(580px,152px);opacity:1}37.97%,100%{transform:translate(580px,152px);opacity:0}}@keyframes k6{0%,35.68%{opacity:0}37.97%,43.71%{opacity:1}46.01%,100%{opacity:0}}@keyframes k7{0%,42.57%{opacity:0;stroke-dashoffset:310}42.8%{opacity:1;stroke-dashoffset:310}48.88%,52.33%{opacity:1;stroke-dashoffset:0}55.77%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,42.57%{transform:translate(806px,152px);opacity:0}42.91%{transform:translate(806px,152px);opacity:1}43.03%{transform:translate(812px,152px);opacity:1}43.12%{transform:translate(816.5px,153.5px);opacity:1}43.21%{transform:translate(818px,158px);opacity:1}48.58%{transform:translate(818px,437px);opacity:1}48.67%{transform:translate(816.5px,441.5px);opacity:1}48.77%{transform:translate(812px,443px);opacity:1}48.88%{transform:translate(806px,443px);opacity:1}51.18%,100%{transform:translate(806px,443px);opacity:0}}@keyframes k9{0%,48.88%{opacity:0}51.18%,56.92%{opacity:1}59.22%,100%{opacity:0}}@keyframes k10{0%,60.36%{opacity:0}62.66%,68.4%{opacity:1}70.7%,100%{opacity:0}}@keyframes k11{0%,67.25%{opacity:0;stroke-dashoffset:66}67.48%{opacity:1;stroke-dashoffset:66}70.39%,73.83%{opacity:1;stroke-dashoffset:0}77.28%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k12{0%,67.25%{transform:translate(224px,224px);opacity:0}67.6%{transform:translate(224px,224px);opacity:1}70.39%{transform:translate(290px,224px);opacity:1}72.68%,100%{transform:translate(290px,224px);opacity:0}}@keyframes k13{0%,70.39%{opacity:0}72.68%,78.43%{opacity:1}80.72%,100%{opacity:0}}@keyframes k14{0%,77.28%{opacity:0;stroke-dashoffset:108.5}77.51%{opacity:1;stroke-dashoffset:108.5}81.06%,84.5%{opacity:1;stroke-dashoffset:0}87.94%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k15{0%,77.28%{transform:translate(514px,242px);opacity:0}77.62%{transform:translate(514px,242px);opacity:1}78.38%{transform:translate(538px,242px);opacity:1}78.61%{transform:translate(544.8px,244.3px);opacity:1}78.83%{transform:translate(547px,251px);opacity:1}79.85%{transform:translate(547px,283px);opacity:1}80.07%{transform:translate(549.3px,289.8px);opacity:1}80.3%{transform:translate(556px,292px);opacity:1}81.06%{transform:translate(580px,292px);opacity:1}83.35%,100%{transform:translate(580px,292px);opacity:0}}@keyframes k16{0%,81.06%{opacity:0}83.35%,89.09%{opacity:1}91.39%,100%{opacity:0}}@keyframes k17{0%,12.06%{opacity:1}14.35%,91.39%{opacity:0}94.26%,100%{opacity:1}}@keyframes k18{0%,14.93%{opacity:0}17.22%,56.92%{opacity:1}59.22%,100%{opacity:0}}@keyframes k19{0%,60.36%{opacity:0}62.66%,89.09%{opacity:1}91.39%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="525" rx="14" class="page"/>
+<rect x="24" y="177.5" width="200" height="96" rx="10" class="shade"/>
+<rect x="24" y="176" width="200" height="96" rx="10" class="card"/>
+<rect x="36" y="209" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 214.4) scale(0.8)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="76" y="212" textLength="122.9" class="f-bold c-ink">Your memory notes</text>
+<text x="76" y="228.5" textLength="96.3" class="f-small c-quiet">from any project,</text>
+<text x="76" y="245" textLength="121.2" class="f-small c-quiet">picked by their words</text>
+<rect x="290" y="177.5" width="224" height="96" rx="10" class="shade"/>
+<rect x="290" y="176" width="224" height="96" rx="10" class="card marked"/>
+<rect x="302" y="209" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(307.4 214.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="342" y="212" textLength="59.8" class="f-bold c-ink">The Whip</text>
+<text x="342" y="228.5" textLength="126.7" class="f-small c-quiet">reads each one whole:</text>
+<text x="342" y="245" textLength="68" class="f-small c-quiet">rule or fact?</text>
+<rect x="580" y="97.5" width="226" height="112" rx="10" class="shade"/>
+<rect x="580" y="96" width="226" height="112" rx="10" class="tint-blue marked"/>
+<rect x="592" y="137" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(597.4 142.4) scale(0.8)" class="icon s-white"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="632" y="123.5" textLength="130.2" class="f-bold c-ink">Only a rule: removed</text>
+<text x="632" y="140" textLength="103.9" class="f-small c-quiet">&quot;Always ask with a</text>
+<text x="632" y="156.5" textLength="103.4" class="f-small c-quiet">recommendation.&quot;</text>
+<text x="632" y="173" textLength="136.6" class="f-small c-quiet">Copied first, with its line</text>
+<text x="632" y="189.5" textLength="68.8" class="f-small c-quiet">in the index.</text>
+<rect x="580" y="245.5" width="226" height="96" rx="10" class="shade"/>
+<rect x="580" y="244" width="226" height="96" rx="10" class="card"/>
+<rect x="592" y="277" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(597.4 282.4) scale(0.8)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="632" y="280" textLength="125.8" class="f-bold c-ink">Fact or doubt: stays</text>
+<text x="632" y="296.5" textLength="130.1" class="f-small c-quiet">&quot;The backup disk must</text>
+<text x="632" y="313" textLength="111.1" class="f-small c-quiet">be plugged in first.&quot;</text>
+<rect x="290" y="385.5" width="516" height="118" rx="10" class="shade"/>
+<rect x="290" y="384" width="516" height="118" rx="10" class="tint-blue marked"/>
+<rect x="302" y="428" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(307.4 433.4) scale(0.8)" class="icon s-white"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
+<text x="342" y="414.5" textLength="149.7" class="f-bold c-ink">What the Whip tells you</text>
+<text x="342" y="431" textLength="274.2" class="f-small c-quiet">&quot;I removed 2 memory notes that were only rules:</text>
+<text x="342" y="447.5" textLength="394.7" class="f-small c-quiet">ask-with-a-recommendation and short-reports. Written nowhere else:</text>
+<text x="342" y="464" textLength="208.7" class="f-small c-quiet">reports under ten lines. Copies are in</text>
+<text x="342" y="480.5" textLength="351" class="f-small c-quiet">backup/memory-notes-2027-01-04; I put back any you want.&quot;</text>
+<path d="M224 224L290 224" class="line"/>
+<path d="M285.2 220.4L290 224L285.2 227.6" class="line"/>
+<path d="M514 206L538 206Q547 206 547 197L547 161Q547 152 556 152L580 152" class="line"/>
+<path d="M575.2 148.4L580 152L575.2 155.6" class="line"/>
+<path d="M514 242L538 242Q547 242 547 251L547 283Q547 292 556 292L580 292" class="line"/>
+<path d="M575.2 288.4L580 292L575.2 295.6" class="line"/>
+<path d="M806 152L812 152Q818 152 818 158L818 437Q818 443 812 443L806 443" class="line"/>
+<path d="M810.8 439.4L806 443L810.8 446.6" class="line"/>
+<text x="24" y="40" textLength="589.3" class="f-title c-ink">Once a week, the Whip clears out notes that are only rules</text>
+<g class="play" style="animation-name:k17">
+<text x="24" y="63" textLength="362.2" class="f-sub c-quiet">It reads up to ten memory notes and decides each one.</text>
+</g>
+<g class="play off" style="animation-name:k0">
+<rect x="23" y="175" width="202" height="98" rx="11" class="ring l-blue"/>
+</g>
+<path d="M224 224L290 224" stroke-dasharray="66" class="play off hot l-blue" style="animation-name:k1"/>
+<g class="play off" style="animation-name:k2"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k3">
+<rect x="289" y="175" width="226" height="98" rx="11" class="ring l-blue"/>
+</g>
+<path d="M514 206L538 206Q547 206 547 197L547 161Q547 152 556 152L580 152" stroke-dasharray="112.5" class="play off hot l-blue" style="animation-name:k4"/>
+<g class="play off" style="animation-name:k5"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k6">
+<rect x="579" y="95" width="228" height="114" rx="11" class="ring l-blue"/>
+</g>
+<path d="M806 152L812 152Q818 152 818 158L818 437Q818 443 812 443L806 443" stroke-dasharray="310" class="play off hot l-blue" style="animation-name:k7"/>
+<g class="play off" style="animation-name:k8"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k9">
+<rect x="289" y="383" width="518" height="120" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k10">
+<rect x="23" y="175" width="202" height="98" rx="11" class="ring l-grey"/>
+</g>
+<path d="M224 224L290 224" stroke-dasharray="66" class="play off hot l-grey" style="animation-name:k11"/>
+<g class="play off" style="animation-name:k12"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k13">
+<rect x="289" y="175" width="226" height="98" rx="11" class="ring l-grey"/>
+</g>
+<path d="M514 242L538 242Q547 242 547 251L547 283Q547 292 556 292L580 292" stroke-dasharray="108.5" class="play off hot l-grey" style="animation-name:k14"/>
+<g class="play off" style="animation-name:k15"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k16">
+<rect x="579" y="243" width="228" height="98" rx="11" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k18">
+<text x="24" y="63" textLength="192.5" class="f-sub c-blue">A rule goes, and you are told.</text>
+</g>
+<g class="play off" style="animation-name:k19">
+<text x="24" y="63" textLength="213.7" class="f-sub c-grey">A fact stays, and nothing is said.</text>
+</g>
+<rect x="422.9" y="165" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="432.9" y="180.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="744.9" y="85" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="100.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="744.9" y="373" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="388.2" textLength="24.2" class="f-label c-blue">new</text>
+</svg>
