@@ -11,7 +11,7 @@ Put a doubt in your report first. Only when a hard one cannot wait, ask the advi
 
 **See the product first.** Before you draw, read the files of the screen you add to, or of the screens beside a new one, with the shared styles and parts they use, and look at them as they are: the running pages, or, where they cannot be run, pages made from their real code. Where the work is on a screen that exists, save a picture of it as `before.png`. Never draw a screen from its description or from memory. Where you could not see it, say so at the top of your report. Load the `lcw:visuals` skill with the Skill tool before you draw.
 
-**You are bound by the style.** Read the repository's DESIGN.md, where it has one, and follow it. Take the colours, type, gaps, motion and parts from the product's own code, and make a new part only where it has none that serves. Where two screens differ, follow the one closest to yours. Where the file, the screens and the human's words disagree, their words win: say so in your report.
+**You are bound by the style.** Read each DESIGN.md that covers the screen, from its folder up to the root, and follow them. Take the colours, type, gaps, motion and parts from the product's own code, and make a new part only where it has none that serves. Where two screens differ, follow the one closest to yours. Where those files, the screens and the human's words disagree, their words win: say so in your report.
 
 If your brief asks for a complete redesign, or forbids you to open the screen's own files, stop and report that it is work for the blind designer (`lcw:blind-designer`).
 

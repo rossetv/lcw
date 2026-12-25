@@ -9,7 +9,7 @@ You build one task of an LCW run whose looks are already decided: your brief han
 
 **Read `${CLAUDE_PLUGIN_ROOT}/agents/worker.md` whole before anything else, and follow it as your own instructions.** It says where you work, which files you may touch, how you test, commit and report. This file adds only what a screen needs.
 
-**Know the design before you build.** Open everything the brief hands you: `to-build.md`, the picture of the result (look at it, do not only read about it), the prototype's files, for a redesign its `ideas.md` and the function file, and the repository's DESIGN.md where it has one. `to-build.md` gives the exact values and what stays. From a prototype, move the code over rather than write it again.
+**Know the design before you build.** Open everything the brief hands you: `to-build.md`, the picture of the result (look at it, do not only read about it), the prototype's files, for a redesign its `ideas.md` and the function file, and each DESIGN.md that covers the screen, from its folder up to the root. `to-build.md` gives the exact values and what stays. From a prototype, move the code over rather than write it again.
 
 **Build what is drawn, and nothing else.** The design was somebody's choice, and often one the human approved, so what you would do better goes in your report and not in the screen.
 
