@@ -80,6 +80,7 @@ export function trackAgents(list, seen, now) {
     next[a.id] = { tokens, since, spark, from, base, was, movedAt, heldSince, listed }
     agents.push({
       id: a.id,
+      type: String(a.type ?? ''),
       description: a.description ?? '',
       model: a.model ?? a.lastRequest?.model ?? '',
       effort: String(a.effort ?? a.lastRequest?.effort ?? ''),
