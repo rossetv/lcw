@@ -26,6 +26,13 @@ test('with wider letters a text may come close to its box and must not cross it'
   assert.equal(faults(inBox({ left: 16, right: -2, small: false }), { wider: true }).length, 1)
 })
 
+test('a text that runs over the bottom of its box is a fault, told once; a hair over is only the space under its letters', () => {
+  const low = (bottom) => inBox({ left: 16, right: 40, bottom, small: false })
+  assert.deepEqual(faults(low(-4.2)), ['"written by the hooks," runs 4.2 px past the bottom of its box'])
+  assert.deepEqual(faults(low(-1)), [])
+  assert.deepEqual(faults(low(-4.2), { wider: true }), []) // wider letters are no lower
+})
+
 test('a text at the picture\'s edge is a fault, in a box or not', () => {
   assert.match(faults(inBox(null, { left: 40, right: 2 }))[0], /2 px from the picture's edge/)
   assert.deepEqual(faults(inBox(null)), [])
@@ -100,6 +107,14 @@ test('the page the visuals skill shows builds, passes the check, plays, and stan
   assert.match(svg, /@keyframes k0/)
   assert.match(svg, /prefers-reduced-motion:reduce\)\{\.play\{animation:none/)
   assert.doesNotMatch(svg, /[«»]|NaN|undefined/)
+})
+
+test('the check finds the line that runs over the bottom of its box, and leaves the one that ends inside it', { skip: browserless }, () => {
+  const file = `${tmp('low')}/a.svg`
+  fs.writeFileSync(file, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120" font-family="sans-serif" font-size="13"><rect x="20" y="20" width="200" height="60"/><text x="40" y="60">ends inside</text><text x="40" y="82">runs over</text></svg>')
+  const r = spawnSync(process.execPath, [TOOL, 'check', file], { encoding: 'utf8' })
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.match(r.stdout, /1 to fix:\n  "runs over" runs [\d.]+ px past the bottom of its box/)
 })
 
 test('a mistake in a page drawn with the kit is told, and no picture is written', { skip: browserless }, () => {

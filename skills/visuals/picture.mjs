@@ -46,6 +46,8 @@ export function findBrowser(env = process.env, known = [...testBrowsers(env), ..
 
 // Room a text must keep to its box's side. A pill or a cell made to hug its text needs less than a card does.
 const ROOM = { card: 8, small: 4, pictureEdge: 8 }
+// How far a text may pass its box's bottom. What is measured ends where the tail of a g does, give or take a pixel by the font.
+const BELOW = 1
 
 /**
  * What is wrong with the measured texts, one line each. `wider` is the pass drawn with wider letters and no fixed
@@ -59,6 +61,7 @@ export function faults(measured, { wider = false } = {}) {
       const need = wider ? 0 : t.box.small ? ROOM.small : ROOM.card
       if (t.box.right < need) out.push(t.box.right < 0 ? `${said} runs ${-t.box.right} px past the right of its box` : `${said} is ${t.box.right} px from the right of its box, and needs ${need}`)
       if (t.box.left < (wider ? 0 : ROOM.small)) out.push(`${said} starts ${t.box.left} px from the left of its box`)
+      if (!wider && t.box.bottom < -BELOW) out.push(`${said} runs ${-t.box.bottom} px past the bottom of its box`)
     }
     const edge = wider ? 0 : ROOM.pictureEdge
     if (t.edge.right < edge || t.edge.left < edge) out.push(`${said} is ${Math.min(t.edge.right, t.edge.left)} px from the picture's edge, and needs ${edge}`)
@@ -81,7 +84,7 @@ for (const { t, b } of texts) {
   const box = boxes.filter((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom && r.height >= b.height - 2).sort((p, q) => p.width * p.height - q.width * q.height)[0]
   out.texts.push({
     text: t.textContent.trim().slice(0, 48),
-    box: box ? { left: round(b.left - box.left), right: round(box.right - b.right), small: box.height <= 22 } : null,
+    box: box ? { left: round(b.left - box.left), right: round(box.right - b.right), bottom: round(box.bottom - b.bottom), small: box.height <= 22 } : null,
     edge: { left: round(b.left - page.left), right: round(page.right - b.right) },
   })
 }
