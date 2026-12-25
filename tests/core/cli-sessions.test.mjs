@@ -603,10 +603,11 @@ test('words nobody typed or pressed say no line: Claude\'s question, a paste, an
   assert.equal((await a('goal', 'say', '--from', 'bbbb2222', 'x')).code, 1, '--from goes with --words')
   assert.match(await ok(a, 'goal', 'show'), /Chatter: none/)
 
-  assert.match(await ok(a, 'goal', 'say', '--words', 'Keep it', 'kept'), /⟦the person, [^"]*"Keep it"⟧/)
+  assert.match(await ok(a, 'goal', 'say', '--words', 'Keep it', 'kept'), /⟦the person pressed, [^"]*"Keep it"⟧/)
+  assert.match(await ok(a, 'goal', 'show'), /"kept" ⟦the person pressed, /)
   assert.match(await ok(a, 'goal', 'show', '--line', '1'), /aaaa1111\), pressed, to the question "Shall the ledger go\?"/)
   for (const from of ['name-bbbb2222', 'bbbb']) {
-    assert.match(await ok(a, 'goal', 'say', '--words', 'count the drawer', '--from', from, 'counted'), /message from name-bbbb2222 kept/)
+    assert.match(await ok(a, 'goal', 'say', '--words', 'count the drawer', '--from', from, 'counted'), /message from name-bbbb2222 kept with it: ⟦the person, /)
   }
   assert.match(await ok(a, 'goal', 'show', '--line', '3'), /in name-bbbb2222 \(bbbb2222\)/)
 })

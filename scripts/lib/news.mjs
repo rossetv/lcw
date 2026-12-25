@@ -350,7 +350,7 @@ export const standing = (goal) => goal.chatter.filter((l) => !l.struck)
 export function mark(l) {
   if (!l.words) return ''
   const at = stamp(Date.parse(l.words.at)).slice(0, 19)
-  return ` ⟦the person, ${at.slice(0, 10) === saidAt(l).slice(0, 10) ? at.slice(11) : at}: "${unmarked(opening(l.words.text))}"⟧`
+  return ` ⟦the person${l.words.pressed ? ' pressed' : ''}, ${at.slice(0, 10) === saidAt(l).slice(0, 10) ? at.slice(11) : at}: "${unmarked(opening(l.words.text))}"⟧`
 }
 
 /** A line's text, whole unless no hook could carry it. */

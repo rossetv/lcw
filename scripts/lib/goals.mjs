@@ -92,7 +92,7 @@ function addLines(dir, entries) {
 }
 
 // the status line parses the record at every draw, so of the person's message it holds only what a view shows
-const brief = (line) => (line.words ? { ...line, words: { at: line.words.at, text: opening(line.words.text) } } : line)
+const brief = (line) => (line.words ? { ...line, words: { at: line.words.at, text: opening(line.words.text), ...(line.words.pressed ? { pressed: true } : {}) } } : line)
 
 /** What the record takes from the lines; `size` is that of the file it was taken from. */
 function summed(dir, last = 0) {

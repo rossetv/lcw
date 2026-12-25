@@ -43,8 +43,13 @@ export function wordsIn(file, { since = 0, most = 60 } = {}) {
   return whole ? out.slice(-most) : null
 }
 
+const PARTS = new RegExp(`(${PASTES.source})`)
+// each paste is scrubbed by itself, so that a key cut off in one takes neither the paste's end nor what was typed after it
+const scrubbedApart = (text) => text.split(PARTS)
+  .map((part, i) => (i % 2 ? asPasted(scrub(part.slice(PASTE_STARTS.length, part.lastIndexOf(' [')))) : scrub(part))).join('')
+
 /** Messages as they may be searched and shown: scrubbed first, so that no search can try a secret out. */
-export const scrubbed = (said) => said.map((w) => ({ ...w, text: scrub(w.text), ...(w.question ? { question: scrub(w.question) } : {}) }))
+export const scrubbed = (said) => said.map((w) => ({ ...w, text: scrubbedApart(w.text), ...(w.question ? { question: scrub(w.question) } : {}) }))
 
 // the letters and figures a quote needs before it is looked for inside a message
 const FEW = 5
@@ -53,11 +58,6 @@ export const letters = (text) => String(text).toLowerCase().replace(/[^\p{L}\p{N
 /** A letter or two stand in nearly everything, so so short a quote finds only a message that is just that. */
 export const tooShort = (quote) => !quote.split(/\.{3,}|…/).some((part) => letters(part).length >= FEW)
 export const isOnly = (quote) => (w) => letters(w.text) === letters(quote)
-
-const PARTS = new RegExp(`(${PASTES.source})`)
-// each paste is scrubbed by itself, so that a key cut off in one takes neither the paste's end nor what was typed after it
-const scrubbedApart = (text) => text.split(PARTS)
-  .map((part, i) => (i % 2 ? asPasted(scrub(part.slice(PASTE_STARTS.length, part.lastIndexOf(' [')))) : scrub(part))).join('')
 
 /**
  * The newest message of a session in which the person themselves wrote or pressed `quote`, scrubbed: undefined when
@@ -72,5 +72,5 @@ export function messageHolding(file, quote) {
   // a press. A button's reply is a text LCW wrote, so only the whole of it is what they pressed
   const found = said.findLast((w) => !(w.pressed && w.text.startsWith('LCW: the person ')) &&
     (w.box === 'reply' ? isOnly(quote) : within)({ text: scrub(typedOnly(w.text)) }))
-  return found && { ...found, text: scrubbedApart(found.text), ...(found.question ? { question: scrub(found.question) } : {}) }
+  return found && scrubbed([found])[0]
 }
