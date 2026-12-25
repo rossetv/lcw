@@ -36,12 +36,12 @@ function machine() {
   return { home: `${root}/lcw`, env }
 }
 
-/** An open session in `cwd` that was asked `words` this many minutes ago. */
+/** An open session in `cwd`, named already, that was asked `words` this many minutes ago. */
 function open(m, id, cwd, { words = 'tidy the changelog', ago = 2, rows = [] } = {}) {
   const child = spawn('sleep', ['600'], { stdio: 'ignore' })
   children.push(child)
   const at = new Date(Date.now() - ago * MIN).toISOString()
-  write(sessionFile(m.home, id), { claudePid: child.pid, claudeStart: processStamp(child.pid) ?? undefined })
+  write(sessionFile(m.home, id), { claudePid: child.pid, claudeStart: processStamp(child.pid) ?? undefined, givenNames: [`name-${id}`] })
   write(`${m.env.CLAUDE_CONFIG_DIR}/sessions/${child.pid}.json`,
     { pid: child.pid, sessionId: id, name: `name-${id}`, cwd, kind: 'interactive', entrypoint: 'cli', status: 'idle', startedAt: Date.now() - 100 * MIN })
   const all = [{ type: 'user', timestamp: at, cwd, origin: { kind: 'human' }, message: { content: words } }, ...rows.map((r) => ({ timestamp: at, cwd, ...r }))]

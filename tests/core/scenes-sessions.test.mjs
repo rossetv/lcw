@@ -46,7 +46,7 @@ function machine() {
     /** What the session is told beside a message or after a step of its own. */
     const told = async (input) => {
       const out = await hook(LIMIT_HOOK, input)
-      return out ? JSON.parse(out).hookSpecificOutput.additionalContext : ''
+      return out ? JSON.parse(out).hookSpecificOutput.additionalContext ?? '' : ''
     }
     const step = (tool, file) => told({ hook_event_name: 'PostToolUse', tool_name: tool, tool_input: { file_path: `${cwd}/${file}` } })
     return {
