@@ -4,7 +4,7 @@ You settle how the work is done, without asking the person: plan the simplest bu
 
 ## What the plan stands on
 
-Send probes, all at once, for what is not known yet:
+Whoever writes the plan finds these out first, with probes sent all at once for what is not known yet:
 
 - the code the change touches and where its seams are;
 - how it is built and tested: for each suite its command, the command that runs a part of it (by file, name or pattern), and how long the whole takes where a past CI run, an earlier run's ledger or the repository says. Nobody runs a long suite to time it;
@@ -15,7 +15,7 @@ Send probes, all at once, for what is not known yet:
 
 **Tasks.** A task is something one worker can build and test alone, with a clear edge: the files it owns, its tests included. What is open about it is settled now and written in it, above all where it is risky or changes how something looks: the approach, what the person said must never happen, the approved picture or the exact values, and the test that proves it.
 
-**Milestones.** As much as possible runs side by side, because that is what shortens the run. A milestone is a set of tasks that all run at once: none needs another's result, and no two own the same file, since the workers share one worktree. A task that needs another's result or file goes in a later milestone. Milestones run one after another, so have as few as the dependencies allow, each as wide as it can be, up to about ten tasks; split a wider one in two. Each gets a check, a blind review of its code.
+**Milestones.** As much as possible runs side by side, because that is what shortens the run. A milestone is a set of tasks that all run at once: none needs another's result, and no two own the same file, since the workers share one worktree. Nor do two run at once where a half-done edit in one would break the other's test command, as in one Go package. A task that needs another's result or file goes in a later milestone. Milestones run one after another, so have as few as the dependencies allow, each as wide as it can be, up to about ten tasks; split a wider one in two. Each gets a check, a blind review of its code.
 
 **Test commands.** A worker given the repository's own list of checks runs every suite, and so does the next. So each gets a command of its own:
 

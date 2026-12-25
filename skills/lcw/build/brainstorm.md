@@ -42,9 +42,9 @@ People understand what they see, so draw what they would otherwise have to imagi
 
 Pictures other than prototypes are Claude artifacts where you have those tools, else a local page you open for them.
 
-What a designer draws (`redesign.md`) is shown just as early, and your other questions go on meanwhile.
+A screen is drawn by one of the three design agents (`SKILL.md` says which): launch it as early, and go on with your other questions while it draws.
 
-A mock of the product follows the DESIGN.md at the repository's root, except in a new look for the whole product. Where there is none and a look is being settled, you may offer once to write a short one; write it only on their yes.
+A mock of the product follows the DESIGN.md at the repository's root, except the blind designer's (`redesign.md`). Where there is none and a look is being settled, you may offer once to write a short one; write it only on their yes.
 
 The brainstorm is not finished until they have approved a direction they saw drawn, where there is anything to look at, and have seen how the parts fit, where there are more than a few. Each picture, transcript or table they approve is an approved example, which Review compares the build with.
 
@@ -65,6 +65,8 @@ lcw set 'intent.settled=["why","who for"]' intent.now="what done means" 'intent.
 ```
 
 ## The playback
+
+First hold brainstorm.md against everything they typed, which `lcw whip words <this session's id>` prints, also after a compaction (the last 60 messages; some words after the id search them all): a wish that never reached it is one nobody after you can miss.
 
 When nothing is open and every probe that could change the intent has reported, play the whole intent back in one message. Before the facts are in, they would be approving a guess.
 
@@ -91,7 +93,7 @@ A press on the box approves the run as a typed reply does. Do not ask in a quest
 
 **Already approved in another session.** A run that takes a share of work the person asked for elsewhere needs no second yes. `lcw approval --from <session> "<some of their words>"` prints their whole message and how to record it. If it covers this work, record it, play back which share this is, in their words, with no question, replies or box, and carry on at once. Mocks need no approval of their own then: ask only what neither their words nor that session's run settle.
 
-**When they approve**, write the whole playback as approved into brainstorm.md, with the words of their yes: the spec is written from that file. Then:
+**When they approve**, write the whole playback into brainstorm.md as they finally approved it, word for word, each correction in place of what it replaced, with the words of their yes under it: the agent that writes the spec was not here and has only that file. Then:
 
 ```
 lcw ledger "intent approved: <one line>"
@@ -100,4 +102,4 @@ lcw stage Spec
 
 ## When part of it cannot be built
 
-The feasibility review can find that part of the intent cannot be built, and only the person can change the intent. `lcw stage Brainstorm`, `lcw set health="part of it cannot be built"`, show them the evidence and the alternatives you see, and get the changed intent approved and recorded as above. Then `lcw stage Spec` and `lcw set blindReview.passed=false feasibility.status=pending`: the spec needs a new blind review, and a feasibility review if worth it.
+The feasibility review can find that part of the intent cannot be built, and only the person can change the intent. `lcw stage Brainstorm`, `lcw set health="part of it cannot be built"`, show them the evidence and the alternatives you see, and get the changed intent approved. Put the change into the approved playback in brainstorm.md, in place of what it replaced, and tell the planner if one is at work. Then `lcw stage Spec` and `lcw set blindReview.passed=false feasibility.status=pending`: the spec needs a new blind review, and a feasibility review if worth it.

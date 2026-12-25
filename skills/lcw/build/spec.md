@@ -13,9 +13,24 @@ What to build, as the person meant it, and no code: no file names, functions or 
 - **Approved examples**: each mock, transcript or table of answers, what it shows in words, since the blind reviewer sees only this text, and its states by name ("empty", "disk full"), each with its file in `artifacts/`.
 - **Known limits**, and the **readings** the person approved.
 
-## Writing it
+## Who writes it
 
-`lcw set health="writing the spec"`. Write spec.md in the run folder from brainstorm.md, then `lcw set spec.requirements=<n> spec.scenarios=<n>`.
+`lcw set health="writing the spec"`. An agent that was not in the brainstorm writes it, and you own it. Launch the spec-writer with the path of the run folder and of this file, and nothing of the conversation: no summary and no hint, since what the record lacks is what it is there to find. brainstorm.md has to hold the approved playback word for word first (`build/brainstorm.md`). It writes spec.md and reports what the record left open. For a spec of a few requirements you may write it yourself; then the check is still worth doing.
+
+## Check it
+
+You alone were there, so this check is yours, and it is a comparison: a draft read through reads well, and what is missing from it does not show.
+
+1. **From the playback to the spec.** Take the approved playback point by point: each goal, non-goal, anti-goal, reading, and state of an approved example. Then the person's own words in brainstorm.md. Name for each the requirement or line that carries it. One with none is a hole. Something they asked for, and did not later drop, that the playback lacked goes into the spec and brainstorm.md, and you tell them so in a line, without waiting for an answer: they approved a playback that did not say it.
+2. **From the spec back.** A requirement that rests on nothing they said or saw goes.
+3. **What the writer left open.** Settle each point from the conversation, which the writer did not have, and write the answer into brainstorm.md as well as the spec, since the record lacked it. Where they never settled it, keep the reading closest to their words, and record it: `lcw ledger "check: <the reading and why>"`.
+
+Put small things right yourself. Send a structural miss (a goal left out, a requirement that says how) back to the writer, saying what is missing and not how to word it. Then:
+
+```
+lcw ledger "spec checked against the playback, <n> points: <what was missing and is now in>; left open by the writer: <how each was settled>"
+lcw set spec.requirements=<n> spec.scenarios=<n>
+```
 
 ## The blind review
 
@@ -25,9 +40,9 @@ Launch the spec-reviewer with the path of spec.md, which it opens itself, and no
 lcw set health="a blind reviewer is explaining the spec back" 'blindReview.now={"reviewer":1}'
 ```
 
-At the same time launch the probes `stages/plan.md` lists, and add each answer with its sources to map.md in the run folder.
+At the same time launch the planner (`build/plan.md`): it reads the code, which takes longest, so Plan starts with a draft. Whatever then changes in the spec, send it to the planner in a line. Where you will plan yourself, launch probes now instead for what `stages/plan.md` lists, and add each answer with its sources to map.md in the run folder.
 
-You hold the brainstorm, so you judge: the review passes when the explanation matches what the person meant. Every fresh reviewer has doubts; act on one only where its two readings would build different things and the spec does not decide. Where the explanation misses the intent, fix the spec there and give it to a new reviewer, who has read no earlier version. Record each round, the whole list each time:
+You hold the brainstorm, so you judge: the review passes when the explanation matches what the person meant. Every fresh reviewer has doubts; act on one only where its two readings would build different things and the spec does not decide. Where the explanation misses the intent, fix the spec there and give it to a new reviewer, who has read no earlier version. A line made plainer for a doubt, after a review that passed, needs no new one unless it changes what is built. Record each round, the whole list each time:
 
 ```
 lcw set 'blindReview.done=[{"reviewer":1,"caught":"row cap fixed"}]' 'blindReview.now={"reviewer":2}'
@@ -44,7 +59,7 @@ To ask, `lcw set feasibility.status=running health="checking it can be built"` a
 - **can with a limit**, or **could not test**: write it in the known limits. That needs a new blind review only if it changes what is built.
 - **cannot**: if the spec asks for more than the intent does, fix the spec and review it again. If the intent itself cannot be built, `lcw set feasibility.status=cannot` and go back to `build/brainstorm.md`, whose end says how.
 
-Meanwhile draft plan.md from the spec and map.md, and if a foundation in it deserves the advisor, ask now; the ledger gets its agent id, what you asked and what you took from the answer. Record tasks and make the worktree after the verdicts, which may change the draft; tell an advisor still reading it.
+Meanwhile the planner drafts, or you do from the spec and map.md where you plan yourself. Once there is a draft, and if a foundation in it deserves the advisor, ask now, so that both answers come in together; the ledger gets its agent id, what you asked and what you took from the answer. Record tasks and make the worktree after the verdicts, which may change the draft; tell an advisor still reading it.
 
 When it passes, `lcw set feasibility.status=passed feasibility.limits=<n>`, and tell the person each limit in a line, since the status bar does not show them.
 
@@ -56,5 +71,5 @@ Once its reviews pass, record each requirement for Review and move on:
 lcw req add R1 "<short name>"
 lcw ledger "spec approved: blind review passed on round <n>, feasibility <passed with <n> limits | not asked: <reason>>"
 lcw stage Plan
-lcw checkpoint "Plan: read the stage's files, settle plan.md against any review limits and advisor answer, and record its tasks"
+lcw checkpoint "Plan: read the stage's files, check plan.md (planner <its agent id>: <still writing | reported>, what it decided and left open: <...>), settle it against any review limits and advisor answer, and record its tasks"
 ```

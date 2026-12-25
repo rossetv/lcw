@@ -42,8 +42,8 @@
 <rect x="47" y="305" width="26" height="26" rx="7.3" class="b-sv"/>
 <g transform="translate(51.7 309.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
 <text x="82" y="314.5" textLength="33.2" class="f-b c-op">Opus</text>
-<text x="118.6" y="314.5" textLength="52.7" class="f-p c-ink">designer</text>
-<text x="82" y="331" textLength="248.3" class="f-s c-quiet">a redesign only: new directions, drawn blind</text>
+<text x="118.6" y="314.5" class="f-p c-ink">design agents, three kinds</text>
+<text x="82" y="331" class="f-s c-quiet">add in your style, polish, or start over</text>
 <rect x="431" y="193.5" width="345" height="44" rx="9" class="shade"/>
 <rect x="431" y="192" width="345" height="44" rx="9" class="card"/>
 <rect x="440" y="201" width="26" height="26" rx="7.3" class="b-sv"/>
@@ -96,8 +96,8 @@
 <circle cx="451" cy="444" r="9" class="b-sv"/>
 <text x="447.2" y="448.2" textLength="7.6" class="f-sb c-white">2</text>
 <text x="470" y="448.2" textLength="28.7" class="f-sb c-sv">Hunt</text>
-<text x="40" y="476" textLength="155.2" class="f-p c-quiet">Your intent, written down:</text>
-<text x="40" y="493" textLength="159.7" class="f-p c-quiet">what you want, never how.</text>
+<text x="40" y="476" textLength="250.4" class="f-p c-quiet">Your intent, written down, never how. The</text>
+<text x="40" y="493" textLength="273.5" class="f-p c-quiet">session checks it against what you approved.</text>
 <text x="433" y="476" textLength="250.8" class="f-p c-quiet">Each problem comes with a recipe, and is</text>
 <text x="433" y="493" textLength="254.7" class="f-p c-quiet">sorted: fix, park for you, or drop. The fixes</text>
 <text x="433" y="510" textLength="272.7" class="f-p c-quiet">queue up as waves, each in its own worktree.</text>
@@ -106,27 +106,24 @@
 <rect x="47" y="515" width="26" height="26" rx="7.3" class="b-sv"/>
 <g transform="translate(51.7 519.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
 <text x="82" y="524.5" textLength="33.2" class="f-b c-op">Opus</text>
-<text x="118.6" y="524.5" textLength="86.5" class="f-p c-ink">spec-reviewer</text>
-<text x="82" y="541" textLength="239.3" class="f-s c-quiet">gets the spec’s text alone; explains it back</text>
-<rect x="38" y="558" width="345" height="44" rx="9" class="card dash"/>
+<text x="118.6" y="524.5" textLength="69.8" class="f-p c-ink">spec-writer</text>
+<text x="82" y="541" textLength="228.9" class="f-s c-quiet">writes it from the record, with fresh eyes</text>
+<rect x="38" y="559.5" width="345" height="44" rx="9" class="shade"/>
+<rect x="38" y="558" width="345" height="44" rx="9" class="card"/>
 <rect x="47" y="567" width="26" height="26" rx="7.3" class="b-sv"/>
 <g transform="translate(51.7 571.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
 <text x="82" y="576.5" textLength="33.2" class="f-b c-op">Opus</text>
-<text x="118.6" y="576.5" textLength="114.9" class="f-p c-ink">feasibility-reviewer</text>
-<text x="82" y="593" textLength="190" class="f-s c-quiet">only when in doubt: can it be built?</text>
-<rect x="38" y="611.5" width="345" height="44" rx="9" class="shade"/>
-<rect x="38" y="610" width="345" height="44" rx="9" class="card"/>
+<text x="118.6" y="576.5" textLength="86.5" class="f-p c-ink">spec-reviewer</text>
+<text x="82" y="593" textLength="239.3" class="f-s c-quiet">gets the spec’s text alone; explains it back</text>
+<rect x="38" y="610" width="345" height="44" rx="9" class="card dash"/>
 <rect x="47" y="619" width="26" height="26" rx="7.3" class="b-sv"/>
 <g transform="translate(51.7 623.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
-<text x="82" y="628.5" textLength="36.2" class="f-b c-ha">Haiku</text>
-<text x="121.6" y="628.5" textLength="35.4" class="f-p c-ink">probe</text>
-<text x="82" y="645" textLength="151.8" class="f-s c-quiet">maps the code for the plan</text>
+<text x="82" y="628.5" textLength="33.2" class="f-b c-op">Opus</text>
+<text x="118.6" y="628.5" textLength="114.9" class="f-p c-ink">feasibility-reviewer</text>
+<text x="82" y="645" textLength="197.0" class="f-s c-quiet">only when in doubt: can it be built?</text>
 <rect x="38" y="662" width="92.6" height="24" rx="6" class="t-wa"/>
 <g transform="translate(45 666.5) scale(0.625)" class="i s-wa"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
 <text x="64" y="678.2" textLength="50.6" class="f-ms c-wa">spec.md</text>
-<rect x="140.6" y="662" width="84.5" height="24" rx="6" class="t-wa"/>
-<g transform="translate(147.6 666.5) scale(0.625)" class="i s-wa"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="166.6" y="678.2" textLength="43.3" class="f-ms c-wa">map.md</text>
 <rect x="431" y="525.5" width="345" height="44" rx="9" class="shade"/>
 <rect x="431" y="524" width="345" height="44" rx="9" class="card"/>
 <rect x="440" y="533" width="26" height="26" rx="7.3" class="b-sv"/>
@@ -168,9 +165,9 @@
 <rect x="398" y="762" width="232" height="44" rx="9" class="card"/>
 <rect x="407" y="771" width="26" height="26" rx="7.3" class="b-sv"/>
 <g transform="translate(411.7 775.7) scale(0.693)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
-<text x="442" y="780.5" textLength="36.2" class="f-b c-ha">Haiku</text>
-<text x="481.6" y="780.5" textLength="35.4" class="f-p c-ink">probe</text>
-<text x="442" y="797" textLength="147.5" class="f-s c-quiet">what the map leaves open</text>
+<text x="442" y="780.5" textLength="33.2" class="f-b c-op">Opus</text>
+<text x="478.6" y="780.5" textLength="45.4" class="f-p c-ink">planner</text>
+<text x="442" y="797" textLength="163.0" class="f-s c-quiet">a Build: reads spec and code</text>
 <rect x="644" y="772" width="92.6" height="24" rx="6" class="t-wa"/>
 <g transform="translate(651 776.5) scale(0.625)" class="i s-wa"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
 <text x="670" y="788.2" textLength="50.6" class="f-ms c-wa">plan.md</text>

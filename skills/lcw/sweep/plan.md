@@ -1,6 +1,6 @@
 # Plan: a wave's own
 
-A wave's Fix items in findings.md stand in for a spec, and each recipe is a requirement. Before the first wave, `lcw worktree` makes the sweep's branch `lcw/<name>`, and no worktree.
+A wave's Fix items in findings.md stand in for a spec, and each recipe is a requirement. The recipes settle most of it, so you write the wave's plan yourself. Before the first wave, `lcw worktree` makes the sweep's branch `lcw/<name>`, and no worktree.
 
 1. **See whether a queued wave can start.** It can as soon as it holds a fix worth starting, however many are open and whether or not they are built. What waits on the person goes to the next wave (step 3), and the rest start.
 
@@ -15,7 +15,7 @@ A wave's Fix items in findings.md stand in for a spec, and each recipe is a requ
 5. **Record the fixes** under the ids findings.md gave them, which run on across the whole sweep: `lcw req add F<id> "<recipe in a line>" --wave <n>`. Send probes only for what the recipes leave open, and name the wave's worktree in their briefs.
 
 6. **Write the plan**, with the F id beside each finding:
-   - One task for each area, or more where an area is large and its files separate, all in the first milestone. Generated files that every area changes belong to one task in a milestone after the fixes.
+   - One task for each area, or more where an area is large and its files separate, none able to break another's test command half-way, all in the first milestone. Generated files that every area changes belong to one task in a milestone after the fixes.
    - The closures are no task: they are written once the wave has passed its review.
    - The first wave's plan sets the commit convention, and later waves keep it.
    - A light wave's plan is a few lines: one task and one worker for all its fixes, with a commit for each that also closes its backlog row and corrects the pages it made false. It reports any such page in another repository to you; tell the person, and it is corrected on their yes once the fix is live.

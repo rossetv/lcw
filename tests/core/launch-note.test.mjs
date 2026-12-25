@@ -109,3 +109,16 @@ test('only the main session and LCW orchestrators are held to LCW\'s agents', as
   assert.equal((await from('a2', 'lcw:worker', gp)).code, 0)
   assert.equal((await from('a3', 'general-purpose', gp)).code, 0)
 })
+
+test('the refusal names every agent LCW has, and no other', async () => {
+  const t = await begin('names')
+  const r = await hookIn(GATE_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo, tool_input: { subagent_type: 'general-purpose', prompt: 'Design it.' } }) })
+  const files = fs.readdirSync(new URL('../../agents/', import.meta.url)).map((f) => `lcw:${f.replace(/\.md$/, '')}`)
+  assert.deepEqual(/only \(([^)]*)\)/.exec(r.err)[1].split(', ').sort(), files.sort())
+})
+
+test('every design agent is asked for better visuals, whoever launches them and with whatever brief', () => {
+  for (const name of ['designer', 'design-polisher', 'blind-designer']) {
+    assert.match(fs.readFileSync(new URL(`../../agents/${name}.md`, import.meta.url), 'utf8'), /Make visuals look better\./, name)
+  }
+})

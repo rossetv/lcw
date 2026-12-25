@@ -63,8 +63,8 @@ A Build goes through Brainstorm, Spec, Plan, Build, Review and Ship. A Sweep goe
 | A Build's stage | Ends when |
 |---|---|
 | Brainstorm | the person approves that the intent is understood: the one approval a Build needs |
-| Spec | the blind review of the spec passes, and the feasibility review where you asked for one; the person approves nothing here |
-| Plan | plan.md is written, the tasks are recorded and the run's worktree is made |
+| Spec | you have checked the spec against the approved playback, the blind review of it passes, and the feasibility review where you asked for one; the person approves nothing here |
+| Plan | plan.md is written and checked against the spec, the tasks are recorded and the run's worktree is made |
 | Build | every task is done, parked or dropped, and the run's branch works |
 | Review | a round leaves nothing you decide to change, or the person chose Ship now and its last fixes are checked |
 | Ship | the draft pull request holds its final text and pictures, the follow-up is done and `lcw finish` has run |
@@ -75,7 +75,7 @@ Each run works in a git worktree of its own, so that several can go on at once: 
 
 ## Records
 
-The run folder is outside the repository, so that nothing in it is committed. You write its documents with the file tools; only `lcw` writes state.json and the ledger. A mock, a diagram, sample data or what a probe found goes in its `artifacts/` folder, never in the repository; nor are notes about LCW or its runs committed.
+The run folder is outside the repository, so that nothing in it is committed. You write its documents with the file tools, except a Build's spec.md and plan.md: agents write those, and you check and correct them. Only `lcw` writes state.json and the ledger. A mock, a diagram, sample data or what a probe found goes in its `artifacts/` folder, never in the repository; nor are notes about LCW or its runs committed.
 
 Captures once filled the disk, so `lcw tidy` may remove a finished run's large files that no record names. Name what must outlive the run, such as a picture the person approved or evidence a later run needs, by its file.
 
@@ -97,11 +97,17 @@ A run may last a week, so its context is compacted along the way and its records
 
 Launch agents with the Agent tool, without a name, and not through a Workflow script: otherwise the status bar cannot show them, nor the person open them. The bar shows the description you give as the reason for the launch, so write it in plain words: "Add date filters to the export API". Choose model and effort from `models.md`.
 
-LCW's agents are spec-reviewer, feasibility-reviewer, orchestrator, worker, probe, code-reviewer, requirements-reviewer, designer and advisor (`lcw:worker` and so on). The launch hook refuses any other kind in a run. Where none of them can do the job, `--bypass "<why>"` goes on the first line of the prompt. Such an agent does not know the commands Claude Code stops until a person approves them, so its brief says: no expansion flag only zsh has, no `rm` of a relative path after a `cd`, files changed with the Edit tool and not by a script typed into the command, and a script that holds `$$` written to a file and run from there.
+LCW's agents are spec-writer, planner, spec-reviewer, feasibility-reviewer, orchestrator, worker, probe, code-reviewer, requirements-reviewer, designer, design-polisher, blind-designer and advisor (`lcw:worker` and so on). The launch hook refuses any other kind in a run. Where none of them can do the job, `--bypass "<why>"` goes on the first line of the prompt. Such an agent does not know the commands Claude Code stops until a person approves them, so its brief says: no expansion flag only zsh has, no `rm` of a relative path after a `cd`, files changed with the Edit tool and not by a script typed into the command, and a script that holds `$$` written to a file and run from there.
 
 Every brief of an agent that writes says whether the repository is public and that nothing of the person's own goes in unless the work needs it. Every brief asks for no more than the task needs, and for a report of anything the person told the agent: they can open any agent and talk to it, and what they say there counts.
 
-A picture for the brainstorm is yours to draw, since you are the one talking with the person. The exception is a redesign, in a run of either shape: when the person wants a screen or a flow that exists designed again (prototypes or style options of it too), or turns a drawing of one down and asks for a rethink, or asks for prototypes or design options of a new screen to pick between, read `redesign.md` before anything is drawn. A choice inside a screen, any other screen nobody has drawn yet and fixes that keep a screen's design stay yours. Where "polish" could mean fixes or a redesign, ask, with your pick. A picture for a document or for the pull request is drawn by a worker from your brief.
+**Who draws.** A diagram, a chart or a transcript for the brainstorm is yours to draw, since you are the one talking with the person. A picture for a document or for the pull request is drawn by a worker from your brief. How a screen should look is a design agent's to draw, in a run of either shape, and what the person asked for says which of the three:
+
+- **`lcw:designer`: something new in the style there is.** A new page, a feature on a screen, "update this button", a screen laid out differently in the same style. Bound by DESIGN.md and by the screens there are. Read `designing.md` first.
+- **`lcw:design-polisher`: what exists, made better.** "Polish this page", "make this look better". Nothing new, nothing redesigned. Read `designing.md` too.
+- **`lcw:blind-designer`: a completely different way.** They want a screen or a flow designed again from nothing, or want to leave the style there is. It has not seen the design there is, and is bound by nothing. Read `redesign.md` first.
+
+Where their words could mean more than one, ask, and recommend the one that changes least. A change that is already said exactly, such as a colour, a wording or a gap, needs none of them: a worker makes it.
 
 **Reports.** In Code Mode a launch returns at once, even when awaited (`async_launched`, with the agent's id), and the report comes later, as a notification that starts a turn. So launch the agents that go together in one script, keep their ids, end your turn, and act on each report as it arrives.
 
