@@ -90,7 +90,7 @@ The ledger tells a later you what was done and what is left. Commands that chang
 A run may last a week, so its context is compacted along the way and its records carry it on. At the end of each stage after the brainstorm or the charter, and after each build milestone, run `lcw checkpoint "<next step>"`. Write the step so that a fresh you, with only `lcw status` and these files, could act on it. Then do as it says:
 
 - Under 200K tokens nothing compacts: carry on, and end your turn only to wait for agents' reports.
-- From 200K you decide. `--compact` (it works at any size) when a fresh start serves the next step better: end your turn, and the step is put to you afterwards. `--keep "<why>"` when the step needs what is in view, such as findings about to be fixed. Every turn at 500K costs five times what it does at 100K; a compaction keeps only what the records hold.
+- From 200K you decide. `--compact` (it works at any size) when a fresh start serves the next step better: end your turn, and afterwards you are told to read the step in `lcw status`. `--keep "<why>"` when the step needs what is in view, such as findings about to be fixed. Every turn at 500K costs five times what it does at 100K; a compaction keeps only what the records hold.
 - Near the window's end, or when `lcw` cannot see the size, it compacts: end your turn.
 
 ## Agents

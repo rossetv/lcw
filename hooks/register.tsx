@@ -203,7 +203,7 @@ const S = {
   // The marker of the hook after a tool call: its file, whether it is up (undefined until looked at), and an ended session's, never raised again.
   after: { file: '', up: undefined as boolean | undefined, ended: '' },
   // A prompt that carries the run on (the reopen, the resume after a checkpoint) and has not been sent yet: see owe.
-  owed: null as { runDir: string; text: string } | null,
+  owed: null as { runDir: string; text: string; by?: number } | null,
   // A refresh has finished: until then a null run is not yet known, not none.
   refreshed: false,
   // The Whip's record while this session is the Whip, and what its last look left; when the next look is due; whether a pass is going.
@@ -349,7 +349,8 @@ async function restore($: EngineInterface) {
     S.completion = { ...completion, ...S.completion }
     if (!S.carry && carry?.session === session) S.carry = carry.carry
     // Owed again: it is sent only if this session still shows that run when it falls due.
-    if (!S.owed && owed?.session === session) owe($, owed.runDir, owed.text)
+    // Not where this same Claude Code already holds it: its queue outlives a reload, not a restart.
+    if (!S.owed && owed?.session === session && !(owed.by && owed.by === await claudePid($))) owe($, owed.runDir, owed.text)
   } catch {}
   S.restored = true
   keepDismissed($)
@@ -613,13 +614,17 @@ const retryLater = ($: EngineInterface, fn: () => void) => void $.clock.after(RE
 
 // A prompt that carries the run on, tried again until sent while this session drives the unfinished run; the person's own takes over.
 function owe($: EngineInterface, runDir: string, text: string, wait = 700) {
-  const owed = { runDir, text }
+  const owed: NonNullable<typeof S.owed> = { runDir, text }
   S.owed = owed
   keepOwed($)
   const due = () => void (async () => {
     if (S.owed !== owed) return
     if (!S.refreshed) return void $.clock.after(700, due)
     if (S.run?.runDir !== runDir || S.run.state.status === 'finished') { S.owed = null; keepOwed($); return }
+    // Marked before the hand-over, which lasts until the session is idle: a reload meanwhile must find the mark.
+    const by = await claudePid($)
+    if (by) { owed.by = by; await keepOwed($) }
+    if (S.owed !== owed) return
     const sent = await submit($, { text })
     if (S.owed !== owed) return
     if (sent) { S.owed = null; keepOwed($) } else owe($, runDir, text, RETRY_MS)
@@ -1415,7 +1420,7 @@ async function checkpoint($: EngineInterface) {
   $.clock.after(700, () => void (async () => {
     const done = await $.session.compact({ instructions: compactInstructions(run.state, run.runDir, step) })
     if (done?.skip) return
-    const text = resumePrompt($.plugin.root, step)
+    const text = resumePrompt($.plugin.root)
     // Kept before the step leaves its file, so a reload in between still sends it.
     await keepOwed($, { runDir: run.runDir, text })
     await write($, run.paths.checkpoint, '')
