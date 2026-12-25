@@ -22,6 +22,8 @@ Sessions get its advice as messages. Each checks it, then acts or says why not. 
 
 Besides asking whether the work makes sense, the Whip looks for sessions going in circles, two on the same work, a strained computer, and private data on its way out ([what it guards, and how to add to it](your-computer.md#the-whip)).
 
+It also checks that runs follow their [stages](runs.md#a-build), with nothing published before its review, and reads each bypass of an LCW refusal. Where something is not in order, it tells the session and calls you.
+
 To be called on your phone, turn on Remote Control in its tab and allow push notifications in `/config`. At night the phone rings only for what cannot wait.
 
 Once a week the Whip removes, without asking, [memory notes](your-computer.md#the-whip) that are only rules on how sessions should work. It tells you which went. Ask, and it puts a note back for good.

@@ -47,6 +47,7 @@ LCW's own records are in `~/.lcw`, never in your repository:
 | What | When |
 |---|---|
 | Edits files in a git worktree of its own, by default under `.claude/worktrees/`, and runs your project's commands, such as its tests, under your Claude Code permissions | In a run |
+| Has a hook read each shell command and refuse one that would publish the run's work before its review has passed, such as a push or a merge. It cannot see what a script or an ssh command does. `lcw bypasses`, which you can ask Claude to run, lists what went past | In a run |
 | Adds a line to `.git/info/exclude`, to keep the worktree out of `git status` | In a run |
 | Works on branches named `lcw/...`, pushes them and opens draft pull requests, with their pictures at `refs/lcw/pictures/...` | In a run; a pull request's pictures also for a small change |
 | Fetches and fast-forwards your main checkout | When a run starts and after merging, if the checkout has no uncommitted changes and no commits of its own |
