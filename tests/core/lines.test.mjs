@@ -1031,10 +1031,15 @@ test('a session whose last message asks something, or that will wake by itself, 
     return [asked, wakes, close, state]
   }
   assert.deepEqual(after((tree) => [reply(tree, 'Done. Shall I merge it?')]), [true, false, false, 'idle'])
-  assert.deepEqual(after((tree) => [reply(tree, 'Shall I merge it?'), reply(tree, 'No response requested.', { model: '<synthetic>' })]), [true, false, false, 'idle'])
+  // a turn the person did not begin
+  const notified = (cwd) => ({ type: 'user', timestamp: at(40), cwd, origin: { kind: 'task-notification' }, message: { content: '<task-notification>done</task-notification>' } })
+  assert.deepEqual(after((tree) => [notified(tree), reply(tree, 'Shall I merge it?'), reply(tree, 'No response requested.', { model: '<synthetic>' })]), [true, false, false, 'idle'])
   const quoted = 'You said "why?". The `a ? b : c` is in [the page](https://x.test/p?q=1) and https://x.test/?a\n```\nwhat?\n```\n> really?\nDone.'
   assert.deepEqual(after((tree) => [reply(tree, quoted)]), [false, false, true, 'idle'])
-  assert.deepEqual(after((tree) => [reply(tree, 'Which one?'), reply(tree, 'The build is done.')]), [true, false, false, 'idle'], 'only the person ends it')
+  assert.deepEqual(after((tree) => [notified(tree), reply(tree, 'Which one?'), reply(tree, 'The build is done.')]), [false, false, true, 'idle'], 'a later message asks nothing')
+  assert.deepEqual(after((tree) => [notified(tree), reply(tree, 'Which one?'), reply(tree, 'Looking.', { stop_reason: 'tool_use' })]), [true, false, false, 'idle'], 'nor is a question ended between its calls')
+  assert.deepEqual(after((tree) => [reply(tree, 'Shall I build it?'), notified(tree), reply(tree, 'The check has finished.')]), [true, false, false, 'idle'], 'asked in a turn the person began')
+  assert.deepEqual(after((tree) => [reply(tree, 'Shall I?'), said(tree, 'yes', 40), notified(tree), reply(tree, 'Which?'), reply(tree, 'Done.')]), [false, false, true, 'idle'], 'their words end it')
   assert.deepEqual(after((tree) => [reply(tree, 'Which one?'), said(tree, 'the second', 40), reply(tree, 'Done.')]), [false, false, true, 'idle'])
   assert.deepEqual(after((tree) => [reply(tree, 'Why does it fail?', { stop_reason: 'tool_use' }), reply(tree, 'Fixed.')]), [false, false, true, 'idle'], 'said between its calls')
 
@@ -1210,9 +1215,8 @@ test('a pull request merged by rebase is merged once all its branch holds has la
   git(repo, 'checkout', '-q', 'main')
   git(repo, 'config', 'remote.origin.pushurl', git(repo, 'config', 'remote.origin.url'))
   git(repo, 'config', 'remote.origin.url', 'https://example.test/owner/thing.git')
-  const on = (gitBranch, n) => [{ ...said(repo, 'go', 50), gitBranch }, link(n)]
-  session('s1', repo, { rows: on('feat', 7) })
-  session('s2', repo, { rows: on('empty', 8) })
+  session('s1', repo, { rows: [said(repo, 'go', 50), ...opened(repo, 7, 'gh pr create --head feat')] })
+  session('s2', repo, { rows: [{ ...said(repo, 'go', 50), gitBranch: 'empty' }, link(8)] })
   const prs = () => { const { s1, s2 } = all(); return [s1.pr, s2.pr] }
   assert.deepEqual(prs(), [7, 8])
   commit(repo, 'first.txt')
@@ -1221,5 +1225,78 @@ test('a pull request merged by rebase is merged once all its branch holds has la
   fs.writeFileSync(`${repo}/x.txt`, 'later\n')
   git(repo, 'commit', '-qam', 'later')
   git(repo, 'push', '-q', 'origin', 'main')
-  assert.deepEqual(prs(), [null, 8], 'a branch with nothing of its own says nothing')
+  assert.deepEqual(prs(), [null, 8], 'a pull request nothing opened here waits for its number')
+})
+
+/** The rows of a command that opens a pull request: the link is written before the command is answered. */
+const opened = (cwd, n, command) => [bash(cwd, command, n), link(n), result(cwd, `b${n}`)]
+
+test('the branch a pull request is from is read in the command that opened it, and in nothing else', () => {
+  machine()
+  const repo = makeRepo()
+  git(repo, 'remote', 'add', 'origin', 'https://example.test/owner/thing.git')
+  git(repo, 'checkout', '-qb', 'work')
+  commit(repo, 'x.txt')
+  git(repo, 'update-ref', 'refs/remotes/fork/far', 'work')
+  git(repo, 'checkout', '-q', 'main')
+  const create = (command) => opened(repo, 1, command)
+  // 'gone' is no branch here: its pull request counts as landed, so only one read as from it is not named
+  const cases = {
+    '--head': [create('gh pr create --fill --head gone'), null],
+    '--head= with an owner': [create('gh pr create --head="someone:gone"'), null],
+    '-H, standing elsewhere': [[{ ...said(repo, 'go', 50), gitBranch: 'gone' }, ...create('gh pr create -H work')], 1],
+    'a head under another remote': [create('gh pr create --head far'), 1],
+    'the push before it': [create(`cd ${repo}/.claude/worktrees/w && git push -q -u origin gone 2>&1 && gh pr create --title "not --head work" --body "$(cat <<'EOF'\ngit push origin work\nEOF\n)"`), null],
+    'the destination of a push': [create('git push origin HEAD:refs/heads/gone && gh pr create'), null],
+    'a push of HEAD': [create('git push -u origin HEAD && gh pr create'), 1],
+    'a push that deletes': [create('git push origin --delete gone && gh pr create'), 1],
+    'a bare push since': [create('git push origin gone && git push && gh pr create'), 1],
+    'a move to another folder since': [create('git push origin gone && cd ../w2 && gh pr create --base gone'), 1],
+    'a checkout since': [create('git push origin gone && git checkout other && gh pr create'), 1],
+    'a switch since': [create('git push origin gone && git -C ../w2 switch other && gh pr create'), 1],
+    'a push of @': [create('git push origin @ && gh pr create'), 1],
+    'neither':[[{ ...said(repo, 'go', 50), gitBranch: 'gone' }, ...create('gh pr create --fill')], 1],
+    'viewed once the command was answered': [[bash(repo, 'gh pr create --head gone', 1), result(repo, 'b1'), link(1)], 1],
+    'written again during another command': [[...create('gh pr create --head work'), bash(repo, 'gh pr create --head gone', 2), link(1)], 1],
+  }
+  Object.values(cases).forEach(([rows], i) => session(`s${i}`, repo, { rows }))
+  const lines = all()
+  assert.deepEqual(Object.fromEntries(Object.keys(cases).map((name, i) => [name, lines[`s${i}`].pr])),
+    Object.fromEntries(Object.entries(cases).map(([name, [, pr]]) => [name, pr])))
+})
+
+test('a pull request that landed inside another one is merged, whether its branch is still there or not', () => {
+  machine()
+  const repo = makeRepo()
+  git(repo, 'remote', 'add', 'origin', 'https://example.test/owner/thing.git')
+  git(repo, 'checkout', '-qb', 'joint')
+  git(repo, 'checkout', '-qb', 'feat')
+  commit(repo, 'x.txt')
+  git(repo, 'checkout', '-q', 'joint')
+  git(repo, 'merge', '-q', '--no-ff', '-m', 'docs: take in the other branch', 'feat')
+  git(repo, 'checkout', '-q', 'main')
+  session('s1', repo, { rows: [said(repo, 'go', 50), ...opened(repo, 82, `cd ${repo}/.claude/worktrees/w && git push -q -u origin feat && gh pr create --fill`)] })
+  assert.equal(whole().pr, 82)
+  git(repo, 'merge', '-q', '--no-ff', '-m', 'Merge pull request #87 from owner/joint', 'joint')
+  assert.equal(whole().pr, null, 'its branch is still there')
+  git(repo, 'branch', '-qd', 'feat')
+  assert.equal(whole().pr, null, 'its branch is deleted')
+})
+
+test('what an earlier form kept is read again: its question mark is dropped and its branches are remembered', () => {
+  machine()
+  const repo = makeRepo()
+  git(repo, 'branch', 'side')
+  git(repo, 'checkout', '-q', 'side')
+  commit(repo, 'cart.txt')
+  git(repo, 'checkout', '-q', 'main')
+  const tree = `${repo}/.claude/worktrees/w`
+  session('s1', repo, { rows: [edit(tree, 'cart.txt', 1), { type: 'assistant', timestamp: at(3), cwd: repo, message: { content: [{ type: 'text', text: 'Done.' }] } }] })
+  const file = transcriptFile('s1')
+  write(`${process.env.LCW_HOME}/lines/read-5/s1.json`, {
+    read: { [file]: fs.statSync(file).size }, edits: { [`${tree}/cart.txt`]: NOW - 4 * MIN }, made: {}, entered: {}, created: {}, repos: {}, paths: {}, prs: {}, crons: {},
+    asked: true, branches: { side: null },
+  })
+  const line = only({ want: ['files'] })
+  assert.deepEqual([line.asked, line.files.list], [false, ['cart.txt']])
 })
