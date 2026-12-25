@@ -1009,6 +1009,18 @@ test('a commit of the local main that no remote has is not landed', () => {
   const works = {
     'in its own repository': (repo) => { dated(45, () => commit(repo, 'x.txt')); return 'ls' },
     'in a second one': (repo, other) => { dated(45, () => commit(other, 'x.txt')); return `make -C ${other}` },
+    'in a worktree it made for the main branch': (repo) => {
+      git(repo, 'checkout', '-qb', 'dev')
+      git(repo, 'worktree', 'add', '-q', `${repo}-main`, 'main')
+      dated(45, () => commit(`${repo}-main`, 'x.txt'))
+      return `git worktree add ${repo}-main main`
+    },
+    'in the worktree of the main branch it was started in': (repo) => {
+      git(repo, 'checkout', '-qb', 'dev')
+      git(repo, 'worktree', 'add', '-q', `${repo}-main`, 'main')
+      dated(45, () => commit(`${repo}-main`, 'x.txt'))
+      return { cwd: `${repo}-main`, command: 'ls' }
+    },
     'a branch merged there and deleted': (repo) => {
       branched(repo, 'feat', 'x.txt', 45)
       git(repo, 'checkout', '-q', 'main')
@@ -1020,7 +1032,8 @@ test('a commit of the local main that no remote has is not landed', () => {
   for (const [name, work] of Object.entries(works)) {
     const root = machine()
     const repo = placedRepo(root, 'own')
-    assert.equal(closeAfter(repo, [work(repo, placedRepo(root, 'other'))]), null, name)
+    const told = work(repo, placedRepo(root, 'other'))
+    assert.equal(closeAfter(told.cwd ?? repo, [told.command ?? told]), null, name)
   }
 })
 

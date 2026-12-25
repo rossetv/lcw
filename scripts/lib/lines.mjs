@@ -827,7 +827,8 @@ const workIn = (repo, since) => once(`work ${repo}`, () => {
 
 /** Whether the trace of a session has this piece of a repository's work as its own. */
 function holds(s, repo, { rel, tree, branch, times }) {
-  if (!rel) return false
+  // the files listed as a session's take the local main as landed, so what waits there to be pushed is said by nobody's list
+  if (!rel || branch === 'main' || branch === 'master') return false
   const trees = once(`held ${s.pid} ${repo}`, () => heldTrees(s, repo).map((t) => ({ ...t, at: real(t.tree), branch: headOf(t.tree).branch })))
   const edits = Object.entries(s.kept.edits).filter(([file]) => file.endsWith(`/${rel}`))
   if (branch) {
