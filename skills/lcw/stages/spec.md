@@ -12,7 +12,7 @@ A shape that works: what this is and why; what matters most; numbered requiremen
 
 ## What the writer left open
 
-Do not read the spec through: reviewers compare it, below, and a draft read through reads well. Read the writer's report, and settle each point it left open from the conversation, which the writer did not have. Write the answer into brainstorm.md as well as the spec, since the record lacked it. Where the person never settled it, keep the reading closest to their words, and record it: `lcw ledger "check: <the reading and why>"`.
+Do not read the spec through: reviewers compare it, below, and a draft read through reads well. Read the writer's report, and settle each point it left open from the conversation, which the writer did not have. Write the answer into brainstorm.md as well as the spec, since the record lacked it. Where the person never settled it, keep the reading closest to their words, mark it in the spec as not confirmed, and record it: `lcw ledger "check: <the reading and why>"`.
 
 ```
 lcw ledger "spec written; left open by the writer: <how each was settled>"
@@ -29,11 +29,11 @@ Then judge its report, holding the whole brainstorm:
 
 - **The explanation.** Does it match what the human meant? The review passes when it does. Judge by the explanation, not by the doubts. A fresh reviewer always lists doubts, and treating them as the test becomes an endless nitpick loop. The doubts are advice: act only on one whose two readings would make a builder build different things, where the spec does not decide between them.
 - **What is missing.** Put each approved point that nothing carries into the spec. Something they asked for, and did not later drop, that the playback lacked goes into the spec and brainstorm.md, and you tell them so in a line, without waiting for an answer: they approved a playback that did not say it.
-- **What rests on nothing.** Take it out, unless an approved picture shows it, which the reviewer does not open, or you know from the conversation what it rests on; then write that into brainstorm.md.
+- **What rests on nothing.** Take it out, unless it is a reading you kept above, an approved picture shows it, which the reviewer does not open, or you know from the conversation what it rests on; then write that into brainstorm.md.
 
-Put small things right yourself; send a structural miss (a goal left out, a requirement that says how) back to the writer, saying what is missing and not how to word it. A point put in or taken out this way needs no new round.
+Put small things right yourself; send a structural miss (a goal left out, a requirement that says how) back to the writer, saying what is missing and not how to word it. A point put in or taken out this way needs no new round, though it changes what is built and the explanation lacked it: read the changed lines yourself.
 
-If the explanation misses or misstates the intent, the spec said it badly: fix the spec there, and give the new spec to a new blind reviewer, never one that has read an earlier version. A line made plainer for a doubt, after a review that passed, needs no new one unless it changes what is built. Record each round; `lcw set` replaces the whole list:
+If the explanation misses or misstates something the spec does say, the spec said it badly: fix the spec there, and launch a new blind reviewer with the same two paths, never one that has read an earlier version. A line made plainer for a doubt, after a review that passed, needs no new one unless it changes what is built. Record each round; `lcw set` replaces the whole list:
 
 ```
 lcw set 'blindReview.done=[{"reviewer":1,"caught":"row cap fixed"}]' 'blindReview.now={"reviewer":2}'

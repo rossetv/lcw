@@ -10,7 +10,7 @@ This table is guidance, not a rule.
 
 | Job | Model | Effort |
 |---|---|---|
-| Brainstorm and its diagrams, checking the spec and the plan, top orchestrator (which leaves code to agents), final judgment against the intent, the pull request's text | the human's own session (Fable recommended) | the human's (high recommended) |
+| Brainstorm and its diagrams, settling what the spec's and the plan's writers and reviewers report, top orchestrator (which leaves code to agents), final judgment against the intent, the pull request's text | the human's own session (Fable recommended) | the human's (high recommended) |
 | Spec writer (`lcw:spec-writer`), planner (`lcw:planner`) | Opus | high |
 | Worker: any task whose approach is settled, screens already designed, risky code, review fixes and documents included | Sonnet | medium |
 | Worker on a task that is still open after a better brief | Opus | medium |
@@ -21,7 +21,7 @@ This table is guidance, not a rule.
 | The milestone check where the code changes what people see or use, or a miss costs money, security or data that cannot simply be got again | Opus | high |
 | Comparing the built thing with the approved examples | Sonnet | high |
 | Running the suites, checking closures, resolving a merge and checking it | Sonnet | medium |
-| Probe that needs a judgment, hunts an open area, or runs a small real test | Sonnet | medium |
+| Probe that compares the plan with the spec, needs a judgment, hunts an open area, or runs a small real test | Sonnet | medium |
 | Probe that hunts where a miss costs money, security or data that cannot simply be got again | Opus | high |
 | Probe that finds, lists and reports; a version raise, ledger entries, routine git work | Haiku | medium |
 | Blind reviewer, feasibility review | Opus | high |
