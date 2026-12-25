@@ -13,6 +13,7 @@ import { findRun, bindSession, unbindSession, listRuns, open, runOf, lastShown, 
 import { around } from './lib/transcript.mjs'
 import { sessionFolders, hiddenEdit } from './lib/cleanup.mjs'
 import { loadNote } from './lib/share.mjs'
+import { driverNote } from './lib/launch-note.mjs'
 import { peers, roomHint, wordsFrom } from './lib/peers.mjs'
 import { canHold, inWsl, heldByOther, keptHold, startHold, releaseHold, alive, claudeAlive } from './lib/awake.mjs'
 import { readUsage, applyGate, atMark, sessionMark, setSessionMark, DEFAULT_MARK, driverMark } from './lib/gate.mjs'
@@ -727,6 +728,8 @@ const commands = {
     if (readSessionQuota(sessionId, at, state.markPercent)) applyGate(paths, state, null, at)
     const lines = [`Run ${id}`, `folder: ${dir}`, ...Object.entries(files).map(([k, f]) => `${k}: ${f}`), `artifacts: ${paths.artifacts}`]
     if (!sessionId) lines.push('note: no session id (CLAUDE_CODE_SESSION_ID or --session), so this session is not bound to the run')
+    const onModel = driverNote(outside.modelOf(sessionId))
+    if (onModel) lines.push(onModel)
     try { if (!git(cwd, 'remote')) lines.push('note: this repository has no remote; the run will end on a local branch, not a pull request') } catch {}
     out(...lines, readLine(runFiles(state)))
     tellPeers({ dir, state }, 'start')
