@@ -3,22 +3,20 @@
 // Put all of your script in braces, { ... }: outside them, a const or let of yours with a name this file uses (line, box,
 // head, icon, rect, title) stops the page with "has already been declared".
 //
-//   title('One clause', 'One quiet line')           the heading; stories take the quiet line's place while they play
+//   title('One clause', 'One quiet line')           the heading, there the whole time
 //   panel([x, y, w, h], 'Label', { color, num })    a box that holds others, its label set into its border
 //   node([x, y, w, h], { icon, color, title, text })  who acts and what it does; text wraps by itself. Also tint: true,
 //                                                   dash: true (there only sometimes), mono: true, mark: 'new' | 'changed'
 //   arrow([[x, y], [x, y], ...], { label, at, side, dash, both })  corners are rounded; a label sits beside the point `at`
-//   bubble('left' | 'right', x, y, 'words', { icon, color })       a line of a talk, from the left or the right edge x
-//   chip(x, y, 'name.md', { icon })                 a file or folder; returns its width
+//   bubble('left' | 'right', x, y, 'words', { icon, color })       a line of a talk, from the left or the right edge x;
+//                                                   returns its box, for story()
+//   chip(x, y, 'name.md', { icon })                 a file or folder; returns its width, so its box is [x, y, width, 24]
 //   note(x, y, 'words', { width, font, color, anchor })            loose text, wrapped when it has a width
-//   story('What happens: its caption', color, [box, path, ...])    plays the steps in turn: a box lights up, a path is
-//                                                   drawn end to end. A step may be { box | path, color, time };
-//                                                   leave time out, and keep the caption to about eight words: a longer one
-//                                                   holds its story back until it is read. Returns { from, to }, the
-//                                                   seconds it plays between, to keep during() in step with it, and
-//                                                   enter() too, from 1.5 on: the first story starts before that
-//   enter(second, () => { ... })                    what the function draws comes in at that second
-//   during(from, to, () => { ... })                 what it draws is seen only between the two
+//   story('What happens: its caption', color, [box, path, ...])    plays the steps in turn over what is drawn: a ring
+//                                                   round the box of a node, panel, bubble or chip, a coloured line and a
+//                                                   dot along the path of an arrow. A step may be { box | path, color,
+//                                                   time }; leave time out. The captions, about eight words each, stand
+//                                                   under the heading the whole time, and the kit makes their room
 //   finish(height, 'what the picture shows, for a reader who cannot see it')
 //   put('<svg markup>')                             anything else, drawn by hand
 //
@@ -30,11 +28,11 @@
 // A repository's style file changes the tables below with Object.assign: COLORS, BASE, FONTS, FAMILIES (the typefaces)
 // and CORNERS (how round a tile and the page are).
 //
-// The picture is 830 wide. The loop's length is worked out from what plays in it: 6 to 8 seconds is right. At its start, and for a reader who
-// asked for less motion, everything but what during() draws is there and still. The check does not see what during()
-// draws, so look at a moment inside it.
+// The picture is 830 wide, and as tall as finish() says and the captions need. The loop's length is worked out from what
+// plays in it: 6 to 8 seconds is right. What you draw is there at every moment, and only the marks of a story come and go,
+// so a reader who asked for less motion misses nothing.
 
-const WIDTH = 830, REST = 1, FADE = 0.25
+const WIDTH = 830
 const SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif'
 const MONO = 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace'
 // what the fonts are drawn and measured in; SANS and MONO stay as they are for a page that reads them
@@ -100,9 +98,10 @@ function stop(message) { report(message); throw new Error(message) }
 addEventListener('error', (e) => report(`${e.message} (line ${e.lineno})`))
 const known = (table, name, what) => (name in table ? name : stop(`no ${what} "${name}". There are: ${Object.keys(table).join(', ')}`))
 
-// ---- layers: the still picture, what plays over it, and the labels in borders, which nothing may strike through
-const still = [], playing = [], labels = []
-let lowest = 0, layer = still, clock = REST + 0.3, longest = 0, heading = null
+// ---- layers: the title and what stands beside it, the still picture, what moves over it, and the labels in borders,
+// which nothing may strike through. All but the first are moved down by the room the stories' captions take.
+const masthead = [], still = [], playing = [], labels = []
+let lowest = 0, layer = still, clock = 0.5, longest = 0, heading = null
 const keyframes = [], corners = new Map(), told = []
 const put = (s) => layer.push(s)
 function on(which, draw) { const before = layer; layer = which; draw(); layer = before }
@@ -191,16 +190,19 @@ function node([x, y, w, h], { icon: name, color = 'grey', title: head, text = ''
 function chip(x, y, name, { icon: shape = 'page', color = 'yellow' } = {}) {
   // The icon and, 19 from its start, the name sit in the middle. The name is held at its own middle, so that wider letters have the room of both sides.
   const long = measure(name, 'file'), w = round(long * 1.12 + 36), left = x + (w - 19 - long) / 2
+  corners.set([x, y, w, 24].join(), 6)
   rect(x, y, w, 24, 6, `tint-${known(COLORS, color, 'color')}`)
   icon(left, y + 4.5, 15, shape, color)
   line(left + 19 + long / 2, y + 16.2, name, 'file', color, 'middle')
   return w
 }
 function bubble(side, x, y, words, { icon: name = 'person', color = 'grey' } = {}) {
-  const w = measure(words, 'text') * 1.12 + 28, left = side === 'left' ? x + 34 : x - 34 - w
+  const w = round(measure(words, 'text') * 1.12 + 28), left = side === 'left' ? x + 34 : x - 34 - w, at = [left, y, w, 32]
+  corners.set(at.join(), 12)
   tile(side === 'left' ? x : x - 26, y + 3, 26, name, color)
-  rect(left, y, w, 32, 12, `tint-${color}`)
+  rect(...at, 12, `tint-${color}`)
   line(left + w / 2, y + 20.5, words, 'text', 'ink', 'middle')
+  return at
 }
 
 // ---- arrows
@@ -236,27 +238,16 @@ function arrow(points, { label, at, side = 'right', dash, both } = {}) {
 // ---- motion: every animation has the loop's length and no delay; a time is written as a share of the loop at the end
 const when = (t) => { longest = Math.max(longest, t); return `«${round(t * 100) / 100}»` }
 function moving(frames) { let i = keyframes.indexOf(frames); if (i < 0) i = keyframes.push(frames) - 1; return `k${i}` }
-/** What draw() draws, in a group that plays; the labels it sets into borders go in a group of their own that plays alike. */
-function group(open, draw) {
-  const before = labels.length
-  put(open)
+/** A mark that is seen from a to b, over what is there. Nothing a reader reads goes in it: that is drawn the whole time. */
+function over(a, b, draw) {
+  put(`<g class="play" style="animation-name:${moving(`0%,${when(a)}{opacity:0}${when(a + 0.2)},${when(b - 0.2)}{opacity:1}${when(b)},100%{opacity:0}`)}">`)
   draw()
   put('</g>')
-  if (layer === labels) return
-  const own = labels.splice(before)
-  if (own.length) labels.push(open, ...own, '</g>')
-}
-function enter(t, draw, from = 'translateY(6px)') {
-  if (t < REST + 2 * FADE) stop(`the picture stands still for its first ${REST + 2 * FADE} seconds: enter later than ${t}`)
-  group(`<g class="play" style="animation-name:${moving(`0%,${when(REST)}{opacity:1;transform:none}${when(REST + FADE)}{opacity:0;transform:none}${when(REST + FADE + 0.05)},${when(t)}{opacity:0;transform:${from}}${when(t + FADE)},100%{opacity:1;transform:none}`)}">`, draw)
-}
-function during(a, b, draw) {
-  group(`<g class="play off" style="animation-name:${moving(`0%,${when(a)}{opacity:0}${when(a + 0.2)},${when(b - 0.2)}{opacity:1}${when(b)},100%{opacity:0}`)}">`, draw)
 }
 function light([x, y, w, h], color, a, b) {
   const r = corners.get([x, y, w, h].join())
-  if (r === undefined) stop(`no box or panel at ${[x, y, w, h].join(', ')} to light up`)
-  on(playing, () => during(a, b, () => rect(x - 1, y - 1, w + 2, h + 2, r + 1, `ring l-${color}`)))
+  if (r === undefined) stop(`no box, panel, bubble or chip at ${[x, y, w, h].join(', ')} to light up`)
+  on(playing, () => over(a, b, () => rect(x - 1, y - 1, w + 2, h + 2, r + 1, `ring l-${color}`)))
 }
 function travel(points, color, a, b) {
   const { d, at } = curve(points), far = [0]
@@ -265,12 +256,13 @@ function travel(points, color, a, b) {
   const drawn = moving(`0%,${when(a)}{opacity:0;stroke-dashoffset:${whole}}${when(a + 0.02)}{opacity:1;stroke-dashoffset:${whole}}${when(b)},${when(gone)}{opacity:1;stroke-dashoffset:0}${when(gone + 0.3)},100%{opacity:0;stroke-dashoffset:0}`)
   const dot = moving(`0%,${when(a)}{${to(at[0])};opacity:0}${at.map((p, i) => `${when(a + 0.03 + (b - a - 0.03) * far[i] / far.at(-1))}{${to(p)};opacity:1}`).join('')}${when(b + 0.2)},100%{${to(at.at(-1))};opacity:0}`)
   on(playing, () => {
-    put(`<path d="${d}" stroke-dasharray="${whole}" class="play off hot l-${color}" style="animation-name:${drawn}"/>`)
-    put(`<g class="play off" style="animation-name:${dot}"><circle r="9" class="solid-${color} halo"/><circle r="4.5" class="solid-${color}"/></g>`)
+    put(`<path d="${d}" stroke-dasharray="${whole}" class="play hot l-${color}" style="animation-name:${drawn}"/>`)
+    put(`<g class="play" style="animation-name:${dot}"><circle r="9" class="solid-${color} halo"/><circle r="4.5" class="solid-${color}"/></g>`)
   })
 }
 function story(caption, color, steps) {
   known(COLORS, color, 'color')
+  if (measure(caption, 'label') > (WIDTH - 62) * 0.9) stop(`the caption "${caption}" is too long for one line`)
   const from = clock
   for (const step of steps) {
     const { box: lit, path, color: own = color, time } = Array.isArray(step) ? (Array.isArray(step[0]) ? { path: step } : { box: step }) : step
@@ -286,11 +278,23 @@ function story(caption, color, steps) {
       clock += t
     }
   }
-  clock = Math.max(clock + 0.3, from + 0.4 + 0.2 * caption.split(' ').length) // never gone before it is read
+  clock += 0.3
   told.push([from, clock, caption, color])
-  const times = { from, to: clock }
   clock += 0.1
-  return times
+}
+/** Every story's caption, there the whole time, under the line under the title. Returns the room they take. */
+function legend() {
+  let x = 24, y = 90
+  for (const [from, to, caption, color] of told) {
+    const long = measure(caption, 'label')
+    if (x > 24 && x + 19 + long * 1.12 > WIDTH - 24) { x = 24; y += 20 }
+    const dot = (r, cls) => put(`<circle cx="${round(x + 5)}" cy="${y - 4.2}" r="${r}" class="${cls}-${color}"/>`)
+    dot(4, 'solid')
+    over(from, to, () => dot(7.5, 'ring l'))
+    line(x + 19, y, caption, 'label', color)
+    x += long + 45
+  }
+  return told.length ? y - 62 : 0
 }
 function title(words, sub) {
   if (!words || !sub) stop('title takes two texts: the title, and the line under it')
@@ -307,7 +311,7 @@ function css() {
     + '\n.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}\n'
     + Object.keys(COLORS).map((k) => `.tint-${k}{fill:var(--${k}-tint);stroke:var(--${k}-edge)}.c-${k}{fill:var(--${k}-ink)}.s-${k}{stroke:var(--${k}-ink)}.solid-${k}{fill:var(--${k}-solid)}.l-${k}{stroke:var(--${k}-solid)}`).join('')
     + '\n.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}'
-    + (keyframes.length ? `.off{opacity:0}.play{animation:${round(longest + 0.5)}s linear infinite}\n`
+    + (keyframes.length ? `.play{opacity:0;animation:${round(longest + 0.5)}s linear infinite}\n`
       + keyframes.map((k, i) => `@keyframes k${i}{${k.replace(/«([\d.]+)»/g, (_, t) => share(+t))}}`).join('')
       + '\n@media (prefers-reduced-motion:reduce){.play{animation:none}}' : '')
 }
@@ -315,21 +319,25 @@ function finish(height, shows) {
   if (!heading) stop('a picture needs title(words, line)')
   if (!shows) stop('finish takes the height, and what the picture shows')
   if (lowest + 12 > height) stop(`the picture needs to be ${Math.ceil(lowest + 12)} tall or more, and is ${height}`)
-  line(24, 40, heading.words, 'title')
-  if (told.length) {
-    const from = told[0][0] - 0.25, to = told.at(-1)[1]
-    put(`<g class="play" style="animation-name:${moving(`0%,${when(from)}{opacity:1}${when(from + 0.2)},${when(to)}{opacity:0}${when(to + 0.25)},100%{opacity:1}`)}">`)
+  let room = 0
+  on(masthead, () => {
+    line(24, 40, heading.words, 'title')
     line(24, 63, heading.sub, 'sub', 'quiet')
-    put('</g>')
-    on(playing, () => told.forEach(([a, b, caption, color]) => during(a, b, () => line(24, 63, caption, 'sub', color))))
-  } else line(24, 63, heading.sub, 'sub', 'quiet')
+    room = legend()
+  })
+  const tall = height + room, drawn = [...still, ...playing, ...labels].join('\n')
   const left = document.createElement('textarea')
   left.id = 'picture'
-  left.textContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}" role="img" aria-label="${escaped(shows)}"><style>${css()}</style>\n<rect x=".5" y=".5" width="${WIDTH - 1}" height="${height - 1}" rx="${CORNERS.page}" class="page"/>\n${[...still, ...playing, ...labels].join('\n')}\n</svg>\n`
+  left.textContent = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${tall}" viewBox="0 0 ${WIDTH} ${tall}" role="img" aria-label="${escaped(shows)}"><style>${css()}</style>\n<rect x=".5" y=".5" width="${WIDTH - 1}" height="${tall - 1}" rx="${CORNERS.page}" class="page"/>\n${masthead.join('\n')}\n${room ? `<g transform="translate(0 ${room})">\n${drawn}\n</g>` : drawn}\n</svg>\n`
   document.documentElement.append(left)
 }
 
+// Older pages call these two, which showed a part of the picture only for a time.
+for (const name of ['enter', 'during']) {
+  globalThis[name] = () => stop(`${name}() is gone: a reader had to wait for what it held back. Draw that without it, there the whole time, and let a story light its box or travel to it`)
+}
+
 // A browser hides what went wrong inside a file it loaded, so each function tells it itself.
-for (const f of [title, panel, node, arrow, bubble, chip, note, story, enter, during, finish]) {
+for (const f of [title, panel, node, arrow, bubble, chip, note, story, finish]) {
   globalThis[f.name] = (...given) => { try { return f(...given) } catch (e) { report(`${f.name}(): ${e.message}`); throw e } }
 }

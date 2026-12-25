@@ -252,22 +252,13 @@ test('a mistake in a page drawn with the kit is told, and no picture is written'
   assert.ok(!fs.existsSync(r.file))
 })
 
-test('a label set into a border comes in with its box, never before it', { skip: browserless }, () => {
-  const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); enter(3, () => node([24, 90, 200, 60], { mark: 'new', title: 'x' })); finish(180, 'x')</script></body>`)
-  assert.equal(r.status, 0, r.stderr)
-  const svg = fs.readFileSync(r.file, 'utf8')
-  const [box, label] = [/class="tint-blue marked"/, />new</].map((what) => [...svg.slice(0, svg.search(what)).matchAll(/<g class="play" style="([^"]+)"/g)].at(-1)[1])
-  assert.equal(label, box)
-  assert.equal(svg.match(/<g /g).length, svg.match(/<\/g>/g).length)
-})
-
 test('the loop of a picture is its longest animation, however the time is written', () => {
   assert.equal(loopLength('<svg><style>.a{animation:k0 8.5s linear infinite}.b{animation-duration:12s}.c{animation:blink 900ms steps(1) infinite;animation-delay:-20s}</style></svg>'), 12)
   assert.equal(loopLength('<svg><style>.a{animation:none}</style><text>30s</text></svg>'), 0)
 })
 
 test('a loop too long to sit through is said, and still builds', { skip: browserless }, () => {
-  const page = (late) => `<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); enter(${late}, () => node([24, 90, 200, 60], { title: 'x' })); finish(180, 'x')</script></body>`
+  const page = (time) => `<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); const at = [24, 90, 200, 60]; node(at, { title: 'x' }); story('It works', 'blue', [{ box: at, time: ${time} }]); finish(180, 'x')</script></body>`
   const [slow, brisk] = [draw(page(14)), draw(page(3))]
   assert.equal(slow.status, 0, slow.stderr)
   assert.match(slow.stdout, /too long to sit through/)
@@ -275,10 +266,13 @@ test('a loop too long to sit through is said, and still builds', { skip: browser
   assert.doesNotMatch(brisk.stdout, /too long/)
 })
 
-test('a story holds a long caption until it can be read', { skip: browserless }, () => {
-  const page = (caption) => `<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); const at = [24, 90, 200, 60]; node(at, { title: 'x' }); story('${caption}', 'blue', [at]); finish(180, 'x')</script></body>`
-  const [short, long] = ['Two words', 'Fourteen words in one caption take a good while longer to read than two'].map((c) => loopLength(fs.readFileSync(draw(page(c)).file, 'utf8')))
-  assert.ok(long > short + 2, `${short} and ${long}`)
+test('a page that brings a part in for a time is told what to do instead, and no picture is written', { skip: browserless }, () => {
+  for (const [name, call] of [['enter', 'enter(3, () => note(24, 120, "x"))'], ['during', 'during(2, 3, () => note(24, 120, "x"))']]) {
+    const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); ${call}; finish(180, 'x')</script></body>`)
+    assert.notEqual(r.status, 0)
+    assert.match(r.stdout + r.stderr, new RegExp(`${name}\\(\\) is gone.*let a story light its box or travel to it`))
+    assert.ok(!fs.existsSync(r.file))
+  }
 })
 
 /** A repository whose picture style fills blue with this colour and has one shape beside it, or that has no style. */
