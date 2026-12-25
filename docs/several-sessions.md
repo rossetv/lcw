@@ -2,13 +2,13 @@
 
 Open as many Claude Code sessions as you like, in one project or several. LCW lets them know of each other, so you need not carry messages between them. A session drives one run at a time, so a second run wants a second tab.
 
-<p align="center"><img src="pictures/sessions.svg" width="830" alt="Two Claude Code sessions, Bakery: Ines and Bakery: Otto, work in one project. Each says what it is on and which files it is about to change, and each is told of the other. Both change cart.js: LCW tells Otto, the later one, that Ines has changed it too, nothing is stopped, and they settle it in two lines of talk. Ines lands first, Otto is told “Main has moved”, takes main in, and then lands too."></p>
+<p align="center"><img src="pictures/sessions.svg" width="830" alt="Two Claude Code sessions, Bakery: Ines and Bakery: Otto, work in one project. Each says what it is on and which files it is about to change, and Otto, the later one, is told of Ines. Both change cart.js: LCW tells Otto that Ines has changed it too, nothing is stopped, and they settle it in two lines of talk. Ines lands first, Otto is told “Main has moved”, takes main in, and then lands too."></p>
 
 ## Side by side
 
 LCW names each session after its project, such as `Bakery: Ines`, once its conversation has begun. A name you gave stays.
 
-The rest happens without you. A session hears of the others at work in its repository, and they agree who takes what. When one has too much, it offers a piece to a session with room, along with what you asked for in your own words. Where they disagree, they test it, and once they are only repeating themselves a [fresh reader](inside-lcw.md) hears both.
+The rest happens without you. At its first message, a session hears of the others already at work in its repository. They hear of it when they edit a file it is changing too, or when it is about to land. Between them they agree who takes what. When one has too much, it offers a piece to a session with room, along with what you asked for in your own words. Where they disagree, they test it, and once they are only repeating themselves a [fresh reader](inside-lcw.md) hears both.
 
 Nothing is locked. A session that edits a file another has changed, or plans to change, is told so and decides what to do. "Main has moved" reaches a session whose unfinished work is now behind: it names any of its files that main changed too, and the session takes main in before it lands. When the computer is overloaded, a session using more than its share of it, or any session when none is, is advised as it starts an agent to hold back those that run tests or drive a browser.
 

@@ -5,7 +5,7 @@
 <script>
 // In braces, so that a name chosen here never meets one of the kit's.
 {
-  title('Two sessions, one project', 'Each knows what the other is on. You carry no messages between them.')
+  title('Two sessions, one project', 'A session hears who is already at work. You carry no messages between them.')
   cornerMascot()
 
   // Ines on the left, Otto on the right, and what they share between them.
@@ -25,7 +25,7 @@
     return at
   }
 
-  // 1: the line each session has, which the other is told.
+  // 1: the line each session has; the later session is told the earlier one’s.
   const ONE = 98
   band(ONE, 156, 1, 'Each says what it is on')
   const says = (x, name, color, on, files) => {
@@ -40,8 +40,9 @@
   }
   const ines = says(LEFT, 'Bakery: Ines', INES, 'letting customers pick a delivery time', ['slots.js', 'cart.js'])
   const otto = says(RIGHT, 'Bakery: Otto', OTTO, 'trying a faster queue for orders', ['queue.js'])
-  arrow([[LEFT + W, ONE + 82], [RIGHT, ONE + 82]], { both: true })
-  note(MID, ONE + 73, 'each is told of the other', { anchor: 'middle' })
+  arrow([[LEFT + W, ONE + 82], [RIGHT, ONE + 82]])
+  note(MID, ONE + 56.5, 'Otto, the later one,', { anchor: 'middle' })
+  note(MID, ONE + 73, 'is told of Ines', { anchor: 'middle' })
 
   // 2: one file, two sessions.
   const TWO = ONE + 156 + 28, ROW = TWO + 24, MIDDLE = ROW + 29
@@ -121,6 +122,6 @@
     { path: [[FROM, A], ...lands.slice(1)], color: INES, time: 0.45 }, { box: toldAgain, color: 'yellow', time: 0.6 }, { path: upAgain, color: 'yellow', time: 0.15 },
     { path: takes, color: 'grey', time: 0.25 }, { path: [[TAKES, B], ...ends.slice(1)], color: OTTO, time: 0.45 },
   ])
-  finish(FOUR + 264 + 24, 'Two Claude Code sessions, Bakery: Ines and Bakery: Otto, work in one project. Each says what it is on and which files it is about to change, and each is told of the other. Both change cart.js: LCW tells Otto, the later one, that Ines has changed it too, nothing is stopped, and they settle it in two lines of talk. Ines lands first, Otto is told “Main has moved”, takes main in, and then lands too.')
+  finish(FOUR + 264 + 24, 'Two Claude Code sessions, Bakery: Ines and Bakery: Otto, work in one project. Each says what it is on and which files it is about to change, and Otto, the later one, is told of Ines. Both change cart.js: LCW tells Otto that Ines has changed it too, nothing is stopped, and they settle it in two lines of talk. Ines lands first, Otto is told “Main has moved”, takes main in, and then lands too.')
 }
 </script></body>
