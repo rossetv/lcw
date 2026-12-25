@@ -34,7 +34,7 @@ LCW adds its status rows if you have no status line. If you have one, it stays u
 
 ## Leaving it running
 
-A run stops starting agents at 75% of your week's usage; say "run up to 90%" to move that mark. About every two hours of work, a fresh reader that knows only your own words checks that the run still makes sense. Several at work, or one through the night? Keep a [Whip](docs/the-whip.md) on them.
+At 75% of your week's usage LCW stops starting agents, in a run or not; say "run up to 90%" to move that mark. About every two hours of work, a fresh reader that knows only your own words and the list of the work checks that the run still makes sense. Several at work, or one through the night? Keep a [Whip](docs/the-whip.md) on them.
 
 ## More
 

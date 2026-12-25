@@ -8,7 +8,7 @@ Claude says what it would change, where, why and what else it touches, and wheth
 
 ## A Build
 
-For example, "Let customers pick a delivery time". You talk it through, approve once, and Claude carries on by itself to a draft pull request for you to review and merge.
+For example, "Let customers pick a delivery time". You talk it through, approve once, and Claude carries on by itself to a draft pull request for you to review and merge. Where checks on GitHub run your tests, that draft can open early, reading "Reviewed; its tests are running." until its final text and pictures replace it.
 
 <p align="center"><img src="pictures/build.svg" width="830" alt="A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. Once the main things work you can ship now or keep going, and it ends in a draft pull request, sometimes with a second draft for the rare cases, to merge after the first."></p>
 
@@ -16,7 +16,7 @@ Claude asks until it knows what you mean, and draws what you would otherwise hav
 
 ### Ship now, or keep going
 
-Once the main things work and something is still open, Claude asks which you want, and carries on while you decide. "Ship now" starts nothing new: the fixes under way are finished and checked, and the pull request names what is still open. You can also ask "are we done yet?".
+Once the main things work and something is still open, Claude asks which you want, and carries on while you decide. "Ship now" starts no new work: what is under way is finished and checked, and the pull request names what is still open. You can also ask "are we done yet?".
 
 Rare cases the review left can follow in a second draft pull request. Merge the first one first, with a merge commit, then point the second at your default branch. If you squash the first, ask Claude to move the second over.
 
@@ -34,7 +34,7 @@ A problem counts only with a recipe: where it is, what shows it, what goes wrong
 
 Fixes go in waves that run side by side, each with its own plan, review and tests. A light wave, a few small fixes with one reviewer, gets something in quickly. Anything new you ask for gets a wave of its own.
 
-By default the Sweep ends when a hunt finds nothing to fix and every wave is done. The charter can name an earlier end, such as a number of fixes or a share of your week. It runs in your open session, so leave that open.
+By default the Sweep ends when a hunt finds nothing to fix and every wave is done. The charter can name an earlier end, such as a number of fixes or a share of your week.
 
 ### How the pull requests arrive
 
@@ -52,7 +52,7 @@ LCW merges only if you allow it in the charter. You name the checks that count, 
 
 A fix is the smallest change that takes the problem away. When a fix breaks something, Claude first takes out what it added, before adding more. Whatever its size, in a run or not, a change also corrects the pages and pictures it made false, in the same push, and Claude says which.
 
-A run works on a branch of its own, in a separate worktree, so you can keep working in your checkout. It stops at your usage mark, 75% of your weekly limit unless you raise it, and carries on when the limit resets; on an API key the mark is in [dollars](billing.md). Say "hold on" to pause and "carry on" to resume. More of what you can say is in [Using it](using-it.md).
+A run works on a branch of its own, in a separate worktree, so you can keep working in your checkout. It runs in your open session, so leave that open. It stops at your usage mark, 75% of your weekly limit unless you raise it, and carries on when the limit resets; on an API key the mark is in [dollars](billing.md). Say "hold on" to pause and "carry on" to resume. More of what you can say is in [Using it](using-it.md).
 
 ### When there is a screen to design
 

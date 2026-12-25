@@ -42,7 +42,7 @@ A box that waits on your choice rings once, through your Claude Code notificatio
 | Say | What happens |
 |---|---|
 | "pause", "carry on" | Running agents finish and nothing new starts, until you say carry on |
-| "stop the run" | It ends for good, and its records stay. A Build's open draft pull request is closed unless you want it kept |
+| "stop the run" | It ends for good, and its records stay. A Build's open draft pull request is closed unless you want it kept. A Sweep with one pull request at the end pushes what has landed, if all of it passed review, and opens a draft |
 | "are we done yet?" | Claude says what works and what is open. In a Build whose main things work, you can ship now or keep going |
 | "why is this slow?" | Claude says where the time went and what it would cut |
 | "run up to 90%" | This session's usage mark moves to 90% of your week, from the usual 75% |
@@ -61,7 +61,7 @@ A session that writes a memory note is reminded to keep facts about your setup t
 
 ## Long conversations
 
-A run saves where it is as it goes. From about 200,000 tokens it can compact its conversation, and it does near the end of the model's window, then carries on from its records. A session with no run is told at about 200,000 tokens, and again at each further 200,000, to write down where the work stands and start fresh, or hand the next piece to a fresher session. Nothing is compacted or stopped for it.
+A run saves where it is as it goes. From about 200,000 tokens it can compact its conversation, and it does near the end of the model's window, then carries on from its records. A session with no run is told at about 200,000 tokens, and again at each further 200,000, to write down where the work stands and start fresh, or hand the next piece to a fresher session. Nothing is compacted or stopped for it. LCW learns the size from its status rows, so with a status line of your own, a session with no run is not told, and a run compacts at every checkpoint.
 
 ## Your product's look
 
