@@ -1,0 +1,111 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('Who does what', 'Fifteen agents, one job each. Purple ones do the work, green ones check it.')
+  cornerMascot()
+
+  // The agents on the left, and on the right the record each group leaves.
+  const LEFT = 24, WIDE = 590, KEPT = 640, KEEP = 166, PAD = 14, GAP = 12, CARD = (WIDE - 2 * PAD - GAP) / 2, TALL = 72, BETWEEN = 30
+  const MID = LEFT + WIDE / 2
+
+  // The usual models, in the corner of the box, in the colours LCW gives them on the card.
+  const models = (right, middle, names) => {
+    const widths = names.map((name) => measure(name, 'label') * 1.12 + 14)
+    let x = right - widths.reduce((a, b) => a + b, 0) - 4 * (names.length - 1)
+    names.forEach((name, i) => {
+      rect(x, middle - 10, widths[i], 20, 'pill', 'tint-grey')
+      put(`<text x="${round(x + widths[i] / 2)}" y="${round(middle + 4.2)}" text-anchor="middle" textLength="${round(measure(name, 'label'))}" class="f-label t-${name}">${name}</text>`)
+      x += widths[i] + 4
+    })
+  }
+  const agent = ([x, y, w, h], { on: names, ...what }) => {
+    node([x, y, w, h], { color: 'purple', ...what })
+    models(x + w - 9, y + 18, names)
+  }
+  // A group: its agents two in a row, or one across.
+  const group = (y, label, rows) => {
+    const tall = 24 + rows.length * TALL + (rows.length - 1) * GAP + PAD
+    panel([LEFT, y, WIDE, tall], label)
+    rows.forEach((row, r) => row.forEach((one, i) => agent(
+      [LEFT + PAD + i * (CARD + GAP), y + 24 + r * (TALL + GAP), row.length > 1 ? CARD : WIDE - 2 * PAD, TALL], one)))
+    return y + tall
+  }
+  const record = (y, end, label, kept) => {
+    panel([KEPT, y, KEEP, end - y], label, { color: 'yellow' })
+    const tall = kept.reduce((sum, { files, words }) => sum + files.length * 27 + words.length * 17 + 8, -8)
+    let at = y + 5 + (end - y - tall) / 2
+    for (const { files, words, beside } of kept) {
+      for (const file of files) {
+        const wide = chip(KEPT + 12, at, file)
+        if (beside) note(KEPT + 12 + wide + 8, at + 16.2, beside)
+        at += 27
+      }
+      for (const said of words) { note(KEPT + 13, at + 11, said); at += 17 }
+      at += 8
+    }
+  }
+  const leaves = (y) => arrow([[LEFT + WIDE, y], [KEPT, y]])
+  const down = (from, to) => arrow([[MID, from], [MID, to]])
+
+  // Your session, and the one it asks when in doubt.
+  const TOP = 92, HIGH = 72, ASK = 482
+  const session = [LEFT, TOP, 364, HIGH]
+  node(session, { icon: 'claude', color: 'orange', title: 'Your session', text: 'holds what you asked for, and sends the agents; Fable at high effort is recommended', tint: true })
+  note(LEFT + 364 - 12, TOP + 24, 'the model you chose', { anchor: 'end', color: 'orange' })
+  agent([ASK, TOP, 806 - ASK, HIGH], { icon: 'chat', title: 'advisor', text: 'a second opinion at any time, on a hard doubt or a costly design', on: ['Fable'] })
+  arrow([[LEFT + 364, TOP + HIGH / 2], [ASK, TOP + HIGH / 2]], { both: true, label: 'when in doubt' })
+
+  const first = TOP + HIGH + 36
+  arrow([[MID, TOP + HIGH], [MID, first]])
+  const firstEnd = group(first, 'Before your yes', [
+    [{ icon: 'search', title: 'probe', text: 'finds one fact, with its source; in a Sweep, sizes up the work', on: ['Haiku', 'Sonnet'] },
+      { icon: 'pen', title: 'designer', text: 'draws a new screen, in the style you have', on: ['Opus'] }],
+    [{ icon: 'switches', title: 'design-polisher', text: 'makes a screen you have better', on: ['Opus'] },
+      { icon: 'blocks', title: 'blind-designer', text: 'starts a screen over, not shown today’s look', on: ['Opus'] }],
+  ])
+  record(first, firstEnd, 'What you agreed', [
+    { files: ['brainstorm.md'], words: ['in a Build'] }, { files: ['charter.md'], words: ['in a Sweep'] }])
+  leaves((first + firstEnd) / 2)
+
+  const yes = [LEFT, firstEnd + BETWEEN, 806 - LEFT, 50]
+  down(firstEnd, yes[1])
+  node(yes, { icon: 'person', color: 'blue', title: 'You approve once', text: 'the one yes a run needs; the rest happens on its own', tint: true })
+
+  const second = yes[1] + 50 + 36
+  down(yes[1] + 50, second)
+  const secondEnd = group(second, 'Writing it down, in a Build', [
+    [{ icon: 'pen', title: 'spec-writer', text: 'writes what you agreed, from the record alone', on: ['Opus'] },
+      { icon: 'shield', color: 'green', title: 'spec-reviewer', text: 'reads it cold, and explains it back', on: ['Opus'] }],
+    [{ icon: 'shield', color: 'green', title: 'feasibility-reviewer', text: 'checks that it can be built, where that is in doubt', on: ['Opus'], dash: true },
+      { icon: 'list', title: 'planner', text: 'splits it into tasks, each for one agent', on: ['Opus'] }],
+  ])
+  record(second, secondEnd, 'What to do', [
+    { files: ['spec.md'], words: ['in a Build'] }, { files: ['findings.md', 'parked.md'], words: ['in a Sweep, from probes'] }, { files: ['plan.md'], beside: 'in both', words: ['Sweep: by your session'] }])
+  leaves((second + secondEnd) / 2)
+
+  const third = secondEnd + 36
+  down(secondEnd, third)
+  const thirdEnd = group(third, 'Building', [
+    [{ icon: 'robot', title: 'orchestrator', text: 'only on a very large run: drives one milestone, with workers of its own', on: ['Opus'], dash: true }],
+    [{ icon: 'hammer', title: 'worker', text: 'builds one task and tests it, in files of its own', on: ['Sonnet'] },
+      { icon: 'phone', title: 'ui-worker', text: 'builds a screen exactly as it was drawn', on: ['Sonnet'] }],
+    [{ icon: 'image', title: 'visuals-worker', text: 'draws pictures for documents and the pull request', on: ['Opus'] },
+      { icon: 'shield', color: 'green', title: 'code-reviewer', text: 'reads each milestone’s code, and is not told the reasons', on: ['Sonnet', 'Opus'] }],
+  ])
+  const fourth = thirdEnd + 36
+  down(thirdEnd, fourth)
+  const fourthEnd = group(fourth, 'Checking the whole', [
+    [{ icon: 'shield', color: 'green', title: 'requirements-reviewer', text: 'holds the result against what you approved, and uses it as you would', on: ['Sonnet', 'Opus'] }],
+  ])
+  record(fourth, fourthEnd, 'What happened', [{ files: ['ledger.md'], words: ['what was done, what', 'was decided and why,', 'and what is left'] }])
+  arrow([[LEFT + WIDE, (third + thirdEnd) / 2], [KEPT + KEEP - 16, (third + thirdEnd) / 2], [KEPT + KEEP - 16, fourth]])
+  leaves((fourth + fourthEnd) / 2)
+
+  note(LEFT, fourthEnd + 28, 'These are the usual models. Where two are named, the second takes the harder jobs. A dashed box is there only sometimes.')
+  finish(fourthEnd + 52, 'Who does what in LCW, from top to bottom. Your session, on the model you chose, knows what you asked for, sends fifteen agents and decides; an advisor on Fable gives it a second opinion at any time. Before your yes, probes and three design agents work; then a Build is written down, built and checked, each agent shown with its job and its usual model, and each group with the record it leaves, from brainstorm.md or charter.md to the ledger.')
+}
+</script></body>

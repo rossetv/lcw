@@ -1,0 +1,101 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('The real figure, from your provider', 'Behind a proxy, a small program of yours tells LCW how much is used.')
+  cornerMascot()
+
+  // The three columns of the endings, and a lane on the right for the way back.
+  const W = 240, X = [24, 282, 540], RIGHT = X[2] + W, ALL = RIGHT - X[0], LANE = 802
+  const down = (x, from, to) => { const path = [[x, from], [x, to]]; arrow(path); return path }
+
+  // Who asks whom.
+  const ASK = 98, ROW = ASK + 26, TALL = 64, MID = ROW + TALL / 2, N = 188
+  const asking = [X[0], ASK, ALL, 108]
+  panel(asking, 'About every five minutes')
+  const lcw = [40, ROW, N, TALL], reader = [308, ROW, N, TALL], provider = [576, ROW, N, TALL]
+  box(lcw, 'card')
+  mascot(lcw[0] + 12, ROW + 17.5, 32)
+  note(lcw[0] + 56, ROW + 28, 'LCW', { font: 'bold', color: 'ink' })
+  note(lcw[0] + 56, ROW + 44.5, 'on your computer')
+  node(reader, { icon: 'terminal', color: 'blue', title: 'Your reader', text: 'a small program you give it', tint: true })
+  node(provider, { icon: 'globe', color: 'teal', title: 'Your provider', text: 'proxy.example' })
+  const runs = [[lcw[0] + N, MID], [reader[0], MID]]
+  const asks = [[reader[0] + N, MID - 10], [provider[0], MID - 10]], answers = [[provider[0], MID + 10], [reader[0] + N, MID + 10]]
+  arrow(runs, { label: 'runs it' })
+  arrow(asks, { label: 'asks' })
+  arrow(answers)
+  note(536, MID + 26, 'answers', { anchor: 'middle' })
+
+  // What it prints: one line, which the window breaks in two.
+  const COLS = 90, PAD = 18, OUT = 246, C = X[1] + W / 2
+  const print = [[C, ROW + TALL], [C, OUT]]
+  arrow(print)
+  note(C + 12, OUT - 15, 'prints one line of JSON')
+  const command = [{ t: '$ ', c: 'dim' }, { t: 'node ~/quota-reader.mjs' }]
+  // Broken between two keys, with the long account key shortened and what LCW compares set in bold.
+  const reading = (percent) => [
+    [{ t: '{"v":1,', c: 'dim' }, { t: '"status":"ok"', b: true }, { t: ',"accountKey":"aaaa…aaaa",', c: 'dim' }],
+    [{ t: '"weekly":{', c: 'dim' }, { t: `"percentUsed":${percent}`, b: true, c: 'accent' }, { t: ',"resetsAt":"2099-01-05T12:00:00Z"},"blocked":false}', c: 'dim' }],
+  ]
+  const none = [[{ t: '{"v":1,', c: 'dim' }, { t: '"status":"unavailable"', b: true, c: 'accent' }, { t: ',"code":"no-weekly-window"}', c: 'dim' }]]
+  const printed = terminal([X[0], OUT], [command, ...reading(42)], { title: 'what your reader prints', cols: COLS, padding: PAD })
+  const [tx, ty] = [X[0] + PAD, OUT + STYLE.window.bar + PAD - 4]
+  // The window is emptied before another reading comes in, so that two are never seen through each other.
+  const emptied = (from, to) => during(from, to, () => rect(tx - 10, ty + 18, COLS * 8 + 20, 36, 'bar', 't-bg'))
+  const instead = (from, to, rows) => during(from, to, () => terminalRows(tx, ty + 18, rows, { cols: COLS }))
+
+  // The question that decides, a band across the path.
+  const BAND = OUT + printed[3] + 34
+  const toBand = down(C, OUT + printed[3], BAND)
+  const band = [X[0], BAND, ALL, 58]
+  node(band, { icon: 'gauge', color: 'yellow', title: 'A good reading, and below your mark?', text: 'The mark is 75% of your week, until you change it.' })
+
+  // The ways out, side by side.
+  const END = BAND + 58 + 56, HIGH = 172, CARD = 104
+  const goes = [X[0], END, W, HIGH], waits = [X[1], END, RIGHT - X[1], HIGH]
+  const outs = X.map((x) => down(x + 12, BAND + 58, END))
+  ;['yes', 'no: at your mark, or past it', 'no: there is no good reading'].forEach((words, i) => note(X[i] + 24, BAND + 58 + 28, words))
+  panel(goes, 'Work goes on', { color: 'green', tint: 'green' })
+  panel(waits, 'New work waits', { color: 'yellow', tint: 'yellow' })
+  const card = (x, w, said, percent, color, words) => {
+    const at = [x, END + 24, w, CARD]
+    box(at, 'card')
+    note(x + 14, END + 47, said, { font: 'file', color: 'ink' })
+    usageBar([x + 14, END + 60, w - 28], percent, { color })
+    note(x + 14, END + 92, words, { width: w - 22 })
+    return at
+  }
+  const below = card(X[0] + 12, W - 24, '"percentUsed":42', 42, 'green', 'LCW starts new work as usual.')
+  const over = card(X[1] + 12, 228, '"percentUsed":78', 78, 'yellow', 'It also waits while the reading says "blocked":true.')
+  const missing = card(X[2], 228, '"status":"unavailable"', 0, 'grey', 'Failed, refused, or more than 10 minutes old.')
+  note(X[0] + 26, END + 150, 'Read again in about five minutes.')
+  note(X[1] + 26, END + 150, 'A reset alone does not end it. A new good reading below your mark does.')
+
+  // The way back: the reader goes on being run.
+  const back = [[RIGHT, END + 76], [LANE, END + 76], [LANE, MID], [RIGHT, MID]]
+  arrow(back)
+  sideLabel(LANE, (BAND + MID) / 2 + 20, 'until a good reading below the mark')
+
+  const quick = (time, ...parts) => parts.map((part) => (Array.isArray(part[0]) ? { path: part, time } : { box: part, time }))
+  const asked = [...quick(0.11, runs), { box: reader, time: 0.1 }, ...quick(0.11, asks), { box: provider, color: 'teal', time: 0.11 }, { path: answers, color: 'teal', time: 0.11 }, ...quick(0.11, print)]
+  story('42%, below your mark: work goes on.', 'green', [
+    ...asked.map((step) => ({ color: 'blue', ...step })), { box: printed, time: 0.25 }, ...quick(0.1, toBand, band, outs[0]), { box: below, time: 0.4 },
+  ])
+  const second = clock
+  story('78%, past your mark: new work waits.', 'yellow', [
+    ...quick(0.11, runs, print), { box: printed, time: 0.4 }, ...quick(0.1, toBand, band, outs[1]), { box: over, time: 0.4 },
+  ])
+  const third = clock
+  story('No good reading: new work waits.', 'red', [
+    ...quick(0.11, runs, print), { box: printed, time: 0.4 }, ...quick(0.1, toBand, band, outs[2]), { box: missing, time: 0.35 }, { path: back, color: 'blue', time: 0.4 },
+  ])
+  emptied(second - 0.1, clock + 0.1)
+  instead(second + 0.1, third + 0.1, reading(78))
+  instead(third + 0.1, clock - 0.1, none)
+  finish(END + HIGH + 24, 'How LCW gets the real usage figure behind a proxy. About every five minutes it runs your reader, a small program of yours, which asks your provider and prints one line of JSON. At 42% used, below your mark of 75%, work goes on; at 78%, or with no good reading, new work waits until a new good reading is below the mark.')
+}
+</script></body>

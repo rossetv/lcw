@@ -4,49 +4,43 @@
 
 <h1 align="center">LCW: Large Change Workflow</h1>
 
-<p align="center">Tell Claude what you want built. Come back to a pull request. A Claude Code plugin.</p>
+<p align="center">A Claude Code plugin. Say what you want built, and come back to a draft pull request.</p>
 
-<p align="center">
-  <img src="docs/pictures/hero.svg" width="830" alt="One LCW run in a terminal: you ask Claude to add shared lists to a to-do app, approve once what it understood, agents build it while a card shows the stage, the tasks and each agent, and a draft pull request opens.">
-</p>
+<p align="center"><img src="docs/pictures/hero.svg" width="830" alt="One LCW run in a terminal, from top to bottom. You ask Claude to let customers pick a delivery time, it says back what it understood, and you approve once by pressing Go. Agents then build and check it while a card shows the stage, the tasks and each agent, and you come back to a draft pull request with What, Why, How and Scope, ready to review."></p>
 
 ## Install
+
+In Claude Code:
 
 ```
 /plugin marketplace add rossetv/lcw
 /plugin install lcw@lcw
 ```
 
-Needs macOS or Linux, Node 18 or later, and git. If you already have a status line, say "set up LCW" to use LCW's.
+Then start a new session.
+
+You need macOS or Linux, Claude Code 2.1.326 or later (2.1.353 for every feature), Node 18.17 or later, git, and the GitHub CLI (`gh`), signed in, for pull requests. A Claude Code older than 2.1.326 refuses the install and says to run `claude update`.
+
+LCW changes some of Claude Code's settings: [what, when and how to undo it](docs/your-computer.md). A status line you already have stays until you say "set up LCW".
 
 ## Then just ask
 
-| You say | You get |
-|---|---|
-| "Add shared lists to the to-do app" | a **Build**: one large change, one draft pull request |
-| "Find and fix the bugs in the API" | a **Sweep**: hunts and fixes, wave after wave, until none is left |
-| "Make this error name the file" | the change, on your yes |
-| `/whip` | a **Whip**: a session that asks whether your other ones do work you want |
+Say what you want, in your own words. Claude tells whether it is a small change, a Build or a Sweep.
 
-<p align="center">
-  <img src="docs/pictures/how.svg" width="830" alt="How LCW works. A Build starts with a Brainstorm you approve once, then a Spec that a reviewer reads cold. A Sweep starts with a Charter you approve once, then a Hunt where nothing is fixed until a recipe shows it is real. Both go on their own through Plan, Build, Review and Ship, each step with its own check, to a draft pull request for you to review. A Sweep goes back to Hunt until a round finds nothing. It stops at your usage mark, 75% of the week unless you raise it.">
-</p>
+<p align="center"><img src="docs/pictures/how.svg" width="830" alt="How LCW works, from top to bottom. You say what you want, and Claude tells how big it is: a small change is made after your yes, a large one becomes a Build with a brainstorm and a spec, an open goal a Sweep with a charter and a hunt, each approved by you once. Both then plan, build, review and ship on their own, with a check at each step; a Build ends in a draft pull request, and a Sweep hunts again until a round finds nothing to fix. A Sweep’s work arrives as you chose: a draft for each wave, one draft at the end, or merged by LCW on criteria you give. At your usage mark, 75% of your week unless you raise it, the work stops."></p>
 
-## Leave it running
+## Leaving it running
 
-Every two hours of work, a fresh reader that knows only your own words asks whether the run still makes sense, and [the run hears the answer](docs/inside-lcw.md).
-
-Several runs at once, or a long one while you sleep? Type `/whip` in a spare tab.
-
-<p align="center">
-  <a href="docs/the-whip.md"><img src="docs/pictures/whip.svg" width="830" alt="The Whip. Its tab lists every open session, its stage and what it is doing. It asks first whether the busy one does work that makes sense for you: a fresh reader sees only your words and the list of work, and the session changes course or answers with your words or a fact. It calls you when saying it twice changed nothing. It also spots waits and circles, and follows anything odd to its cause."></a>
-</p>
+A run works in your open session, so leave that open. At 75% of your week's usage LCW stops starting agents, in a run or not; say "run up to 90%" to move that mark. Several runs at work, or one through the night? Type `/whip` in a spare tab, and [the Whip](docs/the-whip.md) watches them for you.
 
 ## More
 
-- [Using it](docs/using-it.md): what is on your screen, and what you can say
-- [The Whip](docs/the-whip.md): a night with it, hour by hour
-- [Several sessions](docs/several-sessions.md): how they talk and share your computer
-- [Inside LCW](docs/inside-lcw.md): every part, every agent and its model
-- [Billing and external quota](docs/quota-command.md): API keys and proxies
-- [An example pull request](https://github.com/rossetv/lcw/pull/11) · [Security](SECURITY.md) · [License](LICENSE)
+- [A small change, a Build and a Sweep](docs/runs.md), from start to end
+- [Using LCW](docs/using-it.md): your screen, what you can say, when something is off
+- [Several sessions](docs/several-sessions.md): side by side, and in teams
+- [The Whip](docs/the-whip.md): the session that watches the others
+- [Your computer](docs/your-computer.md): what LCW changes and keeps, and how to take it off
+- [Inside LCW](docs/inside-lcw.md): who does what
+- [Billing](docs/billing.md): API keys, dollars and proxies
+
+[An example pull request](https://github.com/rossetv/lcw/pull/52) · [Security](SECURITY.md) · [License](LICENSE)

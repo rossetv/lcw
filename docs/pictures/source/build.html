@@ -1,0 +1,156 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('A Build, up close', 'You talk it through and approve once. It comes back as a draft to merge.')
+  cornerMascot()
+
+  // Two halves with a gap between them, and the same two inside a panel.
+  const L = 24, FULL = 782, R = L + FULL, HALF = 371, RIGHT = R - HALF, PAD = 14, IN = HALF - PAD
+  const MID = [L + HALF / 2, RIGHT + HALF / 2], TRUNK = 330 // clear of every label set into a border
+  const down = (x, from, to) => { const path = [[x, from], [x, to]]; arrow(path); return path }
+  const bold = (x, y, words) => note(x, y, words, { font: 'bold', color: 'ink' })
+
+  // The brainstorm: a talk, and what comes of it.
+  const talk = [L, 98, FULL, 188]
+  panel(talk, 'Brainstorm, with you', { color: 'orange' })
+  bubble('left', L + PAD, 118, 'Let customers pick a delivery time', { color: 'blue' })
+  bubble('right', L + PAD + 400, 158, 'Which days can they pick?', { icon: 'claude', color: 'orange' })
+  bubble('left', L + PAD, 198, 'The next seven. Never overbook a slot.', { color: 'blue' })
+  // Claude's answer is a drawing: three times to pick from.
+  const drawn = [L + PAD + 400 - 34 - 296, 238, 296, 34]
+  tile(L + PAD + 374, 242, 26, 'claude', 'orange')
+  rect(...drawn, 'bubble', 'tint-orange')
+  note(drawn[0] + 14, drawn[1] + 21.5, 'Like this?', { font: 'text', color: 'ink' })
+  ;[['09:00', 'card'], ['11:00', 'solid-blue'], ['full', 'tint-grey']].forEach(([time, look], i) => {
+    const x = drawn[0] + 88 + i * 67
+    rect(x, drawn[1] + 6, 60, 22, 'chip', look)
+    note(x + 30, drawn[1] + 21.2, time, { font: 'label', color: i === 1 ? 'white' : i ? 'quiet' : 'ink', anchor: 'middle' })
+  })
+  const played = [472, 118, R - PAD - 472, 154]
+  box(played, 'card')
+  bold(played[0] + 14, played[1] + 23, 'Then it plays the whole of it back')
+  ;[['check', 'green', 'Goal', 'a time at the checkout'], ['cross', 'grey', 'Not attempted', 'same-day delivery'],
+    ['shield', 'red', 'Must never happen', 'an overbooked slot'], ['question', 'orange', 'Its own reading', 'two-hour slots']].forEach(([mark, color, name, words], i) => {
+    const y = played[1] + 37 + i * 28
+    tile(played[0] + 14, y, 20, mark, color)
+    note(played[0] + 44, y + 14.2, name, { font: 'label', color: 'ink' })
+    note(played[0] + 172, y + 14.2, words)
+  })
+
+  const go = [L, 316, FULL, 58]
+  const toGo = down(L + FULL / 2, 286, 316)
+  node(go, { icon: 'person', color: 'blue', title: 'You say “Go”', text: 'The one approval a Build needs. Or say “Yes, but” with your change, and it is played back again.', tint: true })
+
+  // The spec, and the two agents that take it up at the same time.
+  const spec = [L, 420, FULL, 58], cold = [L, 504, HALF, 76], plan = [RIGHT, 504, HALF, 76]
+  const toSpec = down(L + FULL / 2, 374, 420)
+  note(L + FULL / 2 + 14, 401, 'from here it works on its own')
+  node(spec, { icon: 'pen', color: 'purple', title: 'Spec', text: 'Written by an agent that was not in your talk, so a gap in what was noted down shows.' })
+  down(MID[0], 478, 504)
+  const toPlan = down(MID[1], 478, 504)
+  node(cold, { icon: 'shield', color: 'green', title: 'Read cold by another', text: 'It explains the spec back, then compares it with what you approved.' })
+  node(plan, { icon: 'list', color: 'purple', title: 'Plan, by a third', text: 'Tasks that can run side by side, grouped into milestones.' })
+
+  // Build: time runs down, so what stands on one line happens at once.
+  const BUILD = 610, build = [L, BUILD, FULL, 240], FIRST = BUILD + 28, SECOND = FIRST + 112
+  down(MID[0], 580, BUILD)
+  const fromPlan = down(MID[1], 580, BUILD)
+  panel(build, 'Build')
+  const milestone = (x, y, name, tasks) => {
+    const at = [x, y, IN, 86], w = (IN - 24 - 10 * (tasks.length - 1)) / tasks.length
+    panel(at, name, { color: 'purple', tint: 'purple' })
+    const workers = tasks.map((task, i) => {
+      const one = [x + 12 + i * (w + 10), y + 20, w, 52]
+      box(one, 'card')
+      tile(one[0] + 10, one[1] + 14, 24, 'hammer', 'purple')
+      bold(one[0] + 43, one[1] + 30.5, task)
+      return one
+    })
+    return { at, workers }
+  }
+  const one = milestone(L + PAD, FIRST, 'Milestone 1: workers side by side', ['Slots', 'Cart', 'Queue'])
+  const two = milestone(RIGHT, SECOND, 'Milestone 2', ['Time picker', 'Order email'])
+  const read = [L + PAD, SECOND, IN, 86]
+  node(read, { icon: 'shield', color: 'green', title: 'One code review of milestone 1', text: 'The whole of it at once, by an agent that is shown the code and not the reasons.' })
+  const toRead = down(MID[0], FIRST + 86, SECOND)
+  const turn = MID[1], toTwo = [[L + PAD + IN, FIRST + 43], [turn, FIRST + 43], [turn, SECOND]]
+  arrow(toTwo)
+  bold(turn + 16, FIRST + 40, 'Nobody waits')
+  note(turn + 16, FIRST + 57, 'it starts while the first is still being read', { width: R - PAD - turn - 16 })
+
+  // Review: three ways of looking, one place where things are put right.
+  const REVIEW = BUILD + 240 + 32, review = [L, REVIEW, 552, 238]
+  const toReview = down(TRUNK, BUILD + 240, REVIEW)
+  panel(review, 'Review')
+  const looks = [
+    { title: 'Against what you approved', text: 'fresh agents check each requirement' },
+    { title: 'Used the way you would', text: 'an agent tries the real product' },
+    { title: 'The last code review', text: 'milestone 2 is read in the same round' },
+  ].map((look, i) => {
+    const at = [L + PAD, REVIEW + 24 + i * 70, 306, 60]
+    node(at, { icon: 'shield', color: 'green', ...look })
+    return at
+  })
+  const fix = [L + PAD + 306 + 40, REVIEW + 24, 552 - 2 * PAD - 346, 200]
+  node(fix, { icon: 'hammer', color: 'purple', title: 'Fixed', text: 'What falls short is put right, and each fix goes back to the reviewer who raised it.' })
+  const fixes = looks.map(([x, y, w, h]) => { const path = [[x + w, y + h / 2], [fix[0], y + h / 2]]; arrow(path, { both: true }); return path })
+  const old = [616, REVIEW + 24, R - 616, 200]
+  node(old, { icon: 'question', color: 'blue', title: 'Broken before?', text: 'A defect that was there before your change is reported and left: you say whether to fix it. One that stops your change from working is fixed.', dash: true })
+  arrow([[L + 552, REVIEW + 124], [616, REVIEW + 124]], { dash: true })
+
+  // The question across the path, and its two answers.
+  const ASK = REVIEW + 238 + 32, ask = [L, ASK, FULL, 152]
+  const toAsk = down(TRUNK, REVIEW + 238, ASK)
+  panel(ask, 'Asked if something is still open', { color: 'blue', tint: 'blue' })
+  tile(L + PAD, ASK + 22, 30, 'claude', 'orange')
+  note(L + PAD + 42, ASK + 42.5, 'The main things work. Ship now, or keep going?', { font: 'head', color: 'ink' })
+  note(R - PAD, ASK + 41.5, 'the work goes on while you decide', { anchor: 'end' })
+  const now = [L + PAD, ASK + 64, IN, 74], more = [RIGHT, ASK + 64, IN, 74]
+  node(now, { icon: 'send', color: 'blue', title: 'Ship now', text: 'No new work starts. Fixes under way are finished and checked first.' })
+  node(more, { icon: 'eye', color: 'blue', title: 'Keep going', text: 'It reviews and fixes until a round leaves nothing to change.' })
+
+  // Whatever the answer, the review ends the same way.
+  const END = ASK + 152 + 32, close = [L, END, FULL, 58]
+  const toClose = down(TRUNK, ASK + 152, END)
+  node(close, { icon: 'check', color: 'green', title: 'The review ends', text: 'Your whole test suites run once, and pages and pictures the change made false are put right.' })
+  // With nothing open there is no question: straight past it, in the margin.
+  const past = [[L, REVIEW + 119], [L / 2, REVIEW + 119], [L / 2, END + 29], [L, END + 29]]
+  arrow(past)
+  note(L, END - 12, 'if nothing is open, no question')
+
+  // The ways out, side by side.
+  const OUT = END + 58 + 34, HIGH = 222
+  const draft = [L, OUT, HALF, HIGH], later = [RIGHT, OUT, HALF, HIGH]
+  const toDraft = down(TRUNK, END + 58, OUT)
+  panel(draft, 'Your draft pull request', { color: 'green', tint: 'green' })
+  panel(later, 'Sometimes a follow-up', { color: 'green', tint: 'green' })
+  const paper = (x) => [x + PAD, OUT + 22, HALF - 2 * PAD, 142]
+  pullRequest(paper(L), { title: 'Pick a delivery time #12', sections: [
+    { name: 'Scope', text: '3 rare cases the review found are fixed in a follow-up.' }] })
+  pullRequest(paper(RIGHT), { title: 'Delivery time: rare cases #13', sections: [
+    { name: 'Merge #12 first', text: 'With a merge commit, then point this one at main.' }] })
+  const yours = (x, words) => { tile(x + PAD, OUT + 180, 26, 'person', 'blue'); bold(x + PAD + 36, OUT + 197.5, words) }
+  yours(L, 'You review it and merge it')
+  yours(RIGHT, 'You merge this one second')
+  const toLater = [[L + HALF, OUT + HIGH / 2], [RIGHT, OUT + HIGH / 2]]
+  arrow(toLater)
+
+  const quick = (time, ...parts) => parts.map((part) => (Array.isArray(part[0]) ? { path: part, time } : { box: part, time }))
+  const green = (box, time) => ({ box, time, color: 'green' }), purple = (box, time) => ({ box, time, color: 'purple' })
+  story('The usual way: one yes, then a draft.', 'blue', [
+    { box: talk, time: 0.2, color: 'orange' }, ...quick(0.08, toGo), { box: go, time: 0.25 }, ...quick(0.08, toSpec), purple(spec, 0.2),
+    ...quick(0.1, toPlan), green(cold, 0.1), purple(plan, 0.2), ...quick(0.1, fromPlan),
+    ...one.workers.map((w) => purple(w, 0.1)), ...quick(0.1, toRead, toTwo), green(read, 0.1), ...two.workers.map((w) => purple(w, 0.1)),
+    ...quick(0.08, toReview), ...looks.map((l) => green(l, 0.1)), ...quick(0.12, fixes[0]), purple(fix, 0.18), { path: [...fixes[0]].reverse(), time: 0.12 },
+    ...quick(0.25, past), green(close, 0.2), ...quick(0.1, toDraft), green(draft, 0.3),
+  ])
+  story('Rare cases left over follow separately.', 'orange', [
+    ...quick(0.1, toAsk), { box: ask, time: 0.35 }, ...quick(0.1, toClose), green(close, 0.2), ...quick(0.1, toDraft), green(draft, 0.2), ...quick(0.1, toLater), green(later, 0.35),
+  ])
+  finish(OUT + HIGH + 24, 'A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. Once the main things work you can ship now or keep going, and it ends in a draft pull request, sometimes with a second draft for the rare cases, to merge after the first.')
+}
+</script></body>
