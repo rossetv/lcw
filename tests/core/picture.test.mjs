@@ -155,6 +155,16 @@ test('stopping the tool ends its browser too, and leaves no temporary folder', a
   assert.deepEqual(fs.readdirSync(temp), [])
 })
 
+test('a file that is not there is said to be missing, and no browser is blamed for it', () => {
+  const { dir, use } = standIn('exit 1'), gone = `${dir}/nothere`
+  for (const args of [['check', gone], ['build', gone, `${dir}/a.svg`], ['render', gone, dir]]) {
+    const r = use(...args)
+    assert.equal(r.status, 2, args[0])
+    assert.match(r.stdout, /no such file.*nothere/)
+    assert.doesNotMatch(r.stdout, /browser failed/)
+  }
+})
+
 test('a browser that fails never leaves a command saying all is well', () => {
   const page = '<pre id="picture">&lt;svg/&gt;</pre><pre id="measured">{"texts":[],"overlaps":[]}</pre>'
   // It ends with an error though it gave an answer, it gives none, or it answers once, for the page, and fails at reading the picture.

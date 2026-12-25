@@ -265,13 +265,13 @@ async function measure(browser, file, svg, wider) {
 async function check(browser, files) {
   let bad = 0
   for (const file of files) {
+    const svg = fs.readFileSync(file, 'utf8') // before the browser, which would be blamed for a file that is not there
     const why = await unreadable(browser, file)
     if (why) {
       console.log(`${path.basename(file)}: not a valid SVG file, so it would show as a broken image. ${why}`)
       bad += 1
       continue
     }
-    const svg = fs.readFileSync(file, 'utf8')
     const asDrawn = await measure(browser, file, svg, false)
     const found = [...faults(asDrawn), ...faults(await measure(browser, file, svg, true), { wider: true }).map((line) => `with wider letters, ${line}`)]
     const inBoxes = asDrawn.texts.filter((t) => t.box).length
