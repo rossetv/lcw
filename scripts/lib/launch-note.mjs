@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 // A session opened before these agents were renamed may still name them by their old names.
 const RENAMED = { 'blind-reviewer': 'spec-reviewer', 'milestone-reviewer': 'code-reviewer', reviewer: 'requirements-reviewer' }
@@ -39,11 +40,13 @@ export function foreignLaunch(input) {
 // Claude Code takes "remote" from any launch and, where cloud agents are not turned on, runs the agent here in silence.
 const REMOTE = 'This launch asks for a cloud agent (isolation "remote"). Unless the person asked for one, launch it again without isolation. Where cloud agents are not turned on, Claude Code runs the agent on this machine and reports no error, so count this one as an agent here until it ends.'
 
-/** What to say about a launch: a cloud agent that may run here, and an LCW agent's model and effort. '' when there is nothing to say. It never refuses one. */
+/** What to say about a launch: a cloud agent that may run here, an LCW agent's model and effort, and a file the launch calls for. '' when there is nothing to say. It never refuses one. */
 export function launchNote(input) {
   const notes = []
   if (input?.isolation === 'remote') notes.push(REMOTE)
   const type = /^lcw:([\w-]+)$/.exec(input?.subagent_type ?? '')?.[1]
+  // a redesign is rare, so its rules are named when its blind designer is launched
+  if (type === 'blind-designer') notes.push(`Read: ${fileURLToPath(new URL('../../skills/lcw/redesign.md', import.meta.url))} if this conversation does not hold it.`)
   if (type) {
     const own = defaults(type)
     const model = family(input.model) ?? own.model
