@@ -80,6 +80,11 @@ test('a new Whip starts fresh of what the one before said and wondered, but keep
   const { nudges, calls: called, wakes, odd } = record()
   assert.deepEqual([nudges, called, wakes], [undefined, undefined, undefined])
   assert.deepEqual(odd.map((o) => o.text), ['The disk fills up.'])
+  // a box the person pressed is known by its call's number, so none is used twice, over a Whip that made no call too
+  const call = () => run('call', { args: ['machine'], input: 'May I?', now: NOON + 48 * MIN }).out
+  assert.match(call(), /^call 2:/)
+  for (let i = 0; i < 2; i++) { run('stop'); run('start', { now: NOON + 48 * MIN }) }
+  assert.match(call(), /^call 3:/)
 })
 
 test('a nudge says who it is, what it is about and how to answer, and goes to the session by its id', () => {

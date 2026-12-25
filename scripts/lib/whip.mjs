@@ -101,6 +101,8 @@ function start({ sessionId, now }) {
     // a new Whip starts fresh: the sessions the one before it called, nudged and wondered about may be long gone. It keeps
     // what was not about them: the notes that one removed, which the person may ask back, and the causes it found on this machine
     if (!again) {
+      // a call's box is known by its number, and one the person pressed stays away: no number is used twice
+      whip.callN = whip.calls?.at(-1)?.n ?? whip.callN ?? 0
       for (const list of ['nudges', 'calls', 'wakes']) delete whip[list]
       if (whip.odd) whip.odd = whip.odd.filter((o) => o.cause)
     }
@@ -136,7 +138,7 @@ function raise(whip, { key, name = '', text, whole, phone, urgent = false, waits
   if (isPrivate(`${name} ${phone ?? text}`)) phone = 'something needs you; it is in the Whip\'s box.'
   whip.calls ??= []
   if (whip.calls.some((c) => c.key === key && (c.state === 'open' || c.state === 'left' || c.state === 'taken'))) return null
-  const n = (whip.calls.at(-1)?.n ?? 0) + 1
+  const n = (whip.calls.at(-1)?.n ?? whip.callN ?? 0) + 1
   whip.calls.push({ n, key, name, text, ...(whole && whole !== text ? { whole } : {}), ...(phone ? { phone } : {}), waits, push: urgent, at: now, state: 'open' })
   return n
 }
