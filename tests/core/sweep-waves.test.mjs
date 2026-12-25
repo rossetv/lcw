@@ -727,7 +727,7 @@ test('a later wave holding nothing of the earlier one lands with no word of it, 
   assert.equal(reviewed.code, 0, reviewed.out)
   const said = [reviewed.out]
   await passed(t, 2)
-  for (const a of [['stage', 'Ship'], ['wave', 'step', 'final checks'], ['wave', 'step', 'merging'], ['wave', 'shipped']]) {
+  for (const a of [['wave', 'step', 'final checks'], ['stage', 'Ship'], ['wave', 'step', 'merging'], ['wave', 'shipped']]) {
     const r = await at(2, ...a)
     assert.equal(r.code, 0, r.out)
     said.push(r.out)
