@@ -178,10 +178,11 @@ function node([x, y, w, h], { icon: name, color = 'grey', title: head, text = ''
   if (mark) inBorder(x + w - 14, y, mark, 'blue', { fromRight: true })
 }
 function chip(x, y, name, { icon: shape = 'page', color = 'yellow' } = {}) {
-  const w = round(measure(name, 'file') * 1.12 + 36)
+  // The icon and, 19 from its start, the name sit in the middle. The name is held at its own middle, so that wider letters have the room of both sides.
+  const long = measure(name, 'file'), w = round(long * 1.12 + 36), left = x + (w - 19 - long) / 2
   rect(x, y, w, 24, 6, `tint-${known(COLORS, color, 'color')}`)
-  icon(x + 7, y + 4.5, 15, shape, color)
-  line(x + 26, y + 16.2, name, 'file', color)
+  icon(left, y + 4.5, 15, shape, color)
+  line(left + 19 + long / 2, y + 16.2, name, 'file', color, 'middle')
   return w
 }
 function bubble(side, x, y, words, { icon: name = 'person', color = 'grey' } = {}) {

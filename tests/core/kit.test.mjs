@@ -23,3 +23,13 @@ test('a picture in which nothing plays holds no animation, and no loop is told o
   assert.deepEqual(svg.match(/animation|\.play|\.off/g) ?? [], [])
   assert.doesNotMatch(said, /loop/)
 })
+
+test('a chip has as much room before its icon as after its name, however long the name is', { skip: browserless }, () => {
+  const { svg } = draw("chip(24, 90, 'a.md'); chip(24, 130, 'a-much-longer-name-of-a-file.test.mjs')")
+  const chips = [...svg.matchAll(/<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)"[^>]*class="tint-yellow"\/>\n<g transform="translate\(([\d.]+) [^\n]*\n<text x="([\d.]+)" y="[\d.]+" text-anchor="middle" textLength="([\d.]+)"/g)]
+  assert.equal(chips.length, 2)
+  for (const [x, width, icon, middle, long] of chips.map((found) => found.slice(1).map(Number))) {
+    const before = icon - x, after = x + width - middle - long / 2
+    assert.ok(Math.abs(before - after) < 0.5, `${before} before and ${after} after`)
+  }
+})
