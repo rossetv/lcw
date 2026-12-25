@@ -19,13 +19,12 @@ function machine() {
     return `${memory(project)}/${name}`
   }
   const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', env: { ...process.env, LCW_HOME: lcw, CLAUDE_CONFIG_DIR: claude } })
-  const listed = () => {
+  const list = () => {
     const r = run('list')
     assert.equal(r.status, 0, r.stderr)
     return JSON.parse(r.stdout)
   }
-  const list = () => listed().notes
-  return { lcw, claude, memory, note, run, list, listed }
+  return { lcw, claude, memory, note, run, list }
 }
 const front = (type, body) => `---\nname: made-up-note\nmetadata:\n  type: ${type}\n---\n\n${body}\n`
 
@@ -37,7 +36,7 @@ test('notes that read as a rule are listed from every project, each with what ga
   m.note('two', 'fact.md', front('project', 'The shed is mustard yellow, nevertheless dry. Found by looking.'))
   m.note('two', 'MEMORY.md', '- [never](x.md) - always\n')
   const found = m.list()
-  assert.deepEqual(found.map((n) => [n.number, n.file]), [[1, fed], [2, how], [3, must]])
+  assert.deepEqual(found.map((n) => n.file), [fed, how, must])
   assert.equal(found[0].title, 'made-up-note')
   assert.match(found[0].gave, /type: feedback/)
   assert.equal(found[1].title, 'Blue build')
@@ -57,15 +56,14 @@ test('a note worded as do not, does not want, should, ask before or prefer is li
   assert.match(gave.at(-1)[1], /should be painted/)
 })
 
-test('notes about how sessions work come first, ten at a time, and the number of the others is told', () => {
+test('notes about how sessions work come first, ten at a time', () => {
   const m = machine()
   for (let i = 10; i < 21; i++) m.note('one', `a${i}.md`, 'The shed should be green.\n')
   m.note('one', 'z-two.md', 'You should always ring.\n')
   m.note('one', 'z-topic.md', 'Agents should have a review before each commit.\n')
-  const { notes, more } = m.listed()
-  assert.deepEqual(notes.slice(0, 3).map((n) => [n.number, path.basename(n.file)]), [[1, 'z-topic.md'], [2, 'z-two.md'], [3, 'a10.md']])
+  const notes = m.list()
+  assert.deepEqual(notes.slice(0, 3).map((n) => path.basename(n.file)), ['z-topic.md', 'z-two.md', 'a10.md'])
   assert.equal(notes.length, 10)
-  assert.equal(more, 3)
 })
 
 test('feedback notes come first, and then the sentence that gave a note away counts, never the length of the note', () => {
@@ -111,6 +109,15 @@ test('a struck note goes with its index line, and both are copied to the backup 
   assert.ok(r.stdout.includes(`${m.lcw}/backup/${dated}/one/a.md`), r.stdout)
   assert.equal(fs.readFileSync(`${m.lcw}/backup/${dated}/one/a.md`, 'utf8'), 'Always ring twice.\n')
   assert.equal(fs.readFileSync(`${m.lcw}/backup/${dated}/one/MEMORY.md`, 'utf8'), index)
+})
+
+test('a struck note that is put back is never listed again, even when its rules change', () => {
+  const m = machine()
+  const file = m.note('one', 'a.md', 'Always ring twice.\n')
+  m.note('one', 'b.md', 'Never knock.\n')
+  assert.equal(m.run('strike', file).status, 0)
+  fs.writeFileSync(file, 'Always ring three times. Never knock.\n')
+  assert.deepEqual(m.list().map((n) => path.basename(n.file)), ['b.md'])
 })
 
 test('strike and keep refuse what is not a note, and then touch nothing', () => {

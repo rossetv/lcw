@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node scripts/memory-notes.mjs list | keep <file>... | strike <file>...
-// Finds the memory notes of every project on this computer that read as a rule, and keeps or strikes the ones the person
-// names. No model in it.
+// Finds the memory notes of every project on this computer that may be a rule, and keeps or strikes the ones it is given.
+// Which is which takes a reader: no model in it.
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -17,6 +17,8 @@ const WORDS = [/\bhow to apply\b/i, /\bmust\b/i, /\bnever\b/i, /\balways\b/i, /\
 // what a rule about how sessions should work speaks of
 const TOPICS = [/\bsessions?\b/i, /\bagents?\b/i, /\breview/i, /\bcommit/i, /\bpull requests?\b|\bPRs?\b/i, /\btest(?:s|ing)?\b/i, /\bask(?:s|ed|ing)?\b/i]
 const SHOWN = 10
+// remembered of a struck note: one that stands there again was put back, and stays whatever it says
+const PUT_BACK = 'struck'
 const projects = () => path.resolve(process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`, 'projects')
 const hash = (text) => createHash('sha256').update(text).digest('hex')
 const names = (dir) => { try { return fs.readdirSync(dir).sort() } catch { return [] } }
@@ -71,7 +73,7 @@ export function list(lcwHome) {
     const dir = path.join(projects(), project, 'memory')
     for (const name of names(dir)) {
       const file = path.join(dir, name)
-      if (!isNote(file)) continue
+      if (!isNote(file) || kept[file] === PUT_BACK) continue
       let text
       try { text = fs.readFileSync(file, 'utf8') } catch { continue }
       if (kept[file] === mark(text)) continue
@@ -80,7 +82,7 @@ export function list(lcwHome) {
     }
   }
   // the likeliest rules first
-  return found.sort((a, b) => b.feedback - a.feedback || b.score - a.score).map(({ feedback, score, ...note }, i) => ({ number: i + 1, ...note }))
+  return found.sort((a, b) => b.feedback - a.feedback || b.score - a.score).map(({ feedback, score, ...note }) => note)
 }
 
 function keep(lcwHome, files) {
@@ -148,6 +150,9 @@ function strike(lcwHome, files) {
     fs.rmSync(file)
     console.log(`struck ${file}, copy at ${to(file)}`)
   }
+  const kept = readJson(memoryKeptFile(lcwHome)) || {}
+  for (const file of files) kept[file] = PUT_BACK
+  writeJson(memoryKeptFile(lcwHome), kept)
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
@@ -156,8 +161,7 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(file
   const refuse = (msg) => { console.log(msg); process.exit(1) }
   try {
     if (command === 'list' && !args.length) {
-      const found = list(home())
-      console.log(JSON.stringify({ notes: found.slice(0, SHOWN), more: Math.max(0, found.length - SHOWN) }, null, 2))
+      console.log(JSON.stringify(list(home()).slice(0, SHOWN), null, 2))
     }
     else if ((command === 'keep' || command === 'strike') && files.length) {
       const bad = files.find((f) => !isNote(f))
