@@ -4,8 +4,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
-import { faults, findBrowser, loopLength, testBrowsers } from '../../skills/visuals/picture.mjs'
-import { tmp } from './helpers.mjs'
+import { faults, findBrowser, loopLength, ownLook, testBrowsers } from '../../skills/visuals/picture.mjs'
+import { git, tmp } from './helpers.mjs'
 
 const roomy = { left: 40, right: 40 }
 const inBox = (box, edge = roomy) => ({ texts: [{ text: 'written by the hooks,', box, edge }], overlaps: [] })
@@ -83,10 +83,10 @@ if (png) fs.writeFileSync(png.slice(13), '')
 })
 
 const browserless = findBrowser() ? false : 'this machine has no browser to draw with'
-const draw = (script) => {
-  const dir = tmp('kit')
+// Run from outside any repository unless told, so that the style of the one these tests are in changes nothing.
+const draw = (script, { dir = tmp('kit'), cwd = dir, env } = {}) => {
   fs.writeFileSync(`${dir}/page.html`, script.replace("<this skill's folder>", pathToFileURL(path.dirname(TOOL)).href))
-  const built = spawnSync(process.execPath, [TOOL, 'build', `${dir}/page.html`, `${dir}/a.svg`], { encoding: 'utf8' })
+  const built = spawnSync(process.execPath, [TOOL, 'build', `${dir}/page.html`, `${dir}/a.svg`], { encoding: 'utf8', cwd, env: { ...process.env, ...env } })
   return { ...built, file: `${dir}/a.svg` }
 }
 
@@ -136,4 +136,114 @@ test('a story holds a long caption until it can be read', { skip: browserless },
   const page = (caption) => `<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); const at = [24, 90, 200, 60]; node(at, { title: 'x' }); story('${caption}', 'blue', [at]); finish(180, 'x')</script></body>`
   const [short, long] = ['Two words', 'Fourteen words in one caption take a good while longer to read than two'].map((c) => loopLength(fs.readFileSync(draw(page(c)).file, 'utf8')))
   assert.ok(long > short + 2, `${short} and ${long}`)
+})
+
+/** A repository whose picture style fills blue with this colour and has one shape beside it, or that has no style. */
+function repository(blue) {
+  const top = tmp('repository')
+  git(top, 'init', '-q')
+  if (blue) {
+    fs.mkdirSync(`${top}/docs/pictures/source`, { recursive: true })
+    fs.writeFileSync(`${top}/docs/pictures/source/style.js`, `const STYLE = { blue: '${blue}' }; COLORS.blue[3] = STYLE.blue; globalThis.times = (globalThis.times || 0) + 1`)
+    fs.writeFileSync(`${top}/docs/pictures/source/parts.js`, 'const shape = STYLE.blue; function stamp() { put(`<path class="stamp" data-of="${shape}"/>`) }')
+  }
+  return top
+}
+// It knows nothing of a style. The stamp is there only where the shapes were loaded, and its words are in a file beside it.
+const PLAIN = `<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script src="words.js"></script><script>title('A', 'b'); node([24, 90, 200, 60], { icon: 'page', title: words }); globalThis.stamp?.(); finish(180, 'x')</script></body>`
+const plain = (options) => {
+  const dir = tmp('page')
+  fs.writeFileSync(`${dir}/words.js`, "const words = 'its own words'")
+  return draw(PLAIN, { dir, ...options })
+}
+const SAID = 'docs/pictures/source/style.js'
+
+test('a page that knows nothing of the repository\'s style is drawn in it, with its shapes, and leaves no copy behind', { skip: browserless }, () => {
+  const temp = tmp('temp')
+  const r = plain({ cwd: repository('#123456'), env: { TMPDIR: temp } })
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  const svg = fs.readFileSync(r.file, 'utf8')
+  assert.match(svg, /--blue-solid:#123456/)
+  assert.match(svg, /class="stamp" data-of="#123456"/)
+  assert.match(svg, /its own words/)
+  assert.ok(r.stdout.includes(SAID), r.stdout)
+  assert.deepEqual(fs.readdirSync(temp).filter((name) => name.startsWith('lcw-picture-')), [])
+})
+
+test('in a repository with no style, a page keeps the kit\'s look and nothing is said about it', { skip: browserless }, () => {
+  const r = plain({ cwd: repository() })
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.match(fs.readFileSync(r.file, 'utf8'), /--blue-solid:#0969da/)
+  assert.doesNotMatch(r.stdout, /style/)
+})
+
+test('a page that loads a style itself gets nothing added, neither the style again nor the shapes', { skip: browserless }, () => {
+  const r = draw(PLAIN.replace('<script src="words.js">', `<script src="${SAID}">`).replace('title: words', 'title: `${times} ${typeof stamp}`'), { dir: repository('#123456') })
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.match(fs.readFileSync(r.file, 'utf8'), />1 undefined</)
+  assert.doesNotMatch(r.stdout, /style/)
+})
+
+test('the style is that of the repository the page is in, wherever the build is run from', { skip: browserless }, () => {
+  const dir = `${repository('#123456')}/drafts`
+  fs.mkdirSync(dir)
+  const r = draw(PLAIN.replace('title: words', "title: 'x'"), { dir, cwd: repository('#654321') })
+  assert.match(fs.readFileSync(r.file, 'utf8'), /--blue-solid:#123456/)
+})
+
+test('a page that loads a file whose name only ends like the style\'s still gets the repository\'s style', { skip: browserless }, () => {
+  const r = draw(PLAIN.replace('words.js', 'my-style.js').replace('title: words', "title: 'x'"), { cwd: repository('#123456') })
+  assert.match(fs.readFileSync(r.file, 'utf8'), /--blue-solid:#123456/)
+})
+
+test('a page that asks for plain kit.js gets the kit beside the tool, in the repository\'s style and in none', { skip: browserless }, () => {
+  const page = PLAIN.replace("<this skill's folder>/", '').replace('title: words', "title: 'x'")
+  for (const [cwd, blue, named] of [[repository('#123456'), '#123456', true], [repository(), '#0969da', false]]) {
+    const r = draw(page, { cwd })
+    assert.equal(r.status, 0, r.stdout + r.stderr)
+    assert.ok(fs.readFileSync(r.file, 'utf8').includes(`--blue-solid:${blue}`), blue)
+    assert.equal(r.stdout.includes(SAID), named, r.stdout)
+  }
+})
+
+test('a page with a kit.js of its own beside it is drawn with that one', { skip: browserless }, () => {
+  const dir = tmp('own-kit')
+  fs.writeFileSync(`${dir}/kit.js`, `document.getElementById('picture').textContent = '<svg xmlns="http://www.w3.org/2000/svg" aria-label="its own kit"/>'`)
+  const r = draw('<!doctype html><body><textarea id="picture"></textarea><script src="kit.js"></script></body>', { dir })
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.match(fs.readFileSync(r.file, 'utf8'), /its own kit/)
+})
+
+test('when a page fails with the repository\'s style, the error names the style, which its author may not know of', { skip: browserless }, () => {
+  const top = repository('#123456')
+  fs.writeFileSync(`${top}/${SAID}`, 'const STYLE = {')
+  const r = plain({ cwd: top })
+  assert.notEqual(r.status, 0)
+  assert.ok(r.stdout.includes(SAID), r.stdout)
+})
+
+test('a page that sets a colour of its own is told so, not sent to the style file, and is built all the same', { skip: browserless }, () => {
+  const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); put('<path fill="#ff0000"/>'); finish(180, 'x')</script></body>`, { cwd: repository('#123456') })
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  const advice = r.stdout.split('\n').find((line) => line.includes('1 colour of its own (#ff0000)'))
+  assert.ok(advice, r.stdout)
+  assert.doesNotMatch(advice, /style/) // a style changes only when the person asks for it
+  assert.ok(fs.existsSync(r.file))
+})
+
+test('the colours and fonts a page writes itself are counted once each, wherever they are written', () => {
+  const page = `<style>.a{border:1px solid #F00;font: 600 13px/1.4 Georgia}</style><script>
+    put('<path fill="#f00" stroke="#00ff0080"/><text font-size="12" style="font-family:Georgia">x</text>')
+    const own = ['#abcdef', 'rgba(0, 0, 0, .5)', "hsl(10 20% 30%)"], grey = { color: '#333' }</script>`
+  assert.deepEqual(ownLook(page), {
+    colors: ['#f00', '#00ff0080', '#abcdef', 'rgba(0,0,0,.5)', 'hsl(10 20% 30%)', '#333'],
+    fonts: ['font:600 13px/1.4 Georgia', 'font-size="12"', 'font-family:Georgia'],
+  })
+})
+
+test('an image in the page, an id, a pull request\'s number and the kit\'s own font names are no colours or fonts of its own', () => {
+  const page = `<img src="data:image/svg+xml,<svg fill='#ff0000' font-size='3'/>"><a href="#add">x</a><script>
+    put('<path fill="url(#fade)"/>'); document.querySelector('#bed')
+    note(24, 90, 'Colour is said in #123, and closes #456789', { font: 'small', color: 'quiet', width: 90 }); chip(24, 120, '#123')</script>`
+  assert.deepEqual(ownLook(page), { colors: [], fonts: [] })
 })
