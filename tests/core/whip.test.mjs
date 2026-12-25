@@ -736,6 +736,16 @@ test('the words of a session are shown with no password, and all of them only in
   assert.match(run('words', { args: ['22222222', 'for the shed'], as: NOTES, cwd: tmp('elsewhere') }).out, /for the shed/)
 })
 
+test('a paste cut off in a key keeps its end mark, and what was typed after it is kept and found', () => {
+  world()
+  person(SHOP, '<pasted_content id="1">the printed list\n-----BEGIN PRIVATE KEY-----\nmade-up-key</pasted_content id="1">\nthe ledger stays here', NOON)
+  for (const args of [['22222222'], ['22222222', 'ledger stays']]) {
+    const out = run('words', { args }).out
+    assert.match(out, /\[pasted text: the printed list \(removed\) \[end of pasted text\] the ledger stays here/)
+    assert.doesNotMatch(out, /made-up-key/)
+  }
+})
+
 test('a quote of a letter or two does not print what the person told the Whip, though a whole short message is found', () => {
   world()
   person(WHIP, 'Yes', NOON + MIN)

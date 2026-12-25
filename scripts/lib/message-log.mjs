@@ -2,7 +2,7 @@
 // written down whole when it is sent, in a file of its own in the goal's folder. The chatter never holds them.
 import fs from 'node:fs'
 import os from 'node:os'
-import { stamp } from '../../lib/format.mjs'
+import { stamp, unmarked } from '../../lib/format.mjs'
 import { sessionFile } from '../../lib/key.mjs'
 import { everyGoal } from './goals.mjs'
 import { sessionIds } from './gate.mjs'
@@ -57,7 +57,7 @@ function memberOf(goal, { ids, pid, start }) {
 }
 
 // a line of the text is indented, so none can pass for the heading of another message
-const entry = (at, from, to, text, note) => `${stamp(at)}  ${from} to ${to}${note ? `  (${note})` : ''}\n${String(text).replace(/\r\n?/g, '\n').split('\n').map((l) => `    ${l}`).join('\n')}\n\n`
+const entry = (at, from, to, text, note) => `${stamp(at)}  ${unmarked(from)} to ${unmarked(to)}${note ? `  (${note})` : ''}\n${String(text).replace(/\r\n?/g, '\n').split('\n').map((l) => `    ${l}`).join('\n')}\n\n`
 
 /** Adds one message to the log of a goal, whole. */
 export function append(goal, { at, from, to, text, note }) {
