@@ -9,7 +9,7 @@ import { runsDir, repoKey, runPaths, placeFile, slug, sessionFile, spendFile, co
 import { compactChoice, tokensText, KEEP_UNDER } from '../lib/checkpoint.mjs'
 import { home, readJson, writeJson, writeAtomic, git, mainCheckout, saveState, appendLedger as appendRunLedger, loadState } from './lib/store.mjs'
 import { asksOf, changeAsks } from './lib/asks.mjs'
-import { findRun, bindSession, unbindSession, listRuns, open, runOf, lastShown, machineRunCount } from './lib/runs.mjs'
+import { findRun, bindSession, unbindSession, listRuns, open, runOf, lastShown, machineRunCount, finishedRun } from './lib/runs.mjs'
 import { around } from './lib/transcript.mjs'
 import { sessionFolders, hiddenEdit } from './lib/cleanup.mjs'
 import { loadNote } from './lib/share.mjs'
@@ -1303,7 +1303,7 @@ const commands = {
       if (flags.pr) s.pr = prOf(flags.pr, s.repoRoot)
       else if (flags.branch) s.pr = { branch: flags.branch }
     })
-    out(`finished ${run.state.id}`, ...(dropped ? [dropped] : []))
+    out(`finished ${run.state.id}`, ...(dropped ? [dropped] : []), ...leftOpen(run.state))
     if ((flags.pr || flags.branch) && !samePr(had, run.state.pr)) tellPeers(run, 'landed')
   },
 
@@ -2480,6 +2480,17 @@ function mustBeReadyToShip(s, wave, nothing = false, landing = false) {
 /** The wave's fixes with no verdict, as "F1 todo": also one set back for a later round and never judged again, which would ship uncounted. */
 const unsettled = (w) => (w.requirements ?? []).filter((r) => r.status === 'todo' || r.status === 'failing').map((r) => `${r.id} ${r.status}`)
 
+/** What finish says of the requirements still todo or failing, in the run's list and in each wave's. */
+function leftOpen(s) {
+  const lists = [s, ...(s.sweep?.waves ?? [])].map((w) => [w, unsettled(w)]).filter(([, ids]) => ids.length)
+  if (!lists.length) return []
+  const line = ([w, ids]) => w === s ? `  ${ids.join(', ')}`
+    : w.status === 'running' ? `  wave ${w.n}, with --wave ${w.n}: ${ids.join(', ')}`
+    : `  wave ${w.n}, shipped, so these stay as they are: ${ids.join(', ')}`
+  return ['Still todo or failing, so the run\'s record does not show the person got these; tell them about each:', ...lists.map(line),
+    ...(lists.some(([w]) => w === s || w.status === 'running') ? ['Record each one you have checked: lcw req <id> pass|failing, from this session, before it takes up another run.'] : [])]
+}
+
 /**
  * The branches a wave must hold, directly or through the wave before it: the sweep's own, which holds the shipped waves, and, stacked, every earlier
  * open wave's. Past an earlier wave still being planned or built, only the waves after it: everything beneath reaches w through that wave, once it is built.
@@ -3395,14 +3406,17 @@ async function exec(argv, dir) {
     const byId = BY_ID.includes(command)
     // looking changes nothing: no lock, and the run stays with the session that drives it
     const looks = command === 'wave' ? showsWave(rest) : (command === 'task' || command === 'req') && showsItems(command, listWords(command, rest))
-    const run = byId ? namedRun() : MUTATING.includes(command) && !looks ? findRun({ sessionId, cwd }) : null
+    let run = byId ? namedRun() : MUTATING.includes(command) && !looks ? findRun({ sessionId, cwd }) : null
+    // a verdict still reaches the run this session has just finished, whose week figures and driver stay as they ended
+    const late = !run && command === 'req' && ['pass', 'failing', 'partial'].includes(listWords(command, rest)[1])
+    if (late) run = finishedRun(sessionId)
     if (command === 'merge' && flags.wait !== undefined) await waitForChecks()
     if (run) withLock(run.dir, () => {
       run.state = loadState(run.paths)
       if (byId) checkClaim(run) // before anything is saved, which would make the run look shown
       if (moveOldWave(run.state)) save(run.paths, run.state)
-      Object.assign(run.state, weekOf(run.state, usageFor(run.state.driver ?? sessionId, now(), driverMark(run.state))?.sevenDay))
-      if (command !== 'abandon') adopt(run)
+      if (!late) Object.assign(run.state, weekOf(run.state, usageFor(run.state.driver ?? sessionId, now(), driverMark(run.state))?.sevenDay))
+      if (command !== 'abandon' && !late) adopt(run)
       held = run
       commands[command]()
     })

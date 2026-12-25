@@ -51,7 +51,7 @@ const PARAGRAPHS = [
     ['start stage', 'A build\'s stages are Brainstorm Spec Plan Build Review Ship, a sweep\'s Charter Hunt Plan Build Review Ship; stage takes only the run\'s own.'],
   ],
   [
-    ['finish', 'finish [--pr <url>] [--branch <name>] ends the run as finished, recording its pull request or, with none, its branch.'],
+    ['finish', 'finish [--pr <url>] [--branch <name>] ends the run as finished, recording its pull request or, with none, its branch; it names each requirement still todo or failing, and req <id> pass|failing|partial still reaches that run from this session until it takes up another.'],
     ['merge', 'merge <wave> [--wait <minutes>] [--pr <number>], or merge --wave <n>, merges a shipped wave\'s pull request, or records one GitHub has merged already.'],
     ['status', 'status shows where the run stands, and status <n> or status --wave <n> shows one wave.'],
     ['task', 'task add <id> "<title>" [--model <m>] [--effort <e>] adds a task; task <id> <todo|running|done|parked|dropped> records its state; task <id> shows one, and task alone lists them.'],

@@ -88,6 +88,34 @@ test('a finished run is not found', async () => {
   assert.equal((await t.cli('where')).code, 1)
 })
 
+test('finish names each requirement still open, and the session that finished can still record its verdict', async () => {
+  const t = await begin()
+  for (const id of ['R1', 'R2', 'R3']) await t.cli('req', 'add', id, 'a requirement')
+  await t.cli('req', 'R2', 'pass')
+  await t.cli('req', 'R3', 'failing')
+  const done = await t.cli('finish')
+  assert.equal(done.code, 0)
+  assert.equal(t.state().status, 'finished')
+  assert.match(done.out, /R1 todo, R3 failing/)
+  assert.doesNotMatch(done.out, /R2/)
+
+  const other = await cli(['req', 'R1', 'pass'], { ...t.o, session: 'stranger' })
+  assert.equal(other.code, 1, 'another session does not reach it')
+  assert.equal((await t.cli('req', 'R1', 'passed')).code, 0)
+  assert.deepEqual(t.state().requirements.map((r) => r.status), ['pass', 'pass', 'failing'])
+  assert.equal(t.state().status, 'finished', 'a verdict does not open the run again')
+  assert.equal((await t.cli('req', 'add', 'R4', 'too late')).code, 1, 'only a verdict reaches a finished run')
+})
+
+test('a verdict goes to the session\'s open run, not to the one it finished before', async () => {
+  const t = await begin('first')
+  await t.cli('req', 'add', 'R1', 'a requirement')
+  await t.cli('finish')
+  await t.cli('start', 'second', '--title', 'Second')
+  assert.equal((await t.cli('req', 'R1', 'pass')).code, 1, 'the new run has no R1')
+  assert.equal(t.state().requirements[0].status, 'todo')
+})
+
 test('runs lists newest first', async () => {
   const t = await begin('older')
   await cli(['start', 'newer', '--title', 'Newer'], { ...t.o, session: 's9' })
