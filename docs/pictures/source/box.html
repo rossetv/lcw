@@ -1,0 +1,89 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script src="captures.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('A question, in the room there is', 'The lower the window, the shorter the box. Every form has every button.')
+  cornerMascot()
+
+  // One question in three windows. The rows of room are those at which fittingRows (lib/banner.mjs) draws each form.
+  const LEFT = 24, WIDE = 768, RIGHT = LEFT + WIDE, CELL = 8, ROW = 18
+  const forms = [
+    { rows: CAPTURES['box-full'], name: 'A high window', says: 'each answer with what it means', room: 'room for 13 rows or more' },
+    { rows: CAPTURES['box-short'], name: 'A lower window', says: 'the question, over its buttons in a row', room: 'room for 5 to 12 rows' },
+    { rows: CAPTURES['box-three-rows'], name: 'A very low window', says: 'the question moves up into the border', room: 'room for 3 or 4 rows' },
+  ]
+  let y = 100
+  for (const form of forms) {
+    form.head = y
+    form.win = [LEFT, y + 12, ...terminalSize(form.rows.length)]
+    y = form.win[1] + form.win[3] + 38
+  }
+  const draw = ({ rows, name, says, room, head, win }) => {
+    note(LEFT, head, name, { font: 'bold', color: 'ink' })
+    note(LEFT + measure(name, 'bold') * 1.06 + 10, head, says)
+    note(RIGHT, head, room, { anchor: 'end' })
+    terminal(win.slice(0, 2), rows)
+    const top = win[1] + 42 + ROW / 2, under = top + (rows.length - 1) * ROW
+    put(`<path d="M${RIGHT + 6} ${top}h6V${under}h-6" class="line"/>`)
+    sideLabel(RIGHT + 22, (top + under) / 2, `${rows.length} rows`)
+  }
+  const [high, low, lowest3] = forms
+  // The place each later part takes, seen while it is not there yet.
+  const place = ([x, y, w, h], corner) => rect(x + 1, y + 1, w - 2, h - 2, corner, 'tint-grey dash')
+  draw(high)
+  place(low.win, 'window')
+  place(lowest3.win, 'window')
+  enter(2.2, () => draw(low))
+  enter(4.05, () => draw(lowest3))
+
+  // The press, and what to know of the box.
+  const W = 240, X = [LEFT, 288, 552], END = lowest3.win[1] + lowest3.win[3] + 40, TALL = 54, GAP = 14
+  const button = [LEFT + 16 + 3 * CELL, lowest3.win[1] + 42 + ROW, 17 * CELL, ROW]
+  const answer = [X[0], END, W, 2 * TALL + GAP]
+  const press = [[button[0] + button[2] / 2, END - 40], [button[0] + button[2] / 2, END]]
+  place(answer, 'card')
+  enter(5.6, () => {
+    arrow(press, { label: 'you press it' })
+    node(answer, { icon: 'check', color: 'green', title: '“Soonest first”', text: 'the session is told your answer at once', tint: true })
+  })
+  node([X[1], END, W, TALL], { icon: 'check', color: 'pink', title: 'Pink', text: 'what Claude recommends' })
+  node([X[2], END, W, TALL], { icon: 'person', color: 'blue', title: 'Press or type', text: 'a button, or at the prompt' })
+  node([X[1], END + TALL + GAP, W, TALL], { icon: 'clock', title: 'Later', text: 'hides the box for now' })
+  node([X[2], END + TALL + GAP, W, TALL], { icon: 'terminal', color: 'orange', title: 'Any session', text: 'can ask, in a run or not' })
+
+  // You pull a window's lower edge up to the height of the next one; what no longer has room pales.
+  const pull = ([x, y, w, h], to, a, b, gone) => {
+    const edge = y + h, up = `transform:translateY(${to - h}px)`
+    const frames = moving(`0%,${when(a)}{opacity:0;transform:none}${when(a + 0.15)}{opacity:1;transform:none}${when(b)},${when(gone)}{opacity:1;${up}}${when(gone + 0.25)},100%{opacity:0;${up}}`)
+    const rising = (draw) => group(`<g class="play off" style="animation-name:${frames}">`, draw)
+    on(playing, () => {
+      // An svg of its own cuts the pale part off at the window's foot.
+      const seen = [x - 2, y, w + 4, h + 3]
+      put(`<svg x="${seen[0]}" y="${seen[1]}" width="${seen[2]}" height="${seen[3]}" viewBox="${seen.join(' ')}">`)
+      rising(() => put(`<path d="M${x - 2} ${edge}h${w + 4}v${h - to + 3}h${-w - 4}z" class="on-page" opacity=".8"/>`))
+      put('</svg>')
+      rising(() => {
+        put(`<path d="M${x} ${edge}H${x + w}" class="hot l-blue"/>`)
+        tile(x + w / 2 - 13, edge - 13, 26, 'person', 'blue')
+      })
+    })
+  }
+
+  story('You make the window lower: the box shortens.', 'blue', [{ box: high.win, time: 0.9 }, { box: low.win, color: 'pink', time: 0.5 }])
+  pull(high.win, low.win[3], 1.45, 2.15, 2.85)
+  story('Lower still: three rows hold it all.', 'blue', [{ box: low.win, time: 0.7 }, { box: lowest3.win, color: 'pink', time: 0.5 }])
+  pull(low.win, lowest3.win[3], 3.4, 3.95, 4.6)
+  const pressed = clock
+  story('One press answers.', 'green', [{ box: lowest3.win, color: 'blue', time: 0.5 }, { path: press, time: 0.25 }, { box: answer, time: 0.7 }])
+  on(playing, () => during(pressed, pressed + 1.1, () => {
+    const [x, y, w, h] = button
+    rect(x - 2, y - 2, w + 4, h + 4, 7, 'ring l-blue')
+    put(`<path d="M${x + w - 14} ${y + 8}v17l4.2-3.8 2.9 6.4 3.2-1.5-2.9-6.2h5.6z" class="on-page s-ink"/>`)
+  }))
+  finish(END + 2 * TALL + GAP + 24, 'The same question from a session in three windows, each lower than the last. The high one shows every answer with what it means, the lower one puts the question over a row of buttons, and the very low one fits the question and the same buttons into three rows. A press on the pink button, the one Claude recommends, answers at once.')
+}
+</script></body>
