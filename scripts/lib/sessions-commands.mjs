@@ -1,8 +1,10 @@
 // lcw sessions, line and goal: what the sessions open on this computer see of each other. None needs a run.
+import fs from 'node:fs'
 import path from 'node:path'
 import { ageText } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
 import { isWhip, whipFile } from '../../lib/whip.mjs'
+import { messagesFile } from './message-log.mjs'
 import { endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
 import { openLines, ownOf, writeOwn } from './lines.mjs'
 import { CANNOT_TELL, cannotTell, lasted, SETTLED } from '../../lib/sessions.mjs'
@@ -305,6 +307,7 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
     const { rows, older } = newest(found, now, flags.all ? Infinity : SHOW_MOST)
     return [
       `Goal "${clean(found.title)}" (${found.slug}): ${over ? 'it has ended, no member is still open' : `${facts.members.join(', ')}; ${speakerText(facts.speaker)}`}.`,
+      `Direct messages between its members, whole, for audit: ${fs.existsSync(messagesFile(found.slug)) ? messagesFile(found.slug) : 'none yet'}`,
       rows.length ? 'Chatter:' : 'Chatter: none',
       ...(older ? [`  ${many(older, 'older line')}: lcw goal show ${found.slug} --all`] : []),
       ...rows,
