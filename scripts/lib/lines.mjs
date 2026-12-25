@@ -541,6 +541,9 @@ export function mainSince(repo, from, to, { until } = {}) {
   })
 }
 
+/** Whether every one of these places of work, each [folder, commit], holds main's commit; false where git does not say. */
+export const holdsMain = (places, tip, { until } = {}) => within(until, () => places.every(([dir, from]) => forkOf(dir, from, [tip]) === tip))
+
 /** Where work at `from` parted from the main branch; '' where they share nothing or nothing is committed. */
 const forkOf = (cwd, from, refs) => once(`fork ${cwd} ${from} ${refs}`, () => {
   try { return git(cwd, ['merge-base', from, ...refs]).trim() } catch { return '' }
@@ -750,7 +753,7 @@ function heldTrees(s, repo = s.repo) {
   })
 }
 
-/** The files a session has changed and not landed, `left`, newest edits first; `only` asks of one file. */
+/** The files a session has changed and not landed, `left`, newest edits first, and `on`, the [folder, commit] each was found at; `only` asks of one file. */
 function filesOf(s, only) {
   const { repo, run } = s
   const bases = new Map((run ? [run.state, ...(run.state.sweep?.waves ?? [])] : []).map((w) => [w.worktree, w.base]))
@@ -760,8 +763,10 @@ function filesOf(s, only) {
   for (const { tree, all: its } of trees) all.push(...changedIn(tree, repo, only, bases.get(tree) ?? [...bases].find(([t]) => t && real(t) === real(tree))?.[1], its))
   const gone = branchFiles(s, new Set(whole.map((tree) => headOf(tree).branch)), only)
   all.push(...gone)
-  const left = [...new Set((repo ? unlanded(repo, all) : all).map((f) => f.rel))]
-  return { left, from: trees.length || gone.length ? 'git' : 'edits' }
+  const open = repo ? unlanded(repo, all) : all
+  const left = [...new Set(open.map((f) => f.rel))]
+  const on = [...new Map(open.map((f) => (f.ref ? [repo, f.ref] : [f.tree, 'HEAD'])).map((at) => [at.join('\0'), at])).values()]
+  return { left, on, from: trees.length || gone.length ? 'git' : 'edits' }
 }
 
 /**
@@ -1086,10 +1091,11 @@ function lineOf(s, context) {
   part(() => {
     if (!want.includes('files')) return
     readAgents(s, deadline)
-    const { left, from } = filesOf(s)
+    const { left, on, from } = filesOf(s)
     line.files = { list: left.slice(0, MOST_FILES), more: Math.max(0, left.length - MOST_FILES), from }
     // the uncut list, for comparing; not part of what is shown or handed on
     Object.defineProperty(line, 'changed', { value: left })
+    Object.defineProperty(line, 'on', { value: on })
   })
   let untold = true
   part(() => {

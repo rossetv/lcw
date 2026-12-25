@@ -253,11 +253,11 @@ function sharedItems(files, others, has, unknown) {
 
 /**
  * That main has moved under files this session has changed and not landed. Where there is nothing to say, at the
- * first look or with nothing unlanded, the item only notes where main is; [] while that is where it was, or git
+ * first look, with nothing unlanded or with main taken in wherever it is, the item only notes where main is; [] while that is where it was, or git
  * gives no answer.
  */
 async function movedItems(input, ids, kept, mine, { now, until }) {
-  const { mainAt, mainSince, openLines, repositoryOf, withFiles } = await import('./lines.mjs')
+  const { holdsMain, mainAt, mainSince, openLines, repositoryOf, withFiles } = await import('./lines.mjs')
   try {
     const at = mainAt(repositoryOf(input.session_id) ?? (input.cwd || process.cwd()))
     if (!at) return []
@@ -271,7 +271,7 @@ async function movedItems(input, ids, kept, mine, { now, until }) {
     if (!line?.changed) return []
     if (!line.changed.length) return item('')
     const { commits, files } = mainSince(repo, was, tip, { until })
-    if (!commits) return item('')
+    if (!commits || holdsMain(line.on, tip, { until })) return item('')
     const both = line.changed.filter((file) => files.includes(file)).map((file) => cut(file, 100))
     const moved = `Main has moved to ${tip.slice(0, 7)}, ${commits} new ${commits === 1 ? 'commit' : 'commits'}`
     const what = both.length ? `, and it changed ${listed(both, 150)} too, which you have changed and not landed` : ', none of them to your files'

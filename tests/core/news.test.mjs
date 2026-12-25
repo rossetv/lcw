@@ -1066,3 +1066,19 @@ test('a move git cannot be asked about in time is not guessed at, and a later me
   m.env.LCW_LOOK_MS = '60000'
   assert.match(await prompt(m, 'mine', tree), /changed a\.txt too/)
 })
+
+test('a session whose work already holds the new main is not told to take it in, one branch behind is enough to tell', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'mine.txt')
+  land(repo, 'other.txt')
+  git(tree, 'merge', '-q', 'main')
+  assert.equal(await prompt(m, 'mine', tree), '')
+
+  changed(m, 'mine', repo, 'left.txt') // on main's own checkout, which holds every move
+  git(tree, 'add', 'mine.txt')
+  git(tree, 'commit', '-q', '-m', 'mine')
+  land(repo, 'more.txt')
+  assert.match(await prompt(m, 'mine', tree), /Main has moved to \w{7}, 1 new commit,/)
+})
