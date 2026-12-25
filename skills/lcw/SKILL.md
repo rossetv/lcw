@@ -115,7 +115,7 @@ A Build: Brainstorm, Spec, Plan, Build, Review, Ship. A Sweep: Charter, Hunt, th
 | Stage | Ends when |
 |---|---|
 | Brainstorm | the human approves that the intent is understood: the one approval a Build needs |
-| Spec | you have checked the spec against the approved playback, the blind review passes, and the feasibility review where you asked for one |
+| Spec | the blind review passes, what it found missing against the approved playback is settled, and the feasibility review where you asked for one |
 | Charter | the human approves the charter: the one approval a Sweep needs |
 | Hunt | every finding is sorted into Fix, Park or Drop and the fixes are queued as waves; or nothing is left to fix, and the sweep finishes as the charter's stop line says |
 | Plan | plan.md is written and checked against the spec, tasks are recorded and the run's worktree is made |

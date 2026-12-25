@@ -6,21 +6,22 @@ You decide HOW. Do not ask the human: they care that what they asked for gets bu
 
 ## Who writes it
 
-In a Build, an agent with fresh eyes writes plan.md and you own it. Launch the planner once you have checked the spec, beside the blind reviewer (stages/spec.md), with the paths of the run folder, the repository and this file, what the other open runs here have taken (`lcw scope` lists them), and whether GitHub's checks count (below); nothing of what you would plan. It reads the spec, the brainstorm and the code itself, and reports what it decided and what needs an answer.
+In a Build, an agent with fresh eyes writes plan.md and you own it. Launch the planner as soon as you have settled what the spec writer left open, beside the blind reviewer (stages/spec.md), with the paths of the run folder, the repository and this file, what the other open runs here have taken (`lcw scope` lists them), and whether GitHub's checks count (below); nothing of what you would plan. It reads the spec, the brainstorm and the code itself, and reports what it decided and what needs an answer.
 
 For a plan of a few tasks you may write it yourself, from map.md in the run folder, which the probes launched during Spec filled. The map covers the code the change touches, how it is built and tested, where the seams are, how the repository writes its commits, and which checks it asks for before a pull request (lint, type checks, formatting, or a list in a contributing guide, CLAUDE.md or a gates file). For each test suite it gives the command that runs a part of it (by file, name or pattern) and, where a past CI run, an earlier run's ledger or the repository says, how long the whole takes; no probe runs a long suite to time it. It also names the git hooks that run checks, and what they run.
 
 ## Check it
 
-The plan is yours: the workers do what it says, and you answer for it. A draft read through reads well, so compare:
+You answer for the plan, but do not read it through to check it: a draft read through reads well. Launch a probe (Sonnet, medium) with the paths of plan.md, spec.md and the repository, and ask it to compare and report only what fails, with the line of the plan:
 
 - **Each requirement and scenario has a task that builds it**, and each approved state a way to reach it. Each "must never happen" is written in the task it could happen in.
-- **Each task is needed by the spec.** One that is not goes.
-- **It holds up in the code.** Have a probe (Sonnet, medium) look at the two or three places it leans on hardest, and say whether they are as the plan has them.
-- **Each task can be handed over.** Would a worker who sees only its brief build the right thing? No two tasks of a milestone own the same file, or can break each other's test command half-way.
-- **What the planner decided or left open.** Settle each from the brainstorm: you know what the person cares about, and it does not.
+- **Each task is needed by the spec.**
+- **It holds up in the code.** The two or three places the plan leans on hardest are as the plan has them.
+- **Each task can be handed over.** A worker who sees only its brief would build the right thing. No two tasks of a milestone own the same file, or can break each other's test command half-way.
 
-Put small things right yourself; send a wrong shape, or a requirement no task serves, back to the planner with the reason. Settle the draft against the feasibility review's limits, and the advisor's answer if the ledger shows one was asked. Then `lcw ledger "plan checked against the spec: <what was changed>; left open by the planner: <how each was settled>"`, and a `check:` line for each detail it decided ("Details left to Claude", below).
+While it looks, take the planner's report and settle **what it decided or left open** from the brainstorm: you know what the person cares about, and neither agent does.
+
+Put small things right yourself; send a wrong shape, or a requirement no task serves, back to the planner with the reason. Settle the draft against the feasibility review's limits, and the advisor's answer if the ledger shows one was asked. Then `lcw ledger "plan checked against the spec by <the probe's agent id>: <what was changed>; left open by the planner: <how each was settled>"`, and a `check:` line for each detail it decided ("Details left to Claude", below).
 
 At planning, `lcw` lists the other runs at work in this repository, when there are any. Look at the areas they have taken, say which this run takes (`lcw scope`), and settle any overlap by talking (SKILL.md, "Colleagues: other sessions").
 
