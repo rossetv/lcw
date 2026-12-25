@@ -1,23 +1,27 @@
 # Several sessions
 
-<p align="center">
-  <img src="pictures/sessions.svg" width="830" alt="Two sessions at work in one project, Shop: Hana and Shop: Omar. Each has a line with its name, what it says it is on, the files it changed and whether it works or waits on you, and each sees the other's. Both change cart.js, so Omar, the later one, is told that Hana has changed it too; nothing is stopped, and they settle it as equals. Hana waits on you: LCW's pink box in her tab asks the question and rings once, and /sessions in any tab lists every open session by team, with a crown on the one who speaks to you, Hana and her question, then those on their own, then those you can close. Hana and Tom, a session in another project, are one team with one chatter, a decision among its lines; each is shown only the lines new to it, and nobody is woken.">
-</p>
+Open as many Claude Code sessions as you like, in one project or several. LCW lets them know of each other, so you need not carry messages between them. A session drives one run at a time, so a second run wants a second tab.
 
-This happens by itself. Before they build, sessions in one project agree who takes what. When they disagree a test settles it, and once they only repeat themselves a fresh reader hears both. A busy session offers work to the others, and what you told one counts for them too, since they read your own words. When the computer is busy, the session over its share is advised to hold back agents that test or drive a browser. When main has moved under work a session has not landed, it is told so, and which of its files main changed too.
+<p align="center"><img src="pictures/sessions.svg" width="830" alt="Two Claude Code sessions, Bakery: Ines and Bakery: Otto, work in one project. Each says what it is on and which files it is about to change, and Otto, the later one, is told of Ines. Both change cart.js: LCW tells Otto that Ines has changed it too, nothing is stopped, and they settle it in two lines of talk. Ines lands first, Otto is told “Main has moved”, takes main in, and then lands too."></p>
 
-Each session drives one run, so open another tab for a second one. LCW names every session, run or no run, such as “Shop: Hana”, so you and the other sessions can tell who is who; a name you gave stays.
+A session with too much to do offers a piece to one with room. When the computer is overloaded, LCW can advise a session to hold back agents that run tests or drive a browser.
 
-```
-/sessions
-```
+## Teams
 
-It lists teams first (sessions that share a goal), with a crown ♛ on the one who speaks to you, then the rest. A session on a team names it on its status line, and the one who speaks to you has the crown there too, so you know which tab to talk to. The same command closes the list; Esc does not.
+Sessions working towards one goal can form a team, even across projects. Ask them to, or they may join up themselves.
 
-A team shares one chatter, and the list shows its last two lines. All of it is kept; a session is shown the lines new to it, or the newest ten when it joins, and strikes one that turned out wrong. A line that reports what you said can carry your own message: LCW finds it in the transcript, keeps it whole with the line and marks the line, so whoever reads it need not take the writer's word. Those messages stay in the team's folder on your computer. A decision of yours that goes on holding, such as “nothing is merged before two reviews”, can be marked with whom it binds: a member who joins, or comes back from a compaction, then gets it above the newest lines, until someone strikes it. Each team has a folder of its own in LCW's home (`~/.lcw`), `goals/<name>_<date>_<time>/`, named for when it was opened, and it stays there after the team ends: every line is in its `chatter.txt`, which you can read and whose path the list shows, and a struck line stays there, marked. What two members write to each other directly stays out of the chatter: it is kept whole in the folder's `messages.txt`, with the second it was sent, for you to check later; `lcw goal show` says where. `lcw goal list` lists the teams kept on your computer, open and ended, with where each one's files are. Whichever member you talk to can take over as the one who speaks to you.
+<p align="center"><img src="pictures/team.svg" width="830" alt="Three sessions in two projects. Bakery: Ines and Courier: Maeve are the team “Delivery times”: they write short lines in a shared chatter, and each is shown only the lines new to it, with nobody woken; Bakery: Otto works on its own. Ines, who has the crown, asks you the team’s question in her own tab, which rings once, and the crown stands beside her name in the list of sessions and on her status line, while Maeve’s status line names the team without it."></p>
 
-Any session can put a question to you in LCW's pink box, for a small change too: it does so when it works on without you, and asks in plain words when you have just written to it. The box shows in that session's own tab and rings once; in other tabs only the list says that it waits on you. A question that holds nothing up neither rings nor counts as waiting. The box goes when you press a button, or once the session has read your reply and finished its turn, unless it says that the reply left the question open. Later hides it until the session next stops.
+The crown ♛ marks the one who speaks to you for the team. It gives the others no orders. To have another one do it, tell that one.
 
-“You can close these” names the tabs idle for half an hour with nothing going: no agent, command or run, no wakeup set, nothing they wait for, no question you have not answered and no work left off main. It keeps back the Whip, a team's speaker while a teammate cannot be closed, a tab another waits for by name and one with files it is about to change. Where a repository the session used holds unmerged work nobody else has, it says that it cannot tell. A question put with no question mark is not seen, so such a tab may still have asked you something; `claude --resume` opens a closed session again.
+A line in the chatter that reports what you said can keep your own message with it, found in the transcript, so nobody has to take the writer's word; a quote LCW cannot find is refused. A decision of yours that goes on holding can be marked with whom it binds, and stays in view for every member until someone strikes it.
 
-Want someone to watch them all? That is [the Whip](the-whip.md).
+The team's record stays on your computer after the team ends, in a folder such as `~/.lcw/goals/delivery-times_2026-03-14_09-12-05/`. Its `messages.txt` is the log of what members wrote to each other directly. `lcw goal list` lists the teams kept on your computer, open and ended, and where their files are.
+
+## The list of sessions
+
+Type `/sessions` to open the list of every session open on your computer, and again to close it. It shows what each is on and whether it works, is idle or waits on you.
+
+At its end, **You can close these** holds the tabs idle for half an hour with no open work found. `claude --resume` brings a closed one back. A tab with something left stays off it, and its row can say why, such as a pull request not merged yet or "its question to you is unanswered".
+
+A question written without a question mark goes unnoticed, so glance at a tab before closing it.

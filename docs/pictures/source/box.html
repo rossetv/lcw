@@ -1,0 +1,69 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script src="captures.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('A question, in the room there is', 'The lower the window, the shorter the box. Every form has every button.')
+  cornerMascot()
+
+  // One question in three windows. The rows of room are those at which fittingRows (lib/banner.mjs) draws each form.
+  const LEFT = 24, WIDE = 756, RIGHT = LEFT + WIDE, SIDE = 10, CELL = 8, ROW = 18, HEAD = STYLE.window.bar + 12
+  const forms = [
+    { rows: CAPTURES['box-full'], name: 'A high window', says: 'each answer with what it means', room: 'room for 13 rows or more' },
+    { rows: CAPTURES['box-short'], name: 'A lower window', says: 'the question, over its buttons in a row', room: 'room for 5 to 12 rows' },
+    { rows: CAPTURES['box-three-rows'], name: 'A very low window', says: 'the question moves up into the border', room: 'room for 3 or 4 rows' },
+  ]
+  let y = 100
+  for (const form of forms) {
+    form.head = y
+    form.win = [LEFT, y + 12, WIDE, terminalSize(form.rows.length)[1]]
+    y = form.win[1] + form.win[3] + 38
+  }
+  const draw = ({ rows, name, says, room, head, win }) => {
+    note(LEFT, head, name, { font: 'bold', color: 'ink' })
+    note(LEFT + measure(name, 'bold') * 1.06 + 10, head, says)
+    note(RIGHT, head, room, { anchor: 'end' })
+    terminalRows(LEFT + SIDE, terminalWindow(win)[1], rows)
+    const top = win[1] + HEAD + ROW / 2, under = top + (rows.length - 1) * ROW
+    put(`<path d="M${RIGHT + 6} ${top}h6V${under}h-6" class="line"/>`)
+    sideLabel(RIGHT + 22, (top + under) / 2, `${rows.length} rows`)
+  }
+  const [high, low, lowest3] = forms
+  // The place each later part takes, seen while it is not there yet.
+  const place = (at, corner) => rect(...at, corner, 'tint-grey dash')
+  draw(high)
+  place(low.win, 'window')
+  place(lowest3.win, 'window')
+  enter(2.2, () => draw(low))
+  enter(4.05, () => draw(lowest3))
+
+  // The press, and what to know of the box.
+  const W = 236, X = [LEFT, 284, 544], END = lowest3.win[1] + lowest3.win[3] + 40, TALL = 64, GAP = 14
+  const button = [LEFT + SIDE + 3 * CELL, lowest3.win[1] + HEAD + ROW, 17 * CELL, ROW]
+  const answer = [X[0], END, W, 2 * TALL + GAP]
+  const press = [[button[0] + button[2] / 2, END - 40], [button[0] + button[2] / 2, END]]
+  place(answer, 'card')
+  enter(5.6, () => {
+    arrow(press, { label: 'you press it' })
+    node(answer, { icon: 'check', color: 'green', title: '“Soonest first”', text: 'the session is told your answer at once', tint: true })
+  })
+  node([X[1], END, W, TALL], { icon: 'check', color: 'pink', title: 'Pink', text: 'what Claude recommends' })
+  node([X[2], END, W, TALL], { icon: 'person', color: 'blue', title: 'Press or type', text: 'a button, or at the prompt' })
+  node([X[1], END + TALL + GAP, W, TALL], { icon: 'clock', title: 'Later', text: 'hides the box for now' })
+  node([X[2], END + TALL + GAP, W, TALL], { icon: 'claude', color: 'orange', title: 'Any session', text: 'can ask, and carries on with what needs no answer' })
+
+  story('You make the window lower: the box shortens.', 'blue', [{ box: high.win, time: 0.9 }, { box: low.win, color: 'pink', time: 0.5 }])
+  story('Lower still: three rows hold it all.', 'blue', [{ box: low.win, time: 0.7 }, { box: lowest3.win, color: 'pink', time: 0.5 }])
+  const pressed = clock
+  story('One press answers.', 'green', [{ box: lowest3.win, color: 'blue', time: 0.5 }, { path: press, time: 0.25 }, { box: answer, time: 0.7 }])
+  on(playing, () => during(pressed, pressed + 1.1, () => {
+    const [x, y, w, h] = button
+    rect(x - 2, y - 2, w + 4, h + 4, 'chip', 'ring l-blue')
+    pointer(x + w - 14, y + 8)
+  }))
+  finish(END + 2 * TALL + GAP + 24, 'The same question from a session in three windows, each lower than the last. The high one shows every answer with what it means, the lower one puts the question over a row of buttons, and the very low one fits the question and the same buttons into three rows. A press on the pink button, the one Claude recommends, answers at once.')
+}
+</script></body>

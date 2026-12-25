@@ -1,150 +1,216 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="830" height="320" viewBox="0 0 830 320" role="img" aria-label="LCW runs your reader, which asks your provider for the week’s usage. Below your mark work goes on; at it, or with no reading, new work waits"><style>:root{--page:#ffffff;--card:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--soft:#eaeef2;--net-t:#f6f8fa;--net-e:#d1d9e0;--net-i:#59636e;--net-s:#6e7781;--you-t:#ddf4ff;--you-e:#a5d8ff;--you-i:#0969da;--you-s:#0969da;--cl-t:#fff1e5;--cl-e:#ffcfa3;--cl-i:#bc4c00;--cl-s:#d4622a;--sv-t:#fbefff;--sv-e:#e2c5ff;--sv-i:#8250df;--sv-s:#8250df;--ok-t:#e6fbeb;--ok-e:#9fe3b0;--ok-i:#1a7f37;--ok-s:#1f883d;--wa-t:#fff8d6;--wa-e:#ecd47e;--wa-i:#7d4e00;--wa-s:#bf8700;--wh-t:#ffeff7;--wh-e:#ffadda;--wh-i:#a8388c;--wh-s:#bf3989;--re-t:#ffebe9;--re-e:#ffc1bc;--re-i:#cf222e;--re-s:#cf222e;--fa-t:#fff;--fa-e:#fff;--fa-i:#a8388c;--fa-s:#a8388c;--op-t:#fff;--op-e:#fff;--op-i:#6a48c0;--op-s:#6a48c0;--so-t:#fff;--so-e:#fff;--so-i:#2f5fb8;--so-s:#2f5fb8;--ha-t:#fff;--ha-e:#fff;--ha-i:#0f6f82;--ha-s:#0f6f82}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--card:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--soft:#212830;--net-t:#151b23;--net-e:#3d444d;--net-i:#9198a1;--net-s:#656c76;--you-t:#121d2f;--you-e:#25487a;--you-i:#79c0ff;--you-s:#1f6feb;--cl-t:#241810;--cl-e:#70401d;--cl-i:#ffa657;--cl-s:#bd561d;--sv-t:#1d1530;--sv-e:#4b3480;--sv-i:#d2a8ff;--sv-s:#8957e5;--ok-t:#11231a;--ok-e:#245c35;--ok-i:#56d364;--ok-s:#238636;--wa-t:#211b0c;--wa-e:#5f4a14;--wa-i:#e3b341;--wa-s:#9e6a03;--wh-t:#2a1322;--wh-e:#6e2d53;--wh-i:#f778ba;--wh-s:#bf4b8a;--re-t:#2a1517;--re-e:#6e2b2e;--re-i:#f85149;--re-s:#da3633;--fa-t:#000;--fa-e:#000;--fa-i:#ee9bd6;--fa-s:#ee9bd6;--op-t:#000;--op-e:#000;--op-i:#b6a0f2;--op-s:#b6a0f2;--so-t:#000;--so-e:#000;--so-i:#8db4f5;--so-s:#8db4f5;--ha-t:#000;--ha-e:#000;--ha-i:#7fd3e0;--ha-s:#7fd3e0}}
-.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-h{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-b{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-p{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-s{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sb{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-total{font:700 16px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-m{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-ms{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-white{stroke:#fff}.page{fill:var(--page);stroke:var(--edge)}.card{fill:var(--card);stroke:var(--edge)}.shade{fill:var(--shade)}.soft{fill:var(--soft)}.on-page{fill:var(--page)}
-.t-net{fill:var(--net-t);stroke:var(--net-e)}.c-net{fill:var(--net-i)}.s-net{stroke:var(--net-i)}.b-net{fill:var(--net-s)}.l-net{stroke:var(--net-s)}.t-you{fill:var(--you-t);stroke:var(--you-e)}.c-you{fill:var(--you-i)}.s-you{stroke:var(--you-i)}.b-you{fill:var(--you-s)}.l-you{stroke:var(--you-s)}.t-cl{fill:var(--cl-t);stroke:var(--cl-e)}.c-cl{fill:var(--cl-i)}.s-cl{stroke:var(--cl-i)}.b-cl{fill:var(--cl-s)}.l-cl{stroke:var(--cl-s)}.t-sv{fill:var(--sv-t);stroke:var(--sv-e)}.c-sv{fill:var(--sv-i)}.s-sv{stroke:var(--sv-i)}.b-sv{fill:var(--sv-s)}.l-sv{stroke:var(--sv-s)}.t-ok{fill:var(--ok-t);stroke:var(--ok-e)}.c-ok{fill:var(--ok-i)}.s-ok{stroke:var(--ok-i)}.b-ok{fill:var(--ok-s)}.l-ok{stroke:var(--ok-s)}.t-wa{fill:var(--wa-t);stroke:var(--wa-e)}.c-wa{fill:var(--wa-i)}.s-wa{stroke:var(--wa-i)}.b-wa{fill:var(--wa-s)}.l-wa{stroke:var(--wa-s)}.t-wh{fill:var(--wh-t);stroke:var(--wh-e)}.c-wh{fill:var(--wh-i)}.s-wh{stroke:var(--wh-i)}.b-wh{fill:var(--wh-s)}.l-wh{stroke:var(--wh-s)}.t-re{fill:var(--re-t);stroke:var(--re-e)}.c-re{fill:var(--re-i)}.s-re{stroke:var(--re-i)}.b-re{fill:var(--re-s)}.l-re{stroke:var(--re-s)}.t-fa{fill:var(--fa-t);stroke:var(--fa-e)}.c-fa{fill:var(--fa-i)}.s-fa{stroke:var(--fa-i)}.b-fa{fill:var(--fa-s)}.l-fa{stroke:var(--fa-s)}.t-op{fill:var(--op-t);stroke:var(--op-e)}.c-op{fill:var(--op-i)}.s-op{stroke:var(--op-i)}.b-op{fill:var(--op-s)}.l-op{stroke:var(--op-s)}.t-so{fill:var(--so-t);stroke:var(--so-e)}.c-so{fill:var(--so-i)}.s-so{stroke:var(--so-i)}.b-so{fill:var(--so-s)}.l-so{stroke:var(--so-s)}.t-ha{fill:var(--ha-t);stroke:var(--ha-e)}.c-ha{fill:var(--ha-i)}.s-ha{stroke:var(--ha-i)}.b-ha{fill:var(--ha-s)}.l-ha{stroke:var(--ha-s)}
-.i{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.rule{stroke:var(--edge);fill:none}.ln{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.road{stroke:var(--ok-e);stroke-width:3;stroke-linecap:round;stroke-dasharray:1 8;fill:none}
-.off{opacity:0}.a{animation-duration:8s;animation-iteration-count:infinite;animation-timing-function:linear}
-@keyframes k0{0%,11.25%{opacity:0}12.03%,14.74%{opacity:1}15.52%,100%{opacity:0}}@keyframes k1{0%,14.35%{opacity:0;stroke-dashoffset:76}14.43%{opacity:1;stroke-dashoffset:76}15.9%,17.84%{opacity:1;stroke-dashoffset:0}19%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,14.35%{transform:translate(234px,120px);opacity:0}14.47%{transform:translate(234px,120px);opacity:1}15.9%{transform:translate(310px,120px);opacity:1}16.68%,100%{transform:translate(310px,120px);opacity:0}}@keyframes k3{0%,15.9%{opacity:0}16.68%,19.38%{opacity:1}20.16%,100%{opacity:0}}@keyframes k4{0%,19%{opacity:0;stroke-dashoffset:76}19.08%{opacity:1;stroke-dashoffset:76}20.55%,22.49%{opacity:1;stroke-dashoffset:0}23.65%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,19%{transform:translate(520px,120px);opacity:0}19.11%{transform:translate(520px,120px);opacity:1}20.55%{transform:translate(596px,120px);opacity:1}21.33%,100%{transform:translate(596px,120px);opacity:0}}@keyframes k6{0%,20.55%{opacity:0}21.33%,24.03%{opacity:1}24.81%,100%{opacity:0}}@keyframes k7{0%,23.65%{opacity:0;stroke-dashoffset:76}23.72%{opacity:1;stroke-dashoffset:76}25.19%,27.14%{opacity:1;stroke-dashoffset:0}28.3%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,23.65%{transform:translate(596px,146px);opacity:0}23.76%{transform:translate(596px,146px);opacity:1}25.19%{transform:translate(520px,146px);opacity:1}25.97%,100%{transform:translate(520px,146px);opacity:0}}@keyframes k9{0%,25.19%{opacity:0}25.97%,27.52%{opacity:1}28.3%,100%{opacity:0}}@keyframes k10{0%,27.14%{opacity:0;stroke-dashoffset:76}27.21%{opacity:1;stroke-dashoffset:76}28.68%,30.62%{opacity:1;stroke-dashoffset:0}31.78%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k11{0%,27.14%{transform:translate(310px,146px);opacity:0}27.25%{transform:translate(310px,146px);opacity:1}28.68%{transform:translate(234px,146px);opacity:1}29.46%,100%{transform:translate(234px,146px);opacity:0}}@keyframes k12{0%,28.68%{opacity:0;stroke-dashoffset:68}28.76%{opacity:1;stroke-dashoffset:68}30.62%,32.56%{opacity:1;stroke-dashoffset:0}33.72%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k13{0%,28.68%{transform:translate(129px,168px);opacity:0}28.8%{transform:translate(129px,168px);opacity:1}30.62%{transform:translate(129px,236px);opacity:1}31.39%,100%{transform:translate(129px,236px);opacity:0}}@keyframes k14{0%,30.62%{opacity:0}31.39%,37.2%{opacity:1}37.98%,100%{opacity:0}}@keyframes k15{0%,11.25%{opacity:0}12.03%,38.37%{opacity:1}39.14%,100%{opacity:0}}@keyframes k16{0%,39.76%{opacity:0}40.53%,43.25%{opacity:1}44.02%,100%{opacity:0}}@keyframes k17{0%,42.86%{opacity:0;stroke-dashoffset:76}42.94%{opacity:1;stroke-dashoffset:76}44.41%,46.34%{opacity:1;stroke-dashoffset:0}47.51%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k18{0%,42.86%{transform:translate(234px,120px);opacity:0}42.98%{transform:translate(234px,120px);opacity:1}44.41%{transform:translate(310px,120px);opacity:1}45.18%,100%{transform:translate(310px,120px);opacity:0}}@keyframes k19{0%,44.41%{opacity:0}45.18%,47.9%{opacity:1}48.67%,100%{opacity:0}}@keyframes k20{0%,47.51%{opacity:0;stroke-dashoffset:76}47.59%{opacity:1;stroke-dashoffset:76}49.06%,50.99%{opacity:1;stroke-dashoffset:0}52.15%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k21{0%,47.51%{transform:translate(520px,120px);opacity:0}47.63%{transform:translate(520px,120px);opacity:1}49.06%{transform:translate(596px,120px);opacity:1}49.83%,100%{transform:translate(596px,120px);opacity:0}}@keyframes k22{0%,49.06%{opacity:0}49.83%,52.54%{opacity:1}53.32%,100%{opacity:0}}@keyframes k23{0%,52.15%{opacity:0;stroke-dashoffset:76}52.24%{opacity:1;stroke-dashoffset:76}53.71%,55.64%{opacity:1;stroke-dashoffset:0}56.8%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k24{0%,52.15%{transform:translate(596px,146px);opacity:0}52.27%{transform:translate(596px,146px);opacity:1}53.71%{transform:translate(520px,146px);opacity:1}54.48%,100%{transform:translate(520px,146px);opacity:0}}@keyframes k25{0%,53.71%{opacity:0}54.48%,56.03%{opacity:1}56.8%,100%{opacity:0}}@keyframes k26{0%,55.64%{opacity:0;stroke-dashoffset:76}55.72%{opacity:1;stroke-dashoffset:76}57.19%,59.13%{opacity:1;stroke-dashoffset:0}60.29%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k27{0%,55.64%{transform:translate(310px,146px);opacity:0}55.76%{transform:translate(310px,146px);opacity:1}57.19%{transform:translate(234px,146px);opacity:1}57.96%,100%{transform:translate(234px,146px);opacity:0}}@keyframes k28{0%,57.19%{opacity:0;stroke-dashoffset:546.5}57.27%{opacity:1;stroke-dashoffset:546.5}61.07%,63%{opacity:1;stroke-dashoffset:0}64.16%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k29{0%,57.19%{transform:translate(129px,168px);opacity:0}57.31%{transform:translate(129px,168px);opacity:1}57.44%{transform:translate(129px,187px);opacity:1}57.49%{transform:translate(131.3px,193.8px);opacity:1}57.54%{transform:translate(138px,196px);opacity:1}60.75%{transform:translate(606px,196px);opacity:1}60.8%{transform:translate(612.8px,198.3px);opacity:1}60.85%{transform:translate(615px,205px);opacity:1}61.07%{transform:translate(615px,236px);opacity:1}61.84%,100%{transform:translate(615px,236px);opacity:0}}@keyframes k30{0%,61.07%{opacity:0}61.84%,67.65%{opacity:1}68.42%,100%{opacity:0}}@keyframes k31{0%,39.76%{opacity:0}40.53%,68.81%{opacity:1}69.58%,100%{opacity:0}}@keyframes k32{0%,70.21%{opacity:0}70.98%,73.69%{opacity:1}74.47%,100%{opacity:0}}@keyframes k33{0%,73.3%{opacity:0;stroke-dashoffset:76}73.39%{opacity:1;stroke-dashoffset:76}74.86%,76.79%{opacity:1;stroke-dashoffset:0}77.95%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k34{0%,73.3%{transform:translate(234px,120px);opacity:0}73.42%{transform:translate(234px,120px);opacity:1}74.86%{transform:translate(310px,120px);opacity:1}75.63%,100%{transform:translate(310px,120px);opacity:0}}@keyframes k35{0%,74.86%{opacity:0}75.63%,78.34%{opacity:1}79.11%,100%{opacity:0}}@keyframes k36{0%,77.95%{opacity:0;stroke-dashoffset:76}78.04%{opacity:1;stroke-dashoffset:76}79.5%,81.44%{opacity:1;stroke-dashoffset:0}82.6%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k37{0%,77.95%{transform:translate(520px,120px);opacity:0}78.07%{transform:translate(520px,120px);opacity:1}79.5%{transform:translate(596px,120px);opacity:1}80.28%,100%{transform:translate(596px,120px);opacity:0}}@keyframes k38{0%,79.5%{opacity:0}80.28%,82.99%{opacity:1}83.76%,100%{opacity:0}}@keyframes k39{0%,82.6%{opacity:0;stroke-dashoffset:546.5}82.68%{opacity:1;stroke-dashoffset:546.5}86.48%,88.41%{opacity:1;stroke-dashoffset:0}89.57%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k40{0%,82.6%{transform:translate(129px,168px);opacity:0}82.72%{transform:translate(129px,168px);opacity:1}82.85%{transform:translate(129px,187px);opacity:1}82.9%{transform:translate(131.3px,193.8px);opacity:1}82.94%{transform:translate(138px,196px);opacity:1}86.17%{transform:translate(606px,196px);opacity:1}86.22%{transform:translate(612.8px,198.3px);opacity:1}86.26%{transform:translate(615px,205px);opacity:1}86.48%{transform:translate(615px,236px);opacity:1}87.25%,100%{transform:translate(615px,236px);opacity:0}}@keyframes k41{0%,86.48%{opacity:0}87.25%,93.06%{opacity:1}93.84%,100%{opacity:0}}@keyframes k42{0%,70.21%{opacity:0}70.98%,94.22%{opacity:1}95%,100%{opacity:0}}@keyframes k43{0%,38.37%{opacity:1}39.45%,95.99%{opacity:0}98.51%,100%{opacity:1}}@keyframes k44{0%,39.45%{opacity:0}40.34%,68.81%{opacity:1}69.58%,100%{opacity:0}}@keyframes k45{0%,9.85%{opacity:1}11.25%,95%{opacity:0}97.5%,100%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.a{animation:none}}</style>
-<rect x=".5" y=".5" width="829" height="319" rx="14" class="page"/>
-<rect x="24" y="97.5" width="210" height="72" rx="10" class="shade"/>
-<rect x="24" y="96" width="210" height="72" rx="10" class="card"/>
-<rect x="36" y="117" width="30" height="30" rx="8.4" class="b-sv"/>
-<g transform="translate(41.4 122.4) scale(0.8)" class="i s-white"><rect x="4.4" y="8" width="15.2" height="11" rx="2.8"/><path d="M12 8V4.4M9 12.6v1.6M15 12.6v1.6M2.4 12.4v3M21.6 12.4v3"/></g>
-<text x="76" y="120" textLength="29.6" class="f-b c-ink">LCW</text>
-<text x="76" y="136.5" textLength="95.7" class="f-s c-quiet">asks about every</text>
-<text x="76" y="153" textLength="68.6" class="f-s c-quiet">five minutes</text>
-<rect x="310" y="97.5" width="210" height="72" rx="10" class="shade"/>
-<rect x="310" y="96" width="210" height="72" rx="10" class="t-you"/>
-<rect x="322" y="117" width="30" height="30" rx="8.4" class="b-you"/>
-<g transform="translate(327.4 122.4) scale(0.8)" class="i s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
-<text x="362" y="120" textLength="73.6" class="f-b c-ink">Your reader</text>
-<text x="362" y="136.5" textLength="90.5" class="f-s c-quiet">a small program</text>
-<text x="362" y="153" textLength="61.2" class="f-s c-quiet">you supply</text>
-<rect x="596" y="97.5" width="210" height="72" rx="10" class="shade"/>
-<rect x="596" y="96" width="210" height="72" rx="10" class="card"/>
-<rect x="608" y="117" width="30" height="30" rx="8.4" class="b-net"/>
-<g transform="translate(613.4 122.4) scale(0.8)" class="i s-white"><circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6M12 3.2c5 5 5 12.6 0 17.6M12 3.2c-5 5-5 12.6 0 17.6"/></g>
-<text x="648" y="120" textLength="85.1" class="f-b c-ink">Your provider</text>
-<text x="648" y="136.5" textLength="99.2" class="f-s c-quiet">knows the week’s</text>
-<text x="648" y="153" textLength="58.4" class="f-s c-quiet">real usage</text>
-<path d="M234 120L310 120" class="ln "/>
-<path d="M305.2 116.4L310 120L305.2 123.6" class="ln"/>
-<path d="M520 120L596 120" class="ln "/>
-<path d="M591.2 116.4L596 120L591.2 123.6" class="ln"/>
-<path d="M596 146L520 146" class="ln "/>
-<path d="M524.8 142.4L520 146L524.8 149.6" class="ln"/>
-<path d="M310 146L234 146" class="ln "/>
-<path d="M238.8 142.4L234 146L238.8 149.6" class="ln"/>
-<text x="272" y="111" text-anchor="middle" textLength="24.9" class="f-s c-quiet">runs</text>
-<text x="558" y="111" text-anchor="middle" textLength="25.5" class="f-s c-quiet">asks</text>
-<text x="272" y="164" text-anchor="middle" textLength="32.3" class="f-s c-quiet">JSON</text>
-<path d="M129 168L129 187Q129 196 138 196L606 196Q615 196 615 205L615 236" class="ln "/>
-<path d="M611.4 231.2L615 236L618.6 231.2" class="ln"/>
-<path d="M129 168L129 236" class="ln "/>
-<path d="M125.4 231.2L129 236L132.6 231.2" class="ln"/>
-<text x="141" y="221" textLength="93.3" class="f-s c-quiet">below your mark</text>
-<text x="627" y="221" textLength="152.8" class="f-s c-quiet">at your mark, or no reading</text>
-<rect x="24" y="237.5" width="382" height="60" rx="10" class="shade"/>
-<rect x="24" y="236" width="382" height="60" rx="10" class="t-ok"/>
-<rect x="36" y="251" width="30" height="30" rx="8.4" class="b-ok"/>
-<g transform="translate(41.4 256.4) scale(0.8)" class="i s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
-<text x="76" y="262.3" textLength="86" class="f-b c-ink">Work goes on</text>
-<text x="76" y="278.8" textLength="119.6" class="f-s c-quiet">until the next reading</text>
-<rect x="424" y="237.5" width="382" height="60" rx="10" class="shade"/>
-<rect x="424" y="236" width="382" height="60" rx="10" class="t-wa"/>
-<rect x="436" y="251" width="30" height="30" rx="8.4" class="b-wa"/>
-<g transform="translate(441.4 256.4) scale(0.8)" class="i s-white"><path d="M4.6 18a8.8 8.8 0 1 1 14.8 0M12 14l4-5"/><circle cx="12" cy="14" r="1.4"/></g>
-<text x="476" y="262.3" textLength="99.2" class="f-b c-ink">New work waits</text>
-<text x="476" y="278.8" textLength="143.2" class="f-s c-quiet">for the next good reading</text>
-<g class="a" style="animation-name:k43">
-<text x="558" y="164" text-anchor="middle" textLength="26.1" class="f-s c-quiet">42%</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="704" viewBox="0 0 830 704" role="img" aria-label="How LCW gets the real usage figure behind a proxy. About every five minutes it runs your reader, a small program of yours, which asks your provider and prints one line of JSON. At 42% used, below your mark of 75%, work goes on; at 78%, or with no good reading, new work waits until a new good reading is below the mark."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:8s linear infinite}
+@keyframes k0{0%,16.31%{opacity:0;stroke-dashoffset:80}16.56%{opacity:1;stroke-dashoffset:80}17.69%,21.46%{opacity:1;stroke-dashoffset:0}25.22%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k1{0%,16.31%{transform:translate(228px,156px);opacity:0}16.69%{transform:translate(228px,156px);opacity:1}17.69%{transform:translate(308px,156px);opacity:1}20.2%,100%{transform:translate(308px,156px);opacity:0}}@keyframes k2{0%,17.69%{opacity:0}20.2%,20.2%{opacity:1}22.71%,100%{opacity:0}}@keyframes k3{0%,18.95%{opacity:0;stroke-dashoffset:80}19.2%{opacity:1;stroke-dashoffset:80}20.33%,24.09%{opacity:1;stroke-dashoffset:0}27.85%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k4{0%,18.95%{transform:translate(496px,146px);opacity:0}19.32%{transform:translate(496px,146px);opacity:1}20.33%{transform:translate(576px,146px);opacity:1}22.84%,100%{transform:translate(576px,146px);opacity:0}}@keyframes k5{0%,20.33%{opacity:0}22.84%,22.96%{opacity:1}25.47%,100%{opacity:0}}@keyframes k6{0%,21.71%{opacity:0;stroke-dashoffset:80}21.96%{opacity:1;stroke-dashoffset:80}23.09%,26.85%{opacity:1;stroke-dashoffset:0}30.61%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k7{0%,21.71%{transform:translate(576px,166px);opacity:0}22.08%{transform:translate(576px,166px);opacity:1}23.09%{transform:translate(496px,166px);opacity:1}25.6%,100%{transform:translate(496px,166px);opacity:0}}@keyframes k8{0%,23.09%{opacity:0;stroke-dashoffset:58}23.34%{opacity:1;stroke-dashoffset:58}24.47%,28.23%{opacity:1;stroke-dashoffset:0}31.99%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k9{0%,23.09%{transform:translate(402px,188px);opacity:0}23.46%{transform:translate(402px,188px);opacity:1}24.47%{transform:translate(402px,246px);opacity:1}26.98%,100%{transform:translate(402px,246px);opacity:0}}@keyframes k10{0%,24.47%{opacity:0}26.98%,28.86%{opacity:1}31.37%,100%{opacity:0}}@keyframes k11{0%,27.6%{opacity:0;stroke-dashoffset:34}27.85%{opacity:1;stroke-dashoffset:34}28.86%,32.62%{opacity:1;stroke-dashoffset:0}36.39%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k12{0%,27.6%{transform:translate(402px,360px);opacity:0}27.98%{transform:translate(402px,360px);opacity:1}28.86%{transform:translate(402px,394px);opacity:1}31.37%,100%{transform:translate(402px,394px);opacity:0}}@keyframes k13{0%,28.86%{opacity:0}31.37%,31.37%{opacity:1}33.88%,100%{opacity:0}}@keyframes k14{0%,30.11%{opacity:0;stroke-dashoffset:56}30.36%{opacity:1;stroke-dashoffset:56}31.37%,35.13%{opacity:1;stroke-dashoffset:0}38.9%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k15{0%,30.11%{transform:translate(36px,452px);opacity:0}30.49%{transform:translate(36px,452px);opacity:1}31.37%{transform:translate(36px,508px);opacity:1}33.88%,100%{transform:translate(36px,508px);opacity:0}}@keyframes k16{0%,31.37%{opacity:0}33.88%,37.64%{opacity:1}40.15%,100%{opacity:0}}@keyframes k17{0%,41.41%{opacity:0;stroke-dashoffset:80}41.66%{opacity:1;stroke-dashoffset:80}42.79%,46.55%{opacity:1;stroke-dashoffset:0}50.31%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k18{0%,41.41%{transform:translate(228px,156px);opacity:0}41.78%{transform:translate(228px,156px);opacity:1}42.79%{transform:translate(308px,156px);opacity:1}45.29%,100%{transform:translate(308px,156px);opacity:0}}@keyframes k19{0%,42.79%{opacity:0;stroke-dashoffset:58}43.04%{opacity:1;stroke-dashoffset:58}44.17%,47.93%{opacity:1;stroke-dashoffset:0}51.69%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k20{0%,42.79%{transform:translate(402px,188px);opacity:0}43.16%{transform:translate(402px,188px);opacity:1}44.17%{transform:translate(402px,246px);opacity:1}46.68%,100%{transform:translate(402px,246px);opacity:0}}@keyframes k21{0%,44.17%{opacity:0}46.68%,50.44%{opacity:1}52.95%,100%{opacity:0}}@keyframes k22{0%,49.18%{opacity:0;stroke-dashoffset:34}49.44%{opacity:1;stroke-dashoffset:34}50.44%,54.2%{opacity:1;stroke-dashoffset:0}57.97%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k23{0%,49.18%{transform:translate(402px,360px);opacity:0}49.56%{transform:translate(402px,360px);opacity:1}50.44%{transform:translate(402px,394px);opacity:1}52.95%,100%{transform:translate(402px,394px);opacity:0}}@keyframes k24{0%,50.44%{opacity:0}52.95%,52.95%{opacity:1}55.46%,100%{opacity:0}}@keyframes k25{0%,51.69%{opacity:0;stroke-dashoffset:56}51.94%{opacity:1;stroke-dashoffset:56}52.95%,56.71%{opacity:1;stroke-dashoffset:0}60.48%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k26{0%,51.69%{transform:translate(294px,452px);opacity:0}52.07%{transform:translate(294px,452px);opacity:1}52.95%{transform:translate(294px,508px);opacity:1}55.46%,100%{transform:translate(294px,508px);opacity:0}}@keyframes k27{0%,52.95%{opacity:0}55.46%,59.22%{opacity:1}61.73%,100%{opacity:0}}@keyframes k28{0%,65.24%{opacity:0;stroke-dashoffset:80}65.5%{opacity:1;stroke-dashoffset:80}66.62%,70.39%{opacity:1;stroke-dashoffset:0}74.15%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k29{0%,65.24%{transform:translate(228px,156px);opacity:0}65.62%{transform:translate(228px,156px);opacity:1}66.62%{transform:translate(308px,156px);opacity:1}69.13%,100%{transform:translate(308px,156px);opacity:0}}@keyframes k30{0%,66.62%{opacity:0;stroke-dashoffset:58}66.88%{opacity:1;stroke-dashoffset:58}68.01%,71.77%{opacity:1;stroke-dashoffset:0}75.53%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k31{0%,66.62%{transform:translate(402px,188px);opacity:0}67%{transform:translate(402px,188px);opacity:1}68.01%{transform:translate(402px,246px);opacity:1}70.51%,100%{transform:translate(402px,246px);opacity:0}}@keyframes k32{0%,68.01%{opacity:0}70.51%,74.28%{opacity:1}76.79%,100%{opacity:0}}@keyframes k33{0%,73.02%{opacity:0;stroke-dashoffset:34}73.27%{opacity:1;stroke-dashoffset:34}74.28%,78.04%{opacity:1;stroke-dashoffset:0}81.81%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k34{0%,73.02%{transform:translate(402px,360px);opacity:0}73.4%{transform:translate(402px,360px);opacity:1}74.28%{transform:translate(402px,394px);opacity:1}76.79%,100%{transform:translate(402px,394px);opacity:0}}@keyframes k35{0%,74.28%{opacity:0}76.79%,76.79%{opacity:1}79.3%,100%{opacity:0}}@keyframes k36{0%,75.53%{opacity:0;stroke-dashoffset:56}75.78%{opacity:1;stroke-dashoffset:56}76.79%,80.55%{opacity:1;stroke-dashoffset:0}84.32%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k37{0%,75.53%{transform:translate(552px,452px);opacity:0}75.91%{transform:translate(552px,452px);opacity:1}76.79%{transform:translate(552px,508px);opacity:1}79.3%,100%{transform:translate(552px,508px);opacity:0}}@keyframes k38{0%,76.79%{opacity:0}79.3%,82.43%{opacity:1}84.94%,100%{opacity:0}}@keyframes k39{0%,81.18%{opacity:0;stroke-dashoffset:464.5}81.43%{opacity:1;stroke-dashoffset:464.5}86.2%,89.96%{opacity:1;stroke-dashoffset:0}93.73%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k40{0%,81.18%{transform:translate(780px,584px);opacity:0}81.56%{transform:translate(780px,584px);opacity:1}81.68%{transform:translate(793px,584px);opacity:1}81.76%{transform:translate(799.8px,581.8px);opacity:1}81.83%{transform:translate(802px,575px);opacity:1}85.92%{transform:translate(802px,165px);opacity:1}86%{transform:translate(799.8px,158.3px);opacity:1}86.07%{transform:translate(793px,156px);opacity:1}86.2%{transform:translate(780px,156px);opacity:1}88.71%,100%{transform:translate(780px,156px);opacity:0}}@keyframes k41{0%,40.15%{opacity:0}42.66%,89.96%{opacity:1}92.47%,100%{opacity:0}}@keyframes k42{0%,42.66%{opacity:0}45.17%,63.99%{opacity:1}66.5%,100%{opacity:0}}@keyframes k43{0%,66.5%{opacity:0}69.01%,87.45%{opacity:1}89.96%,100%{opacity:0}}@keyframes k44{0%,13.17%{opacity:1}15.68%,89.96%{opacity:0}93.1%,100%{opacity:1}}@keyframes k45{0%,16.31%{opacity:0}18.82%,37.64%{opacity:1}40.15%,100%{opacity:0}}@keyframes k46{0%,41.41%{opacity:0}43.91%,61.48%{opacity:1}63.99%,100%{opacity:0}}@keyframes k47{0%,65.24%{opacity:0}67.75%,87.45%{opacity:1}89.96%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}
+:root{--t-bg:#f6f3ec;--t-text:#23221f;--t-dim:#6f6b63;--t-hairline:#d6cfc2;--t-accent:#b5532f;--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-bg:#141312;--t-text:#e9e6df;--t-dim:#8c8880;--t-hairline:#3a3732;--t-accent:#e0906f;--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
+.ts-bg{fill:none;stroke:var(--t-bg)}.ts-text{fill:none;stroke:var(--t-text)}.ts-dim{fill:none;stroke:var(--t-dim)}.ts-hairline{fill:none;stroke:var(--t-hairline)}.ts-accent{fill:none;stroke:var(--t-accent)}.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-bg{fill:var(--t-bg)}.t-text{fill:var(--t-text)}.t-dim{fill:var(--t-dim)}.t-hairline{fill:var(--t-hairline)}.t-accent{fill:var(--t-accent)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
+.line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
+<rect x=".5" y=".5" width="829" height="703" rx="14" class="page"/>
+<path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
+<path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
+<path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
+<path d="M794 31.3C794.94 31.3 795.7 32.06 795.7 33C795.7 33.94 794.94 34.7 794 34.7C793.06 34.7 792.3 33.94 792.3 33C792.3 32.06 793.06 31.3 794 31.3Z" class="t-spot"/>
+<path d="M778 49.3C778.94 49.3 779.7 50.06 779.7 51C779.7 51.94 778.94 52.7 778 52.7C777.06 52.7 776.3 51.94 776.3 51C776.3 50.06 777.06 49.3 778 49.3Z" class="t-ink"/>
+<path d="M794 49.3C794.94 49.3 795.7 50.06 795.7 51C795.7 51.94 794.94 52.7 794 52.7C793.06 52.7 792.3 51.94 792.3 51C792.3 50.06 793.06 49.3 794 49.3Z" class="t-ink"/>
+<path d="M783 50Q783 52.8 784.5 52.8Q786 52.8 786 50.8Q786 52.8 787.5 52.8Q789 52.8 789 50" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="98" width="756" height="108" rx="14" class="tint-grey"/>
+<rect x="40" y="125.5" width="188" height="64" rx="10" class="shade"/>
+<rect x="40" y="124" width="188" height="64" rx="10" class="card"/>
+<path d="M55.2 141.5L80.8 141.5L80.8 148.7L84 148.7L84 155.9L52 155.9L52 148.7L55.2 148.7Z" class="t-cap"/>
+<path d="M58.4 155.9L77.6 155.9L77.6 170.3L58.4 170.3Z" class="t-stem"/>
+<path d="M61.6 147.34C62.35 147.34 62.96 147.95 62.96 148.7C62.96 149.45 62.35 150.06 61.6 150.06C60.85 150.06 60.24 149.45 60.24 148.7C60.24 147.95 60.85 147.34 61.6 147.34Z" class="t-spot"/>
+<path d="M74.4 147.34C75.15 147.34 75.76 147.95 75.76 148.7C75.76 149.45 75.15 150.06 74.4 150.06C73.65 150.06 73.04 149.45 73.04 148.7C73.04 147.95 73.65 147.34 74.4 147.34Z" class="t-spot"/>
+<path d="M61.6 161.74C62.35 161.74 62.96 162.35 62.96 163.1C62.96 163.85 62.35 164.46 61.6 164.46C60.85 164.46 60.24 163.85 60.24 163.1C60.24 162.35 60.85 161.74 61.6 161.74Z" class="t-ink"/>
+<path d="M74.4 161.74C75.15 161.74 75.76 162.35 75.76 163.1C75.76 163.85 75.15 164.46 74.4 164.46C73.65 164.46 73.04 163.85 73.04 163.1C73.04 162.35 73.65 161.74 74.4 161.74Z" class="t-ink"/>
+<path d="M65.6 162.3Q65.6 164.54 66.8 164.54Q68 164.54 68 162.94Q68 164.54 69.2 164.54Q70.4 164.54 70.4 162.3" class="ts-ink" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="96" y="152" textLength="29.6" class="f-bold c-ink">LCW</text>
+<text x="96" y="168.5" textLength="100.1" class="f-small c-quiet">on your computer</text>
+<rect x="308" y="125.5" width="188" height="64" rx="10" class="shade"/>
+<rect x="308" y="124" width="188" height="64" rx="10" class="tint-blue"/>
+<rect x="320" y="141" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(325.4 146.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="360" y="144" textLength="73.6" class="f-bold c-ink">Your reader</text>
+<text x="360" y="160.5" textLength="90.5" class="f-small c-quiet">a small program</text>
+<text x="360" y="177" textLength="57.8" class="f-small c-quiet">you give it</text>
+<rect x="576" y="125.5" width="188" height="64" rx="10" class="shade"/>
+<rect x="576" y="124" width="188" height="64" rx="10" class="card"/>
+<rect x="588" y="141" width="30" height="30" rx="8.4" class="solid-teal"/>
+<g transform="translate(593.4 146.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6M12 3.2c5 5 5 12.6 0 17.6M12 3.2c-5 5-5 12.6 0 17.6"/></g>
+<text x="628" y="152.3" textLength="85.1" class="f-bold c-ink">Your provider</text>
+<text x="628" y="168.8" textLength="81" class="f-small c-quiet">proxy.example</text>
+<path d="M228 156L308 156" class="line"/>
+<path d="M303.2 152.4L308 156L303.2 159.6" class="line"/>
+<text x="268" y="147" text-anchor="middle" textLength="35.6" class="f-small c-quiet">runs it</text>
+<path d="M496 146L576 146" class="line"/>
+<path d="M571.2 142.4L576 146L571.2 149.6" class="line"/>
+<text x="536" y="137" text-anchor="middle" textLength="25.5" class="f-small c-quiet">asks</text>
+<path d="M576 166L496 166" class="line"/>
+<path d="M500.8 162.4L496 166L500.8 169.6" class="line"/>
+<text x="536" y="182" text-anchor="middle" textLength="46.4" class="f-small c-quiet">answers</text>
+<path d="M402 188L402 246" class="line"/>
+<path d="M398.4 241.2L402 246L405.6 241.2" class="line"/>
+<text x="414" y="231" textLength="130.4" class="f-small c-quiet">prints one line of JSON</text>
+<rect x="24" y="247.5" width="756" height="114" rx="10" class="shade"/>
+<rect x="24" y="246" width="756" height="114" rx="10" class="t-bg ts-hairline"/>
+<path d="M24 276H780" class="ts-hairline"/>
+<rect x="38" y="257" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="52" y="257" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="66" y="257" width="8" height="8" rx="4" class="t-hairline"/>
+<text x="402" y="265.2" text-anchor="middle" textLength="138.1" class="f-label t-dim">what your reader prints</text>
+<text x="42" y="303.4" textLength="8" class="f-term t-dim">$</text>
+<text x="58" y="303.4" textLength="184" class="f-term t-text">node ~/quota-reader.mjs</text>
+<text x="42" y="321.4" textLength="56" class="f-term t-dim">{&quot;v&quot;:1,</text>
+<text x="98" y="321.4" textLength="104" class="f-termbold t-text">&quot;status&quot;:&quot;ok&quot;</text>
+<text x="202" y="321.4" textLength="208" class="f-term t-dim">,&quot;accountKey&quot;:&quot;aaaa…aaaa&quot;,</text>
+<text x="42" y="339.4" textLength="80" class="f-term t-dim">&quot;weekly&quot;:{</text>
+<text x="122" y="339.4" textLength="128" class="f-termbold t-accent">&quot;percentUsed&quot;:42</text>
+<text x="250" y="339.4" textLength="416" class="f-term t-dim">,&quot;resetsAt&quot;:&quot;2099-01-05T12:00:00Z&quot;},&quot;blocked&quot;:false}</text>
+<path d="M402 360L402 394" class="line"/>
+<path d="M398.4 389.2L402 394L405.6 389.2" class="line"/>
+<rect x="24" y="395.5" width="756" height="58" rx="10" class="shade"/>
+<rect x="24" y="394" width="756" height="58" rx="10" class="card"/>
+<rect x="36" y="408" width="30" height="30" rx="8.4" class="solid-yellow"/>
+<g transform="translate(41.4 413.4) scale(0.8)" class="icon s-white"><path d="M4.6 18a8.8 8.8 0 1 1 14.8 0M12 14l4-5"/><circle cx="12" cy="14" r="1.4"/></g>
+<text x="76" y="419.3" textLength="242.2" class="f-bold c-ink">A good reading, and below your mark?</text>
+<text x="76" y="435.8" textLength="284.3" class="f-small c-quiet">The mark is 75% of your week, until you change it.</text>
+<path d="M36 452L36 508" class="line"/>
+<path d="M32.4 503.2L36 508L39.6 503.2" class="line"/>
+<path d="M294 452L294 508" class="line"/>
+<path d="M290.4 503.2L294 508L297.6 503.2" class="line"/>
+<path d="M552 452L552 508" class="line"/>
+<path d="M548.4 503.2L552 508L555.6 503.2" class="line"/>
+<text x="48" y="480" textLength="19.4" class="f-small c-quiet">yes</text>
+<text x="306" y="480" textLength="149.1" class="f-small c-quiet">no: at your mark, or past it</text>
+<text x="564" y="480" textLength="158.8" class="f-small c-quiet">no: there is no good reading</text>
+<rect x="24" y="508" width="240" height="172" rx="14" class="tint-green"/>
+<rect x="282" y="508" width="498" height="172" rx="14" class="tint-yellow"/>
+<rect x="36" y="533.5" width="216" height="104" rx="10" class="shade"/>
+<rect x="36" y="532" width="216" height="104" rx="10" class="card"/>
+<text x="50" y="555" textLength="115.6" class="f-file c-ink">&quot;percentUsed&quot;:42</text>
+<rect x="50" y="568" width="188" height="8" rx="3" class="tint-grey"/>
+<rect x="50" y="568" width="79" height="8" rx="3" class="solid-green"/>
+<path d="M191 564v16" class="line s-ink"/>
+<text x="50" y="600" textLength="172.7" class="f-small c-quiet">LCW starts new work as usual.</text>
+<rect x="294" y="533.5" width="228" height="104" rx="10" class="shade"/>
+<rect x="294" y="532" width="228" height="104" rx="10" class="card"/>
+<text x="308" y="555" textLength="115.6" class="f-file c-ink">&quot;percentUsed&quot;:78</text>
+<rect x="308" y="568" width="200" height="8" rx="3" class="tint-grey"/>
+<rect x="308" y="568" width="156" height="8" rx="3" class="solid-yellow"/>
+<path d="M458 564v16" class="line s-ink"/>
+<text x="308" y="600" textLength="166.7" class="f-small c-quiet">It also waits while the reading</text>
+<text x="308" y="616.5" textLength="114.7" class="f-small c-quiet">says &quot;blocked&quot;:true.</text>
+<rect x="540" y="533.5" width="228" height="104" rx="10" class="shade"/>
+<rect x="540" y="532" width="228" height="104" rx="10" class="card"/>
+<text x="554" y="555" textLength="158.9" class="f-file c-ink">&quot;status&quot;:&quot;unavailable&quot;</text>
+<rect x="554.5" y="568.5" width="199" height="7" rx="3" class="card dash"/>
+<path d="M704 564v16" class="line s-ink"/>
+<text x="554" y="600" textLength="179" class="f-small c-quiet">Failed, refused, or more than 10</text>
+<text x="554" y="616.5" textLength="69.3" class="f-small c-quiet">minutes old.</text>
+<text x="50" y="658" textLength="187.1" class="f-small c-quiet">Read again in about five minutes.</text>
+<text x="308" y="658" textLength="413.1" class="f-small c-quiet">A reset alone does not end it. A new good reading below your mark does.</text>
+<path d="M780 584L793 584Q802 584 802 575L802 165Q802 156 793 156L780 156" class="line"/>
+<path d="M784.8 152.4L780 156L784.8 159.6" class="line"/>
+<g class="play off" style="animation-name:k41">
+<rect x="32" y="308" width="740" height="36" rx="3" class="t-bg"/>
 </g>
-<g class="a off" style="animation-name:k44">
-<text x="558" y="164" text-anchor="middle" textLength="25.4" class="f-s c-quiet">76%</text>
+<g class="play off" style="animation-name:k42">
+<text x="42" y="321.4" textLength="56" class="f-term t-dim">{&quot;v&quot;:1,</text>
+<text x="98" y="321.4" textLength="104" class="f-termbold t-text">&quot;status&quot;:&quot;ok&quot;</text>
+<text x="202" y="321.4" textLength="208" class="f-term t-dim">,&quot;accountKey&quot;:&quot;aaaa…aaaa&quot;,</text>
+<text x="42" y="339.4" textLength="80" class="f-term t-dim">&quot;weekly&quot;:{</text>
+<text x="122" y="339.4" textLength="128" class="f-termbold t-accent">&quot;percentUsed&quot;:78</text>
+<text x="250" y="339.4" textLength="416" class="f-term t-dim">,&quot;resetsAt&quot;:&quot;2099-01-05T12:00:00Z&quot;},&quot;blocked&quot;:false}</text>
 </g>
-<g class="a off" style="animation-name:k42">
-<text x="558" y="164" text-anchor="middle" textLength="27.9" class="f-s c-quiet">none</text>
+<g class="play off" style="animation-name:k43">
+<text x="42" y="321.4" textLength="56" class="f-term t-dim">{&quot;v&quot;:1,</text>
+<text x="98" y="321.4" textLength="176" class="f-termbold t-accent">&quot;status&quot;:&quot;unavailable&quot;</text>
+<text x="274" y="321.4" textLength="216" class="f-term t-dim">,&quot;code&quot;:&quot;no-weekly-window&quot;}</text>
 </g>
-<g transform="translate(758 22)"><path d="M4.8 0h38.4v10.1h-38.4z" fill="#f0807a"/><path d="M0 9.6h48v9.6h-48z" fill="#f0807a"/><path d="M9.6 19.2h28.8v19.2h-28.8z" fill="#ead9b8"/><circle cx="14.4" cy="9.6" r="2" fill="#fff"/><circle cx="33.6" cy="9.6" r="2" fill="#fff"/><circle cx="14.4" cy="28.8" r="2" fill="#23221f"/><circle cx="33.6" cy="28.8" r="2" fill="#23221f"/><path d="M19.679999999999996 27.84q0 3.36 2.16 3.36t2.16 -2.88q0 2.88 2.16 2.88t2.16 -3.36" fill="none" stroke="#23221f" stroke-width="1" stroke-linecap="round"/></g>
 <text x="24" y="40" textLength="348" class="f-title c-ink">The real figure, from your provider</text>
-<g class="a" style="animation-name:k45">
-<text x="24" y="63" textLength="427.8" class="f-sub c-quiet">Your reader stands between them, and LCW acts on what it says.</text>
+<g class="play" style="animation-name:k44">
+<text x="24" y="63" textLength="459.9" class="f-sub c-quiet">Behind a proxy, a small program of yours tells LCW how much is used.</text>
 </g>
-<g class="a off" style="animation-name:k0">
-<rect x="23" y="95" width="212" height="74" rx="11" class="ring l-sv"/>
+<path d="M228 156L308 156" stroke-dasharray="80" class="play off hot l-blue" style="animation-name:k0"/>
+<g class="play off" style="animation-name:k1"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k2">
+<rect x="307" y="123" width="190" height="66" rx="11" class="ring l-blue"/>
 </g>
-<path d="M234 120L310 120" stroke-dasharray="76" class="a off hot l-sv" style="animation-name:k1"/>
-<g class="a off" style="animation-name:k2"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
-<g class="a off" style="animation-name:k3">
-<rect x="309" y="95" width="212" height="74" rx="11" class="ring l-you"/>
+<path d="M496 146L576 146" stroke-dasharray="80" class="play off hot l-blue" style="animation-name:k3"/>
+<g class="play off" style="animation-name:k4"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k5">
+<rect x="575" y="123" width="190" height="66" rx="11" class="ring l-teal"/>
 </g>
-<path d="M520 120L596 120" stroke-dasharray="76" class="a off hot l-you" style="animation-name:k4"/>
-<g class="a off" style="animation-name:k5"><circle r="9" class="b-you halo"/><circle r="4.5" class="b-you"/></g>
-<g class="a off" style="animation-name:k6">
-<rect x="595" y="95" width="212" height="74" rx="11" class="ring l-net"/>
+<path d="M576 166L496 166" stroke-dasharray="80" class="play off hot l-teal" style="animation-name:k6"/>
+<g class="play off" style="animation-name:k7"><circle r="9" class="solid-teal halo"/><circle r="4.5" class="solid-teal"/></g>
+<path d="M402 188L402 246" stroke-dasharray="58" class="play off hot l-blue" style="animation-name:k8"/>
+<g class="play off" style="animation-name:k9"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k10">
+<rect x="23" y="245" width="758" height="116" rx="11" class="ring l-green"/>
 </g>
-<path d="M596 146L520 146" stroke-dasharray="76" class="a off hot l-ok" style="animation-name:k7"/>
-<g class="a off" style="animation-name:k8"><circle r="9" class="b-ok halo"/><circle r="4.5" class="b-ok"/></g>
-<g class="a off" style="animation-name:k9">
-<rect x="309" y="95" width="212" height="74" rx="11" class="ring l-you"/>
+<path d="M402 360L402 394" stroke-dasharray="34" class="play off hot l-green" style="animation-name:k11"/>
+<g class="play off" style="animation-name:k12"><circle r="9" class="solid-green halo"/><circle r="4.5" class="solid-green"/></g>
+<g class="play off" style="animation-name:k13">
+<rect x="23" y="393" width="758" height="60" rx="11" class="ring l-green"/>
 </g>
-<path d="M310 146L234 146" stroke-dasharray="76" class="a off hot l-ok" style="animation-name:k10"/>
-<g class="a off" style="animation-name:k11"><circle r="9" class="b-ok halo"/><circle r="4.5" class="b-ok"/></g>
-<path d="M129 168L129 236" stroke-dasharray="68" class="a off hot l-ok" style="animation-name:k12"/>
-<g class="a off" style="animation-name:k13"><circle r="9" class="b-ok halo"/><circle r="4.5" class="b-ok"/></g>
-<g class="a off" style="animation-name:k14">
-<rect x="23" y="235" width="384" height="62" rx="11" class="ring l-ok"/>
+<path d="M36 452L36 508" stroke-dasharray="56" class="play off hot l-green" style="animation-name:k14"/>
+<g class="play off" style="animation-name:k15"><circle r="9" class="solid-green halo"/><circle r="4.5" class="solid-green"/></g>
+<g class="play off" style="animation-name:k16">
+<rect x="35" y="531" width="218" height="106" rx="11" class="ring l-green"/>
 </g>
-<g class="a off" style="animation-name:k15">
-<text x="24" y="63" textLength="188" class="f-sub c-ok">42% used: below your mark.</text>
+<path d="M228 156L308 156" stroke-dasharray="80" class="play off hot l-yellow" style="animation-name:k17"/>
+<g class="play off" style="animation-name:k18"><circle r="9" class="solid-yellow halo"/><circle r="4.5" class="solid-yellow"/></g>
+<path d="M402 188L402 246" stroke-dasharray="58" class="play off hot l-yellow" style="animation-name:k19"/>
+<g class="play off" style="animation-name:k20"><circle r="9" class="solid-yellow halo"/><circle r="4.5" class="solid-yellow"/></g>
+<g class="play off" style="animation-name:k21">
+<rect x="23" y="245" width="758" height="116" rx="11" class="ring l-yellow"/>
 </g>
-<g class="a off" style="animation-name:k16">
-<rect x="23" y="95" width="212" height="74" rx="11" class="ring l-sv"/>
+<path d="M402 360L402 394" stroke-dasharray="34" class="play off hot l-yellow" style="animation-name:k22"/>
+<g class="play off" style="animation-name:k23"><circle r="9" class="solid-yellow halo"/><circle r="4.5" class="solid-yellow"/></g>
+<g class="play off" style="animation-name:k24">
+<rect x="23" y="393" width="758" height="60" rx="11" class="ring l-yellow"/>
 </g>
-<path d="M234 120L310 120" stroke-dasharray="76" class="a off hot l-sv" style="animation-name:k17"/>
-<g class="a off" style="animation-name:k18"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
-<g class="a off" style="animation-name:k19">
-<rect x="309" y="95" width="212" height="74" rx="11" class="ring l-you"/>
+<path d="M294 452L294 508" stroke-dasharray="56" class="play off hot l-yellow" style="animation-name:k25"/>
+<g class="play off" style="animation-name:k26"><circle r="9" class="solid-yellow halo"/><circle r="4.5" class="solid-yellow"/></g>
+<g class="play off" style="animation-name:k27">
+<rect x="293" y="531" width="230" height="106" rx="11" class="ring l-yellow"/>
 </g>
-<path d="M520 120L596 120" stroke-dasharray="76" class="a off hot l-you" style="animation-name:k20"/>
-<g class="a off" style="animation-name:k21"><circle r="9" class="b-you halo"/><circle r="4.5" class="b-you"/></g>
-<g class="a off" style="animation-name:k22">
-<rect x="595" y="95" width="212" height="74" rx="11" class="ring l-net"/>
+<path d="M228 156L308 156" stroke-dasharray="80" class="play off hot l-red" style="animation-name:k28"/>
+<g class="play off" style="animation-name:k29"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
+<path d="M402 188L402 246" stroke-dasharray="58" class="play off hot l-red" style="animation-name:k30"/>
+<g class="play off" style="animation-name:k31"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
+<g class="play off" style="animation-name:k32">
+<rect x="23" y="245" width="758" height="116" rx="11" class="ring l-red"/>
 </g>
-<path d="M596 146L520 146" stroke-dasharray="76" class="a off hot l-wa" style="animation-name:k23"/>
-<g class="a off" style="animation-name:k24"><circle r="9" class="b-wa halo"/><circle r="4.5" class="b-wa"/></g>
-<g class="a off" style="animation-name:k25">
-<rect x="309" y="95" width="212" height="74" rx="11" class="ring l-you"/>
+<path d="M402 360L402 394" stroke-dasharray="34" class="play off hot l-red" style="animation-name:k33"/>
+<g class="play off" style="animation-name:k34"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
+<g class="play off" style="animation-name:k35">
+<rect x="23" y="393" width="758" height="60" rx="11" class="ring l-red"/>
 </g>
-<path d="M310 146L234 146" stroke-dasharray="76" class="a off hot l-wa" style="animation-name:k26"/>
-<g class="a off" style="animation-name:k27"><circle r="9" class="b-wa halo"/><circle r="4.5" class="b-wa"/></g>
-<path d="M129 168L129 187Q129 196 138 196L606 196Q615 196 615 205L615 236" stroke-dasharray="546.5" class="a off hot l-wa" style="animation-name:k28"/>
-<g class="a off" style="animation-name:k29"><circle r="9" class="b-wa halo"/><circle r="4.5" class="b-wa"/></g>
-<g class="a off" style="animation-name:k30">
-<rect x="423" y="235" width="384" height="62" rx="11" class="ring l-wa"/>
+<path d="M552 452L552 508" stroke-dasharray="56" class="play off hot l-red" style="animation-name:k36"/>
+<g class="play off" style="animation-name:k37"><circle r="9" class="solid-red halo"/><circle r="4.5" class="solid-red"/></g>
+<g class="play off" style="animation-name:k38">
+<rect x="539" y="531" width="230" height="106" rx="11" class="ring l-red"/>
 </g>
-<g class="a off" style="animation-name:k31">
-<text x="24" y="63" textLength="161" class="f-sub c-wa">76% used: at your mark.</text>
+<path d="M780 584L793 584Q802 584 802 575L802 165Q802 156 793 156L780 156" stroke-dasharray="464.5" class="play off hot l-blue" style="animation-name:k39"/>
+<g class="play off" style="animation-name:k40"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k45">
+<text x="24" y="63" textLength="248.2" class="f-sub c-green">42%, below your mark: work goes on.</text>
 </g>
-<g class="a off" style="animation-name:k32">
-<rect x="23" y="95" width="212" height="74" rx="11" class="ring l-sv"/>
+<g class="play off" style="animation-name:k46">
+<text x="24" y="63" textLength="250.2" class="f-sub c-yellow">78%, past your mark: new work waits.</text>
 </g>
-<path d="M234 120L310 120" stroke-dasharray="76" class="a off hot l-sv" style="animation-name:k33"/>
-<g class="a off" style="animation-name:k34"><circle r="9" class="b-sv halo"/><circle r="4.5" class="b-sv"/></g>
-<g class="a off" style="animation-name:k35">
-<rect x="309" y="95" width="212" height="74" rx="11" class="ring l-you"/>
+<g class="play off" style="animation-name:k47">
+<text x="24" y="63" textLength="222.9" class="f-sub c-red">No good reading: new work waits.</text>
 </g>
-<path d="M520 120L596 120" stroke-dasharray="76" class="a off hot l-you" style="animation-name:k36"/>
-<g class="a off" style="animation-name:k37"><circle r="9" class="b-you halo"/><circle r="4.5" class="b-you"/></g>
-<g class="a off" style="animation-name:k38">
-<rect x="595" y="95" width="212" height="74" rx="11" class="ring l-net"/>
-</g>
-<path d="M129 168L129 187Q129 196 138 196L606 196Q615 196 615 205L615 236" stroke-dasharray="546.5" class="a off hot l-wa" style="animation-name:k39"/>
-<g class="a off" style="animation-name:k40"><circle r="9" class="b-wa halo"/><circle r="4.5" class="b-wa"/></g>
-<g class="a off" style="animation-name:k41">
-<rect x="423" y="235" width="384" height="62" rx="11" class="ring l-wa"/>
-</g>
-<g class="a off" style="animation-name:k42">
-<text x="24" y="63" textLength="189.3" class="f-sub c-wa">No answer: it never guesses.</text>
-</g>
+<rect x="40" y="87" width="184.5" height="22" rx="11" class="on-page"/>
+<text x="50" y="102.2" textLength="146.9" class="f-label c-grey">About every five minutes</text>
+<rect x="40" y="497" width="109.9" height="22" rx="11" class="on-page"/>
+<text x="50" y="512.2" textLength="80.3" class="f-label c-green">Work goes on</text>
+<rect x="298" y="497" width="123.6" height="22" rx="11" class="on-page"/>
+<text x="308" y="512.2" textLength="92.5" class="f-label c-yellow">New work waits</text>
+<path d="M802 175.6V414.4" class="gap"/>
+<text transform="translate(806 295) rotate(-90)" text-anchor="middle" textLength="202.5" class="f-small c-quiet">until a good reading below the mark</text>
 </svg>

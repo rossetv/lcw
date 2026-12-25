@@ -1,14 +1,14 @@
 # Security
 
-**Found a hole? [Report it privately](https://github.com/rossetv/lcw/security/advisories/new)**, never in a public issue or pull request. Say what it is, what it lets someone do and how to reproduce it, and give us time to ship a fix before you publish.
+To report a hole, use the [private report form](https://github.com/rossetv/lcw/security/advisories/new). Please do not open a public issue or pull request for it. Say what the hole is, what it lets someone do and how to reproduce it, and give us time to ship a fix before you publish.
 
-Only the latest version on `main` is supported.
+Only the latest version on `main` gets fixes.
 
-LCW runs hooks, scripts and skills on your machine with your permissions.
+LCW runs hooks, scripts and skills on your computer with your permissions. What [LCW on your computer](docs/your-computer.md) lists is expected behaviour. These are holes:
 
-| In scope | Out of scope |
-|---|---|
-| Reading or writing outside its own folders | Claude Code itself |
-| Leaking file contents or credentials | A change someone approved that does what it says |
-| Running an unexpected command | |
-| Letting a file, a pull request or a commit message steer what it runs | |
+- reading or writing outside its own folders and what that page lists
+- leaking the contents of a file, or a credential
+- running a command nobody would expect
+- letting a file, a pull request or a commit message steer what it runs
+
+Not covered here are flaws in Claude Code itself, and a change you approved that does what it says.
