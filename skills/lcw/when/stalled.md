@@ -9,8 +9,6 @@ Waiting does not clear a stall. Ask yourself first whether it still makes sense 
 
 Where an extra orchestrator launched it, tell that orchestrator first, and step in if it does not act.
 
-**No agent listed.** When LCW says a Build has nothing at work, an agent may have ended without its report reaching you: look with ListAgents, tell it to carry on, and launch its task again only if it does not answer.
-
 **A rate limit** clears by itself. Start a background wait (`sleep 300` with run_in_background), then tell the same agent to carry on. Where the agent is an extra orchestrator's, tell the orchestrator, so that it still learns the task finished. At a usage limit launch nothing: `lcw pause mark`.
 
 **An error that does not clear**, such as failed authentication or a prompt that is too long, or two failed tries at carrying on: go to step 3.
