@@ -4,7 +4,7 @@
 - **For a screen**, the brief gives the approved picture or its exact values, and the path of the prototype where the person approved one.
 - **Fix tasks** are F1, F2 and on.
 - **What is left for later** goes in left.md in the run folder. Give the milestone's check its path.
-- **A defect that was there before the change**, raised by a milestone's check, is handled as `build/review.md` says: offered to the person, and left unless they ask for it.
+- **A defect that was there before the change**, raised by a milestone's check, is handled as `build/review.md` says: offered to the person, and left unless they ask for it. Ask the check to mark it so in left.md.
 
 When every task, the fixes included, is done, parked or dropped:
 

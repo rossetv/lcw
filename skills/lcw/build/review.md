@@ -10,7 +10,7 @@ Each requirements-reviewer gets spec.md, the commit the run branched from (`lcw 
 
 **Nothing joins the work in Review.** What a reviewer, the outside check or an old remark would add beyond the spec is offered to the person in the conversation, and built only if they ask for it now.
 
-**A defect that was there before the change** is offered the same way, however it ranks by the bar: they asked for this change, not for that repair, and they decide whether it is folded in or fixed later. Say what a person does to meet it and, plainly, where the change makes it worse. Until they ask for it, leave it as it is and write it in left.md marked "there before the change", so that the pull request names it. Where a report does not say whether a defect was there before, ask its reviewer. A security hole in a public repository is told to them in the conversation and kept out of left.md and the pull request: naming it would publish it.
+**A defect that was there before the change** is offered the same way, however it ranks by the bar: they asked for this change, not for that repair, and they decide whether it is folded in or fixed later. One that keeps what they asked for from working is part of this change, and is fixed. Say what a person does to meet it and, plainly, where the change makes it worse. Until they ask for it, leave it as it is and write it in left.md marked "there before the change", so that the pull request names it; ask each reviewer given left.md's path to mark such a one there too, and to put a security hole only in its report. Where a report does not say whether a defect was there before, ask its reviewer. A security hole in a public repository goes in the ledger as "not for the pull request: ...", is told to them in the conversation, and again with the pull request's link, and is kept out of left.md and the pull request: naming it would publish it.
 
 ## Let the person call it good enough
 
@@ -24,7 +24,7 @@ Recommend Ship now unless what is open meets the bar. Say plainly what does not 
 
 **Ship now:** `lcw checkpoint "the person chose Ship now: <what is still out, by id>; then the suites and Ship"`, and start nothing new.
 
-1. Wait for the reviewers and checks still out and the fixes under way, each checked by its reviewer: nothing ships unread. What they find goes in left.md, except a main thing that does not work after all or a harm to money, data or privacy, which is fixed, or told to them before anything ships. A fix that broke something is taken out, or put right where it cannot be.
+1. Wait for the reviewers and checks still out and the fixes under way, each checked by its reviewer: nothing ships unread. What they find goes in left.md, except a main thing that does not work after all or a harm to money, data or privacy, which is fixed, or told to them before anything ships. One that was there before the change is only told to them, before anything ships. A fix that broke something is taken out, or put right where it cannot be.
 2. The suites run and the documents are put right. A test this run broke is put right and its fix read, or the change that broke it taken out.
 3. Go on to Ship, whose pull request names what is still open.
 
