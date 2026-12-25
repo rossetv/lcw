@@ -308,6 +308,6 @@
 <text x="24" y="63" textLength="507.6" class="f-sub c-quiet">A card above the prompt while a run works, and two rows under it, run or not.</text>
 <rect x="40" y="485" width="201" height="22" rx="11" class="on-page"/>
 <text x="50" y="500.2" textLength="161.6" class="f-label c-orange">The card, while a run works</text>
-<rect x="40" y="671" width="221.9" height="22" rx="11" class="on-page"/>
-<text x="50" y="686.2" textLength="180.3" class="f-label c-blue">The two rows, in every session</text>
+<rect x="40" y="671" width="239.6" height="22" rx="11" class="on-page"/>
+<text x="50" y="686.2" textLength="196.1" class="f-label c-blue">The two rows, under your prompt</text>
 </svg>
