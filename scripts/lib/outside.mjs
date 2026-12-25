@@ -93,6 +93,19 @@ function transcriptOf(sessionId) {
     .filter((t) => t.stat).sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs)[0] ?? null
 }
 
+/** The model a session last answered on, as its transcript names it, or null where none is found. */
+export function modelOf(sessionId) {
+  let file = null
+  // a folder of transcripts this user cannot enter must not stop the command that asks
+  try { file = sessionId && transcriptOf(sessionId)?.file } catch {}
+  for (const line of file ? added(file, 0, 1024 * 1024).lines.reverse() : []) {
+    if (!line.includes('"type":"assistant"')) continue
+    // a row Claude Code writes itself names no model of Claude's
+    try { const model = JSON.parse(line).message?.model; if (/^claude-/.test(model)) return model } catch {}
+  }
+  return null
+}
+
 const sizeNow = ({ run, sessionId }) => (run ? fs.statSync(run.paths.ledger, { throwIfNoEntry: false }) : transcriptOf(sessionId)?.stat)?.size ?? 0
 
 function rootOf({ run, sessionId }) {
