@@ -37,7 +37,9 @@ function session(w, pid, id, { title = 'Shop: Priya', status = 'waiting', kind =
 const input = (w) => JSON.stringify({
   session_id: 'me', cwd: w.cwd, model: { display_name: 'Opus 5' }, context_window: { used_percentage: 42, context_window_size: 1000000 },
 })
-const env = (w) => ({ PATH: process.env.PATH, HOME: w.user, LCW_HOME: w.home, COLUMNS: '120' })
+// one moment for every drawing: the mascot moves with the clock
+const NOW = String(Date.now())
+const env = (w) => ({ PATH: process.env.PATH, HOME: w.user, LCW_HOME: w.home, COLUMNS: '120', LCW_NOW: NOW })
 const bytes = (w) => drawIn(ROOT, input(w), env(w))
 const plain = async (w) => (await bytes(w)).replace(/\x1b\[[0-9;]*m/g, '')
 
