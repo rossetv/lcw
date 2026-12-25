@@ -68,3 +68,10 @@ export function launchNote(input) {
   }
   return notes.length ? `LCW: ${notes.join(' ')}` : ''
 }
+
+/** What to say when a run starts in a session on a model that builds well and drives less well: one line, '' for any other. It refuses nothing. */
+export function driverNote(model) {
+  const on = family(model)
+  if (on !== 'sonnet' && on !== 'haiku') return ''
+  return `note: this session is on ${on[0].toUpperCase()}${on.slice(1)}, and a run is better driven from Opus or Fable: its driver settles the intent, the plan and every brief, and judges what review finds. The run has started all the same. Tell the person once: /model changes it, and it is theirs to type.`
+}
