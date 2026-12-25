@@ -605,7 +605,7 @@ export function reopenPrompt(root) {
 }
 
 // What `lcw sessions --pane` printed, as the list takes it; null when it is not that. A quick look carries no files,
-// agents or shells, so each session keeps those the last whole look told.
+// agents or shells, nor what follows from them, so each session keeps those the last whole look told.
 export function sessionsLook(printed, last, whole) {
   let seen
   try { seen = JSON.parse(printed) } catch { return null }
@@ -614,9 +614,11 @@ export function sessionsLook(printed, last, whole) {
   const before = new Map((last?.lines ?? []).map((l) => [l.id, l]))
   const lines = seen.lines.map((l) => {
     const was = before.get(l.id)
-    const kept = { ...l, files: l.files ?? was?.files, agents: l.agents ?? was?.agents, shells: l.shells ?? was?.shells }
-    // Agents at work keep a session at work, and a quick look does not count them: it would call this one quiet.
-    return l.state === 'quiet' && l.agents == null && was?.agents > 0 ? { ...kept, state: was.state, since: was.since } : kept
+    const kept = { ...l, files: l.files ?? was?.files, agents: l.agents ?? was?.agents, shells: l.shells ?? was?.shells, pr: l.pr ?? was?.pr, asked: l.asked ?? was?.asked, wakes: l.wakes ?? was?.wakes }
+    // Agents at work keep a session at work, and a quick look does not count them: it would call this one idle.
+    if (l.state === 'idle' && l.agents == null && was?.agents > 0) return { ...kept, state: was.state, since: was.since }
+    // only while it has had no turn in between
+    return l.state === 'idle' && was?.state === 'idle' && was.since === l.since ? { ...kept, close: was.close, unsure: was.unsure, keep: was.keep } : kept
   })
   return { ...seen, lines }
 }

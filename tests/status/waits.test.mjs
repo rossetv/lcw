@@ -37,7 +37,9 @@ function session(w, pid, id, { title = 'Shop: Priya', status = 'waiting', kind =
 const input = (w) => JSON.stringify({
   session_id: 'me', cwd: w.cwd, model: { display_name: 'Opus 5' }, context_window: { used_percentage: 42, context_window_size: 1000000 },
 })
-const env = (w) => ({ PATH: process.env.PATH, HOME: w.user, LCW_HOME: w.home, COLUMNS: '120' })
+// one moment for every drawing: the mascot moves with the clock
+const NOW = String(Date.now())
+const env = (w) => ({ PATH: process.env.PATH, HOME: w.user, LCW_HOME: w.home, COLUMNS: '120', LCW_NOW: NOW })
 const bytes = (w) => drawIn(ROOT, input(w), env(w))
 const plain = async (w) => (await bytes(w)).replace(/\x1b\[[0-9;]*m/g, '')
 
@@ -50,11 +52,23 @@ test('while no other session waits, the line is byte for byte as with no session
   assert.equal(await bytes(w), before)
 })
 
-test('one waiting session is named by the last part of its title, at the end of the first row', async () => {
+test('one waiting session is named by the last part of its title, before the repo, which stays in its place', async () => {
   const w = world()
+  const first = async () => (await plain(w)).split('\n')[0]
+  const before = await first()
   session(w, A, 'a')
-  const [first] = (await plain(w)).split('\n')
-  assert.match(first, /⚑ Priya waits on you$/)
+  const after = await first()
+  assert.match(after, /⚑ Priya waits on you {3}shop$/)
+  assert.equal(after.lastIndexOf('shop'), before.lastIndexOf('shop'))
+})
+
+test('with a branch and lines changed too, the repo and branch keep their place whoever waits', () => {
+  const state = { model: 'Opus 5', effort: 'high', contextPercent: 42, contextWindow: '1M', repo: 'shop', branch: 'main', diff: { added: 120, removed: 8 } }
+  const row = (waits) => toAnsi(renderStatusRows({ ...state, waits }, { width: 140 }), 'dark', 140).split('\n')[0].replace(/\x1b\[[0-9;]*m/g, '')
+  const at = row([]).indexOf('shop · main')
+  assert.ok(at > 0)
+  for (const waits of [['Priya'], ['Priya', 'Ada']]) assert.equal(row(waits).indexOf('shop · main'), at)
+  assert.match(row(['Priya']), /⚑ Priya waits on you {3}shop · main .*\+120$/)
 })
 
 test('several are counted, whichever way each one waits', async () => {

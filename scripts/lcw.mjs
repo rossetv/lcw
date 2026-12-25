@@ -3282,7 +3282,7 @@ const TAKES = {
 
 // the commands for the sessions open on this computer: loaded only when typed, and none needs a run
 Object.assign(COMMAND_FLAGS, { line: ['files', 'waits'], goal: ['goal'] })
-Object.assign(SWITCHES, { sessions: ['json', 'pane', 'quick'], line: ['person', 'landing', 'clear'] })
+Object.assign(SWITCHES, { sessions: ['json', 'pane', 'quick'], line: ['person', 'landing', 'clear'], goal: ['all'] })
 TAKES.sessions = 0
 for (const name of ['sessions', 'line', 'goal']) {
   commands[name] = async () => {

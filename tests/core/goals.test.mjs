@@ -4,7 +4,7 @@ import { fork } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { announce, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, since, speak, standing, strike } from '../../scripts/lib/goals.mjs'
+import { endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
 
 const NOON = Date.parse('2020-01-15T12:00:00Z')
 const HOUR = 36e5
@@ -24,75 +24,93 @@ afterEach(() => fs.rmSync(dir, { recursive: true, force: true }))
 const the = (name, now = NOON) => goals({ live, now }).find((g) => g.slug === name)
 const texts = (lines) => lines.map((l) => l.text)
 
-test('a member in another repository finds the goal by name and sees the same boards, not its own lines as new', () => {
+const fileOf = (name) => path.join(dir, 'goals', `${name}.json`)
+const logs = () => fs.readdirSync(path.join(dir, 'goals')).filter((f) => f.endsWith('.log'))
+
+test('a member in another repository finds the goal by name and sees the same chatter', () => {
   openGoal('Ship the Thing', ana, at)
-  announce('ship-the-thing', ana, 'the API is frozen', later)
+  say('ship-the-thing', ana, 'the API is frozen', later)
   joinGoal('Ship the Thing', bo, at)
   say('ship-the-thing', bo, 'taking the client', later)
-  const goal = the('ship-the-thing')
-  assert.deepEqual(texts(standing(goal)), ['the API is frozen'])
-  assert.deepEqual(texts(since(goal, 0, bo)), ['the API is frozen'])
-  assert.deepEqual(since(goal, 0, ana).map((l) => [l.text, l.by.name]), [['taking the client', 'Bo']])
-  assert.deepEqual(since(goal, 2, ana), [])
-  assert.deepEqual(goalsOf(bo, later).map((g) => g.slug), ['ship-the-thing'])
+  assert.deepEqual(the('ship-the-thing').chatter.map((l) => [l.text, l.by.name]), [['the API is frozen', 'Ana'], ['taking the client', 'Bo']])
+  assert.deepEqual(goalsOf(bo).map((g) => g.slug), ['ship-the-thing'])
 })
 
-test('a struck line is not given to a late member, and anyone strikes it and takes over speaking', () => {
+test('a struck line is gone, and a number never comes back', () => {
   openGoal('g', ana, at)
-  const n = announce('g', ana, 'deploy on Friday', later)
-  announce('g', ana, 'no schema changes', later)
-  speak('g', ana, later)
+  const n = say('g', ana, 'deploy on Friday', later)
+  say('g', ana, 'no schema changes', later)
   joinGoal('g', bo, at)
-  assert.equal(strike('g', n, later), true)
-  speak('g', bo, later)
-  assert.deepEqual(texts(since(the('g'), 0, bo)), ['no schema changes'])
-  assert.deepEqual(texts(standing(the('g'))), ['no schema changes'])
-  assert.equal(the('g').speaker.id, bo.id)
+  assert.equal(strike('g', n), true)
+  assert.equal(strike('g', n), false)
+  assert.deepEqual(texts(the('g').chatter), ['no schema changes'])
   assert.equal(say('g', bo, 'numbers never come back', later), 3)
+})
+
+test('one who takes over speaking says so in the chatter, once', () => {
+  openGoal('g', ana, at)
+  joinGoal('g', bo, at)
+  assert.equal(speak('g', ana, later), true)
+  assert.equal(speak('g', ana, later), false)
+  assert.equal(speak('g', bo, later), true)
+  assert.equal(the('g').speaker.id, bo.id)
+  assert.deepEqual(the('g').chatter.map((l) => [l.by.name, l.text]), [['Ana', 'now speaks to the person'], ['Bo', 'now speaks to the person']])
 })
 
 test('a member that leaves stops speaking for the goal', () => {
   openGoal('g', ana, at)
   speak('g', ana, later)
   joinGoal('g', bo, at)
-  leaveGoal('g', ana, later)
+  leaveGoal('g', ana)
   assert.equal(the('g').speaker, null)
-  assert.deepEqual(goalsOf(ana, later), [])
+  assert.deepEqual(goalsOf(ana), [])
 })
 
-test('old chatter drops off by age and by number while announcements stand', () => {
+test('no line drops off, by age or by number', () => {
   openGoal('g', ana, at)
-  announce('g', ana, 'holds', later)
-  say('g', ana, 'yesterday', later)
-  assert.deepEqual(the('g', NOON + 25 * HOUR).chatter, [])
-  assert.deepEqual(texts(standing(the('g', NOON + 25 * HOUR))), ['holds'])
-  for (let i = 1; i <= 41; i++) say('g', ana, `line ${i}`, later)
-  const kept = the('g').chatter
-  assert.equal(kept.length, 40)
-  assert.equal(kept[0].text, 'line 2')
-  assert.deepEqual(texts(standing(the('g'))), ['holds'])
+  for (let i = 1; i <= 60; i++) say('g', ana, `line ${i}`, { now: NOON - 30 * 24 * HOUR })
+  say('g', ana, 'today', later)
+  assert.equal(the('g').chatter.length, 61)
+  assert.equal(the('g').chatter[0].text, 'line 1')
 })
 
-test('a goal whose members all ended is not listed or joined, and opening its title starts afresh', () => {
+test('what an older LCW announced is in the chatter once, by its time, and the file still reads there', () => {
+  const line = (n, text, hours) => ({ n, at: new Date(NOON - hours * HOUR).toISOString(), by: ana, text })
   openGoal('g', ana, at)
-  announce('g', ana, 'from before', later)
+  const old = { ...JSON.parse(fs.readFileSync(fileOf('g'), 'utf8')), last: 3, announcements: [line(1, 'holds', 50), line(3, 'holds too', 1)], chatter: [line(2, 'said', 2)] }
+  fs.writeFileSync(fileOf('g'), JSON.stringify(old))
+  assert.deepEqual(texts(the('g').chatter), ['holds', 'said', 'holds too'])
+  say('g', ana, 'after', later)
+  const written = JSON.parse(fs.readFileSync(fileOf('g'), 'utf8'))
+  assert.deepEqual(texts(written.chatter), ['holds', 'said', 'holds too', 'after'])
+  // the older one reads a goal only where this is an array
+  assert.deepEqual(written.announcements, [])
+})
+
+test('a goal whose members all ended is not listed or joined, and opening its title afresh keeps its log', () => {
+  openGoal('g', ana, at)
+  say('g', ana, 'from before', later)
   const ended = { live: (id) => id === bo.id, now: NOON }
   assert.deepEqual(goals(ended), [])
   assert.throws(() => joinGoal('g', bo, ended), /no goal named g/)
   openGoal('g', bo, ended)
-  assert.deepEqual(standing(the('g')), [])
+  assert.deepEqual(the('g').chatter, [])
   assert.deepEqual(the('g').members.map((m) => m.who.id), [bo.id])
+  assert.equal(logs().length, 1)
+  assert.match(fs.readFileSync(path.join(dir, 'goals', logs()[0]), 'utf8'), /from before/)
 })
 
 test('a name that does not exist and an empty line are errors, and a damaged file counts as absent', () => {
   assert.throws(() => say('nowhere', ana, 'hello'), /no goal named nowhere/)
   openGoal('g', ana, at)
-  assert.throws(() => announce('g', ana, ' \n '), /empty/)
+  assert.throws(() => say('g', ana, ' \n '), /empty/)
   fs.writeFileSync(path.join(dir, 'goals', 'g.json'), '{ half')
   assert.deepEqual(goals(at), [])
   assert.throws(() => say('g', ana, 'hello'), /no goal named g/)
   openGoal('g', ana, at)
   assert.equal(the('g').title, 'g')
+  // what could not be read may hold lines
+  assert.equal(fs.readFileSync(path.join(dir, 'goals', logs()[0]), 'utf8'), '{ half')
 })
 
 test('a name that points elsewhere stays inside the folder', () => {
@@ -102,13 +120,54 @@ test('a name that points elsewhere stays inside the folder', () => {
   assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')), ['x.json'])
 })
 
-test('opening a goal removes files untouched for two weeks, but not one with an open member', () => {
+test('opening a goal clears ended ones with no line, and never a log or one with an open member', () => {
   openGoal('dead', bo, at)
+  openGoal('said', bo, at)
+  say('said', bo, 'keep me', later)
   openGoal('quiet', ana, at)
+  fs.writeFileSync(path.join(dir, 'goals', 'x.1.log'), '{}')
+  fs.writeFileSync(path.join(dir, 'goals', 'x.json.1.tmp'), '{')
   const old = new Date(NOON - 15 * 24 * HOUR)
-  for (const name of ['dead', 'quiet']) fs.utimesSync(path.join(dir, 'goals', `${name}.json`), old, old)
+  for (const f of fs.readdirSync(path.join(dir, 'goals'))) fs.utimesSync(path.join(dir, 'goals', f), old, old)
   openGoal('new', ana, { live: (id) => id === ana.id, now: NOON })
-  assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')).sort(), ['new.json', 'quiet.json'])
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'goals')).sort(), ['new.json', 'quiet.json', `said.${NOON}.log`, 'x.1.log'])
+  const none = { live: (id) => id === ana.id }
+  assert.deepEqual(texts(endedGoal('Said', none).chatter), ['keep me'])
+  assert.equal(endedGoal('quiet', none), null, 'an open one has not ended')
+  assert.equal(endedGoal('never', none), null)
+})
+
+// an older LCW drops lines past a day and past 40 at any write, keeps an announcement board of its own, and writes
+// back a key it does not know
+const olderSays = (name, by, text, { announced = false, n } = {}) => {
+  const goal = JSON.parse(fs.readFileSync(fileOf(name), 'utf8'))
+  const line = { n: n ?? ++goal.last, at: new Date(NOON).toISOString(), by, text }
+  goal.chatter = goal.chatter.filter((l) => NOON - Date.parse(l.at) < 24 * HOUR)
+  goal[announced ? 'announcements' : 'chatter'].push(line)
+  goal.chatter = goal.chatter.slice(-40)
+  goal.announcements = goal.announcements.slice(-20)
+  fs.writeFileSync(fileOf(name), JSON.stringify(goal))
+}
+
+test('a write by an older LCW loses no line of the log, and it reads the newest 40', () => {
+  openGoal('g', ana, at)
+  say('g', ana, 'last week', { now: NOON - 7 * 24 * HOUR })
+  for (let i = 2; i <= 50; i++) say('g', ana, `line ${i}`, later)
+  const written = JSON.parse(fs.readFileSync(fileOf('g'), 'utf8'))
+  assert.deepEqual([written.chatter.length, written.chatter[0].text, written.announcements], [40, 'line 11', []])
+  olderSays('g', bo, 'from the older one')
+  olderSays('g', bo, 'announced by it', { announced: true })
+  const all = ['last week', ...Array.from({ length: 49 }, (_, i) => `line ${i + 2}`), 'from the older one', 'announced by it']
+  assert.deepEqual(texts(the('g').chatter), all)
+  say('g', ana, 'after', later)
+  assert.deepEqual(texts(the('g').chatter), [...all, 'after'])
+})
+
+test('two different lines under one number both stay', () => {
+  openGoal('g', ana, at)
+  const n = say('g', ana, 'mine', later)
+  olderSays('g', bo, 'theirs', { n })
+  assert.deepEqual(texts(the('g').chatter).sort(), ['mine', 'theirs'])
 })
 
 test('two processes writing at once lose no line', async () => {
