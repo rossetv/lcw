@@ -32,7 +32,7 @@ Record the start, which from a workstream's second milestone on is the commit th
 
 When LCW says this session is over its share of the machine, hold the agents that test or drive a browser and launch them a few at a time, weighed against what waiting costs.
 
-Launch only LCW's agents. Where none of them can do the job, `--bypass "<why>"` as the first line of the brief passes the hook, and the ledger keeps the reason for the person.
+Launch only LCW's agents. Where none of them can do the job, `--bypass "<why>"` as the first line of the brief passes the hook, and the ledger keeps the reason for the person. That is for a launch alone: you cannot bypass a refusal of the order of stages or of publishing, so report it.
 
 ## While they work
 
@@ -73,7 +73,7 @@ What goes in your report for the main session to ask, with only the tasks that d
 The worktree your brief names is the wave's own, and `lcw` run there acts on that wave. Name that worktree in every brief: the status bar reads the wave from it. charter.md, the wave's findings and waves/<n>/plan.md stand in for spec.md, brainstorm.md and plan.md. A worker's brief also gives its fixes with their F ids and recipes, and the charter's no-go zones, anti-goals and kinds of change.
 
 - **Skipped** by a worker, for a no-go zone or a kind of change the charter forbids: `lcw ledger "<F id> skipped: <reason>"`, and list it in your report, so that the main session parks it. It is not retried. A task with nothing built: `lcw task <task> parked`.
-- **Partly fixed**: `lcw req <F id> partial` and `lcw ledger "<F id> partly fixed: <what is left>"`, and list it in your report.
+- **Partly fixed**: `lcw ledger "<F id> partly fixed: <what is left>"`, and list it in your report. It is no verdict: those are given in Review.
 - **Dropped** because no test could be made to fail: it stays dropped.
 - Fix tasks are X1, X2 and on. What is for later goes in your report and the check's, not in left.md.
 - Tell the check which fixes findings.md marks "no proof in the repository": they have no test by design.

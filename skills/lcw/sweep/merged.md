@@ -10,12 +10,11 @@ Write their criteria in their own words, and settle with them:
 
 - **Which checks count.** Record each by name: `lcw set sweep.checks="Core tests; make check"`, or `GitHub` for all of a pull request's checks, or `none` only where their criteria name none. `lcw merge` stops until each has passed. Recommend names to them: `GitHub` is met by a pull request that has no checks at all, a name only by that check's own pass. If they say all checks and pull requests here get none, record those they name for this machine, or `none`, and tell them. Checks that only fail within seconds have failed: ask which count instead, and leave `GitHub` until they answer.
 - **Drafts.** The sweep's pull requests stay drafts until it merges them, so where the repository skips its checks on drafts, a check named there is never met, and where it starts none on a draft, `GitHub` is met with none run: name them.
-- **Batches.** Where the criteria wait for the default branch's checks after a merge, recommend merging every ready wave as a batch (below): a batch of five saves four full CI runs, and each wave's own final checks are light.
-- **GitHub's checks as a wave's whole-suite run.** Where they really run and the criteria name them, offer this, and recommend it in a public repository, where they are free. This machine then runs only the quick checks (lint, types), the tests of what changed and any suite GitHub leaves out. A batch still has its one run here, since nothing else tests its waves together.
+- **Batches.** Where the criteria wait for the default branch's checks after a merge, recommend merging every ready wave as a batch (below): a batch of five saves four full CI runs.
 - **A check of this machine that already fails** on the default branch, before any fix: does the sweep fix it in a wave, merge anyway and say so, or wait for them?
 - **A shared service** that a check needs rebuilt from the code under test, such as a dev stack: may the baseline rebuild it from a throwaway copy, as Review does? Otherwise that check is first tried in Review.
 
-Offer batches and GitHub's checks also where the charter is carried over from an earlier sweep, which may never have been offered them.
+Offer batches also where the charter is carried over from an earlier sweep, which may never have been offered them.
 
 **The baseline.** As soon as the criteria name checks of this machine and the shared service is settled, launch a requirements-reviewer (Sonnet, medium) to run them once on the default branch: a sweep once learned that its default branch was failing only when its first wave could not merge. Its brief gives the commit, the checks and their commands, whether it may rebuild the shared service, and what to report: for each check whether it passed and how long it took, and for each failing test whether the fault looks like the code's or this machine's.
 
@@ -23,16 +22,15 @@ Write the report under "Baseline" in charter.md. The playback does not wait for 
 
 ## Final checks
 
+- Each wave's whole suites run on this machine, in its Review. GitHub's checks stand in for none, whatever an older charter says.
 - Give the reviewer the baseline too: a test that failed there was already broken.
 - Take the default branch in only for a conflict. A pass still stands when other waves merge, since the pull request's head does not change, and taking them in only starts GitHub's checks again.
 - Several waves checked together are merged onto the remote's default branch, fetched first: the main checkout's copy is behind after `lcw merge`.
 - Where the charter names a check run on this machine, record its pass: `lcw wave step merging --wave <n> --passed "<names>"`. `lcw merge` counts a pass only while no file has changed since, a document included. So start these once the closures and pages are committed, and run them again after any later commit, recording both steps again.
 
-**Where the charter counts the pull request's checks as the wave's whole-suite run**, the reviewer here runs only what it left for this machine. Push and open the pull request with the wave at merging, `lcw ledger --wave <n> "pull request #<number> open, waiting for its checks"`, and hold `lcw wave shipped`, which closes the wave to fixes. Wait with one background command that polls `gh pr checks <number> --json name,bucket,link` once a minute until each has ended, for about as long as they usually take, on the head you pushed (`gh pr view <number> --json headRefOid`). None yet, skipped or cancelled is no pass. A failure of the wave's own is its final checks failing, and the reviewed fix is pushed to the same pull request; one that fails on the default branch too goes as the charter says. Once they pass, or your wait ends, `lcw wave shipped`.
-
 ## The pull request
 
-Write the text from charter.md, the wave's fixes in findings.md and its ledger. Push the wave's own branch, never `lcw/<name>`. Where another wave was merged into this one by hand, push nothing of it, its pictures included, until that wave's review has passed and its later fixes are merged in too.
+Write the text from charter.md, the wave's fixes in findings.md and its ledger. Push the wave's own branch, never `lcw/<name>`. Where another wave was merged into this one by hand and has not passed its review, `lcw wave step merging` is refused: the wave waits in Ship, before that step, with its reason on the card. Push nothing of it, its pictures included, until that review has passed and that wave's later fixes are merged in too.
 
 ```
 git -C <the wave's worktree> push -u origin lcw/<name>-wave-<n>

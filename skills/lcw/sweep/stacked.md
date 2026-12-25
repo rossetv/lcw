@@ -43,9 +43,9 @@ One run of the final checks can cover several waves that are ready together: a r
 
 ## Landing and the pull request
 
-**First see whether it must hold.** Where the wave carries work of an earlier wave that has not passed its review, or lacks fixes that wave has made since, nothing of it is pushed, its pictures included, since pushing publishes that work: `lcw wave step merging` says so. It holds at merging with its reason on the card, and the other waves carry on. Once that review has passed, `lcw wave take --wave <n>` and, where code changed, the final checks again.
+**First see whether it must hold.** Where the wave carries work of an earlier wave that has not passed its review, `lcw wave step merging` is refused: it waits in Ship, before that step, with its reason on the card. It waits the same way where it lacks fixes that wave has made since. Either way nothing of it is pushed, its pictures included, since pushing publishes that work, and the other waves carry on. Once that review has passed, `lcw wave take --wave <n>` and, where code changed, the final checks again.
 
-**Otherwise land it.** An earlier wave's commits so far land with it, and `lcw wave step merging` and `lcw wave shipped` name that wave, how many commits and whether it has passed its review. That wave's review range still shows all its own work, and it lands the rest later. With nothing left, close it once its fixes' verdicts are recorded, `lcw wave step merging --wave <n>` and then `lcw wave shipped --wave <n>`, with no push or pull request: LCW records that its work landed with the later wave.
+**Otherwise land it.** An earlier wave's commits so far land with it, and `lcw wave step merging` and `lcw wave shipped` name that wave and how many commits. That wave's review range still shows all its own work, and it lands the rest later. With nothing left, close it once its fixes' verdicts are recorded, `lcw wave step merging --wave <n>` and then `lcw wave shipped --wave <n>`, with no push or pull request: LCW records that its work landed with the later wave.
 
 **The pull request.** Write the text from charter.md, the wave's fixes in findings.md and its ledger, and push the wave's own branch, never `lcw/<name>`:
 
@@ -59,8 +59,6 @@ The base is the branch of the last landed wave that has one, where that one is s
 
 **Its list of fixes** covers all it lands: where a wave carries an earlier wave's work, its pull request lists those fixes too and says which came from that batch, as "from the earlier batch on <what it was about>", with no wave number.
 
-**A wave with no commits** is known by its count only once every earlier wave has shipped: before that, the count holds their commits too.
-
 ## People merge them
 
 Each pull request's first line says which one goes first, that it is merged with a merge commit, and that its branch is deleted once merged. Tell the person the same when the first one opens. With the branch still there, the next pull request merges into the earlier wave's branch and not into the default one.
@@ -69,7 +67,7 @@ LCW does not see people merge. While the sweep is still open, `lcw merge <n>` fo
 
 ## Ending the sweep
 
-A wave held on the person's answer about its push, and each wave after it at merging, is recorded shipped with no pull request, best in wave order, since a later wave landed first takes the earlier one's commits with it. They stay unpushed, and the report names each.
+A wave held on the person's answer about its push, and each wave after it at merging, is recorded shipped with no pull request, best in wave order, since a later wave landed first takes the earlier one's commits with it. They stay unpushed, and the report names each. A wave short of its Review, and each wave that carries it, is never recorded shipped: it stays open, and the report names it.
 
 There is nothing else to settle before `lcw finish`. The report says which pull requests still wait for people, in the order to merge them, and that each merged branch is deleted.
 

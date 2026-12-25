@@ -99,7 +99,7 @@ The sweep ends as the charter's stop line says, by default when a hunt finds not
 
 **When the person stops the sweep**, open waves and pull requests stay as they are. At once, end any `lcw merge --wait` still running (TaskStop): it would merge after they said stop. Once the running agents have finished, these take the place of steps 1 and 2. Run `lcw status` and `lcw question` and keep what they print. With one pull request at the end, open it as `sweep/end.md` says for a stop. Then `lcw stop`, with `--pr <url>` if you opened one, and go on with steps 3 and 4.
 
-1. Take every open wave through its Ship. One held because its push waits for the person's answer is recorded with no pull request, `lcw wave shipped --wave <n>`, and stays unpushed.
+1. Take every open wave through its Ship. One held because its push waits for the person's answer is recorded with no pull request, `lcw wave shipped --wave <n>`, and stays unpushed. A wave short of its Review, and each wave that carries it, is never recorded shipped: it stays open.
 2. Settle the pull requests as the file for your way says: `sweep/merged.md`, `sweep/stacked.md` or `sweep/end.md`. Just before its `lcw finish`, run `lcw status` and `lcw question` and keep what they print, since the session is no longer bound to the run afterwards.
 3. Clean up as `sweep/ship.md` says.
 4. Tell the person, short:
@@ -107,4 +107,6 @@ The sweep ends as the charter's stop line says, by default when a hunt finds not
    - what was parked and dropped, where parked.md is, and which questions are still open or were answered and not acted on;
    - fixes queued and not built, where the sweep ended early;
    - each pull request and its state, and why one is left open or a wave unpushed;
-   - what landed with no final checks (`lcw status` says), and each BYPASS line of the ledger with its reason and the rule it went past.
+   - each wave left open because it, or a wave it carries, is short of its Review;
+   - each page in another repository still to be corrected;
+   - what landed with no final checks (`lcw status` says), and each BYPASS line of the ledger with its reason and the rule it went past (each already told when it happened).
