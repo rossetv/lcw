@@ -42,8 +42,34 @@ You choose in the charter: a draft for each wave, one draft at the end, or pull 
 
 What you can say while it works is in [Using LCW](using-it.md#what-you-can-say).
 
+### What your product must never do
+
+A `PRODUCT.md` is optional. It says what a product is and what it must never do, in your own words, in under a page:
+
+```
+A notes app for one person.
+It stores text.
+It never stores voice or audio.
+```
+
+Claude and its agents read it before they plan or change anything, with a run or without, and every reviewer checks the work against it. Its meaning counts, not only its words. What it does not mention is open. It can stop work, never order it, and only your yes changes it.
+
+Ask for voice memos here and Claude shows you the last line and what it would become, "It stores voice memos, and no other audio.", and builds none of them until you answer. On a yes the line changes first; on a no the file stands. A pull request that changes a line shows it before and after.
+
+`PRODUCT.md` and `DESIGN.md` work in subfolders too. A file covers its folder and everything below. The files above the work apply together, and where two contradict each other the closer one wins. What counts is where the work is, not where you opened the session. Say the root, `chat/` and `wallet/` each have a `PRODUCT.md`:
+
+| Work in | Obeys |
+|---|---|
+| `chat/voice/` | `chat/PRODUCT.md` and the root's |
+| `wallet/` | `wallet/PRODUCT.md` and the root's |
+| `archive/`, with no file of its own | the root's only |
+
+Where `PRODUCT.md` and `DESIGN.md` disagree, `PRODUCT.md` wins.
+
+Instructions and reviews hold all this, and no code blocks a breach. Claude Code without LCW sees the file only if your `CLAUDE.md` mentions it. A session that edits it is reminded that the change needs your yes, though not on Windows.
+
 ### When there is a screen to design
 
 <p align="center"><img src="pictures/design.svg" width="830" alt="Three agents draw screens, and your words decide which. Ask for something new and the designer adds it in the style you have; ask for something better and the design polisher improves what is there, both after looking at today’s page; ask for a complete redesign and the blind designer starts over without being shown it. You then see pictures and say yes, and the ui-worker builds exactly what was drawn; in a Sweep, your yes to the charter covers a fix that keeps the design."></p>
 
-A `DESIGN.md` at the root of your repository is optional. Claude follows it, except in a complete redesign, and changes it only with your yes. Picking one of the redesigns is that yes.
+A `DESIGN.md` is optional too. It covers its folder, so one meant for the whole repository goes at the root. Claude follows it, except in a complete redesign, and changes it only with your yes. Picking one of the redesigns is that yes. A complete redesign still keeps to `PRODUCT.md`.
