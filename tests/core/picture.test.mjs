@@ -165,6 +165,24 @@ test('a browser that fails never leaves a command saying all is well', () => {
   }
 })
 
+test('when a page is refused, the older picture at its path is left as it is, and named as old, since the check would pass it', () => {
+  const old = '<svg viewBox="0 0 10 10">the only copy</svg>\n'
+  for (const script of [`echo '<pre id="picture-error">no icon "nope"</pre>'`, `echo '<p>no picture</p>'`, 'exit 1']) {
+    const { dir, use } = standIn(script), file = `${dir}/a.svg`
+    fs.writeFileSync(`${dir}/page.html`, '')
+    const build = () => use('build', `${dir}/page.html`, file)
+    const first = build()
+    assert.equal(first.status, 2)
+    assert.match(first.stdout, /Nothing was written\.\n$/)
+    assert.ok(!fs.existsSync(file))
+    fs.writeFileSync(file, old)
+    const again = build()
+    assert.equal(again.status, 2)
+    assert.ok(again.stdout.endsWith(`Nothing was written. ${file} is still the old picture: it was not built again.\n`), again.stdout)
+    assert.equal(fs.readFileSync(file, 'utf8'), old)
+  }
+})
+
 const browserless = findBrowser() ? false : 'this machine has no browser to draw with'
 // Run from outside any repository unless told, so that the style of the one these tests are in changes nothing.
 const draw = (script, { dir = tmp('kit'), cwd = dir, env } = {}) => {

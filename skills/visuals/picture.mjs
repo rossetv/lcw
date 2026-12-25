@@ -233,12 +233,14 @@ async function build(browser, page, file) {
   const source = fs.readFileSync(page, 'utf8'), folder = path.dirname(path.resolve(page))
   const copy = completed(source, folder, styleFiles(folder))
   const run = (html) => dump(browser, pathToFileURL(path.resolve(html)).href, `running ${page}`)
-  const dom = await (copy ? inTemp('page.html', copy.html, run) : run(page))
+  // An older picture stays, since it may be the only copy. It is named, since the check would pass it as if it were this page's.
+  const unwritten = `Nothing was written.${fs.existsSync(file) ? ` ${file} is still the old picture: it was not built again.` : ''}`
+  const dom = await (copy ? inTemp('page.html', copy.html, run) : run(page)).catch((err) => { throw new Error(`${err.message} ${unwritten}`) })
   const wrong = dom.match(/<pre id="picture-error">([\s\S]*?)<\/pre>/)
   // The browser does not say which file failed, and the page's author may not know that a style was loaded.
-  if (wrong) throw new Error(`${page}: ${unescape(wrong[1]).trim()}. ${copy?.styled ? `It was run with this repository's style, ${STYLE}. ` : ''}Nothing was written.`)
+  if (wrong) throw new Error(`${page}: ${unescape(wrong[1]).trim()}. ${copy?.styled ? `It was run with this repository's style, ${STYLE}. ` : ''}${unwritten}`)
   const left = dom.match(/<(textarea|pre)[^>]*\bid="picture"[^>]*>([\s\S]*?)<\/\1>/)
-  if (!left || !left[2].trim()) throw new Error(`${page} left no SVG in an element with the id "picture". Nothing was written.`)
+  if (!left || !left[2].trim()) throw new Error(`${page} left no SVG in an element with the id "picture". ${unwritten}`)
   fs.writeFileSync(file, `${unescape(left[2]).trim()}\n`)
   const why = await unreadable(browser, file)
   if (why) throw new Error(`${file} was written, and is not a valid SVG file: ${why}`)
