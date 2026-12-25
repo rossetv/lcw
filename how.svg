@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="326" viewBox="0 0 830 326" role="img" aria-label="A session with no LCW run waits half an hour for an answer. If its last message ends on a question, the Whip wakes once, judges it, and calls you if only you can answer. If the session said itself that it waits on you, you are called at once."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:8s linear infinite}
+@keyframes k0{0%,16.15%{opacity:0;stroke-dashoffset:109.5}16.4%{opacity:1;stroke-dashoffset:109.5}21.12%,24.84%{opacity:1;stroke-dashoffset:0}28.57%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k1{0%,16.15%{transform:translate(214px,195px);opacity:0}16.52%{transform:translate(214px,195px);opacity:1}17.32%{transform:translate(233px,195px);opacity:1}17.61%{transform:translate(239.8px,192.8px);opacity:1}17.91%{transform:translate(242px,186px);opacity:1}19.73%{transform:translate(242px,143px);opacity:1}20.02%{transform:translate(244.3px,136.3px);opacity:1}20.32%{transform:translate(251px,134px);opacity:1}21.12%{transform:translate(270px,134px);opacity:1}23.6%,100%{transform:translate(270px,134px);opacity:0}}@keyframes k2{0%,21.12%{opacity:0}23.6%,31.06%{opacity:1}33.54%,100%{opacity:0}}@keyframes k3{0%,29.81%{opacity:0;stroke-dashoffset:56}30.06%{opacity:1;stroke-dashoffset:56}33.54%,37.27%{opacity:1;stroke-dashoffset:0}40.99%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k4{0%,29.81%{transform:translate(520px,134px);opacity:0}30.19%{transform:translate(520px,134px);opacity:1}33.54%{transform:translate(576px,134px);opacity:1}36.02%,100%{transform:translate(576px,134px);opacity:0}}@keyframes k5{0%,33.54%{opacity:0}36.02%,44.72%{opacity:1}47.2%,100%{opacity:0}}@keyframes k6{0%,43.48%{opacity:0;stroke-dashoffset:30}43.73%{opacity:1;stroke-dashoffset:30}47.2%,50.93%{opacity:1;stroke-dashoffset:0}54.66%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k7{0%,43.48%{transform:translate(691px,180px);opacity:0}43.85%{transform:translate(691px,180px);opacity:1}47.2%{transform:translate(691px,210px);opacity:1}49.69%,100%{transform:translate(691px,210px);opacity:0}}@keyframes k8{0%,47.2%{opacity:0}49.69%,55.9%{opacity:1}58.39%,100%{opacity:0}}@keyframes k9{0%,59.63%{opacity:0;stroke-dashoffset:109.5}59.88%{opacity:1;stroke-dashoffset:109.5}64.6%,68.32%{opacity:1;stroke-dashoffset:0}72.05%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k10{0%,59.63%{transform:translate(214px,195px);opacity:0}60%{transform:translate(214px,195px);opacity:1}60.8%{transform:translate(233px,195px);opacity:1}61.09%{transform:translate(239.8px,197.3px);opacity:1}61.39%{transform:translate(242px,204px);opacity:1}63.2%{transform:translate(242px,247px);opacity:1}63.5%{transform:translate(244.3px,253.8px);opacity:1}63.8%{transform:translate(251px,256px);opacity:1}64.6%{transform:translate(270px,256px);opacity:1}67.08%,100%{transform:translate(270px,256px);opacity:0}}@keyframes k11{0%,64.6%{opacity:0}67.08%,74.53%{opacity:1}77.02%,100%{opacity:0}}@keyframes k12{0%,73.29%{opacity:0;stroke-dashoffset:56}73.54%{opacity:1;stroke-dashoffset:56}77.02%,80.75%{opacity:1;stroke-dashoffset:0}84.47%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k13{0%,73.29%{transform:translate(520px,256px);opacity:0}73.66%{transform:translate(520px,256px);opacity:1}77.02%{transform:translate(576px,256px);opacity:1}79.5%,100%{transform:translate(576px,256px);opacity:0}}@keyframes k14{0%,77.02%{opacity:0}79.5%,88.2%{opacity:1}90.68%,100%{opacity:0}}@keyframes k15{0%,13.04%{opacity:1}15.53%,90.68%{opacity:0}93.79%,100%{opacity:1}}@keyframes k16{0%,16.15%{opacity:0}18.63%,55.9%{opacity:1}58.39%,100%{opacity:0}}@keyframes k17{0%,59.63%{opacity:0}62.11%,88.2%{opacity:1}90.68%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="325" rx="14" class="page"/>
+<rect x="24" y="141.5" width="190" height="110" rx="10" class="shade"/>
+<rect x="24" y="140" width="190" height="110" rx="10" class="card"/>
+<rect x="36" y="180" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 185.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="76" y="174.8" textLength="60.6" class="f-bold c-ink">A session</text>
+<text x="76" y="191.3" textLength="107.6" class="f-small c-quiet">its turn is over, and</text>
+<text x="76" y="207.8" textLength="104.5" class="f-small c-quiet">it wants an answer</text>
+<text x="76" y="224.3" textLength="50" class="f-small c-quiet">from you</text>
+<rect x="270" y="89.5" width="250" height="92" rx="10" class="shade"/>
+<rect x="270" y="88" width="250" height="92" rx="10" class="tint-blue marked"/>
+<rect x="282" y="119" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(287.4 124.4) scale(0.8)" class="icon s-white"><path d="M8.6 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.6 1.2-1.6 2.5M12 18.4h.01"/></g>
+<text x="322" y="122" textLength="131.4" class="f-bold c-ink">It ends on a question</text>
+<text x="322" y="138.5" textLength="103.1" class="f-small c-quiet">&quot;Fixed. Shall I also</text>
+<text x="322" y="155" textLength="63.6" class="f-small c-quiet">publish it?&quot;</text>
+<rect x="270" y="211.5" width="250" height="92" rx="10" class="shade"/>
+<rect x="270" y="210" width="250" height="92" rx="10" class="tint-blue marked"/>
+<rect x="282" y="241" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(287.4 246.4) scale(0.8)" class="icon s-white"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
+<text x="322" y="244" textLength="135.1" class="f-bold c-ink">It says it waits on you</text>
+<text x="322" y="260.5" textLength="134.4" class="f-small c-quiet">with the command LCW</text>
+<text x="322" y="277" textLength="155" class="f-small c-quiet">gives every session for that</text>
+<rect x="576" y="89.5" width="230" height="92" rx="10" class="shade"/>
+<rect x="576" y="88" width="230" height="92" rx="10" class="card"/>
+<rect x="588" y="119" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(593.4 124.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="628" y="122" textLength="137" class="f-bold c-ink">The Whip wakes once</text>
+<text x="628" y="138.5" textLength="138.6" class="f-small c-quiet">and judges whether only</text>
+<text x="628" y="155" textLength="98.4" class="f-small c-quiet">you can answer it</text>
+<rect x="576" y="211.5" width="230" height="92" rx="10" class="shade"/>
+<rect x="576" y="210" width="230" height="92" rx="10" class="card"/>
+<rect x="588" y="241" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(593.4 246.4) scale(0.8)" class="icon s-white"><rect x="6.8" y="2.8" width="10.4" height="18.4" rx="2.4"/><path d="M10.8 18h2.4"/></g>
+<text x="628" y="235.8" textLength="88.3" class="f-bold c-ink">You are called</text>
+<text x="628" y="252.3" textLength="144.2" class="f-small c-quiet">It has waited 31m on your</text>
+<text x="628" y="268.8" textLength="102.7" class="f-small c-quiet">answer: &quot;which till</text>
+<text x="628" y="285.3" textLength="47.7" class="f-small c-quiet">to keep&quot;</text>
+<path d="M214 195L233 195Q242 195 242 186L242 143Q242 134 251 134L270 134" class="line"/>
+<path d="M265.2 130.4L270 134L265.2 137.6" class="line"/>
+<path d="M214 195L233 195Q242 195 242 204L242 247Q242 256 251 256L270 256" class="line"/>
+<path d="M265.2 252.4L270 256L265.2 259.6" class="line"/>
+<path d="M520 134L576 134" class="line"/>
+<path d="M571.2 130.4L576 134L571.2 137.6" class="line"/>
+<path d="M520 256L576 256" class="line"/>
+<path d="M571.2 252.4L576 256L571.2 259.6" class="line"/>
+<path d="M691 180L691 210" class="line dash"/>
+<path d="M687.4 205.2L691 210L694.6 205.2" class="line"/>
+<text x="24" y="40" textLength="271.4" class="f-title c-ink">A question left in plain text</text>
+<g class="play" style="animation-name:k15">
+<text x="24" y="63" textLength="290.1" class="f-sub c-quiet">No LCW run, and no answer for half an hour.</text>
+</g>
+<path d="M214 195L233 195Q242 195 242 186L242 143Q242 134 251 134L270 134" stroke-dasharray="109.5" class="play off hot l-blue" style="animation-name:k0"/>
+<g class="play off" style="animation-name:k1"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k2">
+<rect x="269" y="87" width="252" height="94" rx="11" class="ring l-blue"/>
+</g>
+<path d="M520 134L576 134" stroke-dasharray="56" class="play off hot l-blue" style="animation-name:k3"/>
+<g class="play off" style="animation-name:k4"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k5">
+<rect x="575" y="87" width="232" height="94" rx="11" class="ring l-blue"/>
+</g>
+<path d="M691 180L691 210" stroke-dasharray="30" class="play off hot l-blue" style="animation-name:k6"/>
+<g class="play off" style="animation-name:k7"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k8">
+<rect x="575" y="209" width="232" height="94" rx="11" class="ring l-blue"/>
+</g>
+<path d="M214 195L233 195Q242 195 242 204L242 247Q242 256 251 256L270 256" stroke-dasharray="109.5" class="play off hot l-blue" style="animation-name:k9"/>
+<g class="play off" style="animation-name:k10"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k11">
+<rect x="269" y="209" width="252" height="94" rx="11" class="ring l-blue"/>
+</g>
+<path d="M520 256L576 256" stroke-dasharray="56" class="play off hot l-blue" style="animation-name:k12"/>
+<g class="play off" style="animation-name:k13"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k14">
+<rect x="575" y="209" width="232" height="94" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k16">
+<text x="24" y="63" textLength="233" class="f-sub c-blue">A plain question: the Whip judges it</text>
+</g>
+<g class="play off" style="animation-name:k17">
+<text x="24" y="63" textLength="197.6" class="f-sub c-blue">It says so itself: you are called</text>
+</g>
+<rect x="458.9" y="77" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="468.9" y="92.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="458.9" y="199" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="468.9" y="214.2" textLength="24.2" class="f-label c-blue">new</text>
+</svg>
