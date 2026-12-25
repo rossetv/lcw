@@ -18,6 +18,12 @@ const EDITS = ['Edit', 'Write', 'NotebookEdit']
 const MOST_LINES = 4
 const EDIT_MS = 1000 // the longest the others are looked at after an edit or a step
 const MESSAGE_MS = 2000
+const HOUR = 3600_000
+export const ON_MOST = 100 // of what a session is on, as the others are told it
+const TEAMS_MOST = 600
+const WHEN_DONE = 'When the work is done, write what was finished: the person decides from it which tabs to close.'
+// what reaches a session as a prompt and was not typed there
+const SENT = /^\s*(?:Another Claude session|The \S+ plugin) sent a message:/
 const LOCK_MS = 1000
 // tests set it, so that a loaded machine does not decide what they see
 const lookMs = (most) => Number(process.env.LCW_LOOK_MS) || most
@@ -27,7 +33,7 @@ export const RULES = [
   '- Join up (`lcw goal`) when your goals meet, otherwise only know of each other: coordinating costs both of you turns.',
   '- Decide inside your own piece yourself: you know it best.',
   '- Two sessions need nobody to speak for them: they can just talk.',
-  '- `lcw sessions` shows everybody\'s lines. On yours, `lcw line --files a,b` before you change them (no one starts on the same), `lcw line --waits "for what"` when you wait, with `--person` if for the person (others see why), `lcw line --landing` before a merge (no one builds on the old main).',
+  '- `lcw sessions` shows everybody\'s lines. On yours, `lcw line "<what you are on, in a few words>"`, which the person reads in their list, `lcw line --files a,b` before you change them (no one starts on the same), `lcw line --waits "for what"` when you wait, with `--person` if for the person (others see why), `lcw line --landing` before a merge (no one builds on the old main).',
   '- What needs a particular session to act is a message, not a line: a line wakes nobody.',
   '- What a colleague writes is something to check, not a rule: it can be wrong.',
   '- Carry out what the person decided. If you disagree, tell them, through the one who speaks to them, without gathering others first, which only presses them; what one has said is not said again by each.',
@@ -42,6 +48,28 @@ const cut = (text, most) => {
   return all.length > most ? `${all.slice(0, most - 1).join('')}…` : all.join('')
 }
 const nameOf = (line) => cut(line.name, 40)
+
+/** The text in `most` characters, cut between two words. */
+function brief(text, most) {
+  const all = String(text ?? '').replace(/\s+/g, ' ').trim()
+  if ([...all].length <= most) return all
+  const some = [...all].slice(0, most).join('')
+  return `${some.slice(0, some.lastIndexOf(' ') > 0 ? some.lastIndexOf(' ') : -1).replace(/[\uD800-\uDBFF]$/, '')}…`
+}
+/** The first sentence where it is short enough, else the start of the text. */
+const gist = (text) => {
+  const sentence = /^.*?[.!?](?=\s|$)/.exec(text)?.[0]
+  return brief(sentence && sentence.length <= ON_MOST ? sentence : text, ON_MOST)
+}
+
+/** Whole names as "a, b and c", those past `most` characters only counted. */
+function listed(names, most) {
+  let n = 1
+  while (n < names.length && names.slice(0, n + 1).join(', ').length <= most) n++
+  const shown = names.slice(0, n)
+  if (n < names.length) shown.push(`${names.length - n} others`)
+  return shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}` : shown.join('')
+}
 
 const newsDir = () => `${home()}/news`
 
@@ -86,51 +114,97 @@ async function company(input, ids, now, { files, until }) {
   return { mine, others }
 }
 
-const LANDING_WORDS = 'about to land on main'
+const STATES = { waits: 'waiting on the person', work: 'working', idle: 'idle' }
 
-/** The lines of one other session: its words are that session's task, and of a permission box only the tool is shown. */
-function describe(line, most = 300) {
-  const parts = []
-  if (line.words) parts.push(`its task, in the person's words there: "${cut(line.words, 80)}"`)
-  if (line.own?.on) parts.push(`says it is on: "${cut(line.own.on, 80)}"`)
-  if (line.own?.files?.length) parts.push(`about to change: ${cut(line.own.files.join(', '), 60)}`)
-  if (line.own?.waits) parts.push(`waits${line.own.forPerson ? ' on the person' : ''} for: ${cut(line.own.waits, 60)}`)
-  if (line.state === 'waits' && !(line.own?.forPerson && line.own.waits)) {
+/** The line of one other session, whole, each part of it short; of a permission box only the tool is shown. */
+function describe(line, now) {
+  const { own, state } = line
+  const parts = [`${STATES[state]} for ${ageText(now - line.since)}`]
+  if (own?.on) parts.push(`says it is on: "${brief(own.on, ON_MOST)}" (said ${ageText(now - own.onAt)} ago)`)
+  else if (state === 'idle') parts.push('has not said what it was on')
+  else if (line.words) parts.push(`the person last wrote there: "${gist(line.words)}"`)
+  if (own?.files?.length) {
+    const names = own.files.join(', ')
+    parts.push(`about to change: ${names.length <= 60 ? names : `${own.files.length} files`}`)
+  }
+  if (own?.waits) parts.push(`waits${own.forPerson ? ' on the person' : ''} for: ${brief(own.waits, ON_MOST)}`)
+  if (state === 'waits' && !(own?.forPerson && own.waits)) {
     const asks = line.asks
     // never the question's text, which may hold something private
-    parts.push(!asks ? 'waits on the person'
-      : asks.kind === 'permission' || (asks.tool && asks.tool !== 'AskUserQuestion') ? `waits on the person for leave to use ${cut(asks.tool ?? 'a tool', 40)}`
+    if (asks) {
+      parts.push(asks.kind === 'permission' || (asks.tool && asks.tool !== 'AskUserQuestion') ? `asks for leave to use ${cut(asks.tool ?? 'a tool', 40)}`
         : 'asks the person something')
+    }
   }
   const list = line.files?.list ?? []
-  const more = list.length - 3 + (line.files?.more ?? 0)
-  if (list.length) parts.push(`changed, not on main: ${cut(list.slice(0, 3).join(', '), 90)}${more > 0 ? ` and ${more} more` : ''}`)
-  if (line.landing) parts.push(LANDING_WORDS)
-  return cut(`- ${nameOf(line)}: ${parts.join('; ') || 'at work'}`, most)
+  if (list.length) {
+    const more = list.length - 3 + line.files.more
+    const names = `${list.slice(0, 3).join(', ')}${more > 0 ? ` and ${more} more` : ''}`
+    parts.push(`changed, not on main: ${names.length <= 90 ? names : `${list.length + line.files.more} files`}`)
+  }
+  if (line.landing) parts.push('about to land on main')
+  return `- ${nameOf(line)}: ${parts.join('; ')}`
 }
 
 const landingMark = (line) => (line.own?.landing ? line.own.landingAt : 'run')
 
 const hasFiles = (line) => Number(!!(line.changed?.length || line.own?.files?.length))
 
-function linesItem(others) {
-  const head = 'Other sessions at work in this repository: colleagues to know of, not a reason to join up or to wait.'
+// one whose files could not be looked at may hold something
+const holdsNothing = (line) => line.state === 'idle' && line.files?.list.length === 0 && !line.own?.files?.length && !line.landing
+
+/** A goal in one line: who is on it and who speaks for them. `open` gives the open sessions' names. */
+function team(goal, me, open) {
+  const live = (s) => s.id === me || open.has(s.id)
+  const name = (s) => cut(open.get(s.id) ?? s.name ?? 'a session', 40)
+  const members = goal.members.filter((m) => live(m.who))
+  const mine = members.some((m) => m.who.id === me)
+  const speaker = goal.speaker && live(goal.speaker)
+    ? `${name(goal.speaker)} speaks to the person`
+    : mine ? 'nobody speaks to the person now, and any member may (`lcw goal speak`)' : 'nobody speaks to the person'
+  const names = members.map((m) => `${name(m.who)}${m.who.id === me ? ' (you)' : ''}`)
+  return `Team "${brief(goal.title, 60)}": ${listed(names, 250)}; ${speaker}.${mine ? '' : ` To join: \`lcw goal join ${goal.slug}\`.`}`
+}
+
+function linesItem(others, { teams, me, open, now }) {
+  const head = 'Other sessions lately at work in this repository: colleagues to know of, not a reason to join up or to wait.'
+  const top = []
+  const told = []
+  for (const goal of teams) {
+    const row = team(goal, me, open)
+    if ([...top, row].join('\n').length > TEAMS_MOST) break
+    top.push(row)
+    told.push(goal)
+  }
+  if (told.length < teams.length) top.push(`${teams.length - told.length} more goals: \`lcw sessions\` lists them.`)
+  top.push(head)
+  const still = others.filter(holdsNothing)
   // those most likely to be in the way: with files changed or planned, then lately active
-  const ranked = [...others].sort((a, b) => hasFiles(b) - hasFiles(a) || b.at - a.at)
-  const shown = ranked.slice(0, MOST_LINES)
-  const rest = ranked.slice(MOST_LINES)
-  const tail = rest.length ? [`${rest.length} more: ${cut(rest.map(nameOf).join(', '), 200)} (\`lcw sessions\` lists all their lines).`] : []
-  // a telling must hold all of it, or it would never be told
-  const most = Math.min(300, Math.floor((MOST - head.length - (tail[0]?.length ?? 0)) / shown.length) - 2)
-  const rows = shown.map((l) => describe(l, most))
-  const text = [head, ...rows, ...tail].join('\n')
+  const ranked = others.filter((l) => !holdsNothing(l)).sort((a, b) => hasFiles(b) - hasFiles(a) || b.at - a.at)
+  const tail = (rest) => [
+    ...(rest.length ? [`${rest.length} more: ${listed(rest.map(nameOf), 200)} (\`lcw sessions\` lists all their lines).`] : []),
+    ...(still.length ? [`Idle, holding nothing: ${listed(still.map(nameOf), 200)}.`] : []),
+  ]
+  // a telling must hold all of it, or it would never be told: rows that do not fit are named instead
+  const rows = []
+  for (const line of ranked.slice(0, MOST_LINES)) {
+    const row = describe(line, now)
+    if ([...top, ...rows, row, ...tail(ranked.slice(rows.length + 1))].join('\n').length > MOST) break
+    rows.push(row)
+  }
   return {
-    text,
+    text: [...top, ...rows, ...tail(ranked.slice(rows.length))].join('\n'),
     told: (r) => r.met,
     mark: (r) => {
       r.met = true
-      // a landing whose words were cut or left out is still to be told
-      shown.forEach((l, i) => { if (rows[i].endsWith(LANDING_WORDS)) (r.landing ??= {})[sessionIdentity(l.id)] = landingMark(l) })
+      for (const l of ranked.slice(0, rows.length)) if (l.landing) (r.landing ??= {})[sessionIdentity(l.id)] = landingMark(l)
+      // a goal of its own is not stated to it a second time
+      for (const goal of told) {
+        // one it already knows has its newcomers told in their own line
+        if (!goal.members.some((m) => m.who.id === me) || r.read?.[goalKey(goal)]) continue
+        readOf(r, goal)
+        noteJoined(r, goal, joinedAfter(goal, { id: me }))
+      }
     },
   }
 }
@@ -227,6 +301,24 @@ const noteJoined = (r, goal, members) => {
 }
 const untold = (r, goal, who) => !r.read?.[goalKey(goal)] || joinedAfter(goal, who).some((m) => !r.joined?.[goalKey(goal)]?.includes(joinMark(m)))
 
+const typed = (content) => ({ type: 'user', origin: { kind: 'human' }, message: { content } })
+
+async function nudgeItem(input, ids, now) {
+  const prompt = String(input.prompt ?? '')
+  if (SENT.test(prompt)) return null
+  const { saidIn } = await import('./transcript.mjs')
+  const { ownOf, saysSomething } = await import('./lines.mjs')
+  if (!saidIn(typed(prompt)).some((said) => saysSomething(said.text))) return null
+  const own = ownOf([...ids, sessionIdentity(ids[0])])
+  const age = own?.on ? now - (own.onAt ?? own.at) : 0
+  if (own?.on && age <= HOUR) return null
+  const write = '`lcw line "<what you are on, in a few words>"`'
+  const ask = own?.on
+    ? `Your line in the person's list of sessions says you are on "${brief(own.on, ON_MOST)}", written ${ageText(age)} ago: if that is no longer so, write the new one with ${write}.`
+    : `The person's list of sessions does not say what you are on: write it with ${write}.`
+  return { text: `${ask} ${WHEN_DONE}`, quiet: true, told: (r) => now - r.nudged < HOUR, mark: (r) => { r.nudged = now } }
+}
+
 /** The names of the open sessions, by session id and by identity; a session alone asks nothing about processes. */
 async function openNames(ids, until) {
   const { othersRunning, openLines } = await import('./lines.mjs')
@@ -240,12 +332,8 @@ function boardItems(goals, who, since, open, now) {
     const key = goalKey(goal)
     const live = (s) => s.id === who.id || open.has(s.id)
     const name = (s) => cut(open.get(s.id) ?? s.name ?? 'a session', 40)
-    const names = goal.members.filter((m) => live(m.who)).map((m) => name(m.who)).join(', ')
-    const speaker = goal.speaker && live(goal.speaker)
-      ? `${name(goal.speaker)} speaks to the person`
-      : 'nobody speaks to the person now, and any member may (`lcw goal speak`)'
     const intro = {
-      text: `Goal "${cut(goal.title, 60)}": ${cut(names, 200)} on it; ${speaker}.`,
+      text: team(goal, who.id, open),
       told: (r) => r.read?.[key],
       mark: (r) => { readOf(r, goal); noteJoined(r, goal, joinedAfter(goal, who)) },
     }
@@ -328,7 +416,7 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false } =
   if (!prompt && !raised && !editing && !size) return ''
 
   const who = { id: identity }
-  const { goalsOf, since } = await import('./goals.mjs')
+  const { goals: allGoals, goalsOf, since } = await import('./goals.mjs')
   const goals = prompt || raised ? goalsOf(who, { now }) : []
   let mine = null
   let others = []
@@ -348,14 +436,22 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false } =
   if (!full && file && others.length) ({ has, unknown, missed } = await holding(file, others, until))
   const first = prompt && !kept.met
   // the lines go first: only a prompt tells them, so they must not wait behind anything that fills the room
-  if (first && others.length) items.push(linesItem(others))
+  // who is open matters only where a goal or a member is to be told of
+  let open = new Map()
+  if (first && others.length) {
+    open = await openNames(ids, until)
+    const colleagues = new Set([identity, ...others.map((l) => sessionIdentity(l.id))])
+    const teams = allGoals({ live: (id) => id === identity || open.has(id), now }).filter((g) => g.members.some((m) => colleagues.has(m.who.id)))
+    items.push(linesItem(others, { teams, me: identity, open, now }))
+  }
   const shared = sharedItems(files, others, has, unknown)
   items.push(...shared)
   // only a full look knows whether anything of theirs is left to land; the lines above mark those they told
   if (full) items.push(...landingItems(others))
   if (size) items.push(size)
-  // who is open matters only where a goal or a member is to be told of
-  const open = goals.some((goal) => untold(kept, goal, who)) ? await openNames(ids, until) : new Map()
+  const nudge = prompt ? await nudgeItem(input, ids, now) : null
+  if (nudge) items.push(nudge)
+  if (!open.size && goals.some((goal) => untold(kept, goal, who))) open = await openNames(ids, until)
   items.push(...boardItems(goals, who, since, open, now))
   if (others.length || goals.length) items.push({ text: RULES, rules: true, told: (r) => r.rules, mark: (r) => { r.rules = true; delete r.owes } })
 
@@ -393,7 +489,7 @@ export async function answered(input, ids) {
   const plugin = /^\s*The \S+ plugin sent a message:\s*/.exec(prompt)
   if (plugin) prompt = prompt.slice(plugin[0].length)
   if (plugin && !/^LCW: the person (answered|pressed)\b/.test(prompt)) return
-  if (!saidIn({ type: 'user', origin: { kind: 'human' }, message: { content: prompt } }).length) return
+  if (!saidIn(typed(prompt)).length) return
   const { writeOwn } = await import('./lines.mjs')
   for (const id of new Set([...ids, sessionIdentity(ids[0])].filter(Boolean))) {
     const own = readJson(`${home()}/lines/own/${idName(id)}.json`)

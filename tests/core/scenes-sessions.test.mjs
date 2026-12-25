@@ -90,7 +90,7 @@ test('one session alone, beside yesterday\'s tab, fixes a typo and is shown noth
   const mine = m.open('mine', repo, { words: 'fix the typo' })
 
   assert.doesNotMatch(await mine.start(), /Working beside other sessions|lcw (sessions|line|goal)\b|another matter|name-yesterday/)
-  assert.equal(await mine.prompt('fix the typo'), '')
+  assert.doesNotMatch(await mine.prompt('fix the typo'), /Working beside|another matter|name-yesterday|tokens/)
   assert.equal(await mine.edit('a.txt'), '', 'the file yesterday\'s tab changed too')
   assert.equal(await mine.prompt('thanks'), '')
 })
@@ -103,7 +103,7 @@ test('two sessions with different goals see each other, hear once of a shared fi
   await first.edit('a.txt')
   const second = m.open('second', repo, { words: 'write the release notes' })
   await second.start()
-  assert.match(await second.prompt(), /name-first: .*"fix the login test".*changed, not on main: a\.txt/)
+  assert.match(await second.prompt(), /name-first: idle .*changed, not on main: a\.txt/)
 
   assert.match(await second.edit('a.txt'), /name-first has changed a\.txt too/)
   assert.equal(await second.edit('a.txt'), '')
@@ -123,7 +123,7 @@ test('a run sees what a session with no run holds, though that one wrote nothing
   await driver.lcw('start', 'shared-lists', '--title', 'Shared lists')
   await driver.start()
 
-  assert.match(await driver.prompt(), /name-plain: .*"rename the config key".*changed, not on main: config\.txt/)
+  assert.match(await driver.prompt(), /name-plain: idle .*changed, not on main: config\.txt/)
   assert.match(await driver.lcw('sessions'), /name-plain,[^\n]*\n(?: {4}[^\n]*\n)*? {4}changed, not on main: config\.txt/)
 })
 
@@ -158,8 +158,8 @@ test('a late member is shown who has what and which announcements hold, not the 
   const shown = await m.open('late', makeRepo()).lcw('goal', 'join', 'sharing')
   assert.match(shown, /name-api: "lists are shared by link"/)
   assert.match(shown, /name-api speaks to the person/)
-  assert.match(shown, /- name-api, [\s\S]*"the server half"[\s\S]*on: the endpoints/)
-  assert.match(shown, /- name-web, [\s\S]*"the browser half"[\s\S]*on: the buttons/)
+  assert.match(shown, /- name-api, [^\n]*idle[\s\S]*on: the endpoints/)
+  assert.match(shown, /- name-web, [^\n]*idle[\s\S]*on: the buttons/)
   assert.doesNotMatch(shown, /never expire/)
 })
 

@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { git, makeRepo, tmp } from './helpers.mjs'
+import { sessionsLook } from '../../hooks/lcw-mod.mjs'
 import { lately, openLines, repositoryOf, whoHolds, writeOwn } from '../../scripts/lib/lines.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
 
@@ -53,6 +54,9 @@ function session(id, cwd, { rows = [], status = 'idle', record = {}, lcw = {}, p
   return pid
 }
 
+/** A row Claude Code writes for a command it runs itself. */
+const local = (cwd, content, minutesAgo, more) => ({ type: 'user', timestamp: at(minutesAgo), cwd, message: { role: 'user', content }, ...more })
+
 const only = (options) => {
   const lines = openLines({ now: NOW, ...options })
   assert.equal(lines.length, 1)
@@ -70,16 +74,16 @@ test('a session with no run has a line with its name, project and the words that
   assert.equal(line.project.toLowerCase(), path.basename(repo).toLowerCase())
 })
 
-test('an idle session is at work while lately and quiet after', () => {
+test('a session is idle from the end of its turn, and lately for half an hour more', () => {
   machine()
   const repo = makeRepo()
   session('s1', repo, { rows: [said(repo, 'tidy the changelog', 90)] })
   const line = only()
-  assert.equal(line.state, 'quiet')
+  assert.equal(line.state, 'idle')
   assert.equal(line.since, NOW - 90 * MIN)
   assert.equal(lately(line, NOW), false)
   append(transcriptFile('s1'), [said(repo, 'now tidy the readme', 1)])
-  assert.equal(only().state, 'work')
+  assert.deepEqual([only().state, only().since, lately(only(), NOW)], ['idle', NOW - MIN, true])
 })
 
 test('a permission box and a question box make a session wait, and the answer puts it back to work', () => {
@@ -218,7 +222,7 @@ test('what a session wrote about itself shows, and expires', () => {
 
   append(transcriptFile('s1'), [said(repo, 'go', 1)])
   line = only()
-  assert.deepEqual([line.state, line.own.forPerson], ['work', false])
+  assert.deepEqual([line.state, line.own.forPerson], ['idle', false])
   assert.equal(only({ want: ['files'] }).landing, false, 'nothing of it is left to land')
   assert.equal(openLines({ now: NOW + 3 * 60 * MIN })[0].landing, false, 'two hours have passed')
 })
@@ -284,7 +288,7 @@ test('a menu the person opened does not make a session wait, unless something is
   const repo = makeRepo()
   const menu = { status: 'waiting', record: { waitingFor: 'dialog open' } }
   session('s1', repo, { ...menu, rows: [said(repo, 'run the build'), call(repo, 't1', 'Bash', { command: 'npm run build' })] })
-  assert.deepEqual([only().state, only().asks], ['work', null])
+  assert.deepEqual([only().state, only().asks], ['idle', null])
 
   append(transcriptFile('s1'), [result(repo, 't1'), call(repo, 't2', 'AskUserQuestion', { questions: [{ question: 'Which colour?' }] })])
   assert.deepEqual([only().state, only().asks.text], ['waits', 'Which colour?'])
@@ -399,7 +403,7 @@ test('a command left running in the background does not keep an idle session at 
   const repo = makeRepo()
   session('s1', repo, { rows: [said(repo, 'start the dev server', 90)], status: 'shell', record: { statusUpdatedAt: NOW - 90 * MIN } })
   const line = only()
-  assert.deepEqual([line.state, line.since, lately(line, NOW)], ['quiet', NOW - 90 * MIN, false])
+  assert.deepEqual([line.state, line.since, lately(line, NOW)], ['idle', NOW - 90 * MIN, false])
 })
 
 test('a permission box never shows a call that was answered, although a later row repeats it', () => {
@@ -479,4 +483,143 @@ test('a finished run keeps its whole branch on the line, stacked as it was, thou
   git(repo, 'update-ref', 'refs/remotes/origin/upper', 'upper')
   git(repo, 'branch', '-qD', 'upper')
   assert.deepEqual(only({ want: ['files'] }).files.list, ['own.txt'])
+})
+
+test('a command Claude Code runs itself moves neither what a session does nor since when', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, {
+    rows: [said(repo, 'tidy the changelog', 90), call(repo, 't1', 'Read', {}, 80)],
+    record: { statusUpdatedAt: NOW - MIN },
+  })
+  append(transcriptFile('s1'), [
+    local(repo, '<local-command-caveat>Run in Claude Code, not sent to you.</local-command-caveat>', 1, { isMeta: true }),
+    local(repo, '<command-name>/reload-plugins</command-name>\n<command-args></command-args>', 1),
+    local(repo, [{ type: 'text', text: '<local-command-stdout>Reloaded</local-command-stdout>' }], 1),
+  ])
+  const line = only()
+  assert.deepEqual([line.state, line.since, lately(line, NOW)], ['idle', NOW - 80 * MIN, false])
+  append(transcriptFile('s1'), [call(repo, 't2', 'Read', {}, 1)])
+  assert.equal(only().since, NOW - MIN, 'a command that starts a turn is seen by the turn')
+})
+
+test('a position saved before a local command was told apart is read anew', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, { rows: [said(repo, 'tidy the changelog', 80), local(repo, '<command-name>/reload-plugins</command-name>', 1)] })
+  const file = transcriptFile('s1')
+  write(`${process.env.LCW_HOME}/lines/pos/s1.json`, { read: { [file]: fs.statSync(file).size }, edits: {}, rowAt: NOW - MIN })
+  assert.equal(only().since, NOW - 80 * MIN)
+})
+
+/** An idle session that holds nothing, its last turn 40 minutes ago, with all a whole look asks for. */
+function closableSession({ edits = [], ...options } = {}) {
+  const root = machine()
+  const repo = makeRepo()
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  session('s1', tree, { rows: [said(tree, 'tidy the changelog', 40)], ...options })
+  return { root, repo, tree }
+}
+const whole = () => only({ want: ['files', 'agents', 'shells'] })
+
+test('a session idle for half an hour that holds nothing can be closed, and a quick look does not say', () => {
+  closableSession()
+  assert.equal(whole().close, true)
+  assert.equal(only().close, null)
+  assert.equal(only({ want: ['files', 'agents'] }).close, null)
+})
+
+test('each thing a session holds keeps it from being closed', () => {
+  const holds = {
+    'idle for less than half an hour': ({ tree }) => append(transcriptFile('s1'), [said(tree, 'one more thing', 29)]),
+    'a changed file': ({ tree }) => fs.writeFileSync(`${tree}/new.txt`, 'x\n'),
+    'a wait it wrote': () => writeOwn('s1', { waits: 'the build', at: NOW - 40 * MIN }),
+    'a question for the person': () => writeOwn('s1', { forPerson: true, at: NOW - MIN }),
+    'an agent at work': () => {
+      const agents = transcriptFile('s1').replace('.jsonl', '/subagents')
+      write(`${agents}/agent-a.meta.json`, {})
+      write(`${agents}/agent-a.jsonl`, '')
+    },
+    'a run that is not finished': ({ root, repo }) => {
+      const runDir = `${root}/lcw/repos/r/runs/one`
+      write(`${runDir}/state.json`, { driver: 's1', repoRoot: repo, stage: 'Build', status: 'paused', tasks: [], asks: [] })
+      write(`${process.env.LCW_HOME}/sessions/s1.json`, { ...JSON.parse(fs.readFileSync(`${process.env.LCW_HOME}/sessions/s1.json`, 'utf8')), runDir })
+    },
+  }
+  for (const [name, hold] of Object.entries(holds)) {
+    const made = closableSession()
+    hold(made)
+    assert.equal(whole().close, false, name)
+  }
+  closableSession({ status: 'shell' })
+  assert.deepEqual([whole().close, whole().shells], [false, 1], 'a command still running')
+})
+
+test('where a part of what a session holds cannot be read, whether it can be closed is not told', () => {
+  const unread = {
+    'its files': ({ repo }) => fs.writeFileSync(`${repo}/.git/worktrees/w/index`, 'broken'),
+    'what it wrote': () => write(`${process.env.LCW_HOME}/lines/own/s1.json`, '{'),
+    'its run': ({ root }) => {
+      const runDir = `${root}/lcw/repos/r/runs/one`
+      write(`${runDir}/state.json`, '{')
+      write(`${process.env.LCW_HOME}/sessions/s1.json`, { ...JSON.parse(fs.readFileSync(`${process.env.LCW_HOME}/sessions/s1.json`, 'utf8')), runDir })
+    },
+    'its transcript': () => fs.rmSync(transcriptFile('s1')),
+  }
+  for (const [name, spoil] of Object.entries(unread)) {
+    const made = closableSession()
+    spoil(made)
+    assert.equal(whole().close, null, name)
+  }
+  closableSession({ status: null })
+  assert.equal(whole().close, null, 'what runs in it')
+})
+
+test('a pull request is given while files are not on main and main holds no merge of it', () => {
+  machine()
+  const repo = makeRepo()
+  git(repo, 'remote', 'add', 'origin', 'https://example.test/owner/thing.git')
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  const link = (prNumber, prRepository = 'owner/thing') => ({ type: 'pr-link', prNumber, prRepository, timestamp: at(3) })
+  session('s1', tree, { rows: [link(61), link(62)] })
+  const pr = () => only({ want: ['files'] }).pr
+  assert.equal(pr(), null, 'nothing is left to merge')
+  fs.writeFileSync(`${tree}/new.txt`, 'x\n')
+  assert.equal(pr(), 62)
+  assert.equal(only().pr, null, 'no files were asked for')
+
+  git(repo, 'commit', '-q', '--allow-empty', '-m', 'docs: say more', '-m', 'as in (#62), see Merge pull request #620 ')
+  assert.equal(pr(), 62, 'a mention is no merge')
+  git(repo, 'commit', '-q', '--allow-empty', '-m', 'feat: a thing (#62)')
+  assert.equal(pr(), null, 'squashed')
+  git(repo, 'reset', '-q', '--hard', 'HEAD~1')
+  git(repo, 'commit', '-q', '--allow-empty', '-m', 'Merge pull request #62 from owner/side')
+  assert.equal(pr(), null, 'merged')
+
+  append(transcriptFile('s1'), [link(7, 'someone/else')])
+  assert.equal(pr(), null, 'of another repository')
+})
+
+test('a pasted image, a path or a link alone does not replace what a session is on', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, {
+    rows: ['fix the flaky login test', '[Image #1]', '[Image #1] [Image #2]', '/tmp/shots/one.png', 'https://example.test/a/b', '~/notes/plan.md [Image #3]']
+      .map((text) => said(repo, text)),
+  })
+  assert.equal(only().words, 'fix the flaky login test')
+  append(transcriptFile('s1'), [said(repo, 'now the second parser [Image #4]', 1)])
+  assert.equal(only().words, 'now the second parser [Image #4]')
+})
+
+test('a quick look keeps what only a whole one tells, and whether it can be closed only while no turn came between', () => {
+  const line = (more) => ({ id: 's1', state: 'idle', since: 5, files: null, agents: null, shells: null, pr: null, close: null, ...more })
+  const last = { lines: [line({ files: { list: ['a'], more: 0 }, agents: 0, shells: 0, pr: 62, close: false })], goals: [] }
+  const after = (more) => sessionsLook(JSON.stringify({ lines: [line(more)], goals: [] }), last, false).lines[0]
+  assert.deepEqual([after({}).close, after({}).pr, after({}).files.list], [false, 62, ['a']])
+  assert.equal(after({ since: 9 }).close, null)
+  assert.equal(after({ state: 'work' }).close, null)
+  assert.equal(sessionsLook(JSON.stringify({ lines: [line({})], goals: [] }), null, false).lines[0].close, null)
 })

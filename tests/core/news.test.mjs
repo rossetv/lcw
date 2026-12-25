@@ -47,9 +47,9 @@ function open(m, id, cwd, { words = 'tidy the changelog', ago = 2, rows = [] } =
 }
 
 /** A file the session changed with its edit tool, in its transcript and on disk. */
-function changed(m, id, cwd, file) {
+function changed(m, id, cwd, file, at = Date.now()) {
   fs.writeFileSync(`${cwd}/${file}`, `by ${id}\n`)
-  const row = { type: 'assistant', timestamp: new Date().toISOString(), cwd, message: { content: [{ type: 'tool_use', id: file, name: 'Edit', input: { file_path: `${cwd}/${file}` } }] } }
+  const row = { type: 'assistant', timestamp: new Date(at).toISOString(), cwd, message: { content: [{ type: 'tool_use', id: file, name: 'Edit', input: { file_path: `${cwd}/${file}` } }] } }
   fs.appendFileSync(`${m.env.CLAUDE_CONFIG_DIR}/projects/p/${id}.jsonl`, `${JSON.stringify(row)}\n`)
 }
 
@@ -98,7 +98,7 @@ test('the first message brings the others\' lines and the rules once, with their
 
   const said = await prompt(m, 'mine', repo)
   assert.match(said, /colleagues to know of, not a reason to join up or to wait/)
-  assert.match(said, /name-other: its task, in the person's words there: "fix the flaky login test"; waits on the person for leave to use Bash/)
+  assert.match(said, /name-other: waiting on the person for 2 min; the person last wrote there: "fix the flaky login test"; asks for leave to use Bash\n/)
   assert.match(said, RULES)
   for (const command of ['lcw line --files a,b', 'lcw line --waits', 'lcw line --landing', 'lcw sessions']) assert.ok(said.includes(`\`${command}`), command)
   assert.match(said, /lcw line --waits[^\n]*`--person` if for the person/)
@@ -377,7 +377,7 @@ test('a lock left behind costs a moment and loses no news, and nothing to tell t
   assert.equal(await prompt(m, 'mine', repo), '')
   assert.ok(Date.now() - at < 8000, `${Date.now() - at} ms`)
   fs.rmdirSync(lock)
-  assert.match(await prompt(m, 'mine', repo), /name-other: its task/)
+  assert.match(await prompt(m, 'mine', repo), /name-other/)
 
   const stale = new Date(Date.now() - MIN)
   fs.mkdirSync(lock)
@@ -482,7 +482,7 @@ test('a member that has ended is neither named as on the goal nor as speaking, a
   dead.kill()
   await new Promise((done) => dead.on('exit', done))
   const said = await prompt(m, 'b', repo)
-  assert.match(said, /Goal "one goal": name-b on it; nobody speaks to the person now, and any member may \(`lcw goal speak`\)\./)
+  assert.match(said, /Team "one goal": name-b \(you\); nobody speaks to the person now, and any member may \(`lcw goal speak`\)\./)
   assert.doesNotMatch(said, /name-a/)
 })
 
@@ -520,9 +520,10 @@ test('a landing whose words the others\' lines do not hold is told in its own li
   const m = machine()
   const repo = makeRepo()
   for (const id of ['o1', 'o2', 'o3', 'o4', 'o5', 'mine']) open(m, id, repo)
-  changed(m, 'o3', repo, 'a.txt') // a landing shows only with something left to land
-  // a line so full that its last words are cut off
-  writeOwn('o3', { on: 'x'.repeat(80), waits: 'y'.repeat(60), files: ['z'.repeat(60)], landing: true })
+  changed(m, 'o3', repo, 'a.txt', Date.now() - MIN) // a landing shows only with something left to land
+  // four others more lately active leave it no row
+  for (const id of ['o1', 'o2', 'o4', 'o5']) changed(m, id, repo, `${id}.txt`)
+  writeOwn('o3', { landing: true })
   const said = await prompt(m, 'mine', repo)
   assert.match(said, /name-o3 is about to land on main\./)
 })
@@ -567,13 +568,19 @@ test('past four others, those with changed or planned files and then the lately 
   const m = machine()
   const repo = makeRepo()
   for (const [id, ago] of [['edits', 25], ['plans', 25], ['fresh', 1], ['recent', 3], ['older', 10], ['oldest', 15]]) open(m, id, repo, { ago, words: `${id} ${'w'.repeat(200)}` })
+  // an agent at work keeps those with no file from counting as idle
+  for (const id of ['fresh', 'recent', 'older', 'oldest']) {
+    const agent = `${m.env.CLAUDE_CONFIG_DIR}/projects/p/${id}/subagents/agent-a`
+    write(`${agent}.meta.json`, {})
+    write(`${agent}.jsonl`, '')
+  }
   open(m, 'mine', repo)
   changed(m, 'edits', repo, 'a.txt')
   writeOwn('plans', { files: ['b.txt'] })
   const said = await prompt(m, 'mine', repo)
   assert.ok(said.length <= 1500, `${said.length}`)
   assert.deepEqual([...said.matchAll(/^- name-(\w+):/gm)].map((x) => x[1]).sort(), ['edits', 'fresh', 'plans', 'recent'])
-  assert.match(said, /2 more: name-older, name-oldest \(`lcw sessions`/)
+  assert.match(said, /2 more: name-older and name-oldest \(`lcw sessions`/)
 })
 
 test('the first of two sessions reads the rules only with something to tell, and with it', async () => {
@@ -658,4 +665,75 @@ test('a named file that was since edited and landed, by the session or its agent
   }
   fs.writeFileSync(`${tree}/kept.txt`, 'mine\n')
   assert.match(await step(m, 'second', tree, 'kept.txt'), /name-first has changed kept\.txt too/)
+})
+
+test('a team of six with long lines is stated once, in whole rows, within the room', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const others = ['ada', 'ben', 'cara', 'dev', 'eli']
+  for (const id of [...others, 'mine']) open(m, id, repo)
+  const who = shared(...others, 'mine')
+  for (const id of others) joinGoal(openGoal('one goal', who('ada'), { live: () => true }).slug, who(id), { live: () => true })
+  speak('one-goal', who('ada'))
+  const on = `${'rewrite the parser '.repeat(5)}end`
+  for (const id of others) writeOwn(id, { on, files: ['a-rather-long-folder-name/and-a-long-file-name.mjs', 'b'.repeat(60)], waits: 'word '.repeat(40), at: Date.now() - 4 * MIN })
+
+  const said = await prompt(m, 'mine', repo, 'go on')
+  assert.ok(said.length <= 1500, `${said.length}`)
+  assert.match(said, /^Team "one goal": [^\n]*name-ada[^\n]*; name-ada speaks to the person\.\nOther sessions/)
+  assert.doesNotMatch(said, /To join/)
+  assert.equal(said.match(/Team "/g).length, 1)
+  const rows = said.split('\n').filter((row) => row.startsWith('- name-'))
+  assert.ok(rows.length >= 1 && rows.length < others.length, `${rows.length}`)
+  for (const row of rows) {
+    assert.ok(row.includes(`"${on}" (said 4 min ago)`) && row.includes('about to change: 2 files'), row)
+    assert.match(row, /waits for: (word )*word…$/)
+  }
+  assert.match(said, new RegExp(`\\n${others.length - rows.length} more: name-`))
+})
+
+test('the others are told what a session says it is on, else the person\'s first sentence unless it has stopped', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'silent', repo, { words: 'fix the login test', rows: [] })
+  open(m, 'busy', repo, { words: `Sort the imports. ${'And then more. '.repeat(20)}` })
+  writeOwn('busy', { files: ['b.txt'] })
+  open(m, 'stopped', repo, { words: 'write the guide' })
+  writeOwn('stopped', { files: ['c.txt'] })
+  const agent = `${m.env.CLAUDE_CONFIG_DIR}/projects/p/busy/subagents/agent-a`
+  write(`${agent}.meta.json`, {})
+  write(`${agent}.jsonl`, '')
+  const goal = openGoal('their goal', shared('silent')('silent'), { live: () => true })
+  open(m, 'mine', repo)
+
+  const said = await prompt(m, 'mine', repo)
+  assert.match(said, /name-busy: working for 2 min; the person last wrote there: "Sort the imports\."; /)
+  assert.match(said, /name-stopped: idle for 2 min; has not said what it was on; /)
+  assert.match(said, /\nIdle, holding nothing: name-silent\./)
+  assert.doesNotMatch(said, /write the guide|fix the login test/)
+  assert.match(said, new RegExp(`Team "their goal": name-silent; [^\\n]*lcw goal join ${goal.slug}`))
+})
+
+test('a session is asked to say what it is on when the person\'s message names work, at most once an hour', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  const asked = /lcw line "<what you are on[^\n]*what was finished/
+  for (const text of [
+    'yes please',
+    '[Image #1]',
+    'Another Claude session sent a message:\n<cross-session-message from="x">fix the parser</cross-session-message>\nThis came from another session.',
+    'The lcw plugin sent a message:\nCarry on with the run.',
+    '<task-notification><status>completed</status></task-notification>',
+  ]) assert.equal(await prompt(m, 'mine', repo, text), '', text)
+
+  assert.match(await prompt(m, 'mine', repo, 'fix the parser'), asked)
+  assert.equal(await prompt(m, 'mine', repo, 'and the lexer too'), '')
+
+  const forget = () => fs.rmSync(newsFile(m.home, 'mine'), { force: true })
+  forget()
+  writeOwn('mine', { on: 'the parser', at: Date.now() - 5 * MIN })
+  assert.equal(await prompt(m, 'mine', repo, 'fix the parser'), '', 'written lately')
+  writeOwn('mine', { on: 'the parser', files: ['a.txt'], onAt: Date.now() - 180 * MIN, at: Date.now() })
+  assert.match(await prompt(m, 'mine', repo, 'fix the parser'), /you are on "the parser", written 3h ago/)
 })

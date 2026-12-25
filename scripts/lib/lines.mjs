@@ -33,11 +33,23 @@ const ownFile = (id) => `${home()}/lines/own/${idName(id)}.json`
 const posFile = (id) => `${home()}/lines/pos/${idName(id)}.json`
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
-/** What a session says of itself: { on, files, filesAt, waits, forPerson, landing, landingAt, at }. Nothing to say removes it. */
+/** What a session says of itself: { on, onAt, files, filesAt, waits, forPerson, landing, landingAt, at }. Nothing to say removes it. */
 export function writeOwn(id, own) {
   if (!own) return removeFile(ownFile(id))
-  const { on = '', files = [], waits = '', forPerson = false, landing = false, at = Date.now(), filesAt = at, landingAt = at } = own
-  writeJson(ownFile(id), { on, files, filesAt, waits, forPerson, landing, landingAt: landing ? landingAt : undefined, at })
+  const { on = '', files = [], waits = '', forPerson = false, landing = false, at = Date.now(), onAt = at, filesAt = at, landingAt = at } = own
+  writeJson(ownFile(id), { on, onAt, files, filesAt, waits, forPerson, landing, landingAt: landing ? landingAt : undefined, at })
+}
+
+/** The newest of what was written under any of these ids of one session. */
+export const ownOf = (ids) => ids.map((id) => readJson(ownFile(id))).filter(Boolean).sort((a, b) => b.at - a.at)[0]
+
+// a path or a link standing alone, as a dragged file or a pasted address arrives
+const POINTS = /^['"]?(?:[a-z]+:\/\/\S+|(?:~|\.{1,2})?\/\S+|[\w.-]+(?:\/[\w.-]+)+\/?)['"]?$/i
+
+/** Whether a message names something: images, paths and links with no words beside them do not. */
+export function saysSomething(text) {
+  const rest = String(text).replace(/\[Image #\d+\]/g, ' ').replace(/\\ /g, '_').trim()
+  return !rest.split(/\s+/).every((word) => POINTS.test(word)) && !saysNothing(rest)
 }
 
 const oneLine = (text, most = WORDS_MOST) => {
@@ -84,15 +96,31 @@ function transcriptOf(current, ids) {
   return (current && newest([current])) || newest(ids) || null
 }
 
+// a command Claude Code runs itself writes user rows that no turn follows
+const LOCAL = /<(?:command-(?:name|message)|local-command-|bash-)/
+
+function localRow(line) {
+  if (!line.includes('"isMeta":true') && !LOCAL.test(line)) return false
+  const row = parsed(line)
+  if (row?.type !== 'user') return false
+  const content = row.message?.content
+  const text = String((Array.isArray(content) ? content.find((b) => b?.type === 'text')?.text : content) ?? '')
+  return row.isMeta === true || text.trimStart().search(LOCAL) === 0
+}
+
 /** Takes one line of a transcript into what is kept of a session; `main` is its own conversation, not an agent's. */
 function keep(kept, line, main, last) {
   if (main) {
     if (line.includes('"cwd":"')) last.cwd = line
-    if (line.includes('"type":"assistant"') || line.includes('"type":"user"')) last.row = line
+    if ((line.includes('"type":"assistant"') || line.includes('"type":"user"')) && !localRow(line)) last.row = line
+    if (line.includes('"type":"pr-link"')) {
+      const row = parsed(line)
+      if (row?.type === 'pr-link' && Number.isInteger(row.prNumber)) kept.pr = { number: row.prNumber, repository: String(row.prRepository) }
+    }
     for (const said of saidOn(line)) {
       kept.personAt = Math.max(kept.personAt ?? 0, said.at)
       // an answer or a press says what was chosen, not what the session is on
-      if (!said.question && !said.pressed && !saysNothing(said.text)) kept.words = oneLine(said.text)
+      if (!said.question && !said.pressed && saysSomething(said.text)) kept.words = oneLine(said.text)
     }
   }
   if (!line.includes('_path"') && !line.includes('"bashEditDiff"')) return
@@ -131,7 +159,7 @@ function readNew(kept, file, main, deadline) {
   const cwd = parsed(last.cwd ?? '')?.cwd
   if (cwd) kept.cwd = cwd
   const rowAt = Date.parse(parsed(last.row ?? '')?.timestamp)
-  if (rowAt) kept.rowAt = rowAt
+  if (rowAt) kept.turnAt = rowAt
 }
 
 const agentDir = (transcript) => transcript.replace(/\.jsonl$/, '/subagents')
@@ -272,6 +300,22 @@ function unlanded(repo, files) {
     })
   }
   return files.filter((f) => !landed.has(f))
+}
+
+/** The number of the session's last pull request while the main branch holds no merge of it; null where that cannot be told. */
+function unmergedPr(repo, pr) {
+  if (!repo || !pr) return null
+  // one of another repository says nothing of the files here
+  const slug = pr.repository.toLowerCase()
+  const urls = [...(readText(`${repo}/.git/config`) ?? '').matchAll(/^\s*url\s*=\s*(\S+)/gm)].map((m) => m[1].toLowerCase().replace(/(\.git)?\/?$/, ''))
+  if (!urls.some((url) => url.endsWith(`/${slug}`) || url.endsWith(`:${slug}`))) return null
+  const refs = mainRefs(repo)
+  const tip = refs.find((r) => r.startsWith('refs/remotes/')) ?? refs[0]
+  if (!tip) return null
+  const merged = [`^Merge pull request #${pr.number} `, `\\(#${pr.number}\\)$`]
+  const subjects = git(repo, ['log', tip, '-E', ...merged.map((m) => `--grep=${m}`), '--format=%s']).split('\n')
+  // --grep looks at the whole message
+  return subjects.some((subject) => merged.some((m) => new RegExp(m).test(subject))) ? null : pr.number
 }
 
 /** The files of the commits `tip` has that the main branch lacks; after a `base`, only what is not a merge's or below it. */
@@ -466,17 +510,19 @@ function session(pid, { ids, runDirs }, record) {
   const current = typeof record?.sessionId === 'string' && /^[\w-]+$/.test(record.sessionId) ? record.sessionId : null
   const id = current ?? ids[0]
   const name = typeof record?.name === 'string' ? record.name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
-  return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { read: {}, edits: {} } }
+  return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { v: 2, read: {}, edits: {} } }
 }
 
 /** Fills in what the session's records, run and transcript say. */
 function look(s, deadline, full) {
   const saved = readJson(posFile(s.id))
   // a read cut short by the budget is done again by a caller that has all the time it needs
-  if (saved?.read && saved.edits && !(saved.partial && full)) s.kept = saved
+  // one saved in an older form is read anew: it took a local command for a turn
+  if (saved?.v === 2 && saved.rowAt === undefined && !(saved.partial && full)) s.kept = saved
   else if (saved?.branches) s.kept.branches = saved.branches
   s.saved = saved ? JSON.stringify(saved) : ''
   s.transcript = transcriptOf(s.current, s.ids)
+  if (s.transcript) fs.accessSync(s.transcript, fs.constants.R_OK)
   if (s.transcript) readNew(s.kept, s.transcript, true, deadline)
   s.run = [...s.runDirs].map((dir) => open(dir)).find((r) => r && s.ids.includes(r.state.driver)) ?? null
   // the shell may be anywhere: it says which checkout, never which repository, unless the session started in none
@@ -516,10 +562,25 @@ function stillPlanned(s, files, since, deadline) {
   }))
 }
 
+/** Whether every record that could say a session holds something can be read. */
+function readable(s) {
+  if (s.unread || !s.record?.status || !s.transcript || s.kept.partial) return false
+  if (s.ids.some((id) => fs.existsSync(ownFile(id)) && !readJson(ownFile(id)))) return false
+  return [...s.runDirs].every((dir) => { const { state } = runPaths(dir); return !fs.existsSync(state) || !!readJson(state) })
+}
+
+/** true when closing the session loses nothing, false when it holds something, null where that cannot be told. */
+function closable(s, line, now) {
+  if (!line.files || line.agents === null || line.shells === null || !readable(s)) return null
+  return line.state === 'idle' && now - line.since >= LATELY_MS && !line.agents && !line.shells && !line.asks
+    && !line.own?.forPerson && !line.own?.waits && !line.files.list.length && !s.run
+}
+
 function lineOf(s, { now, want, deadline, shared, shells }) {
   const line = {
     id: s.id, name: s.name, repo: s.repo ?? null, checkout: s.checkout ?? null, project: s.repo || s.cwd ? projectName(s.repo ?? s.cwd) : null,
-    state: 'quiet', since: null, at: 0, words: s.kept.words ?? null, asks: null, own: null, files: null, agents: null, shells: null, run: null, landing: false,
+    state: 'idle', since: null, at: 0, words: s.kept.words ?? null, asks: null, own: null, files: null, agents: null, shells: null, run: null, landing: false,
+    pr: null, close: null,
   }
   const record = s.record ?? {}
   const startedAt = Number(record.startedAt) || 0
@@ -531,7 +592,8 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
     line.run = { stage: s.run.state.stage, progress: tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length}` : null }
   })
   part(() => { if (want.includes('agents')) line.agents = s.transcript ? agentsAtWork(s.transcript, startedAt).length : 0 })
-  if (shells) line.shells = shells.get(s.pid) ?? 0
+  // 'shell' is Claude Code's word for a command left running in the background
+  if (shells) line.shells = Math.max(shells.get(s.pid) ?? 0, record.status === 'shell' ? 1 : 0)
   part(() => {
     if (!want.includes('files')) return
     readAgents(s, deadline)
@@ -540,6 +602,7 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
     // the uncut list, for comparing; not part of what is shown or handed on
     Object.defineProperty(line, 'changed', { value: left })
   })
+  part(() => { if (line.files?.list.length) line.pr = unmergedPr(s.repo, s.kept.pr) })
   part(() => {
     const [id, own] = s.ids.map((id) => [id, readJson(ownFile(id))]).filter(([, o]) => o).sort((a, b) => b[1].at - a[1].at)[0] ?? []
     if (!own) return
@@ -548,6 +611,7 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
     if (nothingLeft && own.landing && !s.kept.partial) writeOwn(id, { ...own, landing: false })
     line.own = {
       ...own,
+      onAt: own.onAt ?? own.at,
       files: stillPlanned(s, own.files ?? [], own.filesAt ?? own.at, deadline),
       forPerson: !!own.forPerson && !(s.kept.personAt > own.at),
       landing: !!own.landing && now - own.at < LANDING_MS && !nothingLeft,
@@ -559,10 +623,10 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
   let box = null
   if (record.status === 'waiting' || activity?.state === 'needs') part(() => { box = boxAsks(record.waitingFor, s.transcript, startedAt) })
   const boxed = menuOpen(record) ? ASKING_TOOLS.includes(box?.tool) : record.status === 'waiting' || activity?.state === 'needs'
-  // 'shell' is only a command left running in the background, a dev server say, which may run for days
+  // a background command, a dev server say, may run for days and is no turn
   const busy = record.status ? !['idle', 'waiting', 'shell'].includes(record.status) : activity?.state === 'working'
   const changed = Number(record.statusUpdatedAt) || activity?.at || 0
-  line.at = busy ? now : Math.max(s.kept.rowAt ?? 0, boxed ? changed : 0) || activity?.at || startedAt
+  line.at = busy ? now : Math.max(s.kept.turnAt ?? 0, boxed ? changed : 0) || activity?.at || startedAt
   let ask
   part(() => { ask = holdsWork(s.run) })
   if (boxed) line.asks = box
@@ -573,9 +637,11 @@ function lineOf(s, { now, want, deadline, shared, shells }) {
     line.state = 'waits'
     line.since = (boxed && changed) || (ask && Number(ask.at)) || line.own?.at || line.at
   } else {
-    line.state = busy || lately(line, now) ? 'work' : 'quiet'
-    line.since = line.state === 'work' ? changed || line.at : line.at
+    line.state = busy || line.agents > 0 ? 'work' : 'idle'
+    // Claude Code's record also moves on a reload, so it does not say when an idle session stopped
+    line.since = busy ? changed || line.at : line.at
   }
+  part(() => { line.close = closable(s, line, now) })
   return Object.defineProperty(line, SOURCE, { value: { s, now, want, deadline, shared, shells } })
 }
 
@@ -593,8 +659,8 @@ function forget(sessions, listed, now) {
 }
 
 /**
- * A line for each open interactive session: { id, name, repo, checkout, project, state: 'waits'|'work'|'quiet', since,
- * at, words, asks, own, files, agents, shells, run, landing }. repo keeps those of that repository. want names the dear
+ * A line for each open interactive session: { id, name, repo, checkout, project, state: 'waits'|'work'|'idle', since,
+ * at, words, asks, own, files, agents, shells, run, landing, pr, close }. repo keeps those of that repository. want names the dear
  * parts to work out ('files', 'agents', 'shells'), each null unless named. budget (ms) is what reading transcripts
  * may take before only their ends are read, `until` the time past which nothing more is asked of another program.
  */
@@ -608,7 +674,7 @@ export function openLines({ now = Date.now(), repo, want = [], budget, until } =
     // `claude -p` calls itself interactive; its entry point tells it apart
     if ((record?.kind && record.kind !== 'interactive') || String(record?.entrypoint).startsWith('sdk-')) continue
     const s = session(pid, entry, record)
-    try { look(s, deadline, budget === undefined) } catch {}
+    try { look(s, deadline, budget === undefined) } catch { s.unread = true }
     listed.push(s)
   }
   forget(sessions, listed, now)

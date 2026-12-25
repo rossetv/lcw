@@ -72,8 +72,9 @@ test('the lines of all sessions hide a box\'s text and another repository\'s pat
   const text = await ok(mine, 'sessions')
   assert.match(text, /^Waits on the person\n/)
   assert.match(text, /name-mine \(this session\)/)
-  assert.match(text, /"fix the login test"[\s\S]*changed, not on main: login\.txt/)
-  assert.match(text, /own words \([^)]*\): on: the far one; about to change: 1 file\n {4}asks leave to use Bash\n {4}changed, not on main: 2 files/)
+  assert.match(text, /name-near[^\n]*idle for[^\n]*\n {4}has not said what it was on\n {4}changed, not on main: login\.txt/)
+  assert.doesNotMatch(text, /"fix the login test"/)
+  assert.match(text, /own words: on: the far one; about to change: 1 file\n {4}asks leave to use Bash\n {4}changed, not on main: 2 files/)
   assert.match(text, /asks the person something/)
   const data = await ok(mine, 'sessions', '--json')
   for (const out of [text, data]) assert.doesNotMatch(out, /token-123|private thing|hidden-/)
@@ -100,7 +101,7 @@ test('the list for the person has the box\'s text, and quick reads no files, age
   assert.deepEqual(perm.files.list, ['x.txt'])
   assert.deepEqual([perm.agents, perm.shells, typeof perm.since], [0, 0, 'number'])
   const [goal] = full.goals
-  assert.deepEqual([goal.title, goal.members, goal.speaker], ['Big Move', ['name-mine'], 'name-mine'])
+  assert.deepEqual([goal.title, goal.members, goal.speaker], ['Big Move', [{ id: 'mine', name: 'name-mine' }], 'name-mine'])
   assert.deepEqual(goal.announcements.map((a) => a.text), ['third', 'second'])
   assert.equal(typeof goal.announcements[0].at, 'number')
 
@@ -118,7 +119,7 @@ test('a session writes its own words, changes only what it gives, and clears the
 
   await ok(mine, 'line', 'the', 'parser', '--files', 'a.mjs, b.mjs')
   const waiting = await ok(mine, 'line', '--waits', 'a yes on the name', '--person')
-  assert.match(waiting, /waits on the person, since/)
+  assert.match(waiting, /waiting on the person for/)
   assert.match(waiting, /on: the parser; about to change: a\.mjs, b\.mjs; waits on the person for: a yes on the name/)
   const other = await ok(mine, 'line', '--waits', 'the build')
   assert.doesNotMatch(other, /on the person/)
@@ -347,4 +348,25 @@ test('an announcement that leaves more than 15 holding says to strike those that
   for (let i = 1; i < 15; i++) await ok(a, 'goal', 'announce', `fact ${i}`)
   assert.doesNotMatch(await ok(a, 'goal', 'announce', 'fact 15'), /lcw goal strike/)
   assert.match(await ok(a, 'goal', 'announce', 'fact 16'), /16 announcements hold[^\n]*lcw goal strike <n>/)
+})
+
+test('when a session said what it is on stays through a change of its files, and a long one is saved and answered', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  const mine = as(m, 'mine', repo)
+  const own = async () => JSON.parse(await ok(mine, 'sessions', '--pane')).lines[0].own
+
+  assert.doesNotMatch(await ok(mine, 'line', 'the parser'), /see it cut/)
+  const { onAt } = await own()
+  await new Promise((done) => setTimeout(done, 5))
+  await ok(mine, 'line', '--files', 'a.mjs')
+  assert.deepEqual([(await own()).onAt, (await own()).on], [onAt, 'the parser'])
+  assert.ok((await own()).at > onAt)
+
+  const long = 'rewrite the parser '.repeat(6).trim()
+  assert.match(await ok(mine, 'line', long), /see it cut at 100/)
+  const now = await own()
+  assert.deepEqual([now.on, now.files], [long, ['a.mjs']])
+  assert.ok(now.onAt > onAt)
 })
