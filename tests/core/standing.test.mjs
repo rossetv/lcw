@@ -25,7 +25,7 @@ const notes = () => {
   return repo
 }
 
-const found = { product: ['PRODUCT.md', 'chat/PRODUCT.md'], design: ['DESIGN.md', 'my site/DESIGN.md'] }
+const found = { product: ['PRODUCT.md', 'chat/PRODUCT.md'], design: ['DESIGN.md', 'my site/DESIGN.md'], unlisted: ['DESIGN.md'] }
 
 test('the files of a checkout are found at any depth, committed or not, the root ones also when git ignores them', () => {
   assert.deepEqual(standingFiles([notes()]), found)
@@ -48,6 +48,10 @@ test('a list too long to name becomes a command that prints, from any folder, th
   const files = printed.trim().split('\n').map((file) => path.posix.join('chat', file)).sort()
   // the index still holds the deleted old/PRODUCT.md, and MYPRODUCT.md is another file
   assert.deepEqual(files, ['PRODUCT.md', 'chat/PRODUCT.md', 'my site/DESIGN.md', 'old/PRODUCT.md'])
+})
+
+test('a root file git ignores is named beside the command, which cannot print it', () => {
+  assert.match(listed(standingFiles([notes()]), 20), /`\), and DESIGN\.md at the root$/)
 })
 
 const shortLine = (product, design) => sessionLine({ product, design }, (long, short) => short)
@@ -83,7 +87,7 @@ test('in a home folder that is a git repository, only what it tracks is looked f
   write(home, 'DESIGN.md')
   const HOME = process.env.HOME
   process.env.HOME = home
-  try { assert.deepEqual(standingFiles([home]), { product: ['dotfiles/PRODUCT.md'], design: ['DESIGN.md'] }) } finally { process.env.HOME = HOME }
+  try { assert.deepEqual(standingFiles([home]), { product: ['dotfiles/PRODUCT.md'], design: ['DESIGN.md'], unlisted: ['DESIGN.md'] }) } finally { process.env.HOME = HOME }
 })
 
 test('a folder with no git is told of its own two files and of none below it', () => {

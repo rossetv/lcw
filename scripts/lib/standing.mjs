@@ -40,28 +40,34 @@ function ownNames(dir) {
   } catch { return [] }
 }
 
-/** { product, design }: paths from each checkout's root, joined over dirs, those nearest the root first. */
+/**
+ * { product, design }: paths from each checkout's root, joined over dirs, those nearest the root first.
+ * unlisted, where there are any: the root files git leaves out of a list it gives, so no command would print them.
+ */
 export function standingFiles(dirs) {
   const found = new Set()
+  const unlisted = new Set()
   for (const root of new Set(dirs.map((dir) => checkoutRoot(dir) ?? path.resolve(dir)))) {
     // the root's own two are looked at whatever git says: one it ignores, or no git at all, still counts
     const inGit = fs.existsSync(`${root}/.git`) ? listedByGit(root) : []
-    for (const file of [...ownNames(root), ...inGit]) if (fs.existsSync(`${root}/${file}`)) found.add(file)
+    const own = ownNames(root)
+    for (const file of [...own, ...inGit]) if (fs.existsSync(`${root}/${file}`)) found.add(file)
+    if (inGit.length) for (const name of own) if (!inGit.includes(name) && found.has(name)) unlisted.add(name)
   }
   const depth = (file) => file.split('/').length
   const all = [...found].sort((a, b) => depth(a) - depth(b) || (a < b ? -1 : 1))
   const [product, design] = NAMES.map((name) => all.filter((file) => path.posix.basename(file) === name))
-  return { product, design }
+  return { product, design, ...(unlisted.size && { unlisted: [...unlisted] }) }
 }
 
 /** The files named in a phrase, or, past `most` characters, the command that lists them. */
-export function listed({ product, design }, most = 160) {
+export function listed({ product, design, unlisted }, most = 160) {
   // a path is outside text: nothing in it may start a line or close the quoting around it
   const names = [...product, ...design].map((file) => file.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}`]/gu, '?'))
   const said = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
   if (said.length <= most) return said
   const kinds = NAMES.filter((_, i) => [product, design][i].length)
-  return `${kinds.join(' and ')} files (\`git ls-files -co --exclude-standard ${kinds.map((n) => `':(top,glob)**/${n}'`).join(' ')}\`)`
+  return `${kinds.join(' and ')} files (\`git ls-files -co --exclude-standard ${kinds.map((n) => `':(top,glob)**/${n}'`).join(' ')}\`)${unlisted ? `, and ${unlisted.join(' and ')} at the root` : ''}`
 }
 
 const BOTH = 'Where the two disagree, PRODUCT.md wins.'
