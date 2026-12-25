@@ -426,7 +426,7 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   if (!own?.forPerson) delete was.wait
   else if (was.wait?.text !== waitsFor) was.wait = { text: waitsFor, since: own.at }
   const saysSo = !!was.wait && (was.personAt ?? 0) <= was.wait.since
-  if (saysSo && s.status !== 'waiting' && now - was.wait.since >= ASKED_MS) calls.push({ key: `ask:${s.id}:${was.wait.since}`, waits: true, phone: 'Work waits on your answer.', text: `It has waited ${duration(now - was.wait.since)} on your answer${waitsFor ? `: ${quoted(waitsFor, 220)}` : '.'}` })
+  if (saysSo && !(s.status === 'waiting' && boxOpen(s)) && now - was.wait.since >= ASKED_MS) calls.push({ key: `ask:${s.id}:${was.wait.since}`, waits: true, phone: 'Work waits on your answer.', text: `It has waited ${duration(now - was.wait.since)} on your answer${waitsFor ? `: ${quoted(waitsFor, 220)}` : '.'}` })
   const { question, at: askedAt } = was.closing ?? {}
   const unanswered = !!question && now - askedAt >= ASKED_MS && now - askedAt < 24 * HOUR && (was.personAt ?? 0) <= askedAt
   trip('asked', !s.run && !saysSo && unanswered && ['idle', 'shell'].includes(s.status), !unanswered, () => `its last message ends with a question nobody has answered for ${duration(now - askedAt)}: ${quoted(bothEnds(question, 600), Infinity)}. Call the person where only they can answer it; an offer they may well have left is no call`)

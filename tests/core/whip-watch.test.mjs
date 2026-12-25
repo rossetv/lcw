@@ -514,6 +514,8 @@ test('with no run, a session that says it waits on the person calls them, until 
   assert.match(w.look(33).calls[0].text, /waited 33m/, 'writing the line again does not make the wait younger')
   w.s.status = 'waiting'
   assert.deepEqual(judge(w.was, w.s, NOON + 33 * MIN).calls, [], 'an open box has a call of its own')
+  w.s.waitingFor = 'dialog open'
+  assert.equal(judge(w.was, w.s, NOON + 33 * MIN).calls.length, 1, 'a menu they opened themselves has none')
   w.say(typed('the left one', NOON + 34 * MIN))
   w.read()
   json(own, { files: ['till.js', 'drawer.js'], waits: '', forPerson: true, at: NOON + 35 * MIN })
