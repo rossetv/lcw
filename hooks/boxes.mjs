@@ -246,8 +246,8 @@ export function resumePrompt(root, sessionId, u, resumed) {
 }
 
 /** After an option pressed on the answer box: LCW has recorded the answer, act on it. */
-export function answeredPrompt(root, run, ask, words) {
-  return `LCW: the person answered ask ${ask.n} of the run ${run.title} (${run.id}), ${quote(ask.text)}, by pressing an option on LCW's box: ${quote(words)}. LCW has recorded it with lcw answer, so do not record it again. Act on it as ${root}/skills/lcw/SKILL.md says for an answer.`
+export function answeredPrompt(run, ask, words) {
+  return `LCW: the person answered ask ${ask.n} of the run ${run.title} (${run.id}), ${quote(ask.text)}, by pressing an option on LCW's box: ${quote(words)}. LCW has recorded it with lcw answer, so do not record it again. Act on it.`
 }
 
 /** Fix it on the failing spend check. */
@@ -334,7 +334,7 @@ export function pressPlan(banner, option, facts, ctx) {
       if (a.n !== banner.askN) return null
       // Not dismissed: once this ask is answered the box shows the next one, if any.
       const words = o.meaning ? o.label + ': ' + o.meaning : o.label
-      return { steps: [lcw('answer', String(a.n), words, '--pressed')], owe: answeredPrompt(root, run, a, words) }
+      return { steps: [lcw('answer', String(a.n), words, '--pressed')], owe: answeredPrompt(run, a, words) }
     }
     case 'question': {
       const q = run?.questions?.open?.[0]
