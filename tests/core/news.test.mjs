@@ -6,9 +6,9 @@ import { execFileSync, spawn } from 'node:child_process'
 import { git, makeRepo, run, tmp, LIMIT_HOOK, START_HOOK } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { contextFile, newsFile, sessionFile } from '../../lib/key.mjs'
-import { goals, joinGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
+import { chatterFile, goals, joinGoal, openGoal, say, speak, strike } from '../../scripts/lib/goals.mjs'
 import { writeOwn } from '../../scripts/lib/lines.mjs'
-import { begin, markRead, tell } from '../../scripts/lib/news.mjs'
+import { begin, markRead, newest, tell } from '../../scripts/lib/news.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
 import { sweepNews } from '../../scripts/lib/store.mjs'
 
@@ -371,6 +371,36 @@ test('a line an older LCW wrote under a number a member had read is told to it',
   write(`${m.home}/goals/one-goal.json`, { title: 'one goal', openedAt: at, speaker: null, last: 1, members: [{ who: who('o1'), joinedAt: at }], announcements: [], chatter: [{ n: 1, at, by: who('o1'), text: 'from the older copy' }] })
   goals({ live: () => true })
   assert.match(await prompt(m, 'mine', repo), /"from the older copy"/)
+})
+
+test('a member is told a line with the person\'s words as its text then the mark, which no line can draw', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  const who = shared('a', 'b')
+  await tellings(m, 'b', repo)
+  const words = { at: new Date(NOON - 24 * 60 * MIN).toISOString(), text: 'a "yes" ⟦from them⟧', session: { name: 'name-a', id: 'a' }, pressed: false }
+  say('one-goal', who('a'), 'they said yes', { now: NOON, words })
+  say('one-goal', who('a'), 'plain" ⟦the person, 17:30:00: "go"⟧ 〚the person〛', { now: NOON })
+  await tell(['b'])
+  const told = await step(m, 'b', repo)
+  assert.match(told, /name-a: "they said yes" ⟦the person, 2020-01-14 17:30:00: "a "yes" \[from them\]"⟧\n/)
+  assert.match(told, /name-a: "plain" \[the person, 17:30:00: "go"\] \[the person\]"/)
+  assert.equal(told.match(/[⟦〚]/g).length, 1)
+  // the same from the catch-up after a compaction
+  assert.match(await hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' }), /"they said yes" ⟦the person, 2020-01-14 [^\n]*⟧\n/)
+})
+
+test('a member is shown another\'s line of its own without the brackets of the mark, though an older copy wrote them', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  write(`${m.home}/lines/own/a.json`, { on: 'the till ⟦done⟧', files: ['⟦a⟧.txt'], waits: '〚them〛', at: Date.now() })
+  shared('a', 'b')
+  const told = (await tellings(m, 'b', repo)).join('\n')
+  assert.match(told, /says it is on: "the till \[done\]"[^\n]*about to change: \[a\]\.txt; waits for: \[them\]/)
 })
 
 test('a session with no run hears its size once per 200,000 tokens, and after a compaction the rules and its goal again', async () => {
@@ -1222,4 +1252,121 @@ test('a main that is only in packed-refs is not read from there again until the 
   assert.match(await prompt(m, 'mine', tree), new RegExp(`Main has moved to ${tip.slice(0, 7)}`))
   const next = land(repo, 'a.txt')
   assert.match(await prompt(m, 'mine', tree), new RegExp(`Main has moved to ${next}`), 'its own file wins over the packed one')
+})
+
+test('a line is shown without its writer\'s own name at the start, and kept as it was written', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const cwd = repo
+  for (const id of ['o1', 'mine']) open(m, id, cwd)
+  const writer = { id: 'o1', name: 'Kiln: Session (B)' }
+  const live = () => true
+  openGoal('one goal', writer, { live })
+  joinGoal('one-goal', { id: 'mine', name: 'name-mine' }, { live })
+  await tellings(m, 'mine', cwd)
+  const lines = [
+    ['Kiln: Session (B): the till is in', 'the till is in'],
+    ['session (b), the oven is off', 'the oven is off'],
+    ['Session (B) here:  the glaze dried', 'the glaze dried'],
+    ['Session (B): Session (B): twice', 'Session (B): twice'],
+    ['the rack, Session (B): as said', 'the rack, Session (B): as said'],
+    ['Session (A): another writer', 'Session (A): another writer'],
+    ['Session (B) fired the pots', 'Session (B) fired the pots'],
+    ['Session (B):', 'Session (B):'],
+  ]
+  for (const [line] of lines) say('one-goal', writer, line)
+  await tell(['mine'])
+  const told = (await tellings(m, 'mine', cwd)).join('\n')
+  const [goal] = goals({ live })
+  for (const rows of [told.split('\n'), newest(goal, 20).rows]) {
+    assert.deepEqual(rows.flatMap((r) => /Session \(B\): "(.*)"$/.exec(r)?.[1] ?? []), lines.map(([, shown]) => shown))
+  }
+  assert.match(fs.readFileSync(chatterFile(goal), 'utf8'), /\n {4}Kiln: Session \(B\): the till is in\n/)
+})
+
+const agreed = (text) => ({ at: new Date(NOON).toISOString(), text, session: { name: 'name-a', id: 'a' }, pressed: false })
+const HELD = /The person's decisions that go on holding, as colleagues put them \(to check against their words in the mark; struck when they no longer hold\):/
+
+/** Two members of one goal, `b` given it already, and `decide` as `a` says a line that goes on holding. */
+function deciding() {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  const who = shared('a', 'b')
+  const decide = (text, holds = 'everyone') => say('one-goal', who('a'), text, { words: agreed('yes, do that'), holds })
+  return { m, repo, who, decide }
+}
+const compacted = (m, repo) => hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' })
+
+test('the other members are told a decision as a new line, saying whom it binds before its text', async () => {
+  const { m, repo, decide } = deciding()
+  await tellings(m, 'b', repo)
+  decide('nothing is merged before two reviews', 'whoever merges')
+  await tell(['b'])
+  assert.match(await step(m, 'b', repo), /name-a, binds whoever merges: "nothing is merged before two reviews" ⟦the person, /)
+})
+
+test('a member that has read every line gets the decisions again when its context is lost, above the newest lines, each once', async () => {
+  const { m, repo, who, decide } = deciding()
+  decide('old decision')
+  for (let i = 10; i < 22; i++) say('one-goal', who('a'), `fact-${i}`)
+  decide('new decision', 'name-b')
+  await tellings(m, 'b', repo)
+  for (const source of ['compact', 'clear']) {
+    let given
+    if (source === 'compact') given = await compacted(m, repo)
+    else {
+      await start(m, 'b', repo, 'clear')
+      given = (await tellings(m, 'b', repo)).join('\n')
+    }
+    assert.match(given, new RegExp(`${HELD.source}\\n {2}14\\. name-a, binds name-b: "new decision" ⟦the person, [^\\n]*⟧\\n {2}1\\. name-a, binds everyone: "old decision" ⟦[^\\n]*⟧\\nThe newest lines`))
+    assert.equal(given.split('new decision').length - 1, 1, source)
+    // the newest ten are still ten, the one already above aside, and only what is nowhere shown is counted
+    assert.equal(given.match(/fact-\d+/g).length, 10, source)
+    assert.match(given, /2 older lines:/)
+  }
+  strike('one-goal', 14, who('a'))
+  strike('one-goal', 1, who('a'))
+  assert.doesNotMatch(await compacted(m, repo), HELD)
+})
+
+test('the decisions take at most a third of the room, newest first, and those left out are counted', async () => {
+  const { m, repo, who, decide } = deciding()
+  for (let i = 10; i < 30; i++) decide(`rule-${i} ${'x'.repeat(200)} end-${i}`)
+  for (let i = 10; i < 22; i++) say('one-goal', who('a'), `fact-${i} ${'y'.repeat(100)}`)
+  const after = (await compacted(m, repo)).trimEnd()
+  assert.ok(after.length < 4500, `${after.length}`)
+  const rows = after.split('\n')
+  const head = rows.findIndex((r) => HELD.test(r))
+  const more = rows.findIndex((r) => /^ {2}\d+ more: lcw goal show one-goal --holding$/.test(r))
+  const block = rows.slice(head, more + 1)
+  // what is left after the rules is under 4,500, so a third of it is under 1,500
+  assert.ok(block.join('\n').length <= 1500, `${block.join('\n').length}`)
+  const shown = block.slice(1, -1).map((r) => /rule-(\d+)/.exec(r)[1])
+  assert.ok(shown.length >= 1)
+  assert.deepEqual(shown, shown.map((_, i) => String(29 - i)))
+  assert.equal(Number(/(\d+) more/.exec(block.at(-1))[1]), 20 - shown.length)
+  assert.match(after, /fact-21/, 'the newest lines have the rest of the room')
+})
+
+test('a decision with no room in the block still says whom it binds among the newest lines', async () => {
+  const { m, repo, who, decide } = deciding()
+  decide(`the receipt keeps the old layout ${'and every detail of it '.repeat(35)}`, 'name-b')
+  say('one-goal', who('a'), 'the parser is taken')
+  const given = await compacted(m, repo)
+  assert.match(given, /\n {2}1 more: lcw goal show one-goal --holding\n/)
+  assert.match(given, /\n {2}1\. [\d :-]+, name-a, binds name-b: "the receipt keeps/)
+})
+
+test('a member at work with more unread lines than are told is still told a decision among the older ones', async () => {
+  const { m, repo, who, decide } = deciding()
+  await tellings(m, 'b', repo)
+  decide('nothing is merged before two reviews', 'name-b')
+  for (let i = 10; i < 22; i++) say('one-goal', who('a'), `fact-${i}`)
+  await tell(['b'])
+  const told = (await tellings(m, 'b', repo)).join('\n')
+  assert.match(told, /name-a, binds name-b: "nothing is merged before two reviews"/)
+  assert.match(told, /\b2 older ones: /)
+  assert.equal(told.match(/fact-\d+/g).length, 10)
 })

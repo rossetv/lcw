@@ -1,9 +1,10 @@
 // What Claude Code records of an open session. The record is undocumented, so anything unexpected leaves it unnamed.
 import os from 'node:os'
+import { unmarked } from '../../lib/format.mjs'
 import { readJson } from './store.mjs'
 
 const recordsDir = () => `${process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`}/sessions`
-const oneLine = (name) => (typeof name === 'string' ? name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : '')
+const oneLine = (name) => (typeof name === 'string' ? unmarked(name).replace(/[\s\p{Cc}]+/gu, ' ').trim() : '')
 const sessionId = (id) => (typeof id === 'string' && /^[\w-]+$/.test(id) ? id : null)
 
 /** A session's present name ('' when none, one line) and id (null when none), by its Claude Code process. */

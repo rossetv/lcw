@@ -3,10 +3,10 @@
 // only; `lines.jsonl` every line said or struck, only ever added to; `chatter.txt` the same as text for a person. Every
 // member may do everything; nothing here tells anyone of a new line.
 import fs from 'node:fs'
-import { stamp } from '../../lib/format.mjs'
+import { opening, stamp, unmarked } from '../../lib/format.mjs'
 import { fnv1a32hex } from '../../lib/key.mjs'
 import { locked } from './outside.mjs'
-import { forgetReads, home, readJson, removeFile, writeAtomic, writeJson } from './store.mjs'
+import { forgetReads, home, readJson, removeFile, writeAtomic } from './store.mjs'
 
 const HOUR = 36e5
 const OLD_FILE_MS = 14 * 24 * HOUR
@@ -39,7 +39,7 @@ const linesFile = (dir) => `${dir}/lines.jsonl`
 /** The text file that holds every line of a goal. */
 export const chatterFile = (goal) => `${goal.dir}/chatter.txt`
 const oneLine = (text) => {
-  const line = String(text ?? '').replace(/\s+/g, ' ').trim()
+  const line = unmarked(text).replace(/\s+/g, ' ').trim()
   if (!line) throw new Error('the line is empty')
   return line
 }
@@ -74,6 +74,12 @@ function readLines(dir) {
 /** Every line of a goal, struck ones too: its record holds only the newest that stand. */
 export const everyLine = (goal) => readLines(goal.dir)
 
+/**
+ * The lines that go on holding and are not struck, newest first. A copy of LCW that knows of none writes the record's
+ * list back as it found it, so it counts only when taken at the size the record has now.
+ */
+export const decisions = (goal) => (goal.holding?.size === goal.size ? [...goal.holding.lines] : everyLine(goal).filter((l) => l.holds && !l.struck)).reverse()
+
 const strikeOf = (line, struck) => ({ strike: keyOf(line), ...struck })
 
 function addLines(dir, entries) {
@@ -91,12 +97,16 @@ function addLines(dir, entries) {
   fs.appendFileSync(file, (cutShort ? '\n' : '') + entries.map((e) => `${JSON.stringify(e)}\n`).join(''), { mode: 0o600 })
 }
 
+// the status line parses the record at every draw, so of the person's message it holds only what a view shows
+const brief = (line) => (line.words ? { ...line, words: { at: line.words.at, text: opening(line.words.text), ...(line.words.pressed ? { pressed: true } : {}) } } : line)
+
 /** What the record takes from the lines; `size` is that of the file it was taken from. */
 function summed(dir, last = 0) {
   const size = sizeOf(linesFile(dir))
   const lines = readLines(dir)
   const standing = lines.filter((l) => !l.struck)
-  return { lines, record: { last: lines.reduce((most, l) => Math.max(most, l.n), last), count: standing.length, chatter: standing.slice(-NEWEST), size } }
+  const holding = { size, lines: standing.filter((l) => l.holds).map(brief) }
+  return { lines, record: { last: lines.reduce((most, l) => Math.max(most, l.n), last), count: standing.length, chatter: standing.slice(-NEWEST).map(brief), holding, size } }
 }
 
 /** The goal in a folder, `dir`; null when its record cannot be read. */
@@ -108,23 +118,33 @@ function load(dir) {
 }
 
 // no break or escape sequence gets through, so that no text passes for a heading
-const flat = (text) => String(text ?? '').replace(/[\s\p{Cc}]+/gu, ' ')
+const flat = (text) => unmarked(text).replace(/[\s\p{Cc}]+/gu, ' ')
 const writer = (who) => flat(who?.name ?? 'a colleague')
 
-const asText = (goal, lines) => [
-  `The chatter of "${flat(goal.title)}" (${goal.slug}), every line. Times are local.\n`,
-  ...lines.map((l) => {
-    const struck = l.struck ? `  (struck ${stamp(Date.parse(l.struck.at))} by ${writer(l.struck.by)})` : ''
-    return `${stamp(Date.parse(l.at))}  line ${l.n}  ${writer(l.by)}${struck}\n    ${flat(l.text)}\n`
-  }),
-].join('\n')
+// each break of their message starts an indented row, so that nothing in it begins a row or passes for a heading
+const indented = (text, indent) => String(text).split(/\r\n|[\n\r\v\f\u0085\u2028\u2029]/).map((row) => indent + row.replace(/\p{Cc}+/gu, ' ')).join('\n')
+
+const personRows = ({ at, text, session, pressed, question }) => {
+  const how = `${pressed ? ', pressed' : ''}${question ? `, to the question "${flat(question)}"` : ''}`
+  return `        the person, ${stamp(Date.parse(at))}, in ${flat(session.name)} (${flat(session.id).slice(0, 8)})${how}\n${indented(text, '            ')}\n`
+}
+
+/** A line as the text file holds it: its time, number and writer, its text, and the person's message kept with it. */
+export function entry(l) {
+  const holds = l.holds ? `  holds for ${flat(l.holds)}` : ''
+  const struck = l.struck ? `  (struck ${stamp(Date.parse(l.struck.at))} by ${writer(l.struck.by)})` : ''
+  return `${stamp(Date.parse(l.at))}  line ${l.n}  ${writer(l.by)}${holds}${struck}\n    ${flat(l.text)}\n${l.words ? personRows(l.words) : ''}`
+}
+
+const asText = (goal, lines) => [`The chatter of "${flat(goal.title)}" (${goal.slug}), every line. Times are local.\n`, ...lines.map(entry)].join('\n')
 
 /** Writes a goal's record and text from its lines, which are to be added before this. */
 function save(goal) {
   const { dir, ...rest } = goal
   const { lines, record } = summed(dir, rest.last)
   Object.assign(goal, record)
-  writeJson(recordFile(dir), { ...rest, ...record })
+  // it holds the start of what the person wrote, so it is its owner's alone, as the other files are
+  writeAtomic(recordFile(dir), JSON.stringify({ ...rest, ...record }, null, 2) + '\n', 0o600)
   // only a view of the lines: a failure would have the line said again, and the next save writes it whole
   try { writeAtomic(chatterFile(goal), asText(goal, lines), 0o600) } catch {}
 }
@@ -358,15 +378,20 @@ export function leaveGoal(name, who) {
 }
 
 /** Adds a line to the chatter and gives its number. */
-const add = (goal, added, who, text, now) => {
+const add = (goal, added, who, text, now, words, holds) => {
   const n = ++goal.last
-  added.push({ n, at: iso(now), by: who, text })
+  added.push({ n, at: iso(now), by: who, text, ...(holds ? { holds } : {}), ...(words ? { words } : {}) })
   return n
 }
 
-export function say(name, who, text, { now = Date.now() } = {}) {
+/**
+ * Says a line and gives its number; `words` is the person's message that LCW found for it, kept with it, and `holds`
+ * whom their decision binds for as long as the line stands.
+ */
+export function say(name, who, text, { now = Date.now(), words, holds } = {}) {
   const line = oneLine(text)
-  return change(name, (goal, added) => add(goal, added, who, line, now))
+  const whom = holds === undefined ? undefined : oneLine(holds)
+  return change(name, (goal, added) => add(goal, added, who, line, now, words, whom))
 }
 
 /** Marks a line as struck, whoever wrote it, so that no session is told it; false when no line stands under `n`. */
