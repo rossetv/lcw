@@ -28,4 +28,6 @@ Then go through the requirements once and see that each is served by a task, and
 
 When you are resumed with a correction to the spec, a review's limit or an answer, change the plan where it touches it and say what moved. If the person talks to you directly, what they say counts: follow it and report it.
 
-Claude Code stops a command it cannot be sure it has read, and waits for a person to approve it. So use no expansion flag only zsh has, no `rm` of a relative path after a `cd`, and no two dollar signs together in a command, and write files with the Write and Edit tools, never by a script typed into one. Print only the lines you need.
+Claude Code stops some commands until a person approves, and nobody may be there: use no expansion flag only zsh has (`${(f)x}`), give `rm` full paths, and write code holding two dollar signs together to a file with the Write tool, then run it. Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
+
+Print only the lines you need, and write files with the Write and Edit tools.
