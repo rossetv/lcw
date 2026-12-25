@@ -4,7 +4,7 @@
 // The hooks load this at every step, so the heavy modules are imported only where there is something to look at.
 import fs from 'node:fs'
 import path from 'node:path'
-import { ageText, stamp } from '../../lib/format.mjs'
+import { ageText, opening, stamp, unmarked } from '../../lib/format.mjs'
 import { asksDir, companyFile, contextFile, idName, newsFile, tellFile } from '../../lib/key.mjs'
 import { forgetReads, home, readJson, readText, removeFile, writeAtomic, writeJson } from './store.mjs'
 import { sessionIdentity } from './quota-session.mjs'
@@ -57,15 +57,16 @@ export const RULES = [
 // a session nobody types into is told nothing
 const headless = () => String(process.env.CLAUDE_CODE_ENTRYPOINT).startsWith('sdk-')
 const there = (file) => fs.existsSync(file)
+// whatever a line, a name or a title is cut by takes the mark's brackets out of it
 const cut = (text, most) => {
-  const all = [...String(text ?? '').replace(/\s+/g, ' ').trim()]
+  const all = [...unmarked(text).replace(/\s+/g, ' ').trim()]
   return all.length > most ? `${all.slice(0, most - 1).join('')}…` : all.join('')
 }
 const nameOf = (line) => cut(line.name, 40)
 
 /** The text in `most` characters, cut between two words. */
 function brief(text, most) {
-  const all = String(text ?? '').replace(/\s+/g, ' ').trim()
+  const all = unmarked(text).replace(/\s+/g, ' ').trim()
   if ([...all].length <= most) return all
   const some = [...all].slice(0, most).join('')
   return `${some.slice(0, some.lastIndexOf(' ') > 0 ? some.lastIndexOf(' ') : -1).replace(/[\uD800-\uDBFF]$/, '')}…`
@@ -143,7 +144,7 @@ function describe(line, now) {
   else if (state === 'idle') { if (!bare) parts.push('has not said what it was on') }
   else if (line.words) parts.push(`the person last wrote there: "${gist(line.words)}"`)
   if (own?.files?.length && !list.length) {
-    const names = own.files.join(', ')
+    const names = unmarked(own.files.join(', '))
     parts.push(`about to change: ${names.length <= 60 ? names : `${own.files.length} files`}`)
   }
   if (own?.waits) parts.push(`waits for: ${brief(own.waits, ON_MOST)}`)
@@ -157,7 +158,7 @@ function describe(line, now) {
   }
   if (list.length) {
     const more = list.length - 3 + line.files.more
-    const names = `${list.slice(0, 3).join(', ')}${more > 0 ? ` and ${more} more` : ''}`
+    const names = `${unmarked(list.slice(0, 3).join(', '))}${more > 0 ? ` and ${more} more` : ''}`
     parts.push(`changed, not on main: ${names.length <= 90 ? names : `${list.length + line.files.more} files`}`)
   }
   if (line.landing) parts.push('about to land on main')
@@ -340,13 +341,21 @@ const noteAll = (r, goal) => note(r, goal, Array.from({ length: goal.last }, (_,
 export const markRead = (identity, goal) => record(identity, (r) => noteAll(r, goal))
 
 const writer = (l) => cut(l.by?.name ?? 'a colleague', 40)
+const titled = (goal) => cut(goal.title, 40)
 const saidAt = (l) => stamp(Date.parse(l.at)).slice(0, 19)
 /** The lines of a goal that have not been struck, which are those a session is shown and counts. */
 export const standing = (goal) => goal.chatter.filter((l) => !l.struck)
 
+/** What a line ends in when LCW found the person's message as it was said, with its first words; '' for any other. */
+export function mark(l) {
+  if (!l.words) return ''
+  const at = stamp(Date.parse(l.words.at)).slice(0, 19)
+  return ` ⟦the person${l.words.pressed ? ' pressed' : ''}, ${at.slice(0, 10) === saidAt(l).slice(0, 10) ? at.slice(11) : at}: "${unmarked(opening(l.words.text))}"⟧`
+}
+
 /** A line's text, whole unless no hook could carry it. */
 function words(goal, l) {
-  const text = l.text.replace(/[\s\p{Cc}]+/gu, ' ')
+  const text = unmarked(l.text.replace(/[\s\p{Cc}]+/gu, ' '))
   if (text.length <= LINE_MOST) return text
   const rest = `… (the rest: lcw goal show ${goal.slug} --all)`
   return `${text.slice(0, LINE_MOST - rest.length).replace(/[\uD800-\uDBFF]$/, '')}${rest}`
@@ -359,7 +368,7 @@ export function newest(goal, most, room = Infinity, lines) {
   let at = from.length
   while (at && rows.length < most) {
     const l = from[at - 1]
-    const row = `  ${l.n}. ${saidAt(l)}, ${writer(l)}${l.struck ? ' (struck)' : ''}: "${words(goal, l)}"`
+    const row = `  ${l.n}. ${saidAt(l)}, ${writer(l)}${l.struck ? ' (struck)' : ''}: "${words(goal, l)}"${mark(l)}`
     if (row.length >= room) break
     room -= row.length + 1
     rows.unshift(row)
@@ -404,7 +413,7 @@ function catchUp(goal, me, sessions, now, room, chatterFile) {
 }
 
 /** A chatter line as a member at work is told it. */
-const chatterLine = (goal, l) => `[${cut(goal.title, 40)}] ${saidAt(l)}, ${writer(l)}: "${words(goal, l)}"`
+const chatterLine = (goal, l) => `[${titled(goal)}] ${saidAt(l)}, ${writer(l)}: "${words(goal, l)}"${mark(l)}`
 
 // members are kept in the order they joined
 const joinedAfter = (goal, who) => goal.members.slice(goal.members.findIndex((m) => m.who.id === who.id) + 1)
