@@ -1283,3 +1283,69 @@ test('a line is shown without its writer\'s own name at the start, and kept as i
   }
   assert.match(fs.readFileSync(chatterFile(goal), 'utf8'), /\n {4}Kiln: Session \(B\): the till is in\n/)
 })
+
+const agreed = (text) => ({ at: new Date(NOON).toISOString(), text, session: { name: 'name-a', id: 'a' }, pressed: false })
+const HELD = /The person's decisions that go on holding \(struck when they no longer do\):/
+
+/** Two members of one goal, `b` given it already, and `decide` as `a` says a line that goes on holding. */
+function deciding() {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  const who = shared('a', 'b')
+  const decide = (text, holds = 'everyone') => say('one-goal', who('a'), text, { words: agreed('yes, do that'), holds })
+  return { m, repo, who, decide }
+}
+const compacted = (m, repo) => hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' })
+
+test('the other members are told a decision as a new line, saying whom it binds before its text', async () => {
+  const { m, repo, decide } = deciding()
+  await tellings(m, 'b', repo)
+  decide('nothing is merged before two reviews', 'whoever merges')
+  await tell(['b'])
+  assert.match(await step(m, 'b', repo), /name-a, binds whoever merges: "nothing is merged before two reviews" ⟦the person, /)
+})
+
+test('a member that has read every line gets the decisions again when its context is lost, above the newest lines, each once', async () => {
+  const { m, repo, who, decide } = deciding()
+  decide('old decision')
+  for (let i = 10; i < 22; i++) say('one-goal', who('a'), `fact-${i}`)
+  decide('new decision', 'name-b')
+  await tellings(m, 'b', repo)
+  for (const source of ['compact', 'clear']) {
+    let given
+    if (source === 'compact') given = await compacted(m, repo)
+    else {
+      await start(m, 'b', repo, 'clear')
+      given = (await tellings(m, 'b', repo)).join('\n')
+    }
+    assert.match(given, new RegExp(`${HELD.source}\\n {2}14\\. binds name-b: "new decision" ⟦the person, [^\\n]*⟧\\n {2}1\\. binds everyone: "old decision" ⟦[^\\n]*⟧\\nThe newest lines`))
+    assert.equal(given.split('new decision').length - 1, 1, source)
+    // the newest ten are still ten, the one already above aside, and only what is nowhere shown is counted
+    assert.equal(given.match(/fact-\d+/g).length, 10, source)
+    assert.match(given, /2 older lines:/)
+  }
+  strike('one-goal', 14, who('a'))
+  strike('one-goal', 1, who('a'))
+  assert.doesNotMatch(await compacted(m, repo), HELD)
+})
+
+test('the decisions take at most a third of the room, newest first, and those left out are counted', async () => {
+  const { m, repo, who, decide } = deciding()
+  for (let i = 10; i < 30; i++) decide(`rule-${i} ${'x'.repeat(200)} end-${i}`)
+  for (let i = 10; i < 22; i++) say('one-goal', who('a'), `fact-${i} ${'y'.repeat(100)}`)
+  const after = (await compacted(m, repo)).trimEnd()
+  assert.ok(after.length < 4500, `${after.length}`)
+  const rows = after.split('\n')
+  const head = rows.findIndex((r) => HELD.test(r))
+  const more = rows.findIndex((r) => /^ {2}\d+ more: lcw goal show one-goal --holding$/.test(r))
+  const block = rows.slice(head, more + 1)
+  // what is left after the rules is under 4,500, so a third of it is under 1,500
+  assert.ok(block.join('\n').length <= 1500, `${block.join('\n').length}`)
+  const shown = block.slice(1, -1).map((r) => /rule-(\d+)/.exec(r)[1])
+  assert.ok(shown.length >= 1)
+  assert.deepEqual(shown, shown.map((_, i) => String(29 - i)))
+  assert.equal(Number(/(\d+) more/.exec(block.at(-1))[1]), 20 - shown.length)
+  assert.match(after, /fact-21/, 'the newest lines have the rest of the room')
+})

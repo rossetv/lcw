@@ -13,6 +13,7 @@ const MOST = 1500
 const WITH_RULES = 2500 // the rules are longer than a telling, and go beside what brings them
 const CATCH_UP_MOST = 6000 // of what a member is given of its goals at once
 const CATCH_UP_LINES = 10
+const HOLDING_HEAD = 'The person\'s decisions that go on holding (struck when they no longer do):'
 const AFTER_MOST = 4500 // a compaction's hook also gives the person's own words, which keep the rest of its 9,000
 const LINE_MOST = 8000 // a hook's output is not carried whole past 10,000
 // a chatter line carries when it was said, and its heading the time now: read later, "1 min ago" would be false
@@ -44,7 +45,7 @@ export const RULES = [
   '- Join up (`lcw goal`) when your goals meet, otherwise only know of each other: coordinating costs both of you turns.',
   '- Decide inside your own piece yourself: you know it best.',
   '- What only you and one other session need: a message straight to it, nobody in between and nobody else told. It wakes its reader and costs it a turn, so send what it can act on, once.',
-  '- What several on a goal need and cannot see elsewhere: its chatter (`lcw goal say "..."`), one fact a line, not the same message to each. What you are on belongs on your line, which replaces itself; that main moved, LCW tells those with work not landed; one who only waits for it hears it from you. For what the person decided, add `--words "<some of their words>"`: LCW keeps their message with the line, so nobody checks it again. A chatter line wakes nobody: a member at work reads it at its next step, an idle one not until something wakes it, so what one of them must act on now goes to that one as a message too.',
+  '- What several on a goal need and cannot see elsewhere: its chatter (`lcw goal say "..."`), one fact a line, not the same message to each. What you are on belongs on your line, which replaces itself; that main moved, LCW tells those with work not landed; one who only waits for it hears it from you. For what the person decided, add `--words "<some of their words>"`: LCW keeps their message with the line, so nobody checks it again. A decision of theirs that binds several and goes on holding: add --holds "<whom it binds>", and it stays in view until struck. A chatter line wakes nobody: a member at work reads it at its next step, an idle one not until something wakes it, so what one of them must act on now goes to that one as a message too.',
   '- The one who speaks to the person for a goal talks to them for it and helps organise the work. It is no boss and gives no orders: every member ranks the same, and its view counts no more than another\'s.',
   '- `lcw sessions` shows everybody\'s lines.',
   '- On yours, for the person\'s list: `lcw line "<what you are on, in a few words>"`; when you wait, `lcw line --waits "for what"`.',
@@ -379,19 +380,50 @@ export function newest(goal, most, room = Infinity, lines) {
   return { rows, older }
 }
 
-/** The end of a goal's chatter as one who joins or comes back is given it; `file`, its text, is named with those left out. */
-export function latest(goal, now, { room, file } = {}) {
+const binds = (l) => cut(l.holds, 60)
+
+/**
+ * The block of the decisions that go on holding, `holding` newest first, in `room` characters, those it has no room for
+ * only counted; `shown` are the ones in it. Its heading and count may pass `most`, so that none goes unmentioned.
+ */
+export function inView(goal, holding, most = Infinity, room = most) {
+  const rows = []
+  const shown = []
+  if (!holding.length) return { rows, shown }
+  const counted = (k) => (k ? [`  ${k} more: lcw goal show ${goal.slug} --holding`] : [])
+  const size = (more, k) => [HOLDING_HEAD, ...more, ...counted(k)].join('\n').length
+  if (size([], holding.length) > room) return { rows, shown }
+  for (const l of holding) {
+    const row = `  ${l.n}. binds ${binds(l)}: "${words(goal, l)}"${mark(l)}`
+    if (size([...rows, row], holding.length - shown.length - 1) > Math.min(most, room)) continue
+    rows.push(row)
+    shown.push(l)
+  }
+  return { rows: [HOLDING_HEAD, ...rows, ...counted(holding.length - shown.length)], shown }
+}
+
+const sameLine = (l) => JSON.stringify([l.n, l.at, l.text])
+
+/**
+ * The end of a goal's chatter as one who joins or comes back is given it, after the decisions that go on holding;
+ * `file`, its text, is named with those left out.
+ */
+export function latest(goal, now, { room = Infinity, most = Math.floor(CATCH_UP_MOST / 3), file, holding = [] } = {}) {
   if (!standing(goal).length) return []
-  const { rows, older } = newest(goal, CATCH_UP_LINES, room)
+  const block = inView(goal, holding, most, room)
+  const above = new Set(block.shown.map(sameLine))
+  const left = room - (block.rows.length ? block.rows.join('\n').length + 1 : 0)
+  const { rows } = newest(goal, CATCH_UP_LINES, left, standing(goal).filter((l) => !above.has(sameLine(l))))
+  const older = goal.count - rows.length - above.size
   const before = `${older} ${rows.length ? 'older ' : ''}${older === 1 ? 'line' : 'lines'}: \`lcw goal show ${goal.slug} --all\`${file ? `, or read ${file}` : ''}`
-  return [...(rows.length ? [newestHead(now), ...rows] : []), ...(older ? [before] : [])]
+  return [...block.rows, ...(rows.length ? [newestHead(now), ...rows] : []), ...(older ? [before] : [])]
 }
 
 /**
  * A goal as a member is given it: the team, each member's line, and the end of the chatter. In a short `room` fewer
  * members and lines, each whole and the rest counted; '' when not even the team and the counts fit.
  */
-function catchUp(goal, me, sessions, now, room, chatterFile) {
+function catchUp(goal, me, sessions, now, room, { chatterFile, decisions }) {
   const file = there(chatterFile(goal)) ? chatterFile(goal) : null
   const open = named(sessions)
   const by = new Map(sessions.flatMap((l) => [[l.id, l], [sessionIdentity(l.id), l]]))
@@ -409,11 +441,12 @@ function catchUp(goal, me, sessions, now, room, chatterFile) {
   const top = () => [...head, ...(left ? [`${left} more members: \`lcw sessions\`.`] : [])].join('\n')
   for (; head.length > 2 && top().length + count >= room; left++) head.pop()
   if (top().length + count >= room) return ''
-  return [top(), ...latest(goal, now, { room: room - top().length - newestHead(now).length - count - 2, file })].join('\n')
+  const most = Math.floor(room / 3)
+  return [top(), ...latest(goal, now, { room: room - top().length - newestHead(now).length - count - 2, most, file, holding: decisions(goal) })].join('\n')
 }
 
 /** A chatter line as a member at work is told it. */
-const chatterLine = (goal, l) => `[${titled(goal)}] ${saidAt(l)}, ${writer(l)}: "${words(goal, l)}"${mark(l)}`
+const chatterLine = (goal, l) => `[${titled(goal)}] ${saidAt(l)}, ${writer(l)}${l.holds ? `, binds ${binds(l)}` : ''}: "${words(goal, l)}"${mark(l)}`
 
 // members are kept in the order they joined
 const joinedAfter = (goal, who) => goal.members.slice(goal.members.findIndex((m) => m.who.id === who.id) + 1)
@@ -501,14 +534,14 @@ const named = (sessions) => new Map(sessions.flatMap((l) => [[l.id, l.name], [se
  * For each goal: all of it for a member that was never given it, else who joined it and the lines others wrote
  * that are new to it, one item each.
  */
-function goalItems(goals, who, kept, sessions, now, { chatterFile, everyLine }) {
+function goalItems(goals, who, kept, sessions, now, { chatterFile, decisions, everyLine }) {
   const open = named(sessions)
   return goals.flatMap((goal) => {
     const key = goalKey(goal)
     const read = kept.read?.[key]
     if (!read) {
       return [{
-        text: catchUp(goal, who.id, sessions, now, CATCH_UP_MOST, chatterFile),
+        text: catchUp(goal, who.id, sessions, now, CATCH_UP_MOST, { chatterFile, decisions }),
         told: (r) => r.read?.[key],
         mark: (r) => { noteAll(r, goal); noteJoined(r, goal, joinedAfter(goal, who)) },
       }]
@@ -612,7 +645,7 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false, ru
   if (!prompt && !raised && !editing && !size) return ''
 
   const who = { id: identity }
-  const { chatterFile, everyLine, goals: allGoals, goalsOf } = await import('./goals.mjs')
+  const { chatterFile, decisions, everyLine, goals: allGoals, goalsOf } = await import('./goals.mjs')
   const goals = prompt || raised ? goalsOf(who) : []
   let mine = null
   let others = []
@@ -655,7 +688,7 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false, ru
   if (size) items.push(size)
   if (!open.size && goals.some((goal) => untold(kept, goal, who) || (prompt && goal.speaker?.id !== identity))) await look()
   if (prompt) items.push(...await nudgeItems(input, ids, kept, { goals, open, now, runAsks }))
-  const chatter = goalItems(goals, who, kept, sessions, now, { chatterFile, everyLine })
+  const chatter = goalItems(goals, who, kept, sessions, now, { chatterFile, decisions, everyLine })
   items.push(...chatter)
   if (chatter.some((item) => item.chatter && !item.told(kept))) {
     const { ownOf } = await import('./lines.mjs')
@@ -737,7 +770,7 @@ export async function afterCompaction(input, ids, { now = Date.now(), runAsks = 
   const identity = sessionIdentity(ids[0])
   // the reading is of the conversation as it was
   for (const id of ids) removeFile(contextFile(home(), id))
-  const { chatterFile, goalsOf } = await import('./goals.mjs')
+  const { chatterFile, decisions, goalsOf } = await import('./goals.mjs')
   const goals = goalsOf({ id: identity })
   const asks = (await ownAsks())?.asksOf(ids) ?? []
   const [due, open] = [asks.filter((a) => a.due), asks.filter((a) => !a.due)]
@@ -760,7 +793,7 @@ export async function afterCompaction(input, ids, { now = Date.now(), runAsks = 
     let left = 0
     goals.forEach((goal, i) => {
       // an equal part of what is left for each
-      const text = catchUp(goal, identity, sessions, now, Math.floor(room / (goals.length - i)) - 1, chatterFile)
+      const text = catchUp(goal, identity, sessions, now, Math.floor(room / (goals.length - i)) - 1, { chatterFile, decisions })
       // one left out stays unread, to be told at a later step
       if (!text) return left++
       room -= text.length + 1
