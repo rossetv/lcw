@@ -314,7 +314,7 @@ test('final checks recorded while the wave is reviewed still count once it enter
     assert.deepEqual([wave().stage, wave().step, wave().checked], ['Review', 'final checks', tip])
     if (enter === 'stage') {
       assert.equal((await t.cli('stage', 'Ship')).code, 0)
-      assert.deepEqual([wave().stage, wave().step, wave().checked], ['Ship', 'final checks', tip], enter)
+      assert.deepEqual([wave().stage, wave().step, wave().checked], ['Ship', null, tip], enter)
     }
     const merging = await t.cli('wave', 'step', 'merging')
     assert.equal(merging.code, 0, merging.out)
@@ -517,3 +517,85 @@ test('a wave that took the checks under it while empty has none once it gains a 
   assert.deepEqual([t.w(2).checked, t.w(2).unchecked], [null, 'none'])
 })
 
+
+/** Wave 1 of two, with a commit and a passed fix, in Review; ok() runs a command that must work. */
+async function reviewed() {
+  const t = await hunting()
+  await t.cli('wave', 'add', '1', '1')
+  await t.start()
+  commit(t.wt, 'a.txt', 'fix\n')
+  await t.cli('stage', 'Review')
+  await passedFix(t)
+  t.ok = async (...a) => { const r = await t.cli(...a); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`); return r.out }
+  t.w = (n = 1) => t.state().sweep.waves[n - 1]
+  return t
+}
+
+test('entering Ship with final checks on record says they passed, and merging takes their commit and the named checks', async () => {
+  const t = await reviewed()
+  await t.ok('set', 'sweep.checks=lint')
+  await t.ok('wave', 'step', 'final checks')
+  const tip = t.w().checked
+  const entered = await t.ok('stage', 'Ship')
+  assert.match(entered, new RegExp(`final checks passed at ${tip}`))
+  assert.deepEqual([t.w().step, t.w().checked], [null, tip], 'no step is left running')
+  const merging = await t.ok('wave', 'step', 'merging', '--passed', 'lint')
+  assert.doesNotMatch(entered + merging, /went ahead/)
+  assert.deepEqual([t.w().checked, t.w().passed, t.w().unchecked], [tip, ['lint'], undefined])
+})
+
+test('a wave in Ship with its final checks passed ships without merging as checked, and can run them again after a take-in', async () => {
+  const t = await reviewed()
+  await t.ok('wave', 'step', 'final checks')
+  await t.ok('stage', 'Ship')
+  const landed = commit(t.wt, 'closure.txt', 'taken in\n')
+  assert.doesNotMatch(await t.ok('wave', 'step', 'final checks'), /went ahead/)
+  assert.equal(t.w().checked, landed)
+  assert.doesNotMatch(await t.ok('wave', 'step', 'merging'), /went ahead/)
+
+  const other = await reviewed()
+  await other.ok('wave', 'step', 'final checks')
+  await other.ok('stage', 'Ship')
+  assert.doesNotMatch(await other.ok('wave', 'shipped'), /no final checks|no pass is on record/)
+  assert.equal(other.w().unchecked, undefined)
+})
+
+test('a later wave built on one in Ship with its final checks passed is told nothing about them', async () => {
+  const t = await reviewed()
+  await t.ok('wave', 'step', 'final checks')
+  await t.ok('stage', 'Ship')
+  await t.start()
+  commit(t.wt, 'b.txt', 'wave 2 fix\n')
+  await t.ok('stage', 'Review', '--wave', '2')
+  await passedFix(t, 2)
+  assert.doesNotMatch(await t.ok('wave', 'step', 'final checks', '--wave', '2'), /have not passed/)
+})
+
+test('a wave entering Ship with no final checks on record goes ahead and says where they run', async () => {
+  const t = await reviewed()
+  assert.match(await t.ok('stage', 'Ship'), /went ahead: No final checks are on record for wave 1\..*in Review.*lcw stage Review --wave 1.*lcw wave step "final checks" --wave 1/)
+  assert.deepEqual([t.w().stage, t.w().step], ['Ship', null])
+})
+
+test('failed final checks taken off with step none stop a wave that carries this one from landing', async () => {
+  const t = await reviewed()
+  await t.ok('wave', 'step', 'final checks')
+  await t.start()
+  commit(t.wt, 'b.txt', 'wave 2 fix\n')
+  await t.ok('stage', 'Review', '--wave', '2')
+  await passedFix(t, 2)
+  await t.ok('wave', 'step', 'none', '--wave', '1')
+  const r = await t.cli('wave', 'step', 'merging', '--wave', '2')
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /holds commits of wave 1, whose Review has not passed/)
+})
+
+test('a wave already in Ship at its final checks still merges as checked', async () => {
+  const t = await reviewed()
+  await t.ok('wave', 'step', 'final checks')
+  const tip = t.w().checked
+  await t.ok('stage', 'Ship')
+  t.edit((s) => { s.sweep.waves[0].step = 'final checks' })
+  assert.doesNotMatch(await t.ok('wave', 'step', 'merging'), /went ahead/)
+  assert.deepEqual([t.w().step, t.w().checked, t.w().unchecked], ['merging', tip, undefined])
+})

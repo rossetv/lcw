@@ -318,7 +318,8 @@ function unbuiltTail(open) {
   for (const x of [...open].reverse()) { if (x.status === 'running' && !isBuilt(x)) tail.unshift(x); else break }
   return tail
 }
-// each step of a wave and the stage it belongs to: 'merging' says it is landing, its final checks passed unless wave.unchecked says otherwise
+// each step of a wave and the stage it belongs to: 'final checks', its whole suites, ends its Review and is repeated in Ship where it took in landed code;
+// 'merging' says it is landing, the checks passed unless wave.unchecked says otherwise
 const STEPS = { closures: ['Review'], 'final checks': ['Review', 'Ship'], merging: ['Ship'], none: true }
 /** Every choice but stacked, and one never recorded, which acts as one at the end: no wave is built on another, so they land in no fixed order. */
 const independent = (s) => s.sweep?.prs !== 'stacked'
@@ -1710,7 +1711,7 @@ const commands = {
         for (const { x } of carriedBy(s, wave, tipOf(s, wave))) {
           // one run recorded for both waves covered the two of them
           if (at && x.checked === at && !sinceChecks(s, x)) continue
-          const late = x.step === 'merging' && !x.unchecked ? sinceChecks(s, x) : `Wave ${x.n}'s final checks have not passed yet (it is in ${x.stage}${x.step ? `, ${x.step}` : ''}); wave ${wave.n}'s ${what} ahead of them, and wave ${wave.n} is built on work that has not passed.`
+          const late = passedFinal(x) || (x.step === 'merging' && !x.unchecked) ? sinceChecks(s, x) : `Wave ${x.n}'s final checks have not passed yet (it is in ${x.stage}${x.step ? `, ${x.step}` : ''}); wave ${wave.n}'s ${what} ahead of them, and wave ${wave.n} is built on work that has not passed.`
           if (late) goAhead(late)
         }
       }
@@ -1738,7 +1739,7 @@ const commands = {
           return out(`wave ${wave.n} is at merging already${wave.checked ? `, at ${wave.checked}` : ''}`, ...(leftOut ? [leftOut] : []), ...(wave.unchecked ? [noChecks(s, wave.n, wave.unchecked)] : []), ...(late ? [late] : []), ...published(), ...stillHeld(s, wave))
         }
         // the commit final checks recorded stays on record while the wave's closures are checked, which comes after them when they started in Review
-        if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked && (nothing || ranOnItsWork(s, wave, wave.checked))) {
+        if (wave.checked && (nothing || ranOnItsWork(s, wave, wave.checked))) {
           ({ checked, covered = null } = wave)
           sentBack()
         }
@@ -1868,7 +1869,7 @@ const commands = {
       let unchecked = null
       if (!nothing) {
         const recorded = wave.checked && ranOnItsWork(s, wave, wave.checked)
-        unchecked = !recorded ? 'none' : wave.step === 'merging' ? wave.unchecked ?? null : 'unfinished'
+        unchecked = !recorded ? 'none' : passedFinal(wave) ? null : wave.unchecked ?? 'unfinished'
         if (unchecked) goAhead(noChecks(s, wave.n, unchecked))
         const late = recorded && sinceChecks(s, wave)
         if (late) goAhead(late)
@@ -2538,13 +2539,15 @@ function waveStage(run, wave, stage) {
   }
   if (stage === 'Review' || stage === 'Ship') adviseRange(run.state, wave)
   const past = stage === 'Review' ? intoReview(run.state, wave) : stage === 'Ship' && throughDoor(run.state, wave, 'Ship')
-  const { early, apply } = stageMove(run, wave, stage, past)
+  const { early, apply, checked } = stageMove(run, wave, stage, past)
+  if (stage === 'Ship' && !checked && !landsNothing(run.state, wave)) goAhead(`No final checks are on record for wave ${wave.n}. The whole suites run in Review, before anything is pushed: lcw stage Review --wave ${wave.n}, then lcw wave step "final checks" --wave ${wave.n}.`)
+  const passedOn = stage === 'Ship' && checked ? [`wave ${wave.n}'s final checks passed at ${checked}`] : []
   const stands = wave.stage === 'Ship' ? [verdictsStand(wave)] : []
   const noFix = stage === 'Build' && wave.stage === 'Plan' && !(wave.requirements ?? []).length && !wave.dropped
     ? `note: wave ${wave.n} has no fix recorded. Record each fix it builds (lcw req add F<id> "<recipe in a line>" --wave ${wave.n}), or the sweep counts it as 0 fixed and its review has nothing to give a verdict on. A wave that only writes closures needs none.`
     : null
   change(run, `wave ${wave.n} stage: ${stage}${early ? `; ${early}` : ''}`, apply, wave)
-  out(`wave ${wave.n} stage ${stage}`, ...(early ? [early] : []), ...(noFix ? [noFix] : []), ...stands, ...(stage === 'Ship' ? stillHeld(run.state, wave) : []))
+  out(`wave ${wave.n} stage ${stage}`, ...passedOn, ...(early ? [early] : []), ...(noFix ? [noFix] : []), ...stands, ...(stage === 'Ship' ? stillHeld(run.state, wave) : []))
 }
 
 /** Moving an open wave to another stage: apply() makes the move, and early says what it does to a hunt round that is running. */
@@ -2554,20 +2557,22 @@ function stageMove(run, wave, stage, past = false) {
   const early = run.state.stage === 'Hunt' && wave.stage === 'Ship' && BUSY.includes(stage) && !(sw.early ?? []).includes(wave.n) && wave.queuedAtRound !== sw.round
     ? `round ${sw.round} is now an early one: wave ${wave.n} left Ship during it, so if it finds nothing to fix the sweep does not end on it: one more round follows once every open wave holds in Ship`
     : null
+  // recorded checks count as the wave moves on, since the head they ran on is the one merging compares; a move back ends them.
+  // Entering Ship says they passed, so no step is left running there
+  const onward = WAVE_STAGES.indexOf(stage) > WAVE_STAGES.indexOf(wave.stage)
+  const counts = onward && wave.checked && (wave.step === 'final checks' || wave.step === 'closures') && (stage !== 'Ship' || ranOnItsWork(run.state, wave, wave.checked))
+  const kept = counts ? { step: stage === 'Ship' ? null : 'final checks', checked: wave.checked, covered: wave.covered } : { step: null, checked: null, covered: null }
   const apply = (s) => {
     recordWaveEntry(wave, stage, past)
     if (early) (s.sweep.early ??= []).push(wave.n)
     if (stage === 'Review' && !wave.round) wave.round = 1 // a later round is raised by lcw wave round
-    // recorded checks count as the wave moves on, since the head they ran on is the one merging compares; a move back ends them
-    const onward = WAVE_STAGES.indexOf(stage) > WAVE_STAGES.indexOf(wave.stage)
-    const kept = onward && wave.checked && (wave.step === 'final checks' || wave.step === 'closures') ? { step: 'final checks', checked: wave.checked, covered: wave.covered } : { step: null, checked: null, covered: null }
     Object.assign(wave, { stage, stageSince: now(), milestone: null, ...kept })
     delete wave.unchecked
     if (!kept.checked) delete wave.passed
     delete wave.waits
     followWave(s, stage)
   }
-  return { early, apply }
+  return { early, apply, checked: kept.checked }
 }
 
 /** The run's stage follows the wave that moved, except during a hunt round, which keeps Hunt. */
@@ -2836,7 +2841,7 @@ function ranTogether(s, wave, checked, landing) {
   return `Wave ${wave.n}'s final checks ran with ${others.join(' and ')} merged in, which ${many ? 'have' : 'has'} not landed: ${then}.`
 }
 
-const passedFinal = (w) => w.step === 'merging' && Boolean(w.checked) && !w.unchecked
+const passedFinal = (w) => (w.step === 'merging' || (w.stage === 'Ship' && !w.step)) && Boolean(w.checked) && !w.unchecked
 
 /** What each command on the way to landing says of a wave with no passed final checks on record. unchecked: 'none' or 'unfinished'. */
 function noChecks(s, n, unchecked, landed) {
@@ -3159,7 +3164,7 @@ function checkClaim(run) {
 }
 
 const WHOLE_SUITE = /\b(full|whole|entire)\s+(test\s+)?suites?\b|\ball\s+(the\s+)?(tests|suites)\b/i
-const WHOLE_SUITE_NOTE = 'note: the whole suites run once, on the head the review settles on (in a sweep, in the wave\'s final checks); a milestone check runs the tests of the packages it touched (stages/plan.md). Keep this task only if nothing smaller can check it.'
+const WHOLE_SUITE_NOTE = 'note: the whole suites run once, on the head the review settles on (in a sweep, in the wave\'s final checks, the last step of its Review); a milestone check runs the tests of the packages it touched (stages/plan.md). Keep this task only if nothing smaller can check it.'
 
 // a parked fix leaves the parked count once, whether its question is used or it is taken up or dropped first
 function unpark(s, id) {
