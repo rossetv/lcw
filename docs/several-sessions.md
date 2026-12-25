@@ -16,7 +16,7 @@ The crown ♛ marks the one who speaks to you for the team. It gives the others 
 
 A line in the chatter that reports what you said can keep your own message with it, found in the transcript, so nobody has to take the writer's word; a quote LCW cannot find is refused. A decision of yours that goes on holding can be marked with whom it binds, and stays in view for every member until someone strikes it.
 
-The team's record stays on your computer after the team ends, in a folder such as `~/.lcw/goals/delivery-times_2026-03-14_09-12-05/`. Its `messages.txt` is the log of what members wrote to each other directly.
+The team's record stays on your computer after the team ends, in a folder such as `~/.lcw/goals/delivery-times_2026-03-14_09-12-05/`. Its `messages.txt` is the log of what members wrote to each other directly. `lcw goal list` lists the teams kept on your computer, open and ended, and where their files are.
 
 ## The list of sessions
 
