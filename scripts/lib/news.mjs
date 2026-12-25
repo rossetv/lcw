@@ -4,7 +4,7 @@
 // The hooks load this at every step, so the heavy modules are imported only where there is something to look at.
 import fs from 'node:fs'
 import path from 'node:path'
-import { ageText, opening, stamp, unmarked } from '../../lib/format.mjs'
+import { ageText, opening, stamp, unmarked, unsigned } from '../../lib/format.mjs'
 import { asksDir, companyFile, contextFile, idName, newsFile, tellFile } from '../../lib/key.mjs'
 import { forgetReads, home, readJson, readText, removeFile, writeAtomic, writeJson } from './store.mjs'
 import { sessionIdentity } from './quota-session.mjs'
@@ -44,7 +44,7 @@ export const RULES = [
   '- Join up (`lcw goal`) when your goals meet, otherwise only know of each other: coordinating costs both of you turns.',
   '- Decide inside your own piece yourself: you know it best.',
   '- What only you and one other session need: a message straight to it, nobody in between and nobody else told. It wakes its reader and costs it a turn, so send what it can act on, once.',
-  '- What several on a goal need: its chatter (`lcw goal say "..."`), not the same message to each. A chatter line wakes nobody: a member at work reads it at its next step, an idle one not until something wakes it, so what one of them must act on now goes to that one as a message too.',
+  '- What several on a goal need and cannot see elsewhere: its chatter (`lcw goal say "..."`), one fact a line, not the same message to each. What you are on belongs on your line, which replaces itself; that main moved, LCW tells those it touches. For what the person decided, add `--words "<some of their words>"`: LCW keeps their message with the line, so nobody checks it again. A chatter line wakes nobody: a member at work reads it at its next step, an idle one not until something wakes it, so what one of them must act on now goes to that one as a message too.',
   '- The one who speaks to the person for a goal talks to them for it and helps organise the work. It is no boss and gives no orders: every member ranks the same, and its view counts no more than another\'s.',
   '- `lcw sessions` shows everybody\'s lines.',
   '- On yours, for the person\'s list: `lcw line "<what you are on, in a few words>"`; when you wait, `lcw line --waits "for what"`.',
@@ -355,7 +355,7 @@ export function mark(l) {
 
 /** A line's text, whole unless no hook could carry it. */
 function words(goal, l) {
-  const text = unmarked(l.text.replace(/[\s\p{Cc}]+/gu, ' '))
+  const text = unsigned(unmarked(l.text.replace(/[\s\p{Cc}]+/gu, ' ')), l.by?.name)
   if (text.length <= LINE_MOST) return text
   const rest = `… (the rest: lcw goal show ${goal.slug} --all)`
   return `${text.slice(0, LINE_MOST - rest.length).replace(/[\uD800-\uDBFF]$/, '')}${rest}`

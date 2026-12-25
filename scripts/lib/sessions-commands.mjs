@@ -2,7 +2,7 @@
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { ageText, stamp, unmarked } from '../../lib/format.mjs'
+import { ageText, calledBy, stamp, unmarked, unsigned } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
 import { isWhip, whipFile } from '../../lib/whip.mjs'
 import { chatterFile, endedGoal, entry, everyLine, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
@@ -16,7 +16,6 @@ import { forgetReads, home, mainCheckout, readJson } from './store.mjs'
 
 const LANDING_MS = 120 * 60_000
 const SHOW_MOST = 20
-const LONG_LINE = 400
 const FILES_SHOWN = 5
 const HOUR = 60 * 60_000
 const STATES = { waits: 'waiting on the person', work: 'working', idle: 'idle' }
@@ -293,6 +292,34 @@ const find = (list, name) => {
   return list.find((g) => g.slug === wanted) ?? list.find((g) => g.title.toLowerCase() === wanted)
 }
 
+const MOVED = /\b(?:merged|landed|main is|main moved)\b/i
+const VERSION_OR_COMMIT = /\d+\.\d+\.\d+|\b(?=[a-f]*\d)(?=\d*[a-f])[0-9a-f]{7,40}\b/i
+const OWN_STATE = /^(?:I am|I['’]m|I will|I['’]ll|Now on|Working on|Starting|Next for me|Nothing open)\b/i
+
+/** The one member a line is said to, of `names`; '' where it is said to none, or to more than one. */
+function saidTo(text, names) {
+  const end = '(?![\\p{L}\\p{N}_])'
+  for (const name of names) {
+    const start = new RegExp(`^(?:(?:for |@)(?:${calledBy(name)})${end}|(?:${calledBy(name)})[:,])`, 'iu').exec(text)?.[0]
+    if (!start) continue
+    const others = names.filter((n) => n !== name).map(calledBy).join('|')
+    // after a colon another's name is what the line is about, not a second one it is said to
+    const second = others && !start.endsWith(':') && new RegExp(`^\\s*(?:(?:[,&]|and )\\s*)?(?:for |@)?(?:${others})${end}`, 'iu').test(text.slice(start.length))
+    return second ? '' : name
+  }
+  return ''
+}
+
+/** What LCW saw in a line that belongs somewhere else, as one sentence; the first that fits, or ''. */
+function nudge(line, { writer, members, kept }) {
+  if (!kept && line.includes('lcw whip words')) return 'It holds a check written by hand: with --words "<some of their words>", LCW keeps the person\'s message with the line, so readers need no command.'
+  const body = unsigned(line, writer)
+  const one = saidTo(body, members)
+  if (one) return `It reads as said to ${one} alone, and a chatter line wakes nobody: what they must act on now goes to them as a message too.`
+  if (MOVED.test(line) && VERSION_OR_COMMIT.test(line)) return 'It reports that main moved: LCW tells each member whose open work that touches, with the commit, so a line is needed only for what they cannot see from that.'
+  return OWN_STATE.test(body) ? 'It says what you are on: that belongs on your line (`lcw line "..."`), which replaces itself.' : ''
+}
+
 /** Why a title another open goal has opened nothing: whose that goal is, so that the caller can tell whether it is the same work. */
 function inUse(goal, seen, now) {
   const open = goal.members.map((m) => seen.open.get(m.who.id)).filter(Boolean)
@@ -396,9 +423,10 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   const n = say(name, who, said, { now, words: message })
   await others(found, seen)
   const proof = message ? `, with the person's message from ${flags.from === undefined ? 'this session' : clean(message.session.name, 60)} kept with it:${mark({ at: new Date(now).toISOString(), words: message })}` : ''
-  const long = [...said].length > LONG_LINE ? '\nSaved whole; a shorter one reads better.' : ''
+  const members = openMembers(found, seen).filter((m) => m.who.id !== who.id).map((m) => seen.nameOf(m.who))
+  const seenIn = nudge(clean(said, Infinity), { writer: who.name, members, kept: !!message })
   const after = find(goals({ live }), name)
   const mine = after ? standing(after).filter((l) => l.by.id === who.id && l.n !== n).map((l) => l.n) : []
   const yours = mine.length ? `\nYours still shown: ${mine.join(', ')}; strike one that no longer holds with lcw goal strike <n>.` : ''
-  return `said as line ${n} of ${name}${proof}${long}${yours}`
+  return `said as line ${n} of ${name}${proof}${seenIn && `\n${seenIn}`}${yours}`
 }

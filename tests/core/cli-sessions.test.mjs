@@ -27,13 +27,13 @@ function machine() {
 }
 
 /** An open session in `cwd`; `edits` are files it changed, `box` the tool call it waits at. */
-function open(m, id, cwd, { words = 'tidy the changelog', edits = [], box, ago = 0 } = {}) {
+function open(m, id, cwd, { words = 'tidy the changelog', edits = [], box, ago = 0, name = `name-${id}` } = {}) {
   const child = spawn('sleep', ['600'], { stdio: 'ignore' })
   children.push(child)
   const at = new Date(Date.now() - ago * 60_000).toISOString()
   write(sessionFile(m.home, id), { claudePid: child.pid, claudeStart: processStamp(child.pid) ?? undefined })
   write(`${m.env.CLAUDE_CONFIG_DIR}/sessions/${child.pid}.json`, {
-    pid: child.pid, sessionId: id, name: `name-${id}`, cwd, kind: 'interactive', entrypoint: 'cli', startedAt: Date.now() - 6e6,
+    pid: child.pid, sessionId: id, name, cwd, kind: 'interactive', entrypoint: 'cli', startedAt: Date.now() - 6e6,
     status: box ? 'waiting' : 'idle', waitingFor: box && (box.name === 'AskUserQuestion' ? 'input needed' : 'permission prompt'),
   })
   const calls = edits.map((file) => {
@@ -533,7 +533,7 @@ test('one who joins is given the newest ten lines whole, is not told them again,
   assert.match(await hookOf('a'), /name-b joined the goal/)
 })
 
-test('show prints the newest twenty lines and says how many are older, --all prints every one, and a long line is saved and answered', async () => {
+test('show prints the newest twenty lines and says how many are older, --all prints every one, and a long line is saved whole with nothing said of its length', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'a', repo)
@@ -542,7 +542,7 @@ test('show prints the newest twenty lines and says how many are older, --all pri
   for (let i = 1; i <= 21; i++) await ok(a, 'goal', 'say', `fact-${i}.`)
   // those of the newest twenty, the new one aside
   assert.match(await ok(a, 'goal', 'say', 'x'.repeat(400)), /^said as line 22 of first\nYours still shown: 3, 4, [\d, ]+, 21; [^\n]*\n?$/)
-  assert.match(await ok(a, 'goal', 'say', `${'x'.repeat(400)} the-end`), /line 23 of first\n.*shorter/)
+  assert.match(await ok(a, 'goal', 'say', `${'x'.repeat(400)} the-end`), /^said as line 23 of first\nYours still shown: [^\n]*\n?$/)
 
   await ok(a, 'goal', 'strike', '1')
   await ok(a, 'goal', 'strike', '22')
@@ -741,4 +741,53 @@ test('when a session said what it is on stays through a change of its files, and
   const now = await own()
   assert.deepEqual([now.on, now.files], [long, ['a.mjs']])
   assert.ok(now.onAt > onAt)
+})
+
+test('goal say names the one thing it saw in a line that belongs elsewhere, and says nothing of another line', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  for (const id of ['a', 'b', 'c']) open(m, id, repo, { name: `Kiln: Session ${id.toUpperCase()}` })
+  const a = as(m, 'a', repo)
+  await ok(a, 'goal', 'open', 'till')
+  for (const id of ['b', 'c']) await ok(as(m, id, repo), 'goal', 'join', 'till')
+
+  const nudges = { hand: /--words "/, one: /said to Kiln: Session B alone/, moved: /main moved/, own: /`lcw line "/ }
+  const seen = async (line, ...more) => {
+    const out = (await ok(a, 'goal', 'say', ...more, line)).split('\n').slice(1).filter((r) => r && !r.startsWith('Yours still shown'))
+    assert.ok(out.length <= 1, `${line}: ${out}`)
+    return Object.keys(nudges).filter((k) => nudges[k].test(out[0] ?? ''))[0] ?? (out[0] ? out[0] : '')
+  }
+  const lines = [
+    ['the person said no: lcw whip words whip "no"', 'hand'],
+    ['Session B: lcw whip words says so, I am sure it is merged at 0.21.14', 'hand'],
+    ['Kiln: Session B: the glaze is dry', 'one'],
+    ['session b, the glaze is dry', 'one'],
+    ['For Session B the glaze is dry', 'one'],
+    ['@Session B the glaze is dry', 'one'],
+    ['Session A: Session B: the glaze is dry', 'one'],
+    ['Session B: Session C is done', 'one'],
+    ['Session B, Session C: the glaze is dry', ''],
+    ['For Session B and Session C: the glaze is dry', ''],
+    ['Session A: the glaze is dry', ''],
+    ['Session Bee: the glaze is dry', ''],
+    ['@Session Bee the glaze is dry', ''],
+    ['the glaze is for Session B', ''],
+    ['For Session A the glaze is dry', ''],
+    ['92 is merged: main is at 0.21.14', 'moved'],
+    ['the fix landed as 3f9c2ab', 'moved'],
+    ['Session A: I am told main moved to v1.2.3', 'moved'],
+    ['the till rounds to two places', ''],
+    ['the till is at 0.21.14', ''],
+    ['the fix is merged', ''],
+    ['it landed 12345678 times in the facade', ''],
+    ['I am on the till', 'own'],
+    ['Session A here: working on the till', 'own'],
+    ['I’ll take the oven', 'own'],
+    ['Startingly, the till works', ''],
+    ['the oven is where I am stuck', ''],
+  ]
+  for (const [line, want] of lines) assert.equal(await seen(line), want, line)
+  // a message LCW found and kept needs no nudge to keep one, and the line is still looked at for the rest
+  assert.equal(await seen('read it with lcw whip words', '--words', 'tidy the changelog'), '')
+  assert.equal(await seen('I am on it, see lcw whip words', '--words', 'tidy the changelog'), 'own')
 })
