@@ -1,8 +1,8 @@
 # Plan: a Build's own
 
-What the plan stands on is in map.md, in the run folder: probes mapped the code during Spec. Send more only for what it leaves open. plan.md may already hold a draft, written while the feasibility review ran: settle it against that review's limits, and the advisor's answer where you asked for one, and carry on from it.
+What the plan stands on is in map.md, from Spec's probes. Send more only for what it leaves open. Where plan.md already holds a draft, settle it against the feasibility review's limits and the advisor's answer, and carry on from it. In a shared repository, say which area this run takes (`lcw scope`).
 
-Decide each detail brainstorm.md leaves to you by what serves the intent, record it (`lcw ledger "check: <the decision and why>"`) and write it in the task it touches.
+Decide each detail brainstorm.md leaves to you by what serves the intent, record it as a "check:" line in the ledger, and write it in the task it touches.
 
 plan.md also holds:
 

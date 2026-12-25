@@ -1,6 +1,6 @@
 # When an agent stalls
 
-Waiting does not clear a stall, and the work stays an agent's, not yours. Ask yourself first whether it still makes sense for what the person wants, or can be cut.
+Waiting does not clear a stall. Ask yourself first whether it still makes sense for what the person wants, or can be cut.
 
 1. Ask it once what it is doing and what it needs: SendMessage to its id. If it answers and moves again, let it finish.
 2. If LCW names the same agent again, or it is going in circles, stop it: TaskStop with its id. If it cannot be stopped, stop the agent that launched it.

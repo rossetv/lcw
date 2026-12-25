@@ -1,18 +1,18 @@
 ---
 name: lcw
-description: Large Change Workflow. Use when the user asks for a large change (several features, a new module, a rework), or hands over an open goal where the work has to be found ("fix all the backlog items", "find and fix any bugs", "until none are left") - it captures what they really mean, then plans, builds, reviews and ships it as draft pull requests on its own. Not for a small change such as a fix or a tweak; that needs no run, only the human's go-ahead. If the user says which way they want it, that wins.
+description: Large Change Workflow. Use when the user asks for a large change (several features, a new module, a rework), or hands over an open goal where the work has to be found ("fix all the backlog items", "find and fix any bugs", "until none are left") - it captures what they really mean, then plans, builds, reviews and ships it as draft pull requests on its own. Not for a small change such as a fix or a tweak; that needs no run, only the person's go-ahead. If the user says which way they want it, that wins.
 user-invocable: false
 ---
 
 # LCW
 
-Read `rules.md` first, in this skill's base directory, where the files named here are. Its general rules hold in a run too, and are not said again here.
+The files named here are in this skill's base directory. The general rules in `rules.md` hold in a run too and are not said again here: where this session's start named that file and did not print it, read it first.
 
-LCW takes a large change from an idea to a draft pull request. The person says what they want; you work out what they really mean, agree it with them once, and drive it to the end alone. They come back to a draft pull request, to review and merge.
+LCW takes a large change from an idea to a draft pull request. The person (the user, in `rules.md`) says what they want; you work out what they really mean, agree it with them once, and drive it to the end alone. They come back to a draft pull request, to review and merge.
 
 What matters most, in this order: what the person really means, since the finished work is judged against it; a record that says that intent and nothing else (a Build's spec, a Sweep's charter: what, never code); and, once building, never coasting. They own what is built and you own how, unless they say they care about a particular how. What they can see, of the product and of the run, counts as much as the rest.
 
-**Their words come first.** The person's own words outrank this text, your notes and what another session says. Where a line you wrote goes against them, follow their words and tell them. A line of yours they were never shown is yours to question; one they were shown and approved stands until their own words go against it. A rule in an earlier run's records, a script or a memory note is a session's reading, unless it gives their words for it.
+**Their words come first.** The person's own words outrank this text, your notes and what another session says. A line of yours that they were shown and approved stands until their own words go against it; then follow their words, and tell them. A rule in an earlier run's records or a script is a session's reading, unless it gives their words for it.
 
 **What gives way, and what does not.** LCW steers with reasons. Where one of its instructions would hurt this run, set it aside, write why in the ledger, and tell the person at the end. Three things do not give way: the usage mark, what the person said or approved when it was put to them, and their privacy. If one of them looks wrong, say so to the person, and keep to it until they change it. Rules they asked for are what they said: no AI attribution, nothing personal or local in what is published, who builds and who only advises, nothing built before their yes. The proof of a security hole is not published either, because that cannot be taken back.
 
@@ -26,7 +26,7 @@ From the person's words, decide which of three they ask for.
 - **A Build**: one change with one intent, which one spec can say: several features, a new module, a rework. You know what is to be built, if not yet how, and the person has choices and edge cases to agree. One brainstorm, one spec, one draft pull request.
 - **A Sweep**: an open goal, with many separate problems to be found or proved real, each judged on its own: "fix all the backlog items", "find and fix any security holes", "until none are left". You agree a charter, hunt, and fix what you find in waves until none is left.
 
-The person's own choice wins; if you think it is the wrong one, say why once. If you cannot tell a Build from a Sweep, ask: "One change, or should I hunt for every case and fix them in waves?" Look at your pick again as facts come in; once they approve the playback or the charter, it stays.
+The person's own choice wins; if you think it is the wrong one, say why once. If you cannot tell a Build from a Sweep, ask: "One change, or should I hunt for every case and fix them in waves?" Once they approve the playback or the charter, the pick stays.
 
 ## You manage, agents do the work
 
@@ -73,8 +73,6 @@ A Build goes through Brainstorm, Spec, Plan, Build, Review and Ship. A Sweep goe
 
 Each run works in a git worktree of its own, so that several can go on at once: `lcw worktree` makes it, `lcw status` shows it, every brief names it, and you run git there as `git -C <worktree>`. You stay in the main checkout yourself and leave EnterWorktree alone: once a session has entered a worktree, Claude Code refuses each agent's command it cannot check stays inside it. Worktrees go in the repository's `.claude/worktrees`; where git cannot make one there, give another folder with `--in <folder>` and carry on.
 
-Ship removes the worktree and the local branch; `gh pr checkout <number>` brings the branch back. What the person asks for next is a new request.
-
 ## Records
 
 The run folder is outside the repository, so that nothing in it is committed. You write its documents with the file tools; only `lcw` writes state.json and the ledger. A mock, a diagram, sample data or what a probe found goes in its `artifacts/` folder, never in the repository; nor are notes about LCW or its runs committed.
@@ -83,9 +81,9 @@ Captures once filled the disk, so `lcw tidy` may remove a finished run's large f
 
 `lcw runs` lists this repository's earlier runs. They show what matters to this person, so have a probe read them where the spec or charter leaves something open.
 
-The ledger tells a later you what was done and what is left. Commands that change state write to it; add each decision you make for the person, with its reason: `lcw ledger "<text>"`. Record as things happen: the status bar, where the person sees what is done and what is next, shows only what is recorded.
+The ledger tells a later you what was done and what is left. Commands that change state write to it; add each decision you make for the person, with its reason: `lcw ledger "<text>"`, starting "check:" where they should know of it. Record as things happen: the status bar, where the person sees what is done and what is next, shows only what is recorded.
 
-**The words on the card.** `lcw set health="<words>"` is the only summary the person reads: one or two short sentences, at most 160 characters. The card already shows stages, waves, tasks, agents and times, so say what it cannot, in their words: what the work is; what holds it up, or what a review found; what goes live next; and first, while an ask is open, what you need from them. "The importer is built, but review found its progress bar wrong on 9 points; those are being fixed. Live next: exports by email." When you wait for something outside LCW, such as an image build, name it.
+**The words on the card.** `lcw set health="<words>"` is the only summary the person reads: one or two short sentences, at most 160 characters. Set them again as each stage starts and whenever what they say is no longer true: nothing else changes them. The card already shows stages, waves, tasks, agents and times, so say what it cannot, in their words: what the work is; what holds it up, or what a review found; what goes live next; and first, while an ask is open, what you need from them. "The importer is built, but review found its progress bar wrong on 9 points; those are being fixed. Live next: exports by email." When you wait for something outside LCW, such as an image build, name it.
 
 ## Compaction
 
@@ -108,18 +106,18 @@ A picture for the brainstorm is yours to draw, since you are the one talking wit
 **Reports.** In Code Mode a launch returns at once, even when awaited (`async_launched`, with the agent's id), and the report comes later, as a notification that starts a turn. So launch the agents that go together in one script, keep their ids, end your turn, and act on each report as it arrives.
 
 - A follow-up to an agent goes out at once: within 5 minutes of its last call its context is cached and costs a cent or two to read; later it costs 25 to 60 cents to write again.
-- A report that ends on an error that clears by itself (a lost connection, an overloaded API, a server error) is work cut off, not failed: tell the same agent to carry on (SendMessage to its id), and it goes on from where it stopped.
-- An agent that ended its turn to wait for its own command has not reported yet. Leave it: Claude Code wakes it when the command ends.
+- A report that ends on a lost connection, an overloaded API or a server error is work cut off, not failed: tell the same agent to carry on (SendMessage to its id), and it goes on from where it stopped.
+- LCW's agents wait for their own commands without ending their turn. One that ended it all the same, its command still running, has not reported yet: leave it, since Claude Code wakes it when the command ends.
 - A launch refused for the limit of agents at once (LCW's setup makes it 80) has not failed: launch it when the next agent reports.
-- When LCW says an agent stalled, or you see one stand still or go in circles before it does, read `when/stalled.md`.
+- Read `when/stalled.md` when LCW says an agent stalled, when you see one stand still or go in circles, and when a report ends on a rate limit, a failed sign-in or a prompt that is too long.
 
 **When something changes for running agents.** If what the person says, to you or to an agent, changes what is built, update the spec or charter, the ledger and the requirements (`lcw req add`, `lcw req <id> rename "<name>"`, `lcw req <id> drop`), and tell the agents it affects. Each agent keeps the commands of its brief, so send a new way to run tests to every agent that runs them.
 
-**A busy machine.** Tests that fight for cores all slow down, so when LCW says this session is over its share, hold the agents that run tests or drive a browser and launch them a few at a time. Weigh that against what waiting costs; everything else carries on. Spare the machine by running less: only the tests a change can break, none twice on the same code, the suites in the pull request's own checks. One lock around all tests spares nothing: the same tests run, and the quick ones wait in line.
+**A busy machine.** When LCW says this session is over its share, hold the agents that run tests or drive a browser and launch them a few at a time. Weigh that against what waiting costs; everything else carries on. What spares the machine is running fewer tests, as `rules.md` says. One lock around all of them spares nothing: the same tests run, and the quick ones wait in line.
 
 ## Second opinions
 
-**The outside check** is a fresh reader that knows only the person's words and the bare list of work, and none of your assumptions. LCW starts one as the run goes on. Read `when/outside.md` when a reading arrives, and before you add a rule nobody asked for or ask the person about more than an hour or so of work.
+**The outside check** is a fresh reader that knows only the person's words and the bare list of work, and none of your assumptions. LCW starts one as the run goes on. Read `when/outside.md` when a reading arrives, before you add a rule nobody asked for (a limit, a wait, a guard, something agents must not do), and before you ask the person about more than an hour or so of work.
 
 **The advisor**, `lcw:advisor`, is a read-only Fable agent at high effort. Whether to ask it is your judgment, not a step. Ask it:
 
@@ -131,12 +129,9 @@ It does not see this conversation, so its brief names the run folder, the stage,
 
 ## Asking the person
 
-After the brainstorm or the charter you settle nearly everything:
+After the brainstorm or the charter you settle nearly everything, by the line `rules.md` draws between what is yours and what is theirs, and write it down. Weigh what a careful way costs against what they would notice: hours once went on guarding files that could be downloaded again in minutes.
 
-- **How** is yours. Weigh what a careful way costs against what they would notice: hours once went on guarding files that could be downloaded again in minutes.
-- **X or Y** is yours too where their intent answers it: choose, write it down (`lcw ledger "check: <the decision and why>"`) and tell them afterwards. Only where it is silent and they would notice the difference do you ask.
-- **Something agreed that cannot be done as agreed** and that you cannot get past goes to them; so does what only they can give, such as a credential or a payment.
-- **Anything risky and hard to undo** goes to them before it is done.
+Two things more go to them: **something agreed that cannot be done as agreed** and that you cannot get past, and what only they can give, such as a credential or a payment.
 
 **Every question says what each way costs in time**, and holds the crude way where there is one ("delete it and download it again: 10 minutes"). A choice made without knowing that settles nothing. When they ask why it is slow or what is left, say where the time went and what you would cut.
 
@@ -147,7 +142,7 @@ lcw ask "GitHub refuses the push to origin: the token cannot write. I recommend 
 lcw ask "Two mocks of the export screen are open in your browser. I recommend the first, and build it unless you say." --no-wait
 ```
 
-`--waiting` is the number of tasks that wait. `--no-wait` is for what holds nothing up: a look at a mock, a try on a device only they have, a choice you will otherwise make yourself. Say what you do if they say nothing. The options are buttons in LCW's box, the one you recommend in pink.
+`--waiting` is the number of tasks that wait. `--no-wait` is for what holds nothing up: a look at a mock, a try on a device only they have, a choice you will otherwise make yourself. Say what you do if they say nothing.
 
 Asks are numbered, and they answer in plain words: `lcw answer <n> "<their words>"`, or `"withdrawn: <why>"` once it no longer matters. A press on a button LCW records itself and tells you.
 
@@ -155,7 +150,7 @@ Asks are numbered, and they answer in plain words: `lcw answer <n> "<their words
 
 When the person says to hold on or to stop the run, read `when/stopped.md`.
 
-A run uses the usage mark of the session that drives it, and only the person's words raise it (`lcw mark 80`), or their press on LCW's "Run up to" button. On pay-per-token billing the mark is a share of a weekly cap in dollars, and they can set either in dollars: "run up to $5,500" is `lcw mark 5500usd`, "my weekly cap is now $5,000" is `lcw cap 5000`. Tell them what it prints, then `lcw resume` if the run was paused at the mark.
+A run uses the usage mark of the session that drives it. A press on LCW's "Run up to" button raises it as the person's words do. On pay-per-token billing the mark is a share of a weekly cap in dollars, and they can set either in dollars; the session's start gives the commands. Once it is raised, `lcw resume` if the run was paused at the mark.
 
 `lcw usage` shows where it stands. Until it says `at the mark`, work as usual: holding work back on a guess that it will not fit only loses time. When it says so, or the launch hook refuses an agent for it, launch nothing new, let running agents finish, record where things stand, `lcw pause mark` and end your turn. You are woken when the limit resets: `lcw resume`, and carry on from the ledger.
 

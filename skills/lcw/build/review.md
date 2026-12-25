@@ -8,7 +8,7 @@ Each requirements-reviewer gets spec.md, the commit the run branched from (`lcw 
 
 **What waits goes in left.md**, and Ship fixes it, together, in a follow-up straight after (`build/ship.md`); the pull request tells the person. Reviewers add to it what they judge can wait, and you what you moved down. One you move up: `lcw ledger "from left.md, now: <the concern>"`. From round 2, only what meets the bar in `stages/review.md` holds the review, so not a requirement that fails only in a rare case. What still fails at the end goes there marked "still open", with anything else the person would meet.
 
-**Nothing joins the work in Review.** What a reviewer, the outside check or an old remark would add beyond the spec is offered in the pull request, and built only if the person asks for it now.
+**Nothing joins the work in Review.** What a reviewer, the outside check or an old remark would add beyond the spec is offered to the person in the conversation, and built only if they ask for it now.
 
 ## Let the person call it good enough
 
@@ -18,7 +18,7 @@ Put this to them, and carry on while they decide, as soon as a check that used t
 lcw ask "It works: <what they can do now, in their words>. Still open: <what they would notice, or 'only rare cases'>. I recommend <one, and why>." --no-wait --a "Ship now: <n> minutes, I finish the fixes under way and open the pull request" --b "Keep going: about <n> more, for <what they get for it>" --recommend <a|b>
 ```
 
-Recommend Ship now unless what is open meets the bar. Say plainly what does not work yet, any harm to money, data or privacy first. They try it live if they want to look: send no batch of screenshots to go through. Keep one such box up: take back an older one, or one still up when the review ends (`lcw answer <n> "withdrawn: <why>"`). If a main thing does not work yet, there is nothing to ship: tell them which, and what you would cut to get there.
+Recommend Ship now unless what is open meets the bar. Say plainly what does not work yet, any harm to money, data or privacy first. They try it live if they want to look. Keep one such box up: take back an older one, or one still up when the review ends (`lcw answer <n> "withdrawn: <why>"`). If a main thing does not work yet, there is nothing to ship: tell them which, and what you would cut to get there.
 
 **Ship now:** `lcw checkpoint "the person chose Ship now: <what is still out, by id>; then the suites and Ship"`, and start nothing new.
 

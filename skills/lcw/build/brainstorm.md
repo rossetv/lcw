@@ -2,11 +2,9 @@
 
 The person has said what they want. Find out what they really mean: everything later is built from what you capture now, and after this you build alone.
 
-`lcw set health="working out what you want"`.
-
 ## Before the first question
 
-**Can the repository ship?** Check that it is a git repository (a run needs one; if it is not, offer to create it), that it has a GitHub remote `gh` can push to (`git remote -v`, `gh auth status`), and whether it is public (`gh repo view --json visibility`). With no remote it is not public; otherwise anything but `PRIVATE`, no answer included, counts as public. Write which it is at the top of brainstorm.md, and tell the person now what it means for the end: "There is no GitHub remote, so I will leave you a branch instead of a draft pull request."
+**Can the repository ship?** Check that it is a git repository (a run needs one; if it is not, offer to create it), that it has a GitHub remote `gh` can push to (`git remote -v`, `gh auth status`), and whether it is public (`gh repo view --json visibility`: with no remote it is not; otherwise only `PRIVATE` counts as private). Write which it is at the top of brainstorm.md, and tell the person now what it means for the end: "There is no GitHub remote, so I will leave you a branch instead of a draft pull request."
 
 **What did earlier runs decide?** The person should not have to say anything twice. If `lcw runs` lists others, give a probe (Sonnet, medium) the folders of the five most recent and of any whose title bears on this request. It reads each one's brainstorm.md, spec.md and ledger.md, or a sweep's charter.md and parked.md, and reports in under forty lines:
 
@@ -16,7 +14,7 @@ The person has said what they want. Find out what they really mean: everything l
 
 Tell the person in a line or two what you took from it. Play an earlier decision back as a reading they can strike ("last time you chose X because Y; I am taking that to hold here") instead of asking again, and do the same where they usually had you merge, deploy and check the result live after the pull request. What they say now wins; where it goes against an earlier decision, ask which stands.
 
-Take over the person's words, not a rulebook, brief or "never" that an earlier session built on them: those have been followed as if they were the person's. Write what you took in brainstorm.md under "From earlier runs", with each run's id.
+Take over the person's words, not the rulebook an earlier session built on them, which has been followed as if it were theirs. Write what you took in brainstorm.md under "From earlier runs", with each run's id.
 
 ## Finding what they mean
 
@@ -26,15 +24,15 @@ From their words, work out why they want it, who it is for, what done means, the
 - **Non-goals**: what it does not attempt.
 - **Anti-goals**: what must never happen. That is something they said themselves, or a harm that cannot be taken back: money, private data, what they cannot get again. A "never" of your own is only a reading, and gets built for the rarest case there is: "the page never jumps" once cost hours of fixes nobody had asked for.
 
-Take one topic at a time and ask as many questions as you need. Your best reading with the alternatives is easier to answer than an open question. Stress-test the options: what each costs, how it breaks, which you would pick and why, and whether the thing should be built at all. A weak idea agreed to now costs a whole run. Where their intent already answers a choice, make it and tell them.
+Take one topic at a time and ask as many questions as you need. Your best reading with the alternatives is easier to answer than an open question. Stress-test the options: what each costs, how it breaks, which you would pick and why, and whether the thing should be built at all. A weak idea agreed to now costs a whole run.
 
-What you infer and they would notice is a **reading**: play it back as yours, so they can strike it, and say so where it makes the work much larger, such as holding for 500 pages when they showed you 3. What they would not notice, such as which of two sensible refusals applies, goes in brainstorm.md under "Left to Claude", and Plan decides it. So does how it is built, unless they care about a particular how.
+What you infer and they would notice is a **reading**: play it back as yours, so they can strike it, and say so where it makes the work much larger, such as holding for 500 pages when they showed you 3. What they would not notice, such as which of two sensible refusals applies, goes in brainstorm.md under "Left to Claude", and Plan decides it, with how it is built.
 
 Do not promise a list or other proof "in the pull request": one such promise filled it with a long table. Where they need to trust something they will not check themselves, such as that every removed setting is read by nothing, make it part of the intent and say that Review checks it.
 
 ## Show it
 
-People understand what they see, so draw what they would otherwise have to imagine, before you ask the question it answers. Load the `lcw:visuals` skill first; it says how to draw each picture and put it in front of them.
+People understand what they see, so draw what they would otherwise have to imagine, before you ask the question it answers. The `lcw:visuals` skill says how to draw each picture and put it in front of them.
 
 - **What they will see**: a mock, with your first questions about it, since a picture is quicker to correct than six questions are to answer. Start with a rough direction: two or three key screens, the usual case, one path to click, no edge cases. Once they like it, draw only what they still have to choose, and put the rest in brainstorm.md in words.
 - **What they would try**: a clickable prototype made from the product's real buttons, inputs and styles, as a local page opened in their own browser and not a Claude artifact.
@@ -44,7 +42,7 @@ People understand what they see, so draw what they would otherwise have to imagi
 
 Pictures other than prototypes are Claude artifacts where you have those tools, else a local page you open for them.
 
-A redesign, or a new screen they want options for, gets its first look just as early, from a designer who draws it blind: read `redesign.md`. Your other questions go on meanwhile.
+What a designer draws (`redesign.md`) is shown just as early, and your other questions go on meanwhile.
 
 A mock of the product follows the DESIGN.md at the repository's root, except in a new look for the whole product. Where there is none and a look is being settled, you may offer once to write a short one; write it only on their yes.
 
@@ -54,7 +52,7 @@ The brainstorm is not finished until they have approved a direction they saw dra
 
 Test your theories with probes instead of guessing: how the code works today, what exists, whether a thing can be built. Launch them while you talk, several at once, and tell the person when a finding changes the options. Where nobody knows whether something can be built, a probe runs a small real test in a temporary folder or a throwaway copy of the repository, never in the repository itself, where one once left a test.
 
-As facts come in, ask whether this is still a Build. It is a Sweep when it turns into separate problems, each needing its own proof and decision, or when done comes out as "none left". It is a small change when you can name everything that will change and it needs no plan. If they picked the shape, say why you think it is wrong and let them decide. If you did, tell them what it is and why, and `lcw stop` this run. Then `lcw start <name> --title "<one line>" --shape sweep` and carry over what is settled; or say the small change in a short paragraph and wait for their yes.
+As facts come in, ask whether this is still a Build, or has turned into a Sweep's separate problems or into a small change. If they picked the shape, the switch is theirs to make. If you did, tell them what it is and why, and `lcw stop` this run. Then `lcw start <name> --title "<one line>" --shape sweep` and carry over what is settled; or say the small change in a short paragraph and wait for their yes.
 
 ## Record as you go
 

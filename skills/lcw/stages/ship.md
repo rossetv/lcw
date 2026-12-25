@@ -27,7 +27,7 @@ GitHub now holds the work, and what the run left on this machine only loads it. 
 1. See that nothing would be lost. For each worktree, `git -C <worktree> status --porcelain --untracked-files=all` prints nothing. For each branch, `git rev-list --count <branch> --not --remotes=origin <default branch>` prints 0: GitHub or the default branch holds its every commit. Where either shows something, leave that worktree and its branch, and tell the person what is in them.
 2. `git worktree remove <worktree>`, then `git branch -D <branch>`: `-D` because the default branch here does not hold the work yet.
 3. Delete the temporary files the run made outside the repository, such as the pull request's text.
-4. Tell the person it is cleaned up, and that `gh pr checkout <number>` brings the branch back.
+4. Tell the person it is cleaned up, and that `gh pr checkout <number>` brings the branch back. What they ask for next is a new request.
 
 With no remote the branch is the only copy: check only for uncommitted files, remove the worktree and the temporary files, and keep the branch.
 

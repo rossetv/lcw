@@ -8,8 +8,4 @@ A fresh reader is given the person's own words and the bare list of work, and sa
 - `lcw outside settle <point> stop|carry|words ["<their words>"]` for what the person decides about it;
 - `lcw outside show` lists the points.
 
-**When you ask one**: before you add a rule nobody asked for (a limit, a wait, a guard, something agents must not do), and before you ask the person about more than about an hour of work.
-
-`lcw outside ask "<a bare question and the facts>"`
-
-Leave out which way you lean, or it will lean with you. Give what each way costs in time: an answer to a question that hid the cost settles nothing.
+**When you ask one**: `lcw outside ask "<a bare question and the facts>"`. Leave out which way you lean, or it will lean with you, and give what each way costs in time.

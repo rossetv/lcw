@@ -7,10 +7,10 @@ The spec turns the approved intent into a document that agents who were not in t
 What to build, as the person meant it, and no code: no file names, functions or schemas either, unless they made one part of the intent. All of it comes from brainstorm.md; what you would add goes to the person first, as a reading. Details left to Claude stay out, since Plan decides them.
 
 - **What this is and why.**
-- **What matters most**, **What it does not attempt** and **What must never happen**: the approved goals, non-goals and anti-goals. Keep these headings and the person's words, a few to a line, since the pull request copies them into its table. The last holds only what they said, in quotation marks, or a harm that cannot be taken back.
-- **Requirements**, numbered R1, R2 and on, each something a reviewer can check, in the ordinary case it must hold in: a "never", "always" or "every" of your own gets built for the rarest one. What it does not attempt gets no number.
+- **What matters most**, **What it does not attempt** and **What must never happen**: the approved goals, non-goals and anti-goals. Keep these headings and the person's words, a few to a line, since the pull request copies them into its table. In the last, what they said stands in quotation marks.
+- **Requirements**, numbered R1, R2 and on, each something a reviewer can check, in the ordinary case it must hold in, with no "never", "always" or "every" of your own. What it does not attempt gets no number.
 - **Scenarios** that show it working.
-- **Approved examples**: each mock, transcript or table of answers, what it shows in words, since the blind reviewer sees only this text, and its states by name ("empty", "disk full"), each with its file in `artifacts/`. An approved example is the design: where the build differs from it, the build is fixed.
+- **Approved examples**: each mock, transcript or table of answers, what it shows in words, since the blind reviewer sees only this text, and its states by name ("empty", "disk full"), each with its file in `artifacts/`.
 - **Known limits**, and the **readings** the person approved.
 
 ## Writing it
@@ -50,7 +50,7 @@ When it passes, `lcw set feasibility.status=passed feasibility.limits=<n>`, and 
 
 ## Approved
 
-The spec is approved once its reviews pass, without the person. Record each requirement for Review, then move on:
+Once its reviews pass, record each requirement for Review and move on:
 
 ```
 lcw req add R1 "<short name>"

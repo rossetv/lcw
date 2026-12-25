@@ -7,7 +7,7 @@ What a Build adds to `stages/ship.md`.
 1. `lcw set health="Opening the draft pull request."`, or `"Leaving the branch for your review."` with no GitHub remote.
 2. Wait until the ledger says "docs: checked" or "docs: none needed": the pages' worker commits in the same worktree, and its commit goes out with this push.
 3. Where the product runs for the person, tell them how many of the main things they asked for were used for real, of how many, and which were not tried live. One that never was is used now, as your own check in `stages/review.md` says.
-4. Write the text from brainstorm.md, spec.md and the ledger. Check also names, a line each, what left.md marks "still open". What you would add beyond what was agreed is offered in the conversation. Where left.md holds anything still to fix, add under Scope `<n> rare cases the review found are fixed in a follow-up.`, and name one in Check only where the person might not want to merge before it is fixed.
+4. Write the text from brainstorm.md, spec.md and the ledger. Check also names, a line each, what left.md marks "still open". Where left.md holds anything still to fix, add under Scope `<n> rare cases the review found are fixed in a follow-up.`, and name one in Check only where the person might not want to merge before it is fixed.
 5. Open it. `decisionsToCheck` counts the lines in Check that are choices made during the run.
 
 ```
@@ -19,16 +19,16 @@ lcw finish --pr <url>
 
 Where the draft was opened in Review, push if the branch has moved, and `gh pr edit <n> --title "<title>" --body-file <file>` in place of opening another. With no way to push, `lcw finish --branch lcw/<name>`. Where left.md holds anything still to fix, the follow-up comes before `lcw finish`: `lcw set pr=<url>` meanwhile.
 
-Tell the person the link, the lines of Check in a sentence or two, and any page in another repository that waits until this is live. Do not wait for CI on what you hand over: that is their part of checking it. Review has waited for the test jobs plan.md names.
+Tell the person the link, the lines of Check in a sentence or two, anything you would add beyond what was agreed, and any page in another repository that waits until this is live. Do not wait for CI on what you hand over: that is their part of checking it.
 
 ## The follow-up
 
-What waits in left.md is fixed now, together, so that it held nothing up.
+What waits in left.md is fixed now, together.
 
 1. Tell the person, in the conversation and on the card: `lcw set health="Your pull request is ready. The rare cases the review found are being fixed in a second one."`
 2. Go through left.md once. Drop what is settled, fixed or there twice. Leave alone a case whose fix is riskier than the problem: `lcw ledger "left alone: <the case>, because <why>"`.
 3. `git -C <worktree> switch -c lcw/<name>-follow-up`, then a task and a worker for each area, side by side where their files differ: `lcw task add L1 "<area: its cases>" --model sonnet --effort medium`. Each case is a commit of its own, so that one can be taken out alone. The run stays in Ship: `lcw checkpoint "Ship: the follow-up, build/ship.md; the first pull request is open; <its tasks, its agents' ids, what is left>"`.
-4. A fresh code-reviewer (Sonnet, high) reads the commits, each with its case: does it do its job, and what did it break? Many cases take one for each area. Cases that change how an amount is worked out, what is saved, what is deleted that cannot simply be got again, or who may see or do what go to one on Opus; a case that changes what a person sees, to a requirements-reviewer (Sonnet, high) who uses the product.
+4. A fresh code-reviewer (Sonnet, high) reads the commits, each with its case: does it do its job, and what did it break? Many cases take one for each area. A fix to money, access or saved data goes to one on Opus; a case that changes what a person sees, to a requirements-reviewer (Sonnet, high) who uses the product.
 5. **A fix that broke something is taken out, not fixed again**, which keeps this from becoming a second review: once every worker has reported, one runs `git revert <its commit>`, and the case is left alone as in step 2.
 6. Push the branch and open a second draft based on `lcw/<name>`: a sentence and a line for each case, no pictures. It opens with "Merge #<the first> first, with a merge commit, then point this one at <default branch>. After a squash, ask Claude to move this one over.", since merged before that it lands on the first one's branch alone. Correct the count in the first one's text. The suites run once, on GitHub or here as in Review; a test a case broke takes that case out.
 7. `lcw finish --pr <the first one's url>`, and tell the person the second link and each case left alone, with your pick.

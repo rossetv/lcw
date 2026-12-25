@@ -2,8 +2,6 @@
 
 You settle how the work is done, without asking the person: plan the simplest build that gives what they asked for today.
 
-Say which area this run takes (`lcw scope`).
-
 ## What the plan stands on
 
 Send probes, all at once, for what is not known yet:
@@ -15,11 +13,9 @@ Send probes, all at once, for what is not known yet:
 
 ## How plan.md is written
 
-**Tasks.** A task is something one worker can build and test alone, with a clear edge: the files it owns, its tests included. Its model and effort come from `models.md`. What is open about it is settled now and written in it, above all where it is risky or changes how something looks: the approach, what the person said must never happen, the approved picture or the exact values, and the test that proves it. A task that stays on Opus says why in a few words.
+**Tasks.** A task is something one worker can build and test alone, with a clear edge: the files it owns, its tests included. What is open about it is settled now and written in it, above all where it is risky or changes how something looks: the approach, what the person said must never happen, the approved picture or the exact values, and the test that proves it.
 
-**Milestones.** As much as possible runs side by side, because that is what shortens the run. A milestone is a set of tasks that all run at once: none needs another's result, and no two own the same file, since the workers share one worktree. A task that needs another's result or file goes in a later milestone. Milestones run one after another, so have as few as the dependencies allow, each as wide as it can be, up to about ten tasks; split a wider one in two.
-
-**Each milestone's check** is a blind review of its code by the code-reviewer. It is on Opus where the code changes what people see or use, or where a miss costs money, security or what the person cannot simply get again; otherwise, or when unsure, on Sonnet.
+**Milestones.** As much as possible runs side by side, because that is what shortens the run. A milestone is a set of tasks that all run at once: none needs another's result, and no two own the same file, since the workers share one worktree. A task that needs another's result or file goes in a later milestone. Milestones run one after another, so have as few as the dependencies allow, each as wide as it can be, up to about ten tasks; split a wider one in two. Each gets a check, a blind review of its code.
 
 **Test commands.** A worker given the repository's own list of checks runs every suite, and so does the next. So each gets a command of its own:
 
@@ -32,14 +28,14 @@ Tests are to be quick, and run in parallel where they can. Write each command as
 
 **Commit convention.** The repository's own, followed exactly: format, tense, capitals, scopes and language. Where it has none, or mixed styles, Conventional Commits: `<type>(<scope>): <description>`, imperative, lower case, no full stop; the types are feat, fix, refactor, perf, style, test, docs, build, ops and chore; a breaking change adds `!` after the type and a `BREAKING CHANGE:` footer. Either way, one logical change a commit.
 
-**Review groups.** The requirements, split by area for Review: what belongs together goes together, and no reviewer gets more than it can check properly. Reviewers are Sonnet, high. A group whose requirements are rules about who may do or see what is on Opus: the milestone's check never sees the requirements, so nothing else checks those.
+**Review groups.** The requirements, split by area for Review: what belongs together goes together, and no reviewer gets more than it can check properly. Its model comes from `models.md`, by what the group's requirements are.
 
 **What plan.md holds:**
 
 - the shape, and the reason for it;
-- the milestones in order, each with its tasks (id, title, files owned, test command, requirements served, model, effort, why where it is Opus), its check's model and its check command;
+- the milestones in order, each with its tasks (id, title, files owned, test command, requirements served, model and effort by `models.md`, why where it is Opus), its check's model (Sonnet when unsure) and its check command;
 - the commit convention, with one example message;
-- how the whole is tested, which is Review's job alone: each suite with its command, the code it covers and the pattern that runs a part of it, from which every fix's test command is made; the repository's checks before a pull request, each with its command; and how a throwaway worktree is made ready to run tests (an install step, files git ignores that the tests need);
+- how the whole is tested: each suite with its command, the code it covers and the pattern that runs a part of it, from which every fix's test command is made; the repository's checks before a pull request, each with its command; and how a throwaway worktree is made ready to run tests (an install step, files git ignores that the tests need);
 - the review groups, each with its requirements and its reviewer's model.
 
 ## Record it
