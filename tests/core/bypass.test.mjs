@@ -200,3 +200,28 @@ test('the sweep branch is held by a wave that has not passed once it holds a com
   Object.assign(one, { status: 'shipped', forced: ['merging'] })
   assert.equal(holdsUnpassed(state), one)
 })
+
+test('a commit a rebase rewrote counts as made on the wave\'s branch, and one the rebase only stood on does not', () => {
+  const repoRoot = makeRepo()
+  const add = (file) => {
+    fs.writeFileSync(`${repoRoot}/${file}`, 'x\n')
+    git(repoRoot, 'add', file)
+    git(repoRoot, 'commit', '-q', '-m', file)
+  }
+  git(repoRoot, 'config', 'core.logAllRefUpdates', 'true')
+  const base = git(repoRoot, 'rev-parse', 'main')
+  git(repoRoot, 'branch', 'lcw/s-1')
+  git(repoRoot, 'branch', 'lcw/s-2')
+  git(repoRoot, 'switch', '-q', '-c', 'lcw/s')
+  add('landed.txt')
+  const [fixed, idle] = [1, 2].map((n) => wave({ n, stage: 'Build', branch: `lcw/s-${n}`, base }))
+  git(repoRoot, 'switch', '-q', 'lcw/s-2')
+  git(repoRoot, 'rebase', '-q', 'lcw/s')
+  assert.equal(holdsUnpassed({ shape: 'sweep', repoRoot, branch: 'lcw/s', sweep: { waves: [idle] } }), null)
+
+  git(repoRoot, 'switch', '-q', 'lcw/s-1')
+  add('fix.txt')
+  git(repoRoot, 'rebase', '-q', 'lcw/s')
+  git(repoRoot, 'branch', '-f', 'lcw/s', 'lcw/s-1')
+  assert.equal(holdsUnpassed({ shape: 'sweep', repoRoot, branch: 'lcw/s', sweep: { waves: [fixed] } }), fixed)
+})

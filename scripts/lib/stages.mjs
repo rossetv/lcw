@@ -37,14 +37,22 @@ export function held(state) {
   return state.shape === 'sweep' || state.stage !== 'Ship' || notRight(state)
 }
 
+// the one line a branch's log gets for a rebase, or a pull that rebases
+const REBASED = /^(?:rebase|pull)\b.*(?:\(finish\)| finished): refs\/heads\/\S+ onto ([0-9a-f]+)$/
+
 /** The commits up to `commit` that were made on the wave's own branch since its base, by the branch's log. */
 export function madeHere(repoRoot, wave, commit) {
   if (!wave.base || !wave.branch) return []
-  const since = new Set(git(repoRoot, 'rev-list', `${wave.base}..${commit}`).split('\n').filter(Boolean))
+  const revs = (...args) => git(repoRoot, 'rev-list', ...args).split('\n').filter(Boolean)
+  const since = new Set(revs(`${wave.base}..${commit}`))
   if (!since.size) return []
-  return git(repoRoot, 'log', '-g', '--format=%H %gs', `refs/heads/${wave.branch}`, '--').split('\n')
-    .map((line) => line.split(' ')).filter(([sha, what]) => /^(commit|cherry-pick|revert)/.test(what) && since.has(sha))
-    .map(([sha]) => sha)
+  const made = git(repoRoot, 'log', '-g', '--format=%H %gs', `refs/heads/${wave.branch}`, '--').split('\n').flatMap((line) => {
+    const [, sha, what] = /^(\S+) (.*)$/.exec(line) ?? []
+    const onto = REBASED.exec(what)?.[1]
+    // what a rebase rewrote stands above the commit it moved onto; what it only stood on is that commit and beneath
+    return onto ? revs('--first-parent', `${onto}..${sha}`) : /^(commit|cherry-pick|revert)/.test(what) ? [sha] : []
+  })
+  return [...new Set(made)].filter((sha) => since.has(sha))
 }
 
 /** Git's yes or no, told by exit status 0 or 1. Anything else is a failure and throws. */
