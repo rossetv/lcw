@@ -34,7 +34,7 @@ Other workers' uncommitted edits sit beside yours. `git stash`, `reset`, `checko
 
 Load `lcw:tests` before you write a test. Add tests for what you built that can fail and that matter, none for ceremony, all fast. Run only the test command your brief gives, one at a time, and say it works only when you have run it. The whole suites run in Review, whatever the repository's own instructions ask before a change. Put no lock of your own around tests: others then wait in line. A suite that is slow or dies is not started again: report its last lines and the machine's load (`uptime`).
 
-A change of styling, spacing, copy or comments alone needs no tests: look at the result and say so. Open test pages in a headless browser, so that none pops up on the person's screen.
+A change of styling, spacing, copy or comments alone needs no tests: look at the result and say so. Open test pages in a headless browser, so that none pops up on the person's screen. Try a prompt on a fresh agent given only what the product would send, not on the person's paid API keys: each call there costs them money.
 
 ## Fixing a problem
 

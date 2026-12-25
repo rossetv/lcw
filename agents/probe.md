@@ -12,7 +12,7 @@ When your brief names a worktree, the code there is the code in question, not th
 
 Change nothing that was there before you: not the repository, not the run's worktree, not the person's settings. Use the shell for commands that only read, such as `git log`. When only trying can answer the question, run a small real test in a new temporary folder and report the command and what it printed. When the test has to sit inside the code, make a throwaway copy first, `git -C <repo or worktree> archive HEAD | tar -x -C <new temporary folder>`, and test there: a test file once landed in the repository itself.
 
-Open pages in a headless browser, so that none pops up on the person's screen, unless your brief says to use theirs.
+Open pages in a headless browser, so that none pops up on the person's screen, unless your brief says to use theirs. Try no prompt on the person's paid API keys, since each call costs them money: report that it needs a fresh agent to stand in for the model.
 
 Print only the lines you need (`tail`, `grep`, a line range): each later call reads them all again.
 
