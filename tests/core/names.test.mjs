@@ -316,6 +316,18 @@ test('the first prompt names the session, a later one does not, and the mod has 
   assert.equal((await pc.name('s', cwd)).out, '')
 })
 
+test('a session cleared under a new id gets another name, whichever way LCW gave the old one', async () => {
+  for (const nameSource of ['hook', 'user']) {
+    const pc = computer()
+    const [old, free] = NAMES.slice(-2)
+    // every other name is taken by an open session's title
+    pc.record(other, { name: NAMES.slice(0, -2).join(' '), nameSource: 'user' })
+    fs.writeFileSync(`${pc.home}/sessions/before.json`, JSON.stringify({ claudePid: mine, givenNames: [`Shop: ${old}`] }))
+    pc.session('cleared', mine, { name: `Shop: ${old}`, nameSource })
+    assert.equal(await prompted(pc, 'cleared', shop()), `Shop: ${free}`, nameSource)
+  }
+})
+
 test('a prompt does not name over the name the person gave', async () => {
   const pc = computer()
   pc.session('s', mine, { name: 'Night importer', nameSource: 'user' })
