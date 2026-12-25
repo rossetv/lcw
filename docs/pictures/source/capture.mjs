@@ -35,7 +35,7 @@ const build = {
 }
 const builders = [
   agent('a1', 'worker', 'Store the chosen delivery time', 'Sonnet 5.6', 'medium', 96_000, 9, { spark: [6, 9, 14, 11, 12, 8, 13, 10] }),
-  agent('a2', 'ui-worker', 'Draw the delivery time picker', 'Opus 5.6', 'medium', 141_000, 14, { spark: [12, 8, 15, 9, 13, 14, 7, 11] }),
+  agent('a2', 'ui-worker', 'Draw the delivery time picker', 'Sonnet 5.6', 'medium', 141_000, 14, { spark: [12, 8, 15, 9, 13, 14, 7, 11] }),
   agent('a3', 'probe', 'How full may a time slot get?', 'Haiku 5.5', 'medium', 18_000, 2, { spark: [4, 9, 12] }),
 ]
 
