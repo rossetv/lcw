@@ -2,7 +2,25 @@
 
 You decide HOW. Do not ask the human: they care that what they asked for gets built, not how. Plan the simplest build that meets the spec: no layer, abstraction, option or dependency that the spec does not need today.
 
-`lcw set health="planning the build"` (a sweep sets its own words instead, below). Read map.md in the run folder: the probes launched during Spec mapped the code there. Launch more only for what it leaves open. In a Build, plan.md may already hold a draft from while a feasibility review ran: settle it against the review's limits, and the advisor's answer if the ledger shows one was asked, and carry on from it. The map covers the code the change touches, how it is built and tested, where the seams are, how the repository writes its commits, and which checks it asks for before a pull request (lint, type checks, formatting, or a list in a contributing guide, CLAUDE.md or a gates file). For each test suite it gives the command that runs a part of it (by file, name or pattern) and, where a past CI run, an earlier run's ledger or the repository says, how long the whole takes; no probe runs a long suite to time it. It also names the git hooks that run checks, and what they run.
+`lcw set health="planning the build"` (a sweep sets its own words instead, below).
+
+## Who writes it
+
+In a Build, an agent with fresh eyes writes plan.md and you own it. Launch the planner once you have checked the spec, beside the blind reviewer (stages/spec.md), with the paths of the run folder, the repository and this file, what the other open runs here have taken, and whether GitHub's checks count (below); nothing of what you would plan. It reads the spec, the brainstorm and the code itself, and reports what it decided and what needs an answer.
+
+For a plan of a few tasks you may write it yourself, from map.md in the run folder, which the probes launched during Spec filled. The map covers the code the change touches, how it is built and tested, where the seams are, how the repository writes its commits, and which checks it asks for before a pull request (lint, type checks, formatting, or a list in a contributing guide, CLAUDE.md or a gates file). For each test suite it gives the command that runs a part of it (by file, name or pattern) and, where a past CI run, an earlier run's ledger or the repository says, how long the whole takes; no probe runs a long suite to time it. It also names the git hooks that run checks, and what they run.
+
+## Check it
+
+The plan is yours: the workers do what it says, and you answer for it. A draft read through reads well, so compare:
+
+- **Each requirement and scenario has a task that builds it**, and each approved state a way to reach it. Each "must never happen" is written in the task it could happen in.
+- **Each task is needed by the spec.** One that is not goes.
+- **It holds up in the code.** Open two or three of the places it leans on hardest, and see that they are as it says.
+- **Each task can be handed over.** Would a worker who sees only its brief build the right thing? No two tasks of a milestone own the same file.
+- **What the planner decided or left open.** Settle each from the brainstorm: you know what the person cares about, and it does not.
+
+Put small things right yourself; send a wrong shape, or a requirement no task serves, back to the planner with the reason. Settle the draft against the feasibility review's limits, and the advisor's answer if the ledger shows one was asked. Then `lcw ledger "plan checked against the spec: <what was changed>; left open by the planner: <how each was settled>"`.
 
 At planning, `lcw` lists the other runs at work in this repository, when there are any. Look at the areas they have taken, say which this run takes (`lcw scope`), and settle any overlap by talking (SKILL.md, "Colleagues: other sessions").
 
@@ -46,7 +64,7 @@ In a Build, find out what GitHub's pull request checks run and record it in plan
 
 ## Write plan.md
 
-In the run folder: the shape and the reason for it; the milestones in order, each with its tasks (id, title, the files it owns, its own test command, which requirements it serves, model, effort, and why where it is on Opus), the model of its milestone check and its check command; the commit convention, with one example message; and how the whole will be tested on the run branch, which is Review's job and nobody else's: each test suite on its own (for example backend and frontend), with its command, the code it covers, and the pattern for running a part of it, which every fix's test command is made from; the repository's own checks before a pull request, each with its command; how a throwaway worktree is made ready to run tests (an install step, files git ignores that the tests need); the review groups, each with its requirements and its reviewer's model; and, if the spec lists approved examples, how each state is reached. Then record it:
+It holds: the shape and the reason for it; the milestones in order, each with its tasks (id, title, the files it owns, its own test command, which requirements it serves, model, effort, and why where it is on Opus), the model of its milestone check and its check command; the commit convention, with one example message; and how the whole will be tested on the run branch, which is Review's job and nobody else's: each test suite on its own (for example backend and frontend), with its command, the code it covers, and the pattern for running a part of it, which every fix's test command is made from; the repository's own checks before a pull request, each with its command; how a throwaway worktree is made ready to run tests (an install step, files git ignores that the tests need); the review groups, each with its requirements and its reviewer's model; and, if the spec lists approved examples, how each state is reached. Once it is checked, record it yourself:
 
 ```
 lcw task add T1 "<title>" --model sonnet --effort medium
@@ -69,7 +87,7 @@ and do as it says (SKILL.md, Compaction).
 
 ## In a sweep
 
-A wave has no brainstorm, spec or map.md: its Fix items in findings.md stand in for the spec, and each recipe is a requirement. The rest of this file holds, but in this order:
+A wave has no brainstorm, spec or map.md: its Fix items in findings.md stand in for the spec, and each recipe is a requirement. The recipes settle most of it, so you write the wave's plan yourself; for a wide wave whose fixes meet in the same code, a planner is worth it, with findings.md in place of the spec. The rest of this file holds, but in this order:
 
 1. See whether a queued wave can start: now, and again at every agent's report from here on, not only when a wave changes stage. Work that could run and does not is the sweep's time lost, and the human should never have to ask for it. No limit holds on how many waves are open, and a wave does not wait for another to be built: it starts as soon as it has a fix worth starting, best one whose files are free (step 2). Nor does it wait for the human: a fix that waits on their answer, or on something they are to look at first, goes to the next wave (step 3), and the rest start. LCW's busy note is worth weighing for agents that test or drive a browser, since tests that fight for cores all get slower and time out (stages/build.md, Launching a milestone): plan the wave all the same. Before the first wave, `lcw worktree`: in a sweep it makes only the sweep's branch `lcw/<name>`. The session stays in the main checkout, and never calls EnterWorktree in a sweep.
 2. `lcw wave files` lists the files the open waves have changed. For a wave at merging, or shipped and waiting for its merge, it lists only what the new wave would be cut without: its head is settled, so a fix may need the files the cut already holds of it. For a wave still being built the list holds only what it has changed so far, so read its plan too: every file one of its tasks owns counts too. Prefer fixes that need none of these files (the files its recipe names), since a conflict costs time; start one all the same when waiting costs more, and settle the conflict when it comes. Where none of the front queued wave's fixes is free and waiting is the cheaper, leave it queued and start another queued wave whose files are free in its place, `lcw wave start --wave <n>`. No agent works on a fix whose wave is still queued, whatever the work: where there is something to do for the fix while it waits, start its wave first, which `lcw wave start` does whether or not its files are free, and say why the wave waits, `lcw set waits="<why>" --wave <n>`, which the card shows on its lane. The backlog file every wave's closures edit is no reason to wait: a later wave settles it when it takes in what has landed (stages/review.md).

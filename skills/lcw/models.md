@@ -10,7 +10,8 @@ This table is guidance, not a rule.
 
 | Job | Model | Effort |
 |---|---|---|
-| Brainstorm and the pictures it shows, spec, plan, top orchestrator (which leaves code to agents), final judgment against the intent, the pull request's text | the human's own session (Fable recommended) | the human's (high recommended) |
+| Brainstorm and the pictures it shows, checking the spec and the plan, top orchestrator (which leaves code to agents), final judgment against the intent, the pull request's text | the human's own session (Fable recommended) | the human's (high recommended) |
+| Spec writer (`lcw:spec-writer`), planner (`lcw:planner`) | Opus | high |
 | Worker: any task whose approach is settled, screens, risky code, review fixes and documents included | Sonnet | medium |
 | Worker on a task that is still open after a better brief | Opus | medium |
 | Designer (`lcw:designer`), and the worker that draws pictures | Opus | medium |
