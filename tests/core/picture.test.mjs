@@ -163,6 +163,18 @@ test('a stop that comes just as a browser ends by itself is not lost', () => {
   assert.match(r.stdout, /^Stopped while drawing .*a-light\.png/)
 })
 
+test('when nobody reads what it says any more, the check still ends as it would have, and leaves no temporary folder', async () => {
+  const { dir, browser } = standIn(`echo '<pre id="measured">{"texts":[],"overlaps":[]}</pre>'`), temp = tmp('temp')
+  fs.writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 10 10"></svg>')
+  const tool = spawn(process.execPath, [TOOL, 'check', ...Array(3).fill(`${dir}/a.svg`)], { env: { ...process.env, LCW_BROWSER: browser, TMPDIR: temp } })
+  tool.stdout.destroy()
+  let said = ''
+  tool.stderr.on('data', (data) => { said += data })
+  assert.equal(await new Promise((done) => tool.on('close', done)), 0, said)
+  assert.equal(said, '')
+  assert.deepEqual(fs.readdirSync(temp), [])
+})
+
 test('a file that is not there is said to be missing, and no browser is blamed for it', () => {
   const { dir, use } = standIn('exit 1'), gone = `${dir}/nothere`
   for (const args of [['check', gone], ['build', gone, `${dir}/a.svg`], ['render', gone, dir]]) {

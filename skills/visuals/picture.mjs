@@ -327,6 +327,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   if (!['build', 'check', 'render'].includes(command) || !rest.length || (command !== 'check' && rest.length < 2) || (command === 'build' && rest.length > 2)) refuse(USAGE)
   const browser = findBrowser() || refuse('No Chromium-family browser was found (Playwright, Chrome, Chromium, Edge). Set LCW_BROWSER to one. Nothing was checked.')
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, stop)
+  process.stdout.on('error', () => {}) // its reader has gone, as in `| head -1`: the work goes on, and the exit code still tells
   try {
     if (command === 'check') process.exit(await check(browser, rest) ? 1 : 0)
     if (command === 'build') await build(browser, rest[0], rest[1])
