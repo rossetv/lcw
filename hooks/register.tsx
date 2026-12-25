@@ -337,8 +337,6 @@ function keepOwed($: EngineInterface, owed = S.owed) {
 
 // What an earlier copy of this code kept, merged into what this one holds; a read that fails changes nothing.
 async function restore($: EngineInterface) {
-  // A held prompt is left on record, for a restart to send.
-  let held = false
   try {
     const [dismissed, repliedAt, told, nudged, carry, session, completion, owed] = await Promise.all([
       read($, keptDismissed), read($, keptReplied), read($, keptTold), read($, keptNudged), read($, keptCarry), $.session.id(), read($, keptCompletion), read($, keptOwed),
@@ -354,10 +352,7 @@ async function restore($: EngineInterface) {
     if (!S.carry && carry?.session === session) S.carry = carry.carry
     // Owed again: it is sent only if this session still shows that run when it falls due.
     // Not where this same Claude Code already holds it: its queue outlives a reload, not a restart.
-    if (!S.owed && owed?.session === session) {
-      held = !!owed.by && owed.by === await claudePid($)
-      if (!held) owe($, owed.runDir, owed.text)
-    }
+    if (!S.owed && owed?.session === session && !(owed.by && owed.by === await claudePid($))) owe($, owed.runDir, owed.text)
   } catch {}
   S.restored = true
   keepDismissed($)
@@ -365,7 +360,7 @@ async function restore($: EngineInterface) {
   keepReplied($)
   keepNotices($)
   keepCarry($)
-  if (!held) keepOwed($)
+  keepOwed($)
 }
 
 // A file is read again only when a look finds its size or time changed since it was last read; one missing is
