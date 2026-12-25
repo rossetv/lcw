@@ -36,7 +36,7 @@
   ].map(({ label, words, steps }, i) => {
     const x = X[i]
     const into = down(x + 12, 234, TOP)
-    note(x + 22, 266, words)
+    note(x + 18, 266, words)
     panel([x, TOP, W, PANEL], label)
     const boxes = steps.map((step, k) => {
       const at = [x + 12, ROWS[k], W - 24, TALL]

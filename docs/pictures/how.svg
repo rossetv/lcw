@@ -32,7 +32,7 @@
 <text x="76" y="217.8" textLength="411.3" class="f-small c-quiet">Claude tells from your words. If you say which way you want it, that wins.</text>
 <path d="M36 234L36 294" class="line"/>
 <path d="M32.4 289.2L36 294L39.6 289.2" class="line"/>
-<text x="46" y="266" textLength="179.7" class="f-small c-quiet">“Make the Order button bigger”</text>
+<text x="42" y="266" textLength="179.7" class="f-small c-quiet">“Make the Order button bigger”</text>
 <rect x="24" y="294" width="240" height="294" rx="14" class="tint-grey"/>
 <rect x="36" y="319.5" width="216" height="72" rx="10" class="shade"/>
 <rect x="36" y="318" width="216" height="72" rx="10" class="card"/>
@@ -61,7 +61,7 @@
 <path d="M140.4 493.2L144 498L147.6 493.2" class="line"/>
 <path d="M294 234L294 294" class="line"/>
 <path d="M290.4 289.2L294 294L297.6 289.2" class="line"/>
-<text x="304" y="266" textLength="204.2" class="f-small c-quiet">“Let customers pick a delivery time”</text>
+<text x="300" y="266" textLength="204.2" class="f-small c-quiet">“Let customers pick a delivery time”</text>
 <rect x="282" y="294" width="240" height="294" rx="14" class="tint-grey"/>
 <rect x="294" y="319.5" width="216" height="72" rx="10" class="shade"/>
 <rect x="294" y="318" width="216" height="72" rx="10" class="card"/>
@@ -90,7 +90,7 @@
 <path d="M398.4 493.2L402 498L405.6 493.2" class="line"/>
 <path d="M552 234L552 294" class="line"/>
 <path d="M548.4 289.2L552 294L555.6 289.2" class="line"/>
-<text x="562" y="266" textLength="220.2" class="f-small c-quiet">“Find and fix the bugs in the checkout”</text>
+<text x="558" y="266" textLength="220.2" class="f-small c-quiet">“Find and fix the bugs in the checkout”</text>
 <rect x="540" y="294" width="240" height="294" rx="14" class="tint-grey"/>
 <rect x="552" y="319.5" width="216" height="72" rx="10" class="shade"/>
 <rect x="552" y="318" width="216" height="72" rx="10" class="card"/>
