@@ -1099,6 +1099,7 @@ test('from a plugin folder whose path is 100 characters long, the fullest start 
     ctx.diagnostic(`${who}: ${out.length} characters`)
     assert.equal(/Unfinished LCW run/.test(out), session === 's1')
     assert.equal(/git is not installed/.test(out), PATH === noGit)
+    assert.match(out, /"The Whip here"/)
     assert.ok(out.length < most, `${who}: ${out.length} characters`)
     for (const rule of RULES) if (session === 'other' || !IN_THE_SKILL.includes(rule)) assert.match(out, rule)
     assert.match(out, /run lcw cap 5000/)
