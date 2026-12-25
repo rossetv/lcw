@@ -124,27 +124,29 @@ async function inTemp(name, content, use) {
 
 // In seconds. A picture takes one or two, the largest that render takes about four: a browser still at work after this has hung.
 const LIMIT = 60
-const STOPS = ['SIGINT', 'SIGTERM', 'SIGHUP']
+
+// The browser at work, and whether this tool was told to stop. One handler for the whole run, so that a signal between two
+// browsers or during a clean-up is not lost and does not end the tool before its temporary folders are gone.
+let running = null, stopped = false
+const stop = () => { stopped = true; running?.kill('SIGKILL') }
 
 // Without its feature switch, Chrome on macOS copies itself at each start and leaves the copy when it is ended from outside.
 // Never the person's own profile or keychain: under a throwaway HOME, macOS puts a "Keychain Not Found" box on their screen.
 // Not with spawnSync, which holds this process until the browser ends: a signal then ends this one alone, and a browser that hangs lives on.
 export async function browse(browser, args, doing, limit = LIMIT) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'lcw-browser-'))
-  let child, stopped = false
-  const end = () => { stopped = true; child.kill('SIGKILL') }
-  for (const signal of STOPS) process.on(signal, end)
   try {
     const run = promisify(execFile)(browser, ['--headless=new', '--use-mock-keychain', '--no-first-run', '--disable-features=MacAppCodeSignClone', `--user-data-dir=${profile}`, ...args],
       { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, timeout: limit * 1000, killSignal: 'SIGKILL' })
-    child = run.child
-    return (await run).stdout
+    running = run.child
+    const { stdout } = await run
+    if (stopped) throw new Error('stopped as the browser ended')
+    return stdout
   } catch (err) {
     if (stopped) throw new Error(`Stopped while ${doing}, and the browser with it.`)
     if (err.killed && !err.code) throw new Error(`The browser hung while ${doing}, and was ended after ${limit} seconds.`)
     throw new Error(`The browser failed while ${doing} (${typeof err.code === 'string' ? err.message : err.signal || `exit code ${err.code}`}).`)
   } finally {
-    for (const signal of STOPS) process.off(signal, end)
     try { fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) } catch {} // a file the browser still holds
   }
 }
@@ -324,6 +326,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const refuse = (msg) => { console.log(msg); process.exit(2) }
   if (!['build', 'check', 'render'].includes(command) || !rest.length || (command !== 'check' && rest.length < 2) || (command === 'build' && rest.length > 2)) refuse(USAGE)
   const browser = findBrowser() || refuse('No Chromium-family browser was found (Playwright, Chrome, Chromium, Edge). Set LCW_BROWSER to one. Nothing was checked.')
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, stop)
   try {
     if (command === 'check') process.exit(await check(browser, rest) ? 1 : 0)
     if (command === 'build') await build(browser, rest[0], rest[1])

@@ -155,6 +155,14 @@ test('stopping the tool ends its browser too, and leaves no temporary folder', a
   assert.deepEqual(fs.readdirSync(temp), [])
 })
 
+test('a stop that comes just as a browser ends by itself is not lost', () => {
+  const { dir, use } = standIn('for a in "$@"; do case $a in --screenshot=*) : > "${a#--screenshot=}";; esac; done; [ -e DIR/once ] || { : > DIR/once; kill -TERM $PPID; }')
+  fs.writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 10 10"></svg>')
+  const r = use('render', `${dir}/a.svg`, dir)
+  assert.equal(r.status, 2, r.stdout)
+  assert.match(r.stdout, /^Stopped while drawing .*a-light\.png/)
+})
+
 test('a file that is not there is said to be missing, and no browser is blamed for it', () => {
   const { dir, use } = standIn('exit 1'), gone = `${dir}/nothere`
   for (const args of [['check', gone], ['build', gone, `${dir}/a.svg`], ['render', gone, dir]]) {
