@@ -92,7 +92,7 @@ EOF
 
 - What they tell you for others ("the laptop is theirs tonight"): tell each session it concerns, their words in quotes, with when they said it, until when it holds, and `lcw whip words whip "<some of those words>"`. Each judges what it means for its run; if it says they do not cover its case, that stands. You may name one session's project to another it concerns.
 - Never give an approval yourself. When they tell you a yes meant for another session, tell that session where their words stand, with `lcw whip words whip "<some of them>"`, so that they need not say it twice.
-- `lcw whip call <session>|machine`, the text in a here-document: a box here, a ring and their phone. Call when a session cannot be corrected or needs what only they can give. No private value in it. At night the phone rings only for what cannot wait.
+- `lcw whip call <session> [asked]|machine`, the text in a here-document: a box here, a ring and their phone. `asked` when it is about the question that session ended on: the call then goes once they write there. Call when a session cannot be corrected or needs what only they can give. No private value in it. At night the phone rings only for what cannot wait.
 - When they come back, give them `lcw whip brief` in a few lines, what waits on them first.
 
 ## The disk
