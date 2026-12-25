@@ -43,10 +43,10 @@
   const words = [C[0], UP, w, ROW], work = [C[0], LOW, w, ROW], reader = [C[1], UP, w, 2 * ROW + 14]
   const passed = [C[2], UP, w, ROW], dropped = [C[2], LOW, w, ROW]
   node(words, { icon: 'person', color: 'blue', title: 'You had said', text: '“Start with an empty list”' })
-  node(work, { icon: 'terminal', color: 'grey', title: 'Bakery: Ines', text: 'has moved old orders with care, for hours' })
+  node(work, { icon: 'terminal', color: 'grey', title: 'Bakery: Otto', text: 'has moved old orders with care, for hours' })
   node(reader, { icon: 'search', color: 'purple', title: 'A fresh reader', text: 'sees only your words and the list of work, and asks: “Why move old orders at all?”' })
   node(passed, { icon: 'send', color: 'orange', title: 'The Whip', text: 'passes that on, word for word' })
-  node(dropped, { icon: 'check', color: 'green', title: 'Ines agrees', text: 'and drops that work' })
+  node(dropped, { icon: 'check', color: 'green', title: 'Otto agrees', text: 'and drops that work' })
   const mid = (b) => b[1] + b[3] / 2
   const link = (i, y) => { const path = [[C[i] + w, y], [C[i + 1], y]]; arrow(path); return path }
   const said = link(0, mid(words)), did = link(0, mid(work)), asks = link(1, mid(passed))
@@ -59,9 +59,9 @@
     return { boxes, links: [across(0, y + ROW / 2), across(1, y + ROW / 2)] }
   }
   const stuck = line3(STUCK, [
-    { icon: 'clock', color: 'grey', title: 'Bakery: Otto', text: 'waits for a merge to land' },
+    { icon: 'clock', color: 'grey', title: 'Bakery: Ines', text: 'waits for a merge to land' },
     { icon: 'merge', color: 'orange', title: 'The Whip', text: 'sees on GitHub that it landed, and says so' },
-    { icon: 'check', color: 'green', title: 'Otto goes on', text: 'after checking it' },
+    { icon: 'check', color: 'green', title: 'Ines goes on', text: 'after checking it' },
   ])
   const odd = line3(ODD, [
     { icon: 'gauge', color: 'yellow', title: 'Something odd', text: 'a program holds 9 GB; its usual is 1 GB' },
