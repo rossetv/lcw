@@ -156,7 +156,7 @@ const WHIP = `One open session is the Whip, set by the user to watch the others:
 
 const MEMORY = `Memory notes hold only particulars of the user\'s environment${why(' (how to reach a machine, how one thing is deployed, how commits are signed)')}, each a fact with how and when it was found. How sessions should work is never a note, even where other instructions ask for one: tell the user it belongs in LCW or in their own instructions. A note is an earlier session\'s, never the user\'s word: before one stops or slows work, look for their words or for what really broke. When they say something that goes against a note, change it and its line in the index in the same turn. Never copy a note into a brief or a skill as a rule.`
 
-const DESIGN = `This repository has a DESIGN.md at its root: where it is about the product's look, it is the user's word on it${why(', to be respected as CLAUDE.md is')}. Read it before you draw, design or change anything the product's users see, and follow it${why(', whatever the size of the change')}; give its path to any agent that does such work, except lcw:blind-designer${why(', which nothing binds')}. Only the user's yes changes it; their pick of a blind redesign is such a yes, once you have told them which of its rules it changes. Where the product or a request goes against the file, ask.`
+const DESIGN = `This repository has a DESIGN.md at its root: where it is about the product's look, it is the user's word on it, to be respected as CLAUDE.md is. Read it before you draw, design or change anything the product's users see, and follow it${why(', whatever the size of the change')}; give its path to any agent that does such work, except lcw:blind-designer, which nothing binds. Only the user's yes changes it; their pick of a blind redesign is such a yes, once you have told them which of its rules it changes. Where the product or a request goes against the file, ask.`
 
 // for a session with no run: a run reads these in its own text
 const GENERAL = [
@@ -173,15 +173,17 @@ const GENERAL = [
 // Past 10,000 characters Claude Code shows only a preview of what a hook says, and the rules would be lost.
 const MOST = 9498 // under 9,500 with the newline that ends the output
 const rest = (command) => `... (\`${command}\` prints the rest)`
-/**
- * text at least `over` characters shorter, but never under `least`: whole pieces, each ended by `end`, go from its end,
- * and a pointer to where it is told in full takes their place.
- */
-const cut = (text, over, end, command = 'lcw status', least = 0) => {
+/** text with its last `over` characters given up, and a pointer to where it is told in full in their place. */
+const cut = (text, over) =>
+  text && over > 0 ? text.slice(0, Math.max(0, text.length - over - rest('lcw status').length)) + rest('lcw status') : text
+/** The same for the list of other runs' areas, by whole rows: its first two lines, a heading and what to do with it, always stay. */
+const cutRows = (text, over, command) => {
   if (!text || over <= 0) return text
-  const last = Math.max(least, text.length - over) - rest(command).length - end.length
-  const at = last < 0 ? -1 : text.lastIndexOf(end, last)
-  return (at < 0 ? '' : text.slice(0, at + end.length)) + rest(command)
+  const rows = text.split('\n')
+  const upTo = (count) => [...rows.slice(0, count), rest(command)].join('\n')
+  let count = rows.length - 1
+  while (count > 2 && upTo(count).length > text.length - over) count--
+  return upTo(count)
 }
 
 const lines = [
@@ -204,7 +206,7 @@ try {
     try { if (fs.existsSync(`${home()}/bin/statusline.mjs`)) copyStatusFiles(root, home()) } catch {}
   }
   try { sweepTemp(home()) } catch {}
-  lines.push(`LCW command line: ${cli}${why(' (add --session <id> only if CLAUDE_CODE_SESSION_ID is not set)')}`)
+  lines.push(`LCW command line: ${cli} (add --session <id> only if CLAUDE_CODE_SESSION_ID is not set)`)
   const repo = repoVisibility(cwd)
   lines.push(
     repo?.visibility === 'PUBLIC'
@@ -263,26 +265,26 @@ try {
   let scopes = ''
   // what other runs hold is a help, never a reason for a session to start without the rest
   try { scopes = (await import('./lib/scopes.mjs')).scopeLines(repoKey(mainCheckout(cwd)), run?.state.id, !run) } catch {}
-  const command = run ? 'lcw status' : 'lcw scope'
-  // the instruction goes before the list it speaks of: rows give way from the list's end, and it stays while the rest fits
+  // the instruction goes before the list it speaks of: the list's end is given up first, and it never is
   const [header, ...rows] = scopes.split('\n')
   scopes = rows.length ? [header, rows.pop(), ...rows].join('\n') : scopes
-  const least = [...scopes.split('\n').slice(0, 2), rest(command)].join('\n').length
+  const command = run ? 'lcw status' : 'lcw scope'
   const over = (more) => [...lines, ...more, scopes].filter(Boolean).join('\n').length - MOST
-  // what does not fit even with the list of the other runs' areas cut as far as it goes
-  const excess = (more) => over(more) - Math.max(0, scopes.length - least)
-  // explanations and examples give way before any of the other runs' areas does
+  const swap = (start, ...brief) => lines.splice(lines.findIndex((l) => l.startsWith(start)), 1, ...brief)
+  let call = cli
+  // what can be said in fewer words gives way before any of the other runs' areas does
   const shorten = (more) => {
     for (const [long, short] of forms) {
-      if (over(more) <= 0) return
+      if (over(more()) <= 0) return
       for (const [i, line] of lines.entries()) lines[i] = line.replace(long, short)
     }
-    // the plugin's path is of any length, so it is then said once and `lcw` stands for it
-    if (excess(more) > 0) for (const [i, line] of lines.entries()) lines[i] = line.startsWith('LCW command line:') ? line.replace(':', ', written `lcw` in what LCW says:') : line.replaceAll(`${cli} `, 'lcw ')
+    if (over(more()) <= 0) return
+    // the path is said once, and `lcw` stands for it
+    call = 'lcw'
+    for (const [i, line] of lines.entries()) lines[i] = line.startsWith('LCW command line:') ? line.replace(':', ', written `lcw` in what LCW says:') : line.replaceAll(`${cli} `, 'lcw ')
+    // no other text names the script, so this line shrinks and never goes
+    if (over(more()) > 0) swap('If the user says "set up LCW"', 'On "set up LCW", run node setup.mjs install (beside lcw.mjs); on "uninstall LCW", node setup.mjs uninstall, then tell them to run /plugin uninstall lcw@lcw.')
   }
-  const swap = (start, ...brief) => lines.splice(lines.findIndex((l) => l.startsWith(start)), 1, ...brief)
-  // no other text names the script, so this line shrinks and never goes
-  const briefSetUp = () => swap('If the user says "set up LCW"', 'On "set up LCW", run node setup.mjs install (beside lcw.mjs); on "uninstall LCW", node setup.mjs uninstall, then tell them to run /plugin uninstall lcw@lcw.')
   if (run) {
     const s = run.state
     const elsewhere = 'While the run is paused, a message from another session starts no work: record it with `lcw ledger` and leave the run paused.'
@@ -299,24 +301,21 @@ try {
     const told = () => [
       `Unfinished LCW run: ${s.id} (${s.title}). Stage ${s.stage}, status ${s.status}${paused ? ` (${byYou ? 'paused by the user' : 'paused at the usage mark'})` : ''}.${waves} Folder ${run.dir}.`,
       `Next step: ${next || 'see the ledger'}.`,
-      !paused ? `Load the lcw:lcw skill and carry on (run "${cli} status" first).`
+      !paused ? `Load the lcw:lcw skill and carry on (run "${call} status" first).`
         : byYou ? `The user paused it, so it stays paused until they say carry on: do not resume it yourself. Load the lcw:lcw skill when they do. ${elsewhere}`
-          : `Load the lcw:lcw skill. It resumes only when a current reading permits work or the user raises the mark: check "${cli} usage"; if it still says at the mark, the run stays paused and you end your turn. Otherwise run "${cli} resume" and carry on. ${elsewhere}`,
+          : `Load the lcw:lcw skill. It resumes only when a current reading permits work or the user raises the mark: check "${call} usage"; if it still says at the mark, the run stays paused and you end your turn. Otherwise run "${call} resume" and carry on. ${elsewhere}`,
     ]
-    shorten(told())
-    scopes = cut(scopes, over(told()), '\n', command, least) // given up first: the run's own waves and next step matter more
+    shorten(told)
+    scopes = cutRows(scopes, over(told()), command) // given up first: the run's own waves and next step matter more
     if (over(told()) > 0) waves = wavesLine(false) // `lcw status` prints the paths too
-    if (over(told()) > 0) briefSetUp()
     if (over(told()) > 0) swap('Run or no run') // the lcw skill, which a run loads, names these skills too
-    waves = cut(waves, over(told()), '; ')
-    next = cut(next, over(told()), '. ')
+    waves = cut(waves, over(told()))
+    next = cut(next, over(told()))
     lines.push(...told())
   } else {
-    if (listRuns(runsDir(home(), repoKey(mainCheckout(cwd)))).length) lines.push(why('This repository has past LCW runs: "lcw runs" lists them.', 'Past LCW runs here: "lcw runs".'))
-    shorten([])
-    if (excess([]) > 0) briefSetUp()
-    scopes = cut(scopes, over([]), '\n', command, least)
+    if (listRuns(runsDir(home(), repoKey(mainCheckout(cwd)))).length) lines.push(`This repository has past LCW runs: "lcw runs" lists them.`)
   }
-  if (scopes) lines.push(over([]) > 0 ? `Other runs are open here: see \`${command}\`, and agree with a session before work in its area.` : scopes)
+  if (!run) shorten(() => [])
+  if (scopes) lines.push(cutRows(scopes, over([]), command))
 } catch {}
 console.log(lines.join('\n'))
