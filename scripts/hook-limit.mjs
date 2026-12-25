@@ -35,7 +35,6 @@ try {
     }
     noteQuotaSession(ids)
     const news = await import('./lib/news.mjs').catch(() => null)
-    if (event === 'UserPromptSubmit') try { await news.answered(input, ids) } catch {}
     let run = null
     for (const id of ids.length ? ids : [undefined]) {
       run = findRun({ sessionId: id, cwd: input.cwd })
@@ -71,7 +70,10 @@ try {
       }
     }
     const texts = stopTexts({ event, lcwCall, hasRun: !!run, cli, money, quota, heldQuota, mark, usage, now, driverHeld, driverMoney, driverMark: run ? driverMark(run.state) : null })
-    try { const told = await news.newsFor(input, ids, { now, hasRun: !!run }); if (told) texts.push(told) } catch {}
+    const runAsks = run?.state.asks
+    // last, so that what marks an ask to lapse is not lost before it is said
+    if (event === 'UserPromptSubmit') try { const told = await news.answered(input, ids, { runAsks }); if (told) texts.push(told) } catch {}
+    try { const told = await news.newsFor(input, ids, { now, hasRun: !!run, runAsks }); if (told) texts.push(told) } catch {}
     if (texts.length) said = JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: texts.join('\n') } })
   }
 } catch {}

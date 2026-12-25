@@ -179,10 +179,11 @@ test('a session writes its own words, changes only what it gives, and clears the
 
   await ok(mine, 'line', 'the', 'parser', '--files', 'a.mjs, b.mjs')
   const waiting = await ok(mine, 'line', '--waits', 'a yes on the name', '--person')
-  assert.match(waiting, /waiting on the person for/)
-  assert.match(waiting, /on: the parser; about to change: a\.mjs, b\.mjs; waits on the person for: a yes on the name/)
+  assert.doesNotMatch(waiting, /waiting on the person|waits on the person/)
+  assert.match(waiting, /on: the parser; about to change: a\.mjs, b\.mjs; waits for: a yes on the name/)
+  assert.match(waiting, /lcw ask "<question>"/)
+  assert.match(await ok(mine, 'line', '--person'), /lcw ask "<question>"/)
   const other = await ok(mine, 'line', '--waits', 'the build')
-  assert.doesNotMatch(other, /on the person/)
   assert.equal(await ok(mine, 'line'), other)
   assert.ok(!fs.existsSync(tellFile(m.home, 'near')))
 
@@ -191,7 +192,7 @@ test('a session writes its own words, changes only what it gives, and clears the
   assert.ok(!fs.existsSync(tellFile(m.home, 'far')))
 
   assert.doesNotMatch(await ok(mine, 'line', '--clear'), /parser|the build|about to land/)
-  for (const bad of [['line', '--colour', 'red'], ['line', '--waits'], ['line', '--clear', '--person']]) {
+  for (const bad of [['line', '--colour', 'red'], ['line', '--waits'], ['line', '--clear', '--landing']]) {
     assert.equal((await mine(...bad)).code, 1, bad.join(' '))
   }
 })
@@ -380,12 +381,12 @@ test('the Whip is not one to close while it idles between two looks', async () =
   assert.match(await ok(run, 'sessions'), /name-whip[^\n]*(\n {4}[^\n]*)*\n {4}keep it: it watches the other sessions/)
 })
 
-test('one another session waits for by name is kept, unless that one waits for the person', async () => {
+test('one another session waits for by name is kept, whatever an older version wrote of who it waits for', async () => {
   const { told, own } = stopped('a', 'ada', 'adam')
   own('a', { waits: 'name-ada to merge' })
   assert.deepEqual(await told(), { a: [false, null], ada: [false, 'name-a waits for it'], adam: [true, null] })
   own('a', { waits: 'name-ada to merge', forPerson: true })
-  assert.deepEqual((await told()).ada, [true, null])
+  assert.deepEqual((await told()).ada, [false, 'name-a waits for it'])
 })
 
 test('a name is also known without its project, as a whole word', async () => {
@@ -418,14 +419,13 @@ test('a wait keeps the time it began while its line is written again, until its 
   const { m, run, told } = stopped('a')
   const file = `${m.home}/lines/own/a.json`
   const read = () => JSON.parse(fs.readFileSync(file, 'utf8'))
-  await ok(run, 'line', '--waits', 'a yes', '--person')
+  await ok(run, 'line', '--waits', 'a yes')
   const began = read().waitsAt - 600_000
   write(file, { ...read(), at: began, waitsAt: began })
   await ok(run, 'line', 'the till')
-  await ok(run, 'line', '--waits', 'a yes', '--person')
+  await ok(run, 'line', '--waits', 'a yes')
   assert.equal(read().waitsAt, began)
-  assert.equal(JSON.parse(await ok(run, 'sessions', '--json')).lines[0].since, began)
-  await ok(run, 'line', '--waits', 'another yes', '--person')
+  await ok(run, 'line', '--waits', 'another yes')
   assert.ok(read().waitsAt > began)
 })
 

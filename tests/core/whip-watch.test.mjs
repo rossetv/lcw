@@ -6,7 +6,7 @@ import { tmp } from './helpers.mjs'
 
 process.env.TZ = 'UTC'
 process.env.LCW_HOME = tmp('home')
-const { activityFile } = await import('../../lib/key.mjs')
+const { activityFile, asksFile } = await import('../../lib/key.mjs')
 const { alike, breaksProtection, heaviest, judgeSession, lookPart, readLedger, readSession, standing } = await import('../../scripts/lib/whip-watch.mjs')
 
 const NOON = Date.parse('2026-12-01T12:00:00Z')
@@ -65,6 +65,13 @@ test('silence is no alarm where the run is paused, waits on the person or is sti
 })
 
 const loose = (more = {}) => ({ id: 's', pid: 50, name: 'Shop fix', run: null, status: 'busy', ...more })
+
+test('silence is no alarm where the session has an ask of its own open', () => {
+  const file = asksFile(process.env.LCW_HOME, 's')
+  json(file, [{ n: 1, text: 'Which?', at: NOON + 45 * MIN }])
+  assert.deepEqual(judge({ wroteAt: NOON }, loose(), NOON + 50 * MIN).trips, [])
+  fs.rmSync(file)
+})
 
 test('with no run, a session that hangs in the middle of a turn wakes it once', () => {
   const was = { wroteAt: NOON }
@@ -497,32 +504,29 @@ test('with no run, what is no open question of the session wakes nobody', () => 
   assert.deepEqual(plain([ask], 25 * 60).trips, [], 'left for a day')
 })
 
-test('with no run, a session that says it waits on the person calls them, until they write to it', () => {
+test('with no run, an ask the session has open calls the person after half an hour, and stands until it is gone', () => {
   const own = `${process.env.LCW_HOME}/lines/own/s1234567-abc.json`
-  json(own, { on: 'the till', waits: 'which "till" to keep', forPerson: true, at: NOON })
+  const file = asksFile(process.env.LCW_HOME, 's1234567-abc')
+  // what an older version wrote on the line of waiting on the person calls nobody
+  json(own, { waits: 'which till', forPerson: true, at: NOON })
+  json(file, [{ n: 1, text: 'Which "till" do I keep?', at: NOON }])
   const w = plain([typed('fix the till', NOON - MIN), closed('Which till do I keep?')], 29)
   assert.deepEqual(w.calls, [])
   const { calls, trips } = w.look(31)
-  assert.match(calls[0].text, /waited 31m on your answer: "which 'till' to keep"/)
+  assert.match(calls[0].text, /waited 31m on your answer: "Which 'till' do I keep\?"/)
   assert.deepEqual(trips, [], 'the same question is not told twice')
   assert.equal(w.look(40).calls[0].key, calls[0].key)
-  json(own, { waits: 'a colleague', forPerson: false, at: NOON })
-  assert.deepEqual(w.look(31).calls, [])
-  json(own, { waits: '', forPerson: true, at: NOON })
-  assert.match(w.look(31).calls[0].text, /on your answer\.$/)
-  json(own, { files: ['till.js'], waits: '', forPerson: true, at: NOON + 32 * MIN })
-  assert.match(w.look(33).calls[0].text, /waited 33m/, 'writing the line again does not make the wait younger')
   w.s.status = 'waiting'
-  assert.deepEqual(judge(w.was, w.s, NOON + 33 * MIN).calls, [], 'an open box has a call of its own')
+  assert.deepEqual(judge(w.was, w.s, NOON + 40 * MIN).calls, [], 'an open box has a call of its own')
   w.s.waitingFor = 'dialog open'
-  assert.equal(judge(w.was, w.s, NOON + 33 * MIN).calls.length, 1, 'a menu they opened themselves has none')
-  w.say(typed('the left one', NOON + 34 * MIN))
+  assert.equal(judge(w.was, w.s, NOON + 40 * MIN).calls.length, 1, 'a menu they opened themselves has none')
+  w.say(typed('the left one', NOON + 41 * MIN))
   w.read()
-  json(own, { files: ['till.js', 'drawer.js'], waits: '', forPerson: true, at: NOON + 35 * MIN })
-  assert.deepEqual(w.look(70).calls, [], 'nor does it bring back a wait that was answered')
-  json(own, { waits: 'the colour', forPerson: true, at: NOON + 71 * MIN })
-  assert.deepEqual(w.look(72).calls, [])
-  assert.match(w.look(102).calls[0].text, /waited 31m on your answer: "the colour"/)
+  assert.equal(w.look(45).calls.length, 1, 'their words end it only once the session has had its turn')
+  json(file, [{ n: 1, text: 'Which mock?', at: NOON, nowait: true }])
+  assert.deepEqual(w.look(50).calls, [], 'one that holds nothing calls nobody')
+  fs.rmSync(file)
+  assert.deepEqual(w.look(70).calls, [])
   fs.rmSync(own)
 })
 

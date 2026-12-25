@@ -24,7 +24,7 @@ function lock(file) {
 try {
   const input = JSON.parse(fs.readFileSync(0, 'utf8'))
   if (!input.agent_id) { // a subagent's events say nothing about the session's own turn
-    const { activityFile } = await import('../lib/key.mjs')
+    const { activityFile, asksDir } = await import('../lib/key.mjs')
     const { next } = await import('../lib/activity.mjs')
     const { home, readJson, writeJson } = await import('./lib/store.mjs')
     const { sessionIds } = await import('./lib/gate.mjs')
@@ -32,6 +32,13 @@ try {
     const ids = sessionIds(input)
     const id = ids[0] // the id the status line looks under
     if (input.hook_event_name === 'SessionEnd' && input.session_id) fs.rmSync(afterFile(home(), input.session_id), { force: true })
+    // an ask the person wrote past, neither kept nor asked anew, is answered when the turn ends; a failed one has no Stop
+    if (input.hook_event_name === 'Stop' && fs.existsSync(asksDir(home()))) {
+      try {
+        const { asksOf, changeAsks } = await import('./lib/asks.mjs')
+        if (asksOf(ids).some((a) => a.due)) changeAsks(ids, (asks) => asks.filter((a) => !a.due), WAIT_MS)
+      } catch {}
+    }
     if (id) {
       const file = activityFile(home(), id)
       const lockFile = `${file}.lock`

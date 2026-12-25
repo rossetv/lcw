@@ -10,6 +10,7 @@ export const LEARN_TEXT: string
 export function proxyQuotaEndpoint(value: unknown, configuration: any, ...sessions: any[]): string | null
 export function proxyQuotaHost(endpoint: string): string
 export function runFact(state: any, kept?: boolean): BannerRun | null
+export function ownAsks(files: unknown[]): NonNullable<BannerRun['asks']>
 export function awakeApplies(state: any): boolean
 export function usageFact(args: { state?: any; session?: any; usage?: any; money?: any; quota?: import('../lib/quota.mjs').QuotaView | null; now: number }): NonNullable<BannerFacts['usage']>
 export const BELOW_MARK_MS: number

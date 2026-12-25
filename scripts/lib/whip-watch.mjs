@@ -4,11 +4,12 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { activityFile, idName } from '../../lib/key.mjs'
+import { activityFile } from '../../lib/key.mjs'
 import { isOpenWave } from '../../lib/banner.mjs'
 import { clip, duration } from '../../lib/format.mjs'
 import { saidTwice } from '../../lib/outside.mjs'
 import { holding } from '../../lib/stuck.mjs'
+import { asksOf, waitsOn } from './asks.mjs'
 import { newCommits, wrongPublished } from './leaks.mjs'
 import { placeOf } from './outside.mjs'
 import { openPieces, scrub, sweepWords } from './outside-file.mjs'
@@ -397,8 +398,9 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   }
   const hour = hourOf(was, now)
   const share = hour.active ? hour.waiting / hour.active : 0
+  const asks = asksOf([s.id])
   // an ask's choices go with it once answered, and whether they named a price is asked afterwards
-  for (const a of s.run?.state.asks ?? []) {
+  for (const a of [...(s.run?.state.asks ?? []), ...asks]) {
     if (a.options?.length) was.offered = Object.fromEntries(Object.entries({ ...was.offered, [squash(a.text)]: a.options.map((o) => `${o.label} ${o.meaning}`).join(' ') }).slice(-6))
   }
   const again = !resting && twiceSaid(s)
@@ -408,7 +410,10 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   }
   // a turn that began after a long rest, or a box approved late, has been silent only since then
   const quiet = now - Math.max(was.wroteAt ?? now, (!s.run && s.statusSince) || 0)
-  const silent = (atWork(s.run) || midTurn(s)) && !at.asks.length && quiet >= SILENT_MS && !polling(procs, s.pid)
+  // the session's own ask that holds it, and whether Claude Code's prompt is what it waits at instead
+  const mine = waitsOn({ own: asks })?.ask
+  const prompted = s.status === 'waiting' && boxOpen(s)
+  const silent = (atWork(s.run) || midTurn(s)) && !at.asks.length && !mine && quiet >= SILENT_MS && !polling(procs, s.pid)
   trip('silent', silent, quiet < SILENT_MS || (!s.run && !midTurn(s)), () => {
     const kids = childrenOf(procs, s.pid)
     return `neither it nor its agents have written anything for ${duration(quiet)}, and nothing waits on the person. ${kids.length ? `Its processes: ${kids.join('; ')}` : 'It has no process of its own running.'}`
@@ -420,16 +425,10 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   const boxSince = Math.max(doing?.at ?? now, (!s.run && s.statusSince) || 0)
   if (doing?.state === 'needs' && now - boxSince >= STANDS_MS && boxOpen(s) && (!s.run || (was.mainAt ?? 0) <= doing.at + 10_000)) calls.push({ key: `prompt:${s.id}:${boxSince}`, text: `It has waited ${duration(now - boxSince)} for you to approve or answer something in its own window.` })
   const ask = at.asks.find((a) => now - (Date.parse(a.at) || Number(a.at) || now) >= ASKED_MS)
-  const own = s.run ? null : readJson(`${home()}/lines/own/${idName(s.id)}.json`)
-  const waitsFor = scrub(own?.waits ?? '')
-  // its line is written again for other things too, which makes the wait no younger and brings no answered one back
-  if (!own?.forPerson) delete was.wait
-  else if (was.wait?.text !== waitsFor) was.wait = { text: waitsFor, since: own.at }
-  const saysSo = !!was.wait && (was.personAt ?? 0) <= was.wait.since
-  if (saysSo && !(s.status === 'waiting' && boxOpen(s)) && now - was.wait.since >= ASKED_MS) calls.push({ key: `ask:${s.id}:${was.wait.since}`, waits: true, phone: 'Work waits on your answer.', text: `It has waited ${duration(now - was.wait.since)} on your answer${waitsFor ? `: ${quoted(waitsFor, 220)}` : '.'}` })
+  if (mine && !prompted && now - mine.at >= ASKED_MS) calls.push({ key: `ask:${s.id}:${mine.at}`, waits: true, phone: 'Work waits on your answer.', text: `It has waited ${duration(now - mine.at)} on your answer: ${quoted(scrub(mine.text), 220)}` })
   const { question, at: askedAt } = was.closing ?? {}
   const unanswered = !!question && now - askedAt >= ASKED_MS && now - askedAt < 24 * HOUR && (was.personAt ?? 0) <= askedAt
-  trip('asked', !s.run && !saysSo && unanswered && ['idle', 'shell'].includes(s.status), !unanswered, () => `its last message ends with a question nobody has answered for ${duration(now - askedAt)}: ${quoted(bothEnds(question, 600), Infinity)}. Call the person where only they can answer it; an offer they may well have left is no call`)
+  trip('asked', !s.run && !mine && unanswered && ['idle', 'shell'].includes(s.status), !unanswered, () => `its last message ends with a question nobody has answered for ${duration(now - askedAt)}: ${quoted(bothEnds(question, 600), Infinity)}. Call the person where only they can answer it; an offer they may well have left is no call`)
   if (ask && running(s.run)) calls.push({ key: `ask:${s.run.state.id}:${ask.at}`, waits: true, phone: 'Work waits on your answer.', text: `Work waits on your answer: ${quoted(ask.text, 220)}` })
   return { trips, calls, hour, share, silent: silent || !!was.told.silent }
 }
