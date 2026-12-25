@@ -19,7 +19,7 @@ lcw finish --pr <url>
 
 Where the draft was opened in Review, push if the branch has moved, and `gh pr edit <n> --title "<title>" --body-file <file>` in place of opening another. With no way to push, `lcw finish --branch lcw/<name>`. Where left.md holds anything still to fix, the follow-up comes before `lcw finish`: `lcw set pr=<url>` meanwhile.
 
-Tell the person the link, the lines of Check in a sentence or two, anything you would add beyond what was agreed, and any page in another repository that waits until this is live. Do not wait for CI on what you hand over: that is their part of checking it.
+Tell the person the link, the lines of Check in a sentence or two, anything you would add beyond what was agreed, and any page in another repository that waits until this is live.
 
 ## The follow-up
 
