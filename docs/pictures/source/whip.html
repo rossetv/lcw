@@ -106,7 +106,7 @@
     ...quick(0.08, you, set), pass(0, 1, 0.1), { box: words, color: 'blue', time: 0.15 }, { box: work, time: 0.15 }, ...quick(0.1, did),
     { box: reader, color: 'purple', time: 0.3 }, ...quick(0.1, asks), { box: passed, time: 0.15 }, ...quick(0.1, drops), { box: dropped, color: 'green', time: 0.2 },
   ])
-  story('Small hours: a wait, and something odd.', 'blue', [stuck, odd].flatMap(({ boxes, links }, i) => [
+  story('Night: a wait, and something odd.', 'blue', [stuck, odd].flatMap(({ boxes, links }, i) => [
     pass(i + 1, i + 2, 0.15), ...quick(0.1, boxes[0], links[0]), { box: boxes[1], color: 'orange', time: 0.13 }, ...quick(0.1, links[1]), { box: boxes[2], color: 'green', time: 0.17 }]))
   story('Morning: they disagree, so you decide.', 'orange', [
     pass(3, 4, 0.12), { box: card, time: 0.15 }, pass(4, 5, 0.1),

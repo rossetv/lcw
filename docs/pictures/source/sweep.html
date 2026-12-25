@@ -165,6 +165,7 @@
   const start = clock - 0.35
   lanes.forEach(({ path }, k) => travel(path, 'purple', start + k * 0.12, start + 0.75 + k * 0.12))
   clock = start + 0.9
+  told.at(-1)[1] = clock
   story('It hunts again, then ends the way you chose.', 'green', [
     { path: back, color: 'purple', time: 0.5 }, { box: hunt, color: 'purple', time: 0.3 },
     ...ends.flatMap((end, i) => [{ box: choices[i], color: 'orange', time: 0.15 }, { box: end, time: 0.45 }]),
