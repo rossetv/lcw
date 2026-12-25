@@ -6,7 +6,7 @@ user-invocable: false
 
 # LCW
 
-The files named here are in this skill's base directory. The general rules in `rules.md` hold in a run too and are not said again here: where this session's start named that file and did not print it, read it first.
+The files named here are in this skill's base directory. The general rules in `rules.md` hold in a run too and are not said again here: where this session's start did not print those rules, read them there first.
 
 LCW takes a large change from an idea to a draft pull request. The person (the user, in `rules.md`) says what they want; you work out what they really mean, agree it with them once, and drive it to the end alone. They come back to a draft pull request, to review and merge.
 
