@@ -260,10 +260,11 @@ describe('when Node starts', { concurrency: true }, () => {
   test('a join, a new speaker and a leave show at the next tick', async () => {
     const s = scratch()
     const put = (speaker, members) => {
-      fs.mkdirSync(`${s.home}/goals`, { recursive: true })
+      const team = `${s.home}/goals/new-tills_2026-03-01_09-00-00`
+      fs.mkdirSync(team, { recursive: true })
       // by a rename, as LCW writes a goal
-      fs.writeFileSync(`${s.home}/goals/tills.tmp`, JSON.stringify({ title: 'new tills', speaker: { id: speaker }, members: members.map((id) => ({ who: { id }, joinedAt: '2026-03-01T09:00:00Z' })), chatter: [] }))
-      fs.renameSync(`${s.home}/goals/tills.tmp`, `${s.home}/goals/tills.json`)
+      fs.writeFileSync(`${team}/team.tmp`, JSON.stringify({ slug: 'new-tills', title: 'new tills', speaker: { id: speaker }, members: members.map((id) => ({ who: { id }, joinedAt: '2026-03-01T09:00:00Z' })), chatter: [], size: 0 }))
+      fs.renameSync(`${team}/team.tmp`, `${team}/team.json`)
     }
     await settle(s, inputOf(s))
     await tick(s, inputOf(s), S); await tick(s, inputOf(s), S + 1)
