@@ -5,7 +5,7 @@
 <script>
 // In braces, so that a name chosen here never meets one of the kit's.
 {
-  title('What sits around your session', 'LCW adds three parts to Claude Code, and touches three places.')
+  title('What sits around your session', 'LCW adds parts to Claude Code, and touches three places.')
   cornerMascot()
 
   // Three columns above, and the three places below on their own three.
@@ -77,14 +77,14 @@
   const TURN = UNDER + 38
   const work = [[WIN + 24, UNDER], [WIN + 24, TURN], [X[0] + 200, TURN], [X[0] + 200, PLACES]]
   arrow(work)
-  note(X[0] + 188, TURN + 4, 'the work, and only that', { anchor: 'end' })
+  note(X[0] + 188, TURN + 4, 'the work', { anchor: 'end' })
   const keep = [[X[1] + 123, UNDER], [X[1] + 123, PLACES]]
   arrow(keep, { both: true })
   note(X[1] + 135, UNDER + 30, 'the records, which')
   note(X[1] + 135, UNDER + 46.5, 'the card is drawn from')
   const set = [[X[2] + 12, UNDER], [X[2] + 12, PLACES]]
   arrow(set)
-  note(X[2] + 24, TURN + 4, 'a few, when it is set up')
+  note(X[2] + 24, TURN + 4, 'a few, some by itself')
 
   const LINES = [0, 1, 2].map((i) => PLACES + 24 + i * 44)
   const item = (x, y, name, color, head, text, font = 'bold') => { tile(x + 14, y, 28, name, color); note(x + 52, y + 11, head, { font, color: 'ink' }); note(x + 52, y + 27.5, text) }
@@ -115,6 +115,6 @@
     { path: back, color: 'yellow', time: 0.3 }, ...quick(0.25, mod, drawCard), { box: card, time: 0.5 },
     ...quick(0.25, status, drawRows), { box: rows, time: 0.5 },
   ])
-  finish(PLACES + TALL + 24, 'What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold new agents at your usage mark, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets only the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back.')
+  finish(PLACES + TALL + 24, 'What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold new agents at your usage mark, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back.')
 }
 </script></body>
