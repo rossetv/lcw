@@ -53,7 +53,7 @@ const PARAGRAPHS = [
     ['stage', 'A build\'s stages go forward one at a time, and back freely. Forward into Review needs every task closed; into Ship also every requirement passed or partial, and at least one on record. Nothing of the run is pushed, merged or deployed before Ship.'],
   ],
   [
-    ['finish', 'finish [--pr <url>] [--branch <name>] ends the run as finished, recording its pull request or, with none, its branch; a build finishes only from Ship, with every task closed and every requirement passed or partial. For a sweep it names each fix still todo or failing, and req <id> pass|failing|partial still reaches that run from this session until it takes up another.'],
+    ['finish', 'finish [--pr <url>] [--branch <name>] ends the run as finished, recording its pull request or, with none, its branch; a build finishes only from Ship, with every task closed and every requirement passed or partial. For a sweep it names each fix still todo or failing, and req <id> pass|failing|partial still reaches that run from this session until it takes up another. A sweep does not finish while an open wave holds work whose review has not passed: take it through its review and land it, or take its work out and close it with wave shipped; lcw stop ends the sweep early.'],
     ['bypasses', 'bypasses lists the refusals a bypass went past in every run on this machine, newest first, each with its time, run, stage, command and reason.'],
     ['merge', 'merge <wave> [--wait <minutes>] [--pr <number>], or merge --wave <n>, merges a shipped wave\'s pull request, or records one GitHub has merged already.'],
     ['status', 'status shows where the run stands, and status <n> or status --wave <n> shows one wave.'],

@@ -1347,6 +1347,13 @@ const commands = {
 
   finish() {
     const run = need()
+    const unreviewed = isSweep(run.state) ? unreviewedOpen(run.state) : []
+    if (unreviewed.length) {
+      const each = unreviewed.map((w) => `wave ${w.n} holds work whose Review has not passed (it is in ${w.stage}${unsettled(w).length ? `: ${unsettled(w).join(', ')}` : ''})`)
+      const ways = unreviewed.map((w) => `take wave ${w.n} through its Review and land it (${nextStep(run.state, w)}), or take its work out (drop its fixes, git revert their commits in its worktree) and close it with \`lcw wave shipped --wave ${w.n}\``)
+      block(`The run cannot finish: ${each.join('; ')}. A finished run is held by nothing. Nothing was changed.`, run.state,
+        { next: `Next: ${ways.join('; ')}; or, where the person ends the sweep early, \`lcw stop\`.` })
+    }
     const lacks = isSweep(run.state) ? [] : finishLacks(run.state)
     if (lacks.length) {
       const close = run.state.stage === 'Ship' && !unsettled(run.state).length
@@ -2628,6 +2635,12 @@ function throughDoor(s, wave, door) {
   block(`Wave ${wave.n} cannot ${way}: ${lacks.join('; ')}; nothing unreviewed goes to GitHub.${fix}${closures}${taken} Nothing was changed.`, s, { wave, next })
   return true
 }
+
+/** A sweep's open waves with work of their own whose Review has not passed; one git cannot tell of counts, as at the doors. */
+const unreviewedOpen = (s) => (s.sweep.waves ?? []).filter((w) => {
+  if (w.status !== 'running' || passedReview(w)) return false
+  try { return !landsNothing(s, w) } catch { return true }
+})
 
 /** The files a wave still changes although every fix it had is parked or dropped, with no passed closures to answer for them. */
 function leftBehind(s, w) {

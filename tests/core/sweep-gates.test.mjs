@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { REVIEWER } from './helpers.mjs'
+import { REVIEWER, git, begin } from './helpers.mjs'
 import { hunting, commit, passed, BYPASS_FLAG } from './sweep-kit.mjs'
 
 const DOORS = [['stage', 'Ship'], ['wave', 'step', 'merging'], ['wave', 'shipped']]
@@ -168,4 +168,51 @@ test('a wave already reviewed before this was recorded keeps its earlier reviewe
   await passed(t, 1)
   await t.ok('stage', 'Ship')
   assert.equal(t.wave().firstReviewAt, 0)
+})
+
+test('a sweep does not finish over a wave with unreviewed work, and its way out closes it', async () => {
+  const t = await waveIn('Build')
+  await t.ok('wave', 'add', '1')
+  await t.ok('req', 'add', 'F1', 'the 404')
+  await t.refused([/wave 1 .*in Build: F1 todo/, /lcw wave shipped --wave 1/, /lcw stop/, /--bypass/], 'finish')
+  await t.ok('req', 'F1', 'drop')
+  await t.refused([/wave 1 /], 'finish')
+  git(t.wt, 'revert', '--no-edit', 'HEAD')
+  await t.ok('wave', 'shipped')
+  await t.ok('finish')
+})
+
+test('a sweep finishes over a wave that passed and has not landed, and one that has no commit yet', async () => {
+  const t = await waveIn('Review')
+  await t.ok('req', 'add', 'F1', 'the 404')
+  await t.ok('req', 'F1', 'pass', '--by', REVIEWER)
+  await t.ok('wave', 'step', 'final checks')
+  await t.ok('finish')
+
+  const u = await waveIn('Plan', { empty: true })
+  await u.ok('wave', 'add', '1')
+  await u.ok('finish')
+
+  // stacked, every wave shipped with its pull request waiting for the person
+  const v = await waveIn('Review')
+  await passed(v, 1)
+  await v.ok('wave', 'step', 'final checks')
+  await v.ok('wave', 'step', 'merging')
+  await v.ok('wave', 'shipped', '--pr', '7')
+  await v.ok('finish')
+})
+
+test('a sweep whose wave git cannot read does not finish without a bypass', async () => {
+  const t = await waveIn('Review')
+  t.edit((s) => { s.sweep.waves[0].branch = 'lcw/gone' })
+  await t.refused([/wave 1 /], 'finish')
+  await t.ok('finish', ...BYPASS_FLAG)
+})
+
+test('only a wave is told that what is partly fixed waits for Review', async () => {
+  const t = await begin()
+  for (const s of ['Spec', 'Plan', 'Build']) await t.cli('stage', s)
+  assert.doesNotMatch((await t.cli('stage', 'Ship')).out, /partly fixed/)
+  const w = await waveIn('Build')
+  assert.match((await w.cli('stage', 'Ship')).out, /partly fixed/)
 })
