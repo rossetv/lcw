@@ -281,6 +281,32 @@ test('a landing is told once however often the line is written, and a new one is
   assert.match(await told(), /about to land/)
 })
 
+test('a landing ends when main moves, though work is left, and the next one is told again', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo, { edits: ['x.txt'] })
+  open(m, 'near', repo)
+  const mine = as(m, 'mine', repo)
+  const told = async () => (await hookIn(LIMIT_HOOK, { home: m.home, cwd: repo, env: m.env, input: JSON.stringify({ session_id: 'near', cwd: repo, hook_event_name: 'UserPromptSubmit', prompt: 'go on' }) })).out
+  const moveMain = (file) => {
+    fs.writeFileSync(`${repo}/${file}`, 'landed\n')
+    git(repo, 'add', file)
+    git(repo, 'commit', '-qm', file)
+  }
+
+  await ok(mine, 'line', '--landing')
+  assert.match(await told(), /about to land/)
+  assert.match(await ok(mine, 'line', 'still merging'), /about to land/)
+  moveMain('b.txt')
+  assert.doesNotMatch(await ok(mine, 'line', 'the next piece'), /about to land/)
+  await ok(mine, 'line', '--landing')
+  assert.match(await told(), /about to land/)
+  // no look has seen this move when the session says it again
+  moveMain('c.txt')
+  await ok(mine, 'line', '--landing')
+  assert.match(await told(), /about to land/)
+})
+
 test('about to land with nothing unlanded is written down as such, not refused', async () => {
   const m = machine()
   const repo = makeRepo()

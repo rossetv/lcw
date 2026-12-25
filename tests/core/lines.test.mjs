@@ -256,6 +256,29 @@ test('a landing seen landed stays over when the session changes a file again', (
   assert.equal(only({ want: ['files'] }).landing, false)
 })
 
+test('a landing is over once main has moved, whatever is still left to land', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, { rows: [edit(repo, 'x.txt', 1)] })
+  fs.writeFileSync(`${repo}/x.txt`, 'new\n')
+  const mark = { landing: true, at: NOW - 10 * MIN }
+  writeOwn('s1', { ...mark, landingMain: { repo, tip: git(repo, 'rev-parse', 'main') } })
+  assert.equal(only({ want: ['files'] }).landing, true)
+  commit(repo, 'b.txt')
+  assert.equal(only().landing, false)
+  assert.equal(JSON.parse(fs.readFileSync(`${process.env.LCW_HOME}/lines/own/s1.json`, 'utf8')).landing, false)
+  // a mark that kept no commit of main has only its age and what is left to go by
+  writeOwn('s1', mark)
+  assert.equal(only({ want: ['files'] }).landing, true)
+})
+
+test('the two hours of a landing count from the mark, not from the last writing of the line', () => {
+  machine()
+  session('s1', makeRepo())
+  writeOwn('s1', { on: 'the page', landing: true, landingAt: NOW - 180 * MIN, at: NOW - MIN })
+  assert.equal(only().landing, false)
+})
+
 test('a run shows its stage and progress, and waits on a question that holds work up', () => {
   const root = machine()
   const repo = makeRepo()
