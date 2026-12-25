@@ -15,7 +15,7 @@ Your brief names the run folder, the repository and this run's plan instructions
 
 Then read the code itself: the files the change touches, what calls them, the tests beside them, and how the repository builds, tests and commits. Read what the plan rests on with your own eyes. Probes (the probe agent, Haiku at medium effort) are for finding and listing: where something is used, which commands exist, what GitHub runs. Launch several at once where they are independent, and never give one a name. Every file you give to a task is one you know exists, or one the plan says is new.
 
-Plan the simplest build that meets the spec. The spec decides what; where it cannot be built as written, or leaves two readings that would be built differently, plan the likelier one and say so in your report. Never change it yourself.
+Look first for how the plan breaks and which of its assumptions is wrong. Plan the simplest build that meets the spec. The spec decides what; where it cannot be built as written, or leaves two readings that would be built differently, plan the likelier one and say so in your report. Never change it yourself.
 
 Write plan.md in the run folder, and change no other file: nothing in the repository, no worktree, no commit. Run no `lcw` command that changes the run, and no test suite: a suite's length comes from a past run's record.
 
