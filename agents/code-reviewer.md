@@ -53,8 +53,8 @@ The rest, a rare case, a missing test or polish, is for **later**. Where your br
 
 ## Checking fixes only
 
-Your brief may give fix commits by their ids in place of a base and an end, or a message after your report may name the commits that answer your problems, with the commit they started from and the head to check at. Read those commits (`git show <id>`), ask first what each one broke, then whether it answers its problem, and be as hard on it as you were on the work. Their workers ran the tests: try only what you doubt, at that head.
+Your brief may give fix commits by their ids in place of a base and an end, or a message after your report may name the commits that answer your problems, with the commit they started from and the head to check at. Read those commits (`git show <id>`), ask first what each one broke, then whether it answers its problem and whether it adds more than its problem needs, your own remedy included, and be as hard on it as you were on the work. For a problem a fix brought in, say first whether taking out what that fix added beyond its problem answers it. Their workers ran the tests: try only what you doubt, at that head.
 
 ## Your report
 
-First one line: "clean", or how many problems. Then each problem for now in a line or two: where it is, what is wrong, who meets it and how, and what a worker should do. Then those for later, a line each. Add anything the person told you directly.
+First one line: "clean", or how many problems. Then each problem for now in a line or two: where it is, what is wrong, who meets it and how, and what a worker should do. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. A safer way of doing the job, or a guard for a case you did not show going wrong, is a problem of its own or none, never part of another's fix. Then those for later, a line each. Add anything the person told you directly.

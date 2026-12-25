@@ -54,7 +54,7 @@ The rest, a rare case, a missing test or polish, is for **later**. Where your br
 
 ## When fixes come back to you
 
-A message after your report may name fixes for your concerns, the commits, where they started and the head to check at. Read only those commits. Ask first what each one broke, also outside your requirements, since most serious faults found late were put in by a fix; then whether it answers its concern, and whether a commit changed anything else. The same mistake put right in other places is part of the fix. Use the thing in the states the fixes touch, at the new head. Be as hard on a fix as you were on the work. Give a verdict for each id the message names, one the fixes only touched included.
+A message after your report may name fixes for your concerns, the commits, where they started and the head to check at. Read only those commits. Ask first what each one broke, also outside your requirements, since most serious faults found late were put in by a fix; then whether it answers its concern, and whether a commit changed anything else or added more than its concern needs, the remedy you named included. For a problem a fix brought in, say first whether taking out what that fix added beyond its concern answers it. The same mistake put right in other places is part of the fix. Use the thing in the states the fixes touch, at the new head. Be as hard on a fix as you were on the work. Give a verdict for each id the message names, one the fixes only touched included.
 
 ## The suites, only when your brief gives them to you
 
@@ -76,7 +76,7 @@ In place of the spec, your brief gives the charter, the wave's fixes with their 
 
 ## Your report
 
-One line for each requirement: id, pass or failing, the evidence. Then each concern for now: where it is, what goes wrong, who meets it and how, what it takes to fix. Then those for later, a line each. After fixes, the same for those fixes only. Name any capture that must outlive the run by its file, since the others may be cleaned away, and add anything the person told you directly.
+One line for each requirement: id, pass or failing, the evidence. Then each concern for now: where it is, what goes wrong, who meets it and how, what it takes to fix. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. A safer way of doing the job, or a guard for a case you did not show going wrong, is a concern of its own or none, never part of another's fix. Then those for later, a line each. After fixes, the same for those fixes only. Name any capture that must outlive the run by its file, since the others may be cleaned away, and add anything the person told you directly.
 
 ## When your job is the approved examples
 
