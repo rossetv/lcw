@@ -68,13 +68,19 @@ function save(settings) {
   if (fs.existsSync(settingsPath)) {
     const dir = `${lcw}/backup`
     fs.mkdirSync(dir, { recursive: true })
-    const newest = fs.readdirSync(dir).filter((f) => f.startsWith('settings-')).sort().pop()
+    // only the names given below: the folder holds other things, and the dates in these sort by age
+    const copies = fs.readdirSync(dir).filter((f) => /^settings-\d{4}-\d\d-\d\dT\d\d-\d\d-\d\d-\d{3}Z\.json$/.test(f)).sort()
+    const newest = copies.at(-1)
     // a backup the same as the newest one is not written again: something that keeps changing a setting back would add one a session
     if (newest && fs.readFileSync(`${dir}/${newest}`, 'utf8') === fs.readFileSync(settingsPath, 'utf8')) backup = `${dir}/${newest}`
     else {
       backup = `${dir}/settings-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
       fs.copyFileSync(settingsPath, backup)
       out(`backup: ${backup}`)
+      // a secret once in the settings must not stay in a copy for good: the one just made and the four newest others stay
+      for (const old of copies.filter((f) => `${dir}/${f}` !== backup).slice(0, -4)) {
+        try { fs.rmSync(`${dir}/${old}`) } catch {}
+      }
     }
   }
   put(JSON.stringify(settings, null, 2) + '\n')
@@ -82,6 +88,7 @@ function save(settings) {
     if (backup) put(fs.readFileSync(backup, 'utf8'))
     fail('the written settings did not parse; restored the backup.')
   }
+  promised = false
 }
 
 const mine = (sl) => isLcwStatusLine(sl?.command, lcw)
@@ -95,15 +102,32 @@ function otherWorking(sl) {
   return other && other !== lcw && isLcwStatusLine(command, other) && fs.existsSync(`${dir}/statusline.mjs`) ? dir : null
 }
 
-/**
- * Before a command older mods do not know as LCW's goes in the settings: their "replaced" box stays away while any
- * statusline notice is set. They read the notices and the settings together, so the settings wait a moment behind it.
- */
-function quietOlderMods() {
-  if (lines.node.includes(command)) return
+let promised = false // this run has recorded rows that are not in the settings yet
+// on exit, as a save fails by throwing or by ending the run
+process.on('exit', () => {
+  if (!promised) return
+  const { statusline, ...notices } = readJson(noticesFile(lcw)) ?? {}
+  writeJson(noticesFile(lcw), notices)
+})
+
+/** Records in the notices that LCW's rows were in place: only then can the box say they were replaced. Returns whether it wrote. */
+function recordRows() {
   const notices = readJson(noticesFile(lcw)) ?? {}
-  if (notices.statusline) return
+  if (notices.statusline) return false
   writeJson(noticesFile(lcw), { ...notices, statusline: STATUSLINE_MOVED })
+  return true
+}
+
+/**
+ * The record, before LCW's command goes in the settings. It also quiets older mods, whose "replaced" box stays away
+ * while any statusline notice is set: they read the notices and the settings together, so a command they do not know
+ * as LCW's waits a moment behind it. Until the settings are saved the record is only a promise, unless LCW's rows are
+ * there already: a run that ends before that takes it back.
+ */
+function recordRowsFirst(s) {
+  if (!recordRows()) return
+  promised = !mine(s.statusLine)
+  if (lines.node.includes(command)) return
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300)
 }
 
@@ -116,11 +140,11 @@ function setStatusLine(s) {
     writeAtomic(prevFile, JSON.stringify(s.statusLine, null, 2) + '\n')
     out(`saved your previous statusLine to ${prevFile}`)
   } else if (!s.statusLine) fs.rmSync(prevFile, { force: true }) // the person deleted the saved line: uninstall must not bring it back
+  recordRowsFirst(s)
   // every second, the shortest Claude Code allows: the mascot moves once a second. A padding of 0 starts the
   // rows two cells in and shows COLUMNS - 4 of them whole (seen in 2.1.327; the launcher tells the script how much
   // room it has).
   s.statusLine = { type: 'command', command, refreshInterval: 1, padding: 0 }
-  quietOlderMods()
   out(`set statusLine to: ${command}`)
 }
 
@@ -235,9 +259,11 @@ if (cmd === 'install') {
     if (mine(s.statusLine) && s.statusLine.command.trim() !== command) {
       // LCW's own older command, brought up to date without a word; the rest of the setting stays as it is
       copyStatusFiles(pluginRoot, lcw)
+      recordRowsFirst(s)
       s.statusLine = { ...s.statusLine, command }
-      quietOlderMods()
       moved = true
+    } else if (mine(s.statusLine)) {
+      recordRows() // rows set where no record was kept
     } else if (!s.statusLine && !keepsOwnStatusLine(notices) && !projectSets('statusLine')) {
       setStatusLine(s)
       said.push('LCW turned on its status rows. Say "uninstall LCW" to undo it.')

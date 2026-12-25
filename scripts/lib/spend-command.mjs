@@ -7,8 +7,9 @@ import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { readJson, writeJson } from './store.mjs'
 import { spendCommandFile, spendReadingFile, spendTryFile } from '../../lib/key.mjs'
+import { SPEND_WINDOW_MS as WINDOW_MS } from '../../lib/spend.mjs'
 
-export const WINDOW_MS = 60000
+export { WINDOW_MS }
 const KEEP_BYTES = 64 * 1024
 const DRAIN_MS = 500 // how long after the command exits its output may still be arriving
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP']

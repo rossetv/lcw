@@ -14,7 +14,7 @@ const files = (more: Record<string, string> = {}) => ({
 })
 
 // The world beneath the mod: files in memory, a clock the test moves, compactions that can be refused, and the prompts sent.
-function engine(on: any, files: Record<string, string>, opts: { refuse?: number; veto?: number; drops?: number; slowWrites?: boolean; kept?: Record<string, any>; slowRead?: Promise<void> } = {}) {
+function engine(on: any, files: Record<string, string>, opts: { refuse?: number; veto?: number; drops?: number; slowWrites?: boolean; kept?: Record<string, any>; slowRead?: Promise<void>; pid?: number; unheard?: boolean } = {}) {
   const kept = opts.kept ?? {}
   const clock = mock.clock(on, { now: NOW })
   const prompts: string[] = []
@@ -46,8 +46,11 @@ function engine(on: any, files: Record<string, string>, opts: { refuse?: number;
   on('prompt.submit', (_: any, e: any) => {
     if (drops > 0) { drops--; return { drop: 'a Stop stands' } }
     prompts.push(e.text)
+    // the engine holds it until the session is idle
+    if (opts.unheard) return new Promise(() => {})
     return { text: e.text }
   })
+  on('process.hookEnv', () => ({ value: opts.pid ? { CLAUDE_PID: String(opts.pid) } : {} }))
   on('agent.list', () => ({ value: [] }))
   on('config.list', () => ({ value: [] }))
   on('ui.invalidate', () => ({ value: undefined }))
@@ -61,7 +64,7 @@ const start = ($: any) => $.session.start({ cwd: '/', surface: 'terminal', isInt
 const turnEnds = ($: any, more: Record<string, unknown> = {}) =>
   $.turn.complete({ answer: '', durationMs: 5, isAborted: false, reason: 'answer', turnId: 't', ...more })
 
-test('a checkpoint compacts the session when the turn ends, then empties its file and sends the next step', async ($, on) => {
+test('a checkpoint compacts the session when the turn ends, then empties its file and sends for the status, naming no step', async ($, on) => {
   const w = engine(on, files({ [RUN + '/checkpoint']: STEP }))
   await start($)
   await turnEnds($)
@@ -69,7 +72,8 @@ test('a checkpoint compacts the session when the turn ends, then empties its fil
   expect(w.compacts.length).toBe(1)
   expect(w.files[RUN + '/checkpoint']).toBe('')
   expect(w.resumes().length).toBe(1)
-  expect(w.resumes()[0]).toContain(STEP)
+  expect(w.resumes()[0]).toContain('lcw.mjs" status')
+  expect(w.resumes()[0]).not.toContain(STEP)
 })
 
 test('a compaction refused because a turn has started keeps the checkpoint, and the next turn to end tries again', async ($, on) => {
@@ -113,7 +117,6 @@ test('a resume the engine drops after the compaction is sent later, with no seco
   await w.clock.advance(40000)
   expect(w.compacts.length).toBe(1)
   expect(w.resumes().length).toBe(1)
-  expect(w.resumes()[0]).toContain(STEP)
   await w.clock.advance(60000)
   expect(w.resumes().length).toBe(1)
 })
@@ -143,7 +146,6 @@ test('a resume not yet sent when the mod reloads is sent by the reloaded mod, on
   await w.clock.advance(120000)
   expect(w.compacts.length).toBe(1)
   expect(w.resumes().length).toBe(1)
-  expect(w.resumes()[0]).toContain(STEP)
 })
 
 test('a resume kept before a reload is sent once, though the first look at the run takes longer than the wait before it', async ($, on) => {
@@ -156,6 +158,25 @@ test('a resume kept before a reload is sent once, though the first look at the r
   await w.clock.advance(2000)
   read()
   await started
+  await w.clock.advance(60000)
+  expect(w.resumes()).toEqual([owed.text])
+})
+
+test('a resume the engine already holds is not handed to it again by a reloaded mod', async ($, on) => {
+  const w = engine(on, files({ [RUN + '/checkpoint']: STEP }), { pid: 4242, unheard: true })
+  await start($)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.resumes().length).toBe(1)
+  await start($)
+  await w.clock.advance(120000)
+  expect(w.resumes().length).toBe(1)
+})
+
+test('a resume handed over by a Claude Code that has since restarted is sent again', async ($, on) => {
+  const owed = { session: 's1', runDir: RUN, text: 'LCW checkpoint: carry on', by: 4141 }
+  const w = engine(on, files(), { pid: 4242, kept: { owed: { shape: 'kept-1', value: owed } } })
+  await start($)
   await w.clock.advance(60000)
   expect(w.resumes()).toEqual([owed.text])
 })

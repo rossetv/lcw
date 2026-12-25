@@ -19,6 +19,8 @@ The `lcw:visuals` skill is your drawing rules, and is loaded with this file. If 
 
 A picture can be seen by strangers. No real person's name, email, amount, document or message, no machine's name or local path: made-up data that looks real. No AI attribution, and no id of a requirement, a task or a fix.
 
+Other agents of this session share your scratchpad, so keep your temporary files in a folder of your own in it, made with `mktemp -d <scratchpad>/XXXXXX`, and remove it by its full path before you report. What you hand over stays out of it.
+
 Before you report, end every browser or server you started, by its own process id.
 
 Report in a few lines: the files, that the check finds nothing to fix, what you decided or left out, and anything the session that launched you must act on, including anything the person told you.

@@ -110,7 +110,34 @@ test('the first message brings the others\' lines and the rules once, with their
   assert.equal(await prompt(m, 'mine', repo), '', 'told once')
 
   open(m, 'late', repo, { words: 'arrived later' })
-  assert.equal(await prompt(m, 'mine', repo), '', 'a session at work hears nothing of later arrivals')
+  assert.equal(await prompt(m, 'mine', repo), '', 'one that says and holds nothing tells nobody')
+  writeOwn('late', { on: 'the importer' })
+  assert.match(await prompt(m, 'mine', repo), /Since then at work[^\n]*\n- name-late: [^\n]*"the importer"$/)
+  assert.equal(await prompt(m, 'mine', repo), '', 'told once of it')
+})
+
+test('a session alone at first is told once of later ones, all in one telling with the rules, and again after a resume', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  assert.equal(await prompt(m, 'mine', repo), '')
+  for (const id of ['edits', 'says', 'silent']) open(m, id, repo)
+  changed(m, 'edits', repo, 'b.txt')
+  writeOwn('says', { on: 'the importer' })
+  const said = await prompt(m, 'mine', repo)
+  assert.match(said, /Since then at work/)
+  assert.deepEqual([...said.matchAll(/^- name-(\w+):/gm)].map((x) => x[1]).sort(), ['edits', 'says'])
+  assert.match(said, RULES)
+  assert.equal(await prompt(m, 'mine', repo), '')
+
+  await begin({ session_id: 'mine', cwd: repo, source: 'resume' }, ['mine'])
+  const again = await prompt(m, 'mine', repo)
+  assert.match(again, /Other sessions lately at work/)
+  assert.doesNotMatch(again, /Since then/)
+  writeOwn('silent', { on: 'the parser' })
+  assert.match(await prompt(m, 'mine', repo), /Since then at work[^\n]*\n- name-silent: [^\n]*"the parser"$/, 'one the first telling only counted as idle')
+  writeOwn('says', { on: 'the exporter' })
+  assert.doesNotMatch(await prompt(m, 'mine', repo), /Since then/, 'one the first telling gave a row is not told of again')
 })
 
 test('another with nothing written is told of by its recap', async () => {
@@ -220,8 +247,10 @@ test('a file another changed and has not landed is told at the edit, once, and a
   changed(m, 'second', repo, 'a.txt')
   assert.match(await step(m, 'second', repo, 'a.txt'), /name-first has changed a\.txt too/)
   assert.equal(await step(m, 'second', repo, 'a.txt'), '')
+  // each was idle and held nothing when the other was first told who is there
+  assert.match(await prompt(m, 'second', repo), /^Since then at work[^\n]*\n- name-first: [^\n]*$/)
+  assert.match(await prompt(m, 'first', repo), /^Since then at work[^\n]*\n- name-second: [^\n]*$/, 'the one that changed it first is not told of the file')
   assert.equal(await prompt(m, 'second', repo), '')
-  assert.equal(await prompt(m, 'first', repo), '', 'the one that changed it first is not told')
 
   writeOwn('first', { landing: true })
   await tell(['second'])

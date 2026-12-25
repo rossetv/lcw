@@ -3,11 +3,11 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { LcwCompletion } from '../types'
 
 import {
-  activityFile, afterFile, asksFile, capFile, cleanupFile, noticesFile, proxyQuotaNoticeFile, quotaFile, runPaths, runsDir, sessionFile, sessionNames, spendCommandFile, spendDir, spendFile, spendReadingFile, updateFile, usageFile,
+  activityFile, afterFile, asksFile, capFile, cleanupFile, noticesFile, proxyQuotaNoticeFile, quotaFile, runPaths, runsDir, sessionFile, sessionNames, spendCommandFile, spendDir, spendFile, spendReadingFile, spendTryFile, updateFile, usageFile,
 } from '../lib/key.mjs'
 import { bannerFor, bannerRows, fittingRows, limitsShort } from '../lib/banner.mjs'
 import type { Banner, BannerFacts } from '../lib/banner.mjs'
-import { moneyFrom, readingOf, spendFileCounts } from '../lib/spend.mjs'
+import { moneyFrom, readingOf, spendFileCounts, SPEND_WINDOW_MS } from '../lib/spend.mjs'
 import { buildView, foldKey, roundFoldKey, sharedKey, renderCard } from '../lib/card.mjs'
 import { hex, thresholds as TH } from '../lib/theme.mjs'
 import { mergeUsage } from '../lib/usage.mjs'
@@ -127,6 +127,8 @@ const S = {
   quotaWaking: false,
   quotaRetry: { key: '', at: 0 },
   quotaRefresh: { revision: '', at: -Infinity, busy: false, failed: false },
+  // The last window in which this session saw to the spend command's refresh.
+  spendWindow: -1,
   proxyNotice: { host: '', file: '' },
   gateCheck: { key: '', at: -Infinity, busy: false },
   // The outside quota's reading for which the mod last asked for the run's gate to be written.
@@ -203,7 +205,7 @@ const S = {
   // The marker of the hook after a tool call: its file, whether it is up (undefined until looked at), and an ended session's, never raised again.
   after: { file: '', up: undefined as boolean | undefined, ended: '' },
   // A prompt that carries the run on (the reopen, the resume after a checkpoint) and has not been sent yet: see owe.
-  owed: null as { runDir: string; text: string } | null,
+  owed: null as { runDir: string; text: string; by?: number } | null,
   // A refresh has finished: until then a null run is not yet known, not none.
   refreshed: false,
   // The Whip's record while this session is the Whip, and what its last look left; when the next look is due; whether a pass is going.
@@ -349,7 +351,8 @@ async function restore($: EngineInterface) {
     S.completion = { ...completion, ...S.completion }
     if (!S.carry && carry?.session === session) S.carry = carry.carry
     // Owed again: it is sent only if this session still shows that run when it falls due.
-    if (!S.owed && owed?.session === session) owe($, owed.runDir, owed.text)
+    // Not where this same Claude Code already holds it: its queue outlives a reload, not a restart.
+    if (!S.owed && owed?.session === session && !(owed.by && owed.by === await claudePid($))) owe($, owed.runDir, owed.text)
   } catch {}
   S.restored = true
   keepDismissed($)
@@ -568,19 +571,32 @@ async function readMoney($: EngineInterface, session: any, state: any, gate: any
   return gate?.unit === 'usd' ? { ...money, retryAt: gate.retryAt, retried: !!gate.retried } : money
 }
 
+// Within the first moments of a window LCW's status line, where there is one, takes it, which saves starting a process here.
+const SPEND_GRACE_MS = 5000
+
+// Has the scripts run the spend command where nothing else has in this window. Never waited for.
+async function refreshSpend($: EngineInterface, home: string, now: number) {
+  const window = Math.floor(now / SPEND_WINDOW_MS)
+  if (window === S.spendWindow || now % SPEND_WINDOW_MS < SPEND_GRACE_MS) return
+  S.spendWindow = window
+  if ((await readText($, spendTryFile(home, window))) !== null) return
+  await $.process.run(['node', `${$.plugin.root}/scripts/spend-refresh.mjs`, '--due'], { timeoutMs: 10000, env: { LCW_HOME: home } })
+}
+
 // What the money view counts: every spend record still in the 7 days (and the file names they came from), the cap
 // and the spend command's reading.
 async function spendFacts($: EngineInterface, now: number) {
   const home = await lcwHome($)
   const dir = spendDir(home)
+  const command = await readJson($, spendCommandFile(home))
+  if (command?.command) void refreshSpend($, home, now).catch(() => {})
   const names = [...((await folder($, dir))?.values() ?? [])]
     .filter((f) => f.kind === 'file' && f.name.endsWith('.json') && spendFileCounts(f.mtimeMs, now)).map((f) => f.name)
   return {
     names,
     records: await Promise.all(names.map((name) => readJson($, `${dir}/${name}`))),
     cap: await readJson($, capFile(home)),
-    // Read only: the spend command is run by the scripts, never by the mod.
-    reading: readingOf(await readJson($, spendCommandFile(home)), await readJson($, spendReadingFile(home))),
+    reading: readingOf(command, await readJson($, spendReadingFile(home))),
   }
 }
 
@@ -613,13 +629,17 @@ const retryLater = ($: EngineInterface, fn: () => void) => void $.clock.after(RE
 
 // A prompt that carries the run on, tried again until sent while this session drives the unfinished run; the person's own takes over.
 function owe($: EngineInterface, runDir: string, text: string, wait = 700) {
-  const owed = { runDir, text }
+  const owed: NonNullable<typeof S.owed> = { runDir, text }
   S.owed = owed
   keepOwed($)
   const due = () => void (async () => {
     if (S.owed !== owed) return
     if (!S.refreshed) return void $.clock.after(700, due)
     if (S.run?.runDir !== runDir || S.run.state.status === 'finished') { S.owed = null; keepOwed($); return }
+    // Marked before the hand-over, which lasts until the session is idle: a reload meanwhile must find the mark.
+    const by = await claudePid($)
+    if (by) { owed.by = by; await keepOwed($) }
+    if (S.owed !== owed) return
     const sent = await submit($, { text })
     if (S.owed !== owed) return
     if (sent) { S.owed = null; keepOwed($) } else owe($, runDir, text, RETRY_MS)
@@ -1415,7 +1435,7 @@ async function checkpoint($: EngineInterface) {
   $.clock.after(700, () => void (async () => {
     const done = await $.session.compact({ instructions: compactInstructions(run.state, run.runDir, step) })
     if (done?.skip) return
-    const text = resumePrompt($.plugin.root, step)
+    const text = resumePrompt($.plugin.root)
     // Kept before the step leaves its file, so a reload in between still sends it.
     await keepOwed($, { runDir: run.runDir, text })
     await write($, run.paths.checkpoint, '')

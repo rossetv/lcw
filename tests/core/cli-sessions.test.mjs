@@ -283,6 +283,82 @@ test('a landing is told once however often the line is written, and a new one is
   assert.match(await told(), /about to land/)
 })
 
+test('a landing ends when main moves, though work is left, and the next one is told again', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo, { edits: ['x.txt'] })
+  open(m, 'near', repo)
+  const mine = as(m, 'mine', repo)
+  const told = async () => (await hookIn(LIMIT_HOOK, { home: m.home, cwd: repo, env: m.env, input: JSON.stringify({ session_id: 'near', cwd: repo, hook_event_name: 'UserPromptSubmit', prompt: 'go on' }) })).out
+  const moveMain = (file) => {
+    fs.writeFileSync(`${repo}/${file}`, 'landed\n')
+    git(repo, 'add', file)
+    git(repo, 'commit', '-qm', file)
+  }
+
+  await ok(mine, 'line', '--landing')
+  assert.match(await told(), /about to land/)
+  assert.match(await ok(mine, 'line', 'still merging'), /about to land/)
+  moveMain('b.txt')
+  assert.doesNotMatch(await ok(mine, 'line', 'the next piece'), /about to land/)
+  await ok(mine, 'line', '--landing')
+  assert.match(await told(), /about to land/)
+  // no look has seen this move when the session says it again
+  moveMain('c.txt')
+  await ok(mine, 'line', '--landing')
+  assert.match(await told(), /about to land/)
+})
+
+test('a landing watches the main of the session\'s repository, wherever its shell is', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const other = makeRepo()
+  const moveMain = (dir, file) => {
+    fs.writeFileSync(`${dir}/${file}`, 'landed\n')
+    git(dir, 'add', file)
+    git(dir, 'commit', '-qm', file)
+  }
+  moveMain(other, 'of-its-own.txt') // or both mains would be at one commit
+  open(m, 'mine', repo, { edits: ['x.txt'] })
+  const away = as(m, 'mine', other)
+
+  await ok(away, 'line', '--landing')
+  moveMain(other, 'b.txt')
+  assert.match(await ok(away, 'line', 'still merging'), /about to land/)
+  moveMain(repo, 'c.txt')
+  assert.doesNotMatch(await ok(away, 'line', 'the next piece'), /about to land/)
+})
+
+test('a landing of a session started outside any repository stays on the one it was marked in, wherever its shell goes', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const other = makeRepo()
+  const moveMain = (dir, file) => {
+    fs.writeFileSync(`${dir}/${file}`, 'landed\n')
+    git(dir, 'add', file)
+    git(dir, 'commit', '-qm', file)
+  }
+  moveMain(other, 'of-its-own.txt')
+  open(m, 'mine', tmp('parent'))
+  const edited = (cwd, file) => {
+    fs.writeFileSync(`${cwd}/${file}`, 'new\n')
+    const rows = [
+      { type: 'assistant', message: { content: [{ type: 'tool_use', id: file, name: 'Edit', input: { file_path: `${cwd}/${file}` } }] } },
+      { type: 'user', message: { content: [{ type: 'tool_result', tool_use_id: file }] } },
+    ]
+    fs.appendFileSync(`${m.env.CLAUDE_CONFIG_DIR}/projects/p/mine.jsonl`, rows.map((r) => `${JSON.stringify({ timestamp: new Date().toISOString(), cwd, ...r })}\n`).join(''))
+  }
+  const mine = as(m, 'mine', repo)
+
+  edited(repo, 'x.txt')
+  await ok(mine, 'line', '--landing')
+  edited(other, 'y.txt')
+  moveMain(other, 'b.txt')
+  assert.match(await ok(mine, 'line', 'still merging'), /about to land/)
+  moveMain(repo, 'c.txt')
+  assert.doesNotMatch(await ok(mine, 'line', 'the next piece'), /about to land/)
+})
+
 test('about to land with nothing unlanded is written down as such, not refused', async () => {
   const m = machine()
   const repo = makeRepo()

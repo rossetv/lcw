@@ -7,14 +7,13 @@ import { idName } from '../../lib/key.mjs'
 import { isWhip, whipFile } from '../../lib/whip.mjs'
 import { chatterFile, decisions, endedGoal, entry, everyLine, everyTeam, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
 import { messagesFile } from './message-log.mjs'
-import { openLines, ownOf, writeOwn } from './lines.mjs'
+import { landingStands, mainAt, openLines, ownOf, repositoryOf, writeOwn } from './lines.mjs'
 import { CANNOT_TELL, cannotTell, lasted, SETTLED } from '../../lib/sessions.mjs'
 import { inView, latest, mark, markRead, newest, ON_MOST, standing, tell } from './news.mjs'
 import { messageHolding, namesFile, sessionsNamed, transcript } from './said.mjs'
 import { sessionIdentity } from './quota-session.mjs'
 import { forgetReads, home, mainCheckout, readJson } from './store.mjs'
 
-const LANDING_MS = 120 * 60_000
 const SHOW_MOST = 20
 const HOLDS_MOST = 60
 const TEAMS_MOST = 20
@@ -202,7 +201,9 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
 
   if (writes) {
     const was = ownOf(ids) ?? {}
-    const standing = !!was.landing && now - was.at < LANDING_MS
+    const standing = landingStands(was, now)
+    // of the session's own repository wherever its shell is, or of the shell's where it started in none
+    const main = landing && !standing ? mainAt(repositoryOf(sessionId) ?? cwd) : null
     const next = clear ? null : {
       on: on ?? was.on ?? '',
       onAt: on === undefined ? was.onAt ?? was.at : now,
@@ -213,7 +214,9 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
       // an old one would look new under the time of this writing
       landing: !!landing || standing,
       // its own time, so that the others are told once however often the line is written
-      landingAt: standing ? was.landingAt : now,
+      landingAt: standing ? was.landingAt ?? was.at : now,
+      // never read again while the mark stands, or a move of main would pass unseen
+      landingMain: standing ? was.landingMain : main?.tip && { repo: main.repo, tip: main.tip },
       at: now,
     }
     // a wait keeps the time it began while the line is written again
