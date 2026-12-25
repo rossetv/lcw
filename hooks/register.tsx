@@ -218,6 +218,8 @@ const S = {
   whipMemory: '',
   whipFresh: false,
   personAt: 0,
+  // When the person last sent anything, taken as it was sent: personAt waits for a turn it was sent into to end.
+  sentAt: 0,
   // The driven run's outside checks, null in any other session; whether the check that looks if an old Claude Code was updated has been tried.
   outside: null as Outside | null,
   outsideBusy: false,
@@ -1285,6 +1287,12 @@ function tookOver($: EngineInterface) {
   S.completionReadyAt = 0
 }
 
+// The person has sent something: a session's own next step from before it gives way. A run's waits for tookOver.
+async function personSent($: EngineInterface) {
+  S.sentAt = await $.clock.now().catch(() => S.sentAt)
+  if (S.owed && !S.owed.runDir) { S.owed = null; keepOwed($) }
+}
+
 // A press's plan carried out: its commands in order (the first that fails says why and the box stays), then the
 // prompt owed to the run, the prompt (one that cannot be sent keeps the box), the notices, the fill, and the box hidden for this occurrence.
 async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
@@ -1306,6 +1314,7 @@ async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
   // A prompt still owed to the run (a reopen, a resume) is sent with it, not dropped for it.
   if (plan.owe && S.run) owe($, S.run.runDir, S.owed?.runDir === S.run.runDir ? S.owed.text + '\n\n' + plan.owe : plan.owe, 0)
   if (plan.prompt) {
+    await personSent($)
     const notSent = () => $.ui.toast(plan.promptFailed ?? 'LCW could not send that. Press it again.', { timeoutMs: 10000 })
     const sending = submit($, plan.prompt).then((sent) => { if (sent && plan.prompt?.consent) tookOver($); return sent })
     // One sent during a turn resolves only when that turn ends, longer than a press may take: the box goes now, and comes back if it was dropped.
@@ -1412,16 +1421,18 @@ async function heartbeat($: EngineInterface) {
   if (S.holdsCard && S.alive.runDir === S.run.runDir) await writeAlive($, S.run, now)
 }
 
-// What lcw checkpoint --compact wrote for a session with no run; a request too old to stand is removed.
+// What lcw checkpoint --compact wrote for a session with no run. A request too old to stand, or one the person has
+// sent something since, is emptied.
 async function ownRequest($: EngineInterface) {
   const home = await lcwHome($)
   const files = (await ownNames($, home, await $.session.id())).map((name) => compactFile(home, name))
   const [newest] = (await Promise.all(files.map((file) => readJson($, file))))
     .filter((r) => typeof r?.at === 'number').sort((a, b) => b.at - a.at)
   if (!newest) return null
-  const drop = () => $.process.run(['rm', '-f', ...files], { timeoutMs: 5000 }).catch(() => {}).finally(() => files.forEach(forget))
-  if (await $.clock.now() - newest.at > COMPACT_STANDS_MS) { await drop(); return null }
-  return { step: String(newest.step ?? '').trim(), drop }
+  const drop = async () => { for (const file of files) if (await readText($, file)) await write($, file, '') }
+  const overtaken = () => S.sentAt > newest.at
+  if (overtaken() || await $.clock.now() - newest.at > COMPACT_STANDS_MS) { await drop(); return null }
+  return { step: String(newest.step ?? '').trim(), drop, overtaken }
 }
 
 async function checkpoint($: EngineInterface) {
@@ -1435,14 +1446,18 @@ async function checkpoint($: EngineInterface) {
   // The step stays in its file until the compaction has happened: one refused because a turn has started, or
   // vetoed by a hook, is tried again when a turn next ends.
   $.clock.after(700, () => void (async () => {
+    if (own?.overtaken()) return own.drop()
     const instructions = own ? step && ownCompactInstructions(step) : compactInstructions(run!.state, runDir, step)
     const done = await $.session.compact(instructions ? { instructions } : {})
     if (done?.skip) return
-    const text = !step ? '' : own ? ownResumePrompt(step) : resumePrompt($.plugin.root, step)
+    const next = own?.overtaken() ? '' : step
+    const text = !next ? '' : own ? ownResumePrompt(next) : resumePrompt($.plugin.root, next)
     // Kept before the step leaves its file, so a reload in between still sends it.
     if (text) await keepOwed($, { runDir, text })
     if (own) await own.drop()
     else await write($, run!.paths.checkpoint, '')
+    // the person may have sent something while the file was written
+    if (own?.overtaken()) return keepOwed($)
     if (text) owe($, runDir, text, 0)
   })().catch(() => {}).finally(() => { S.compacting = false }))
 }
@@ -2194,11 +2209,13 @@ export const register: Register = (on) => {
 
   // A prompt or slash command the person sent (not one the engine or a plugin sent for them) is their reply to the approval box, if it shows.
   on('prompt.submit', async ($, e, next) => {
-    const result = await next(e)
     const kind = (e as any).origin?.kind
     // Looking at the list of sessions is not taking over from anything.
     const looking = S.listCommand && e.command?.name === SESSIONS
-    if (!looking && !e.isMeta && (!kind || PERSON.includes(kind)) && !(result as any)?.drop) {
+    const theirs = !looking && !e.isMeta && (!kind || PERSON.includes(kind))
+    if (theirs) await personSent($)
+    const result = await next(e)
+    if (theirs && !(result as any)?.drop) {
       S.personAt = await $.clock.now().catch(() => S.personAt)
       // A slash command is no answer to the approval box; only a prompt is.
       if (!e.command) {
@@ -2215,6 +2232,7 @@ export const register: Register = (on) => {
   // A built-in command that runs locally may raise no prompt.submit; the person's run of one still takes over from a carry-on.
   on('command.run', async ($, e, next) => {
     if (PERSON.includes((e as any).origin?.kind)) {
+      await personSent($)
       S.completionReadyAt = 0
       if (S.carry) setCarry($, null)
       S.seek = null

@@ -68,3 +68,8 @@ test('broken input prints nothing and exits 0', () => {
   const r = run(HOOK, [], { home: tmp('words'), cwd: tmp('words'), input: 'garbage' })
   assert.deepEqual([r.code, r.out, r.err], [0, '', ''])
 })
+
+test('a subagent\'s compaction is given none of the person\'s messages', async () => {
+  const s = scene()
+  assert.equal(await told({ ...s, input: JSON.stringify({ ...JSON.parse(s.input), agent_id: 'a1' }) }), '')
+})

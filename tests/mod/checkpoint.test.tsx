@@ -14,7 +14,7 @@ const files = (more: Record<string, string> = {}) => ({
 })
 
 // The world beneath the mod: files in memory, a clock the test moves, compactions that can be refused, and the prompts sent.
-function engine(on: any, files: Record<string, string>, opts: { refuse?: number; veto?: number; drops?: number; slowWrites?: boolean; kept?: Record<string, any>; slowRead?: Promise<void> } = {}) {
+function engine(on: any, files: Record<string, string>, opts: { refuse?: number; veto?: number; drops?: number; slowWrites?: boolean; kept?: Record<string, any>; slowRead?: Promise<void>; hold?: Promise<void>; compacting?: Promise<void> } = {}) {
   const kept = opts.kept ?? {}
   const clock = mock.clock(on, { now: NOW })
   const prompts: string[] = []
@@ -37,21 +37,22 @@ function engine(on: any, files: Record<string, string>, opts: { refuse?: number;
     return { value: undefined }
   })
   on('turn.complete', (_: any, e: any) => ({ text: e.answer ?? '' }))
-  on('session.compact', (_: any, e: any) => {
+  on('session.compact', async (_: any, e: any) => {
     compacts.push(e)
+    await opts.compacting
     if (refusals-- > 0) throw new Error('a turn is running')
     if (vetoes-- > 0) return { skip: 'a PreCompact hook blocked it' }
     return { messages: [{ role: 'user', text: 'the summary', toolUses: [] }] }
   })
-  on('prompt.submit', (_: any, e: any) => {
+  on('prompt.submit', async (_: any, e: any) => {
+    if (String(e.text).startsWith('held:')) await opts.hold
     if (drops > 0) { drops--; return { drop: 'a Stop stands' } }
     prompts.push(e.text)
     return { text: e.text }
   })
-  on('process.run', (_: any, e: any) => {
-    if (e.argv[0] === 'rm') for (const path of e.argv.slice(2)) delete files[path]
-    return { value: { exitCode: 0, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
-  })
+  // A machine with no rm, as native Windows is.
+  on('process.run', () => ({ value: { exitCode: 1, stdout: '', stderr: 'no such command', isStdoutTruncated: false, isStderrTruncated: false } }))
+  on('command.run', () => ({}))
   on('agent.list', () => ({ value: [] }))
   on('config.list', () => ({ value: [] }))
   on('ui.invalidate', () => ({ value: undefined }))
@@ -184,7 +185,7 @@ test('a session with no run is compacted from its own request when the turn ends
   await w.clock.advance(1000)
   expect(w.compacts.length).toBe(1)
   expect(JSON.stringify(w.compacts[0])).toContain(STEP)
-  expect(OWN in w.files).toBe(false)
+  expect(w.files[OWN]).toBe('')
   expect(w.resumes()).toEqual([`LCW checkpoint: the context was compacted. Carry on with the next step: ${STEP}`])
   await turnEnds($)
   await w.clock.advance(1000)
@@ -197,7 +198,7 @@ test('a request with no step compacts and prompts nothing', async ($, on) => {
   await turnEnds($)
   await w.clock.advance(60000)
   expect(w.compacts.length).toBe(1)
-  expect(OWN in w.files).toBe(false)
+  expect(w.files[OWN]).toBe('')
   expect(w.resumes().length).toBe(0)
 })
 
@@ -207,7 +208,7 @@ test('a request over an hour old is removed and nothing is compacted', async ($,
   await turnEnds($)
   await w.clock.advance(1000)
   expect(w.compacts.length).toBe(0)
-  expect(OWN in w.files).toBe(false)
+  expect(w.files[OWN]).toBe('')
 })
 
 test('a request whose compaction is skipped stays, and the next turn to end tries again', async ($, on) => {
@@ -215,12 +216,12 @@ test('a request whose compaction is skipped stays, and the next turn to end trie
   await start($)
   await turnEnds($)
   await w.clock.advance(1000)
-  expect(OWN in w.files).toBe(true)
+  expect(w.files[OWN]).not.toBe('')
   expect(w.resumes().length).toBe(0)
   await turnEnds($)
   await w.clock.advance(1000)
   expect(w.compacts.length).toBe(2)
-  expect(OWN in w.files).toBe(false)
+  expect(w.files[OWN]).toBe('')
   expect(w.resumes().length).toBe(1)
 })
 
@@ -238,4 +239,88 @@ test('a request kept under the identity a session has across ids is its own, and
   await start($)
   await w.clock.advance(120000)
   expect(w.resumes().length).toBe(1)
+})
+
+const type = ($: any, text: string) => $.prompt.submit({ text, wait: false, origin: { kind: 'composer' } } as any)
+
+test('a message the person sends after a request, a resumed session\'s first one too, drops it', async ($, on) => {
+  const w = engine(on, asked(STEP))
+  await start($)
+  await type($, 'something else')
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(0)
+  expect(w.files[OWN]).toBe('')
+  expect(w.resumes().length).toBe(0)
+})
+
+test('a message sent before the request leaves it standing', async ($, on) => {
+  const w = engine(on, {})
+  await start($)
+  await type($, 'do the next one and compact')
+  await w.clock.advance(5000)
+  w.files[OWN] = JSON.stringify({ step: STEP, at: NOW + 4000 })
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(1)
+  expect(w.resumes().length).toBe(1)
+})
+
+test('a message sent during the turn drops the request, though the engine answers for it only later', async ($, on) => {
+  let answer!: () => void
+  const hold = new Promise<void>((r) => { answer = r })
+  const w = engine(on, asked(STEP), { hold })
+  await start($)
+  const sent = type($, 'held: stop, do Y')
+  await new Promise((r) => setTimeout(r, 10))
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(0)
+  answer()
+  await sent
+})
+
+test('a message sent in the moment before the compaction starts stops it', async ($, on) => {
+  const w = engine(on, asked(STEP))
+  await start($)
+  await turnEnds($)
+  await type($, 'wait, do Y')
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(0)
+  expect(w.files[OWN]).toBe('')
+})
+
+test('a message sent while the session is being compacted stops the step from being prompted', async ($, on) => {
+  let finish!: () => void
+  const compacting = new Promise<void>((r) => { finish = r })
+  const w = engine(on, asked(STEP), { compacting })
+  await start($)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(1)
+  await type($, 'do Y instead')
+  finish()
+  await w.clock.advance(60000)
+  expect(w.resumes().length).toBe(0)
+  expect(w.files[OWN]).toBe('')
+})
+
+test('a message sent while the step still waits to be prompted takes it back', async ($, on) => {
+  const w = engine(on, asked(STEP), { drops: 1, hold: new Promise<void>(() => {}) })
+  await start($)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  void type($, 'held: do Y instead')
+  await new Promise((r) => setTimeout(r, 10))
+  await w.clock.advance(120000)
+  expect(w.resumes().length).toBe(0)
+})
+
+test('a command of the person\'s drops the request too', async ($, on) => {
+  const w = engine(on, asked(STEP))
+  await start($)
+  await $.command.run({ command: 'model', args: '', origin: { kind: 'composer' } } as any)
+  await turnEnds($)
+  await w.clock.advance(1000)
+  expect(w.compacts.length).toBe(0)
 })

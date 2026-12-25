@@ -22,6 +22,7 @@ try {
   const driver = run?.state.driver
   // after /clear the driver is the same Claude Code under its old session id
   const drives = driver && (ids.includes(driver) || Number(process.env.CLAUDE_PID) === readJson(sessionFile(home(), driver))?.claudePid)
-  const words = (drives || !run) && input.transcript_path ? await latestWords({ transcript: input.transcript_path, room: ROOM - standing.length }) : ''
+  // never to a subagent, which would take them for its own orders
+  const words = !input.agent_id && (drives || !run) && input.transcript_path ? await latestWords({ transcript: input.transcript_path, room: ROOM - standing.length }) : ''
   if (words) console.log(`${HEAD}\n${words}`)
 } catch {}

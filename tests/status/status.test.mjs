@@ -502,6 +502,8 @@ test('the status line says a session is compacting itself while its request is u
   assert.doesNotMatch((await line(input, { home })).out, /compacting itself/)
   asked(1000)
   assert.match((await line(input, { home })).out, /compacting itself/)
+  fs.writeFileSync(`${home}/compact/s1.json`, '')
+  assert.doesNotMatch((await line(input, { home })).out, /compacting itself/)
   asked(2 * 3600_000)
   assert.doesNotMatch((await line(input, { home })).out, /compacting itself/)
 })

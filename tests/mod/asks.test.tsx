@@ -113,6 +113,20 @@ test('a press records the answer for the session and tells it which ask was answ
   await band.unmount()
 })
 
+test('a press that sends the session a prompt drops the compaction it had asked for', async ($, on) => {
+  const w = engine(on, asking({ '/lcw/compact/s1.json': JSON.stringify({ step: 'do X', at: NOW - 1000 }) }))
+  let compacts = 0
+  on('session.compact', () => { compacts++; return { messages: [] } })
+  await start($)
+  await w.clock.advance(2000)
+  const band = await $.ui.mount(BAND)
+  await band.press({ key: 'banner:answer:a' })
+  await $.turn.complete({ answer: '', durationMs: 5, isAborted: false, reason: 'answer', turnId: 't1' } as any)
+  await w.clock.advance(1000)
+  expect(compacts).toBe(0)
+  await band.unmount()
+})
+
 test('where the session cannot be told of a press, a toast says what to type', async ($, on) => {
   const w = engine(on, asking(), { drops: true })
   await start($)
