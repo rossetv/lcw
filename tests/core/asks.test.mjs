@@ -6,6 +6,7 @@ import path from 'node:path'
 import { ACTIVITY_HOOK, LIMIT_HOOK, begin, cli, makeRepo, tmp } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { asksFile } from '../../lib/key.mjs'
+import { changeAsks } from '../../scripts/lib/asks.mjs'
 
 const WORDS_HOOK = path.join(path.dirname(LIMIT_HOOK), 'hook-words.mjs')
 const env = { CLAUDE_CODE_ENTRYPOINT: 'cli', CLAUDE_CONFIG_DIR: tmp('claude') }
@@ -29,7 +30,7 @@ function session(id = 'mine', { home = tmp('asks'), cwd = makeRepo(), transcript
     return out ? JSON.parse(out).hookSpecificOutput.additionalContext : ''
   }
   const asks = (name = id) => {
-    try { return JSON.parse(fs.readFileSync(asksFile(home, name), 'utf8')) } catch { return [] }
+    try { return JSON.parse(fs.readFileSync(asksFile(home, name), 'utf8')).filter((a) => a.n) } catch { return [] }
   }
   return {
     home, cwd, run, ok, asks,
@@ -68,8 +69,58 @@ test('with no run, ask keeps the question in the session\'s own file and answer 
   assert.equal((await s.run('answer', '1', 'blue')).code, 1, 'no such ask')
   await s.ok('answer', '2', 'fine')
   await s.ok('answer', '3', 'big')
-  assert.ok(!fs.existsSync(asksFile(s.home, 'mine')), 'nothing open leaves no file')
+  assert.deepEqual(s.asks(), [])
   assert.ok(!fs.existsSync(`${s.home}/repos`), 'no run was made')
+})
+
+test('a number once given to a session is not given again, with no run, in a run or after it', async () => {
+  const home = tmp('asks')
+  const cwd = makeRepo()
+  const s = session('s1', { home, cwd })
+  fs.mkdirSync(`${home}/asks`, { recursive: true })
+  fs.writeFileSync(asksFile(home, 's1'), JSON.stringify([{ n: 2, text: 'Kept by an older LCW?', at: 5 }]))
+  await s.ok('answer', '2', 'yes')
+  assert.equal(await s.ok('ask', 'Which colour?'), 'ask 3\n')
+  await s.ok('answer', '3', 'blue')
+  assert.doesNotMatch(await s.ok('sessions'), /waiting on the person/i, 'the file left behind holds no open ask')
+
+  await begin('demo', { home, cwd })
+  assert.equal(await s.ok('ask', 'Which name?'), 'ask 4\n')
+  await s.ok('answer', '4', 'the till')
+  assert.equal(await s.ok('ask', 'Which size?'), 'ask 5\n')
+  await s.ok('answer', '5', 'big')
+  await s.ok('stop')
+  assert.equal(await s.ok('ask', 'And now?'), 'ask 6\n')
+})
+
+test('a run keeps the highest number it gave for the next session on it, and one kept by an older LCW counts from its open asks', async () => {
+  const home = tmp('asks')
+  const run = await begin('demo', { home, cwd: makeRepo() })
+  const file = `${run.dir}/state.json`
+  const put = (change) => { fs.writeFileSync(file, JSON.stringify(change(JSON.parse(fs.readFileSync(file, 'utf8'))))); fs.rmSync(`${home}/asks`, { recursive: true, force: true }) }
+  put(({ lastAsk, ...s }) => ({ ...s, asks: [{ n: 4, text: 'Which name?', at: 5, waiting: 0 }] }))
+  await run.cli('ask', 'Which size?')
+  await run.cli('answer', '4', 'the till')
+  await run.cli('answer', '5', 'big')
+  put((s) => s)
+  await run.cli('ask', 'Which shape?')
+  assert.deepEqual(run.state().asks.map((a) => a.n), [6])
+})
+
+test('a session known by several names keeps the highest number of them all in the one file left', () => {
+  const was = process.env.LCW_HOME
+  process.env.LCW_HOME = tmp('asks')
+  try {
+    fs.mkdirSync(`${process.env.LCW_HOME}/asks`)
+    fs.writeFileSync(asksFile(process.env.LCW_HOME, 'one'), JSON.stringify([{ n: 1, text: 'a' }, { last: 2 }]))
+    fs.writeFileSync(asksFile(process.env.LCW_HOME, 'two'), JSON.stringify([{ last: 7 }]))
+    assert.deepEqual(changeAsks(['one', 'two'], () => []), [])
+    assert.deepEqual(JSON.parse(fs.readFileSync(asksFile(process.env.LCW_HOME, 'one'), 'utf8')), [{ last: 7 }])
+    assert.ok(!fs.existsSync(asksFile(process.env.LCW_HOME, 'two')))
+  } finally {
+    if (was === undefined) delete process.env.LCW_HOME
+    else process.env.LCW_HOME = was
+  }
 })
 
 test('with no run, --waiting and --wave are refused and nothing is kept', async () => {
@@ -102,7 +153,7 @@ test('--own answers the session\'s ask where the run has one of the same number'
   const cwd = makeRepo()
   const run = await begin('demo', { home, cwd })
   await run.cli('ask', 'Which name?')
-  fs.mkdirSync(`${home}/asks`)
+  fs.mkdirSync(`${home}/asks`, { recursive: true })
   fs.writeFileSync(asksFile(home, 's1'), JSON.stringify([{ n: 1, text: 'Which colour?', at: 5 }]))
   const s = session('s1', { home, cwd })
   await s.ok('answer', '1', 'blue', '--pressed', '--own')
@@ -241,7 +292,7 @@ test('a compaction in the turn that reads the person\'s message says again which
   const cwd = makeRepo()
   const run = await begin('demo', { home, cwd })
   await run.cli('ask', 'Which name?')
-  fs.mkdirSync(`${home}/asks`)
+  fs.mkdirSync(`${home}/asks`, { recursive: true })
   fs.writeFileSync(asksFile(home, 's1'), JSON.stringify([{ n: 1, text: 'Which colour?', at: 5 }]))
   const s = session('s1', { home, cwd })
   await s.says('blue')
