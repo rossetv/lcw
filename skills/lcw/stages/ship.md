@@ -18,6 +18,8 @@ You write it yourself. Load the `lcw:pull-request` skill and follow it: What, Wh
 
 A worker draws the pictures, launched before Ship. Until the ledger says "pictures: ready", wait for its report; launch one now only where the ledger names none, or the one it names is gone.
 
+**Do not wait for, read or act on GitHub's checks on what you hand over**: they are the person's part of checking it. Two exceptions: a sweep whose merge criteria name them, and the test jobs a Build's plan.md names.
+
 **With no GitHub remote, or no way to push**, the work stays on its branch. Tell the person which branch and why there is no pull request, put its text in the conversation, and show its pictures as the `lcw:visuals` skill says.
 
 ## Clean up, once the work is handed over
