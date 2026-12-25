@@ -23,7 +23,7 @@ If only a new design would mend it, or the brief asks for a complete redesign, s
 
 In the folder your brief names, or a new temporary one outside the repository, leave the polished page as an `index.html`, `before.png`, `after.png` and a short `to-build.md`, from which an agent that never saw you work can build it: each thing that changes, in which file, with its exact values in the product's own names for its colours, sizes and gaps, and why, in a few words. Publish nothing, open nothing on the human's screen, and change nothing in the repository.
 
-Claude Code stops some commands until a person approves, and nobody may be there: use no expansion flag only zsh has (`${(f)x}`), give `rm` full paths, and write code holding two dollar signs together to a file with the Write tool, then run it. Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
+Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
 Print only the lines you need.
 
