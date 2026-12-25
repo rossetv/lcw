@@ -1,0 +1,137 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script src="captures.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('A team, and who speaks to you', 'Sessions share one chatter, even across projects. One of them talks to you.')
+  cornerMascot()
+
+  // Three columns, one a session. The team stands under the two that are on it.
+  const LEFT = 24, RIGHT = 806, W = 234, X = [36, 286, 560], MID = X.map((x) => x + W / 2)
+  const cells = (spans) => spans.reduce((n, s) => n + [...s.t].length, 0)
+  /** The crown LCW itself draws, larger; [x, y] is its cell's corner. */
+  const crown = (x, y, scale) => {
+    put(`<g transform="translate(${round(x)} ${round(y)}) scale(${scale})">`)
+    terminalRows(0, 0, [[{ t: '♛', c: 'caution' }]])
+    put('</g>')
+  }
+
+  // You, and the one who speaks to you.
+  const you = [X[1], 88, W, 58]
+  node(you, { icon: 'person', color: 'blue', title: 'You', text: 'answer once, for the team', tint: true })
+
+  // The three tabs, in their two projects.
+  const TABS = 208, TALL = 72, tab = X.map((x) => [x, TABS + 24, W, TALL]), UNDER = TABS + 24 + TALL + 14
+  const [otto, ines, maeve] = tab
+  panel([LEFT, TABS, X[1] + W + 12 - LEFT, UNDER - TABS], 'Project: Bakery')
+  panel([X[2] - 12, TABS, W + 24, UNDER - TABS], 'Project: Courier')
+  node(otto, { icon: 'claude', color: 'grey', title: 'Bakery: Otto', text: 'on its own, trying a faster queue for orders' })
+  node(ines, { icon: 'claude', color: 'orange', title: 'Bakery: Ines', text: 'letting customers pick a delivery time' })
+  node(maeve, { icon: 'claude', color: 'orange', title: 'Courier: Maeve', text: 'showing the chosen time on the driver’s list' })
+  crown(X[1] + 52 + measure('Bakery: Ines', 'bold') * 1.06 + 5, ines[1] + 6.5, 1.4)
+
+  const asks = [[MID[1], ines[1]], [MID[1], you[1] + you[3]]]
+  arrow(asks, { both: true })
+  note(MID[1] + 14, 180, 'Ines asks: “Which delivery times do we show first?”', { color: 'ink' })
+  const bell = [MID[1] - 34, 167, 18]
+  icon(...bell, 'bell', 'quiet')
+  note(bell[0] - 14, 180, 'it rings once, in her tab', { anchor: 'end' })
+
+  // The chatter, under the two who share it.
+  const TALK = UNDER + 54, HIGH = 206, talk = [X[1], TALK, RIGHT - X[1], HIGH]
+  panel(talk, 'The chatter', { color: 'purple', tint: 'purple' })
+  const link = [1, 2].map((i) => [[MID[i], UNDER], [MID[i], TALK]])
+  link.forEach((path) => arrow(path, { both: true }))
+  note((MID[1] + MID[2]) / 2, UNDER + 24, 'each writes in it, and is shown', { anchor: 'middle' })
+  note((MID[1] + MID[2]) / 2, UNDER + 40, 'only the lines new to it', { anchor: 'middle' })
+  const said = (i, side, who, time, words) => {
+    const y = TALK + 22 + i * 60, x = side === 'left' ? talk[0] + 14 : RIGHT - 14
+    note(side === 'left' ? x + 38 : x - 38, y + 11, `${who}, ${time}`, { anchor: side === 'left' ? undefined : 'end' })
+    bubble(side, x, y + 17, words, { icon: 'claude', color: 'orange' })
+  }
+  said(0, 'left', 'Bakery: Ines', '13:46', 'now speaks to the person')
+  note(RIGHT - 16, TALK + 33, 'Team: Delivery times', { font: 'bold', color: 'purple', anchor: 'end' })
+
+  // How it is read.
+  const rules = [LEFT, TALK, X[0] + W - LEFT, HIGH]
+  panel(rules, 'The chatter wakes nobody')
+  const rule = (i, name, color, head, text) => {
+    const y = TALK + 26 + i * 58
+    tile(LEFT + 14, y + 4, 30, name, color)
+    note(LEFT + 56, y + 15, head, { font: 'bold', color: 'ink' })
+    note(LEFT + 56, y + 32, text)
+  }
+  rule(0, 'eye', 'purple', 'A member at work', 'reads it at its next step')
+  rule(1, 'clock', 'grey', 'An idle one', 'reads it when next awake')
+  rule(2, 'send', 'purple', 'A message to one', 'does wake that one')
+
+  // The top of the list, as LCW draws it, and what to look for beside it.
+  const SEE = TALK + HIGH + 46, PAD = 16, rows = CAPTURES['sessions-pane'].slice(0, 19)
+  note(LEFT, SEE - 14, 'Where you see it', { font: 'head', color: 'ink' })
+  const list = terminal([LEFT, SEE], rows, { title: '/sessions', cols: 62, padding: PAD })
+  const rowAt = (i) => SEE + 30 + PAD - 4 + i * 18
+  const SIDE = list[0] + list[2] + 34, ROOM = RIGHT - SIDE
+  const point = (i, head, text) => {
+    const y = rowAt(i) + 9
+    put(`<path d="M${list[0] + list[2]} ${y}H${SIDE - 10}" class="line dash"/>`)
+    note(SIDE, y + 4.5, head, { font: 'bold', color: 'ink' })
+    note(SIDE, y + 21, text, { width: ROOM })
+  }
+  point(4, 'The crown', 'is on the one who speaks to you')
+  point(8, 'Her question', 'every tab’s list shows that it waits on you')
+  point(14, 'The latest lines', 'of the chatter, newest first')
+  note(SIDE, list[1] + list[3] - 24, 'The list goes on below, with the sessions on their own.', { width: ROOM })
+  const asked = [LEFT + 8, rowAt(6) - 2, list[2] - 16, 4 * 18 + 4]
+
+  // The status line of each member: the team's name, with the crown or without.
+  const COLS = 92, IN = (RIGHT - LEFT - COLS * 8) / 2
+  const status = (y, name, title) => {
+    const at = [LEFT, y, RIGHT - LEFT, 30 + 36 + 24], [, top] = terminalWindow(at, title), shown = CAPTURES[name]
+    terminalRows(LEFT + IN, top, shown, { cols: COLS })
+    const right = shown[0].slice(shown[0].findIndex((s) => s.r)), named = right.findIndex((s) => s.t.includes('Delivery times')) + 1
+    return [LEFT + IN + (COLS - cells(right)) * 8 - 6, top - 1, cells(right.slice(0, named)) * 8 + 12, 20]
+  }
+  const LINES = list[1] + list[3] + 44
+  note(LEFT, LINES - 14, 'And on each member’s status line: the team, with the crown only on hers', { font: 'bold', color: 'ink' })
+  const hers = status(LINES, 'status-rows-speaker', 'Bakery: Ines')
+  const other = status(LINES + 102, 'status-rows-team', 'Courier: Maeve')
+  for (const [x, y, w, h] of [hers, other]) rect(x, y, w, h, 'chip', 'icon s-yellow')
+
+  // What is kept.
+  const KEPT = LINES + 102 + 90 + 20
+  box([LEFT, KEPT, RIGHT - LEFT, 44], 'card')
+  icon(LEFT + 14, KEPT + 13, 18, 'folder', 'yellow')
+  note(LEFT + 40, KEPT + 26.5, 'The team’s own folder', { font: 'bold', color: 'ink' })
+  let at = LEFT + 196
+  at += chip(at, KEPT + 10, 'chatter.txt') + 8
+  note(at, KEPT + 26.5, 'every line of the chatter')
+  at += 148
+  at += chip(at, KEPT + 10, 'messages.txt') + 8
+  note(at, KEPT + 26.5, 'direct messages, in full')
+
+  // What plays: a line for each of the two, then the question. A line comes in as its writer's path ends.
+  const step = (box, time, color) => ({ box, time, color }), go = (path, time) => ({ path, time })
+  const back = (path) => [...path].reverse(), start = clock
+  enter(start + 0.55, () => said(1, 'left', 'Bakery: Ines', '14:01', 'An order now keeps its time in slot.start and slot.end.'))
+  enter(start + 1.75, () => said(2, 'right', 'Courier: Maeve', '14:08', 'The driver’s list reads the new delivery time field.'))
+  story('The chatter: each reads what is new, nobody is woken.', 'purple', [
+    step(ines, 0.25, 'orange'), go(link[0], 0.3), step(talk, 0.2), go(back(link[1]), 0.3),
+    step(maeve, 0.4, 'orange'), go(link[1], 0.3), step(talk, 0.2), go(back(link[0]), 0.3), step(ines, 0.2, 'orange'),
+  ])
+  const second = clock
+  corners.set(asked.join(), 'chip')
+  corners.set(hers.join(), 'chip')
+  story('A question for you: Ines asks it, for the team.', 'blue', [
+    step(ines, 0.3, 'orange'), go(asks, 0.4), step(you, 0.7), step(asked, 0.7), step(hers, 0.5),
+  ])
+  on(playing, () => during(second + 0.3, second + 1.5, () => {
+    icon(...bell, 'bell', 'orange')
+    const [x, y] = [bell[0] + 9, bell[1] + 9]
+    put(`<path d="M${x - 11} ${y - 5}Q${x - 14} ${y} ${x - 11} ${y + 5}M${x + 11} ${y - 5}Q${x + 14} ${y} ${x + 11} ${y + 5}" class="icon s-orange"/>`)
+  }))
+  finish(KEPT + 44 + 24, 'Three sessions in two projects. Bakery: Ines and Courier: Maeve are the team “Delivery times”: they write short lines in a shared chatter, and each is shown only the lines new to it, with nobody woken; Bakery: Otto works on its own. Ines, who has the crown, asks you the team’s question in her own tab, which rings once, and the crown stands beside her name in the list of sessions and on her status line, while Maeve’s status line names the team without it.')
+}
+</script></body>

@@ -1,0 +1,305 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="1346" viewBox="0 0 830 1346" role="img" aria-label="Three sessions in two projects. Bakery: Ines and Courier: Maeve are the team “Delivery times”: they write short lines in a shared chatter, and each is shown only the lines new to it, with nobody woken; Bakery: Otto works on its own. Ines, who has the crown, asks you the team’s question in her own tab, which rings once, and the crown stands beside her name in the list of sessions and on her status line, while Maeve’s status line names the team without it."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:7.8s linear infinite}
+@keyframes k0{0%,12.82%{opacity:1;transform:none}16.03%{opacity:0;transform:none}16.67%,23.72%{opacity:0;transform:translateY(6px)}26.92%,100%{opacity:1;transform:none}}@keyframes k1{0%,12.82%{opacity:1;transform:none}16.03%{opacity:0;transform:none}16.67%,39.1%{opacity:0;transform:translateY(6px)}42.31%,100%{opacity:1;transform:none}}@keyframes k2{0%,16.67%{opacity:0}19.23%,21.15%{opacity:1}23.72%,100%{opacity:0}}@keyframes k3{0%,19.87%{opacity:0;stroke-dashoffset:54}20.13%{opacity:1;stroke-dashoffset:54}23.72%,27.56%{opacity:1;stroke-dashoffset:0}31.41%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k4{0%,19.87%{transform:translate(403px,318px);opacity:0}20.26%{transform:translate(403px,318px);opacity:1}23.72%{transform:translate(403px,372px);opacity:1}26.28%,100%{transform:translate(403px,372px);opacity:0}}@keyframes k5{0%,23.72%{opacity:0}26.28%,27.56%{opacity:1}30.13%,100%{opacity:0}}@keyframes k6{0%,26.28%{opacity:0;stroke-dashoffset:54}26.54%{opacity:1;stroke-dashoffset:54}30.13%,33.97%{opacity:1;stroke-dashoffset:0}37.82%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k7{0%,26.28%{transform:translate(677px,372px);opacity:0}26.67%{transform:translate(677px,372px);opacity:1}30.13%{transform:translate(677px,318px);opacity:1}32.69%,100%{transform:translate(677px,318px);opacity:0}}@keyframes k8{0%,30.13%{opacity:0}32.69%,36.54%{opacity:1}39.1%,100%{opacity:0}}@keyframes k9{0%,35.26%{opacity:0;stroke-dashoffset:54}35.51%{opacity:1;stroke-dashoffset:54}39.1%,42.95%{opacity:1;stroke-dashoffset:0}46.79%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k10{0%,35.26%{transform:translate(677px,318px);opacity:0}35.64%{transform:translate(677px,318px);opacity:1}39.1%{transform:translate(677px,372px);opacity:1}41.67%,100%{transform:translate(677px,372px);opacity:0}}@keyframes k11{0%,39.1%{opacity:0}41.67%,42.95%{opacity:1}45.51%,100%{opacity:0}}@keyframes k12{0%,41.67%{opacity:0;stroke-dashoffset:54}41.92%{opacity:1;stroke-dashoffset:54}45.51%,49.36%{opacity:1;stroke-dashoffset:0}53.21%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k13{0%,41.67%{transform:translate(403px,372px);opacity:0}42.05%{transform:translate(403px,372px);opacity:1}45.51%{transform:translate(403px,318px);opacity:1}48.08%,100%{transform:translate(403px,318px);opacity:0}}@keyframes k14{0%,45.51%{opacity:0}48.08%,49.36%{opacity:1}51.92%,100%{opacity:0}}@keyframes k15{0%,53.21%{opacity:0}55.77%,58.33%{opacity:1}60.9%,100%{opacity:0}}@keyframes k16{0%,57.05%{opacity:0;stroke-dashoffset:86}57.31%{opacity:1;stroke-dashoffset:86}62.18%,66.03%{opacity:1;stroke-dashoffset:0}69.87%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k17{0%,57.05%{transform:translate(403px,232px);opacity:0}57.44%{transform:translate(403px,232px);opacity:1}62.18%{transform:translate(403px,146px);opacity:1}64.74%,100%{transform:translate(403px,146px);opacity:0}}@keyframes k18{0%,62.18%{opacity:0}64.74%,72.44%{opacity:1}75%,100%{opacity:0}}@keyframes k19{0%,71.15%{opacity:0}73.72%,81.41%{opacity:1}83.97%,100%{opacity:0}}@keyframes k20{0%,80.13%{opacity:0}82.69%,87.82%{opacity:1}90.38%,100%{opacity:0}}@keyframes k21{0%,57.05%{opacity:0}59.62%,69.87%{opacity:1}72.44%,100%{opacity:0}}@keyframes k22{0%,13.46%{opacity:1}16.03%,90.38%{opacity:0}93.59%,100%{opacity:1}}@keyframes k23{0%,16.67%{opacity:0}19.23%,49.36%{opacity:1}51.92%,100%{opacity:0}}@keyframes k24{0%,53.21%{opacity:0}55.77%,87.82%{opacity:1}90.38%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}
+:root{--t-bg:#f6f3ec;--t-text:#23221f;--t-mid:#55524c;--t-dim:#6f6b63;--t-hairline:#d6cfc2;--t-ok:#2f7d45;--t-caution:#8a5a12;--t-needsYou:#b9382f;--t-insight:#2f5fb8;--t-resourceUsed:#55524c;--t-contextTrack:#d6cfc2;--t-Fable:#a8388c;--t-Opus:#6a48c0;--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-bg:#141312;--t-text:#e9e6df;--t-mid:#b3aea4;--t-dim:#8c8880;--t-hairline:#3a3732;--t-ok:#8fce8b;--t-caution:#e6c173;--t-needsYou:#f0807a;--t-insight:#8db4f5;--t-resourceUsed:#cfcabf;--t-contextTrack:#3a3732;--t-Fable:#ee9bd6;--t-Opus:#b6a0f2;--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
+.ts-bg{fill:none;stroke:var(--t-bg)}.ts-text{fill:none;stroke:var(--t-text)}.ts-mid{fill:none;stroke:var(--t-mid)}.ts-dim{fill:none;stroke:var(--t-dim)}.ts-hairline{fill:none;stroke:var(--t-hairline)}.ts-ok{fill:none;stroke:var(--t-ok)}.ts-caution{fill:none;stroke:var(--t-caution)}.ts-needsYou{fill:none;stroke:var(--t-needsYou)}.ts-insight{fill:none;stroke:var(--t-insight)}.ts-resourceUsed{fill:none;stroke:var(--t-resourceUsed)}.ts-contextTrack{fill:none;stroke:var(--t-contextTrack)}.ts-Fable{fill:none;stroke:var(--t-Fable)}.ts-Opus{fill:none;stroke:var(--t-Opus)}.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-bg{fill:var(--t-bg)}.t-text{fill:var(--t-text)}.t-mid{fill:var(--t-mid)}.t-dim{fill:var(--t-dim)}.t-hairline{fill:var(--t-hairline)}.t-ok{fill:var(--t-ok)}.t-caution{fill:var(--t-caution)}.t-needsYou{fill:var(--t-needsYou)}.t-insight{fill:var(--t-insight)}.t-resourceUsed{fill:var(--t-resourceUsed)}.t-contextTrack{fill:var(--t-contextTrack)}.t-Fable{fill:var(--t-Fable)}.t-Opus{fill:var(--t-Opus)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
+.line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
+<rect x=".5" y=".5" width="829" height="1345" rx="14" class="page"/>
+<path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
+<path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
+<path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
+<path d="M794 31.3C794.94 31.3 795.7 32.06 795.7 33C795.7 33.94 794.94 34.7 794 34.7C793.06 34.7 792.3 33.94 792.3 33C792.3 32.06 793.06 31.3 794 31.3Z" class="t-spot"/>
+<path d="M778 49.3C778.94 49.3 779.7 50.06 779.7 51C779.7 51.94 778.94 52.7 778 52.7C777.06 52.7 776.3 51.94 776.3 51C776.3 50.06 777.06 49.3 778 49.3Z" class="t-ink"/>
+<path d="M794 49.3C794.94 49.3 795.7 50.06 795.7 51C795.7 51.94 794.94 52.7 794 52.7C793.06 52.7 792.3 51.94 792.3 51C792.3 50.06 793.06 49.3 794 49.3Z" class="t-ink"/>
+<path d="M783 50Q783 52.8 784.5 52.8Q786 52.8 786 50.8Q786 52.8 787.5 52.8Q789 52.8 789 50" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="286" y="89.5" width="234" height="58" rx="10" class="shade"/>
+<rect x="286" y="88" width="234" height="58" rx="10" class="tint-blue"/>
+<rect x="298" y="102" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(303.4 107.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="338" y="113.3" textLength="23.5" class="f-bold c-ink">You</text>
+<text x="338" y="129.8" textLength="147.1" class="f-small c-quiet">answer once, for the team</text>
+<rect x="24" y="208" width="508" height="110" rx="14" class="tint-grey"/>
+<rect x="548" y="208" width="258" height="110" rx="14" class="tint-grey"/>
+<rect x="36" y="233.5" width="234" height="72" rx="10" class="shade"/>
+<rect x="36" y="232" width="234" height="72" rx="10" class="card"/>
+<rect x="48" y="253" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(53.4 258.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="88" y="256" textLength="79.5" class="f-bold c-ink">Bakery: Otto</text>
+<text x="88" y="272.5" textLength="143.3" class="f-small c-quiet">on its own, trying a faster</text>
+<text x="88" y="289" textLength="94" class="f-small c-quiet">queue for orders</text>
+<rect x="286" y="233.5" width="234" height="72" rx="10" class="shade"/>
+<rect x="286" y="232" width="234" height="72" rx="10" class="card"/>
+<rect x="298" y="253" width="30" height="30" rx="8.4" class="solid-orange"/>
+<g transform="translate(303.4 258.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="338" y="256" textLength="77.9" class="f-bold c-ink">Bakery: Ines</text>
+<text x="338" y="272.5" textLength="135.5" class="f-small c-quiet">letting customers pick a</text>
+<text x="338" y="289" textLength="72.5" class="f-small c-quiet">delivery time</text>
+<rect x="560" y="233.5" width="234" height="72" rx="10" class="shade"/>
+<rect x="560" y="232" width="234" height="72" rx="10" class="card"/>
+<rect x="572" y="253" width="30" height="30" rx="8.4" class="solid-orange"/>
+<g transform="translate(577.4 258.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="612" y="256" textLength="95.7" class="f-bold c-ink">Courier: Maeve</text>
+<text x="612" y="272.5" textLength="140.8" class="f-small c-quiet">showing the chosen time</text>
+<text x="612" y="289" textLength="101.5" class="f-small c-quiet">on the driver’s list</text>
+<g transform="translate(425.5 238.5) scale(1.4)">
+<path d="M0.2 5.6L2.4 8.4L4 4.4L5.6 8.4L7.8 5.6L7 13L1 13Z" class="t-caution"/>
+</g>
+<path d="M403 232L403 146" class="line"/>
+<path d="M399.4 150.8L403 146L406.6 150.8" class="line"/>
+<path d="M399.4 227.2L403 232L406.6 227.2" class="line"/>
+<text x="417" y="180" textLength="289.6" class="f-small c-ink">Ines asks: “Which delivery times do we show first?”</text>
+<g transform="translate(369 167) scale(0.75)" class="icon s-quiet"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
+<text x="355" y="180" text-anchor="end" textLength="130.4" class="f-small c-quiet">it rings once, in her tab</text>
+<rect x="286" y="372" width="520" height="206" rx="14" class="tint-purple"/>
+<path d="M403 318L403 372" class="line"/>
+<path d="M399.4 367.2L403 372L406.6 367.2" class="line"/>
+<path d="M399.4 322.8L403 318L406.6 322.8" class="line"/>
+<path d="M677 318L677 372" class="line"/>
+<path d="M673.4 367.2L677 372L680.6 367.2" class="line"/>
+<path d="M673.4 322.8L677 318L680.6 322.8" class="line"/>
+<text x="540" y="342" text-anchor="middle" textLength="169.3" class="f-small c-quiet">each writes in it, and is shown</text>
+<text x="540" y="358" text-anchor="middle" textLength="126.8" class="f-small c-quiet">only the lines new to it</text>
+<text x="338" y="405" textLength="108" class="f-small c-quiet">Bakery: Ines, 13:46</text>
+<rect x="300" y="414" width="26" height="26" rx="7.3" class="solid-orange"/>
+<g transform="translate(304.7 418.7) scale(0.693)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<rect x="334" y="411" width="201.8" height="32" rx="12" class="tint-orange"/>
+<text x="434.9" y="431.5" text-anchor="middle" textLength="155.2" class="f-text c-ink">now speaks to the person</text>
+<text x="790" y="405" text-anchor="end" textLength="131.8" class="f-bold c-purple">Team: Delivery times</text>
+<rect x="24" y="372" width="246" height="206" rx="14" class="tint-grey"/>
+<rect x="38" y="402" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(43.4 407.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="80" y="413" textLength="115.2" class="f-bold c-ink">A member at work</text>
+<text x="80" y="430" textLength="129.1" class="f-small c-quiet">reads it at its next step</text>
+<rect x="38" y="460" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(43.4 465.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="12" r="8.6"/><path d="M12 7v5.2l3.4 2"/></g>
+<text x="80" y="471" textLength="70.1" class="f-bold c-ink">An idle one</text>
+<text x="80" y="488" textLength="142" class="f-small c-quiet">reads it when next awake</text>
+<rect x="38" y="518" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(43.4 523.4) scale(0.8)" class="icon s-white"><path d="M20.6 3.4L3.4 10.2l6.8 3.6 3.6 6.8zM10.2 13.8l4.4-4.4"/></g>
+<text x="80" y="529" textLength="112.2" class="f-bold c-ink">A message to one</text>
+<text x="80" y="546" textLength="109.9" class="f-small c-quiet">does wake that one</text>
+<text x="24" y="610" textLength="120.1" class="f-head c-ink">Where you see it</text>
+<rect x="24" y="625.5" width="528" height="398" rx="10" class="shade"/>
+<rect x="24" y="624" width="528" height="398" rx="10" class="t-bg ts-hairline"/>
+<path d="M24 654H552" class="ts-hairline"/>
+<circle cx="42" cy="639" r="4" class="t-hairline"/>
+<circle cx="56" cy="639" r="4" class="t-hairline"/>
+<circle cx="70" cy="639" r="4" class="t-hairline"/>
+<text x="288" y="643.2" text-anchor="middle" textLength="55.3" class="f-label t-dim">/sessions</text>
+<path d="M44 670.8L47.8 675L44 679.2L40.2 675Z" class="t-Fable"/>
+<text x="56" y="679.4" textLength="64" class="f-termbold t-Fable">Sessions</text>
+<text x="488" y="679.4" textLength="48" class="f-term t-dim">4 open</text>
+<text x="40" y="697.4" textLength="112" class="f-term t-needsYou">1 waits on you</text>
+<text x="160" y="697.4" textLength="8" class="f-term t-dim">·</text>
+<text x="176" y="697.4" textLength="72" class="f-term t-ok">1 working</text>
+<text x="256" y="697.4" textLength="8" class="f-term t-dim">·</text>
+<text x="272" y="697.4" textLength="48" class="f-term t-text">1 idle</text>
+<text x="328" y="697.4" textLength="8" class="f-term t-dim">·</text>
+<text x="344" y="697.4" textLength="120" class="f-term t-insight">1 you can close</text>
+<text x="40" y="733.4" textLength="32" class="f-term t-dim">Team</text>
+<text x="88" y="733.4" textLength="112" class="f-termbold t-Fable">Delivery times</text>
+<text x="464" y="733.4" textLength="72" class="f-term t-dim">2 members</text>
+<path d="M40.2 743.6L42.4 746.4L44 742.4L45.6 746.4L47.8 743.6L47 751L41 751Z" class="t-caution"/>
+<text x="56" y="751.4" textLength="208" class="f-term t-dim">Bakery: Ines speaks to you</text>
+<path d="M57 777.8L58.2 777.8L58.2 778.6L63.6 781.2L58.2 783.8L58.2 788L57 788Z" class="t-needsYou"/>
+<text x="72" y="787.4" textLength="96" class="f-termbold t-text">Bakery: Ines</text>
+<path d="M176.2 779.6L178.4 782.4L180 778.4L181.6 782.4L183.8 779.6L183 787L177 787Z" class="t-caution"/>
+<text x="200" y="787.4" textLength="64" class="f-term t-dim">this tab</text>
+<text x="376" y="787.4" textLength="96" class="f-term t-needsYou">waits on you</text>
+<text x="496" y="787.4" textLength="40" class="f-term t-dim">1 min</text>
+<text x="72" y="805.4" textLength="304" class="f-term t-text">letting customers pick a delivery time</text>
+<text x="72" y="823.4" textLength="40" class="f-term t-needsYou">asks:</text>
+<text x="120" y="823.4" textLength="304" class="f-term t-text">Which delivery times do we show first?</text>
+<text x="72" y="841.4" textLength="160" class="f-term t-Opus">LCW · Build, 9 of 14</text>
+<path d="M60 870C61.66 870 63 871.34 63 873C63 874.66 61.66 876 60 876C58.34 876 57 874.66 57 873C57 871.34 58.34 870 60 870Z" class="t-ok"/>
+<text x="72" y="877.4" textLength="112" class="f-termbold t-text">Courier: Maeve</text>
+<text x="416" y="877.4" textLength="56" class="f-term t-ok">working</text>
+<text x="496" y="877.4" textLength="40" class="f-term t-dim">6 min</text>
+<text x="72" y="895.4" textLength="352" class="f-term t-text">showing the chosen time on the driver’s list</text>
+<text x="56" y="931.4" textLength="160" class="f-term t-dim">Latest from the team</text>
+<text x="72" y="949.4" textLength="40" class="f-term t-dim">14:08</text>
+<text x="128" y="949.4" textLength="376" class="f-term t-text">Courier: Maeve: The driver’s list reads the new</text>
+<text x="128" y="967.4" textLength="160" class="f-term t-text">delivery time field.</text>
+<text x="72" y="985.4" textLength="40" class="f-term t-dim">14:01</text>
+<text x="128" y="985.4" textLength="352" class="f-term t-text">Bakery: Ines: An order now keeps its time in</text>
+<text x="128" y="1003.4" textLength="192" class="f-term t-text">slot.start and slot.end.</text>
+<path d="M552 747H576" class="line dash"/>
+<text x="586" y="751.5" textLength="66" class="f-bold c-ink">The crown</text>
+<text x="586" y="768" textLength="181" class="f-small c-quiet">is on the one who speaks to you</text>
+<path d="M552 819H576" class="line dash"/>
+<text x="586" y="823.5" textLength="81.3" class="f-bold c-ink">Her question</text>
+<text x="586" y="840" textLength="189.8" class="f-small c-quiet">every tab’s list shows that it waits</text>
+<text x="586" y="856.5" textLength="37.8" class="f-small c-quiet">on you</text>
+<path d="M552 927H576" class="line dash"/>
+<text x="586" y="931.5" textLength="96.1" class="f-bold c-ink">The latest lines</text>
+<text x="586" y="948" textLength="149.2" class="f-small c-quiet">of the chatter, newest first</text>
+<text x="586" y="998" textLength="178" class="f-small c-quiet">The list goes on below, with the</text>
+<text x="586" y="1014.5" textLength="125.7" class="f-small c-quiet">sessions on their own.</text>
+<text x="24" y="1052" textLength="459" class="f-bold c-ink">And on each member’s status line: the team, with the crown only on hers</text>
+<rect x="24" y="1067.5" width="782" height="90" rx="10" class="shade"/>
+<rect x="24" y="1066" width="782" height="90" rx="10" class="t-bg ts-hairline"/>
+<path d="M24 1096H806" class="ts-hairline"/>
+<circle cx="42" cy="1081" r="4" class="t-hairline"/>
+<circle cx="56" cy="1081" r="4" class="t-hairline"/>
+<circle cx="70" cy="1081" r="4" class="t-hairline"/>
+<text x="415" y="1085.2" text-anchor="middle" textLength="72.7" class="f-label t-dim">Bakery: Ines</text>
+<rect x="191" y="1108" width="24" height="18" class="t-resourceUsed"/>
+<rect x="215" y="1108" width="8" height="18" class="t-contextTrack"/>
+<rect x="215" y="1108" width="8" height="18" class="t-resourceUsed" opacity="0.8"/>
+<rect x="223" y="1108" width="48" height="18" class="t-contextTrack"/>
+<text x="47" y="1121.4" textLength="72" class="f-termbold t-Fable">Fable 5.2</text>
+<text x="127" y="1121.4" textLength="8" class="f-term t-dim">·</text>
+<text x="143" y="1121.4" textLength="32" class="f-term t-mid">high</text>
+<text x="279" y="1121.4" textLength="24" class="f-term t-text">38%</text>
+<text x="311" y="1121.4" textLength="40" class="f-term t-dim">of 1M</text>
+<path d="M367.2 1113.6L369.4 1116.4L371 1112.4L372.6 1116.4L374.8 1113.6L374 1121L368 1121Z" class="t-caution"/>
+<text x="383" y="1121.4" textLength="112" class="f-term t-Fable">Delivery times</text>
+<text x="519" y="1121.4" textLength="48" class="f-term t-text">bakery</text>
+<text x="575" y="1121.4" textLength="8" class="f-term t-dim">·</text>
+<text x="591" y="1121.4" textLength="136" class="f-term t-mid">lcw/delivery-time</text>
+<path d="M739 1108L739 1126" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="751" y="1121.4" textLength="8" class="f-term t-ok">+</text>
+<text x="759" y="1121.4" textLength="24" class="f-term t-text">214</text>
+<text x="47" y="1139.4" textLength="24" class="f-termbold t-text">41%</text>
+<path d="M81.1 1131.4L86.7 1131.4L85 1138.6L79.4 1138.6ZM89.1 1131.4L94.7 1131.4L93 1138.6L87.4 1138.6ZM97.1 1131.4L102.7 1131.4L101 1138.6L95.4 1138.6ZM105.1 1131.4L110.7 1131.4L109 1138.6L103.4 1138.6ZM113.1 1131.4L118.7 1131.4L117 1138.6L111.4 1138.6ZM121.1 1131.4L126.7 1131.4L125 1138.6L119.4 1138.6ZM129.1 1131.4L134.7 1131.4L133 1138.6L127.4 1138.6ZM137.1 1131.4L142.7 1131.4L141 1138.6L135.4 1138.6ZM145.1 1131.4L150.7 1131.4L149 1138.6L143.4 1138.6ZM153.1 1131.4L158.7 1131.4L157 1138.6L151.4 1138.6ZM161.1 1131.4L166.7 1131.4L165 1138.6L159.4 1138.6ZM169.1 1131.4L174.7 1131.4L173 1138.6L167.4 1138.6Z" class="t-resourceUsed"/>
+<path d="M177.1 1131.4L182.7 1131.4L181 1138.6L175.4 1138.6Z" class="t-dim"/>
+<path d="M177.1 1131.4L182.7 1131.4L181 1138.6L175.4 1138.6Z" class="t-resourceUsed" opacity="0.3"/>
+<path d="M185.4 1131.9L190.1 1131.9L188.7 1138.1L184 1138.1ZM193.4 1131.9L198.1 1131.9L196.7 1138.1L192 1138.1ZM201.4 1131.9L206.1 1131.9L204.7 1138.1L200 1138.1ZM209.4 1131.9L214.1 1131.9L212.7 1138.1L208 1138.1ZM217.4 1131.9L222.1 1131.9L220.7 1138.1L216 1138.1ZM225.4 1131.9L230.1 1131.9L228.7 1138.1L224 1138.1ZM233.4 1131.9L238.1 1131.9L236.7 1138.1L232 1138.1ZM241.4 1131.9L246.1 1131.9L244.7 1138.1L240 1138.1ZM249.4 1131.9L254.1 1131.9L252.7 1138.1L248 1138.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="255" y="1139.4" textLength="8" class="f-term t-text">|</text>
+<path d="M265.4 1131.9L270.1 1131.9L268.7 1138.1L264 1138.1ZM273.4 1131.9L278.1 1131.9L276.7 1138.1L272 1138.1ZM281.4 1131.9L286.1 1131.9L284.7 1138.1L280 1138.1ZM289.4 1131.9L294.1 1131.9L292.7 1138.1L288 1138.1ZM297.4 1131.9L302.1 1131.9L300.7 1138.1L296 1138.1ZM305.4 1131.9L310.1 1131.9L308.7 1138.1L304 1138.1ZM313.4 1131.9L318.1 1131.9L316.7 1138.1L312 1138.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="327" y="1139.4" textLength="24" class="f-term t-mid">75%</text>
+<text x="535" y="1139.4" textLength="96" class="f-term t-dim">resets in 3d</text>
+<text x="639" y="1139.4" textLength="8" class="f-term t-dim">·</text>
+<text x="655" y="1139.4" textLength="72" class="f-term t-ok">11% spare</text>
+<path d="M739 1126L739 1144" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="759" y="1139.4" textLength="8" class="f-term t-needsYou">−</text>
+<text x="767" y="1139.4" textLength="16" class="f-term t-text">37</text>
+<rect x="24" y="1169.5" width="782" height="90" rx="10" class="shade"/>
+<rect x="24" y="1168" width="782" height="90" rx="10" class="t-bg ts-hairline"/>
+<path d="M24 1198H806" class="ts-hairline"/>
+<circle cx="42" cy="1183" r="4" class="t-hairline"/>
+<circle cx="56" cy="1183" r="4" class="t-hairline"/>
+<circle cx="70" cy="1183" r="4" class="t-hairline"/>
+<text x="415" y="1187.2" text-anchor="middle" textLength="89.3" class="f-label t-dim">Courier: Maeve</text>
+<rect x="191" y="1210" width="24" height="18" class="t-resourceUsed"/>
+<rect x="215" y="1210" width="8" height="18" class="t-contextTrack"/>
+<rect x="215" y="1210" width="8" height="18" class="t-resourceUsed" opacity="0.84"/>
+<rect x="223" y="1210" width="96" height="18" class="t-contextTrack"/>
+<text x="47" y="1223.4" textLength="72" class="f-termbold t-Fable">Fable 5.2</text>
+<text x="127" y="1223.4" textLength="8" class="f-term t-dim">·</text>
+<text x="143" y="1223.4" textLength="32" class="f-term t-mid">high</text>
+<text x="327" y="1223.4" textLength="24" class="f-term t-text">24%</text>
+<text x="359" y="1223.4" textLength="40" class="f-term t-dim">of 1M</text>
+<text x="415" y="1223.4" textLength="112" class="f-term t-Fable">Delivery times</text>
+<text x="551" y="1223.4" textLength="56" class="f-term t-text">courier</text>
+<text x="615" y="1223.4" textLength="8" class="f-term t-dim">·</text>
+<text x="631" y="1223.4" textLength="96" class="f-term t-mid">driver-times</text>
+<path d="M739 1210L739 1228" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="751" y="1223.4" textLength="8" class="f-term t-ok">+</text>
+<text x="759" y="1223.4" textLength="24" class="f-term t-text">214</text>
+<text x="47" y="1241.4" textLength="24" class="f-termbold t-text">41%</text>
+<path d="M81.1 1233.4L86.7 1233.4L85 1240.6L79.4 1240.6ZM89.1 1233.4L94.7 1233.4L93 1240.6L87.4 1240.6ZM97.1 1233.4L102.7 1233.4L101 1240.6L95.4 1240.6ZM105.1 1233.4L110.7 1233.4L109 1240.6L103.4 1240.6ZM113.1 1233.4L118.7 1233.4L117 1240.6L111.4 1240.6ZM121.1 1233.4L126.7 1233.4L125 1240.6L119.4 1240.6ZM129.1 1233.4L134.7 1233.4L133 1240.6L127.4 1240.6ZM137.1 1233.4L142.7 1233.4L141 1240.6L135.4 1240.6ZM145.1 1233.4L150.7 1233.4L149 1240.6L143.4 1240.6ZM153.1 1233.4L158.7 1233.4L157 1240.6L151.4 1240.6ZM161.1 1233.4L166.7 1233.4L165 1240.6L159.4 1240.6ZM169.1 1233.4L174.7 1233.4L173 1240.6L167.4 1240.6ZM177.1 1233.4L182.7 1233.4L181 1240.6L175.4 1240.6ZM185.1 1233.4L190.7 1233.4L189 1240.6L183.4 1240.6Z" class="t-resourceUsed"/>
+<path d="M193.1 1233.4L198.7 1233.4L197 1240.6L191.4 1240.6Z" class="t-dim"/>
+<path d="M193.1 1233.4L198.7 1233.4L197 1240.6L191.4 1240.6Z" class="t-resourceUsed" opacity="0.76"/>
+<path d="M201.4 1233.9L206.1 1233.9L204.7 1240.1L200 1240.1ZM209.4 1233.9L214.1 1233.9L212.7 1240.1L208 1240.1ZM217.4 1233.9L222.1 1233.9L220.7 1240.1L216 1240.1ZM225.4 1233.9L230.1 1233.9L228.7 1240.1L224 1240.1ZM233.4 1233.9L238.1 1233.9L236.7 1240.1L232 1240.1ZM241.4 1233.9L246.1 1233.9L244.7 1240.1L240 1240.1ZM249.4 1233.9L254.1 1233.9L252.7 1240.1L248 1240.1ZM257.4 1233.9L262.1 1233.9L260.7 1240.1L256 1240.1ZM265.4 1233.9L270.1 1233.9L268.7 1240.1L264 1240.1ZM273.4 1233.9L278.1 1233.9L276.7 1240.1L272 1240.1ZM281.4 1233.9L286.1 1233.9L284.7 1240.1L280 1240.1ZM289.4 1233.9L294.1 1233.9L292.7 1240.1L288 1240.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="295" y="1241.4" textLength="8" class="f-term t-text">|</text>
+<path d="M305.4 1233.9L310.1 1233.9L308.7 1240.1L304 1240.1ZM313.4 1233.9L318.1 1233.9L316.7 1240.1L312 1240.1ZM321.4 1233.9L326.1 1233.9L324.7 1240.1L320 1240.1ZM329.4 1233.9L334.1 1233.9L332.7 1240.1L328 1240.1ZM337.4 1233.9L342.1 1233.9L340.7 1240.1L336 1240.1ZM345.4 1233.9L350.1 1233.9L348.7 1240.1L344 1240.1ZM353.4 1233.9L358.1 1233.9L356.7 1240.1L352 1240.1ZM361.4 1233.9L366.1 1233.9L364.7 1240.1L360 1240.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="375" y="1241.4" textLength="24" class="f-term t-mid">75%</text>
+<text x="535" y="1241.4" textLength="96" class="f-term t-dim">resets in 3d</text>
+<text x="639" y="1241.4" textLength="8" class="f-term t-dim">·</text>
+<text x="655" y="1241.4" textLength="72" class="f-term t-ok">11% spare</text>
+<path d="M739 1228L739 1246" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="759" y="1241.4" textLength="8" class="f-term t-needsYou">−</text>
+<text x="767" y="1241.4" textLength="16" class="f-term t-text">37</text>
+<rect x="361" y="1107" width="140" height="20" rx="6" class="icon s-yellow"/>
+<rect x="409" y="1209" width="124" height="20" rx="6" class="icon s-yellow"/>
+<rect x="24" y="1279.5" width="782" height="44" rx="10" class="shade"/>
+<rect x="24" y="1278" width="782" height="44" rx="10" class="card"/>
+<g transform="translate(38 1291) scale(0.75)" class="icon s-yellow"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="64" y="1304.5" textLength="140" class="f-bold c-ink">The team’s own folder</text>
+<rect x="220" y="1288" width="125" height="24" rx="6" class="tint-yellow"/>
+<g transform="translate(227 1292.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="246" y="1304.2" textLength="79.5" class="f-file c-yellow">chatter.txt</text>
+<text x="353" y="1304.5" textLength="134.5" class="f-small c-quiet">every line of the chatter</text>
+<rect x="501" y="1288" width="133.1" height="24" rx="6" class="tint-yellow"/>
+<g transform="translate(508 1292.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="527" y="1304.2" textLength="86.7" class="f-file c-yellow">messages.txt</text>
+<text x="642.1" y="1304.5" textLength="130.7" class="f-small c-quiet">direct messages, in full</text>
+<g class="play" style="animation-name:k0">
+<text x="338" y="465" textLength="105.9" class="f-small c-quiet">Bakery: Ines, 14:01</text>
+<rect x="300" y="474" width="26" height="26" rx="7.3" class="solid-orange"/>
+<g transform="translate(304.7 478.7) scale(0.693)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<rect x="334" y="471" width="388.5" height="32" rx="12" class="tint-orange"/>
+<text x="528.2" y="491.5" text-anchor="middle" textLength="321.9" class="f-text c-ink">An order now keeps its time in slot.start and slot.end.</text>
+</g>
+<g class="play" style="animation-name:k1">
+<text x="754" y="525" text-anchor="end" textLength="124.6" class="f-small c-quiet">Courier: Maeve, 14:08</text>
+<rect x="766" y="534" width="26" height="26" rx="7.3" class="solid-orange"/>
+<g transform="translate(770.7 538.7) scale(0.693)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<rect x="397.4" y="531" width="360.6" height="32" rx="12" class="tint-orange"/>
+<text x="577.7" y="551.5" text-anchor="middle" textLength="296.9" class="f-text c-ink">The driver’s list reads the new delivery time field.</text>
+</g>
+<text x="24" y="40" textLength="315.7" class="f-title c-ink">A team, and who speaks to you</text>
+<g class="play" style="animation-name:k22">
+<text x="24" y="63" textLength="495" class="f-sub c-quiet">Sessions share one chatter, even across projects. One of them talks to you.</text>
+</g>
+<g class="play off" style="animation-name:k2">
+<rect x="285" y="231" width="236" height="74" rx="11" class="ring l-orange"/>
+</g>
+<path d="M403 318L403 372" stroke-dasharray="54" class="play off hot l-purple" style="animation-name:k3"/>
+<g class="play off" style="animation-name:k4"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k5">
+<rect x="285" y="371" width="522" height="208" rx="15" class="ring l-purple"/>
+</g>
+<path d="M677 372L677 318" stroke-dasharray="54" class="play off hot l-purple" style="animation-name:k6"/>
+<g class="play off" style="animation-name:k7"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k8">
+<rect x="559" y="231" width="236" height="74" rx="11" class="ring l-orange"/>
+</g>
+<path d="M677 318L677 372" stroke-dasharray="54" class="play off hot l-purple" style="animation-name:k9"/>
+<g class="play off" style="animation-name:k10"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k11">
+<rect x="285" y="371" width="522" height="208" rx="15" class="ring l-purple"/>
+</g>
+<path d="M403 372L403 318" stroke-dasharray="54" class="play off hot l-purple" style="animation-name:k12"/>
+<g class="play off" style="animation-name:k13"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k14">
+<rect x="285" y="231" width="236" height="74" rx="11" class="ring l-orange"/>
+</g>
+<g class="play off" style="animation-name:k15">
+<rect x="285" y="231" width="236" height="74" rx="11" class="ring l-orange"/>
+</g>
+<path d="M403 232L403 146" stroke-dasharray="86" class="play off hot l-blue" style="animation-name:k16"/>
+<g class="play off" style="animation-name:k17"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k18">
+<rect x="285" y="87" width="236" height="60" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k19">
+<rect x="31" y="771" width="514" height="78" rx="7" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k20">
+<rect x="360" y="1106" width="142" height="22" rx="7" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k21">
+<g transform="translate(369 167) scale(0.75)" class="icon s-orange"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
+<path d="M367 171Q364 176 367 181M389 171Q392 176 389 181" class="icon s-orange"/>
+</g>
+<g class="play off" style="animation-name:k23">
+<text x="24" y="63" textLength="359.7" class="f-sub c-purple">The chatter: each reads what is new, nobody is woken.</text>
+</g>
+<g class="play off" style="animation-name:k24">
+<text x="24" y="63" textLength="294.2" class="f-sub c-blue">A question for you: Ines asks it, for the team.</text>
+</g>
+<rect x="40" y="197" width="121.1" height="22" rx="11" class="on-page"/>
+<text x="50" y="212.2" textLength="90.3" class="f-label c-grey">Project: Bakery</text>
+<rect x="564" y="197" width="124.4" height="22" rx="11" class="on-page"/>
+<text x="574" y="212.2" textLength="93.2" class="f-label c-grey">Project: Courier</text>
+<rect x="302" y="361" width="96.6" height="22" rx="11" class="on-page"/>
+<text x="312" y="376.2" textLength="68.4" class="f-label c-purple">The chatter</text>
+<rect x="40" y="361" width="194.7" height="22" rx="11" class="on-page"/>
+<text x="50" y="376.2" textLength="156" class="f-label c-grey">The chatter wakes nobody</text>
+</svg>
