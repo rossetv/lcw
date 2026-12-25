@@ -81,7 +81,7 @@ function machine() {
   return { open }
 }
 
-test('one session alone, beside yesterday\'s tab, fixes a typo and is shown nothing of lines, boards or size', async () => {
+test('one session alone, beside yesterday\'s tab, fixes a typo and is shown nothing of lines, chatter or size', async () => {
   const m = machine()
   const repo = makeRepo()
   const far = makeRepo()
