@@ -4,7 +4,7 @@ You settle how the work is done, without asking the person: plan the simplest bu
 
 ## What the plan stands on
 
-Whoever writes the plan finds these out first, with probes sent all at once for what is not known yet:
+Whoever writes the plan finds these out first, with probes sent all at once for what is not known yet. The planner finds the first of them itself, as its own file says, since the plan rests on it:
 
 - the code the change touches and where its seams are;
 - how it is built and tested: for each suite its command, the command that runs a part of it (by file, name or pattern), and how long the whole takes where a past CI run, an earlier run's ledger or the repository says. Nobody runs a long suite to time it;

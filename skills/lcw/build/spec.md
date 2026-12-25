@@ -61,7 +61,7 @@ To ask, `lcw set feasibility.status=running health="checking it can be built"` a
 - **can with a limit**, or **could not test**: write it in the known limits. That needs a new blind review only if it changes what is built.
 - **cannot**: if the spec asks for more than the intent does, fix the spec and review it again. If the intent itself cannot be built, `lcw set feasibility.status=cannot` and go back to `build/brainstorm.md`, whose end says how.
 
-Meanwhile the planner drafts, or you do from the spec and map.md where you plan yourself. Once there is a draft, and if a foundation in it deserves the advisor, ask now, so that both answers come in together; the ledger gets its agent id, what you asked and what you took from the answer. Record tasks and make the worktree after the verdicts, which may change the draft; tell an advisor still reading it.
+Meanwhile the planner drafts, or you do from the spec and map.md where you plan yourself. Once the planner has reported, or your own draft is done, and if a foundation in it deserves the advisor, ask now, so that both answers come in together; the ledger gets its agent id, what you asked and what you took from the answer. Record tasks and make the worktree after the verdicts, which may change the draft; tell an advisor still reading it.
 
 When it passes, `lcw set feasibility.status=passed feasibility.limits=<n>`, and tell the person each limit in a line, since the status bar does not show them.
 
