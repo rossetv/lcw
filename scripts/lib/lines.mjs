@@ -14,7 +14,7 @@ import { saysNothing } from './peers.mjs'
 import { open } from './runs.mjs'
 import { menuOpen } from './session-record.mjs'
 import { claudeStarts, envSession, folders, liveSessions, marksOf, owners, processes, psEnvironments, runFolders } from './share.mjs'
-import { home, loadState, readJson, readText, removeFile, writeJson } from './store.mjs'
+import { home, loadState, namesUnder, readJson, readText, removeFile, writeJson } from './store.mjs'
 import { added, bare, eachLine, PASTES, saidOn } from './transcript.mjs'
 
 const MIN = 60_000
@@ -464,7 +464,7 @@ const agentDir = (transcript) => transcript.replace(/\.jsonl$/, '/subagents')
 /** The transcripts of a session's agents, each with the path of its record. */
 function agentFiles(transcript) {
   let names = []
-  try { names = fs.readdirSync(agentDir(transcript), { recursive: true }) } catch {}
+  try { names = namesUnder(agentDir(transcript)) } catch {}
   return names.filter((n) => n.endsWith('.jsonl')).map((n) => {
     const file = `${agentDir(transcript)}/${n}`
     return { file, meta: file.replace(/\.jsonl$/, '.meta.json') }
