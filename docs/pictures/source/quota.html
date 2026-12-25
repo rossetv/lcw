@@ -30,7 +30,7 @@
   arrow(answers)
   note(536, MID + 26, 'answers', { anchor: 'middle' })
 
-  // What it prints: one line, which the window breaks in two.
+  // What it prints at three different times, each a line that the window breaks where it is too long.
   const COLS = 90, PAD = 18, OUT = 246, C = X[1] + W / 2
   const print = [[C, ROW + TALL], [C, OUT]]
   arrow(print)
@@ -42,11 +42,16 @@
     [{ t: '"weekly":{', c: 'dim' }, { t: `"percentUsed":${percent}`, b: true, c: 'accent' }, { t: ',"resetsAt":"2099-01-05T12:00:00Z"},"blocked":false}', c: 'dim' }],
   ]
   const none = [[{ t: '{"v":1,', c: 'dim' }, { t: '"status":"unavailable"', b: true, c: 'accent' }, { t: ',"code":"no-weekly-window"}', c: 'dim' }]]
-  const printed = terminal([X[0], OUT], [command, ...reading(42)], { title: 'what your reader prints', cols: COLS, padding: PAD })
-  const [tx, ty] = [X[0] + PAD, OUT + STYLE.window.bar + PAD - 4]
-  // The window is emptied before another reading comes in, so that two are never seen through each other.
-  const emptied = (from, to) => during(from, to, () => rect(tx - 10, ty + 18, COLS * 8 + 20, 36, 'bar', 't-bg'))
-  const instead = (from, to, rows) => during(from, to, () => terminalRows(tx, ty + 18, rows, { cols: COLS }))
+  const times = [reading(42), reading(78), none].map((rows) => [command, ...rows]), APART = 14
+  const [wide, high] = terminalSize(times.flat().length, { cols: COLS, padding: PAD })
+  const printed = [X[0], OUT, wide, high + 2 * APART]
+  let [tx, ty] = terminalWindow(printed, 'what your reader prints, at three different times', { padding: PAD })
+  const [prints42, prints78, printsNone] = times.map((rows) => {
+    const at = [tx - 8, ty - 3, COLS * 8 + 16, rows.length * 18 + 6]
+    corners.set(at.join(), 'chip')
+    ty = terminalRows(tx, ty, rows, { cols: COLS }) + APART
+    return at
+  })
 
   // The question that decides, a band across the path.
   const BAND = OUT + printed[3] + 34
@@ -83,19 +88,14 @@
   const quick = (time, ...parts) => parts.map((part) => (Array.isArray(part[0]) ? { path: part, time } : { box: part, time }))
   const asked = [...quick(0.11, runs), { box: reader, time: 0.1 }, ...quick(0.11, asks), { box: provider, color: 'teal', time: 0.11 }, { path: answers, color: 'teal', time: 0.11 }, ...quick(0.11, print)]
   story('42%, below your mark: work goes on.', 'green', [
-    ...asked.map((step) => ({ color: 'blue', ...step })), { box: printed, time: 0.25 }, ...quick(0.1, toBand, band, outs[0]), { box: below, time: 0.4 },
+    ...asked.map((step) => ({ color: 'blue', ...step })), { box: prints42, time: 0.4 }, ...quick(0.1, toBand, band, outs[0]), { box: below, time: 0.4 },
   ])
-  const second = clock
   story('78%, past your mark: new work waits.', 'yellow', [
-    ...quick(0.11, runs, print), { box: printed, time: 0.4 }, ...quick(0.1, toBand, band, outs[1]), { box: over, time: 0.4 },
+    ...quick(0.11, runs, print), { box: prints78, time: 0.4 }, ...quick(0.1, toBand, band, outs[1]), { box: over, time: 0.4 },
   ])
-  const third = clock
   story('No good reading: new work waits.', 'red', [
-    ...quick(0.11, runs, print), { box: printed, time: 0.4 }, ...quick(0.1, toBand, band, outs[2]), { box: missing, time: 0.35 }, { path: back, color: 'blue', time: 0.4 },
+    ...quick(0.11, runs, print), { box: printsNone, time: 0.4 }, ...quick(0.1, toBand, band, outs[2]), { box: missing, time: 0.35 }, { path: back, color: 'blue', time: 0.4 },
   ])
-  emptied(second - 0.1, clock + 0.1)
-  instead(second + 0.1, third + 0.1, reading(78))
-  instead(third + 0.1, clock - 0.1, none)
-  finish(END + HIGH + 24, 'How LCW gets the real usage figure behind a proxy. About every five minutes it runs your reader, a small program of yours, which asks your provider and prints one line of JSON. At 42% used, below your mark of 75%, work goes on; at 78%, or with no good reading, new work waits until a new good reading is below the mark.')
+  finish(END + HIGH + 24, 'How LCW gets the real usage figure behind a proxy. About every five minutes it runs your reader, a small program of yours, which asks your provider and prints one line of JSON; a terminal shows three such lines, from different times. At 42% used, below your mark of 75%, work goes on; at 78%, or with no good reading, new work waits until a new good reading is below the mark.')
 }
 </script></body>
