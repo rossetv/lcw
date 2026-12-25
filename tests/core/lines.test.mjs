@@ -996,3 +996,159 @@ test('a session whose last message asks something, or that will wake by itself, 
   assert.deepEqual(after((tree) => [...cron(tree, 41), call(tree, 'd', 'CronDelete', { id: '0123abcd' }, 40)]), [false, false, true, 'idle'])
   assert.deepEqual(after((tree) => cron(tree, 90)), [false, false, true, 'idle'], 'set before the process started')
 })
+
+/** A repository with a remote that stands in `${root}/dev`, so that a command can name it. */
+function placedRepo(root, name) {
+  const dir = `${root}/dev/${name}`
+  fs.mkdirSync(`${root}/dev`, { recursive: true })
+  fs.renameSync(pushable(), dir)
+  return dir
+}
+
+test('a commit of the local main that no remote has is not landed', () => {
+  const works = {
+    'in its own repository': (repo) => { dated(45, () => commit(repo, 'x.txt')); return 'ls' },
+    'in a second one': (repo, other) => { dated(45, () => commit(other, 'x.txt')); return `make -C ${other}` },
+    'a branch merged there and deleted': (repo) => {
+      branched(repo, 'feat', 'x.txt', 45)
+      git(repo, 'checkout', '-q', 'main')
+      dated(45, () => git(repo, 'merge', '-q', '--no-ff', '-m', 'merged', 'feat'))
+      git(repo, 'branch', '-qd', 'feat')
+      return 'sh do.sh'
+    },
+  }
+  for (const [name, work] of Object.entries(works)) {
+    const root = machine()
+    const repo = placedRepo(root, 'own')
+    assert.equal(closeAfter(repo, [work(repo, placedRepo(root, 'other'))]), null, name)
+  }
+})
+
+/** Commits a flag turned on and then off again. */
+function flagged(repo) {
+  for (const value of ['on', 'off']) dated(200, () => {
+    fs.writeFileSync(`${repo}/flag`, `${value}\n`)
+    git(repo, 'add', 'flag')
+    git(repo, 'commit', '-qm', value)
+  })
+  git(repo, 'push', '-q', 'origin', 'main')
+}
+const revert = (cwd) => dated(45, () => git(cwd, 'revert', '--no-edit', 'HEAD'))
+function turnOn(repo) {
+  fs.writeFileSync(`${repo}/flag`, 'on\n')
+  fs.utimesSync(`${repo}/flag`, new Date(at(45)), new Date(at(45)))
+}
+
+test('work that puts a file back to an earlier version is not landed', () => {
+  const works = {
+    'an edit not committed': (repo) => { turnOn(repo); return ['ls'] },
+    'a revert on a branch not pushed': (repo) => { git(repo, 'checkout', '-qb', 'undo'); revert(repo); return ['ls'] },
+    'a revert on the local main': (repo) => { revert(repo); return ['ls'] },
+    'a revert in a worktree it made': (repo) => {
+      git(repo, 'worktree', 'add', '-q', '-b', 'undo', `${repo}-w`)
+      revert(`${repo}-w`)
+      return [`git worktree add -b undo ${repo}-w`]
+    },
+  }
+  for (const [name, work] of Object.entries(works)) {
+    const root = machine()
+    const repo = placedRepo(root, 'own')
+    flagged(repo)
+    assert.notEqual(closeAfter(repo, work(repo)), true, name)
+  }
+  const root = machine()
+  const other = placedRepo(root, 'other')
+  flagged(other)
+  turnOn(other)
+  assert.equal(closeAfter(placedRepo(root, 'own'), [`sed -i '' s/off/on/ ${other}/flag`]), null, 'by shell in another repository')
+})
+
+test('work that landed and was changed again on the main branch afterwards stays landed', () => {
+  for (const how of [['--squash'], ['--no-ff', '-m', 'merged'], ['--ff-only']]) {
+    machine()
+    const repo = makeRepo()
+    const tree = `${repo}/.claude/worktrees/w`
+    git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+    commit(tree, 'x.txt')
+    session('s1', repo, { rows: [edit(tree, 'x.txt', 1)] })
+    git(repo, 'merge', '-q', ...how, 'side')
+    if (how[0] === '--squash') git(repo, 'commit', '-qm', 'squashed')
+    fs.writeFileSync(`${repo}/x.txt`, 'later\n')
+    git(repo, 'commit', '-qam', 'later')
+    assert.deepEqual(only({ want: ['files'] }).files.list, [], how[0])
+  }
+})
+
+test('a file reached through a symbolic link is work in the repository it leads to', () => {
+  const works = {
+    'a command, into a linked folder': (root) => ({ commands: [`./gen > ${root}/links/sub/x.txt`] }),
+    'an edit of a link to the file itself': (root) => {
+      fs.symlinkSync(`${root}/dev/other/sub/x.txt`, `${root}/links/x.txt`)
+      return { rows: [edit(`${root}/links`, 'x.txt', 1)] }
+    },
+  }
+  for (const [name, work] of Object.entries(works)) {
+    const root = machine()
+    const other = placedRepo(root, 'other')
+    fs.mkdirSync(`${other}/sub`)
+    wrote(`${other}/sub/x.txt`, 45)
+    fs.mkdirSync(`${root}/links`)
+    fs.symlinkSync(`${other}/sub`, `${root}/links/sub`)
+    const { commands = ['ls'], rows } = work(root)
+    assert.equal(closeAfter(placedRepo(root, 'own'), commands, rows), null, name)
+  }
+})
+
+test('a branch gone from the remote and committed to again is not done with, while one squashed onto a moved main is', () => {
+  machine()
+  const repo = pushable()
+  const lines = Array.from({ length: 9 }, (_, i) => `${i}\n`)
+  const put = (name, change, message) => {
+    fs.writeFileSync(`${repo}/${name}`, change.join(''))
+    git(repo, 'add', name)
+    dated(45, () => git(repo, 'commit', '-qm', message))
+  }
+  put('a.txt', lines, 'long')
+  git(repo, 'checkout', '-qb', 'feat')
+  put('a.txt', ['first\n', ...lines.slice(1)], 'first')
+  git(repo, 'push', '-qu', 'origin', 'feat')
+  git(repo, 'checkout', '-q', 'main')
+  put('a.txt', [...lines.slice(0, 8), 'last\n'], 'last')
+  git(repo, 'merge', '-q', '--squash', 'feat')
+  dated(45, () => git(repo, 'commit', '-qm', 'squashed'))
+  git(repo, 'push', '-q', 'origin', 'main', ':feat')
+  // edited in a worktree of the branch, which is gone since
+  const tree = `${repo}/.claude/worktrees/w`
+  session('s1', repo, { rows: [edit(tree, 'a.txt', 1), edit(tree, 'b.txt', 2)] })
+  git(repo, 'worktree', 'add', '-q', tree, 'feat')
+  only()
+  git(repo, 'worktree', 'remove', tree)
+  assert.deepEqual(only({ want: ['files'] }).files.list, [], 'squashed')
+  git(repo, 'checkout', '-q', 'feat')
+  put('b.txt', ['more\n'], 'more')
+  git(repo, 'checkout', '-q', 'main')
+  assert.ok(only({ want: ['files'] }).files.list.includes('b.txt'), 'committed to again')
+})
+
+test('a pull request merged by rebase is merged once all its branch holds has landed', () => {
+  machine()
+  const repo = pushable()
+  git(repo, 'branch', 'empty')
+  branched(repo, 'feat', 'x.txt', 45)
+  git(repo, 'push', '-q', 'origin', 'feat')
+  git(repo, 'checkout', '-q', 'main')
+  git(repo, 'config', 'remote.origin.pushurl', git(repo, 'config', 'remote.origin.url'))
+  git(repo, 'config', 'remote.origin.url', 'https://example.test/owner/thing.git')
+  const on = (gitBranch, n) => [{ ...said(repo, 'go', 50), gitBranch }, link(n)]
+  session('s1', repo, { rows: on('feat', 7) })
+  session('s2', repo, { rows: on('empty', 8) })
+  const prs = () => { const { s1, s2 } = all(); return [s1.pr, s2.pr] }
+  assert.deepEqual(prs(), [7, 8])
+  commit(repo, 'first.txt')
+  git(repo, 'cherry-pick', 'feat')
+  git(repo, 'push', '-q', 'origin', 'main')
+  fs.writeFileSync(`${repo}/x.txt`, 'later\n')
+  git(repo, 'commit', '-qam', 'later')
+  git(repo, 'push', '-q', 'origin', 'main')
+  assert.deepEqual(prs(), [null, 8], 'a branch with nothing of its own says nothing')
+})

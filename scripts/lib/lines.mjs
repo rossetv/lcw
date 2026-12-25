@@ -125,6 +125,14 @@ const repoAt = (at) => once(`repo ${at}`, () => {
   }
 })
 
+/** A path with its symbolic links followed, or its nearest parent that exists. */
+const followed = (at) => once(`follow ${at}`, () => {
+  try { return fs.realpathSync(at) } catch { return path.dirname(at) === at ? at : followed(path.dirname(at)) }
+})
+
+/** The repositories a path is in, as it is written and as its symbolic links lead. */
+const reposAt = (at) => [...new Set([repoAt(at), repoAt(followed(at))])].filter(Boolean)
+
 /** What a checkout has checked out, read without git: { branch } or { commit }. */
 const headOf = (tree) => once(`head ${tree}`, () => {
   let head = ''
@@ -217,10 +225,10 @@ const beside = (place) => once(place, () => {
  */
 function touch(kept, place, at) {
   const open = place.endsWith('*')
-  const repo = repoAt(open ? path.dirname(place) : place)
-  for (const found of repo ? [repo] : open ? beside(place) : []) kept.repos[found] = 1
+  const repos = reposAt(open ? path.dirname(place) : place)
+  for (const found of repos.length ? repos : open ? beside(place) : []) kept.repos[found] = 1
   // a word that only looks like a path stands under no folder there is
-  if (!repo && Date.now() - at < HOUR && isDir(`/${place.split('/')[1]}`)) kept.paths[place] = at
+  if (!repos.length && Date.now() - at < HOUR && isDir(`/${place.split('/')[1]}`)) kept.paths[place] = at
 }
 
 /** Keeps every place a text names in full, or up to what a shell fills in, and of a command those named from the folders it may be run in or moves to. */
@@ -317,6 +325,8 @@ function keep(kept, line, main, last) {
     last.first = /"timestamp":"([^"]+)"/.exec(line)?.[1]
     if (last.first) kept.began = Math.min(kept.began ?? Infinity, Date.parse(last.first) || Infinity)
   }
+  const on = main && /"gitBranch":"([^"\\]+)"/.exec(line)?.[1]
+  if (on) kept.on = on
   const was = last.stood ?? kept.cwd
   const cwd = /"cwd":"([^"\\]+)"/.exec(line)?.[1]
   if (cwd && cwd !== last.stood) {
@@ -327,7 +337,12 @@ function keep(kept, line, main, last) {
   }
   if (line.includes('"type":"pr-link"')) {
     const row = parsed(line)
-    if (row?.type === 'pr-link' && Number.isInteger(row.prNumber)) kept.prs[`${row.prRepository}#${row.prNumber}`] = Date.parse(row.timestamp) || 0
+    if (row?.type === 'pr-link' && Number.isInteger(row.prNumber)) {
+      const key = `${row.prRepository}#${row.prNumber}`
+      kept.prs[key] = Date.parse(row.timestamp) || 0
+      kept.prOn ??= {}
+      if (main && !(key in kept.prOn)) kept.prOn[key] = /^(main|master|HEAD)$/.test(kept.on ?? '') ? null : kept.on ?? null
+    }
   }
   if (line.includes('"tool_result"') && Object.keys(kept.crons).some((id) => line.includes(id))) cronsTell(kept, parsed(line))
   const calls = line.includes('"type":"tool_use"') && /"command":|"name":"(?:EnterWorktree|ScheduleWakeup|Cron)/.test(line)
@@ -477,40 +492,74 @@ const mainRefs = (repo) => once(`main ${repo}`, () => git(repo, ['for-each-ref',
 // what was last fetched is newer than a local branch nobody pulled
 const mainTip = (refs) => refs.find((r) => r.startsWith('refs/remotes/')) ?? refs[0]
 
+/** The refs that say what has landed: a remote's main where there is one, as what only the local one has was never pushed. */
+const landedRefs = (repo) => {
+  const remote = mainRefs(repo).filter((ref) => ref.startsWith('refs/remotes/'))
+  return remote.length ? remote : mainRefs(repo)
+}
+
 /** The refs that hold commits the main branch lacks, by name: { at, track }, the time of the last commit and how the branch stands to its remote's. */
 const unmergedRefs = (repo) => once(`unmerged ${repo}`, () => new Map(git(repo, ['for-each-ref', ...mainRefs(repo).map((ref) => `--no-merged=${ref}`),
   '--format=%(refname)%00%(committerdate:unix)%00%(upstream:track)', 'refs/heads', 'refs/remotes', 'refs/stash']).split('\n').filter(Boolean)
   .map((l) => l.split('\0')).map(([ref, at, track]) => [ref, { at: at * 1000, track }])))
 
-/** Of the files, each { rel, tree } or { rel, ref } for one read from a branch, those whose present content is nowhere in the main branch's history of that path. */
-function unlanded(repo, files) {
-  const refs = files.length ? mainRefs(repo) : []
-  if (!refs.length) return files
+/** Where work at `from` parted from the main branch; '' where they share nothing or nothing is committed. */
+const forkOf = (cwd, from, refs) => once(`fork ${cwd} ${from} ${refs}`, () => {
+  try { return git(cwd, ['merge-base', from, ...refs]).trim() } catch { return '' }
+})
+
+// a command line holds only so much
+const inParts = (list, fn) => Array.from({ length: Math.ceil(list.length / 500) }, (_, i) => fn(list.slice(i * 500, (i + 1) * 500))).flat()
+
+/** Of each path, the contents the main branch has been given since `fork`. */
+function gained(repo, refs, fork, rels) {
   const seen = new Map()
-  const rels = [...new Set(files.map((f) => f.rel))]
-  for (let from = 0; from < rels.length; from += 500) { // a command line holds only so much
-    const raw = git(repo, ['--literal-pathspecs', 'log', ...refs, '-m', '--full-history', '--no-renames', '--no-abbrev', '--format=', '--raw', '-z', '--', ...rels.slice(from, from + 500)])
+  inParts(rels, (part) => {
+    const raw = git(repo, ['--literal-pathspecs', 'log', ...refs, '--not', fork, '-m', '--full-history', '--no-renames', '--no-abbrev', '--format=', '--raw', '-z', '--', ...part])
     const tokens = raw.split('\0')
     for (let i = 0; i < tokens.length - 1; i++) {
       const meta = /:\d+ \d+ [0-9a-f]+ ([0-9a-f]+) \w+\s*$/.exec(tokens[i])
       if (meta) seen.set(tokens[i + 1], (seen.get(tokens[i + 1]) ?? new Set()).add(meta[1]))
     }
-  }
-  const isFile = (f) => f.tree && fs.statSync(`${f.tree}/${f.rel}`, { throwIfNoEntry: false })?.isFile()
-  const landed = new Set()
-  for (const [tree, here] of byTree(files.filter(isFile))) {
+    return []
+  })
+  return seen
+}
+
+/**
+ * Of the files, each { rel, tree } or { rel, ref } for one read from a branch, those the main branch may not have. It has
+ * what it holds now and what it was given since the work parted from it: a file put back to an older version is neither.
+ */
+function unlanded(repo, files, refs = files.length ? mainRefs(repo) : []) {
+  if (!files.length || !refs.length) return files
+  const tip = mainTip(refs)
+  const blobs = new Map() // null for a file that is gone
+  const present = files.filter((f) => !f.ref && fs.statSync(`${f.tree}/${f.rel}`, { throwIfNoEntry: false })?.isFile())
+  for (const [tree, here] of byTree(present)) {
     const hashes = git(tree, ['hash-object', '--stdin-paths'], here.map((f) => `${f.rel}\n`).join('')).split('\n')
-    here.forEach((f, i) => { if (seen.get(f.rel)?.has(hashes[i])) landed.add(f) })
+    here.forEach((f, i) => blobs.set(f, hashes[i]))
   }
-  // a file that is gone has landed once the main branch has it no longer either
-  const asked = files.filter((f) => f.ref || !fs.existsSync(`${f.tree}/${f.rel}`))
-  if (asked.length) {
-    const tip = mainTip(refs)
-    const found = git(repo, ['cat-file', '--batch-check'], asked.map((f) => `${tip}:${f.rel}\n${f.ref ?? tip}:${f.rel}\n`).join('')).split('\n')
-    asked.forEach((f, i) => {
-      const [onMain, here] = [found[2 * i], found[2 * i + 1]]
-      if (here.endsWith(' missing') ? onMain.endsWith(' missing') : f.ref && seen.get(f.rel)?.has(here.split(' ')[0])) landed.add(f)
-    })
+  const asked = files.filter((f) => f.ref || blobs.has(f) || !fs.existsSync(`${f.tree}/${f.rel}`))
+  const found = git(repo, ['cat-file', '--batch-check'], asked.map((f) => `${tip}:${f.rel}\n${f.ref ?? tip}:${f.rel}\n`).join('')).split('\n')
+  const blobIn = (line) => (line.endsWith(' missing') ? null : line.split(' ')[0])
+  const landed = new Set(asked.filter((f, i) => {
+    if (f.ref) blobs.set(f, blobIn(found[2 * i + 1]))
+    return (blobs.get(f) ?? null) === blobIn(found[2 * i])
+  }))
+
+  const forks = new Map()
+  for (const f of asked.filter((f) => !landed.has(f))) {
+    const fork = forkOf(f.ref ? repo : f.tree, f.ref ?? 'HEAD', refs)
+    if (fork) forks.set(fork, [...(forks.get(fork) ?? []), f])
+  }
+  for (const [fork, here] of forks) {
+    const seen = gained(repo, refs, fork, [...new Set(here.map((f) => f.rel))])
+    for (const f of here) if (seen.get(f.rel)?.has(blobs.get(f))) landed.add(f)
+    // a file that neither the work's commits nor its checkout changed is the main branch's own, however old
+    for (const [tree, idle] of byTree(here.filter((f) => !f.ref && !landed.has(f)))) {
+      const changed = new Set([...inParts(idle.map((f) => f.rel), (part) => statusOf(tree, ['--', ...part])), ...committedIn(tree, 'HEAD', undefined, [fork], [])])
+      for (const f of idle) if (!changed.has(f.rel)) landed.add(f)
+    }
   }
   return files.filter((f) => !landed.has(f))
 }
@@ -527,15 +576,31 @@ const mergedPrs = (repo) => once(`merged ${repo}`, () => {
 const remotesOf = (repo) => once(`remotes ${repo}`, () => [...(readText(`${gitDirs(repo).common}/config`) ?? '').matchAll(/^\s*url\s*=\s*(\S+)/gm)]
   .map((m) => m[1].toLowerCase().replace(/(\.git)?\/?$/, '')))
 
+/** Whether merging a ref now would change nothing: squashed onto a main branch that had moved on, no file is as it was. */
+function addsNothing(repo, ref, refs) {
+  const tip = mainTip(refs)
+  if (!tip) return false
+  try { return git(repo, ['merge-tree', '--write-tree', tip, ref]).split('\n')[0] === git(repo, ['rev-parse', `${tip}^{tree}`]).trim() } catch { return false }
+}
+
+/** Whether a branch has commits of its own and all they hold has landed, which is how a merge by rebase leaves it. */
+function rebasedIn(repo, branch) {
+  const refs = [`refs/heads/${branch}`, `refs/remotes/origin/${branch}`].filter((ref) => unmergedRefs(repo).has(ref))
+  return !!branch && refs.length > 0 && refs.every((ref) => {
+    const files = committedIn(repo, ref, undefined, mainRefs(repo), []).map((rel) => ({ rel, ref }))
+    return !unlanded(repo, files, landedRefs(repo)).length
+  })
+}
+
 /** Of the pull requests the session linked, the last that these repositories hold no merge of, and whether one is of none of them. */
 function unmergedPr(s, repos) {
   let [pr, untold] = [null, false]
-  for (const key of Object.entries(s.kept.prs).sort((a, b) => b[1] - a[1]).map(([key]) => key)) {
+  for (const [key] of Object.entries(s.kept.prs).sort((a, b) => b[1] - a[1])) {
     const [slug, number] = key.toLowerCase().split('#')
     const repo = repos.find((r) => remotesOf(r).some((url) => url.endsWith(`/${slug}`) || url.endsWith(`:${slug}`)))
     const merged = repo && mergedPrs(repo)
     if (!merged) untold = true
-    else if (!merged.has(Number(number))) pr ??= Number(number)
+    else if (!merged.has(Number(number)) && !rebasedIn(repo, s.kept.prOn?.[key])) pr ??= Number(number)
   }
   return { pr, untold }
 }
@@ -581,10 +646,10 @@ function branchFiles(s, standing, only) {
   const refs = unmergedRefs(repo)
   return wanted.flatMap(([name, base]) => {
     const local = refs.get(`refs/heads/${name}`)?.track
-    // pushed and then gone from the remote is done with
-    if (local === '[gone]') return []
     const ref = local === undefined ? `refs/remotes/origin/${name}` : `refs/heads/${name}`
     if (local === undefined && !refs.has(ref)) return []
+    // gone from the remote once merged, or committed to again since: its content says which
+    if (local === '[gone]' && addsNothing(repo, ref, mainRefs(repo))) return []
     // true marks a branch of a worktree it made: all of it is the session's, from wherever it was started
     const files = committedIn(repo, ref, typeof base === 'string' ? base : undefined, mainRefs(repo), only ? ['--', only] : [])
     return files.filter((rel) => base || edited(rel)).map((rel) => ({ rel, ref }))
@@ -706,7 +771,7 @@ function reposOf(s) {
   s.kept.paths = {}
   for (const [place, at] of waiting) touch(s.kept, place, at)
   save(s)
-  const all = [...Object.keys(s.kept.edits).map((file) => repoAt(path.dirname(file))), ...Object.keys(s.kept.repos), s.repo]
+  const all = [...Object.keys(s.kept.edits).flatMap(reposAt), ...Object.keys(s.kept.repos), s.repo]
   return [...new Map(all.filter((repo) => repo && isCheckout(repo) && (repo === s.repo || !thrownAway(repo))).map((repo) => [real(repo), repo])).values()]
 }
 
@@ -736,6 +801,9 @@ const workIn = (repo, since) => once(`work ${repo}`, () => {
     return [...files].map(([rel, at]) => ({ rel, ref, times: at, ...where }))
   }
   const work = []
+  const landedIn = landedRefs(repo)
+  // a commit of the local main that no remote has was never pushed
+  for (const ref of main.filter((ref) => !landedIn.includes(ref))) work.push(...committed(ref, landedIn, { branch: ref.slice('refs/heads/'.length) }))
   const trees = [...new Map([repo, ...linkedTrees(repo)].map((tree) => [real(tree), tree])).values()]
   const standing = new Set(trees.map(real))
   for (const tree of trees) {
@@ -751,13 +819,8 @@ const workIn = (repo, since) => once(`work ${repo}`, () => {
     if (branch && here && at >= since) work.push(...committed(ref, main, { branch }))
   }
   const recent = work.filter(({ times }) => times.some((t) => t >= since))
-  const left = recent.length > MOST_LANDED ? recent : unlanded(repo, recent)
-  // squashed onto a main branch that had moved on, no file is as it was, yet to merge it again changes nothing
-  const tip = mainTip(main)
-  const landed = new Set([...new Set(left.map((w) => w.branch && w.ref).filter(Boolean))].filter((ref) => {
-    if (!tip) return false
-    try { return git(repo, ['merge-tree', '--write-tree', tip, ref]).split('\n')[0] === git(repo, ['rev-parse', `${tip}^{tree}`]).trim() } catch { return false }
-  }))
+  const left = recent.length > MOST_LANDED ? recent : unlanded(repo, recent, landedIn)
+  const landed = new Set([...new Set(left.map((w) => w.branch && w.ref).filter(Boolean))].filter((ref) => addsNothing(repo, ref, landedIn)))
   const stashes = !refs.has('refs/stash') ? [] : git(repo, ['stash', 'list', '--format=%ct']).split('\n').filter(Boolean).map((t) => ({ times: [t * 1000] }))
   return [...left.filter((w) => !landed.has(w.ref)), ...stashes]
 })
