@@ -54,24 +54,24 @@ const posFile = (id, form = KEPT) => `${home()}/lines/${form}/${idName(id)}.json
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
 /**
- * What a session says of itself: { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt, landingTip, at }.
+ * What a session says of itself: { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt, landingMain, at }.
  * Nothing to say removes it.
  */
 export function writeOwn(id, own) {
   if (!own) return removeFile(ownFile(id))
-  const { on = '', files = [], waits = '', waitsAt, landing = false, at = Date.now(), onAt = at, filesAt = at, landingAt = at, landingTip } = own
-  writeJson(ownFile(id), { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt: landing ? landingAt : undefined, landingTip: landing ? landingTip : undefined, at })
+  const { on = '', files = [], waits = '', waitsAt, landing = false, at = Date.now(), onAt = at, filesAt = at, landingAt = at, landingMain } = own
+  writeJson(ownFile(id), { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt: landing ? landingAt : undefined, landingMain: landing ? landingMain : undefined, at })
 }
 
 /**
  * Whether the landing a record marks still stands: set not too long ago, and main still at the commit it was at then,
- * `landingTip`, where one was kept. `tip` gives the commit main of the session's repository is at now, and is asked only
- * where there is one to compare.
+ * `landingMain` { repo, tip }, where one was kept. `read` is mainAt, or what remembers it.
  */
-export function landingStands(own, now, tip) {
+export function landingStands(own, now, read = mainAt) {
   if (!own?.landing || now - (own.landingAt ?? own.at) >= LANDING_MS) return false
-  const today = own.landingTip && tip()
-  return !today || today === own.landingTip
+  const then = own.landingMain
+  const tip = then && read(then.repo)?.tip
+  return !tip || tip === then.tip
 }
 
 /** The newest of what was written under any of these ids of one session. */
@@ -1217,12 +1217,13 @@ function lineOf(s, context) {
     const [id, own] = s.ids.map((id) => [id, readJson(ownFile(id))]).filter(([, o]) => o).sort((a, b) => b[1].at - a[1].at)[0] ?? []
     if (!own) return
     const nothingLeft = line.files && !line.files.list.length
-    const stands = landingStands(own, now, () => s.repo && once(`tip ${s.repo}`, () => mainAt(s.repo)?.tip))
+    const stands = landingStands(own, now, (repo) => once(`tip ${repo}`, () => mainAt(repo)))
     // written down, or the next file it changes would bring back a landing that is over; a part-read transcript cannot
     // say that nothing is left
     if (own.landing && (!stands || (nothingLeft && !s.kept.partial))) writeOwn(id, { ...own, landing: false })
-    // an older version may still write that the line waits on the person, which no longer counts
-    const { forPerson, ...said } = own
+    // an older version may still write that the line waits on the person, which no longer counts;
+    // where main was is a path, which other sessions are not to be shown
+    const { forPerson, landingMain, ...said } = own
     line.own = {
       ...said,
       onAt: own.onAt ?? own.at,

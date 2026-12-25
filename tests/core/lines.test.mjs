@@ -262,7 +262,7 @@ test('a landing is over once main has moved, whatever is still left to land', ()
   session('s1', repo, { rows: [edit(repo, 'x.txt', 1)] })
   fs.writeFileSync(`${repo}/x.txt`, 'new\n')
   const mark = { landing: true, at: NOW - 10 * MIN }
-  writeOwn('s1', { ...mark, landingTip: git(repo, 'rev-parse', 'main') })
+  writeOwn('s1', { ...mark, landingMain: { repo, tip: git(repo, 'rev-parse', 'main') } })
   assert.equal(only({ want: ['files'] }).landing, true)
   commit(repo, 'b.txt')
   assert.equal(only().landing, false)
