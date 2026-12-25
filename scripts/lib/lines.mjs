@@ -21,16 +21,34 @@ const LANDING_MS = 120 * MIN
 const TAIL = 2 * 1024 * 1024 // of a transcript, all that is read once the budget is spent
 const END = 64 * 1024 // of an agent's transcript, to see how it ends
 const MOST_FILES = 40
+const MOST_LANDED = 2000 // files of one repository looked up in its main branch's history before a session is called closable
+const CLOSE_MS = 8000 // for looking through the repositories of all sessions, past which nobody is called closable
+const EDIT_LAG = 10 * MIN // an edit is recorded before the person allows it and a formatter runs
 const WORDS_MOST = 120
-const DAY = 1440 * MIN
+const HOUR = 60 * MIN
+const DAY = 24 * HOUR
 const ASKING_TOOLS = ['AskUserQuestion', 'ExitPlanMode']
 const SOURCE = Symbol('what a line was made from')
+
+const known = new Map()
+
+/** What fn gives, or throws, worked out once in a look. */
+function once(key, fn) {
+  if (!known.has(key)) {
+    try { known.set(key, { value: fn() }) } catch (error) { known.set(key, { error }) }
+  }
+  const { value, error } = known.get(key)
+  if (error) throw error
+  return value
+}
 
 /** Whether a line's session did something in the recent past, or has agents at work. */
 export const lately = (line, now) => now - line.at <= LATELY_MS || line.agents > 0
 
 const ownFile = (id) => `${home()}/lines/own/${idName(id)}.json`
-const posFile = (id) => `${home()}/lines/pos/${idName(id)}.json`
+// a folder for each form of what is kept, since another version of LCW may run beside this one
+const KEPT = 'read-5'
+const posFile = (id) => `${home()}/lines/${KEPT}/${idName(id)}.json`
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
 /** What a session says of itself: { on, onAt, files, filesAt, waits, forPerson, landing, landingAt, at }. Nothing to say removes it. */
@@ -71,30 +89,49 @@ function recapText(content) {
 
 const parsed = (line) => { try { return JSON.parse(line) } catch { return null } }
 
+/** The git folder of a checkout, and the one it shares with the repository's other worktrees; throws where it cannot be read. */
+function gitDirs(checkout) {
+  const dot = `${checkout}/.git`
+  if (fs.statSync(dot).isDirectory()) return { own: dot, common: dot }
+  const own = path.resolve(checkout, /^gitdir: (.*)$/m.exec(fs.readFileSync(dot, 'utf8'))[1])
+  const common = readText(`${own}/commondir`)
+  return { own, common: common ? path.resolve(own, common.trim()) : own }
+}
+
+// an empty .git folder is none to git either
+const isCheckout = (dir) => fs.existsSync(`${dir}/.git`) && (fs.existsSync(`${dir}/.git/HEAD`) || !fs.statSync(`${dir}/.git`).isDirectory())
+
 /** Where a folder is in git, without running it: { checkout, repo }, repo null outside any repository. */
 function placeOf(dir) {
   for (let at = dir; ; at = path.dirname(at)) {
-    const dot = fs.statSync(`${at}/.git`, { throwIfNoEntry: false })
-    if (dot?.isDirectory()) return { checkout: at, repo: at }
-    if (dot) {
-      try {
-        const gitDir = path.resolve(at, /^gitdir: (.*)$/m.exec(fs.readFileSync(`${at}/.git`, 'utf8'))[1])
-        let common = gitDir
-        try { common = path.resolve(gitDir, fs.readFileSync(`${gitDir}/commondir`, 'utf8').trim()) } catch {}
-        return { checkout: at, repo: path.basename(common) === '.git' ? path.dirname(common) : at }
-      } catch {
-        return { checkout: at, repo: at }
-      }
+    if (isCheckout(at)) {
+      let common = at
+      try { ({ common } = gitDirs(at)) } catch {}
+      return { checkout: at, repo: path.basename(common) === '.git' ? path.dirname(common) : at }
     }
     if (at === path.dirname(at)) return { checkout: dir, repo: null }
   }
 }
 
-/** The branch a linked worktree has checked out, read without git. */
-function headOf(tree) {
-  const gitDir = /^gitdir: (.*)$/m.exec(readText(`${tree}/.git`) ?? '')?.[1]
-  return gitDir ? /^ref: refs\/heads\/(.+)$/m.exec(readText(`${path.resolve(tree, gitDir)}/HEAD`) ?? '')?.[1] : undefined
-}
+const placed = (dir) => once(`place ${dir}`, () => placeOf(dir))
+
+/** The repository a path is in, null for none. */
+const repoAt = (at) => once(`repo ${at}`, () => {
+  try {
+    const up = path.dirname(at)
+    return up === at || isCheckout(at) ? placeOf(at).repo : repoAt(up)
+  } catch {
+    return null // a name too long, or a folder closed to the person, is no place of theirs
+  }
+})
+
+/** What a checkout has checked out, read without git: { branch } or { commit }. */
+const headOf = (tree) => once(`head ${tree}`, () => {
+  let head = ''
+  try { head = readText(`${gitDirs(tree).own}/HEAD`)?.trim() ?? '' } catch {}
+  const branch = /^ref: refs\/heads\/(.+)$/.exec(head)?.[1]
+  return branch ? { branch } : { commit: head || undefined }
+})
 
 // ---- transcripts
 
@@ -127,45 +164,121 @@ const spot = (base, text) => {
 }
 
 const ARG = `(?:"[^"\\n]*"|'[^'\\n]*'|[^\\s;&|()<>]+)`
-// a `cd`, a `git worktree add` with what follows it, or a `-C`
-const MOVES = new RegExp(`(?:^|[;&|(\\n])\\s*cd\\s+(${ARG})|\\bgit(?:\\s+-C\\s+(${ARG}))?\\s+worktree\\s+add\\b([^;&|\\n]*)|\\s-C\\s+(${ARG})`, 'g')
+// a `cd`, or a `git worktree add` with what follows it
+const MOVES = new RegExp(`(?:^|[;&|(\\n])[ \\t]*cd[ \\t]+(${ARG})|\\bgit(?:[ \\t]+-C[ \\t]+(${ARG}))?[ \\t]+worktree[ \\t]+add\\b([^;&|\\n]*)`, 'g')
+const WITH_VALUE = ['-b', '-B', '--reason']
 
-/** Takes from one command the worktrees it makes, into `made` with their new branch, and the folders it names, into `named`. */
-function commandTells(kept, command, cwd) {
-  let base = cwd
-  const name = (dir) => { if (dir) kept.named[dir] = 1 }
-  for (const [, cd, at, add, other] of command.matchAll(MOVES)) {
-    if (cd) name(base = spot(base, cd))
-    else if (other) name(spot(base, other))
-    else {
-      const words = add.match(new RegExp(ARG, 'g')) ?? []
-      let branch = null
-      let i = 0
-      for (; words[i]?.startsWith('-'); i++) if (['-b', '-B', '--reason'].includes(words[i])) { if (words[i++] !== '--reason') branch = words[i] }
-      const tree = words[i] && spot(at ? spot(base, at) : base, words[i])
-      if (tree) kept.made[tree] = branch
-    }
+/** The command with the plain NAME=value it sets itself filled in. */
+function filledIn(command) {
+  const values = new Map([['HOME', os.homedir()]])
+  const fill = (text) => text.replace(/\$(?:\{(\w+)\}|(\w+))/g, (all, a, b) => values.get(a ?? b) ?? all)
+  for (const [, name, value] of command.matchAll(/(?:^|[\s;&|(])([A-Za-z_]\w*)=("[^"\n]*"|'[^'\n]*'|[^\s;&|()<>]*)/g)) {
+    const plain = fill(value.replace(/^(['"])(.*)\1$/, '$2'))
+    // one set twice may be either
+    values.set(name, values.has(name) && values.get(name) !== plain ? undefined : plain)
   }
-  for (const [found] of command.matchAll(/[^\s"'`=;&|()<>]*\.claude\/worktrees\/[^\s"'`\/;&|()<>]+/g)) name(spot(base, found))
+  return fill(command)
 }
 
-/** Takes what the calls of one row say of worktrees and of wakeups. */
-function callsTell(kept, row, main) {
-  if (row?.type !== 'assistant' || !Array.isArray(row.message?.content)) return
-  for (const { type, name, input } of row.message.content) {
-    if (type !== 'tool_use') continue
-    if (name === 'Bash' && typeof input?.command === 'string') commandTells(kept, input.command, row.cwd)
-    if (name === 'EnterWorktree') {
-      const tree = input?.path ? spot(row.cwd, input.path)
-        : input?.name && row.cwd && path.join(row.cwd.split('/.claude/worktrees/')[0], '.claude/worktrees', input.name)
-      if (tree) kept.made[tree] = null
+/** Takes from one command, run in `cwd`, when each worktree it makes is made, into `made`, and each branch with one, into `created`. */
+function commandTells(kept, command, cwd, at) {
+  let base = cwd
+  for (const [, cd, where, add] of command.matchAll(MOVES)) {
+    if (cd) { base = spot(base, cd); continue }
+    const words = (add.match(new RegExp(ARG, 'g')) ?? []).map((w) => w.replace(/^(['"])(.*)\1$/, '$2'))
+    const flags = {}
+    const rest = []
+    for (let i = 0; i < words.length; i++) {
+      if (!words[i].startsWith('-')) rest.push(words[i])
+      else flags[words[i]] = WITH_VALUE.includes(words[i]) ? words[++i] : true
     }
-    if (main && name === 'ScheduleWakeup' && input?.stop) kept.wake = null
+    const tree = rest[0] && spot(where ? spot(base, where) : base, rest[0])
+    if (!tree) continue
+    // with no name and nothing to check out, git names a new branch after the folder
+    const branch = flags['-b'] ?? flags['-B'] ?? (rest[1] || flags['-d'] || flags['--detach'] ? null : path.basename(tree))
+    kept.made[tree] = { at, branch }
+    if (branch) kept.created[branch] = at
+  }
+}
+
+const isDir = (dir) => once(`dir ${dir}`, () => { try { return fs.statSync(dir).isDirectory() } catch { return false } })
+
+/** The repositories a path that ends in `*` may mean. */
+const beside = (place) => once(place, () => {
+  const [dir, start] = [path.dirname(place), path.basename(place).slice(0, -1)]
+  let names = []
+  try { names = fs.readdirSync(dir) } catch {}
+  return names.filter((name) => name.startsWith(start) && isCheckout(path.join(dir, name))).map((name) => repoAt(path.join(dir, name)))
+})
+
+/**
+ * Keeps the repository of a place the session named. A command is read before it has run, and may clone what it names:
+ * a place with no repository is kept itself for an hour. One that ends in `*` is filled in by a shell.
+ */
+function touch(kept, place, at) {
+  const open = place.endsWith('*')
+  const repo = repoAt(open ? path.dirname(place) : place)
+  for (const found of repo ? [repo] : open ? beside(place) : []) kept.repos[found] = 1
+  // a word that only looks like a path stands under no folder there is
+  if (!repo && Date.now() - at < HOUR && isDir(`/${place.split('/')[1]}`)) kept.paths[place] = at
+}
+
+/** Keeps every place a text names in full, or up to what a shell fills in, and of a command those named from the folders it may be run in or moves to. */
+function placesIn(kept, text, at, cwds = []) {
+  const full = text.replace(/\$HOME\b|\$\{HOME\}|(?<![^\s"'=:(])~(?=\/)/g, os.homedir())
+  const quoted = [...full.matchAll(/(["'])([^"'\n]*)\1/g)].map((m) => m[2]).filter((t) => t.includes(' ') && t.startsWith('/'))
+  const words = full.replace(/\\ /g, '\0').split(/[\s"'`=:,;&|()<>]+/).map((w) => w.replaceAll('\0', ' '))
+  const froms = new Set(cwds)
+  let before = ''
+  for (const said of [...words, ...quoted]) {
+    const moves = ['cd', 'pushd', '-C'].includes(before)
+    before = said
+    const word = said.startsWith('-') ? /\/.*/.exec(said)?.[0] : said
+    if (!word || word.startsWith('//')) continue
+    const end = word.search(/[$*?[{]/)
+    const plain = end < 0 ? word : word.slice(0, end)
+    const from = (dir) => `${path.resolve(dir, plain)}${end < 0 ? '' : plain.endsWith('/') ? '/*' : '*'}`
+    if (path.isAbsolute(plain)) touch(kept, from('/'), at)
+    else if (moves || plain.startsWith('..') || plain.includes('/')) {
+      for (const dir of froms) if (plain.startsWith('..') || isDir(path.join(dir, plain.split('/')[0]))) touch(kept, from(dir), at)
+    }
+    if (moves && end < 0) for (const dir of [...froms].slice(0, 4)) if (isDir(from(dir))) froms.add(from(dir))
+  }
+}
+
+/** Takes what the calls of one row say of worktrees, places, wakeups and schedules. */
+function callsTell(kept, row, at, main, cwds) {
+  for (const { type, id, name, input } of row.message.content) {
+    if (type !== 'tool_use' || !input) continue
+    if (typeof input.command === 'string') {
+      const command = filledIn(input.command)
+      if (command.includes('worktree')) for (const cwd of cwds) commandTells(kept, command, cwd, at)
+      placesIn(kept, command, at, cwds)
+    }
+    // a script it writes may work anywhere
+    for (const text of [input.content, input.new_string]) if (typeof text === 'string') placesIn(kept, text, at)
+    if (name === 'EnterWorktree') {
+      const tree = input.path ? spot(row.cwd, input.path)
+        : input.name && row.cwd && path.join(row.cwd.split('/.claude/worktrees/')[0], '.claude/worktrees', input.name)
+      if (tree) kept.entered[tree] = 1
+    }
+    if (main && name === 'ScheduleWakeup' && input.stop) kept.wake = null
+    if (name === 'CronCreate') kept.crons[id] = { at }
+    if (name === 'CronDelete') for (const [call, { job }] of Object.entries(kept.crons)) if (job === input.id) delete kept.crons[call]
+  }
+}
+
+/** Takes from the result of a schedule the id it is deleted by. */
+function cronsTell(kept, row) {
+  for (const b of [row?.message?.content].flat()) {
+    if (b?.type !== 'tool_result' || !kept.crons[b.tool_use_id]) continue
+    if (b.is_error) delete kept.crons[b.tool_use_id]
+    else kept.crons[b.tool_use_id].job = row.toolUseResult?.id ?? /\b[0-9a-f]{8}\b/.exec(JSON.stringify(b.content))?.[0]
   }
 }
 
 // what quotes or points is not the session asking
-const NOT_SAID = [/```[\s\S]*?(?:```|$)/g, /`[^`\n]*`/g, /^\s*>.*$/gm, /!?\[[^\]\n]*\]\([^)\n]*\)/g, /[a-z]+:\/\/\S*[^\s?.,)]/gi, /"[^"\n]*"|“[^”\n]*”/g]
+const NOT_SAID = [/```[\s\S]*?(?:```|$)/g, /`[^`\n]*`/g, /^[ \t]*>.*$/gm, /!?\[[^\]\n]*\]\([^)\n]*\)/g, /\b[a-z]+:\/\/\S*[^\s?.,)]/gi, /"[^"\n]*"|“[^”\n]*”/g]
 const asking = (text) => /[?？]/.test(NOT_SAID.reduce((rest, part) => rest.replace(part, ' '), text))
 
 /** Takes one line of a transcript into what is kept of a session; `main` is its own conversation, not an agent's. */
@@ -173,12 +286,11 @@ function keep(kept, line, main, last) {
   if (main) {
     if (line.includes('"cwd":"')) last.cwd = line
     if (line.includes('"type":"assistant"') && line.includes('"type":"text"')) {
-      const row = parsed(line)
-      // Claude Code writes rows of its own, such as "No response requested.", which answer no question
-      if (row?.type === 'assistant' && row.message?.model !== '<synthetic>') {
-        const texts = [row.message?.content].flat().filter((b) => b?.type === 'text').map((b) => b.text)
-        if (texts.length) kept.asked = asking(texts.join('\n'))
-      }
+      const { type, message } = parsed(line) ?? {}
+      const blocks = [message?.content].flat()
+      // what it says between its calls waits for no answer; only the person ends a question, no later word of its own
+      const ends = type === 'assistant' && message?.stop_reason !== 'tool_use' && !blocks.some((b) => b?.type === 'tool_use')
+      if (ends && asking(blocks.filter((b) => b?.type === 'text').map((b) => b.text).join('\n'))) kept.asked = true
     }
     if (line.includes('"away_summary"')) {
       const row = parsed(line)
@@ -191,11 +303,8 @@ function keep(kept, line, main, last) {
       if (due) kept.wake = { due, at: Date.parse(row.timestamp) }
     }
     if ((line.includes('"type":"assistant"') || line.includes('"type":"user"')) && !localRow(line)) last.row = line
-    if (line.includes('"type":"pr-link"')) {
-      const row = parsed(line)
-      if (row?.type === 'pr-link' && Number.isInteger(row.prNumber)) kept.pr = { number: row.prNumber, repository: String(row.prRepository) }
-    }
     for (const said of saidOn(line)) {
+      kept.asked = false
       kept.personAt = Math.max(kept.personAt ?? 0, said.at)
       // an answer or a press says what was chosen, not what the session is on
       if (!said.question && !said.pressed && saysSomething(said.text)) {
@@ -204,14 +313,31 @@ function keep(kept, line, main, last) {
       }
     }
   }
-  // an agent may stand in a worktree without a command that names it
-  const stands = !main && /"cwd":"([^"\\]*\/\.claude\/worktrees\/[^"\\]*)"/.exec(line)?.[1]
-  if (stands) kept.named[stands] = 1
-  const calls = /"name":"(?:EnterWorktree|ScheduleWakeup)"/.test(line) || (line.includes('"name":"Bash"') && /worktree|cd | -C /.test(line))
+  if (!last.first) {
+    last.first = /"timestamp":"([^"]+)"/.exec(line)?.[1]
+    if (last.first) kept.began = Math.min(kept.began ?? Infinity, Date.parse(last.first) || Infinity)
+  }
+  const was = last.stood ?? kept.cwd
+  const cwd = /"cwd":"([^"\\]+)"/.exec(line)?.[1]
+  if (cwd && cwd !== last.stood) {
+    last.stood = cwd
+    const at = Date.parse(parsed(line)?.timestamp) || 0
+    touch(kept, cwd, at)
+    if (!repoAt(cwd)) touch(kept, `${cwd}/*`, at) // it stands above repositories
+  }
+  if (line.includes('"type":"pr-link"')) {
+    const row = parsed(line)
+    if (row?.type === 'pr-link' && Number.isInteger(row.prNumber)) kept.prs[`${row.prRepository}#${row.prNumber}`] = Date.parse(row.timestamp) || 0
+  }
+  if (line.includes('"tool_result"') && Object.keys(kept.crons).some((id) => line.includes(id))) cronsTell(kept, parsed(line))
+  const calls = line.includes('"type":"tool_use"') && /"command":|"name":"(?:EnterWorktree|ScheduleWakeup|Cron)/.test(line)
   if (!calls && !line.includes('_path"') && !line.includes('"bashEditDiff"')) return
   const row = parsed(line)
-  if (calls) callsTell(kept, row, main)
   const at = Date.parse(row?.timestamp) || 0
+  if (row?.type === 'assistant' && Array.isArray(row.message?.content)) {
+    // a call may be written down only once it has moved the shell
+    callsTell(kept, row, at, main, [...new Set([row.cwd, was].filter(Boolean))])
+  }
   const content = row?.type === 'assistant' && Array.isArray(row.message?.content) ? row.message.content : []
   const edited = content.map((b) => ['Edit', 'Write', 'NotebookEdit'].includes(b?.name) && (b.input?.file_path ?? b.input?.notebook_path))
   const diff = row?.toolUseResult?.bashEditDiff?.files
@@ -322,13 +448,12 @@ function boxAsks(waitingFor, transcript, startedAt) {
 const byTree = (files) => files.reduce((map, f) => map.set(f.tree, [...(map.get(f.tree) ?? []), f]), new Map())
 
 let gitBy = Infinity
-const refsSeen = new Map()
 
 /** Runs fn with its git calls ending by `until`; past that they throw, and what they would have said stays unknown. */
 function within(until, fn) {
   const was = gitBy
   gitBy = until ?? Infinity
-  refsSeen.clear()
+  known.clear()
   try { return fn() } finally { gitBy = was }
 }
 
@@ -346,13 +471,16 @@ const git = (cwd, args, input) => {
 }
 
 /** The main branch's refs this repository has; a merge made on a server shows once fetched. */
-function mainRefs(repo) {
-  if (!refsSeen.has(repo)) {
-    refsSeen.set(repo, git(repo, ['for-each-ref', '--format=%(refname)', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main',
-      'refs/remotes/origin/master', 'refs/heads/main', 'refs/heads/master']).split('\n').filter(Boolean))
-  }
-  return refsSeen.get(repo)
-}
+const mainRefs = (repo) => once(`main ${repo}`, () => git(repo, ['for-each-ref', '--format=%(refname)', 'refs/remotes/origin/HEAD',
+  'refs/remotes/origin/main', 'refs/remotes/origin/master', 'refs/heads/main', 'refs/heads/master']).split('\n').filter(Boolean))
+
+// what was last fetched is newer than a local branch nobody pulled
+const mainTip = (refs) => refs.find((r) => r.startsWith('refs/remotes/')) ?? refs[0]
+
+/** The refs that hold commits the main branch lacks, by name: { at, track }, the time of the last commit and how the branch stands to its remote's. */
+const unmergedRefs = (repo) => once(`unmerged ${repo}`, () => new Map(git(repo, ['for-each-ref', ...mainRefs(repo).map((ref) => `--no-merged=${ref}`),
+  '--format=%(refname)%00%(committerdate:unix)%00%(upstream:track)', 'refs/heads', 'refs/remotes', 'refs/stash']).split('\n').filter(Boolean)
+  .map((l) => l.split('\0')).map(([ref, at, track]) => [ref, { at: at * 1000, track }])))
 
 /** Of the files, each { rel, tree } or { rel, ref } for one read from a branch, those whose present content is nowhere in the main branch's history of that path. */
 function unlanded(repo, files) {
@@ -377,8 +505,7 @@ function unlanded(repo, files) {
   // a file that is gone has landed once the main branch has it no longer either
   const asked = files.filter((f) => f.ref || !fs.existsSync(`${f.tree}/${f.rel}`))
   if (asked.length) {
-    // what was last fetched is newer than a local branch nobody pulled
-    const tip = refs.find((r) => r.startsWith('refs/remotes/')) ?? refs[0]
+    const tip = mainTip(refs)
     const found = git(repo, ['cat-file', '--batch-check'], asked.map((f) => `${tip}:${f.rel}\n${f.ref ?? tip}:${f.rel}\n`).join('')).split('\n')
     asked.forEach((f, i) => {
       const [onMain, here] = [found[2 * i], found[2 * i + 1]]
@@ -388,40 +515,56 @@ function unlanded(repo, files) {
   return files.filter((f) => !landed.has(f))
 }
 
-/** The number of the session's last pull request while the main branch holds no merge of it; null where that cannot be told. */
-function unmergedPr(repo, pr) {
-  if (!repo || !pr) return null
-  // one of another repository says nothing of the files here
-  const slug = pr.repository.toLowerCase()
-  const urls = [...(readText(`${repo}/.git/config`) ?? '').matchAll(/^\s*url\s*=\s*(\S+)/gm)].map((m) => m[1].toLowerCase().replace(/(\.git)?\/?$/, ''))
-  if (!urls.some((url) => url.endsWith(`/${slug}`) || url.endsWith(`:${slug}`))) return null
-  const refs = mainRefs(repo)
-  const tip = refs.find((r) => r.startsWith('refs/remotes/')) ?? refs[0]
+/** The numbers of the pull requests a repository's main branch holds a merge of; null where it has none to look at. */
+const mergedPrs = (repo) => once(`merged ${repo}`, () => {
+  const tip = mainTip(mainRefs(repo))
   if (!tip) return null
-  const merged = [`^Merge pull request #${pr.number} `, `\\(#${pr.number}\\)$`]
-  const subjects = git(repo, ['log', tip, '-E', ...merged.map((m) => `--grep=${m}`), '--format=%s']).split('\n')
+  const subjects = git(repo, ['log', tip, '-E', '--grep=^Merge pull request #[0-9]+ ', '--grep=\\(#[0-9]+\\)$', '--format=%s']).split('\n')
   // --grep looks at the whole message
-  return subjects.some((subject) => merged.some((m) => new RegExp(m).test(subject))) ? null : pr.number
+  return new Set(subjects.map((subject) => /^Merge pull request #(\d+) |\(#(\d+)\)$/.exec(subject)).filter(Boolean).map((m) => Number(m[1] ?? m[2])))
+})
+
+const remotesOf = (repo) => once(`remotes ${repo}`, () => [...(readText(`${gitDirs(repo).common}/config`) ?? '').matchAll(/^\s*url\s*=\s*(\S+)/gm)]
+  .map((m) => m[1].toLowerCase().replace(/(\.git)?\/?$/, '')))
+
+/** Of the pull requests the session linked, the last that these repositories hold no merge of, and whether one is of none of them. */
+function unmergedPr(s, repos) {
+  let [pr, untold] = [null, false]
+  for (const key of Object.entries(s.kept.prs).sort((a, b) => b[1] - a[1]).map(([key]) => key)) {
+    const [slug, number] = key.toLowerCase().split('#')
+    const repo = repos.find((r) => remotesOf(r).some((url) => url.endsWith(`/${slug}`) || url.endsWith(`:${slug}`)))
+    const merged = repo && mergedPrs(repo)
+    if (!merged) untold = true
+    else if (!merged.has(Number(number))) pr ??= Number(number)
+  }
+  return { pr, untold }
 }
 
 /** The files of the commits `tip` has that the main branch lacks; after a `base`, only what is not a merge's or below it. */
 function committedIn(cwd, tip, base, refs, paths) {
-  const its = base ? ['--first-parent', '--no-merges', '--ignore-missing'] : []
+  // -c names of a merge what neither side had
+  const its = base ? ['--first-parent', '--no-merges', '--ignore-missing'] : ['-c']
   const not = [...(base ? [base] : []), ...refs]
   if (!not.length) return []
   const log = ['--literal-pathspecs', 'log', ...its, tip, '--not', ...not, '--no-renames', '--full-history', '--format=', '--name-only', '-z', ...paths]
   return git(cwd, log).split('\0').map((l) => l.replace(/^\n+/, '')).filter(Boolean)
 }
 
+const statusOf = (tree, paths = []) => git(tree, ['--literal-pathspecs', 'status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', ...paths])
+  .split('\0').filter(Boolean).map((l) => l.slice(3))
+const uncommitted = (tree) => once(`status ${tree}`, () => statusOf(tree))
+
 /**
  * What a worktree holds that the main branch may not: uncommitted files, and those of commits it lacks; `only` asks of
  * one file. A run's worktree gives the commit it started from as `base`: what that holds, or a merge brought, is not its.
+ * Unless `all` of it is its maker's, only commits on no other branch count.
  */
-function changedIn(tree, repo, only, base) {
-  const refs = mainRefs(repo)
+function changedIn(tree, repo, only, base, all) {
   const paths = only ? ['--', only] : []
-  const dirty = git(tree, ['--literal-pathspecs', 'status', '--porcelain', '-z', '--no-renames', '--untracked-files=all', ...paths]).split('\0').filter(Boolean).map((l) => l.slice(3))
-  const committed = only && dirty.length ? [] : committedIn(tree, 'HEAD', base, refs, paths)
+  const dirty = only ? statusOf(tree, paths) : uncommitted(tree)
+  const { branch } = headOf(tree)
+  const not = all ? mainRefs(repo) : [...mainRefs(repo), ...(branch ? [`--exclude=${branch}`] : []), '--branches', '--remotes']
+  const committed = only && dirty.length ? [] : committedIn(tree, 'HEAD', all ? base : undefined, not, paths)
   return [...new Set([...dirty, ...committed])].map((rel) => ({ rel, tree }))
 }
 
@@ -435,11 +578,9 @@ function branchFiles(s, standing, only) {
   const edited = (rel) => edits.some((file) => file.endsWith(`/${rel}`))
   const wanted = Object.entries(s.kept.branches ?? {}).filter(([name, base]) => !standing.has(name) && (base || !only || edited(only)))
   if (!repo || !wanted.length) return []
-  const found = git(repo, ['for-each-ref', '--format=%(refname)%00%(upstream:track)',
-    ...wanted.flatMap(([name]) => [`refs/heads/${name}`, `refs/remotes/origin/${name}`])])
-  const refs = new Map(found.split('\n').filter(Boolean).map((l) => l.split('\0')))
+  const refs = unmergedRefs(repo)
   return wanted.flatMap(([name, base]) => {
-    const local = refs.get(`refs/heads/${name}`)
+    const local = refs.get(`refs/heads/${name}`)?.track
     // pushed and then gone from the remote is done with
     if (local === '[gone]') return []
     const ref = local === undefined ? `refs/remotes/origin/${name}` : `refs/heads/${name}`
@@ -455,7 +596,7 @@ function editedFiles(edits, repo, cwd, skip, only) {
   const files = []
   for (const [file] of Object.entries(edits).sort((a, b) => b[1] - a[1])) {
     if (only && !file.endsWith(`/${only}`)) continue
-    const at = placeOf(path.dirname(file))
+    const at = placed(path.dirname(file))
     const tree = repo ? at.checkout : cwd
     const rel = path.relative(tree, file)
     if (at.repo !== repo || rel.startsWith('..') || path.isAbsolute(rel) || rel.startsWith('.claude/worktrees/') || skip.includes(tree) || (only && rel !== only)) continue
@@ -470,40 +611,40 @@ function editedFiles(edits, repo, cwd, skip, only) {
 }
 
 /** The linked worktrees of a repository, read without git. */
-function linkedTrees(repo) {
+const linkedTrees = (repo) => once(`trees ${repo}`, () => {
+  const { common } = gitDirs(repo)
   let names = []
-  try { names = fs.readdirSync(`${repo}/.git/worktrees`) } catch {}
-  return names.map((name) => `${repo}/.git/worktrees/${name}`)
+  try { names = fs.readdirSync(`${common}/worktrees`) } catch {}
+  return names.map((name) => `${common}/worktrees/${name}`)
     .map((dir) => path.dirname(path.resolve(dir, readText(`${dir}/gitdir`)?.trim() ?? ''))).filter((tree) => fs.existsSync(`${tree}/.git`))
-}
+})
 
-const realOf = (dirs) => new Set(dirs.filter(Boolean).map(real))
-
-/** The worktrees that are a session's: those it or its agents made or entered, it was started in, or its run works in. */
-function heldTrees(s) {
-  if (!s.repo) return []
-  const run = s.run?.state
-  const started = typeof s.record?.cwd === 'string' ? placeOf(s.record.cwd).checkout : null
-  const own = realOf([...Object.keys(s.kept.made), started, run?.worktree, ...openWaves(run).map((w) => w.worktree)])
-  return linkedTrees(s.repo).filter((tree) => own.has(real(tree)))
-}
+/** Whether a branch was made new by a command of this time, as its own log and that of its pushes have it. */
+const bornWith = (repo, branch, at) => once(`born ${repo} ${branch} ${at}`, () => [`heads/${branch}`, `remotes/origin/${branch}`].every((ref) => {
+  const first = (readText(`${gitDirs(repo).common}/logs/refs/${ref}`) ?? '').split('\n', 1)[0]
+  const time = />\s(\d+)\s/.exec(first)?.[1]
+  return !time || (time * 1000 >= at - MIN && !first.endsWith(`Created from origin/${branch}`))
+}))
 
 /**
- * Whether there is unmerged work that no open session holds and this one may have made: in a worktree its commands or
- * its agents' name or that it stands in, or uncommitted where it stands.
+ * The worktrees that are a session's, each { tree, all }: those it was started in, its run works in, or it or its
+ * agents entered or made. `all` is false for one made on a branch that was there before, which may be another's.
  */
-function unclaimed(s, peers, deadline) {
-  if (!s.repo) return false
-  const held = realOf(peers.filter((p) => p.repo === s.repo).flatMap((p) => {
-    if (p !== s) readAgents(p, deadline)
-    return heldTrees(p)
-  }))
-  const named = [...realOf([...Object.keys(s.kept.named), s.checkout])]
-  const may = linkedTrees(s.repo).filter((tree) => !held.has(real(tree)) && named.some((dir) => dir === real(tree) || dir.startsWith(`${real(tree)}/`)))
-  if (may.some((tree) => unlanded(s.repo, changedIn(tree, s.repo)).length)) return true
-  if (s.checkout !== s.repo) return false
-  const dirty = git(s.repo, ['status', '--porcelain', '-z', '--no-renames', '--untracked-files=all']).split('\0').filter(Boolean)
-  return unlanded(s.repo, dirty.map((l) => ({ rel: l.slice(3), tree: s.repo })).filter((f) => !f.rel.startsWith('.claude/worktrees/'))).length > 0
+function heldTrees(s, repo = s.repo) {
+  if (!repo) return []
+  const run = s.run?.state
+  const started = typeof s.record?.cwd === 'string' ? placed(s.record.cwd).checkout : null
+  const own = new Set([started, run?.worktree, ...openWaves(run).map((w) => w.worktree), ...Object.keys(s.kept.entered)].filter(Boolean).map(real))
+  const made = new Map(Object.entries(s.kept.made).map(([dir, how]) => [real(dir), how]))
+  return linkedTrees(repo).flatMap((tree) => {
+    const now = headOf(tree).branch
+    const how = made.get(real(tree))
+    // one older than the command is not of its making: it failed
+    const its = how && mtime(`${tree}/.git`) >= how.at - MIN
+    const fresh = (branch, at) => !!branch && at !== undefined && bornWith(repo, branch, at)
+    const all = own.has(real(tree)) || (its && fresh(how.branch, how.at)) || fresh(now, s.kept.created[now])
+    return all || its ? [{ tree, all }] : []
+  })
 }
 
 /** The files a session has changed and not landed, `left`, newest edits first; `only` asks of one file. */
@@ -511,9 +652,10 @@ function filesOf(s, only) {
   const { repo, run } = s
   const bases = new Map((run ? [run.state, ...(run.state.sweep?.waves ?? [])] : []).map((w) => [w.worktree, w.base]))
   const trees = heldTrees(s)
-  const all = editedFiles(s.kept.edits, repo, s.cwd, trees, only)
-  for (const tree of trees) all.push(...changedIn(tree, repo, only, bases.get(tree) ?? [...bases].find(([t]) => t && real(t) === real(tree))?.[1]))
-  const gone = branchFiles(s, new Set(trees.map(headOf)), only)
+  const whole = trees.filter((t) => t.all).map((t) => t.tree)
+  const all = editedFiles(s.kept.edits, repo, s.cwd, whole, only)
+  for (const { tree, all: its } of trees) all.push(...changedIn(tree, repo, only, bases.get(tree) ?? [...bases].find(([t]) => t && real(t) === real(tree))?.[1], its))
+  const gone = branchFiles(s, new Set(whole.map((tree) => headOf(tree).branch)), only)
   all.push(...gone)
   const left = [...new Set((repo ? unlanded(repo, all) : all).map((f) => f.rel))]
   return { left, from: trees.length || gone.length ? 'git' : 'edits' }
@@ -531,20 +673,128 @@ function remember(s) {
     if (!state || !s.ids.includes(state.driver) || state.repoRoot !== s.repo) continue
     for (const { branch, base } of [state, ...(state.sweep?.waves ?? [])]) if (branch && base) branches[branch] = base
   }
-  const made = Object.entries(s.kept.made).filter(([tree]) => !fs.existsSync(`${tree}/.git`)).map(([, branch]) => branch)
-  for (const branch of [...heldTrees(s).map(headOf), ...made]) if (branch && typeof branches[branch] !== 'string') branches[branch] = true
+  for (const [branch, at] of Object.entries(s.kept.created)) if (!branches[branch] && bornWith(s.repo, branch, at)) branches[branch] = true
+  for (const { tree, all } of heldTrees(s)) {
+    const { branch } = headOf(tree)
+    if (all && branch && typeof branches[branch] !== 'string') branches[branch] = true
+  }
   for (const dir of new Set(Object.keys(s.kept.edits).map((file) => path.dirname(file)))) {
-    const at = placeOf(dir)
-    const branch = at.repo === s.repo && at.checkout !== at.repo && headOf(at.checkout)
+    const at = placed(dir)
+    const { branch } = at.repo === s.repo && at.checkout !== at.repo ? headOf(at.checkout) : {}
     if (branch) branches[branch] ??= null
   }
 }
 
-/** The edits of a session's agents are in transcripts of their own. */
+/** The edits of a session's agents are in transcripts of their own, and so is what its tab did before a /clear. */
 function readAgents(s, deadline) {
-  if (s.transcript) for (const { file } of agentFiles(s.transcript)) readNew(s.kept, file, false, deadline)
+  for (const file of s.earlier ?? []) readNew(s.kept, file, false, deadline)
+  for (const own of [s.transcript, ...(s.earlier ?? [])]) if (own) for (const { file } of agentFiles(own)) readNew(s.kept, file, false, deadline)
   remember(s)
   save(s)
+}
+
+// ---- whether a session can be closed
+
+// a copy to try something on, in a temporary folder and with nowhere outside one to push to, is thrown away with it
+const TEMPORARY = /^(?:\/private)?\/tmp\/claude-\d+\//
+const passing = (dir) => [dir, real(dir)].some((d) => TEMPORARY.test(d) || d.toLowerCase().startsWith(`${real(os.tmpdir()).toLowerCase()}/`))
+const thrownAway = (repo) => passing(repo) && remotesOf(repo).every(passing)
+
+/** The repositories a session, its agents and the commands of both touched. */
+function reposOf(s) {
+  const waiting = Object.entries(s.kept.paths)
+  s.kept.paths = {}
+  for (const [place, at] of waiting) touch(s.kept, place, at)
+  save(s)
+  const all = [...Object.keys(s.kept.edits).map((file) => repoAt(path.dirname(file))), ...Object.keys(s.kept.repos), s.repo]
+  return [...new Map(all.filter((repo) => repo && isCheckout(repo) && (repo === s.repo || !thrownAway(repo))).map((repo) => [real(repo), repo])).values()]
+}
+
+/** When a file was last changed, moved and made; for one that is gone, when its folder changed. */
+function timesOf(file) {
+  const stat = fs.lstatSync(file, { throwIfNoEntry: false })
+  if (stat) return [stat.mtimeMs, stat.ctimeMs, stat.birthtimeMs]
+  let dir = path.dirname(file)
+  while (!fs.existsSync(dir)) dir = path.dirname(dir)
+  return [mtime(dir)]
+}
+
+/**
+ * All unmerged work of a repository since a time, whoever made it, each { times } and, unless a stash, { rel } with the
+ * { tree } it lies in or the { branch } it is on: uncommitted files of every worktree, and commits the main branch lacks.
+ */
+const workIn = (repo, since) => once(`work ${repo}`, () => {
+  const main = mainRefs(repo)
+  const committed = (ref, not, where) => {
+    const files = new Map()
+    let times = []
+    for (const part of git(repo, ['log', ref, '--not', ...not, '-c', '--no-renames', '--name-only', '-z', '--format=%x01%ct %at']).split('\0')) {
+      const text = part.replace(/^\n+/, '')
+      if (text.startsWith('\x01')) times = text.slice(1).split(' ').map((t) => t * 1000)
+      else if (text) files.set(text, [...(files.get(text) ?? []), ...times])
+    }
+    return [...files].map(([rel, at]) => ({ rel, ref, times: at, ...where }))
+  }
+  const work = []
+  const trees = [...new Map([repo, ...linkedTrees(repo)].map((tree) => [real(tree), tree])).values()]
+  const standing = new Set(trees.map(real))
+  for (const tree of trees) {
+    for (const rel of uncommitted(tree)) if (!rel.endsWith('/') || !standing.has(real(`${tree}/${rel.slice(0, -1)}`))) work.push({ rel, tree, times: timesOf(`${tree}/${rel}`) })
+    const { commit } = headOf(tree)
+    if (commit) work.push(...committed(commit, [...main, '--branches', '--remotes'], { tree }))
+  }
+  const refs = unmergedRefs(repo)
+  for (const [ref, { at }] of refs) {
+    const branch = /^refs\/(?:heads|remotes\/[^/]+)\/(.+)$/.exec(ref)?.[1]
+    // a branch may be gone here once pushed; what others pushed is no work of this computer
+    const here = ref.startsWith('refs/heads/') || (!refs.has(`refs/heads/${branch}`) && readText(`${gitDirs(repo).common}/logs/${ref}`)?.includes('update by push'))
+    if (branch && here && at >= since) work.push(...committed(ref, main, { branch }))
+  }
+  const recent = work.filter(({ times }) => times.some((t) => t >= since))
+  const left = recent.length > MOST_LANDED ? recent : unlanded(repo, recent)
+  // squashed onto a main branch that had moved on, no file is as it was, yet to merge it again changes nothing
+  const tip = mainTip(main)
+  const landed = new Set([...new Set(left.map((w) => w.branch && w.ref).filter(Boolean))].filter((ref) => {
+    if (!tip) return false
+    try { return git(repo, ['merge-tree', '--write-tree', tip, ref]).split('\n')[0] === git(repo, ['rev-parse', `${tip}^{tree}`]).trim() } catch { return false }
+  }))
+  const stashes = !refs.has('refs/stash') ? [] : git(repo, ['stash', 'list', '--format=%ct']).split('\n').filter(Boolean).map((t) => ({ times: [t * 1000] }))
+  return [...left.filter((w) => !landed.has(w.ref)), ...stashes]
+})
+
+/** Whether the trace of a session has this piece of a repository's work as its own. */
+function holds(s, repo, { rel, tree, branch, times }) {
+  if (!rel) return false
+  const trees = once(`held ${s.pid} ${repo}`, () => heldTrees(s, repo).map((t) => ({ ...t, at: real(t.tree), branch: headOf(t.tree).branch })))
+  const edits = Object.entries(s.kept.edits).filter(([file]) => file.endsWith(`/${rel}`))
+  if (branch) {
+    const base = s.repo === repo ? s.kept.branches?.[branch] : undefined
+    return !!base || trees.some((t) => t.all && t.branch === branch) || (base === null && edits.length > 0)
+  }
+  // a file changed again long after its edit was changed by something else
+  return trees.some((t) => t.at === real(tree)) || edits.some(([file, at]) => real(path.dirname(file)) === real(path.dirname(`${tree}/${rel}`)) && times[0] <= at + EDIT_LAG)
+}
+
+const startOf = (s) => Math.min(Number(s.record?.startedAt) || 0, s.kept.began ?? Infinity) - MIN
+
+/** Whether a repository the session touched holds unmerged work made while it was active that no other open session holds. */
+function mayHold(s, line, { peers, deadline, closeBy }) {
+  const was = gitBy
+  gitBy = Math.min(was, closeBy)
+  try {
+    for (const p of peers) once(`agents ${p.pid}`, () => { try { readAgents(p, deadline) } catch {} })
+    const since = Math.min(...peers.map(startOf))
+    // an agent may go on after the last turn
+    const last = Math.max(line.since, ...[s.transcript, ...s.earlier].flatMap(agentFiles).map(({ file }) => mtime(file))) + MIN
+    return reposOf(s).some((repo) => workIn(repo, since).some((work) => {
+      if (!work.times.some((t) => t >= startOf(s) && t <= last)) return false
+      // what it holds of its own repository is in its list of files; of another, it is only known here
+      if (holds(s, repo, work)) return repo !== s.repo
+      return !peers.some((p) => p !== s && holds(p, repo, work))
+    }))
+  } finally {
+    gitBy = was
+  }
 }
 
 // ---- the sessions
@@ -633,18 +883,18 @@ function session(pid, { ids, runDirs }, record) {
   const current = typeof record?.sessionId === 'string' && /^[\w-]+$/.test(record.sessionId) ? record.sessionId : null
   const id = current ?? ids[0]
   const name = typeof record?.name === 'string' ? record.name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
-  return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { v: 4, read: {}, edits: {}, made: {}, named: {} } }
+  return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { read: {}, edits: {}, made: {}, entered: {}, created: {}, repos: {}, paths: {}, prs: {}, crons: {} }, earlier: [] }
 }
 
 /** Fills in what the session's records, run and transcript say. */
 function look(s, deadline, full) {
   const saved = readJson(posFile(s.id))
   // a read cut short by the budget is done again by a caller that has all the time it needs
-  // one saved in an older form is read anew: it lacks what is looked for now
-  if (saved?.v === 4 && saved.rowAt === undefined && !(saved.partial && full)) s.kept = saved
+  if (saved && !(saved.partial && full)) s.kept = saved
   else if (saved?.branches) s.kept.branches = saved.branches
   s.saved = saved ? JSON.stringify(saved) : ''
   s.transcript = transcriptOf(s.current, s.ids)
+  s.earlier = s.ids.length > 1 ? s.ids.map((id) => transcriptOf(id, [])).filter((file) => file && file !== s.transcript) : []
   if (s.transcript) fs.accessSync(s.transcript, fs.constants.R_OK)
   if (s.transcript) readNew(s.kept, s.transcript, true, deadline)
   s.run = [...s.runDirs].map((dir) => open(dir)).find((r) => r && s.ids.includes(r.state.driver)) ?? null
@@ -667,7 +917,7 @@ function save(s) {
   s.saved = text
 }
 
-const real = (dir) => { try { return fs.realpathSync(dir) } catch { return dir } }
+const real = (dir) => once(`real ${dir}`, () => { try { return fs.realpathSync(dir) } catch { return dir } })
 
 /** Of the files a session named, those neither it nor its agents have edited since. */
 function stillPlanned(s, files, since, deadline) {
@@ -693,14 +943,15 @@ function readable(s) {
 }
 
 /** true when closing the session loses nothing, false when it holds something, null where that cannot be told. */
-function closable(s, line, { now, peers, deadline }) {
+function closable(s, line, untold, context) {
   if (!line.files || line.agents === null || line.shells === null || !readable(s)) return null
-  const free = line.state === 'idle' && now - line.since >= LATELY_MS && !line.agents && !line.shells && !line.asks
-    && !line.asked && !line.wakes && !line.own?.forPerson && !line.own?.waits && !line.files.list.length && !s.run
-  return free && unclaimed(s, peers, deadline) ? null : free
+  const free = line.state === 'idle' && context.now - line.since >= LATELY_MS && !line.agents && !line.shells && !line.asks
+    && !line.asked && !line.wakes && !line.own?.forPerson && !line.own?.waits && !line.files.list.length && !line.pr && !s.run
+  return free && (untold || mayHold(s, line, context)) ? null : free
 }
 
-function lineOf(s, { now, want, deadline, peers, shells }) {
+function lineOf(s, context) {
+  const { now, want, deadline, shells } = context
   const line = {
     id: s.id, name: s.name, repo: s.repo ?? null, checkout: s.checkout ?? null, project: s.repo || s.cwd ? projectName(s.repo ?? s.cwd) : null,
     state: 'idle', since: null, at: 0, words: s.kept.words ?? null, asks: null, own: null, files: null, agents: null, shells: null, run: null, landing: false,
@@ -711,6 +962,7 @@ function lineOf(s, { now, want, deadline, peers, shells }) {
   if (recap && !(s.kept.wordsAt > recap.at)) line.recap = recap
   const record = s.record ?? {}
   const startedAt = Number(record.startedAt) || 0
+  const everything = ['files', 'agents', 'shells'].every((part) => want.includes(part))
   const part = (fill) => { try { fill() } catch {} } // what cannot be read is left unsaid
 
   part(() => {
@@ -729,7 +981,11 @@ function lineOf(s, { now, want, deadline, peers, shells }) {
     // the uncut list, for comparing; not part of what is shown or handed on
     Object.defineProperty(line, 'changed', { value: left })
   })
-  part(() => { if (line.files?.list.length) line.pr = unmergedPr(s.repo, s.kept.pr) })
+  let untold = true
+  part(() => {
+    if (!line.files || !(line.files.list.length || everything)) return
+    ({ pr: line.pr, untold } = unmergedPr(s, everything ? reposOf(s) : [s.repo].filter(Boolean)))
+  })
   part(() => {
     const [id, own] = s.ids.map((id) => [id, readJson(ownFile(id))]).filter(([, o]) => o).sort((a, b) => b[1].at - a[1].at)[0] ?? []
     if (!own) return
@@ -771,19 +1027,19 @@ function lineOf(s, { now, want, deadline, peers, shells }) {
   // part of a transcript cannot say that nothing was asked or set
   const whole = !!s.transcript && !s.unread && !s.kept.partial
   line.asked = s.kept.asked || (whole ? false : null)
-  const { wake } = s.kept
-  // a wakeup ends with the process that set it
-  line.wakes = (!!wake && wake.due > now && wake.at >= startedAt) || (whole ? false : null)
-  part(() => { line.close = closable(s, line, { now, peers, deadline }) })
+  const { wake, crons } = s.kept
+  // a wakeup, and a schedule, ends with the process that set it
+  line.wakes = (!!wake && wake.due > now && wake.at >= startedAt) || Object.values(crons).some((c) => c.at >= startedAt) || (whole ? false : null)
+  part(() => { line.close = closable(s, line, untold, context) })
   // a quick look leaves close unknown only because it did not look
-  line.unsure = line.close === null && ['files', 'agents', 'shells'].every((part) => want.includes(part))
-  return Object.defineProperty(line, SOURCE, { value: { s, now, want, deadline, peers, shells } })
+  line.unsure = line.close === null && everything
+  return Object.defineProperty(line, SOURCE, { value: { ...context, s } })
 }
 
 /** Saved positions of sessions that have ended are of no more use, nor, after a day, is what they wrote of themselves. */
 function forget(sessions, listed, now) {
   const alive = new Set([...[...sessions.values()].flatMap(({ ids }) => ids), ...listed.map((s) => s.id)].map(idName))
-  for (const [folder, age] of [['pos', 0], ['own', DAY]]) {
+  for (const [folder, age] of [['pos', 0], [KEPT, 0], ['own', DAY]]) {
     let names = []
     try { names = fs.readdirSync(`${home()}/lines/${folder}`) } catch {}
     for (const name of names) {
@@ -802,6 +1058,7 @@ function forget(sessions, listed, now) {
  */
 export function openLines({ now = Date.now(), repo, want = [], budget, until } = {}) {
   const deadline = budget === undefined ? Infinity : Date.now() + budget
+  known.clear()
   const sessions = live(until)
   const records = claudeRecords()
   const listed = []
@@ -818,7 +1075,8 @@ export function openLines({ now = Date.now(), repo, want = [], budget, until } =
   let shells = null
   if (want.includes('shells')) try { shells = shellCounts(listed, records, sessions) } catch {}
   const wanted = repo && (placeOf(repo).repo ?? repo)
-  return within(until, () => listed.filter((s) => !wanted || s.repo === wanted).map((s) => lineOf(s, { now, want, deadline, peers: listed, shells })))
+  const closeBy = Date.now() + CLOSE_MS
+  return within(until, () => listed.filter((s) => !wanted || s.repo === wanted).map((s) => lineOf(s, { now, want, deadline, peers: listed, shells, closeBy })))
 }
 
 /** These lines of openLines with their files worked out too; `files` stays null where there was no time for it. */
