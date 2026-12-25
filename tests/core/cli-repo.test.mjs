@@ -299,6 +299,8 @@ async function threeWavesOneUnmergeable() {
   // only two waves are built or reviewed at once, so each goes on as the next one starts
   const ok = (r) => { assert.equal(r.code, 0, r.out); return r }
   ok(await t.cli('stage', 'Review', '--wave', '1'))
+  ok(await t.cli('req', 'add', 'F1', 'a fix', '--wave', '1'))
+  ok(await t.cli('req', 'F1', 'pass', '--wave', '1'))
   ok(await t.start())
   ok(await t.cli('stage', 'Review', '--wave', '2'))
   ok(await t.cli('stage', 'Ship', '--wave', '1'))

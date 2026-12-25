@@ -4,6 +4,13 @@ import fs from 'node:fs'
 import { tmp, git, cli } from './helpers.mjs'
 import { hunting, shipping, commit, overlapping, bothShipping, shippedWaves, twoOpen, three, holdingWithClosure } from './sweep-kit.mjs'
 
+/** A fix on record for the running wave, or wave n, passed by its review, so that the wave's work may land. */
+async function passedFix(t, n) {
+  const at = n ? ['--wave', String(n)] : []
+  await t.cli('req', 'add', `F9${n ?? 0}`, 'a fix', ...at)
+  await t.cli('req', `F9${n ?? 0}`, 'pass', ...at)
+}
+
 test('with two waves open a wave command needs --wave, except inside a wave\'s worktree, where that wave is meant', async () => {
   const t = await twoOpen()
   const r = await t.cli('task', 'add', 'T1', 'one')
@@ -90,6 +97,7 @@ test('a shipped wave held for its merge is not the default wave: run-level comma
   await t.start()
   await t.cli('stage', 'Ship')
   commit(t.wt, 'b.txt', 'fix\n')
+  await passedFix(t)
   assert.equal((await t.ship('--pr', '5')).code, 0)
   assert.equal((await t.cli('stage', 'Hunt')).code, 0, 'wave 1 holds for its merge')
   const wave = (n) => t.state().sweep.waves[n - 1]
@@ -131,6 +139,7 @@ test('a sweep whose worktree from before waves had their own sits on its branch 
   await t.start()
   await t.cli('stage', 'Ship')
   const tip = commit(t.wt, 'b.txt', 'fix\n')
+  await passedFix(t)
   const r = await t.ship()
   assert.equal(r.code, 0, r.out)
   assert.deepEqual([git(t.repo, 'rev-parse', 'lcw/tidy'), git(old, 'rev-parse', 'HEAD'), git(old, 'symbolic-ref', 'HEAD')], [tip, tip, 'refs/heads/lcw/tidy'])
@@ -152,6 +161,7 @@ test('a wave with no commits of its own still ships empty after taking in the wa
   const t = await overlapping()
   const fix = commit(t.wt1, 'c.txt', 'review fix\n')
   assert.equal((await t.at(2, 'wave', 'take')).code, 0)
+  await passedFix(t, 1)
   await t.at(1, 'stage', 'Ship')
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
@@ -183,6 +193,7 @@ test('ask and ledger with no --wave, run from the main checkout while one wave i
 test('a wave sent back from Ship goes back while two other waves are being built or reviewed', async () => {
   const t = await three()
   await t.start()
+  await passedFix(t, 1)
   await t.ok('stage', 'Ship', '--wave', '1')
   await t.ok('stage', 'Review', '--wave', '2')
   await t.start()
@@ -201,6 +212,7 @@ test('wave files lists each open wave\'s own changes, not a file it only took in
   commit(t.wt2, 'e.txt', 'wave 2 fix\n')
   commit(t.wt1, 'c.txt', 'review fix\n')
   await t.at(2, 'wave', 'take')
+  await passedFix(t, 1)
   await t.at(1, 'stage', 'Ship')
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
@@ -213,6 +225,7 @@ test('wave files lists each open wave\'s own changes, not a file it only took in
 test('a wave takes in a fix an earlier wave got after the wave it was cut from, and is told of it when reviewed without', async () => {
   const t = await three()
   await t.start()
+  await passedFix(t, 1)
   await t.ok('stage', 'Ship', '--wave', '1')
   await t.ok('stage', 'Review', '--wave', '2')
   await t.ok('stage', 'Ship', '--wave', '2')
@@ -230,9 +243,11 @@ test('a wave takes in a fix an earlier wave got after the wave it was cut from, 
 test('a wave takes in only the wave before it, saying what it still lacks of an earlier one, so its review range and files are its own', async () => {
   const t = await three()
   await t.start()
+  await passedFix(t, 1)
   await t.ok('stage', 'Ship', '--wave', '1')
   commit(t.wt, 'e.txt', 'wave 2 fix\n')
   await t.ok('stage', 'Review', '--wave', '2')
+  await passedFix(t, 2)
   await t.ok('stage', 'Ship', '--wave', '2')
   await t.start()
   const had = commit(t.wt, 'g.txt', 'wave 3 fix\n')
@@ -267,10 +282,12 @@ test('final checks start while a task of the wave is running, and a commit that 
   commit(t.wt, 'a.txt', 'fix\n')
   await t.cli('task', 'add', 'FC', 'final checks')
   await t.cli('task', 'FC', 'running')
+  await passedFix(t)
   const started = await t.cli('wave', 'step', 'final checks')
   assert.equal(started.code, 0, started.out)
   assert.match(started.out, /^went ahead: Wave 1's task FC is still marked running; what its agent commits later is not in what is checked/m)
   const late = commit(t.wt, 'late.txt', 'late\n')
+  await t.cli('task', 'FC', 'done')
   const r = await t.cli('wave', 'step', 'merging')
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /late\.txt changed since/)
@@ -289,6 +306,7 @@ test('final checks recorded while the wave is reviewed still count once it enter
     assert.match(early.out, /went ahead: The step final checks is in Review or Ship; wave 1 is in Build\./)
     assert.equal(t.state().sweep.waves[0].stage, 'Build')
     await t.cli('stage', 'Review')
+    await passedFix(t)
     assert.equal(t.state().sweep.waves[0].checked, tip, 'a move onward keeps them')
     const started = await t.cli('wave', 'step', 'final checks')
     assert.equal(started.code, 0, started.out)
@@ -313,6 +331,7 @@ test('final checks recorded before the closures step still count: through stage 
     await t.start()
     const tip = commit(t.wt, 'a.txt', 'fix\n')
     await t.cli('stage', 'Review')
+    await passedFix(t)
     assert.equal((await t.cli('wave', 'step', 'final checks')).code, 0)
     assert.equal((await t.cli('wave', 'step', 'closures')).code, 0)
     const wave = () => t.state().sweep.waves[0]
@@ -336,16 +355,16 @@ test('merging from Review enters Ship by Ship\'s own rules, and with no final ch
   await t.start()
   commit(t.wt, 'a.txt', 'fix\n')
   await t.cli('req', 'add', 'F1', 'a fix')
-  await t.cli('stage', 'Build')
+  await t.cli('stage', 'Review')
   const open = await t.cli('wave', 'step', 'merging')
   assert.equal(open.code, 1)
-  assert.match(open.out, /F1/, 'a fix with no verdict holds it, from any stage')
-  assert.equal(t.state().sweep.waves[0].stage, 'Build')
+  assert.match(open.out, /F1/, 'a fix with no verdict holds it')
+  assert.equal(t.state().sweep.waves[0].stage, 'Review')
   await t.cli('req', 'F1', 'pass')
   const r = await t.cli('wave', 'step', 'merging')
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /went ahead: no final checks are on record for wave 1\./)
-  assert.match(r.out, /went ahead: Wave 1 has had no review round/)
+  assert.doesNotMatch(r.out, /no review round/)
   const wave = () => t.state().sweep.waves[0]
   assert.deepEqual([wave().stage, wave().checked, wave().unchecked], ['Ship', null, 'none'])
   // sent back to Build, nothing of it is landing any more
@@ -355,6 +374,7 @@ test('merging from Review enters Ship by Ship\'s own rules, and with no final ch
 
 test('a wave with nothing of its own beyond what it took in goes to merging at any time, and claims checks only where those under it passed', async () => {
   const t = await overlapping()
+  await passedFix(t, 1)
   await t.at(1, 'stage', 'Ship')
   await t.at(2, 'stage', 'Review')
   await t.at(2, 'stage', 'Ship')
@@ -408,8 +428,10 @@ test('a wave that holds only an earlier open wave\'s work is closed from plannin
 
 test('a wave with work of its own that merges with no checks on record claims none from the wave under it', async () => {
   const t = await overlapping()
+  await passedFix(t, 1)
   await t.at(1, 'stage', 'Ship')
   await t.at(2, 'stage', 'Review')
+  await passedFix(t, 2)
   await t.at(2, 'stage', 'Ship')
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
@@ -448,6 +470,7 @@ test('final checks that ran before the wave had a commit of its own count as non
   commit(t.wt, 'a.txt', 'fix\n')
   await t.cli('stage', 'Build')
   await t.cli('stage', 'Review')
+  await passedFix(t)
   const r = await t.cli('wave', 'step', 'merging')
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /no final checks are on record/)
@@ -456,6 +479,8 @@ test('final checks that ran before the wave had a commit of its own count as non
 
 test('final checks started and not passed are said as such, and a later empty wave does not take their commit', async () => {
   const t = await overlapping()
+  await passedFix(t, 1)
+  await t.at(1, 'stage', 'Ship')
   await t.at(1, 'wave', 'step', 'final checks')
   const r = await t.at(1, 'wave', 'shipped')
   assert.equal(r.code, 0, r.out)
@@ -480,11 +505,13 @@ test('a review round raised outside Review puts the wave in Review, so a wave ne
 
 test('a wave that took the checks under it while empty has none once it gains a commit of its own', async () => {
   const t = await overlapping()
+  await passedFix(t, 1)
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
   await t.at(2, 'wave', 'step', 'merging')
   assert.equal(t.w(2).checked, t.w(1).checked)
   commit(t.wt2, 'c.txt', 'wave 2 fix\n')
+  await passedFix(t, 2)
   const r = await t.at(2, 'wave', 'step', 'merging')
   assert.match(r.out, /no final checks are on record for wave 2/)
   assert.deepEqual([t.w(2).checked, t.w(2).unchecked], [null, 'none'])

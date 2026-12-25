@@ -4,6 +4,13 @@ import fs from 'node:fs'
 import { tmp, makeRepo, git, cli } from './helpers.mjs'
 import { sweep, hunting, shipping, commit, overlapping, bothShipping, twoOpen, three } from './sweep-kit.mjs'
 
+/** A fix on record for the running wave, or wave n, passed by its review, so that the wave's work may land. */
+async function passedFix(t, n) {
+  const at = n ? ['--wave', String(n)] : []
+  await t.cli('req', 'add', `F9${n ?? 0}`, 'a fix', ...at)
+  await t.cli('req', `F9${n ?? 0}`, 'pass', ...at)
+}
+
 test('a take-in goes ahead with a task of the wave still marked running, and says so only when it merges', async () => {
   const t = await overlapping()
   await t.at(2, 'task', 'add', 'T1', 'fix it')
@@ -23,8 +30,10 @@ async function mergedPastTheWaveBefore() {
   await t.start()
   const wt2 = t.wt
   commit(wt2, 'e.txt', 'wave 2 fix\n')
+  await passedFix(t, 1)
   await t.ok('stage', 'Ship', '--wave', '1')
   await t.ok('stage', 'Review', '--wave', '2')
+  await passedFix(t, 2)
   await t.ok('stage', 'Ship', '--wave', '2')
   await t.start()
   const wt3 = t.wt
@@ -76,6 +85,7 @@ test('a take-in beside a wave sent back to Plan says its later work comes once i
 test('wave files leaves out the newest open wave once it is at merging, as the next wave is cut from it', async () => {
   const t = await shipping(1)
   commit(t.wt, 'b.txt', 'fix\n')
+  await passedFix(t)
   await t.cli('wave', 'step', 'final checks')
   assert.match((await t.cli('wave', 'files')).out, /^ {2}b\.txt \(wave 1\)$/m)
   await t.cli('wave', 'step', 'merging')
@@ -86,6 +96,7 @@ test('wave files and wave start leave out an older wave at merging that the late
   const t = await overlapping()
   commit(t.wt2, 'e.txt', 'wave 2 fix\n')
   await t.at(2, 'stage', 'Review')
+  await passedFix(t, 1)
   await t.at(1, 'stage', 'Ship')
   await t.at(1, 'wave', 'step', 'final checks')
   assert.match((await t.cli('wave', 'files')).out, /^ {2}b\.txt \(wave 1\)$/m)
@@ -103,6 +114,7 @@ test('wave files lists a wave at merging whose review fix the next wave, cut bes
   await t.at(1, 'stage', 'Build')
   commit(t.wt1, 'F.txt', 'review fix\n')
   await t.at(1, 'stage', 'Review')
+  await passedFix(t, 1)
   await t.at(1, 'stage', 'Ship')
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
@@ -116,6 +128,7 @@ test('merged as it goes, wave files and wave start list everything a wave shippe
   const t = await overlapping('merged')
   await t.at(2, 'stage', 'Review')
   commit(t.wt1, 'd.txt', 'closure\n')
+  await passedFix(t, 1)
   await t.at(1, 'stage', 'Ship')
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
@@ -165,6 +178,7 @@ test('a wave enters Ship from any stage only with every fix given its verdict, i
   const w2 = await t.at(2, 'stage', 'Ship')
   assert.equal(w2.code, 0, 'every fix parked or dropped')
   assert.match(w2.out, /not taken in the latest of wave 1,/, 'wave 2 lacks wave 1\'s review fix')
+  await t.at(1, 'stage', 'Review')
   await t.at(1, 'req', 'F2', 'pass')
   assert.equal((await t.at(1, 'stage', 'Ship')).code, 0)
 })
@@ -184,6 +198,7 @@ test('a shipped wave\'s worktree goes with the files it ignores, and stays while
     const t = await bothShipping()
     commit(t.wt1, '.gitignore', 'cache/\n')
     commit(t.wt2, 'w2.txt', 'two\n')
+    await passedFix(t, 2)
     fs.mkdirSync(`${t.wt1}/cache`)
     fs.writeFileSync(`${t.wt1}/cache/built`, 'made again by a build\n')
     await t.at(1, 'wave', 'step', 'final checks')
@@ -279,6 +294,8 @@ test('a shipped wave held for its merge has left its old reason behind and can b
   await t.cli('wave', 'add', '1')
   await t.start()
   commit(t.wt, 'b.txt', 'one\n')
+  await t.cli('stage', 'Review')
+  await passedFix(t)
   await t.cli('stage', 'Ship')
   await t.cli('wave', 'step', 'final checks')
   await t.cli('wave', 'step', 'merging')

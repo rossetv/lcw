@@ -48,11 +48,11 @@ test('the state the cli writes for two open waves is drawn as a lane for each, w
   fs.writeFileSync(`${wt1}/b.txt`, 'one\n')
   git(wt1, 'add', 'b.txt')
   git(wt1, 'commit', '-q', '-m', 'change b')
+  await t.at(1, 'stage', 'Review')
   for (const [id, status] of [['R1', 'pass'], ['R2', 'pass'], ['R3', 'pass'], ['R4', 'failing'], ['R5', 'todo']]) {
     await t.at(1, 'req', 'add', id, `fix ${id}`)
     if (status !== 'todo') await t.at(1, 'req', id, status)
   }
-  await t.at(1, 'stage', 'Review')
   await t.at(1, 'wave', 'round')
 
   // wave 2 builds on it: two tasks done, one running, one to do; wave 3 waits in the queue
@@ -73,12 +73,13 @@ test('the state the cli writes for two open waves is drawn as a lane for each, w
 
   // wave 1 in Ship at its final checks, wave 2 (having taken wave 1 in) in Review
   await t.at(2, 'task', 'T3', 'done')
+  await t.at(2, 'task', 'T4', 'done')
   await t.at(2, 'wave', 'take')
+  await t.at(2, 'stage', 'Review')
   for (const [id, status] of [['R1', 'pass'], ['R2', 'todo']]) {
     await t.at(2, 'req', 'add', id, `fix ${id}`)
     if (status !== 'todo') await t.at(2, 'req', id, status)
   }
-  await t.at(2, 'stage', 'Review')
   for (const id of ['R4', 'R5']) await t.at(1, 'req', id, 'pass')
   await t.at(1, 'stage', 'Ship')
   await t.at(1, 'wave', 'step', 'final checks')
