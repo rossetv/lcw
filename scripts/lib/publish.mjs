@@ -1,0 +1,180 @@
+// Which parts of a shell command would publish work that a held run may not publish yet, and the words of the refusal.
+import fs from 'node:fs'
+import path from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { readCommands, actsIn } from './shell-words.mjs'
+import { anyForced, factsOf, holdsUnpassed, nextStep } from './stages.mjs'
+import { howTo } from './bypass.mjs'
+
+/** git's answer, or null where git ran and said no. Not found or too slow throws: that is a failure of the check. */
+function ask(dir, ...args) {
+  if (!fs.existsSync(dir)) return null
+  try {
+    return execFileSync('git', args, { cwd: dir, encoding: 'utf8', timeout: 10000, stdio: ['ignore', 'pipe', 'pipe'] }).trim()
+  } catch (e) {
+    if (typeof e.status === 'number') return null
+    throw e
+  }
+}
+
+const commonDir = (dir) => {
+  const found = ask(dir, 'rev-parse', '--git-common-dir')
+  return found === null ? null : fs.realpathSync(path.resolve(fs.realpathSync(dir), found))
+}
+const sameRepo = (dir, state) => {
+  const here = commonDir(dir)
+  return here !== null && here === commonDir(state.repoRoot)
+}
+const github = (dir) => {
+  const m = /github\.com[:/]([^/]+)\/(.+?)(?:\.git)?\/?$/.exec(ask(dir, 'remote', 'get-url', 'origin') ?? '')
+  return m ? `${m[1]}/${m[2]}`.toLowerCase() : null
+}
+const namesOrigin = (repo, state) => repo.replace(/^(https?:\/\/)?github\.com\//i, '').toLowerCase() === github(state.repoRoot)
+
+const currentBranch = (dir) => ask(dir, 'symbolic-ref', '-q', '--short', 'HEAD')
+
+const rooted = (dir) => /^([A-Za-z]:|\/|~|\$)/.test(dir)
+/** Each act of the line, its folder resolved; null where the text does not tell which it is. */
+function acts(command, cwd) {
+  let lost = false
+  return readCommands(command).commands.flatMap((one) => {
+    const [name, ...args] = one.words
+    if (name === 'cd') {
+      const to = args.find((word) => word === '-' || !word.startsWith('-'))
+      lost ||= !to || to === '-' || /[$`]/.test(to)
+    }
+    return actsIn([one]).map((act) => ({ ...act, folder: folder(act.dir, cwd, lost) }))
+  })
+}
+
+function folder(dir, cwd, lost) {
+  if (lost && !(dir && rooted(dir))) return null
+  if (dir === null) return cwd
+  if (/[$`]/.test(dir) || /^~[^/]/.test(dir)) return null
+  return path.resolve(cwd, dir.replace(/^~/, process.env.HOME))
+}
+
+/** The branches a push names, from and to, or null where they cannot be told. */
+function pushed(act) {
+  const { folder: dir, refs, tags, all } = act
+  if (refs.some((ref) => /[$`]/.test(`${ref.from} ${ref.to}`))) return null
+  if (refs.length) {
+    const named = refs.flatMap((ref) => [ref.from, ref.to]).filter((name) => name !== null)
+    if (!named.includes('HEAD')) return named
+    const branch = dir && currentBranch(dir)
+    return branch ? named.map((name) => (name === 'HEAD' ? branch : name)) : null
+  }
+  if (all || tags) return []
+  const branch = dir && currentBranch(dir)
+  if (!branch) return null
+  const config = (key) => ask(dir, 'config', '--get', key)
+  const remote = act.remote ?? config(`branch.${branch}.pushRemote`) ?? config('remote.pushDefault') ?? config(`branch.${branch}.remote`) ?? 'origin'
+  if (config(`remote.${remote}.push`) !== null || config(`remote.${remote}.mirror`) === 'true') return null
+  const how = config('push.default') ?? 'simple'
+  if (how === 'matching' || how === 'nothing') return null
+  if (how !== 'upstream' && how !== 'tracking') return [branch]
+  const merge = config(`branch.${branch}.merge`)
+  return merge ? [branch, merge.replace(/^refs\/heads\//, '')] : null
+}
+
+/** Whether a push may reach the repository's default branch, for the person's own words; yes where that cannot be told. */
+function reachesDefault(act) {
+  try {
+    const names = pushed(act)
+    if (names === null || act.all) return true
+    const head = act.folder && ask(act.folder, 'symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD')
+    const defaults = ['main', 'master', head?.replace(/^origin\//, '')]
+    return names.some((name) => defaults.includes(name))
+  } catch {
+    return true
+  }
+}
+
+const waves = (state) => state.sweep?.waves ?? []
+const waveFree = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && !anyForced(wave)
+const branchFree = (state, name) => waves(state).some((w) => w.branch === name && waveFree(w))
+  || (name === state.branch && !holdsUnpassed(state))
+
+/** Why a sweep may not do this act now, or null where it may. `cannot` names what the command has to spell out. */
+function sweepRefuses(act, state) {
+  const no = (names = [], cannot) => ({ cannot, wave: waves(state).find((w) => names.includes(w.branch)) })
+  if (act.act === 'release') return no()
+  if (act.act === 'push') {
+    if (!act.folder) return no([], 'path')
+    if (!sameRepo(act.folder, state)) return no()
+    const names = pushed(act)
+    if (names === null) return no([], 'branch')
+    const free = !act.all && !act.tags && names.length && names.every((name) => branchFree(state, name))
+    return free ? null : no(names)
+  }
+  if (act.repo) {
+    if (!namesOrigin(act.repo, state)) return no()
+  } else if (!act.folder) return no([], 'path')
+  else if (!sameRepo(act.folder, state)) return no()
+  if (act.act === 'pr') {
+    let head = act.head
+    if (!head) {
+      if (!act.folder) return no([], 'path')
+      head = currentBranch(act.folder)
+    }
+    if (!head || /[$`]/.test(head)) return no([], 'branch')
+    const [owner, branch] = head.includes(':') ? head.split(':') : [null, head]
+    if (owner && owner.toLowerCase() !== github(state.repoRoot)?.split('/')[0]) return no()
+    return branchFree(state, branch) ? null : no([branch])
+  }
+  let ref = act.ref
+  if (!ref) {
+    if (!act.folder) return no([], 'path')
+    ref = currentBranch(act.folder)
+  }
+  const url = /^https?:\/\/github\.com\/([^/]+\/[^/]+)\/pull\/(\d+)/i.exec(ref ?? '')
+  if (url && !namesOrigin(url[1], state)) return no()
+  const number = url?.[2] ?? /^#?(\d+)$/.exec(ref ?? '')?.[1]
+  const wave = waves(state).find((w) => w.pr && (number ? Number(w.pr) === Number(number) : w.branch === ref))
+  return wave?.status === 'shipped' && !anyForced(wave) ? null : { wave }
+}
+
+/** The acts of the command this held run may not do now. */
+export function judge({ command, cwd, state }) {
+  return acts(command, cwd).flatMap((act) => {
+    const why = state.shape === 'sweep' ? sweepRefuses(act, state) : {}
+    if (!why) return []
+    const capitals = act.act === 'merge' || act.act === 'release' || (act.act === 'push' && reachesDefault(act))
+    return [{ act: act.act, capitals, ...why }]
+  })
+}
+
+const CAPITALS = 'YOU ARE NOT ALLOWED TO MERGE WORK TO MAIN OR DEPLOY BEFORE A REVIEW PHASE.'
+
+/** What of the run, or of its waves, went past a refusal and still counts. */
+function forced(state) {
+  const all = state.shape === 'sweep' ? waves(state).filter(anyForced).map((w) => [`wave ${w.n}: `, w]) : [['', state]]
+  return all.flatMap(([which, of]) => [
+    ...(of.forced?.length ? [`${which}${of.forced.join(' and ')} was entered by a bypass`] : []),
+    ...(of.requirements ?? []).filter((r) => r.forced?.length).map((r) => `${which}${r.id}'s ${r.forced.join(' and ')} went past a refusal`),
+    ...(of.forcedDrops ?? []).map((d) => `${which}${d.id} was dropped past a refusal`),
+  ])
+}
+
+const SPELL = { path: 'The command does not tell which folder it acts in: write the path out.', branch: 'The command does not tell which branch it acts on: write the branch out.' }
+
+/** The words of a refusal of the acts `judge` gave. */
+export function refusal(state, refused, { agent = false } = {}) {
+  const [first] = refused
+  const sweep = state.shape === 'sweep'
+  const past = forced(state)
+  return [
+    `LCW: refused. ${factsOf(state)}`,
+    ...(past.length ? [`Still held, since ${past.join('; ')}.`] : []),
+    ...(refused.some((r) => r.capitals) ? [CAPITALS] : []),
+    ...(refused.some((r) => r.act === 'push' || r.act === 'pr')
+      ? [`Nothing of a run is pushed, or opened as a pull request, before its Review has passed and it is ${sweep ? 'at its merging step' : 'in Ship'}.`]
+      : []),
+    ...[...new Set(refused.map((r) => r.cannot).filter(Boolean))].map((what) => SPELL[what]),
+    `Next: ${nextStep(state, first.wave)}.`,
+    'Another route (a script, ssh, an API) is the same breach. The person\'s leave to merge, urgency, a small or ready piece, or a piece with its own reviewers is no reason: tell the person.',
+    ...(agent
+      ? ['An agent cannot bypass this: report it to your orchestrator.']
+      : [...howTo('hook'), 'It goes into the ledger, where the person and the Whip read it.']),
+  ].join('\n')
+}
