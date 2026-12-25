@@ -129,7 +129,7 @@ const CAPTURES = {
     [{ t: '│', c: 'Fable' }, { t: '  ● ', c: 'ok' }, { t: 'Bakery: Ines            ', c: 'text' }, { t: '  ' }, { t: 'Build           ', c: 'mid' }, { t: '  ' }, { t: '3 agents at work', c: 'dim' }, { t: '                 ' }, { t: '│', c: 'Fable' }],
     [{ t: '│', c: 'Fable' }, { t: '  ● ', c: 'caution' }, { t: 'Courier: Maeve          ', c: 'text' }, { t: '  ' }, { t: 'Review          ', c: 'mid' }, { t: '  ' }, { t: 'review round 4', c: 'text' }, { t: '                   ' }, { t: '│', c: 'Fable' }],
     [{ t: '│', c: 'Fable' }, { t: '  ● ', c: 'ok' }, { t: 'Bakery: Otto            ', c: 'text' }, { t: '  ' }, { t: 'no run          ', c: 'mid' }, { t: '  ' }, { t: 'nothing running', c: 'dim' }, { t: '                  ' }, { t: '│', c: 'Fable' }],
-    [{ t: '│', c: 'Fable' }, { t: '  looked 2m ago · today 3 nudges, 2 worked · woke 4 times, 3 for something', c: 'dim' }, { t: '       ' }, { t: '│', c: 'Fable' }],
+    [{ t: '│', c: 'Fable' }, { t: '  looked 2m ago · today 4 nudges, 2 worked · woke 14 times, 3 for something', c: 'dim' }, { t: '      ' }, { t: '│', c: 'Fable' }],
     [{ t: '╰─────────────────────────────────────────────────────────────────────────────────╯', c: 'Fable' }],
   ],
 }

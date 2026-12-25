@@ -164,7 +164,7 @@
 <text x="517" y="826.4" textLength="120" class="f-term t-dim">nothing running</text>
 <path d="M785 813L785 831" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M129 831L129 849" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="149" y="844.4" textLength="576" class="f-term t-dim">looked 2m ago · today 3 nudges, 2 worked · woke 4 times, 3 for something</text>
+<text x="149" y="844.4" textLength="584" class="f-term t-dim">looked 2m ago · today 4 nudges, 2 worked · woke 14 times, 3 for something</text>
 <path d="M785 831L785 849" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M133 858Q129 858 129 854L129 849M133 858L781 858M781 858Q785 858 785 854L785 849" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="108" y="907.5" width="211.3" height="80" rx="10" class="shade"/>

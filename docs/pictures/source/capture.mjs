@@ -123,9 +123,11 @@ const watched = {
     { id: 'otto', name: 'Bakery: Otto', stage: 'no run', tone: 'ok', says: 'nothing running' },
   ],
 }
+// The night its picture draws, as it stands at 07:30: one session told at 23:25, one at 02:40 and two at 04:10, whose
+// result the picture does not show. It woke for each of the three, and every 45 minutes since 23:10.
 const whip = {
-  nudges: [{ at: ago(130), outcome: 'worked' }, { at: ago(50), outcome: 'worked' }, { at: ago(12) }],
-  wakes: [{ at: ago(130), useful: true }, { at: ago(50), useful: true }, { at: ago(30) }, { at: ago(12), useful: true }],
+  nudges: [{ at: ago(485), outcome: 'worked' }, { at: ago(290), outcome: 'worked' }, { at: ago(200) }, { at: ago(200) }],
+  wakes: [...[485, 290, 200].map((minutes) => ({ at: ago(minutes), useful: true })), ...Array.from({ length: 11 }, (_, i) => ({ at: ago(455 - i * 45) }))],
 }
 
 const captures = {
