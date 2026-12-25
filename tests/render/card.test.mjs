@@ -885,6 +885,24 @@ test('a wave with every task done and still in Build says its review is next', (
   assert.match(laneOf(laneRows(withWave1(left)), 1), / 3 of  4 tasks done +34m$/);
 });
 
+test('a lane with one task, fix or area says it in the singular, and its words still stand in the column of the lane beside it', () => {
+  const task = (status) => ({ id: 'T1', title: 'a', status });
+  const rows = laneRows(withWave1({ stage: 'Build', round: 0, tasks: [task('running')] }));
+  assert.match(laneOf(rows, 1), / 0 of  1 task done {2}· 1 running +34m$/);
+  assert.equal(laneOf(rows, 1).indexOf('·'), laneOf(rows, 2).indexOf('·'));
+  const fix = { stage: 'Review', round: 1, tasks: [task('done')], requirements: [{ id: 'R1', text: 'a', status: 'pass' }] };
+  assert.match(laneOf(laneRows(withWave1(fix)), 1), / 1 of  1 fix passes +34m$/);
+  const hunt = inputsOf('29-lanes-hunt-and-final-checks');
+  hunt.state.sweep.hunt = { areas: 1, hunted: 1, running: 0, findings: 0 };
+  assert.match(laneRows(hunt).join('\n'), /1 of 1 area hunted/);
+});
+
+test("the Spec's guide line names the one reviewer who reads it cold", () => {
+  const i = inputsOf('RunningA');
+  Object.assign(i.state, { guide: true, stage: 'Spec' });
+  assert.match(strip(toAnsi(renderCard(buildView(i), { width: 96, frame: true }), 'dark', 96)), /Spec · writing down what you agreed; a reviewer reads it cold +│/);
+});
+
 test('a built wave with parked and dropped tasks reads finished and still names the parked ones', () => {
   const tasks = (statuses) => statuses.map((status, k) => ({ id: 'T' + k, title: 't', status }));
   const built = { stage: 'Build', round: 0, tasks: tasks(['done', 'done', 'done', 'parked', 'parked', 'dropped']) };
@@ -1792,10 +1810,10 @@ const TESTS = "GitHub's tests on #649";
 test('waves in Ship that wait for the same thing share one lane, with the reason once and the clock of the wait', () => {
   const waits = { waits: TESTS, waitsAt: NOW - 18 * 6e4 };
   assert.deepEqual(lanesOf(inShip([waits, { ...waits, step: 'final checks' }, waits])).slice(1),
-    ['▸ 3 waves  waiting to merge  18m', '  waits: ' + TESTS, '▾ wave 4  0 of 1 tasks done  1m']);
+    ['▸ 3 waves  waiting to merge  18m', '  waits: ' + TESTS, '▾ wave 4  0 of 1 task done  1m']);
   // with no reason recorded there is nothing to tell them apart either, and the lane still names their pull requests
   assert.deepEqual(lanesOf(inShip([{ status: 'shipped', pr: 41 }, {}, { status: 'shipped', pr: 43 }])).slice(1),
-    ['▸ 3 waves  waiting to merge #41 #43  30m', '▾ wave 4  0 of 1 tasks done  1m']);
+    ['▸ 3 waves  waiting to merge #41 #43  30m', '▾ wave 4  0 of 1 task done  1m']);
   assert.match(laneRows(inShip([waits, waits, waits]), 35).join('\n'), /^3 waves .*to merge$/m);
 });
 
