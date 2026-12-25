@@ -89,6 +89,21 @@ if (png) fs.writeFileSync(png.slice(13), '')
   }
 })
 
+test('with seconds, the whole picture at rest is drawn first, under the names it has with no seconds, and then each still', () => {
+  const dir = tmp('stills'), fake = path.join(dir, 'browser')
+  fs.writeFileSync(fake, `#!${process.execPath}
+const args = process.argv.slice(2), { fileURLToPath } = require('node:url')
+require('node:fs').copyFileSync(fileURLToPath(args.at(-1)), args.find((a) => a.startsWith('--screenshot=')).slice(13))
+`, { mode: 0o755 })
+  fs.writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 10 10"></svg>')
+  const drawn = (...seconds) => spawnSync(process.execPath, [TOOL, 'render', `${dir}/a.svg`, dir, ...seconds], { encoding: 'utf8', env: { ...process.env, LCW_BROWSER: fake } }).stdout.trim().split('\n').map((file) => path.basename(file))
+  const rest = ['a-light.png', 'a-dark.png']
+  assert.deepEqual(drawn(), rest)
+  assert.deepEqual(drawn('2', '4.5'), [...rest, 'a-2s-light.png', 'a-2s-dark.png', 'a-4.5s-light.png', 'a-4.5s-dark.png'])
+  assert.doesNotMatch(fs.readFileSync(`${dir}/a-light.png`, 'utf8'), /paused/)
+  assert.match(fs.readFileSync(`${dir}/a-2s-light.png`, 'utf8'), /paused.*-2s/)
+})
+
 const browserless = findBrowser() ? false : 'this machine has no browser to draw with'
 // Run from outside any repository unless told, so that the style of the one these tests are in changes nothing.
 const draw = (script, { dir = tmp('kit'), cwd = dir, env } = {}) => {

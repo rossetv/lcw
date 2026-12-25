@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // node picture.mjs build <page.html> <file.svg>            run a page that lays a picture out, in its repository's style if there is one, and save the SVG it leaves in #picture
 // node picture.mjs check <file.svg>...                      measure every text against its box, the picture's edge and the other texts
-// node picture.mjs render <file.svg> <folder> [seconds...]  draw it light and dark; with seconds, its animation stopped at each
+// node picture.mjs render <file.svg> <folder> [seconds...]  draw it light and dark, whole and at rest; with seconds, also stopped at each
 // Needs a Chromium-family browser. LCW_BROWSER names one that is installed somewhere else.
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -267,7 +267,7 @@ function render(browser, file, folder, seconds) {
   const out = path.resolve(folder)
   fs.mkdirSync(out, { recursive: true })
   const name = path.basename(file, path.extname(file))
-  for (const at of seconds.length ? seconds : [null]) {
+  for (const at of [null, ...seconds]) { // null is the whole picture at rest
     // One loop length and no delays of its own: only then does a negative delay stop every part at the same moment.
     const still = at === null ? svg : styled(svg, `*{animation-play-state:paused!important;animation-delay:-${at}s!important}`)
     for (const [scheme, flag] of [['light', 1], ['dark', 0]]) {
