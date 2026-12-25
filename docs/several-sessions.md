@@ -4,9 +4,7 @@ Open as many Claude Code sessions as you like, in one project or several. LCW le
 
 <p align="center"><img src="pictures/sessions.svg" width="830" alt="Two Claude Code sessions, Bakery: Ines and Bakery: Otto, work in one project. Each says what it is on and which files it is about to change, and Otto, the later one, is told of Ines. Both change cart.js: LCW tells Otto that Ines has changed it too, nothing is stopped, and they settle it in two lines of talk. Ines lands first, Otto is told “Main has moved”, takes main in, and then lands too."></p>
 
-LCW names each session after its project, such as `Bakery: Ines`, once its conversation has begun. A name you gave stays.
-
-"Main has moved" tells a session that its unfinished work is now behind, and names any of its files that main changed too. A session with too much to do offers a piece to one with room. When the computer is overloaded, LCW can advise a session to hold back agents that run tests or drive a browser.
+A session with too much to do offers a piece to one with room. When the computer is overloaded, LCW can advise a session to hold back agents that run tests or drive a browser.
 
 ## Teams
 
@@ -16,13 +14,7 @@ Sessions working towards one goal can form a team, even across projects. Ask the
 
 The crown ♛ marks the one who speaks to you for the team. It gives the others no orders. To have another one do it, tell that one.
 
-The team's record stays on your computer after the team ends, in a folder named for when it was opened:
-
-```
-~/.lcw/goals/delivery-times_2026-03-14_09-12-05/
-  chatter.txt    every line of the chatter, struck ones marked
-  messages.txt   what members wrote to each other directly, in full
-```
+The team's record stays on your computer after the team ends, in a folder such as `~/.lcw/goals/delivery-times_2026-03-14_09-12-05/`. Its `messages.txt` is the log of what members wrote to each other directly.
 
 ## The list of sessions
 
