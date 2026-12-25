@@ -834,6 +834,7 @@ test('once a week a look at work says the memory notes are due, until the Whip t
   assert.equal(out.match(/^- .*\/memory\/.*\.md$/gm).length, 10, 'ten at a time')
   assert.match(out, /In doubt.*it stays/)
   write(nextFile(home), { ...readJson(nextFile(home)), wake: null })
+  assert.equal(run('notes', { args: ['keep', rule], now: NOON + 1600 * MIN }).code, 0)
   works(1590 + 2 * 24 * 60)
   assert.match(wake(), /regular look/)
   assert.doesNotMatch(wake(), due)
@@ -856,7 +857,14 @@ test('the Whip strikes notes with what the person reads, which its brief and its
   assert.match(run('notes').out, /No memory note is left/)
   for (const said of [run('brief', { now: NOON + MIN }).out, run('memory', { now: NOON + MIN }).out]) {
     assert.match(said, /Removed: "Ask first"/)
-    const copy = /rule\.md, copy at (\S+)/.exec(said)[1]
-    assert.equal(fs.readFileSync(copy, 'utf8'), 'Always ask first.\n')
+    assert.ok(said.includes(rule), said)
   }
+  const later = (days) => run('brief', { now: NOON + days * 24 * 60 * MIN }).out
+  assert.doesNotMatch(later(8), /Removed:/, 'a brief has shown it')
+  assert.match(run('notes', { args: ['back', fact] }).out, /has not removed.*Nothing was changed/)
+  assert.equal(run('notes', { args: ['back', rule] }).code, 0)
+  assert.equal(fs.readFileSync(rule, 'utf8'), 'Always ask first.\n')
+  assert.doesNotMatch(run('memory', { now: NOON + 2 * MIN }).out, /Removed:/)
+  assert.equal(strike([rule], 'Removed again.').code, 0)
+  assert.match(later(30), /Removed again/, 'older than a week, and shown in no brief yet')
 })

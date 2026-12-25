@@ -17,7 +17,7 @@ import { findRun } from './runs.mjs'
 import { home, mainCheckout, readJson, readText, writeAtomic, writeJson } from './store.mjs'
 import { scrub } from './outside-file.mjs'
 import { READ_EVERY_MS, judgeUsual, readPrograms, tempItems, usualLine } from './usual.mjs'
-import { isNote, keep, list as notesToRead, strike } from './memory-notes.mjs'
+import { isNote, keep, list as notesToRead, putBack, strike } from './memory-notes.mjs'
 import { claudeSaid, eachLine, eachSaid, matcher, personSaid } from './transcript.mjs'
 import { COMMIT_MS, aboutRuns, alike, bothEnds, heaviest, judgeSession, lookPart, midTurn, others, quoted, readCommits, readSession, repoOf, standing } from './whip-watch.mjs'
 
@@ -719,23 +719,38 @@ function notes({ sessionId, now, args: [verb, ...rest], input }) {
   mustBe(sessionId)
   if (!verb) {
     const found = notesToRead(home()).slice(0, NOTES_READ)
-    change((whip) => { whip.notesAt = now })
     if (!found.length) return 'No memory note is left to read.'
     return `${readText(`${root}/skills/whip/notes.md`).trim()}\n\nThe notes, each to be read whole:\n${found.map((file) => `- ${file}`).join('\n')}`
   }
   const files = [...new Set(rest.map((f) => path.resolve(f)))]
   const text = String(input ?? '').trim()
-  if (!['strike', 'keep'].includes(verb) || !files.length || (verb === 'strike' && !text)) refuse('Usage: lcw whip notes | lcw whip notes keep <file>... | lcw whip notes strike <file>... <<\'EOF\'\n<what the person reads: each note by its title, and what each wished that neither LCW nor their own instructions say>\nEOF')
+  if (!['strike', 'keep', 'back'].includes(verb) || !files.length || (verb === 'strike' && !text)) refuse('Usage: lcw whip notes | lcw whip notes keep|back <file>... | lcw whip notes strike <file>... <<\'EOF\'\n<what the person reads: the title of each note, and what each wished that neither LCW nor their own instructions say>\nEOF')
+  if (verb === 'back') return back(files)
   const bad = files.find((f) => !isNote(f))
   if (bad) refuse(`Not a memory note: ${bad}. Nothing was changed.`)
+  // the week runs from here and not from the reading: a turn that ends in between is reminded the next day
+  change((whip) => { whip.notesAt = now })
   if (verb === 'keep') return keep(home(), files).join('\n')
-  const said = strike(home(), files)
-  change((whip) => { (whip.struck ??= []).push({ at: now, text, files: said.filter((l) => l.startsWith('struck ')) }) })
+  const { said, copies } = strike(home(), files)
+  change((whip) => { (whip.struck ??= []).push({ at: now, text, files, copies }) })
   return said.join('\n')
 }
 
-/** The notes removed since then, each with where its copy is. */
-const struckLines = (whip, since) => (whip.struck ?? []).filter((s) => s.at >= since).flatMap((s) => [`- ${when(s.at)}: ${s.text}`, ...s.files.map((f) => `  - ${f}`)])
+function back(files) {
+  const from = files.map((file) => {
+    const s = (read().struck ?? []).findLast((x) => x.files.includes(file))
+    if (!s) refuse(`The Whip has not removed ${file}. Nothing was changed.`)
+    if (fs.existsSync(file)) refuse(`${file} is there already. Nothing was changed.`)
+    return s
+  })
+  files.forEach((file, i) => putBack(home(), file, from[i].copies))
+  change((whip) => { for (const s of whip.struck) s.files = s.files.filter((f) => !files.includes(f)) })
+  return `put back for good: ${files.join(', ')}`
+}
+
+/** The notes removed in the last week, and older ones no brief has shown yet, each with its file. */
+const struckLines = (whip, now) => (whip.struck ?? []).filter((s) => s.files.length && (!s.shown || s.at >= now - WEEK))
+  .flatMap((s) => [`- ${when(s.at)}: ${s.text.replace(/\s*\n\s*/g, ' ')}`, `  Copies in ${s.copies}, of:`, ...s.files.map((f) => `  ${f}`)])
 
 /** What the mod resets the Whip's context to: its rules, what the person told it here, its exchanges and what is open. */
 function memory({ sessionId, now }) {
@@ -758,7 +773,7 @@ function memory({ sessionId, now }) {
     `# Causes found in the last three days\n\n${causes(whip, now - ANSWERED_MS).join('\n') || 'none'}`,
     `# Calls open with the person\n\n${openCalls(whip).map((c) => `- ${c.n}: ${when(c.at)}${c.name ? `, ${quoted(c.name, 60)}` : ''}: ${short(c.text)}`).join('\n') || 'none'}`,
     `# Calls the person answered\n\n${answeredCalls(whip, sessions, now).join('\n') || 'none'}`,
-    `# Memory notes removed in the last week\n\n${struckLines(whip, now - WEEK).join('\n') || 'none'}`,
+    `# Memory notes you removed\n\n${struckLines(whip, now).join('\n') || 'none'}`,
     `# Readings of sessions with no run\n\n${lone.join('\n') || 'none'}`,
   ].join('\n\n')
 }
@@ -789,8 +804,11 @@ function brief({ sessionId, now, args = [] }) {
   if (odd.length) lines.push('Odd things still being looked into:', ...odd.map((o) => `- ${o.n}, since ${when(o.at)}: ${o.text}`))
   const known = causes(whip, from)
   if (known.length) lines.push('Causes found:', ...known)
-  const struck = struckLines(whip, from)
-  if (struck.length) lines.push('Memory notes removed, as rules on how sessions should work. Any can be put back:', ...struck)
+  const struck = struckLines(whip, now)
+  if (struck.length) {
+    lines.push('Memory notes removed, as rules on how sessions should work. Any can be put back:', ...struck)
+    change((w) => { for (const s of w.struck) s.shown = true })
+  }
   const lessons = [...new Set([...nudges, ...(whip.odd ?? []).filter((o) => o.settledAt >= from)].map((n) => n.lesson).filter(Boolean))]
   if (lessons.length) lines.push('What LCW itself should do better:', ...lessons.map((l) => `- ${l}`))
   const left = readJson(leftoversFile())?.places

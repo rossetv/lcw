@@ -18,10 +18,11 @@ function machine() {
   }
   const inside = (fn) => { process.env.CLAUDE_CONFIG_DIR = claude; return fn() }
   const keep = (...files) => inside(() => notes.keep(lcw, files))
-  const strike = (...files) => inside(() => notes.strike(lcw, files)).join('\n')
+  const strike = (...files) => inside(() => notes.strike(lcw, files))
+  const putBack = (file, copies) => inside(() => notes.putBack(lcw, file, copies))
   const isNote = (file) => inside(() => notes.isNote(file))
   const list = () => inside(() => notes.list(lcw)).map((f) => path.basename(f))
-  return { lcw, claude, memory, note, keep, strike, isNote, list }
+  return { lcw, claude, memory, note, keep, strike, putBack, isNote, list }
 }
 const front = (type, body) => `---\nname: made-up-note\nmetadata:\n  type: ${type}\n---\n\n${body}\n`
 
@@ -85,7 +86,7 @@ test('a struck note goes with its index line, and both are copied to the backup 
   m.note('one', 'b.md', 'Never knock.\n')
   const index = '# Index\n- [A](a.md) - rings\n- [B](b.md) - see also [A](a.md)\n- [AA](aa.md) - other\n'
   m.note('one', 'MEMORY.md', index)
-  const said = m.strike(file)
+  const said = m.strike(file).said.join('\n')
   assert.equal(fs.existsSync(file), false)
   assert.equal(fs.readFileSync(`${m.memory('one')}/MEMORY.md`, 'utf8'), '# Index\n- [B](b.md) - see also [A](a.md)\n- [AA](aa.md) - other\n')
   const [dated] = fs.readdirSync(`${m.lcw}/backup`)
@@ -95,13 +96,19 @@ test('a struck note goes with its index line, and both are copied to the backup 
   assert.equal(fs.readFileSync(`${m.lcw}/backup/${dated}/one/MEMORY.md`, 'utf8'), index)
 })
 
-test('a struck note that is put back is never listed again, even when its rules change', () => {
+test('a struck note put back stays, whatever it says later, and its index line is back; a new note under a struck name is read', () => {
   const m = machine()
   const file = m.note('one', 'a.md', 'Always ring twice.\n')
-  m.note('one', 'b.md', 'Never knock.\n')
-  m.strike(file)
-  fs.writeFileSync(file, 'Always ring three times. Never knock.\n')
-  assert.deepEqual(m.list(), ['b.md'])
+  const index = m.note('one', 'MEMORY.md', '- [A](a.md)\n- [B](b.md)\n')
+  const { copies } = m.strike(file)
+  m.note('one', 'a.md', 'Never ring.\n')
+  assert.deepEqual(m.list(), ['a.md'])
+  fs.rmSync(file)
+  m.putBack(file, copies)
+  assert.equal(fs.readFileSync(file, 'utf8'), 'Always ring twice.\n')
+  assert.equal(fs.readFileSync(index, 'utf8'), '- [B](b.md)\n- [A](a.md)\n')
+  fs.writeFileSync(file, 'Always ring three times.\n')
+  assert.deepEqual(m.list(), [])
 })
 
 test('only a real file in a memory folder of a project is a note', () => {
@@ -143,7 +150,7 @@ test('a line whose links cannot be cut apart is left whole and reported, and goe
   const other = m.note('one', 'b.md', 'Never knock.\n')
   const index = '- [B](b.md) - see also [A](a.md)\n'
   m.note('one', 'MEMORY.md', index)
-  const said = m.strike(file)
+  const said = m.strike(file).said.join('\n')
   assert.equal(fs.readFileSync(`${m.memory('one')}/MEMORY.md`, 'utf8'), index)
   assert.ok(said.includes('- [B](b.md) - see also [A](a.md)'), said)
   m.note('one', 'a.md', 'Always ring twice.\n')
@@ -166,7 +173,7 @@ test('a symlinked index stays a link, is written where it points, and its copy i
   const real = `${tmp('dotfiles')}/index.md`
   fs.writeFileSync(real, '- [A](a.md)\n- other\n')
   fs.symlinkSync(real, `${m.memory('one')}/MEMORY.md`)
-  const said = m.strike(file)
+  const said = m.strike(file).said.join('\n')
   assert.equal(fs.lstatSync(`${m.memory('one')}/MEMORY.md`).isSymbolicLink(), true)
   assert.equal(fs.readFileSync(real, 'utf8'), '- other\n')
   const [dated] = fs.readdirSync(`${m.lcw}/backup`)

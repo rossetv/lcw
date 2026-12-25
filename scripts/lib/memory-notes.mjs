@@ -12,8 +12,8 @@ const WORDS = [/\bhow to apply\b/i, /\bmust\b/i, /\bnever\b/i, /\balways\b/i, /\
   /\b(?:doesn['’]t|does not) want\b/i, /\bask(?:s|ing)? before\b/i, /\bprefer/i]
 // what a rule about how sessions should work speaks of
 const TOPICS = [/\bsessions?\b/i, /\bagents?\b/i, /\breview/i, /\bcommit/i, /\bpull requests?\b|\bPRs?\b/i, /\btest(?:s|ing)?\b/i, /\bask(?:s|ed|ing)?\b/i]
-// remembered of a struck note: one that stands there again was put back, and stays whatever it says
-const PUT_BACK = 'struck'
+// remembered of a note the person took back: it stays, whatever it says
+const PUT_BACK = 'put back'
 const projects = () => path.resolve(process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`, 'projects')
 const hash = (text) => createHash('sha256').update(text).digest('hex')
 const names = (dir) => { try { return fs.readdirSync(dir).sort() } catch { return [] } }
@@ -127,7 +127,7 @@ function unindex(index, struck, copyAt) {
   return [...said, `copy of ${index} at ${copyAt}`]
 }
 
-/** Removes the notes and their lines in the index, once all are copied, and says what went and where the copies are. */
+/** Removes the notes and their lines in the index, once all are copied: { said, copies }, the folder of the copies. */
 export function strike(lcwHome, files) {
   const dated = path.join(lcwHome, 'backup', `memory-notes-${new Date().toISOString().replace(/[:.]/g, '-')}`)
   const to = (file) => path.join(dated, path.basename(path.dirname(path.dirname(file))), path.basename(file))
@@ -140,8 +140,19 @@ export function strike(lcwHome, files) {
     fs.rmSync(file)
     said.push(`struck ${file}, copy at ${to(file)}`)
   }
+  return { said, copies: dated }
+}
+
+/** Puts a struck note and its lines of the index back from the folder of its copies, for good. */
+export function putBack(lcwHome, file, copies) {
+  const from = path.join(copies, path.basename(path.dirname(path.dirname(file))))
+  copy(path.join(from, path.basename(file)), file)
+  const index = path.join(path.dirname(file), INDEX)
+  const read = (f) => { try { return fs.readFileSync(f, 'utf8') } catch { return '' } }
+  const now = read(index)
+  const lines = read(path.join(from, INDEX)).split('\n')
+    .filter((line) => !now.split('\n').includes(line) && [...line.matchAll(LINK)].some((m) => noteOf(path.dirname(file), m[1]) === file))
+  if (lines.length) writeAtomic(fs.existsSync(index) ? fs.realpathSync(index) : index, `${now}${now && !now.endsWith('\n') ? '\n' : ''}${lines.join('\n')}\n`)
   const kept = readJson(memoryKeptFile(lcwHome)) || {}
-  for (const file of files) kept[file] = PUT_BACK
-  writeJson(memoryKeptFile(lcwHome), kept)
-  return said
+  writeJson(memoryKeptFile(lcwHome), { ...kept, [file]: PUT_BACK })
 }

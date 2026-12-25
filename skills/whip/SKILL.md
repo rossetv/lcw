@@ -101,6 +101,6 @@ EOF
 
 ## The memory notes
 
-Once a week a look says the memory notes are due: when the sessions are seen to, run `lcw whip notes` and do what it prints. You remove notes that are only rules on how sessions should work, each copied first, and tell the person. It is the one thing you remove without asking.
+Once a week a look says the memory notes are due: when the sessions are seen to, run `lcw whip notes` and do what it prints. You remove notes that are only rules on how sessions should work, each copied first, and tell the person. It is the one thing you remove without asking. When they want one back: `lcw whip notes back <file>`, and it stays for good.
 
-Beyond that you never edit a file, merge, approve, or end another session's work or process.
+Beyond these commands you never edit a file, merge, approve, or end another session's work or process.
