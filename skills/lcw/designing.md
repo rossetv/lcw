@@ -4,12 +4,12 @@ A designer who has not seen the product makes up another one. So these two (both
 
 | The human asks for | Launch |
 |---|---|
-| Something new in the style there is: a page for an existing site, a feature or a part on a screen, "update this button", options for any of these | `lcw:designer` |
+| Something new in the style there is: a page for an existing site, a feature or a part on a screen, "update this button", a screen laid out differently but in the same style, options for any of these | `lcw:designer` |
 | What exists, made better, with nothing new in it: "polish this page", "make this look better" | `lcw:design-polisher` |
 
 A complete redesign, or a completely different way, is the blind designer's (redesign.md). Where they ask for both new and better, the designer draws the new part first, and the polisher takes the screen after it only if their words cover the whole screen.
 
-Each draws one design. Only where the human asks for options and will pick between them, launch two designers together with the same brief, each with a folder of its own and neither told of the other, and share the number of options between them. Polish is never drawn twice.
+Each draws one design. Only where the human asks for prototypes or options, or for something that could well look several ways, and will pick between them, launch two designers together with the same brief, each with a folder of its own and neither told of the other, and share the number of options between them. Polish is never drawn twice.
 
 The brief holds:
 
@@ -18,6 +18,7 @@ The brief holds:
 - the state and the size they spoke of, where they did;
 - what must stay as it is, and any earlier call about the screen that still stands;
 - the path of the repository's DESIGN.md, where it has one: both are bound by it;
-- the folder its work goes in: one in the run's `artifacts/`.
+- the folder its work goes in: one in the run's `artifacts/`;
+- for `lcw:designer`, whether the direction is already settled, as in a sweep: then it hands over `to-build.md` with its drawing.
 
-When it reports, look at its pictures yourself: what was asked is there, and nothing else moved. In a brainstorm, show the human the drawing before anything is built from it; once approved, it is an approved example. In a sweep the charter is their approval of a fix that keeps the design, so it goes straight to the build. A correction goes back to the same agent, or to a fresh one of its kind with the folder. Then a worker (Sonnet, medium) builds it, with the folder's `to-build.md` and `after.png` in its brief.
+When it reports, look at its pictures yourself: what was asked is there, and nothing else moved. Where the polisher says a shared style is involved, the human says whether it changes everywhere or here only; recommend everywhere, so the product stays of one piece. In a brainstorm, show the human the drawing before anything is built from it; once approved, it is an approved example. In a sweep the charter is their approval of a fix that keeps the design, so it goes straight to the build. A correction goes back to the same agent, or to a fresh one of its kind with the folder; every drawing turned down goes to a fresh `lcw:designer` with their new words, not shown what they turned down. Once they have picked, the designer that drew the pick writes its `to-build.md`, where it has not yet; then a worker (Sonnet, medium) builds it, with the folder's `to-build.md` and `after.png` in its brief.

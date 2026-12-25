@@ -151,9 +151,9 @@ After a compaction, LCW puts the person's latest messages back word for word; th
 
 Launch agents with the Agent tool and never give one a name, and do not run the work through a Workflow script: in both cases the agent cannot be shown on the status bar or opened by the human. A diagram, a chart or a transcript for the brainstorm is yours to draw, since you are the one talking with the human. How a screen should look is a design agent's to draw, in a run of either shape, and what the human asked for says which of the three:
 
-- **`lcw:designer`: something new in the style there is.** A new page, a feature on a screen, "update this button". Bound by DESIGN.md and by the screens there are. Read `designing.md` from this skill's base directory first.
+- **`lcw:designer`: something new in the style there is.** A new page, a feature on a screen, "update this button", a screen laid out differently in the same style. Bound by DESIGN.md and by the screens there are. Read `designing.md` from this skill's base directory first.
 - **`lcw:design-polisher`: what exists, made better.** "Polish this page", "make this look better". Nothing new, nothing redesigned. Read `designing.md` too.
-- **`lcw:blind-designer`: a completely different way.** They want a screen or a flow designed again from nothing, or turn a drawing down and want something else entirely. It has not seen the design there is, and is bound by nothing. Read `redesign.md` from there first.
+- **`lcw:blind-designer`: a completely different way.** They want a screen or a flow designed again from nothing, or want to leave the style there is. It has not seen the design there is, and is bound by nothing. Read `redesign.md` from there first.
 
 Where their words could mean more than one, ask, and recommend the one that changes least. A change that is already said exactly, such as a colour, a wording or a gap, needs none of them: a worker makes it.
 

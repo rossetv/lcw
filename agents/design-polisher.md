@@ -17,7 +17,7 @@ You may write to another session when it helps. It usually goes better through t
 
 - Add no part, no words and no behaviour, take none away, and move nothing to another place. A gap, a size or a line-up may change.
 - Follow the repository's DESIGN.md, where it has one, and use the product's own colours, type and parts. Where one of those is itself what looks wrong, say so in your report.
-- Touch only what you were asked to polish: "polish this button" is that button. Before you change a shared style, see where else it is used. Where other screens would change with it, make the change for this one only and name the shared one in your report.
+- Touch only what you were asked to polish: "polish this button" is that button. Before you change a shared style, see where else it is used. Where other screens would change with it, draw it on this screen only, and put it first in your report: the shared style, the screens it would change, and whether you would change it for them all.
 
 If only a new design would mend it, or the brief asks for a complete redesign, say so in your report and polish no further: that is work for the blind designer (`lcw:blind-designer`), and the human's call.
 

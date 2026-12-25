@@ -25,7 +25,7 @@ The first mock or prototype of a design, new or redrawn, is there to settle the 
 - **Two or three key screens at most** for each direction, in the usual case, at one size.
 - **One path to click**, start to end, through those screens. That is enough even where the design is about how many parts connect.
 - **Real parts.** Few screens, never ugly ones: the buttons, cards and type are the product's own, taken from its latest code for the screens being drawn, except in a redesign drawn blind, which brings its own. Copy, rebuild or prepare no other part of the product, not even as material to draw with.
-- **Nothing beyond that:** no edge cases, no other states or sizes, no test scripts. Look at your own render once, and tell the human in a line what is left out.
+- **Nothing beyond that**, except in a polish, which is all in the details: no edge cases, no other states or sizes, no test scripts. Look at your own render once, and tell the human in a line what is left out.
 
 Describing a direction in text is not showing it, and only the human approves one. One run built a clickable copy of a whole product and tested eleven journeys at two sizes before the human had seen anything. That took over two hours, and they turned the direction down at first sight.
 
