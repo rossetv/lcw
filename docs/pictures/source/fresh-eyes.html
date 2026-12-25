@@ -40,7 +40,7 @@
   const file = [LEFT, FILE, ALL, 100]
   const into = [you, run].map(([x], i) => down(x + HALF / 2, TOP + TALL, FILE, { label: ['with the dates', 'without its reasons'][i] }))
   box(file, 'tint-yellow')
-  row(LEFT + 14, FILE + 12, 30, 'page', 'yellow', 'One file', 'a script puts it together, about every two hours of work')
+  row(LEFT + 14, FILE + 12, 30, 'page', 'yellow', 'One file', 'a script puts it together, about every two hours of work; sooner if you complain or a piece fails its check twice')
   const parts = halves.map((x, i) => [x + (i ? 0 : 14), FILE + 54, HALF - 14, 32])
   const part = (i, name, color, words) => {
     const [x, y, w, h] = parts[i]

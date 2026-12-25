@@ -50,7 +50,7 @@
 <rect x="38" y="292" width="30" height="30" rx="8.4" class="solid-yellow"/>
 <g transform="translate(43.4 297.4) scale(0.8)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
 <text x="78" y="304" textLength="48.6" class="f-bold c-ink">One file</text>
-<text x="78" y="320.5" textLength="310.4" class="f-small c-quiet">a script puts it together, about every two hours of work</text>
+<text x="78" y="320.5" textLength="618.5" class="f-small c-quiet">a script puts it together, about every two hours of work; sooner if you complain or a piece fails its check twice</text>
 <path d="M415 380L415 408" class="line"/>
 <path d="M411.4 403.2L415 408L418.6 403.2" class="line"/>
 <rect x="24" y="409.5" width="782" height="84" rx="10" class="shade"/>
