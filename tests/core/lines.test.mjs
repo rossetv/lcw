@@ -1034,7 +1034,8 @@ test('a session whose last message asks something, or that will wake by itself, 
   assert.deepEqual(after((tree) => [reply(tree, 'Shall I merge it?'), reply(tree, 'No response requested.', { model: '<synthetic>' })]), [true, false, false, 'idle'])
   const quoted = 'You said "why?". The `a ? b : c` is in [the page](https://x.test/p?q=1) and https://x.test/?a\n```\nwhat?\n```\n> really?\nDone.'
   assert.deepEqual(after((tree) => [reply(tree, quoted)]), [false, false, true, 'idle'])
-  assert.deepEqual(after((tree) => [reply(tree, 'Which one?'), reply(tree, 'The build is done.')]), [true, false, false, 'idle'], 'only the person ends it')
+  assert.deepEqual(after((tree) => [reply(tree, 'Which one?'), reply(tree, 'The build is done.')]), [false, false, true, 'idle'], 'a later message asks nothing')
+  assert.deepEqual(after((tree) => [reply(tree, 'Which one?'), reply(tree, 'Looking.', { stop_reason: 'tool_use' })]), [true, false, false, 'idle'], 'nor is a question ended between its calls')
   assert.deepEqual(after((tree) => [reply(tree, 'Which one?'), said(tree, 'the second', 40), reply(tree, 'Done.')]), [false, false, true, 'idle'])
   assert.deepEqual(after((tree) => [reply(tree, 'Why does it fail?', { stop_reason: 'tool_use' }), reply(tree, 'Fixed.')]), [false, false, true, 'idle'], 'said between its calls')
 
@@ -1214,12 +1215,48 @@ test('a pull request merged by rebase is merged once all its branch holds has la
   session('s1', repo, { rows: on('feat', 7) })
   session('s2', repo, { rows: on('empty', 8) })
   const prs = () => { const { s1, s2 } = all(); return [s1.pr, s2.pr] }
-  assert.deepEqual(prs(), [7, 8])
+  assert.deepEqual(prs(), [7, null], 'a branch with nothing main lacks holds no pull request back')
   commit(repo, 'first.txt')
   git(repo, 'cherry-pick', 'feat')
   git(repo, 'push', '-q', 'origin', 'main')
   fs.writeFileSync(`${repo}/x.txt`, 'later\n')
   git(repo, 'commit', '-qam', 'later')
   git(repo, 'push', '-q', 'origin', 'main')
-  assert.deepEqual(prs(), [null, 8], 'a branch with nothing of its own says nothing')
+  assert.deepEqual(prs(), [null, null])
+})
+
+test('a pull request that landed inside another one is merged, whether its branch is still there or not', () => {
+  machine()
+  const repo = makeRepo()
+  git(repo, 'remote', 'add', 'origin', 'https://example.test/owner/thing.git')
+  git(repo, 'checkout', '-qb', 'joint')
+  git(repo, 'checkout', '-qb', 'feat')
+  commit(repo, 'x.txt')
+  git(repo, 'checkout', '-q', 'joint')
+  git(repo, 'merge', '-q', '--no-ff', '-m', 'docs: take in the other branch', 'feat')
+  git(repo, 'checkout', '-q', 'main')
+  session('s1', repo, { rows: [{ ...said(repo, 'go', 50), gitBranch: 'feat' }, link(82)] })
+  assert.equal(whole().pr, 82)
+  git(repo, 'merge', '-q', '--no-ff', '-m', 'Merge pull request #87 from owner/joint', 'joint')
+  assert.equal(whole().pr, null, 'its branch is still there')
+  git(repo, 'branch', '-qd', 'feat')
+  assert.equal(whole().pr, null, 'its branch is deleted')
+})
+
+test('what an earlier form kept is read again: its question mark is dropped and its branches are remembered', () => {
+  machine()
+  const repo = makeRepo()
+  git(repo, 'branch', 'side')
+  git(repo, 'checkout', '-q', 'side')
+  commit(repo, 'cart.txt')
+  git(repo, 'checkout', '-q', 'main')
+  const tree = `${repo}/.claude/worktrees/w`
+  session('s1', repo, { rows: [edit(tree, 'cart.txt', 1), { type: 'assistant', timestamp: at(3), cwd: repo, message: { content: [{ type: 'text', text: 'Done.' }] } }] })
+  const file = transcriptFile('s1')
+  write(`${process.env.LCW_HOME}/lines/read-5/s1.json`, {
+    read: { [file]: fs.statSync(file).size }, edits: { [`${tree}/cart.txt`]: NOW - 4 * MIN }, made: {}, entered: {}, created: {}, repos: {}, paths: {}, prs: {}, crons: {},
+    asked: true, branches: { side: null },
+  })
+  const line = only({ want: ['files'] })
+  assert.deepEqual([line.asked, line.files.list], [false, ['cart.txt']])
 })

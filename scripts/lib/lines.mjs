@@ -49,8 +49,8 @@ export const lately = (line, now) => now - line.at <= LATELY_MS || line.agents >
 
 const ownFile = (id) => `${home()}/lines/own/${idName(id)}.json`
 // a folder for each form of what is kept, since another version of LCW may run beside this one
-const KEPT = 'read-5'
-const posFile = (id) => `${home()}/lines/${KEPT}/${idName(id)}.json`
+const [KEPT, BEFORE] = ['read-6', 'read-5']
+const posFile = (id, form = KEPT) => `${home()}/lines/${form}/${idName(id)}.json`
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
 /** What a session says of itself: { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt, at }. Nothing to say removes it. */
@@ -298,9 +298,9 @@ function keep(kept, line, main, last) {
     if (line.includes('"type":"assistant"') && line.includes('"type":"text"')) {
       const { type, message } = parsed(line) ?? {}
       const blocks = [message?.content].flat()
-      // what it says between its calls waits for no answer; only the person ends a question, no later word of its own
-      const ends = type === 'assistant' && message?.stop_reason !== 'tool_use' && !blocks.some((b) => b?.type === 'tool_use')
-      if (ends && asking(blocks.filter((b) => b?.type === 'text').map((b) => b.text).join('\n'))) kept.asked = true
+      // the last message to end a turn says whether it asks, as in a team most turns are begun by no person
+      const ends = type === 'assistant' && message?.model !== '<synthetic>' && message?.stop_reason !== 'tool_use' && !blocks.some((b) => b?.type === 'tool_use')
+      if (ends) kept.asked = asking(blocks.filter((b) => b?.type === 'text').map((b) => b.text).join('\n'))
     }
     if (line.includes('"away_summary"')) {
       const row = parsed(line)
@@ -659,12 +659,12 @@ function filesBehind([dir, from, rels], tip) {
   return rels.filter((rel) => dirty.includes(rel))
 }
 
-/** Whether a branch has commits of its own and all they hold has landed, which is how a merge by rebase leaves it. */
-function rebasedIn(repo, branch) {
+/** Whether a branch still holds work main lacks: it may have landed under another number, or by a rebase. */
+function holdsWork(repo, branch) {
   const refs = [`refs/heads/${branch}`, `refs/remotes/origin/${branch}`].filter((ref) => unmergedRefs(repo).has(ref))
-  return !!branch && refs.length > 0 && refs.every((ref) => {
+  return refs.some((ref) => {
     const files = committedIn(repo, ref, undefined, mainRefs(repo), []).map((rel) => ({ rel, ref }))
-    return !unlanded(repo, files, landedRefs(repo)).length
+    return unlanded(repo, files, landedRefs(repo)).length > 0
   })
 }
 
@@ -675,8 +675,9 @@ function unmergedPr(s, repos) {
     const [slug, number] = key.toLowerCase().split('#')
     const repo = repos.find((r) => remotesOf(r).some((url) => url.endsWith(`/${slug}`) || url.endsWith(`:${slug}`)))
     const merged = repo && mergedPrs(repo)
+    const branch = s.kept.prOn?.[key]
     if (!merged) untold = true
-    else if (!merged.has(Number(number)) && !rebasedIn(repo, s.kept.prOn?.[key])) pr ??= Number(number)
+    else if (!merged.has(Number(number)) && (!branch || holdsWork(repo, branch))) pr ??= Number(number)
   }
   return { pr, untold }
 }
@@ -1045,7 +1046,8 @@ function look(s, deadline, full) {
   const saved = readJson(posFile(s.id))
   // a read cut short by the budget is done again by a caller that has all the time it needs
   if (saved && !(saved.partial && full)) s.kept = saved
-  else if (saved?.branches) s.kept.branches = saved.branches
+  // reading again cannot tell which branches a worktree that is gone since was on
+  else s.kept.branches = (saved ?? readJson(posFile(s.id, BEFORE)))?.branches
   s.saved = saved ? JSON.stringify(saved) : ''
   s.transcript = transcriptOf(s.current, s.ids)
   s.earlier = s.ids.length > 1 ? s.ids.map((id) => transcriptOf(id, [])).filter((file) => file && file !== s.transcript) : []
@@ -1198,7 +1200,7 @@ function lineOf(s, context) {
 /** Saved positions of sessions that have ended are of no more use, nor, after a day, is what they wrote of themselves. An ask waits a month for its session to be opened again. */
 function forget(sessions, listed, now) {
   const alive = new Set([...[...sessions.values()].flatMap(({ ids }) => ids), ...listed.map((s) => s.id)].map(idName))
-  for (const [folder, age] of [['lines/pos', 0], [`lines/${KEPT}`, 0], ['lines/own', DAY], ['asks', 30 * DAY]]) {
+  for (const [folder, age] of [['lines/pos', 0], [`lines/${BEFORE}`, 0], [`lines/${KEPT}`, 0], ['lines/own', DAY], ['asks', 30 * DAY]]) {
     let names = []
     try { names = fs.readdirSync(`${home()}/${folder}`) } catch {}
     for (const name of names) {
