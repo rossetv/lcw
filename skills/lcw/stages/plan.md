@@ -18,7 +18,7 @@ Group the tasks into milestones. A milestone is a set of tasks that all run in p
 
 Give each task a model and an effort from models.md: Sonnet, medium, unless something about it is still open that you cannot settle here. Where a task is risky or changes how something looks, settle it now and write the decision in the task: the approach, what the spec says must never happen (never one of your own), the approved picture or the exact values, and the test that proves it. For a task that stays on Opus, write why in a few words beside it. A settled piece is worth trying whole with one Sonnet agent.
 
-Each milestone ends with its milestone check, the blind correctness review of its code. Choose its model too: Opus where a miss costs money, security or what the person cannot simply get again, Sonnet for the rest. When unsure, Sonnet.
+Each milestone ends with its milestone check, the blind correctness review of its code. Choose its model too: Opus where the code changes what people see or use, or where a miss costs money, security or what the person cannot simply get again, Sonnet for the rest. When unsure, Sonnet.
 
 ## Shape
 

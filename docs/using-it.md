@@ -21,9 +21,13 @@
 
 ## What LCW brings up
 
-A session with no run is told when its conversation passes 200,000 tokens, and again each further 200,000: it should write down where the work stands and start fresh. Once a week, an idle session may list up to ten of your memory notes that read like rules, those marked as feedback first; say which to strike. One you keep comes back only if what reads as a rule in it changes, or, where nothing does, on any change.
+A session with no run is told when its conversation passes 200,000 tokens, and again each further 200,000: it should write down where the work stands and start fresh.
 
 A session that writes a memory note is reminded to keep facts about your setup there, not rules on how sessions should work: tell those to LCW, or write them in your own instructions.
+
+## Your product's look
+
+A `DESIGN.md` at the root of a repository is optional. Where there is one, Claude follows it in anything your product's users see, as it follows `CLAUDE.md`, and changes it only with your yes. Keep it short.
 
 ## If something is off
 
