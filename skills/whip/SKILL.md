@@ -48,7 +48,7 @@ Every push to shop takes 6 minutes since noon; it took 20 seconds: `grep pushed 
 EOF
 ```
 
-It then comes back until you record its cause, so a new start loses nothing. `lcw whip odd <n>` adds what you know so far; the last five notes are kept.
+It then comes back at each wake until you record its cause, so starting clean loses nothing. `lcw whip odd <n>` adds what you know so far; the last five notes are kept.
 
 1. **What does this thing do, and whose work makes it do more?** The name of what holds the memory, or the lock, is where you start and never the answer. A program of the system works for somebody: a database grows because someone writes to it.
 2. **When did it begin, and what else changed then?** Look for its history (logs, the system's own records, file times) before you guess.

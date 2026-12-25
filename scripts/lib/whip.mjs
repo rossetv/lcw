@@ -97,7 +97,15 @@ function start({ sessionId, now }) {
   if (live && live.session !== sessionId) refuse('Another open session is the Whip already. Say "stop whipping" there first.')
   if (findRun({ sessionId, cwd: os.tmpdir() })) refuse('This session drives an LCW run. Open another tab and start the Whip there.')
   const again = live?.session === sessionId
-  change((whip) => { Object.assign(whip, { session: sessionId, pid, since: again ? whip.since : now, naming: !again }); delete whip.stoppedAt })
+  change((whip) => {
+    // a new Whip starts fresh: the sessions the one before it called, nudged and wondered about may be long gone. It keeps
+    // what was not about them: the notes that one removed, which the person may ask back, and the causes it found on this machine
+    if (!again) {
+      for (const list of ['nudges', 'calls', 'wakes']) delete whip[list]
+      if (whip.odd) whip.odd = whip.odd.filter((o) => o.cause)
+    }
+    Object.assign(whip, { session: sessionId, pid, since: again ? whip.since : now, naming: !again }); delete whip.stoppedAt
+  })
   if (!again) for (const file of [seenFile(), nextFile(home())]) fs.rmSync(file, { force: true })
   if (!fs.existsSync(privateFile())) writeAtomic(privateFile(), seedPrivate())
   const first = look({ sessionId, now, first: true })

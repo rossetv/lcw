@@ -62,6 +62,26 @@ test('one Whip at a time, and never a session that drives a run', () => {
   assert.match(nudge().out, /not the Whip/)
 })
 
+test('a new Whip starts fresh of what the one before said and wondered, but keeps the causes it found', () => {
+  world()
+  nudge()
+  run('call', { args: ['machine'], input: 'May I restart watcherd?' })
+  run('odd', { input: 'The clock is a minute fast.' })
+  run('odd', { input: 'The disk fills up.' })
+  run('cause', { args: ['2'], input: 'Old test folders.' })
+  lookAt(46)
+  run('woke', { args: [String(readJson(nextFile(home)).wake.id)], now: NOON + 46 * MIN })
+  run('start')
+  assert.deepEqual(calls(), ['May I restart watcherd?'])
+  assert.equal(record().nudges.length + record().wakes.length, 2)
+  run('stop')
+  assert.doesNotMatch(run('start', { now: NOON + 47 * MIN }).out, /watcherd/)
+  assert.deepEqual(calls(), [])
+  const { nudges, calls: called, wakes, odd } = record()
+  assert.deepEqual([nudges, called, wakes], [undefined, undefined, undefined])
+  assert.deepEqual(odd.map((o) => o.text), ['The disk fills up.'])
+})
+
 test('a nudge says who it is, what it is about and how to answer, and goes to the session by its id', () => {
   world()
   assert.equal(nudge().code, 0)
