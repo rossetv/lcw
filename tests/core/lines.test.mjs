@@ -618,8 +618,37 @@ test('a quick look keeps what only a whole one tells, and whether it can be clos
   assert.equal(after({ since: 9 }).close, null)
   assert.equal(after({ state: 'work' }).close, null)
   assert.equal(sessionsLook(JSON.stringify({ lines: [line({})], goals: [] }), null, false).lines[0].close, null)
+  assert.equal(sessionsLook(JSON.stringify({ lines: [line({})], goals: [] }), { lines: [line({ unsure: true })], goals: [] }, false).lines[0].unsure, true)
   last.lines[0] = { ...last.lines[0], asked: true, wakes: false }
   assert.deepEqual([after({ asked: null, wakes: null }).asked, after({ asked: null, wakes: null }).wakes, after({ asked: false }).asked], [true, false, false])
+})
+
+const recap = (content, minutesAgo) => ({ type: 'system', subtype: 'away_summary', content, timestamp: at(minutesAgo) })
+
+test('the last recap is kept in its first sentence, moves no time and ends when the person asks for something new', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, { rows: [said(repo, 'make it fast', 50), recap('An older one.', 45)] })
+  const before = only()
+  append(transcriptFile('s1'), [recap('Goal: make [the importer](https://x.test/a) faster, see https://x.test/b; it is a finished draft. Next: merge it. (turn off recaps in /config)', 20)])
+  const line = only()
+  assert.deepEqual(line.recap, { text: 'Goal: make the importer faster, see; it is a finished draft.', at: NOW - 20 * MIN })
+  assert.deepEqual([line.at, line.since], [before.at, before.since])
+  append(transcriptFile('s1'), [recap(`${'word '.repeat(40)}end.`, 10)])
+  const cut = only().recap.text
+  assert.equal(cut.length <= 100 && cut.endsWith('word…'), true, cut)
+  append(transcriptFile('s1'), [said(repo, 'https://example.test/a', 5)])
+  assert.notEqual(only().recap, null)
+  append(transcriptFile('s1'), [said(repo, 'now the parser', 4)])
+  assert.equal(only().recap, null)
+})
+
+test('only a whole look says it could not tell whether a session holds work', () => {
+  closableSession()
+  assert.deepEqual([whole().unsure, only().unsure], [false, false])
+  // a note that cannot be read may say it waits for something
+  write(`${process.env.LCW_HOME}/lines/own/s1.json`, '{')
+  assert.deepEqual([whole().close, whole().unsure, only().unsure], [null, true, false])
 })
 
 const bash = (cwd, command, n, minutesAgo = 50) => call(cwd, `b${n}`, 'Bash', { command }, minutesAgo)

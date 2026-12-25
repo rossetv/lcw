@@ -137,8 +137,8 @@ test('what a session wrote it is on is aged once over an hour old, by when that 
   assert.equal(wrote({ at: ago(60) }), '    the importer')
   assert.equal(wrote({ at: ago(200) }), '    the importer  3 h ago')
   assert.equal(wrote({ at: NOW, onAt: ago(200) }), '    the importer  3 h ago')
-  const long = second('work', { own: { on: 'x'.repeat(100), at: ago(200) } })
-  assert.equal(long.endsWith('…  3 h ago') && len(long) <= COLS, true, long)
+  const rows = draw({ lines: [line('a', 'Ada', 'work', 5, { own: { on: 'x'.repeat(200), at: ago(200) } })], goals: [] })
+  assert.equal(rows[5].endsWith('…  3 h ago') && len(rows[5]) <= COLS, true, rows.join('\n'))
 })
 
 test('with nothing written, one that works or waits shows the words and a stopped one never does', () => {
@@ -244,6 +244,65 @@ test('no row passes the width, with wide characters and long text everywhere', (
       assert.equal(rows.every((r) => len(r) <= cols), true, `at ${cols} by ${max}:\n${rows.join('\n')}`)
     }
   }
+})
+
+const long = 'finish the importer for the price lists and then check every row it reads against the old one'
+const longer = `${long} before anything else is touched or shipped to the shop floor at all`
+
+test('what a session is on, asks and waits for takes a second row, broken between words, and two at most', () => {
+  for (const cols of [62, 40]) {
+    const rows = draw({ lines: [line('a', 'Ada', 'waits', 5, { asks: { kind: 'question', text: long }, ...on(longer) })], goals: [], cols })
+    const under = rows.slice(4, 8)
+    assert.equal(under.every((r) => r.startsWith('    ') && r[4] !== ' ' && len(r) <= cols), true, rows.join('\n'))
+    assert.equal(`${under[0].trim()} ${under[1].trim()}`.endsWith('…'), true)
+    assert.equal(longer.startsWith(`${under[0].trim()} `), true, 'broken between words')
+    assert.equal(under[2].startsWith('    asks: finish'), true)
+  }
+  const waiting = draw({ lines: [line('a', 'Ada', 'work', 5, { own: { waits: long, at: NOW } })], goals: [] })
+  assert.deepEqual(waiting.slice(5, 7).map((r) => r.startsWith('    ')), [true, true])
+  assert.equal(`${waiting[5].trim()} ${waiting[6].trim()}`, `waits for ${long}`)
+})
+
+test('the second row under one to close starts under the first', () => {
+  for (const cols of [62, 40]) {
+    const rows = draw({ lines: [line('a', 'Ada', 'idle', 540, { close: true, ...on(long) })], goals: [], cols })
+    const [first, next] = rows.slice(-2)
+    assert.equal(first.startsWith('  Ada  finish') && first.endsWith('idle  9 h'), true, rows.join('\n'))
+    assert.equal(next.slice(0, 7) === '       ' && next[7] !== ' ' && len(next) <= cols, true, rows.join('\n'))
+  }
+})
+
+test('a short pane gives up second rows right after the announcements, and marks what it cut', () => {
+  const lines = LINES.map((l) => (l.own ? { ...l, ...on(long) } : l))
+  for (const cols of [62, 40]) {
+    const whole = draw({ lines, goals: [TEAM], cols })
+    const rows = draw({ lines, goals: [TEAM], cols, max: whole.length - 5 })
+    assert.equal(rows.filter(Boolean).length > 0 && whole.includes('') && rows.filter((r) => !r).length, whole.filter((r) => !r).length - 1, rows.join('\n'))
+    assert.match(rows.join('\n'), /finish the importer.*…/)
+    assert.match(rows.join('\n'), /#63 is not merged yet/)
+    for (let max = 3; max <= whole.length; max++) {
+      const some = draw({ lines, goals: [TEAM], cols, max })
+      assert.equal(some.length <= max && some.every((r) => len(r) <= cols), true, `at ${cols} by ${max}:\n${some.join('\n')}`)
+      assert.match(some.join('\n'), /which card/, `at ${cols} by ${max}`)
+    }
+  }
+})
+
+test('with nothing written the recap stands, aged once old, before any words', () => {
+  const recap = { text: 'Goal: make the importer faster.', at: ago(200) }
+  assert.equal(second('work', { recap, words: 'make it fast' }), '    Goal: make the importer faster.  3 h ago')
+  assert.equal(second('idle', { recap }), '    Goal: make the importer faster.  3 h ago')
+  assert.equal(second('idle', { recap, ...on('the importer') }), '    the importer')
+  const rows = draw({ lines: [line('a', 'Ada', 'idle', 540, { close: true, recap })], goals: [] })
+  assert.equal(rows.at(-1), spread('  Ada  Goal: make the importer faster.', 'idle  9 h'))
+})
+
+test('a settled session kept from closing only because that could not be told says so', () => {
+  const said = (minutes, more) => draw({ lines: [line('a', 'Ada', 'idle', minutes, { close: null, ...more })], goals: [] }).includes('    cannot tell whether it holds work')
+  assert.equal(said(30, { unsure: true }), true)
+  assert.equal(said(29, { unsure: true }), false, 'not settled')
+  assert.equal(said(30, {}), false, 'a quick look alone')
+  assert.equal(said(30, { unsure: true, pr: 8 }), false, 'it has a reason')
 })
 
 test('escape codes and control characters in a session\'s text never reach the screen', () => {

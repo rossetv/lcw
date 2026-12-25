@@ -57,6 +57,18 @@ const oneLine = (text, most = WORDS_MOST) => {
   return all.length > most ? `${all.slice(0, most - 1).join('')}…` : all.join('')
 }
 
+const RECAP_MOST = 100
+
+/** The first sentence of one of Claude Code's recaps, without its links and its note on turning recaps off. */
+function recapText(content) {
+  const bare = String(content).replace(/\([^()]*\/config[^()]*\)/g, ' ').replace(/!?\[([^\]\n]*)\]\([^)\n]*\)/g, '$1').replace(/<?\b[a-z]+:\/\/[^\s>)]*[^\s>).,;:!?]>?/gi, ' ')
+  const text = oneLine(bare, Infinity).replace(/ +([.,;:!?])/g, '$1')
+  const first = [.../^.*?(?:[.!?](?= |$)|$)/.exec(text)[0]]
+  if (first.length <= RECAP_MOST) return first.join('')
+  const some = first.slice(0, RECAP_MOST).join('')
+  return `${some.slice(0, some.lastIndexOf(' ') > 0 ? some.lastIndexOf(' ') : -1)}…`
+}
+
 const parsed = (line) => { try { return JSON.parse(line) } catch { return null } }
 
 /** Where a folder is in git, without running it: { checkout, repo }, repo null outside any repository. */
@@ -168,6 +180,11 @@ function keep(kept, line, main, last) {
         if (texts.length) kept.asked = asking(texts.join('\n'))
       }
     }
+    if (line.includes('"away_summary"')) {
+      const row = parsed(line)
+      const text = row?.type === 'system' && row.subtype === 'away_summary' && recapText(row.content ?? '')
+      if (text) kept.recap = { text, at: Date.parse(row.timestamp) }
+    }
     if (line.includes('"scheduledFor"')) {
       const row = parsed(line)
       const due = row?.type === 'user' && row.toolUseResult?.scheduledFor
@@ -181,7 +198,10 @@ function keep(kept, line, main, last) {
     for (const said of saidOn(line)) {
       kept.personAt = Math.max(kept.personAt ?? 0, said.at)
       // an answer or a press says what was chosen, not what the session is on
-      if (!said.question && !said.pressed && saysSomething(said.text)) kept.words = oneLine(said.text)
+      if (!said.question && !said.pressed && saysSomething(said.text)) {
+        kept.words = oneLine(said.text)
+        kept.wordsAt = said.at
+      }
     }
   }
   // an agent may stand in a worktree without a command that names it
@@ -613,7 +633,7 @@ function session(pid, { ids, runDirs }, record) {
   const current = typeof record?.sessionId === 'string' && /^[\w-]+$/.test(record.sessionId) ? record.sessionId : null
   const id = current ?? ids[0]
   const name = typeof record?.name === 'string' ? record.name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
-  return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { v: 3, read: {}, edits: {}, made: {}, named: {} } }
+  return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { v: 4, read: {}, edits: {}, made: {}, named: {} } }
 }
 
 /** Fills in what the session's records, run and transcript say. */
@@ -621,7 +641,7 @@ function look(s, deadline, full) {
   const saved = readJson(posFile(s.id))
   // a read cut short by the budget is done again by a caller that has all the time it needs
   // one saved in an older form is read anew: it lacks what is looked for now
-  if (saved?.v === 3 && saved.rowAt === undefined && !(saved.partial && full)) s.kept = saved
+  if (saved?.v === 4 && saved.rowAt === undefined && !(saved.partial && full)) s.kept = saved
   else if (saved?.branches) s.kept.branches = saved.branches
   s.saved = saved ? JSON.stringify(saved) : ''
   s.transcript = transcriptOf(s.current, s.ids)
@@ -684,8 +704,11 @@ function lineOf(s, { now, want, deadline, peers, shells }) {
   const line = {
     id: s.id, name: s.name, repo: s.repo ?? null, checkout: s.checkout ?? null, project: s.repo || s.cwd ? projectName(s.repo ?? s.cwd) : null,
     state: 'idle', since: null, at: 0, words: s.kept.words ?? null, asks: null, own: null, files: null, agents: null, shells: null, run: null, landing: false,
-    pr: null, close: null, asked: null, wakes: null,
+    pr: null, close: null, asked: null, wakes: null, recap: null, unsure: false,
   }
+  // a recap says nothing of work the person asked for after it was written
+  const { recap } = s.kept
+  if (recap && !(s.kept.wordsAt > recap.at)) line.recap = recap
   const record = s.record ?? {}
   const startedAt = Number(record.startedAt) || 0
   const part = (fill) => { try { fill() } catch {} } // what cannot be read is left unsaid
@@ -752,6 +775,8 @@ function lineOf(s, { now, want, deadline, peers, shells }) {
   // a wakeup ends with the process that set it
   line.wakes = (!!wake && wake.due > now && wake.at >= startedAt) || (whole ? false : null)
   part(() => { line.close = closable(s, line, { now, peers, deadline }) })
+  // a quick look leaves close unknown only because it did not look
+  line.unsure = line.close === null && ['files', 'agents', 'shells'].every((part) => want.includes(part))
   return Object.defineProperty(line, SOURCE, { value: { s, now, want, deadline, peers, shells } })
 }
 
@@ -771,7 +796,7 @@ function forget(sessions, listed, now) {
 /**
  * A line for each open interactive session: { id, name, repo, checkout, project, state: 'waits'|'work'|'idle', since,
  * at, words, asks, own, files, agents, shells, run, landing, pr, close,
- * asked, wakes }. repo keeps those of that repository. want names the dear
+ * asked, wakes, recap, unsure }. repo keeps those of that repository. want names the dear
  * parts to work out ('files', 'agents', 'shells'), each null unless named. budget (ms) is what reading transcripts
  * may take before only their ends are read, `until` the time past which nothing more is asked of another program.
  */

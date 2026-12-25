@@ -109,6 +109,16 @@ test('the first message brings the others\' lines and the rules once, with their
   assert.equal(await prompt(m, 'mine', repo), '', 'a session at work hears nothing of later arrivals')
 })
 
+test('another with nothing written is told of by its recap', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  open(m, 'near', repo, { rows: [{ type: 'system', subtype: 'away_summary', content: 'Goal: make the importer faster.' }] })
+  changed(m, 'near', repo, 'importer.js')
+  const told = await prompt(m, 'mine', repo)
+  assert.match(told, /name-near: [^\n]*its recap: "Goal: make the importer faster\." \(/)
+})
+
 test('a file another changed and has not landed is told at the edit, once, and an about to land in one line', async () => {
   const m = machine()
   const repo = makeRepo()

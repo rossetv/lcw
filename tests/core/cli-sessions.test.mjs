@@ -109,6 +109,19 @@ test('the list for the person has the box\'s text, and quick reads no files, age
   for (const l of quick.lines) assert.deepEqual([l.files, l.agents, l.shells], [null, null, null])
 })
 
+test('a session that wrote nothing is told of by its recap, to the person and in a quick look', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'mine', repo)
+  open(m, 'near', repo)
+  const row = { type: 'system', subtype: 'away_summary', content: 'Goal: make the importer faster.', timestamp: new Date().toISOString() }
+  fs.appendFileSync(`${m.env.CLAUDE_CONFIG_DIR}/projects/p/near.jsonl`, `${JSON.stringify(row)}\n`)
+  const mine = as(m, 'mine', repo)
+  assert.match(await ok(mine, 'sessions'), /name-near[^\n]*\n {4}its recap: "Goal: make the importer faster\." \(/)
+  const quick = JSON.parse(await ok(mine, 'sessions', '--pane', '--quick'))
+  assert.equal(quick.lines.find((l) => l.id === 'near').recap.text, 'Goal: make the importer faster.')
+})
+
 test('a session writes its own words, changes only what it gives, and clears them; about to land marks its neighbours', async () => {
   const m = machine()
   const repo = makeRepo()

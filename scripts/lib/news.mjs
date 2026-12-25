@@ -123,6 +123,7 @@ function describe(line, now) {
   const { own, state } = line
   const parts = [`${STATES[state]} for ${ageText(now - line.since)}`]
   if (own?.on) parts.push(`says it is on: "${brief(own.on, ON_MOST)}" (said ${ageText(now - own.onAt)} ago)`)
+  else if (line.recap) parts.push(`its recap: "${brief(line.recap.text, ON_MOST)}" (${ageText(now - line.recap.at)} ago)`)
   else if (state === 'idle') parts.push('has not said what it was on')
   else if (line.words) parts.push(`the person last wrote there: "${gist(line.words)}"`)
   if (own?.files?.length) {
