@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="672" viewBox="0 0 830 672" role="img" aria-label="Ada's session lands its branch and main moves to a4c4424, 3 new commits, changing cart.js and prices.js. At each session's next step LCW looks where main is. Ben changed cart.js too and has not landed it, so Ben is told. Cy has nothing unlanded and is told nothing. Had Ben merged main in first, Ben would be told nothing."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:9.1s linear infinite}
+@keyframes k0{0%,14.36%{opacity:0}16.57%,17.13%{opacity:1}19.34%,100%{opacity:0}}@keyframes k1{0%,16.02%{opacity:0;stroke-dashoffset:160}16.24%{opacity:1;stroke-dashoffset:160}19.34%,22.65%{opacity:1;stroke-dashoffset:0}25.97%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,16.02%{transform:translate(240px,132px);opacity:0}16.35%{transform:translate(240px,132px);opacity:1}19.34%{transform:translate(400px,132px);opacity:1}21.55%,100%{transform:translate(400px,132px);opacity:0}}@keyframes k3{0%,19.34%{opacity:0}21.55%,23.2%{opacity:1}25.41%,100%{opacity:0}}@keyframes k4{0%,22.1%{opacity:0;stroke-dashoffset:224}22.32%{opacity:1;stroke-dashoffset:224}25.41%,28.73%{opacity:1;stroke-dashoffset:0}32.04%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,22.1%{transform:translate(312px,576px);opacity:0}22.43%{transform:translate(312px,576px);opacity:1}25.41%{transform:translate(312px,352px);opacity:1}27.62%,100%{transform:translate(312px,352px);opacity:0}}@keyframes k6{0%,25.41%{opacity:0;stroke-dashoffset:56}25.64%{opacity:1;stroke-dashoffset:56}27.62%,30.94%{opacity:1;stroke-dashoffset:0}34.25%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k7{0%,25.41%{transform:translate(500px,168px);opacity:0}25.75%{transform:translate(500px,168px);opacity:1}27.62%{transform:translate(500px,224px);opacity:1}29.83%,100%{transform:translate(500px,224px);opacity:0}}@keyframes k8{0%,27.62%{opacity:0}29.83%,33.15%{opacity:1}35.36%,100%{opacity:0}}@keyframes k9{0%,32.04%{opacity:0;stroke-dashoffset:44}32.27%{opacity:1;stroke-dashoffset:44}34.25%,37.57%{opacity:1;stroke-dashoffset:0}40.88%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k10{0%,32.04%{transform:translate(486px,352px);opacity:0}32.38%{transform:translate(486px,352px);opacity:1}34.25%{transform:translate(486px,396px);opacity:1}36.46%,100%{transform:translate(486px,396px);opacity:0}}@keyframes k11{0%,34.25%{opacity:0}36.46%,40.88%{opacity:1}43.09%,100%{opacity:0}}@keyframes k12{0%,39.78%{opacity:0;stroke-dashoffset:44}40%{opacity:1;stroke-dashoffset:44}41.99%,45.3%{opacity:1;stroke-dashoffset:0}48.62%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k13{0%,39.78%{transform:translate(486px,532px);opacity:0}40.11%{transform:translate(486px,532px);opacity:1}41.99%{transform:translate(486px,576px);opacity:1}44.2%,100%{transform:translate(486px,576px);opacity:0}}@keyframes k14{0%,41.99%{opacity:0}44.2%,46.41%{opacity:1}48.62%,100%{opacity:0}}@keyframes k15{0%,27.62%{opacity:0}29.83%,47.51%{opacity:1}49.72%,100%{opacity:0}}@keyframes k16{0%,49.72%{opacity:0}51.93%,52.49%{opacity:1}54.7%,100%{opacity:0}}@keyframes k17{0%,51.38%{opacity:0;stroke-dashoffset:224}51.6%{opacity:1;stroke-dashoffset:224}54.7%,58.01%{opacity:1;stroke-dashoffset:0}61.33%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k18{0%,51.38%{transform:translate(48px,576px);opacity:0}51.71%{transform:translate(48px,576px);opacity:1}54.7%{transform:translate(48px,352px);opacity:1}56.91%,100%{transform:translate(48px,352px);opacity:0}}@keyframes k19{0%,54.7%{opacity:0;stroke-dashoffset:56}54.92%{opacity:1;stroke-dashoffset:56}56.91%,60.22%{opacity:1;stroke-dashoffset:0}63.54%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k20{0%,54.7%{transform:translate(500px,168px);opacity:0}55.03%{transform:translate(500px,168px);opacity:1}56.91%{transform:translate(500px,224px);opacity:1}59.12%,100%{transform:translate(500px,224px);opacity:0}}@keyframes k21{0%,56.91%{opacity:0}59.12%,64.64%{opacity:1}66.85%,100%{opacity:0}}@keyframes k22{0%,56.91%{opacity:0}59.12%,68.51%{opacity:1}70.72%,100%{opacity:0}}@keyframes k23{0%,70.72%{opacity:0;stroke-dashoffset:408}70.94%{opacity:1;stroke-dashoffset:408}75.14%,78.45%{opacity:1;stroke-dashoffset:0}81.77%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k24{0%,70.72%{transform:translate(753px,168px);opacity:0}71.05%{transform:translate(753px,168px);opacity:1}75.14%{transform:translate(753px,576px);opacity:1}77.35%,100%{transform:translate(753px,576px);opacity:0}}@keyframes k25{0%,75.14%{opacity:0}77.35%,77.35%{opacity:1}79.56%,100%{opacity:0}}@keyframes k26{0%,76.24%{opacity:0;stroke-dashoffset:224}76.46%{opacity:1;stroke-dashoffset:224}79.56%,82.87%{opacity:1;stroke-dashoffset:0}86.19%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k27{0%,76.24%{transform:translate(312px,576px);opacity:0}76.57%{transform:translate(312px,576px);opacity:1}79.56%{transform:translate(312px,352px);opacity:1}81.77%,100%{transform:translate(312px,352px);opacity:0}}@keyframes k28{0%,79.56%{opacity:0;stroke-dashoffset:56}79.78%{opacity:1;stroke-dashoffset:56}81.77%,85.08%{opacity:1;stroke-dashoffset:0}88.4%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k29{0%,79.56%{transform:translate(500px,168px);opacity:0}79.89%{transform:translate(500px,168px);opacity:1}81.77%{transform:translate(500px,224px);opacity:1}83.98%,100%{transform:translate(500px,224px);opacity:0}}@keyframes k30{0%,81.77%{opacity:0}83.98%,89.5%{opacity:1}91.71%,100%{opacity:0}}@keyframes k31{0%,81.77%{opacity:0}83.98%,90.61%{opacity:1}92.82%,100%{opacity:0}}@keyframes k32{0%,11.6%{opacity:1}13.81%,91.71%{opacity:0}94.48%,100%{opacity:1}}@keyframes k33{0%,14.36%{opacity:0}16.57%,46.41%{opacity:1}48.62%,100%{opacity:0}}@keyframes k34{0%,49.72%{opacity:0}51.93%,67.4%{opacity:1}69.61%,100%{opacity:0}}@keyframes k35{0%,70.72%{opacity:0}72.93%,89.5%{opacity:1}91.71%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="671" rx="14" class="page"/>
+<rect x="24" y="97.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="24" y="96" width="216" height="72" rx="10" class="card"/>
+<rect x="36" y="117" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 122.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="76" y="128.3" textLength="64.6" class="f-bold c-ink">Shop: Ada</text>
+<text x="76" y="144.8" textLength="135.4" class="f-small c-quiet">a session, its work done</text>
+<rect x="400" y="97.5" width="406" height="72" rx="10" class="shade"/>
+<rect x="400" y="96" width="406" height="72" rx="10" class="card"/>
+<rect x="412" y="117" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(417.4 122.4) scale(0.8)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="452" y="128" textLength="30.6" class="f-bold c-ink">main</text>
+<text x="452" y="145" textLength="184.3" class="f-small c-quiet">now at a4c4424, 3 new commits</text>
+<text x="690" y="116" textLength="59.6" class="f-small c-quiet">it changed</text>
+<text x="690" y="135" textLength="50.6" class="f-file c-ink">cart.js</text>
+<text x="690" y="154" textLength="65" class="f-file c-ink">prices.js</text>
+<rect x="276" y="577.5" width="530" height="72" rx="10" class="shade"/>
+<rect x="276" y="576" width="530" height="72" rx="10" class="card"/>
+<rect x="288" y="597" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(293.4 602.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="328" y="608" textLength="64.4" class="f-bold c-ink">Shop: Ben</text>
+<text x="328" y="625" textLength="180" class="f-small c-quiet">a session with work not on main</text>
+<text x="640" y="596" textLength="116" class="f-small c-quiet">changed, not landed</text>
+<text x="640" y="615" textLength="50.6" class="f-file c-ink">cart.js</text>
+<text x="640" y="634" textLength="43.3" class="f-file c-ink">tax.js</text>
+<rect x="24" y="577.5" width="216" height="72" rx="10" class="shade"/>
+<rect x="24" y="576" width="216" height="72" rx="10" class="card"/>
+<rect x="36" y="597" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 602.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="76" y="600" textLength="57" class="f-bold c-ink">Shop: Cy</text>
+<text x="76" y="616.5" textLength="56.2" class="f-small c-quiet">a session,</text>
+<text x="76" y="633" textLength="98.4" class="f-small c-quiet">nothing unlanded</text>
+<rect x="24" y="225.5" width="600" height="128" rx="10" class="shade"/>
+<rect x="24" y="224" width="600" height="128" rx="10" class="card marked"/>
+<rect x="36" y="236" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 241.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="76" y="256" textLength="183.9" class="f-bold c-ink">LCW, at a session's next step</text>
+<text x="38" y="286" textLength="5.9" class="f-label c-quiet">1</text>
+<text x="54" y="286" textLength="193.6" class="f-small c-ink">Has main moved? A few file reads,</text>
+<text x="54" y="302.5" textLength="66.5" class="f-small c-ink">no network.</text>
+<text x="38" y="324" textLength="7.6" class="f-label c-quiet">2</text>
+<text x="54" y="324" textLength="189.2" class="f-small c-ink">Only then: which of this session's</text>
+<text x="54" y="340.5" textLength="233.6" class="f-small c-ink">unlanded files did main change? Git says.</text>
+<path d="M330 246V338" class="line" style="stroke:var(--edge)"/>
+<text x="354" y="264" textLength="144.8" class="f-small c-ink">not landed, cart.js in both</text>
+<text x="600" y="264" text-anchor="end" textLength="36.4" class="f-label c-blue">tells it</text>
+<text x="354" y="298" textLength="98.4" class="f-small c-ink">nothing unlanded</text>
+<text x="600" y="298" text-anchor="end" textLength="75" class="f-label c-quiet">says nothing</text>
+<text x="354" y="332" textLength="130.3" class="f-small c-ink">already holds a4c4424</text>
+<text x="600" y="332" text-anchor="end" textLength="75" class="f-label c-quiet">says nothing</text>
+<rect x="348" y="397.5" width="276" height="136" rx="10" class="shade"/>
+<rect x="348" y="396" width="276" height="136" rx="10" class="tint-blue marked"/>
+<rect x="360" y="408" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(365.4 413.4) scale(0.8)" class="icon s-white"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
+<text x="400" y="428" textLength="66.3" class="f-bold c-ink">Ben is told</text>
+<text x="362" y="454" textLength="201.6" class="f-small c-ink">Main has moved to a4c4424, 3 new</text>
+<text x="362" y="470.5" textLength="239.4" class="f-small c-ink">commits, and it changed cart.js too, which</text>
+<text x="362" y="487" textLength="205.5" class="f-small c-ink">you have changed and not landed. A</text>
+<text x="362" y="503.5" textLength="241.1" class="f-small c-ink">branch not yet landed takes main in before</text>
+<text x="362" y="520" textLength="41.9" class="f-small c-ink">it does.</text>
+<path d="M240 132L400 132" class="line"/>
+<path d="M395.2 128.4L400 132L395.2 135.6" class="line"/>
+<text x="320" y="123" text-anchor="middle" textLength="89.9" class="f-small c-quiet">lands its branch</text>
+<path d="M500 168L500 224" class="line"/>
+<path d="M496.4 219.2L500 224L503.6 219.2" class="line"/>
+<text x="488" y="200" text-anchor="end" textLength="198.3" class="f-small c-quiet">its commit, and the files it changed</text>
+<path d="M753 168L753 576" class="line dash"/>
+<path d="M749.4 571.2L753 576L756.6 571.2" class="line"/>
+<text x="741" y="268" text-anchor="end" textLength="36.8" class="f-small c-quiet">or Ben</text>
+<text x="741" y="285" text-anchor="end" textLength="72.5" class="f-small c-quiet">merges main</text>
+<text x="741" y="302" text-anchor="end" textLength="35.7" class="f-small c-quiet">in first</text>
+<path d="M312 576L312 352" class="line"/>
+<path d="M308.4 356.8L312 352L315.6 356.8" class="line"/>
+<text x="300" y="468" text-anchor="end" textLength="52.3" class="f-small c-quiet">next step</text>
+<path d="M48 576L48 352" class="line"/>
+<path d="M44.4 356.8L48 352L51.6 356.8" class="line"/>
+<text x="60" y="468" textLength="52.3" class="f-small c-quiet">next step</text>
+<path d="M486 352L486 396" class="line"/>
+<path d="M482.4 391.2L486 396L489.6 391.2" class="line"/>
+<text x="498" y="378" textLength="81.4" class="f-small c-quiet">the file in both</text>
+<path d="M486 532L486 576" class="line"/>
+<path d="M482.4 571.2L486 576L489.6 571.2" class="line"/>
+<text x="498" y="558" textLength="123.5" class="f-small c-quiet">told at that same step</text>
+<text x="64" y="374" textLength="210.8" class="f-small c-quiet">No answer from git in time: LCW says</text>
+<text x="64" y="390.5" textLength="202.7" class="f-small c-quiet">nothing, and tries a few more times.</text>
+<text x="24" y="40" textLength="433.1" class="f-title c-ink">Main moved: LCW tells who has open work</text>
+<g class="play" style="animation-name:k32">
+<text x="24" y="63" textLength="540.4" class="f-sub c-quiet">Several sessions, one repository. Each hears of it at its own next step, or not at all.</text>
+</g>
+<g class="play off" style="animation-name:k0">
+<rect x="23" y="95" width="218" height="74" rx="11" class="ring l-grey"/>
+</g>
+<path d="M240 132L400 132" stroke-dasharray="160" class="play off hot l-grey" style="animation-name:k1"/>
+<g class="play off" style="animation-name:k2"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k3">
+<rect x="399" y="95" width="408" height="74" rx="11" class="ring l-grey"/>
+</g>
+<path d="M312 576L312 352" stroke-dasharray="224" class="play off hot l-grey" style="animation-name:k4"/>
+<g class="play off" style="animation-name:k5"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<path d="M500 168L500 224" stroke-dasharray="56" class="play off hot l-grey" style="animation-name:k6"/>
+<g class="play off" style="animation-name:k7"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k8">
+<rect x="23" y="223" width="602" height="130" rx="11" class="ring l-blue"/>
+</g>
+<path d="M486 352L486 396" stroke-dasharray="44" class="play off hot l-blue" style="animation-name:k9"/>
+<g class="play off" style="animation-name:k10"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k11">
+<rect x="347" y="395" width="278" height="138" rx="11" class="ring l-blue"/>
+</g>
+<path d="M486 532L486 576" stroke-dasharray="44" class="play off hot l-blue" style="animation-name:k12"/>
+<g class="play off" style="animation-name:k13"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k14">
+<rect x="275" y="575" width="532" height="74" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k15">
+<rect x="344" y="245" width="266" height="28" rx="7" class="ring l-blue"/>
+<rect x="682" y="122" width="64" height="19" rx="5" class="ring l-blue"/>
+<rect x="632" y="602" width="64" height="19" rx="5" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k16">
+<rect x="399" y="95" width="408" height="74" rx="11" class="ring l-grey"/>
+</g>
+<path d="M48 576L48 352" stroke-dasharray="224" class="play off hot l-grey" style="animation-name:k17"/>
+<g class="play off" style="animation-name:k18"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<path d="M500 168L500 224" stroke-dasharray="56" class="play off hot l-grey" style="animation-name:k19"/>
+<g class="play off" style="animation-name:k20"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k21">
+<rect x="23" y="223" width="602" height="130" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k22">
+<rect x="344" y="279" width="266" height="28" rx="7" class="ring l-blue"/>
+</g>
+<path d="M753 168L753 576" stroke-dasharray="408" class="play off hot l-grey" style="animation-name:k23"/>
+<g class="play off" style="animation-name:k24"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k25">
+<rect x="275" y="575" width="532" height="74" rx="11" class="ring l-grey"/>
+</g>
+<path d="M312 576L312 352" stroke-dasharray="224" class="play off hot l-grey" style="animation-name:k26"/>
+<g class="play off" style="animation-name:k27"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<path d="M500 168L500 224" stroke-dasharray="56" class="play off hot l-grey" style="animation-name:k28"/>
+<g class="play off" style="animation-name:k29"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k30">
+<rect x="23" y="223" width="602" height="130" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k31">
+<rect x="344" y="313" width="266" height="28" rx="7" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k33">
+<text x="24" y="63" textLength="274.5" class="f-sub c-grey">Main moves under open work: Ben is told.</text>
+</g>
+<g class="play off" style="animation-name:k34">
+<text x="24" y="63" textLength="254.2" class="f-sub c-grey">Nothing of yours is open: nothing said.</text>
+</g>
+<g class="play off" style="animation-name:k35">
+<text x="24" y="63" textLength="199.3" class="f-sub c-grey">Already taken in: nothing said.</text>
+</g>
+<rect x="532.9" y="213" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="542.9" y="228.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="562.9" y="385" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="572.9" y="400.2" textLength="24.2" class="f-label c-blue">new</text>
+</svg>
