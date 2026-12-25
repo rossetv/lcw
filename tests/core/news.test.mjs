@@ -676,6 +676,7 @@ test('a team of six with long lines is stated once, in whole rows, within the ro
   for (const id of others) joinGoal(openGoal('one goal', who('ada'), { live: () => true }).slug, who(id), { live: () => true })
   speak('one-goal', who('ada'))
   const on = `${'rewrite the parser '.repeat(5)}end`
+  for (const id of others) changed(m, id, repo, `${id}-${'c'.repeat(40)}.txt`)
   for (const id of others) writeOwn(id, { on, files: ['a-rather-long-folder-name/and-a-long-file-name.mjs', 'b'.repeat(60)], waits: 'word '.repeat(40), at: Date.now() - 4 * MIN })
 
   const said = await prompt(m, 'mine', repo, 'go on')
@@ -687,7 +688,7 @@ test('a team of six with long lines is stated once, in whole rows, within the ro
   assert.ok(rows.length >= 1 && rows.length < others.length, `${rows.length}`)
   for (const row of rows) {
     assert.ok(row.includes(`"${on}" (said 4 min ago)`) && row.includes('about to change: 2 files'), row)
-    assert.match(row, /waits for: (word )*word…$/)
+    assert.match(row, /waits for: (word )*word…; changed, not on main: /)
   }
   assert.match(said, new RegExp(`\\n${others.length - rows.length} more: name-`))
 })
@@ -730,10 +731,25 @@ test('a session is asked to say what it is on when the person\'s message names w
   assert.match(await prompt(m, 'mine', repo, 'fix the parser'), asked)
   assert.equal(await prompt(m, 'mine', repo, 'and the lexer too'), '')
 
-  const forget = () => fs.rmSync(newsFile(m.home, 'mine'), { force: true })
-  forget()
-  writeOwn('mine', { on: 'the parser', at: Date.now() - 5 * MIN })
-  assert.equal(await prompt(m, 'mine', repo, 'fix the parser'), '', 'written lately')
-  writeOwn('mine', { on: 'the parser', files: ['a.txt'], onAt: Date.now() - 180 * MIN, at: Date.now() })
-  assert.match(await prompt(m, 'mine', repo, 'fix the parser'), /you are on "the parser", written 3h ago/)
+  // as if the hour between two askings had passed
+  const later = () => {
+    const file = newsFile(m.home, 'mine')
+    write(file, { ...JSON.parse(fs.readFileSync(file, 'utf8')), nudged: 0 })
+  }
+  // a message and a line in the same millisecond would have no order
+  const tick = () => new Promise((done) => setTimeout(done, 5))
+  const written = async (own) => {
+    await tick()
+    writeOwn('mine', own)
+    await tick()
+  }
+  later()
+  await written({ on: 'the parser' })
+  assert.equal(await prompt(m, 'mine', repo, 'fix the parser'), '', 'nothing said since it was written but this')
+  assert.match(await prompt(m, 'mine', repo, 'now the lexer'), /you are on "the parser", written 1 min ago/)
+
+  later()
+  await written({ on: 'the lexer', files: ['a.txt'] })
+  assert.equal(await prompt(m, 'mine', repo, 'yes please'), '')
+  assert.equal(await prompt(m, 'mine', repo, 'fix the lexer'), '', 'what only agrees is no message since')
 })

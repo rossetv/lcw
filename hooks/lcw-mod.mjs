@@ -614,7 +614,7 @@ export function sessionsLook(printed, last, whole) {
   const before = new Map((last?.lines ?? []).map((l) => [l.id, l]))
   const lines = seen.lines.map((l) => {
     const was = before.get(l.id)
-    const kept = { ...l, files: l.files ?? was?.files, agents: l.agents ?? was?.agents, shells: l.shells ?? was?.shells, pr: l.pr ?? was?.pr }
+    const kept = { ...l, files: l.files ?? was?.files, agents: l.agents ?? was?.agents, shells: l.shells ?? was?.shells, pr: l.pr ?? was?.pr, asked: l.asked ?? was?.asked, wakes: l.wakes ?? was?.wakes }
     // Agents at work keep a session at work, and a quick look does not count them: it would call this one idle.
     if (l.state === 'idle' && l.agents == null && was?.agents > 0) return { ...kept, state: was.state, since: was.since }
     // only while it has had no turn in between

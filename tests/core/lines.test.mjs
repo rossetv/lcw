@@ -146,11 +146,6 @@ test('a file whose content reached main by a squash merge is no longer listed', 
   session('s1', tree, { rows: [said(tree, 'add a landing page')] })
   assert.deepEqual(only({ want: ['files'] }).files, { list: ['a.txt', 'landed.txt'], more: 0, from: 'git' })
 
-  session('s2', tree, { rows: [edit(tree, 'a.txt', 1)] })
-  const shared = Object.fromEntries(openLines({ now: NOW, want: ['files'] }).map((l) => [l.id, l.files]))
-  assert.deepEqual([shared.s1.from, shared.s2.list], ['edits', ['a.txt']], 'a worktree two sessions use says nothing of who')
-  fs.rmSync(`${process.env.LCW_HOME}/sessions/s2.json`)
-
   git(repo, 'merge', '-q', '--squash', 'side')
   git(repo, 'commit', '-q', '-m', 'squashed')
   assert.deepEqual(only({ want: ['files'] }).files.list, ['a.txt'])
@@ -496,6 +491,7 @@ test('a command Claude Code runs itself moves neither what a session does nor si
     local(repo, '<local-command-caveat>Run in Claude Code, not sent to you.</local-command-caveat>', 1, { isMeta: true }),
     local(repo, '<command-name>/reload-plugins</command-name>\n<command-args></command-args>', 1),
     local(repo, [{ type: 'text', text: '<local-command-stdout>Reloaded</local-command-stdout>' }], 1),
+    local(repo, 'The summarized conversation so far', 1, { isCompactSummary: true }),
   ])
   const line = only()
   assert.deepEqual([line.state, line.since, lately(line, NOW)], ['idle', NOW - 80 * MIN, false])
@@ -622,4 +618,83 @@ test('a quick look keeps what only a whole one tells, and whether it can be clos
   assert.equal(after({ since: 9 }).close, null)
   assert.equal(after({ state: 'work' }).close, null)
   assert.equal(sessionsLook(JSON.stringify({ lines: [line({})], goals: [] }), null, false).lines[0].close, null)
+  last.lines[0] = { ...last.lines[0], asked: true, wakes: false }
+  assert.deepEqual([after({ asked: null, wakes: null }).asked, after({ asked: null, wakes: null }).wakes, after({ asked: false }).asked], [true, false, false])
+})
+
+const bash = (cwd, command, n, minutesAgo = 50) => call(cwd, `b${n}`, 'Bash', { command }, minutesAgo)
+const all = () => Object.fromEntries(openLines({ now: NOW, want: ['files', 'agents', 'shells'] }).map((l) => [l.id, l]))
+
+test('a worktree is held by the session that made it, however its files changed, not by one that only stands in it', () => {
+  machine()
+  const repo = makeRepo()
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  session('maker', repo, { rows: [said(repo, 'build it', 50), bash(repo, `cd ${repo}/.claude && git worktree add -q -b side worktrees/w`, 1)] })
+  session('reader', repo, { rows: [said(tree, 'look at it', 40), bash(tree, `cd ${tree} && ls`, 2, 40)] })
+  // what an agent does by shell leaves no edit in any transcript
+  commit(tree, 'built.txt')
+  fs.writeFileSync(`${tree}/half.txt`, 'h\n')
+  let lines = all()
+  assert.deepEqual([lines.maker.files.list, lines.maker.close], [['half.txt', 'built.txt'], false])
+  assert.deepEqual([lines.reader.files.list, lines.reader.close], [[], true])
+
+  fs.rmSync(`${tree}/half.txt`)
+  git(repo, 'worktree', 'remove', tree)
+  assert.deepEqual(all().maker.files.list, ['built.txt'], 'the worktree is gone and its branch is not merged')
+  git(repo, 'merge', '-q', '--no-ff', '-m', 'merged', 'side')
+  lines = all()
+  assert.deepEqual([lines.maker.files.list, lines.maker.close], [[], true])
+})
+
+test('a worktree an agent of the session made or it entered is its own', () => {
+  machine()
+  const repo = makeRepo()
+  for (const name of ['agents', 'entered']) {
+    git(repo, 'worktree', 'add', '-q', '-b', name, `${repo}/.claude/worktrees/${name}`)
+    fs.writeFileSync(`${repo}/.claude/worktrees/${name}/${name}.txt`, 'x\n')
+  }
+  session('s1', repo, { rows: [said(repo, 'go', 50), call(repo, 't1', 'EnterWorktree', { name: 'entered' }, 45)] })
+  append(`${transcriptFile('s1').replace('.jsonl', '/subagents')}/agent-a.jsonl`, [bash(repo, 'git worktree add .claude/worktrees/agents', 1)])
+  assert.deepEqual(all().s1.files.list.sort(), ['agents.txt', 'entered.txt'])
+})
+
+test('unmerged work nobody holds that a session may have made leaves it untold whether it can be closed', () => {
+  machine()
+  const repo = makeRepo()
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  fs.writeFileSync(`${tree}/left.txt`, 'x\n')
+  session('named', repo, { rows: [said(repo, 'go', 50), bash(repo, `python3 - <<'X'\nopen('.claude/worktrees/w/left.txt', 'w')\nX`, 1)] })
+  session('other', repo, { rows: [said(repo, 'go', 50)] })
+  let lines = all()
+  assert.deepEqual([lines.named.close, lines.other.close], [null, true])
+
+  fs.rmSync(`${tree}/left.txt`)
+  assert.equal(all().named.close, true, 'named, but nothing in it is unmerged')
+  fs.writeFileSync(`${repo}/stray.txt`, 'x\n')
+  lines = all()
+  assert.deepEqual([lines.named.close, lines.other.close, lines.other.files.list], [null, null, []], 'uncommitted where they stand')
+})
+
+test('a session whose last message asks something, or that will wake by itself, is not offered for closing', () => {
+  const reply = (cwd, text, more) => ({ type: 'assistant', timestamp: at(40), cwd, message: { content: [{ type: 'text', text }], ...more } })
+  const after = (rows) => {
+    const { tree } = closableSession()
+    append(transcriptFile('s1'), rows(tree))
+    const { asked, wakes, close, state } = whole()
+    return [asked, wakes, close, state]
+  }
+  assert.deepEqual(after((tree) => [reply(tree, 'Done. Shall I merge it?')]), [true, false, false, 'idle'])
+  assert.deepEqual(after((tree) => [reply(tree, 'Shall I merge it?'), reply(tree, 'No response requested.', { model: '<synthetic>' })]), [true, false, false, 'idle'])
+  const quoted = 'You said "why?". The `a ? b : c` is in [the page](https://x.test/p?q=1) and https://x.test/?a\n```\nwhat?\n```\n> really?\nDone.'
+  assert.deepEqual(after((tree) => [reply(tree, 'Which one?'), reply(tree, quoted)]), [false, false, true, 'idle'])
+
+  const wakeup = (tree, minutes) => [
+    call(tree, 'w', 'ScheduleWakeup', { delaySeconds: 3600, prompt: 'go on' }, 40),
+    { ...result(tree, 'w', 40), toolUseResult: { scheduledFor: NOW + minutes * MIN } },
+  ]
+  assert.deepEqual(after((tree) => wakeup(tree, 20)), [false, true, false, 'idle'])
+  assert.deepEqual(after((tree) => wakeup(tree, -5)), [false, false, true, 'idle'])
+  assert.deepEqual(after((tree) => [...wakeup(tree, 20), call(tree, 'x', 'ScheduleWakeup', { stop: true }, 39)]), [false, false, true, 'idle'])
 })

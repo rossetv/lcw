@@ -43,13 +43,13 @@ const needWho = (seen, fail) => seen.who ?? fail('this needs a session: run it i
 function seenLine(line, seen) {
   const here = line === seen.mine || (!!line.repo && line.repo === seen.repo)
   const files = (list, more = 0) => (here ? { list, more } : { count: list.length + more })
-  const { id, name, project, state, since, words, asks, own, agents, shells, run, landing, pr, close } = line
+  const { id, name, project, state, since, words, asks, own, agents, shells, run, landing, pr, close, asked, wakes } = line
   return {
     id, name, project, state, since, words,
     asks: asks && { kind: asks.kind, tool: asks.tool },
     own: own && { ...own, on: clean(own.on), waits: clean(own.waits), files: own.files.length ? files(own.files) : null },
     files: line.files && files(line.files.list, line.files.more),
-    agents, shells, run, landing, pr, close,
+    agents, shells, run, landing, pr, close, asked, wakes,
   }
 }
 
@@ -98,7 +98,7 @@ function goalFacts(goal, seen) {
 }
 const speakerText = (speaker) => (speaker ? `${speaker} speaks to the person` : 'nobody speaks to the person')
 
-const PANE_FIELDS = ['id', 'name', 'state', 'since', 'words', 'asks', 'own', 'files', 'agents', 'shells', 'run', 'landing', 'pr', 'close']
+const PANE_FIELDS = ['id', 'name', 'state', 'since', 'words', 'asks', 'own', 'files', 'agents', 'shells', 'run', 'landing', 'pr', 'close', 'asked', 'wakes']
 
 export function sessions({ flags, sessionId, cwd, now }) {
   const quick = !!flags.pane && !!flags.quick
