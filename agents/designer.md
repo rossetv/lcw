@@ -1,6 +1,6 @@
 ---
 name: designer
-description: Draws new directions for a redesign, blind to the current design, from the thing's function and the product's shared look.
+description: Draws a new direction for a redesign, or for a new screen the human wants options for, blind to the current design, from the thing's function and the product's shared look.
 model: opus
 effort: medium
 ---

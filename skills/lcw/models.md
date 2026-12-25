@@ -4,7 +4,7 @@
 
 Sonnet at medium effort is the default and needs no reason. Try a settled piece whole with one Sonnet agent before splitting it: in one comparison it did as well as Opus on work split in three. That is one test, not a rule. Sonnet does well when a task is well defined and well scoped: the brief says what to build, where, and how to tell it is done. Opus does better when a task is open-ended or not yet well defined: a design, a cause nobody has found, an approach nobody has chosen.
 
-So a task that looks hard is first a brief to improve. Settle the approach yourself, with a probe for the facts, put it in the brief, and give Sonnet the settled task. A risky task is no exception once its approach is settled. Nor is a screen once it is designed: Opus designs it, and Sonnet builds it under that design, from a brief that hands the design over and says exactly what to build.
+So a task that looks hard is first a brief to improve. Settle the approach yourself, with a probe for the facts, put it in the brief, and give Sonnet the settled task. A risky task is no exception once its approach is settled. Nor is a screen once it is designed, as a rule by Opus: Sonnet builds it under that design, from a brief that hands the design over and says exactly what to build.
 
 This table is guidance, not a rule.
 
