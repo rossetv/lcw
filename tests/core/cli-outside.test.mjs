@@ -74,7 +74,7 @@ test('a session with no run is read and asked, and its records are kept under it
   fs.appendFileSync(`${env.CLAUDE_CONFIG_DIR}/projects/${o.cwd.replace(/[^A-Za-z0-9]/g, '-')}/lone-session.jsonl`, `${JSON.stringify({ type: 'user', cwd: tmp('scratch'), message: { content: 'x' } })}\n`)
   const ok = (...a) => passes((...x) => cli(x, o), 'outside', ...a)
   assert.match(await ok('check', '--wait'), /P1 \(reading 1\)/)
-  assert.match(await ok('ask', 'which kite first'), /guarded for nothing/)
+  assert.match(await ok('ask', 'which kite first'), /guarded for nothing[\s\S]*\nRead: .+\/skills\/lcw\/when\/outside\.md/)
   assert.match(await ok('judge', '- one says paint, one says glue'), /guarded for nothing/)
   assert.match(await ok('answer', 'P1', 'words', 'fly the red kite first'), /Found: the person said it on 2026-03-01/)
   assert.equal(readJson(`${home}/outside/lone-session/outside.json`).checks.length, 3)

@@ -66,7 +66,7 @@ const step = async (m, id, cwd, file) => context(await hook(LIMIT_HOOK, m, id, c
 const start = (m, id, cwd, source = 'startup') => hook(START_HOOK, m, id, cwd, { source })
 const marker = (m, folder, id) => fs.existsSync(`${m.home}/${folder}/${id}`)
 
-test('a session alone, beside yesterday\'s tab, reads its two extra texts and nothing else, and is marked for nothing', async () => {
+test('a session alone, beside yesterday\'s tab, reads the general rules and nothing about others, and is marked for nothing', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'mine', repo)
@@ -74,8 +74,8 @@ test('a session alone, beside yesterday\'s tab, reads its two extra texts and no
   open(m, 'yesterday', repo, { ago: 24 * 60 })
   const beside = await start(m, 'mine', repo)
   assert.equal(beside, alone)
-  assert.match(alone, /Memory notes hold only particulars/)
-  assert.match(alone, /These hold for every piece of work, however small:/)
+  assert.match(alone, /A memory note holds only a fact/)
+  assert.match(alone, /These rules hold for all your work, however small/)
   assert.equal(await prompt(m, 'mine', repo), '')
   assert.equal(await step(m, 'mine', repo, 'a.txt'), '')
   assert.ok(!marker(m, 'company', 'mine') && !marker(m, 'tell', 'mine'))

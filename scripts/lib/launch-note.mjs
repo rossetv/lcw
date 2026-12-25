@@ -1,9 +1,13 @@
 import fs from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
+// A session opened before these agents were renamed may still name them by their old names.
+const RENAMED = { 'blind-reviewer': 'spec-reviewer', 'milestone-reviewer': 'code-reviewer', reviewer: 'requirements-reviewer' }
 
 // What an agent file sets when a launch does not: its model and effort.
 function defaults(type) {
   try {
-    const head = fs.readFileSync(new URL(`../../agents/${type}.md`, import.meta.url), 'utf8').split('\n---')[0]
+    const head = fs.readFileSync(new URL(`../../agents/${RENAMED[type] ?? type}.md`, import.meta.url), 'utf8').split('\n---')[0]
     const field = (key) => new RegExp(`^${key}: *(\\S+)`, 'm').exec(head)?.[1]
     return { model: field('model'), effort: field('effort') }
   } catch { return {} }
@@ -39,11 +43,13 @@ const REMOTE = 'This launch asks for a cloud agent (isolation "remote"). Unless 
 // The types that build. visuals-worker is on Opus by its own file, so it owes no reason for it.
 const BUILDERS = new Set(['worker', 'ui-worker', 'visuals-worker'])
 
-/** What to say about a launch: a cloud agent that may run here, and an LCW agent's model and effort. '' when there is nothing to say. It never refuses one. */
+/** What to say about a launch: a cloud agent that may run here, an LCW agent's model and effort, and a file the launch calls for. '' when there is nothing to say. It never refuses one. */
 export function launchNote(input) {
   const notes = []
   if (input?.isolation === 'remote') notes.push(REMOTE)
   const type = /^lcw:([\w-]+)$/.exec(input?.subagent_type ?? '')?.[1]
+  // a redesign is rare, so its rules are named when its blind designer is launched
+  if (type === 'blind-designer') notes.push(`Read: ${fileURLToPath(new URL('../../skills/lcw/redesign.md', import.meta.url))} if this conversation does not hold it.`)
   if (type) {
     const own = defaults(type)
     const model = family(input.model) ?? own.model

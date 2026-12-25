@@ -54,7 +54,7 @@ Four sections, with these headings, in this order. Never another order, nothing 
 
 Where another run's work matters to this one, its pull request open or not, one of How's lines says which should land first and why, in terms of the code, never by a session's name.
 
-After them, a closing section, **Check**, only when something earns it. It holds a decision made during the run that is risky, or that the human might regret once they find it, each with its reason. It also holds a part of what was agreed that was not built as agreed: a parked task, or a build that differs from an approved example, with why. And it names what is still open that they would meet, a line each, and in one line what the run would add if they want it.
+After them, a closing section, **Check**, only when something earns it. It holds a decision made during the run that is risky, or that the human might regret once they find it, each with its reason. It also holds a part of what was agreed that was not built as agreed: a parked task, or a build that differs from an approved example, with why. And it names what is still open that they would meet, a line each.
 
 Nothing else goes in. A sensible choice the human would most likely have made too stays in the run's records, however much thought it took, and so does a choice that errs on the safe side, such as a figure that can read low but never high: that is a sound trade-off, not a risk. So does what was never run for real, a sound trade-off explained, how a figure behaves at an edge, the wording of messages, flags and argument handling, layout fallbacks, rare edge cases, a platform or version it was not run on, tests already broken before the run, nits, and how the agents worked. Write each line as a plain sentence, the way a colleague would mention it in review: what it is and why, in as few words as that takes. No bold labels such as "Decided for you:" or "Not tried for real:", and nothing that makes the change sound as if no person had a hand in it. No `<details>` blocks, and no line pointing to the ledger. When nothing qualifies, which is the usual case, leave the section out.
 
@@ -88,7 +88,7 @@ What the pull request covers follows the charter's choice:
 - **Merged as it goes:** one for each wave, holding that wave's fixes only.
 - **One at the end:** one for every wave that shipped.
 
-In a Build, the line about the follow-up (the lcw skill's stages/ship.md) stands under the table. Where each wave has its own pull request, only the first carries Scope: the same table on every one of them is noise. A light wave's (a few small fixes) has no pictures and no areas: a sentence and its lines are enough.
+In a Build, the line about the follow-up (the lcw skill's build/ship.md) stands under the table. Where each wave has its own pull request, only the first carries Scope: the same table on every one of them is noise. A light wave's (a few small fixes) has no pictures and no areas: a sentence and its lines are enough.
 
 ## The pictures
 
@@ -100,7 +100,7 @@ What and How each have one. A reader should get the change from the two pictures
 Three things hold for both, and the `lcw:visuals` skill says how to do each:
 
 - **They mark what is new.** The human must not be left judging what was already there. What this change adds is filled blue and labelled "new", what it alters is outlined blue and labelled "changed", and what already existed is grey with no label.
-- **They play.** Wherever something moves or happens over time, the picture is animated: the How picture plays its flow as a few named stories (the usual case, the case this change is about, the failure), and the What picture plays what the person would watch happen. A loop is brisk, 6 to 8 seconds and never more than 10: nobody should have to sit and wait for a picture.
+- **They play.** Wherever something moves or happens over time, the picture is animated: the How picture plays its flow as a few named stories (the usual case, the case this change is about, the failure), and the What picture plays what the person would watch happen. A loop is brisk: nobody should have to sit and wait for a picture.
 - **Nothing is out of place.** No text touches or crosses its box, no two labels overlap, no arrow starts in the air. Looking does not catch these: the check does.
 
 You do not draw them: `lcw:visuals-worker` does, from your brief. Write one brief for the two pictures. For each, say exactly what it must show, with the real names, values and wording of this change. For What, name the file in `artifacts/` of the picture the human approved in the brainstorm, to start from, and the captures in `artifacts/compare/` where there are any. For How, list the parts, say of each whether it is new, changed or was already there, say what moves between them, and name the stories its animation tells. Check every fact in the brief against the spec before you send it: it draws what the brief says, and nothing later compares the picture with the spec. Put the list below in the brief too, since it has the visuals skill loaded and not this one. Launch one for both (Opus, medium).

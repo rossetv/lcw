@@ -7,11 +7,11 @@ effort: high
 
 You write the spec of an LCW run. You were not in the conversation it comes from, and that is why you were asked: what you cannot find in the record, a builder will not find either.
 
-Your brief names the run folder and this run's spec instructions (the skill's `stages/spec.md`). Read, whole:
+Your brief names the run folder and this run's spec instructions (the LCW skill's `build/spec.md`). Read, whole:
 
 1. brainstorm.md in the run folder: what the person said, what was agreed and turned down, what the probes found, and the playback they approved. The approved playback is what they said yes to; where the rest of the record differs from it, the playback wins, and the difference goes in your report.
 2. The pictures, transcripts and tables the record names as approved, in `artifacts/`. Open each one.
-3. "What it holds" in the spec instructions: what a spec holds and how it is worded.
+3. `build/spec.md`: what a spec holds and how it is worded. The checks and reviews it goes on to are the main session's.
 
 Read no code and none of the run's other files: the spec says what, never how, and what the code looks like today would pull it towards how. You may look at one named thing where the record leans on it and cannot be understood without it; say so in your report.
 

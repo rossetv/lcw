@@ -6,7 +6,7 @@ import { hunting, commit, fakeGh } from './sweep-kit.mjs'
 import { buildView, renderCard } from '../../lib/card.mjs'
 import { toPlain } from '../../lib/paint.mjs'
 
-const STACKED_FILE = /skills\/lcw\/stacked\.md/
+const STACKED_FILE = /skills\/lcw\/sweep\/stacked\.md/
 
 /** A sweep of one choice with its waves queued; prs null: the choice was never recorded. */
 async function sweeping(prs, ...waves) {

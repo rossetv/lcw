@@ -20,7 +20,7 @@ const worker = (more) => ({ subagent_type: 'lcw:worker', prompt: 'Build T1.', ..
 test('a launch on the defaults, or outside LCW, says nothing', async () => {
   assert.equal(await note(worker({})), '')
   assert.equal(await note(worker({ model: 'sonnet', effort: 'medium' })), '')
-  assert.equal(await note({ subagent_type: 'lcw:reviewer', model: 'opus', effort: 'high', prompt: 'Review.' }), '')
+  assert.equal(await note({ subagent_type: 'lcw:requirements-reviewer', model: 'opus', effort: 'high', prompt: 'Review.' }), '')
   assert.equal(await note({ subagent_type: 'general-purpose', model: 'opus', prompt: 'Design it.' }), '')
   assert.equal(await note(undefined), '')
 })
@@ -50,8 +50,26 @@ test('a launch that asks for a cloud agent is told to drop that unless the perso
   assert.equal(await note(worker({ isolation: 'worktree' })), '')
 })
 
+test('a launch of a blind designer names the redesign file, in a run and out of one, and no other design agent\'s does', async () => {
+  const designer = (name) => ({ subagent_type: `lcw:${name}`, prompt: 'Draw it.' })
+  const redesign = /^LCW: Read: (\S+skills\/lcw\/redesign\.md) if this conversation does not hold it\.$/
+  const said = await note(designer('blind-designer'))
+  assert.match(said, redesign)
+  assert.ok(fs.existsSync(redesign.exec(said)[1]), said)
+  const t = await begin('redesign')
+  const inRun = await hookIn(GATE_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo, tool_input: designer('blind-designer') }) })
+  assert.match(JSON.parse(inRun.out).hookSpecificOutput.additionalContext, redesign)
+  for (const other of ['designer', 'design-polisher']) assert.equal(await note(designer(other)), '', other)
+})
+
 test('a model named with no effort is told the effort the agent will get', async () => {
   assert.match(await note({ subagent_type: 'lcw:probe', model: 'opus', prompt: 'Hunt.' }), /no effort, so the agent gets medium/)
+})
+
+test('an agent\'s old name is read from the file that has its new one', async () => {
+  for (const old of ['reviewer', 'milestone-reviewer', 'blind-reviewer']) {
+    assert.match(await note({ subagent_type: `lcw:${old}`, model: 'haiku', prompt: 'Review.' }), /no effort, so the agent gets \w+, from its own file/, old)
+  }
 })
 
 test('at the mark the launch is refused and no note is added', async () => {
@@ -101,6 +119,7 @@ test('a run refuses another kind of agent until the launch gives --bypass and a 
   assert.equal((await inRun({ subagent_type: 'lcw:worker', model: 'sonnet', effort: 'medium', prompt: 'Build T1.' })).code, 0)
   assert.equal((await inRun({ subagent_type: 'lcw:orchestrator', model: 'opus', effort: 'medium', prompt: 'Drive the milestone.' })).code, 0)
   assert.equal((await inRun({ subagent_type: 'web-fetch', prompt: 'Read the docs.' })).code, 0)
+  for (const old of ['reviewer', 'milestone-reviewer', 'blind-reviewer']) assert.equal((await inRun({ subagent_type: `lcw:${old}`, prompt: 'Review.' })).code, 0, old)
 })
 
 test('only the main session and LCW orchestrators are held to LCW\'s agents', async () => {

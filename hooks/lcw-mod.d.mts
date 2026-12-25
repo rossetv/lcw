@@ -64,13 +64,13 @@ export function stallNudges(agents: readonly CardAgent[] | undefined, nudged: Nu
 export type Told = Record<string, 1>
 export function longNudges(agents: readonly CardAgent[] | undefined, told: Told | undefined, agreeing?: boolean, longMs?: number, stalledMs?: number):
   { due: (CardAgent & { why: 'long' | 'unseen' })[]; told: Told }
-export function stallPrompt(due: readonly (CardAgent & { times?: number; why?: 'still' | 'held' | 'long' | 'unseen' })[], all: readonly CardAgent[] | undefined): string
+export function stallPrompt(due: readonly (CardAgent & { times?: number; why?: 'still' | 'held' | 'long' | 'unseen' })[], all: readonly CardAgent[] | undefined, root: string): string
 export type Idle = { since: number | null; told?: number; count: number }
 export type Sat = { run?: string; waves?: Record<string, { since: number; queued: boolean; told?: number; mark?: string; land?: string }>; last?: number; again?: number; idle?: Idle | null }
 export type SittingWave = { n: number; queued: boolean; stage: string; waits: string; ms: number; behind?: number[]; again: boolean }
 export function sittingWaves(state: any, agents: readonly { held?: boolean; wave?: number | null }[] | undefined, sat: Sat | undefined, now: number, sitMs?: number, againMs?: number, apartMs?: number):
   { due: SittingWave[]; sat: Sat }
-export function sittingPrompt(due: readonly SittingWave[], unplaced?: number): string
+export function sittingPrompt(due: readonly SittingWave[], unplaced: number, root: string): string
 export type IdleDue = { ms: number; time: number; most: number }
 export function idleSweep(state: any, empty: boolean, still: boolean, idle: Idle | null | undefined, now: number, sitMs?: number, againMs?: number, most?: number): { due: IdleDue | null; idle: Idle | null }
 export function idlePrompt(root: string, due: IdleDue): string

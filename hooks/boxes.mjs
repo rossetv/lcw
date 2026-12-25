@@ -247,7 +247,7 @@ export function resumePrompt(root, sessionId, u, resumed) {
 
 /** After an option pressed on the answer box: LCW has recorded the answer, act on it. */
 export function answeredPrompt(run, ask, words) {
-  return `LCW: the person answered ask ${ask.n} of the run ${run.title} (${run.id}), ${quote(ask.text)}, by pressing an option on LCW's box: ${quote(words)}. LCW has recorded it with lcw answer, so do not record it again. Act on it as the lcw skill's "Asking the human" says for an answer.`
+  return `LCW: the person answered ask ${ask.n} of the run ${run.title} (${run.id}), ${quote(ask.text)}, by pressing an option on LCW's box: ${quote(words)}. LCW has recorded it with lcw answer, so do not record it again. Act on it.`
 }
 
 /** Fix it on the failing spend check. */
