@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="642" viewBox="0 0 830 642" role="img" aria-label="How a question reaches the person and is closed. A session at work without the person runs lcw ask, new for a session with no run. The question is kept in a file of that session, new. From it the pink box shows in its tab and rings once, and the sessions list shows that it waits; both changed. The person presses a button: the answer is recorded and the session is told. The person replies in that tab: the session is told once to record the answer or say that the question still stands; if it does neither, the question counts as answered when that turn ends; new. The person replies in another tab: when a colleague writes to the session, it is reminded once that its question is still open, and the question never lapses by itself; new."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:9.7s linear infinite}
+@keyframes k0{0%,13.47%{opacity:0}15.54%,16.58%{opacity:1}18.65%,100%{opacity:0}}@keyframes k1{0%,15.54%{opacity:0;stroke-dashoffset:37}15.75%{opacity:1;stroke-dashoffset:37}17.1%,20.21%{opacity:1;stroke-dashoffset:0}23.32%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,15.54%{transform:translate(260px,136px);opacity:0}15.85%{transform:translate(260px,136px);opacity:1}17.1%{transform:translate(297px,136px);opacity:1}19.17%,100%{transform:translate(297px,136px);opacity:0}}@keyframes k3{0%,17.1%{opacity:0}19.17%,21.24%{opacity:1}23.32%,100%{opacity:0}}@keyframes k4{0%,20.21%{opacity:0;stroke-dashoffset:37}20.41%{opacity:1;stroke-dashoffset:37}21.76%,24.87%{opacity:1;stroke-dashoffset:0}27.98%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,20.21%{transform:translate(533px,136px);opacity:0}20.52%{transform:translate(533px,136px);opacity:1}21.76%{transform:translate(570px,136px);opacity:1}23.83%,100%{transform:translate(570px,136px);opacity:0}}@keyframes k6{0%,21.76%{opacity:0}23.83%,25.91%{opacity:1}27.98%,100%{opacity:0}}@keyframes k7{0%,24.87%{opacity:0;stroke-dashoffset:518.5}25.08%{opacity:1;stroke-dashoffset:518.5}29.02%,32.12%{opacity:1;stroke-dashoffset:0}35.23%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,24.87%{transform:translate(688px,172px);opacity:0}25.18%{transform:translate(688px,172px);opacity:1}25.27%{transform:translate(688px,185px);opacity:1}25.33%{transform:translate(685.8px,191.8px);opacity:1}25.38%{transform:translate(679px,194px);opacity:1}28.79%{transform:translate(219px,194px);opacity:1}28.84%{transform:translate(212.3px,196.3px);opacity:1}28.89%{transform:translate(210px,203px);opacity:1}29.02%{transform:translate(210px,220px);opacity:1}31.09%,100%{transform:translate(210px,220px);opacity:0}}@keyframes k9{0%,29.02%{opacity:0}31.09%,33.16%{opacity:1}35.23%,100%{opacity:0}}@keyframes k10{0%,32.12%{opacity:0;stroke-dashoffset:48}32.33%{opacity:1;stroke-dashoffset:48}33.68%,36.79%{opacity:1;stroke-dashoffset:0}39.9%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k11{0%,32.12%{transform:translate(688px,172px);opacity:0}32.44%{transform:translate(688px,172px);opacity:1}33.68%{transform:translate(688px,220px);opacity:1}35.75%,100%{transform:translate(688px,220px);opacity:0}}@keyframes k12{0%,33.68%{opacity:0}35.75%,37.82%{opacity:1}39.9%,100%{opacity:0}}@keyframes k13{0%,36.79%{opacity:0;stroke-dashoffset:157.2}36.99%{opacity:1;stroke-dashoffset:157.2}39.38%,42.49%{opacity:1;stroke-dashoffset:0}45.6%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k14{0%,36.79%{transform:translate(210px,286px);opacity:0}37.1%{transform:translate(210px,286px);opacity:1}38.04%{transform:translate(210px,351px);opacity:1}38.15%{transform:translate(212.3px,357.8px);opacity:1}38.25%{transform:translate(219px,360px);opacity:1}39.38%{transform:translate(297px,360px);opacity:1}41.45%,100%{transform:translate(297px,360px);opacity:0}}@keyframes k15{0%,39.38%{opacity:0}41.45%,42.49%{opacity:1}44.56%,100%{opacity:0}}@keyframes k16{0%,41.45%{opacity:0;stroke-dashoffset:337.5}41.66%{opacity:1;stroke-dashoffset:337.5}45.08%,48.19%{opacity:1;stroke-dashoffset:0}51.3%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k17{0%,41.45%{transform:translate(415px,390px);opacity:0}41.76%{transform:translate(415px,390px);opacity:1}41.91%{transform:translate(415px,405px);opacity:1}41.98%{transform:translate(412.8px,411.8px);opacity:1}42.05%{transform:translate(406px,414px);opacity:1}44.56%{transform:translate(151px,414px);opacity:1}44.62%{transform:translate(144.3px,416.3px);opacity:1}44.69%{transform:translate(142px,423px);opacity:1}45.08%{transform:translate(142px,462px);opacity:1}47.15%,100%{transform:translate(142px,462px);opacity:0}}@keyframes k18{0%,45.08%{opacity:0}47.15%,49.22%{opacity:1}51.3%,100%{opacity:0}}@keyframes k19{0%,52.33%{opacity:0}54.4%,54.92%{opacity:1}56.99%,100%{opacity:0}}@keyframes k20{0%,53.89%{opacity:0;stroke-dashoffset:72}54.09%{opacity:1;stroke-dashoffset:72}55.96%,59.07%{opacity:1;stroke-dashoffset:0}62.18%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k21{0%,53.89%{transform:translate(415px,390px);opacity:0}54.2%{transform:translate(415px,390px);opacity:1}55.96%{transform:translate(415px,462px);opacity:1}58.03%,100%{transform:translate(415px,462px);opacity:0}}@keyframes k22{0%,55.96%{opacity:0}58.03%,64.25%{opacity:1}66.32%,100%{opacity:0}}@keyframes k23{0%,63.21%{opacity:0;stroke-dashoffset:37}63.42%{opacity:1;stroke-dashoffset:37}64.77%,67.88%{opacity:1;stroke-dashoffset:0}70.98%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k24{0%,63.21%{transform:translate(297px,520px);opacity:0}63.52%{transform:translate(297px,520px);opacity:1}64.77%{transform:translate(260px,520px);opacity:1}66.84%,100%{transform:translate(260px,520px);opacity:0}}@keyframes k25{0%,64.77%{opacity:0}66.84%,67.88%{opacity:1}69.95%,100%{opacity:0}}@keyframes k26{0%,70.98%{opacity:0}73.06%,73.58%{opacity:1}75.65%,100%{opacity:0}}@keyframes k27{0%,72.54%{opacity:0;stroke-dashoffset:337.5}72.75%{opacity:1;stroke-dashoffset:337.5}75.65%,78.76%{opacity:1;stroke-dashoffset:0}81.87%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k28{0%,72.54%{transform:translate(415px,390px);opacity:0}72.85%{transform:translate(415px,390px);opacity:1}72.97%{transform:translate(415px,405px);opacity:1}73.04%{transform:translate(417.3px,411.8px);opacity:1}73.09%{transform:translate(424px,414px);opacity:1}75.2%{transform:translate(679px,414px);opacity:1}75.26%{transform:translate(685.8px,416.3px);opacity:1}75.33%{transform:translate(688px,423px);opacity:1}75.65%{transform:translate(688px,462px);opacity:1}77.72%,100%{transform:translate(688px,462px);opacity:0}}@keyframes k29{0%,75.65%{opacity:0}77.72%,83.94%{opacity:1}86.01%,100%{opacity:0}}@keyframes k30{0%,82.9%{opacity:0;stroke-dashoffset:590.5}83.11%{opacity:1;stroke-dashoffset:590.5}87.05%,90.16%{opacity:1;stroke-dashoffset:0}93.26%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k31{0%,82.9%{transform:translate(688px,578px);opacity:0}83.21%{transform:translate(688px,578px);opacity:1}83.33%{transform:translate(688px,595px);opacity:1}83.37%{transform:translate(685.8px,601.8px);opacity:1}83.42%{transform:translate(679px,604px);opacity:1}86.84%{transform:translate(151px,604px);opacity:1}86.89%{transform:translate(144.3px,601.8px);opacity:1}86.93%{transform:translate(142px,595px);opacity:1}87.05%{transform:translate(142px,578px);opacity:1}89.12%,100%{transform:translate(142px,578px);opacity:0}}@keyframes k32{0%,87.05%{opacity:0}89.12%,90.16%{opacity:1}92.23%,100%{opacity:0}}@keyframes k33{0%,10.88%{opacity:1}12.95%,92.23%{opacity:0}94.82%,100%{opacity:1}}@keyframes k34{0%,13.47%{opacity:0}15.54%,49.22%{opacity:1}51.3%,100%{opacity:0}}@keyframes k35{0%,52.33%{opacity:0}54.4%,67.88%{opacity:1}69.95%,100%{opacity:0}}@keyframes k36{0%,70.98%{opacity:0}73.06%,90.16%{opacity:1}92.23%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="641" rx="14" class="page"/>
+<rect x="24" y="101.5" width="236" height="72" rx="10" class="shade"/>
+<rect x="24" y="100" width="236" height="72" rx="10" class="card"/>
+<rect x="36" y="121" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 126.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="76" y="124" textLength="60.6" class="f-bold c-ink">A session</text>
+<text x="76" y="140.5" textLength="144.4" class="f-small c-quiet">works on without you and</text>
+<text x="76" y="157" textLength="95" class="f-small c-quiet">needs a decision</text>
+<rect x="297" y="101.5" width="236" height="72" rx="10" class="shade"/>
+<rect x="297" y="100" width="236" height="72" rx="10" class="tint-blue marked"/>
+<rect x="309" y="121" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(314.4 126.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="349" y="124" textLength="86.1" class="f-code c-ink">lcw ask &quot;…&quot;</text>
+<text x="349" y="140.5" textLength="104.3" class="f-small c-quiet">now works with no</text>
+<text x="349" y="157" textLength="48.6" class="f-small c-quiet">LCW run</text>
+<rect x="570" y="101.5" width="236" height="72" rx="10" class="shade"/>
+<rect x="570" y="100" width="236" height="72" rx="10" class="tint-blue marked"/>
+<rect x="582" y="121" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(587.4 126.4) scale(0.8)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="622" y="124" textLength="109" class="f-bold c-ink">The session’s file</text>
+<text x="622" y="140.5" textLength="150.7" class="f-small c-quiet">keeps the question while it</text>
+<text x="622" y="157" textLength="40.9" class="f-small c-quiet">is open</text>
+<path d="M260 136L297 136" class="line"/>
+<path d="M292.2 132.4L297 136L292.2 139.6" class="line"/>
+<path d="M533 136L570 136" class="line"/>
+<path d="M565.2 132.4L570 136L565.2 139.6" class="line"/>
+<rect x="24" y="221.5" width="372" height="66" rx="10" class="shade"/>
+<rect x="24" y="220" width="372" height="66" rx="10" class="card marked"/>
+<rect x="36" y="238" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 243.4) scale(0.8)" class="icon s-white"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
+<text x="76" y="249.3" textLength="138.5" class="f-bold c-ink">The pink box in its tab</text>
+<text x="76" y="265.8" textLength="214.5" class="f-small c-quiet">shows for any session, and rings once</text>
+<rect x="434" y="221.5" width="372" height="66" rx="10" class="shade"/>
+<rect x="434" y="220" width="372" height="66" rx="10" class="card marked"/>
+<rect x="446" y="238" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(451.4 243.4) scale(0.8)" class="icon s-white"><path d="M9.6 6.2H20M9.6 12H20M9.6 17.8H20M4 6.2l1.2 1.2L7.4 5M4 12l1.2 1.2 2.2-2.4M4 17.8L5.2 19l2.2-2.4"/></g>
+<text x="486" y="249.3" textLength="128.3" class="f-bold c-ink">/sessions, in any tab</text>
+<text x="486" y="265.8" textLength="221" class="f-small c-quiet">⚑ only for an open question or approval</text>
+<path d="M688 172L688 185Q688 194 679 194L219 194Q210 194 210 203L210 220" class="line"/>
+<path d="M206.4 215.2L210 220L213.6 215.2" class="line"/>
+<path d="M688 172L688 220" class="line"/>
+<path d="M684.4 215.2L688 220L691.6 215.2" class="line"/>
+<rect x="297" y="331.5" width="236" height="60" rx="10" class="shade"/>
+<rect x="297" y="330" width="236" height="60" rx="10" class="card"/>
+<rect x="309" y="345" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(314.4 350.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="349" y="356.3" textLength="23.5" class="f-bold c-ink">You</text>
+<text x="349" y="372.8" textLength="121.3" class="f-small c-quiet">answer when you can</text>
+<path d="M210 286L210 351Q210 360 219 360L297 360" class="line"/>
+<path d="M292.2 356.4L297 360L292.2 363.6" class="line"/>
+<path d="M620 286L620 351Q620 360 611 360L533 360" class="line"/>
+<path d="M537.8 356.4L533 360L537.8 363.6" class="line"/>
+<rect x="24" y="463.5" width="236" height="116" rx="10" class="shade"/>
+<rect x="24" y="462" width="236" height="116" rx="10" class="card"/>
+<rect x="36" y="505" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 510.4) scale(0.8)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="76" y="499.8" textLength="63" class="f-bold c-ink">Answered</text>
+<text x="76" y="516.3" textLength="154.1" class="f-small c-quiet">the answer is recorded, the</text>
+<text x="76" y="532.8" textLength="153.8" class="f-small c-quiet">session is told, and the box</text>
+<text x="76" y="549.3" textLength="85.1" class="f-small c-quiet">and the flag go</text>
+<rect x="297" y="463.5" width="236" height="116" rx="10" class="shade"/>
+<rect x="297" y="462" width="236" height="116" rx="10" class="tint-blue marked"/>
+<rect x="309" y="505" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(314.4 510.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="12" r="8.6"/><path d="M12 7v5.2l3.4 2"/></g>
+<text x="349" y="491.5" textLength="134.6" class="f-bold c-ink">Before that turn ends</text>
+<text x="349" y="508" textLength="118.2" class="f-small c-quiet">told once: record the</text>
+<text x="349" y="524.5" textLength="124.3" class="f-small c-quiet">answer, or say it stays</text>
+<text x="349" y="541" textLength="141" class="f-small c-quiet">open. If neither, it counts</text>
+<text x="349" y="557.5" textLength="70.5" class="f-small c-quiet">as answered</text>
+<rect x="570" y="463.5" width="236" height="116" rx="10" class="shade"/>
+<rect x="570" y="462" width="236" height="116" rx="10" class="tint-blue marked"/>
+<rect x="582" y="505" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(587.4 510.4) scale(0.8)" class="icon s-white"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
+<text x="622" y="491.5" textLength="154.2" class="f-bold c-ink">When a colleague writes</text>
+<text x="622" y="508" textLength="133.5" class="f-small c-quiet">the session is reminded</text>
+<text x="622" y="524.5" textLength="135.1" class="f-small c-quiet">once that its question is</text>
+<text x="622" y="541" textLength="140.4" class="f-small c-quiet">still open. It never lapses</text>
+<text x="622" y="557.5" textLength="44.7" class="f-small c-quiet">by itself</text>
+<path d="M415 390L415 405Q415 414 406 414L151 414Q142 414 142 423L142 462" class="line"/>
+<path d="M138.4 457.2L142 462L145.6 457.2" class="line"/>
+<text x="154" y="438" textLength="105.2" class="f-small c-quiet">you press a button</text>
+<path d="M415 390L415 462" class="line"/>
+<path d="M411.4 457.2L415 462L418.6 457.2" class="line"/>
+<text x="403" y="438" text-anchor="end" textLength="103.8" class="f-small c-quiet">you reply in its tab</text>
+<path d="M415 390L415 405Q415 414 424 414L679 414Q688 414 688 423L688 462" class="line"/>
+<path d="M684.4 457.2L688 462L691.6 457.2" class="line"/>
+<text x="676" y="438" text-anchor="end" textLength="133.9" class="f-small c-quiet">you reply in another tab</text>
+<path d="M297 520L260 520" class="line"/>
+<path d="M264.8 516.4L260 520L264.8 523.6" class="line"/>
+<path d="M688 578L688 595Q688 604 679 604L151 604Q142 604 142 595L142 578" class="line"/>
+<path d="M138.4 582.8L142 578L145.6 582.8" class="line"/>
+<text x="415" y="622" text-anchor="middle" textLength="191.8" class="f-small c-quiet">the session records what you said</text>
+<text x="24" y="40" textLength="383.9" class="f-title c-ink">Any session can put a question to you</text>
+<g class="play" style="animation-name:k33">
+<text x="24" y="63" textLength="370.6" class="f-sub c-quiet">And your answer finds its way back, however you give it.</text>
+</g>
+<g class="play off" style="animation-name:k0">
+<rect x="23" y="99" width="238" height="74" rx="11" class="ring l-grey"/>
+</g>
+<path d="M260 136L297 136" stroke-dasharray="37" class="play off hot l-grey" style="animation-name:k1"/>
+<g class="play off" style="animation-name:k2"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k3">
+<rect x="296" y="99" width="238" height="74" rx="11" class="ring l-blue"/>
+</g>
+<path d="M533 136L570 136" stroke-dasharray="37" class="play off hot l-blue" style="animation-name:k4"/>
+<g class="play off" style="animation-name:k5"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k6">
+<rect x="569" y="99" width="238" height="74" rx="11" class="ring l-blue"/>
+</g>
+<path d="M688 172L688 185Q688 194 679 194L219 194Q210 194 210 203L210 220" stroke-dasharray="518.5" class="play off hot l-blue" style="animation-name:k7"/>
+<g class="play off" style="animation-name:k8"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k9">
+<rect x="23" y="219" width="374" height="68" rx="11" class="ring l-blue"/>
+</g>
+<path d="M688 172L688 220" stroke-dasharray="48" class="play off hot l-blue" style="animation-name:k10"/>
+<g class="play off" style="animation-name:k11"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k12">
+<rect x="433" y="219" width="374" height="68" rx="11" class="ring l-blue"/>
+</g>
+<path d="M210 286L210 351Q210 360 219 360L297 360" stroke-dasharray="157.2" class="play off hot l-grey" style="animation-name:k13"/>
+<g class="play off" style="animation-name:k14"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k15">
+<rect x="296" y="329" width="238" height="62" rx="11" class="ring l-grey"/>
+</g>
+<path d="M415 390L415 405Q415 414 406 414L151 414Q142 414 142 423L142 462" stroke-dasharray="337.5" class="play off hot l-grey" style="animation-name:k16"/>
+<g class="play off" style="animation-name:k17"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play off" style="animation-name:k18">
+<rect x="23" y="461" width="238" height="118" rx="11" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k19">
+<rect x="296" y="329" width="238" height="62" rx="11" class="ring l-grey"/>
+</g>
+<path d="M415 390L415 462" stroke-dasharray="72" class="play off hot l-blue" style="animation-name:k20"/>
+<g class="play off" style="animation-name:k21"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k22">
+<rect x="296" y="461" width="238" height="118" rx="11" class="ring l-blue"/>
+</g>
+<path d="M297 520L260 520" stroke-dasharray="37" class="play off hot l-blue" style="animation-name:k23"/>
+<g class="play off" style="animation-name:k24"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k25">
+<rect x="23" y="461" width="238" height="118" rx="11" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k26">
+<rect x="296" y="329" width="238" height="62" rx="11" class="ring l-grey"/>
+</g>
+<path d="M415 390L415 405Q415 414 424 414L679 414Q688 414 688 423L688 462" stroke-dasharray="337.5" class="play off hot l-blue" style="animation-name:k27"/>
+<g class="play off" style="animation-name:k28"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k29">
+<rect x="569" y="461" width="238" height="118" rx="11" class="ring l-blue"/>
+</g>
+<path d="M688 578L688 595Q688 604 679 604L151 604Q142 604 142 595L142 578" stroke-dasharray="590.5" class="play off hot l-blue" style="animation-name:k30"/>
+<g class="play off" style="animation-name:k31"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k32">
+<rect x="23" y="461" width="238" height="118" rx="11" class="ring l-grey"/>
+</g>
+<g class="play off" style="animation-name:k34">
+<text x="24" y="63" textLength="174.9" class="f-sub c-grey">Usually: it asks, you press.</text>
+</g>
+<g class="play off" style="animation-name:k35">
+<text x="24" y="63" textLength="125.6" class="f-sub c-blue">You reply in its tab.</text>
+</g>
+<g class="play off" style="animation-name:k36">
+<text x="24" y="63" textLength="160.8" class="f-sub c-blue">You reply in another tab.</text>
+</g>
+<rect x="471.9" y="89" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="481.9" y="104.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="744.9" y="89" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="104.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="304.9" y="209" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="314.9" y="224.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="714.9" y="209" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="724.9" y="224.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="471.9" y="451" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="481.9" y="466.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="744.9" y="451" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="466.2" textLength="24.2" class="f-label c-blue">new</text>
+</svg>
