@@ -41,7 +41,7 @@
   enter(4.05, () => draw(lowest3))
 
   // The press, and what to know of the box.
-  const W = 240, X = [LEFT, 288, 552], END = lowest3.win[1] + lowest3.win[3] + 40, TALL = 54, GAP = 14
+  const W = 240, X = [LEFT, 288, 552], END = lowest3.win[1] + lowest3.win[3] + 40, TALL = 64, GAP = 14
   const button = [LEFT + 16 + 3 * CELL, lowest3.win[1] + HEAD + ROW, 17 * CELL, ROW]
   const answer = [X[0], END, W, 2 * TALL + GAP]
   const press = [[button[0] + button[2] / 2, END - 40], [button[0] + button[2] / 2, END]]
@@ -53,7 +53,7 @@
   node([X[1], END, W, TALL], { icon: 'check', color: 'pink', title: 'Pink', text: 'what Claude recommends' })
   node([X[2], END, W, TALL], { icon: 'person', color: 'blue', title: 'Press or type', text: 'a button, or at the prompt' })
   node([X[1], END + TALL + GAP, W, TALL], { icon: 'clock', title: 'Later', text: 'hides the box for now' })
-  node([X[2], END + TALL + GAP, W, TALL], { icon: 'claude', color: 'orange', title: 'Any session', text: 'can ask, in a run or not' })
+  node([X[2], END + TALL + GAP, W, TALL], { icon: 'claude', color: 'orange', title: 'Any session', text: 'can ask, and carries on with what needs no answer' })
 
   // You pull a window's lower edge up to the height of the next one; what no longer has room pales.
   const pull = ([x, y, w, h], to, a, b, gone) => {

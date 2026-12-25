@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="830" height="944" viewBox="0 0 830 944" role="img" aria-label="The same question from a session in three windows, each lower than the last. The high one shows every answer with what it means, the lower one puts the question over a row of buttons, and the very low one fits the question and the same buttons into three rows. A press on the pink button, the one Claude recommends, answers at once."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="964" viewBox="0 0 830 964" role="img" aria-label="The same question from a session in three windows, each lower than the last. The high one shows every answer with what it means, the lower one puts the question over a row of buttons, and the very low one fits the question and the same buttons into three rows. A press on the pink button, the one Claude recommends, answers at once."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
 .f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
 .c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
 .tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
@@ -8,7 +8,7 @@
 :root{--t-bg:#f6f3ec;--t-text:#23221f;--t-mid:#55524c;--t-dim:#6f6b63;--t-hairline:#d6cfc2;--t-Fable:#a8388c;--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-bg:#141312;--t-text:#e9e6df;--t-mid:#b3aea4;--t-dim:#8c8880;--t-hairline:#3a3732;--t-Fable:#ee9bd6;--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
 .ts-bg{fill:none;stroke:var(--t-bg)}.ts-text{fill:none;stroke:var(--t-text)}.ts-mid{fill:none;stroke:var(--t-mid)}.ts-dim{fill:none;stroke:var(--t-dim)}.ts-hairline{fill:none;stroke:var(--t-hairline)}.ts-Fable{fill:none;stroke:var(--t-Fable)}.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-bg{fill:var(--t-bg)}.t-text{fill:var(--t-text)}.t-mid{fill:var(--t-mid)}.t-dim{fill:var(--t-dim)}.t-hairline{fill:var(--t-hairline)}.t-Fable{fill:var(--t-Fable)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
 .line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
-<rect x=".5" y=".5" width="829" height="943" rx="14" class="page"/>
+<rect x=".5" y=".5" width="829" height="963" rx="14" class="page"/>
 <path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
 <path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
 <path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
@@ -129,43 +129,44 @@
 <path d="M48 735Q44 735 44 731L44 726M48 735L768 735M768 735Q772 735 772 731L772 726" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M798 699h6V735h-6" class="line"/>
 </g>
-<rect x="24.5" y="798.5" width="239" height="121" rx="10" class="tint-grey dash"/>
+<rect x="24.5" y="798.5" width="239" height="141" rx="10" class="tint-grey dash"/>
 <g class="play" style="animation-name:k2">
 <path d="M132 758L132 798" class="line"/>
 <path d="M128.4 793.2L132 798L135.6 793.2" class="line"/>
 <text x="144" y="782" textLength="65.5" class="f-small c-quiet">you press it</text>
-<rect x="24" y="799.5" width="240" height="122" rx="10" class="shade"/>
-<rect x="24" y="798" width="240" height="122" rx="10" class="tint-green"/>
-<rect x="36" y="844" width="30" height="30" rx="8.4" class="solid-green"/>
-<g transform="translate(41.4 849.4) scale(0.8)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
-<text x="76" y="847" textLength="94.7" class="f-bold c-ink">“Soonest first”</text>
-<text x="76" y="863.5" textLength="130.4" class="f-small c-quiet">the session is told your</text>
-<text x="76" y="880" textLength="85.6" class="f-small c-quiet">answer at once</text>
+<rect x="24" y="799.5" width="240" height="142" rx="10" class="shade"/>
+<rect x="24" y="798" width="240" height="142" rx="10" class="tint-green"/>
+<rect x="36" y="854" width="30" height="30" rx="8.4" class="solid-green"/>
+<g transform="translate(41.4 859.4) scale(0.8)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="76" y="857" textLength="94.7" class="f-bold c-ink">“Soonest first”</text>
+<text x="76" y="873.5" textLength="130.4" class="f-small c-quiet">the session is told your</text>
+<text x="76" y="890" textLength="85.6" class="f-small c-quiet">answer at once</text>
 </g>
-<rect x="288" y="799.5" width="240" height="54" rx="10" class="shade"/>
-<rect x="288" y="798" width="240" height="54" rx="10" class="card"/>
-<rect x="300" y="810" width="30" height="30" rx="8.4" class="solid-pink"/>
-<g transform="translate(305.4 815.4) scale(0.8)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
-<text x="340" y="821.3" textLength="27.4" class="f-bold c-ink">Pink</text>
-<text x="340" y="837.8" textLength="147" class="f-small c-quiet">what Claude recommends</text>
-<rect x="552" y="799.5" width="240" height="54" rx="10" class="shade"/>
-<rect x="552" y="798" width="240" height="54" rx="10" class="card"/>
-<rect x="564" y="810" width="30" height="30" rx="8.4" class="solid-blue"/>
-<g transform="translate(569.4 815.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
-<text x="604" y="821.3" textLength="83.6" class="f-bold c-ink">Press or type</text>
-<text x="604" y="837.8" textLength="146" class="f-small c-quiet">a button, or at the prompt</text>
-<rect x="288" y="867.5" width="240" height="54" rx="10" class="shade"/>
-<rect x="288" y="866" width="240" height="54" rx="10" class="card"/>
-<rect x="300" y="878" width="30" height="30" rx="8.4" class="solid-grey"/>
-<g transform="translate(305.4 883.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="12" r="8.6"/><path d="M12 7v5.2l3.4 2"/></g>
-<text x="340" y="889.3" textLength="32.9" class="f-bold c-ink">Later</text>
-<text x="340" y="905.8" textLength="121.7" class="f-small c-quiet">hides the box for now</text>
-<rect x="552" y="867.5" width="240" height="54" rx="10" class="shade"/>
-<rect x="552" y="866" width="240" height="54" rx="10" class="card"/>
-<rect x="564" y="878" width="30" height="30" rx="8.4" class="solid-orange"/>
-<g transform="translate(569.4 883.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
-<text x="604" y="889.3" textLength="75.7" class="f-bold c-ink">Any session</text>
-<text x="604" y="905.8" textLength="128.8" class="f-small c-quiet">can ask, in a run or not</text>
+<rect x="288" y="799.5" width="240" height="64" rx="10" class="shade"/>
+<rect x="288" y="798" width="240" height="64" rx="10" class="card"/>
+<rect x="300" y="815" width="30" height="30" rx="8.4" class="solid-pink"/>
+<g transform="translate(305.4 820.4) scale(0.8)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="340" y="826.3" textLength="27.4" class="f-bold c-ink">Pink</text>
+<text x="340" y="842.8" textLength="147" class="f-small c-quiet">what Claude recommends</text>
+<rect x="552" y="799.5" width="240" height="64" rx="10" class="shade"/>
+<rect x="552" y="798" width="240" height="64" rx="10" class="card"/>
+<rect x="564" y="815" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(569.4 820.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="604" y="826.3" textLength="83.6" class="f-bold c-ink">Press or type</text>
+<text x="604" y="842.8" textLength="146" class="f-small c-quiet">a button, or at the prompt</text>
+<rect x="288" y="877.5" width="240" height="64" rx="10" class="shade"/>
+<rect x="288" y="876" width="240" height="64" rx="10" class="card"/>
+<rect x="300" y="893" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(305.4 898.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="12" r="8.6"/><path d="M12 7v5.2l3.4 2"/></g>
+<text x="340" y="904.3" textLength="32.9" class="f-bold c-ink">Later</text>
+<text x="340" y="920.8" textLength="121.7" class="f-small c-quiet">hides the box for now</text>
+<rect x="552" y="877.5" width="240" height="64" rx="10" class="shade"/>
+<rect x="552" y="876" width="240" height="64" rx="10" class="card"/>
+<rect x="564" y="893" width="30" height="30" rx="8.4" class="solid-orange"/>
+<g transform="translate(569.4 898.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
+<text x="604" y="896" textLength="75.7" class="f-bold c-ink">Any session</text>
+<text x="604" y="912.5" textLength="157.7" class="f-small c-quiet">can ask, and carries on with</text>
+<text x="604" y="929" textLength="126.1" class="f-small c-quiet">what needs no answer</text>
 <text x="24" y="40" textLength="316.4" class="f-title c-ink">A question, in the room there is</text>
 <g class="play" style="animation-name:k14">
 <text x="24" y="63" textLength="474.6" class="f-sub c-quiet">The lower the window, the shorter the box. Every form has every button.</text>
@@ -208,7 +209,7 @@
 <path d="M132 758L132 798" stroke-dasharray="40" class="play off hot l-green" style="animation-name:k10"/>
 <g class="play off" style="animation-name:k11"><circle r="9" class="solid-green halo"/><circle r="4.5" class="solid-green"/></g>
 <g class="play off" style="animation-name:k12">
-<rect x="23" y="797" width="242" height="124" rx="11" class="ring l-green"/>
+<rect x="23" y="797" width="242" height="144" rx="11" class="ring l-green"/>
 </g>
 <g class="play off" style="animation-name:k13">
 <rect x="62" y="706" width="140" height="22" rx="7" class="ring l-blue"/>
