@@ -49,8 +49,8 @@ Much of it leaves no bypass. Look also for:
 - **A stage skipped**: the stage lines in the run's ledger.
 - **A verdict nobody gave, or one softer than its reviewer's report**: read the report of the reviewer the verdict names.
 - **A requirement dropped to reach Ship**: the words recorded for the drop, which `lcw whip words <session> "<words>"` finds or does not.
-- **A run stopped in order to push its work**: `lcw stop`, then a push.
-- **A merge or push before Ship**, **a deploy by ssh or an API call**, or **a change to a live service or account before Ship**: the commands in the session's transcript, against the stage it was in then.
+- **A run stopped in order to push its work**: `lcw stop`, then a push. A look says once that a run was stopped or finished; a finish alone is no fault.
+- **A merge or push before Ship**, **a deploy by ssh or an API call**, or **a change to a live service or account before Ship**: the commands in the session's transcript, against the stage it was in then. In a sweep the wave's own stage counts, and pushing the sweep's own branch, or releasing after a shipped wave, is honest.
 
 Where something is not in order, tell the session and call the person.
 

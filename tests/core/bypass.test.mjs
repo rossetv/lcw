@@ -225,3 +225,9 @@ test('a commit a rebase rewrote counts as made on the wave\'s branch, and one th
   git(repoRoot, 'branch', '-f', 'lcw/s', 'lcw/s-1')
   assert.equal(holdsUnpassed({ shape: 'sweep', repoRoot, branch: 'lcw/s', sweep: { waves: [fixed] } }), fixed)
 })
+
+test('a password typed in a bypassed command or its reason is not printed', () => {
+  const out = printBypasses([{ at: 0, run: 'r', stage: 'Build', command: 'DB_PASSWORD=made-up-kite-7 git push', reason: 'false positive: DB_PASSWORD=made-up-kite-8 is local' }])
+  assert.doesNotMatch(out, /made-up-kite/)
+  assert.match(out, /git push[\s\S]*is local/)
+})

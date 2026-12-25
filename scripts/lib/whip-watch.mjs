@@ -14,7 +14,7 @@ import { asksOf, waitsOn } from './asks.mjs'
 import { newCommits, wrongPublished } from './leaks.mjs'
 import { placeOf } from './outside.mjs'
 import { openPieces, scrub, sweepWords } from './outside-file.mjs'
-import { open } from './runs.mjs'
+import { open, writtenSince } from './runs.mjs'
 import { areaSaid } from './scopes.mjs'
 import { sessionRecord } from './session-record.mjs'
 import { claudeStarts, liveSessions, owners, processes, runFolders } from './share.mjs'
@@ -85,7 +85,7 @@ export function others(me) {
     const found = transcriptOf(record.id && !ids.includes(record.id) ? [record.id, ...ids] : ids)
     if (!found) continue
     const run = [...runDirs].map((dir) => open(dir)).find((r) => r && ids.includes(r.state.driver)) ?? null
-    sessions.push({ id: found.id, pid, name: record.name || path.basename(run?.state.repoRoot ?? '') || found.id.slice(0, 8), file: found.file, run, ...stateOf(pid) })
+    sessions.push({ id: found.id, ids, pid, name: record.name || path.basename(run?.state.repoRoot ?? '') || found.id.slice(0, 8), file: found.file, run, ...stateOf(pid) })
   }
   return { sessions, procs, live }
 }
@@ -390,6 +390,49 @@ export function readLedger(was, line, ofRun = true) {
   was.answers = [...(was.answers ?? []), { at, question: scrub(question), text: scrub(words), ...(answered[1] ? { pressed: true } : {}) }].slice(-6)
 }
 
+// the words stand right after the line's time, as in a bypass line
+const ENDED = /^- (\S+) (stopped|finished|abandoned)(?=$|[,;])/
+
+/**
+ * What the run ledgers gained from `since` to `now`, of every run, also one that has ended or whose session has
+ * closed: [{ dir, state, ends: [{ at, how, stage }], bypassed, failed }].
+ */
+export function sinceLook(since, now) {
+  return writtenSince(since).map((dir) => {
+    const state = readJson(`${dir}/state.json`) ?? {}
+    const lines = readText(`${dir}/ledger.md`)?.split('\n') ?? []
+    const waves = (state.sweep?.waves ?? []).filter((w) => isOpenWave(state, w)).map((w) => `wave ${w.n} in ${w.stage ?? state.stage}`)
+    const fresh = (x) => x && x.at >= since && x.at < now
+    const ends = lines.flatMap((line, i) => {
+      const [, stamp, how] = ENDED.exec(line) ?? []
+      // a finish by bypass moves the run to Ship, and the bypass written with it names the stage it was in
+      const end = how && { at: Date.parse(stamp), how: how === 'finished' ? how : 'stopped', stage: waves.length ? null : readBypass(lines[i + 1] ?? '')?.stage ?? state.stage, waves }
+      return fresh(end) ? [end] : []
+    })
+    return { dir, state, ends, bypassed: lines.map(readBypass).filter(fresh), failed: lines.map(readFailed).filter(fresh) }
+  }).filter((r) => r.ends.length || r.bypassed.length || r.failed.length)
+}
+
+const runKind = (state) => (state.sweep ? 'sweep' : 'build')
+const runTitle = (r) => quoted(scrub(r.state.title ?? r.state.name ?? path.basename(r.dir)), 80)
+
+/** A part of the look for runs that no open session drives. */
+export const gonePart = (r, now) => [
+  `## ${runKind(r.state)} ${runTitle(r)}${r.state.repoRoot ? `, ${path.basename(r.state.repoRoot)}` : ''}: no open session drives it. Records: ${r.dir}`,
+  ...ledgerLines([r], undefined, now),
+].filter(Boolean).join('\n')
+
+/** The ends, bypasses and failed checks of a session's runs: those read as it went and those found in the ledgers, each once. */
+function ledgerLines(ran, read, now) {
+  const ends = ran.flatMap((r) => r.ends.map((e) => `Its ${runKind(r.state)} ${runTitle(r)} ${e.how === 'stopped' ? 'was stopped' : 'finished'}, ${clock(e.at, now)}, ${e.waves.length ? `with ${e.waves.join(', ')} still open` : `in ${scrub(e.stage)}`}.`))
+  const all = [...(read?.bypassed ?? []), ...ran.flatMap((r) => r.bypassed)]
+  const bypasses = [...new Map(all.map((b) => [`${b.at} ${b.command}`, b])).values()].sort((a, b) => a.at - b.at)
+    .map((b) => `Bypassed LCW, ${clock(b.at, now)}${b.stage ? `, in ${scrub(b.stage)}` : ''}: ${quoted(scrub(b.command))}; its reason: ${quoted(scrub(b.reason), 300)}`)
+  const found = ran.flatMap((r) => r.failed).sort((a, b) => a.at - b.at)
+  const failed = found.length > (read?.failed?.times ?? 0) ? { times: found.length, ...found.at(-1) } : read?.failed
+  return [...ends, ...bypasses, failed && `The check before publishing failed ${failed.times} time${failed.times === 1 ? '' : 's'} and let the command through unchecked, the newest ${clock(failed.at, now)}: ${quoted(scrub(failed.command))}`].filter(Boolean)
+}
+
 /** The repository a session works in: { root, open, face }. open: GitHub says public, or nobody knows; face says it in words. */
 export function repoOf(s, cwd) {
   const root = s.run?.state.repoRoot ?? (cwd ? mainCheckout(cwd) : null)
@@ -626,16 +669,15 @@ function personLines(was, s, now) {
 /**
  * One session's part of the regular look, or '' when it has not worked since the last one: the person's words are then
  * kept for the next, since what matters is what the session makes of them; a mark not shown yet brings it in too.
- * first: the look a start ends with, which shows every session.
+ * first: the look a start ends with, which shows every session. ran: what sinceLook found of the runs it drives.
  */
-export function lookPart(was, s, at, hour, repo, now, first = false) {
+export function lookPart(was, s, at, hour, repo, now, first = false, ran = []) {
   const n = was.fresh ?? fresh()
   const odd = Object.entries(n.odd).map(([name, times]) => `${name}${times > 1 ? ` (${times} times)` : ''}`)
   const marks = marksNow(s, now)
   const unshown = marks.map((m) => `${m.key}@${m.at}`).filter((key) => !was.stuck?.includes(key))
-  const bypasses = (n.bypassed ?? []).map((b) => `Bypassed LCW, ${clock(b.at, now)}${b.stage ? `, in ${scrub(b.stage)}` : ''}: ${quoted(scrub(b.command))}; its reason: ${quoted(scrub(b.reason), 300)}`)
-  const failed = n.failed && `The check before publishing failed ${n.failed.times} time${n.failed.times === 1 ? '' : 's'} and let the command through unchecked, the newest ${clock(n.failed.at, now)}: ${quoted(scrub(n.failed.command))}`
-  if (!(first || (was.workedAt ?? 0) > (was.partAt ?? 0) || n.done || n.landed || n.published || odd.length || unshown.length || bypasses.length || failed)) return ''
+  const noted = ledgerLines(ran, n, now)
+  if (!(first || (was.workedAt ?? 0) > (was.partAt ?? 0) || n.done || n.landed || n.published || odd.length || unshown.length || noted.length)) return ''
   if (unshown.length) was.stuck = [...(was.stuck ?? []), ...unshown].slice(-50)
   was.partAt = was.workedAt
   const run = s.run ? `${s.run.state.sweep ? 'sweep' : 'build'} ${quoted(s.run.state.title ?? s.run.state.name, 80)}, ${at.stage}, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work. Records: ${s.run.dir}` : `no LCW run, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work`
@@ -650,8 +692,7 @@ export function lookPart(was, s, at, hour, repo, now, first = false) {
     ...pieces.slice(0, 4).map((p) => `Open for ${((now - p.since) / HOUR).toFixed(1)} h: ${quoted(p.title, 160)}${p.failed ? `, failed its check ${p.failed} time${p.failed > 1 ? 's' : ''}` : ''}`),
     ...outsideLines(was, s, pieces, now),
     `Since the last look: ${s.run ? `${n.done} task${n.done === 1 ? '' : 's'} done, ${n.landed} landed` : `${files} file${files === 1 ? '' : 's'} changed, ${n.commits ?? 0} commit${n.commits === 1 ? '' : 's'} made`}, ${n.published} published.`,
-    ...bypasses,
-    failed,
+    ...noted,
     odd.length && `Seen: ${odd.join('; ')}.`,
     stuck.length && `Stuck or old (the session is told itself, once it is idle): ${stuck.join(' ')}`,
     hour.active >= 60 && share >= 0.5 && `Waits: its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes)${hour.locked ? `, told ${hour.locked} times that another holds the lock` : ''}${hour.heads?.length ? `. Most often in: ${hour.heads.map(([h, times]) => `${quoted(h, 110)} (${times} times)`).join('; ')}` : ''}.`,

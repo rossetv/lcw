@@ -1,5 +1,6 @@
 // The one form of a bypass, the ledger lines it leaves and the list of them. LCW checks the form, not the truth.
 import fs from 'node:fs'
+import { scrub } from './outside-file.mjs'
 import { home, readJson } from './store.mjs'
 
 export const SENTENCE = 'I understand that this run\'s work must pass its Review before it is pushed, merged to main or deployed.'
@@ -107,6 +108,8 @@ export function printBypasses(list) {
   return list.map(({ at, run, stage, command, reason }) => {
     const d = new Date(at)
     const when = `${d.getDate()} ${MONTHS[d.getMonth()]} ${two(d.getHours())}:${two(d.getMinutes())}  `
-    return `${when}${run}${stage ? `, in ${stage}` : ''}   ${cut(command)}\n${' '.repeat(when.length)}${cut(reason)}`
+    // cleaned before the cut, which could leave half a token unrecognised
+    const clean = (text) => cut(scrub(text))
+    return `${when}${scrub(run)}${stage ? `, in ${scrub(stage)}` : ''}   ${clean(command)}\n${' '.repeat(when.length)}${clean(reason)}`
   }).join('\n')
 }
