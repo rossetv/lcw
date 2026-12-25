@@ -27,9 +27,9 @@
   words(ask[0] + 14, ask[1] + 18.5, 'The box', 'what needs you, with buttons')
   box(card, 'card')
   words(card[0] + 14, card[1] + 19.5, 'The card', 'the run: stages, tasks, agents')
-  // Its tasks: the last of the done ones is filled as it is recorded.
-  const task = (i, color) => rect(card[0] + 76 + i * 13, card[1] + 11, 10, 7, 'bar', color)
-  for (let i = 0; i < 14; i++) task(i, i < 8 ? 'solid-green' : 'tint-grey')
+  // Its tasks: a story lights the last of the done ones, which was recorded just now.
+  const task = (i) => [card[0] + 76 + i * 13, card[1] + 11, 10, 7]
+  for (let i = 0; i < 14; i++) rect(...task(i), 'bar', i < 9 ? 'solid-green' : 'tint-grey')
 
   box(prompt, 'card')
   note(prompt[0] + 14, prompt[1] + 24.5, '›', { font: 'code', color: 'blue' })
@@ -106,9 +106,10 @@
     { path: keep, color: 'yellow', time: 0.3 }, { box: home, color: 'yellow', time: 0.45 },
   ])
   const back = [...keep].reverse()
-  enter(clock + 0.85, () => task(8, 'solid-green'))
+  const recorded = task(8)
+  corners.set(recorded.join(), 'bar')
   story('What is recorded is drawn on your screen.', 'teal', [
-    { path: back, color: 'yellow', time: 0.3 }, ...quick(0.25, mod, drawCard), { box: card, time: 0.5 },
+    { path: back, color: 'yellow', time: 0.3 }, ...quick(0.25, mod, drawCard), { box: recorded, color: 'green', time: 0.1 }, { box: card, time: 0.5 },
     ...quick(0.25, status, drawRows), { box: rows, time: 0.5 },
   ])
   finish(PLACES + TALL + 24, 'What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold new agents at your usage mark, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back.')
