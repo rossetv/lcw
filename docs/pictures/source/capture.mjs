@@ -14,6 +14,8 @@ import { whipRows } from '../../../lib/whip.mjs'
 
 const COLS = 92
 const LIST_COLS = 62
+// With a window's padding of 17, as wide as the column its picture gives it.
+const WHIP_COLS = 83
 
 // A fixed local time, so that the clock times drawn are the same in every time zone.
 const NOW = new Date(2026, 10, 18, 14, 12).getTime()
@@ -138,7 +140,7 @@ const captures = {
   'status-rows-team': status({ repo: 'courier', branch: 'driver-times', contextPercent: 24, team: { name: team } }),
   'status-rows-speaker': status({ team: { name: team, speaks: true } }),
   'sessions-pane': sessionsRows({ lines, goals, me: 'ines' }, LIST_COLS, NOW),
-  'whip-card': whipRows(watched, whip, COLS, NOW),
+  'whip-card': whipRows(watched, whip, WHIP_COLS, NOW),
 }
 
 const KEPT = ['t', 'c', 'bg', 'b', 'r']
@@ -147,7 +149,7 @@ const span = (s) => `{ ${KEPT.filter((k) => s[k] !== undefined).map((k) => `${k}
 
 let out = '// Made by capture.mjs, not by hand. From the repository\'s root: node docs/pictures/source/capture.mjs\nconst CAPTURES = {\n'
 for (const [name, rows] of Object.entries(captures)) {
-  const limit = name === 'sessions-pane' ? LIST_COLS : COLS
+  const limit = { 'sessions-pane': LIST_COLS, 'whip-card': WHIP_COLS }[name] ?? COLS
   const width = Math.max(...rows.map((row) => len(row.map((s) => s.t).join(''))))
   if (!rows.length || width > limit) throw new Error(`${name}: ${rows.length} rows, ${width} columns, at most ${limit}`)
   out += `  ${quote(name)}: [\n${rows.map((row) => `    [${row.map(span).join(', ')}],\n`).join('')}  ],\n`
