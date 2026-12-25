@@ -32,13 +32,21 @@ function listedByGit(root) {
 /** The checkouts where work happens: cwd's, and those a run writes in, where a file it writes is first. */
 export const workDirs = (cwd, run) => [cwd, run?.state.worktree, ...(run?.state.sweep?.waves ?? []).filter((w) => w.status === 'running').map((w) => w.worktree)].filter(Boolean)
 
+/** Which of the two dir holds under exactly these names: a disk that ignores case answers to others too. */
+function ownNames(dir) {
+  try {
+    const entries = fs.readdirSync(dir)
+    return NAMES.filter((name) => entries.includes(name))
+  } catch { return [] }
+}
+
 /** { product, design }: paths from each checkout's root, joined over dirs, those nearest the root first. */
 export function standingFiles(dirs) {
   const found = new Set()
   for (const root of new Set(dirs.map((dir) => checkoutRoot(dir) ?? path.resolve(dir)))) {
     // the root's own two are looked at whatever git says: one it ignores, or no git at all, still counts
     const inGit = fs.existsSync(`${root}/.git`) ? listedByGit(root) : []
-    for (const file of [...NAMES, ...inGit]) if (fs.existsSync(`${root}/${file}`)) found.add(file)
+    for (const file of [...ownNames(root), ...inGit]) if (fs.existsSync(`${root}/${file}`)) found.add(file)
   }
   const depth = (file) => file.split('/').length
   const all = [...found].sort((a, b) => depth(a) - depth(b) || (a < b ? -1 : 1))

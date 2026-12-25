@@ -92,3 +92,9 @@ test('a folder with no git is told of its own two files and of none below it', (
   write(dir, 'below/DESIGN.md')
   assert.deepEqual(standingFiles([dir]), { product: ['PRODUCT.md'], design: [] })
 })
+
+test('a root file whose name differs in case is another file, also on a disk that ignores case', () => {
+  const dir = makeRepo()
+  for (const file of ['product.md', 'Design.md']) write(dir, file)
+  assert.deepEqual(standingFiles([dir]), { product: [], design: [] })
+})
