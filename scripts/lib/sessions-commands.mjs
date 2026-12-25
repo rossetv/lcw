@@ -5,7 +5,7 @@ import path from 'node:path'
 import { ageText, calledBy, stamp, unmarked, unsigned } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
 import { isWhip, whipFile } from '../../lib/whip.mjs'
-import { chatterFile, decisions, endedGoal, entry, everyLine, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
+import { chatterFile, decisions, endedGoal, entry, everyLine, everyTeam, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
 import { messagesFile } from './message-log.mjs'
 import { landingStands, mainAt, openLines, ownOf, repositoryOf, writeOwn } from './lines.mjs'
 import { CANNOT_TELL, cannotTell, lasted, SETTLED } from '../../lib/sessions.mjs'
@@ -16,6 +16,7 @@ import { forgetReads, home, mainCheckout, readJson } from './store.mjs'
 
 const SHOW_MOST = 20
 const HOLDS_MOST = 60
+const TEAMS_MOST = 20
 const FILES_SHOWN = 5
 const HOUR = 60 * 60_000
 const STATES = { waits: 'waiting on the person', work: 'working', idle: 'idle' }
@@ -239,7 +240,7 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
   return `${own ? `this session's own words: ${unmarked(JSON.stringify(own))}${long}` : 'this session has written nothing on its line'}${hint}`
 }
 
-const GOAL_USAGE = 'Usage: lcw goal open "<title>" | join <name> | leave [<name>] | say [<name>] [--words "<some of the person\'s words>" [--from <session>] [--holds "<whom it binds>"]] "<line>" | strike <n> | speak | show [<name>] [--all | --holding | --line <n>]; in several goals, add --goal <name>'
+const GOAL_USAGE = 'Usage: lcw goal open "<title>" | join <name> | leave [<name>] | say [<name>] [--words "<some of the person\'s words>" [--from <session>] [--holds "<whom it binds>"]] "<line>" | strike <n> | speak | show [<name>] [--all | --holding | --line <n>] | list [--all]; in several goals, add --goal <name>'
 
 /** The session `--from` names, as `lcw whip words` takes one: by the start of its id, its name or "whip". */
 function namedSession(from, seen, fail, without) {
@@ -346,6 +347,29 @@ function target(name, seen, fail) {
   return fail(`you are in no goal: lcw goal open "<title>" opens one${open.length ? `, lcw goal join <name> joins one of ${open.join(', ')}` : ''}`)
 }
 
+/** A team as the list of all of them shows it. */
+function teamRows({ dir, slug, record, open, openedAt, writtenAt }) {
+  if (!record) return [`${dir.slice(dir.lastIndexOf('/') + 1)}: its record could not be read`, `  ${dir}`]
+  const minute = (ms) => stamp(ms).slice(0, 16)
+  const state = open ? `open, opened ${minute(openedAt)}` : `ended, opened ${minute(openedAt)}, last written to ${minute(writtenAt)}`
+  return [
+    `${slug} "${clean(record.title)}": ${state}; ${many(record.count, 'line')}, ${many(record.members.length, 'member')}`,
+    ...[chatterFile({ dir }), messagesFile({ dir })].filter(written).map((file) => `  ${file}`),
+  ]
+}
+
+function teamList(all, live) {
+  const teams = everyTeam({ live })
+  if (!teams.length) return 'No team is kept on this computer.'
+  const shown = all ? teams : teams.slice(0, TEAMS_MOST)
+  const more = teams.length - shown.length
+  return [
+    ...shown.flatMap(teamRows),
+    ...(more ? [`${many(more, 'more team')}: lcw goal list --all`] : []),
+    "These files are on this computer only; a line said with --words keeps the person's own message with it.",
+  ].join('\n')
+}
+
 export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   const [what, ...rest] = words
   const text = rest.join(' ').trim()
@@ -353,7 +377,7 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   const takesText = ['open', 'say'].includes(what)
   const takesName = ['join', 'leave', 'show'].includes(what)
   const complete = (takesText && !!text) || (what === 'join' && rest.length === 1) || (takesName && what !== 'join' && rest.length <= 1) ||
-    (what === 'strike' && rest.length === 1 && /^\d+$/.test(rest[0])) || (what === 'speak' && !rest.length)
+    (what === 'strike' && rest.length === 1 && /^\d+$/.test(rest[0])) || (['speak', 'list'].includes(what) && !rest.length)
   const fits = (flags.words === undefined || (what === 'say' && !!flags.words.trim())) && (flags.from === undefined || (flags.words !== undefined && !!flags.from.trim())) &&
     (flags.line === undefined || (what === 'show' && !flags.all && /^\d+$/.test(flags.line))) &&
     (flags.holds === undefined || (what === 'say' && !!flags.holds.trim())) && (!flags.holding || (what === 'show' && !flags.all && flags.line === undefined))
@@ -363,6 +387,7 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
 
   const seen = look({ sessionId, cwd }, ['join', 'open'].includes(what) ? ['files', 'agents'] : [])
   const { live } = seen
+  if (what === 'list') return teamList(flags.all, live)
   if (what === 'show') {
     const wanted = rest[0] ?? named
     const over = wanted !== undefined && !find(goals({ live }), wanted) ? endedGoal(wanted, { live }) : null

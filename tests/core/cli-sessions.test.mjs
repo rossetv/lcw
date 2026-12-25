@@ -567,6 +567,72 @@ test('show prints the log of an ended goal and says it has ended, also once it i
   assert.match(fs.readFileSync(/^Chatter between its members, whole, to read: (.+)$/m.exec(shown)[1], 'utf8'), /the api is frozen/)
 })
 
+const changeRecord = (dir, fields) => write(`${dir}/team.json`, { ...JSON.parse(fs.readFileSync(`${dir}/team.json`, 'utf8')), ...fields })
+const teamDirs = (m, name) => fs.readdirSync(`${m.home}/goals`).filter((f) => f.startsWith(`${name}_`)).sort().map((f) => `${m.home}/goals/${f}`)
+
+test('goal list gives open teams before ended ones, newest first, two of one name apart, from the records alone', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  const b = as(m, 'b', repo)
+  open(m, 'b', repo)
+  assert.equal(await ok(b, 'goal', 'list'), 'No team is kept on this computer.\n')
+
+  const gone = open(m, 'c', repo)
+  const c = as(m, 'c', repo)
+  await ok(c, 'goal', 'open', 'Parser')
+  await ok(c, 'goal', 'say', 'the api is frozen')
+  await ok(c, 'goal', 'open', 'Importer')
+  gone.kill()
+  await new Promise((done) => gone.on('exit', done))
+  await ok(b, 'goal', 'open', 'Parser')
+  await ok(as(m, 'a', repo), 'goal', 'open', 'Billing')
+
+  const [first, again] = teamDirs(m, 'parser').sort((x, y) => Number(fs.existsSync(`${y}/past`)) - Number(fs.existsSync(`${x}/past`)))
+  const [importer] = teamDirs(m, 'importer')
+  const [billing] = teamDirs(m, 'billing')
+  // the ended ones opened last, so that only being ended puts them after the open ones
+  changeRecord(billing, { openedAt: '2020-01-01T10:00:00.000Z' })
+  changeRecord(again, { openedAt: '2020-01-02T10:00:00.000Z' })
+  // a team that is over stays ended when one of its members is open again
+  changeRecord(first, { openedAt: '2020-01-03T10:00:00.000Z', members: [{ who: { id: 'a', name: 'name-a' } }] })
+  changeRecord(importer, { openedAt: '2020-01-04T10:00:00.000Z' })
+  write(`${first}/messages.txt`, 'hello\n')
+  // a line the record does not hold: a count taken from the lines would be two
+  fs.appendFileSync(`${first}/lines.jsonl`, `${JSON.stringify({ n: 2, at: '2020-01-03T11:00:00.000Z', by: { id: 'c' }, text: 'later' })}\n`)
+
+  const out = await ok(b, 'goal', 'list')
+  const heads = out.split('\n').filter((row) => /^\S+ "/.test(row))
+  assert.deepEqual(heads.map((row) => /^(\S+) "[^"]*": (\w+)/.exec(row).slice(1).join(' ')), ['parser open', 'billing open', 'importer ended', 'parser ended'])
+  assert.match(heads[0], /opened 2020-01-02 \d\d:\d\d; 0 lines, 1 member$/)
+  assert.match(heads[3], /opened 2020-01-03 \d\d:\d\d, last written to \d{4}-\d\d-\d\d \d\d:\d\d; 1 line, 1 member$/)
+  assert.ok(out.includes(`\n  ${first}/chatter.txt\n  ${first}/messages.txt\n`), out)
+  assert.ok(out.includes(`\n  ${again}/chatter.txt\n`) && !out.includes(`${again}/messages.txt`), out)
+  assert.match(out, /on this computer only; a line said with --words keeps the person's own message with it\.\n$/)
+})
+
+test('goal list stops at twenty teams unless --all, and names a record it cannot read', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  const a = as(m, 'a', repo)
+  for (let day = 1; day <= 21; day++) {
+    write(`${m.home}/goals/old-${day}_2020-02-01_12-00-00/team.json`, { title: `old ${day}`, openedAt: new Date(Date.UTC(2020, 0, day, 12)).toISOString(), count: 0, members: [], chatter: [] })
+  }
+  const broken = `${m.home}/goals/torn_2020-03-01_12-00-00`
+  write(`${broken}/team.json`, '{"title": "to')
+
+  const out = await ok(a, 'goal', 'list')
+  assert.ok(out.startsWith(`torn_2020-03-01_12-00-00: its record could not be read\n  ${broken}\n`), out)
+  assert.equal(out.match(/^old-\d+ "/gm).length, 19)
+  assert.doesNotMatch(out, /^old-[12] "/m)
+  assert.match(out, /^2 more teams: lcw goal list --all$/m)
+  const all = await ok(a, 'goal', 'list', '--all')
+  assert.equal(all.match(/^old-\d+ "/gm).length, 21)
+  assert.doesNotMatch(all, /more team/)
+  assert.equal((await a('goal', 'list', 'torn')).code, 1)
+})
+
 test('opening a title another open goal has joins nothing and says whose it is, with both ways on', async () => {
   const m = machine()
   const repo = makeRepo()
