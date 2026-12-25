@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { answerKey, bannerFor, bannerRows, openWaves } from '../../lib/banner.mjs'
+import { answerKey, bannerFor, bannerRows, fittingRows, openWaves } from '../../lib/banner.mjs'
 import { len } from '../../lib/format.mjs'
 import { toAnsi } from '../../lib/paint.mjs'
 import * as S from './banner-samples.mjs'
@@ -566,6 +566,43 @@ test("Later on a session's ask hides it until another is asked, and hides no run
   assert.equal(bannerFor({ session: own([BARE]), dismissed: later }), null)
   assert.equal(bannerFor({ ...S.J, session: own([BARE]), dismissed: later }).kind, 'answer')
   assert.equal(bannerFor({ session: own([BARE, { n: 2, text: 'And?', at: BARE.at + 1 }]), dismissed: later }).own, true)
+})
+
+const plainRows = (rows) => rows.map((r) => r.map((s) => s.t).join(''))
+const idsOf = (rows) => rows.flat().filter((s) => s.id).map((s) => s.id)
+
+test('the first form of an asking box that fits the room is drawn, full, short or 3 rows, with the same buttons', () => {
+  const sweep = bannerFor({ run: sweepWith({ ...QUESTION, recommend: 'a' }), now: 0 })
+  const look = bannerFor({ session: own([{ ...BARE, nowait: true }]) })
+  for (const b of [bannerFor({ session: own([MINE]) }), bannerFor({ session: own([BARE]) }), bannerFor({ run: asking([BARE]), now: 0 }), look, sweep]) {
+    const full = bannerRows(b, 78)
+    const at = (room) => fittingRows(b, 78, room)
+    assert.deepEqual(at(full.length), full, b.title)
+    assert.deepEqual([full.length - 1, 5, 4, 3].map((room) => at(room).length), [5, 5, 3, 3], b.title)
+    for (const room of [5, 3]) assert.deepEqual(idsOf(at(room)), idsOf(full), b.title)
+  }
+  // a card under the box takes rows from the full form alone
+  const choices = bannerFor({ session: own([MINE]) })
+  assert.equal(fittingRows(choices, 78, 40, true, true, 5).length, 5)
+})
+
+test('the short form of an ask with no options says in its tag who asks, and keeps every open ask with its number', () => {
+  const one = plainRows(fittingRows(bannerFor({ session: own([BARE]) }), 78, 5))
+  assert.match(one[0], /◆ LCW · Ada needs your answer/)
+  assert.match(one[1], /^│ {2}Which colour\? /)
+  const two = plainRows(fittingRows(bannerFor({ session: own([{ ...BARE, n: 2 }, { ...BARE, n: 3, text: 'Which size?' }]) }), 78, 6))
+  assert.equal(two.length, 6)
+  assert.match(two.join('\n'), /• 2: Which colour\?.*\n.*• 3: Which size\?/)
+})
+
+test('the 3 rows carry the first question in the border, cut to the width, and are not drawn where the buttons need more rows', () => {
+  const long = { ...BARE, n: 2, text: 'Which colour should the button on the last page of the checkout have in the evening?' }
+  const b = bannerFor({ session: own([long, { ...BARE, n: 3 }]) })
+  const rows = fittingRows(b, 60, 3)
+  assert.match(plainRows(rows)[0], /^╭─ ◆ LCW · 2: Which colour should .*…─*╮$/)
+  assert.deepEqual([...new Set(rows.map(cells))], [60])
+  const wide = bannerFor({ session: own([{ ...MINE, options: MINE.options.map((o) => ({ ...o, label: 'A label of thirty characters..' })) }]) })
+  assert.deepEqual(fittingRows(wide, 60, 3), bannerRows({ ...wide, choices: undefined, lines: [] }, 60), 'the short form stays')
 })
 
 const buttonsOf = (rows) => rows.flat().filter((s) => s.id)
