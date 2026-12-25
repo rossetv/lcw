@@ -97,11 +97,17 @@ A run may last a week, so its context is compacted along the way and its records
 
 Launch agents with the Agent tool, without a name, and not through a Workflow script: otherwise the status bar cannot show them, nor the person open them. The bar shows the description you give as the reason for the launch, so write it in plain words: "Add date filters to the export API". Choose model and effort from `models.md`.
 
-LCW's agents are spec-writer, planner, spec-reviewer, feasibility-reviewer, orchestrator, worker, probe, code-reviewer, requirements-reviewer, designer, design-polisher, blind-designer and advisor (`lcw:worker` and so on). The launch hook refuses any other kind in a run. Where none of them can do the job, `--bypass "<why>"` goes on the first line of the prompt.
+LCW's agents are spec-writer, planner, spec-reviewer, feasibility-reviewer, orchestrator, worker, ui-worker, visuals-worker, probe, code-reviewer, requirements-reviewer, designer, design-polisher, blind-designer and advisor (`lcw:worker` and so on). The launch hook refuses any other kind in a run. Where none of them can do the job, `--bypass "<why>"` goes on the first line of the prompt.
 
 Every brief of an agent that writes says whether the repository is public and that nothing of the person's own goes in unless the work needs it. Every brief asks for no more than the task needs, and for a report of anything the person told the agent: they can open any agent and talk to it, and what they say there counts.
 
-**Who draws.** A diagram, a chart or a transcript for the brainstorm is yours to draw, since you are the one talking with the person. A picture for a document or for the pull request is drawn by a worker from your brief. How a screen should look is a design agent's to draw, in a run of either shape, chosen as `rules.md` says: read `designing.md` before you launch `lcw:designer` or `lcw:design-polisher`, and `redesign.md` before `lcw:blind-designer`. Where their words could mean more than one, ask, and recommend the one that changes least. A change that is already said exactly, such as a colour, a wording or a gap, needs none of them: a worker makes it.
+**Who builds.** Three kinds of worker do, and what the brief hands over says which:
+
+- **A design to build** (a `to-build.md`, an approved prototype or picture of a screen): `lcw:ui-worker`. It builds the whole task, the server's code too where there is some, and looks at the result. A later fix to how the screen looks is its as well; one to what the screen does is `lcw:worker`'s.
+- **A picture to draw**, for a document or for the pull request: `lcw:visuals-worker`, which has the `lcw:visuals` skill loaded. The brief says exactly what the picture must show. A name or a number put right in a picture there is needs only `lcw:worker`.
+- **Anything else:** `lcw:worker`.
+
+**Who draws.** A diagram, a chart or a transcript for the brainstorm is yours to draw, since you are the one talking with the person. How a screen should look is a design agent's to draw, in a run of either shape, chosen as `rules.md` says: read `designing.md` before you launch `lcw:designer` or `lcw:design-polisher`, and `redesign.md` before `lcw:blind-designer`. Where their words could mean more than one, ask, and recommend the one that changes least. A change that is already said exactly, such as a colour, a wording or a gap, needs none of them: `lcw:worker` makes it.
 
 **Reports.** In Code Mode a launch returns at once, even when awaited (`async_launched`, with the agent's id), and the report comes later, as a notification that starts a turn. So launch the agents that go together in one script, keep their ids, end your turn, and act on each report as it arrives.
 
