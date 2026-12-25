@@ -17,4 +17,4 @@ lcw finish --pr <url>
 
 With no way to push, `lcw finish --branch lcw/<name>`. If it prints 0, `lcw finish`, and the report says that no wave changed anything.
 
-**When the person stops the sweep for good**, the same pull request is opened for what has landed, and `lcw stop --pr <url>` takes the place of `lcw finish`. If the branch holds work that has not passed its review, or lacks fixes a review has made since, push nothing: tell them that the branch is on this machine, what in it is not reviewed, and that you can review and open it if they want.
+**When the person stops the sweep for good**, the same pull request is opened for what has landed, with no pictures and no agent launched for it, since they said stop, and `lcw stop --pr <url>` takes the place of `lcw finish`. If the branch holds work that has not passed its review, or lacks fixes a review has made since, push nothing: tell them that the branch is on this machine, what in it is not reviewed, and that you can review and open it if they want.
