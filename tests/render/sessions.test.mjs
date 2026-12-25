@@ -60,7 +60,7 @@ const WHOLE = [
   '    fixing the poster that does not load',
   '    keep it: 2 changed files are not on main',
   '',
-  spread('✓ You can close these', 'nothing is lost'),
+  spread('✓ You can close these', 'no open work found'),
   '',
   spread('  Luke   made the basket keep its items, #30', 'idle  9 h'),
   spread('  Marta  tried the three changes by hand', 'idle  9 h'),
@@ -75,7 +75,7 @@ test('the colours tell the states apart', () => {
   const spans = sessionsRows({ lines: LINES, goals: [TEAM], me: 'pia' }, COLS, NOW).flat()
   const colour = (t) => spans.find((s) => s.t.includes(t))?.c
   assert.deepEqual(
-    ['1 waits', '2 working', 'you can close', 'Fitting', 'asks:', 'make the checkout', 'not merged', 'keep it', 'nothing is lost'].map(colour),
+    ['1 waits', '2 working', 'you can close', 'Fitting', 'asks:', 'make the checkout', 'not merged', 'keep it', 'no open work'].map(colour),
     ['needsYou', 'ok', 'insight', 'Fable', 'needsYou', 'mid', 'caution', 'caution', 'dim'],
   )
 })
@@ -114,6 +114,8 @@ test('a session not known to be closable stands among the idle, with what it hol
     [{ pr: 8, shells: 1 }, '    keep it: #8 is not merged yet'],
     [{ files: { list: ['a'], more: 0 } }, '    keep it: 1 changed file is not on main'],
     [{ shells: 1 }, '    keep it: a command is still running'],
+    [{ own: { files: ['a'], at: NOW } }, '    keep it: it is about to change 1 file'],
+    [{ keep: 'Ada waits for it' }, '    keep it: Ada waits for it'],
     [{ run: { stage: 'Build' } }, '    keep it: its run is not finished'],
   ]) {
     const rows = draw({ lines: [line('a', 'Ada', 'idle', 30, { close: null, ...more })], goals: [] })

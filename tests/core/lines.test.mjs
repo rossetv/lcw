@@ -301,7 +301,9 @@ test('a menu the person opened does not make a session wait, unless something is
   append(transcriptFile('s1'), [result(repo, 't2')])
 
   writeOwn('s1', { waits: 'your go-ahead', forPerson: true, at: NOW })
-  assert.deepEqual([only().state, only().own.waits], ['waits', 'your go-ahead'])
+  assert.deepEqual([only().state, only().own.waits, only().since], ['waits', 'your go-ahead', NOW])
+  writeOwn('s1', { waits: 'your go-ahead', forPerson: true, waitsAt: NOW - 5 * MIN, at: NOW })
+  assert.equal(only().since, NOW - 5 * MIN)
   writeOwn('s1', null)
 
   const runDir = `${root}/lcw/repos/r/runs/one`
@@ -543,6 +545,7 @@ test('each thing a session holds keeps it from being closed', () => {
     'idle for less than half an hour': ({ tree }) => append(transcriptFile('s1'), [said(tree, 'one more thing', 29)]),
     'a changed file': ({ tree }) => fs.writeFileSync(`${tree}/new.txt`, 'x\n'),
     'a wait it wrote': () => writeOwn('s1', { waits: 'the build', at: NOW - 40 * MIN }),
+    'a file it is about to change': () => writeOwn('s1', { files: ['till.js'], at: NOW - 40 * MIN }),
     'a question for the person': () => writeOwn('s1', { forPerson: true, at: NOW - MIN }),
     'an agent at work': () => {
       const agents = transcriptFile('s1').replace('.jsonl', '/subagents')
@@ -627,6 +630,9 @@ test('a quick look keeps what only a whole one tells, and whether it can be clos
   assert.equal(after({ state: 'work' }).close, null)
   assert.equal(sessionsLook(JSON.stringify({ lines: [line({})], goals: [] }), null, false).lines[0].close, null)
   assert.equal(sessionsLook(JSON.stringify({ lines: [line({})], goals: [] }), { lines: [line({ unsure: true })], goals: [] }, false).lines[0].unsure, true)
+  last.lines[0] = { ...last.lines[0], keep: 'it watches the other sessions' }
+  assert.equal(after({}).keep, 'it watches the other sessions')
+  assert.equal(after({ since: 9 }).keep, undefined)
   last.lines[0] = { ...last.lines[0], asked: true, wakes: false }
   assert.deepEqual([after({ asked: null, wakes: null }).asked, after({ asked: null, wakes: null }).wakes, after({ asked: false }).asked], [true, false, false])
 })
@@ -782,6 +788,23 @@ test('work done by shell alone in its own repository keeps a session from being 
   branched(repo, 'feat', 'x.txt', 45)
   git(repo, 'checkout', '-q', 'main')
   assert.equal(closeAfter(repo, ['sh do.sh'], [link(7)]), false, 'with its pull request')
+})
+
+test('a commit left behind on a detached head keeps a session from being called safe to close', () => {
+  const left = (dir) => {
+    const was = git(dir, 'branch', '--show-current').trim()
+    git(dir, 'checkout', '-q', '--detach')
+    dated(45, () => commit(dir, 'x.txt'))
+    git(dir, 'checkout', '-q', was)
+  }
+  const works = {
+    'in the main checkout': (repo) => { left(repo); return repo },
+    'in the linked worktree it works in': (repo) => { git(repo, 'worktree', 'add', '-q', '-b', 'side', `${repo}-w`); left(`${repo}-w`); return `${repo}-w` },
+  }
+  for (const [name, work] of Object.entries(works)) {
+    machine()
+    assert.equal(closeAfter(work(makeRepo()), ['sh do.sh']), null, name)
+  }
 })
 
 test('work from before a session was resumed is still its own', () => {

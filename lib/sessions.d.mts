@@ -26,6 +26,8 @@ export interface SessionLine {
   asked?: boolean | null
   /** It will wake by itself: a wakeup or a schedule of its own is pending. */
   wakes?: boolean | null
+  /** Why others still need it, though it holds no work. */
+  keep?: string
   /** The first sentence of Claude Code's last recap, while the person has asked for nothing since. */
   recap?: { text: string; at: number } | null
   /** A whole look could not tell whether it holds work. */

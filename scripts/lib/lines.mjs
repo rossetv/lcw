@@ -51,11 +51,11 @@ const KEPT = 'read-5'
 const posFile = (id) => `${home()}/lines/${KEPT}/${idName(id)}.json`
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
-/** What a session says of itself: { on, onAt, files, filesAt, waits, forPerson, landing, landingAt, at }. Nothing to say removes it. */
+/** What a session says of itself: { on, onAt, files, filesAt, waits, waitsAt, forPerson, landing, landingAt, at }. Nothing to say removes it. */
 export function writeOwn(id, own) {
   if (!own) return removeFile(ownFile(id))
-  const { on = '', files = [], waits = '', forPerson = false, landing = false, at = Date.now(), onAt = at, filesAt = at, landingAt = at } = own
-  writeJson(ownFile(id), { on, onAt, files, filesAt, waits, forPerson, landing, landingAt: landing ? landingAt : undefined, at })
+  const { on = '', files = [], waits = '', waitsAt, forPerson = false, landing = false, at = Date.now(), onAt = at, filesAt = at, landingAt = at } = own
+  writeJson(ownFile(id), { on, onAt, files, filesAt, waits, waitsAt, forPerson, landing, landingAt: landing ? landingAt : undefined, at })
 }
 
 /** The newest of what was written under any of these ids of one session. */
@@ -784,6 +784,11 @@ function timesOf(file) {
   return [mtime(dir)]
 }
 
+/** The commits HEAD stood on, detached, when it was moved elsewhere: its log names such a place by its hash. */
+const leftBehind = (tree, since) => new Set((readText(`${gitDirs(tree).own}/logs/HEAD`) ?? '').split('\n')
+  .map((line) => /^([0-9a-f]{40,}) .*> (\d+) [+-]\d{4}\tcheckout: moving from \1 to /.exec(line))
+  .filter((m) => m && m[2] * 1000 >= since).map((m) => m[1]))
+
 /**
  * All unmerged work of a repository since a time, whoever made it, each { times } and, unless a stash, { rel } with the
  * { tree } it lies in or the { branch } it is on: uncommitted files of every worktree, and commits the main branch lacks.
@@ -810,6 +815,7 @@ const workIn = (repo, since) => once(`work ${repo}`, () => {
     for (const rel of uncommitted(tree)) if (!rel.endsWith('/') || !standing.has(real(`${tree}/${rel.slice(0, -1)}`))) work.push({ rel, tree, times: timesOf(`${tree}/${rel}`) })
     const { commit } = headOf(tree)
     if (commit) work.push(...committed(commit, [...main, '--branches', '--remotes'], { tree }))
+    for (const left of leftBehind(tree, since)) work.push(...committed(left, [...main, '--branches', '--remotes'], { tree, loose: true }))
   }
   const refs = unmergedRefs(repo)
   for (const [ref, { at }] of refs) {
@@ -853,7 +859,8 @@ function mayHold(s, line, { peers, deadline, closeBy }) {
     return reposOf(s).some((repo) => workIn(repo, since).some((work) => {
       if (!work.times.some((t) => t >= startOf(s) && t <= last)) return false
       // what it holds of its own repository is in its list of files; of another, it is only known here
-      if (holds(s, repo, work)) return repo !== s.repo
+      // one left behind is on no such list
+      if (holds(s, repo, work)) return repo !== s.repo || !!work.loose
       return !peers.some((p) => p !== s && holds(p, repo, work))
     }))
   } finally {
@@ -1010,7 +1017,7 @@ function readable(s) {
 function closable(s, line, untold, context) {
   if (!line.files || line.agents === null || line.shells === null || !readable(s)) return null
   const free = line.state === 'idle' && context.now - line.since >= LATELY_MS && !line.agents && !line.shells && !line.asks
-    && !line.asked && !line.wakes && !line.own?.forPerson && !line.own?.waits && !line.files.list.length && !line.pr && !s.run
+    && !line.asked && !line.wakes && !line.own?.forPerson && !line.own?.waits && !line.own?.files?.length && !line.files.list.length && !line.pr && !s.run
   return free && (untold || mayHold(s, line, context)) ? null : free
 }
 
@@ -1082,7 +1089,7 @@ function lineOf(s, context) {
 
   if (boxed || ask || line.own?.forPerson) {
     line.state = 'waits'
-    line.since = (boxed && changed) || (ask && Number(ask.at)) || line.own?.at || line.at
+    line.since = (boxed && changed) || (ask && Number(ask.at)) || line.own?.waitsAt || line.own?.at || line.at
   } else {
     line.state = busy || line.agents > 0 ? 'work' : 'idle'
     // Claude Code's record also moves on a reload, so it does not say when an idle session stopped

@@ -2,9 +2,10 @@
 import path from 'node:path'
 import { ageText } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
+import { isWhip, whipFile } from '../../lib/whip.mjs'
 import { endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
 import { openLines, ownOf, writeOwn } from './lines.mjs'
-import { CANNOT_TELL, cannotTell, lasted } from '../../lib/sessions.mjs'
+import { CANNOT_TELL, cannotTell, lasted, SETTLED } from '../../lib/sessions.mjs'
 import { latest, markRead, newest, ON_MOST, tell } from './news.mjs'
 import { sessionIdentity } from './quota-session.mjs'
 import { forgetReads, home, mainCheckout, readJson } from './store.mjs'
@@ -45,13 +46,13 @@ const needWho = (seen, fail) => seen.who ?? fail('this needs a session: run it i
 function seenLine(line, seen) {
   const here = line === seen.mine || (!!line.repo && line.repo === seen.repo)
   const files = (list, more = 0) => (here ? { list, more } : { count: list.length + more })
-  const { id, name, project, state, since, words, asks, own, agents, shells, run, landing, pr, close, asked, wakes, recap, unsure } = line
+  const { id, name, project, state, since, words, asks, own, agents, shells, run, landing, pr, close, keep, asked, wakes, recap, unsure } = line
   return {
     id, name, project, state, since, words,
     asks: asks && { kind: asks.kind, tool: asks.tool },
     own: own && { ...own, on: clean(own.on), waits: clean(own.waits), files: own.files.length ? files(own.files) : null },
     files: line.files && files(line.files.list, line.files.more),
-    agents, shells, run, landing, pr, close, asked, wakes, recap: here && recap ? { ...recap, text: clean(recap.text) } : null, unsure,
+    agents, shells, run, landing, pr, close, keep, asked, wakes, recap: here && recap ? { ...recap, text: clean(recap.text) } : null, unsure,
   }
 }
 
@@ -91,6 +92,7 @@ function describe(line, seen, now) {
   ].filter(Boolean)
   if (doing.length) add(doing.join('; '))
   if (l.close) add('can be closed: idle, holds nothing')
+  if (l.keep) add(now - l.since >= SETTLED ? `keep it: ${l.keep}` : l.keep)
   if (cannotTell(line, now)) add(CANNOT_TELL)
   return rows.join('\n')
 }
@@ -104,12 +106,49 @@ function goalFacts(goal, seen) {
 }
 const speakerText = (speaker) => (speaker ? `${speaker} speaks to the person` : 'nobody speaks to the person')
 
-const PANE_FIELDS = ['id', 'name', 'project', 'state', 'since', 'words', 'asks', 'own', 'files', 'agents', 'shells', 'run', 'landing', 'pr', 'close', 'asked', 'wakes', 'recap', 'unsure']
+const PANE_FIELDS = ['id', 'name', 'project', 'state', 'since', 'words', 'asks', 'own', 'files', 'agents', 'shells', 'run', 'landing', 'pr', 'close', 'keep', 'asked', 'wakes', 'recap', 'unsure']
+
+const shortName = (name) => name.replace(/^.*?: (?=.)/, '')
+
+/** Whether a text names a session, by its whole name or the part after its project's, as a whole word. */
+function namesIt(text, name) {
+  const either = [name, shortName(name)].map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+  return new RegExp(`(?<![\\p{L}\\p{N}_])(${either})(?![\\p{L}\\p{N}_])`, 'iu').test(text)
+}
+
+/** Gives each idle session that others still need `keep`, why, and takes it off those to close. */
+function keepNeeded(seen, open) {
+  const whip = readJson(whipFile(home()))
+  const keep = (line, why) => { if (line.state === 'idle' && !line.keep) Object.assign(line, { keep: why, close: false }) }
+  for (const line of seen.lines) {
+    if (isWhip(whip, line.id)) keep(line, 'it watches the other sessions')
+    const waiter = seen.lines.find((l) => l !== line && l.own?.waits && !l.own.forPerson && namesIt(l.own.waits, line.name))
+    if (waiter) keep(line, `${shortName(waiter.name)} waits for it`)
+  }
+  // one kept here may in turn keep the speaker of another goal
+  for (let more = true; more;) {
+    more = false
+    for (const goal of open) {
+      const speaker = goal.speaker && seen.open.get(goal.speaker.id)
+      if (!speaker || speaker.state !== 'idle' || speaker.keep) continue
+      const needed = openMembers(goal, seen).some((m) => {
+        const member = seen.open.get(m.who.id)
+        return !!member && member !== speaker && member.close !== true
+      })
+      if (needed) {
+        keep(speaker, 'it speaks to you for its team')
+        more = true
+      }
+    }
+  }
+}
 
 export function sessions({ flags, sessionId, cwd, now }) {
   const quick = !!flags.pane && !!flags.quick
   const seen = look({ sessionId, cwd }, quick ? [] : ['files', 'agents', 'shells'])
   const open = goals({ live: seen.live })
+  // a quick look cannot tell who could be closed: the mod keeps what the last whole one told
+  if (!quick) keepNeeded(seen, open)
   if (flags.pane) {
     return JSON.stringify({
       me: seen.mine?.id ?? sessionId,
@@ -168,6 +207,8 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
       landingAt: standing ? was.landingAt : now,
       at: now,
     }
+    // a wait keeps the time it began while the line is written again
+    if (next && (next.waits || next.forPerson)) next.waitsAt = next.waits === was.waits && next.forPerson === !!was.forPerson ? was.waitsAt ?? was.at : now
     const empty = !next || !(next.on || next.files.length || next.waits || next.forPerson || next.landing)
     // one record: an older one under the other id would come back once this is cleared
     for (const id of ids) writeOwn(id, null)

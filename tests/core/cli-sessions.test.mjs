@@ -25,10 +25,10 @@ function machine() {
 }
 
 /** An open session in `cwd`; `edits` are files it changed, `box` the tool call it waits at. */
-function open(m, id, cwd, { words = 'tidy the changelog', edits = [], box } = {}) {
+function open(m, id, cwd, { words = 'tidy the changelog', edits = [], box, ago = 0 } = {}) {
   const child = spawn('sleep', ['600'], { stdio: 'ignore' })
   children.push(child)
-  const at = new Date().toISOString()
+  const at = new Date(Date.now() - ago * 60_000).toISOString()
   write(sessionFile(m.home, id), { claudePid: child.pid, claudeStart: processStamp(child.pid) ?? undefined })
   write(`${m.env.CLAUDE_CONFIG_DIR}/sessions/${child.pid}.json`, {
     pid: child.pid, sessionId: id, name: `name-${id}`, cwd, kind: 'interactive', entrypoint: 'cli', startedAt: Date.now() - 6e6,
@@ -359,6 +359,71 @@ test('goal say takes a first argument that names a goal of the session as the go
   const shown = await ok(a, 'goal', 'show', 'second')
   assert.match(shown, /: "the api is frozen"/)
   assert.match(shown, /: "first word"/)
+})
+
+/** Sessions in one repository that stopped 40 minutes ago and hold no work; `told` is each one's `close` and `keep`. */
+function stopped(...ids) {
+  const m = machine()
+  const repo = makeRepo()
+  for (const id of ids) open(m, id, repo, { ago: 40 })
+  const run = as(m, ids[0], repo)
+  const told = async () => Object.fromEntries(JSON.parse(await ok(run, 'sessions', '--json')).lines.map((l) => [l.id, [l.close, l.keep ?? null]]))
+  const own = (id, more) => write(`${m.home}/lines/own/${id}.json`, { on: '', files: [], waits: '', forPerson: false, at: Date.now(), ...more })
+  return { m, repo, run, told, own }
+}
+
+test('the Whip is not one to close while it idles between two looks', async () => {
+  const { m, run, told } = stopped('a', 'whip')
+  assert.deepEqual((await told()).whip, [true, null])
+  write(`${m.home}/whip.json`, { session: 'whip', pid: 1 })
+  assert.deepEqual(await told(), { a: [true, null], whip: [false, 'it watches the other sessions'] })
+  assert.match(await ok(run, 'sessions'), /name-whip[^\n]*(\n {4}[^\n]*)*\n {4}keep it: it watches the other sessions/)
+})
+
+test('one another session waits for by name is kept, unless that one waits for the person', async () => {
+  const { told, own } = stopped('a', 'ada', 'adam')
+  own('a', { waits: 'name-ada to merge' })
+  assert.deepEqual(await told(), { a: [false, null], ada: [false, 'name-a waits for it'], adam: [true, null] })
+  own('a', { waits: 'name-ada to merge', forPerson: true })
+  assert.deepEqual((await told()).ada, [true, null])
+})
+
+test('a name is also known without its project, as a whole word', async () => {
+  const { m, told, own } = stopped('a', 'b')
+  const sessions = `${m.env.CLAUDE_CONFIG_DIR}/sessions`
+  for (const file of fs.readdirSync(sessions)) {
+    const record = JSON.parse(fs.readFileSync(`${sessions}/${file}`, 'utf8'))
+    write(`${sessions}/${file}`, { ...record, name: record.sessionId === 'a' ? 'Shop: Ada' : 'Shop: Omar' })
+  }
+  own('a', { waits: 'the Omars' })
+  assert.deepEqual((await told()).b, [true, null])
+  own('a', { waits: 'omar, about the till' })
+  assert.deepEqual((await told()).b, [false, 'Ada waits for it'])
+})
+
+test('the one who speaks for a goal is kept while another member could not be closed', async () => {
+  const { m, repo, run, told, own } = stopped('a', 'b')
+  await ok(run, 'goal', 'open', 'the till')
+  await ok(as(m, 'b', repo), 'goal', 'join', 'the-till')
+  await ok(run, 'goal', 'speak')
+  assert.deepEqual(await told(), { a: [true, null], b: [true, null] })
+  own('b', { files: ['till.js'] })
+  assert.deepEqual(await told(), { a: [false, 'it speaks to you for its team'], b: [false, null] })
+})
+
+test('a wait keeps the time it began while its line is written again, until its words change', async () => {
+  const { m, run, told } = stopped('a')
+  const file = `${m.home}/lines/own/a.json`
+  const read = () => JSON.parse(fs.readFileSync(file, 'utf8'))
+  await ok(run, 'line', '--waits', 'a yes', '--person')
+  const began = read().waitsAt - 600_000
+  write(file, { ...read(), at: began, waitsAt: began })
+  await ok(run, 'line', 'the till')
+  await ok(run, 'line', '--waits', 'a yes', '--person')
+  assert.equal(read().waitsAt, began)
+  assert.equal(JSON.parse(await ok(run, 'sessions', '--json')).lines[0].since, began)
+  await ok(run, 'line', '--waits', 'another yes', '--person')
+  assert.ok(read().waitsAt > began)
 })
 
 test('a session in several goals says which, and what is not a command or a goal is refused', async () => {

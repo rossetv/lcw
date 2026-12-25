@@ -618,7 +618,7 @@ export function sessionsLook(printed, last, whole) {
     // Agents at work keep a session at work, and a quick look does not count them: it would call this one idle.
     if (l.state === 'idle' && l.agents == null && was?.agents > 0) return { ...kept, state: was.state, since: was.since }
     // only while it has had no turn in between
-    return l.state === 'idle' && was?.state === 'idle' && was.since === l.since ? { ...kept, close: was.close, unsure: was.unsure } : kept
+    return l.state === 'idle' && was?.state === 'idle' && was.since === l.since ? { ...kept, close: was.close, unsure: was.unsure, keep: was.keep } : kept
   })
   return { ...seen, lines }
 }
