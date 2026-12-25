@@ -34,14 +34,14 @@
       [LEFT + PAD + i * (CARD + GAP), y + 24 + r * (TALL + GAP), row.length > 1 ? CARD : WIDE - 2 * PAD, TALL], one)))
     return y + tall
   }
-  const record = (y, end, label, kept, apart = 8) => {
+  const record = (y, end, label, kept) => {
     panel([KEPT, y, KEEP, end - y], label, { color: 'yellow' })
-    const tall = kept.reduce((sum, { files, words }) => sum + files.length * 27 + words.length * 17 + apart, -apart)
+    const tall = kept.reduce((sum, { files, words }) => sum + files.length * 27 + words.length * 17 + 8, -8)
     let at = y + 5 + (end - y - tall) / 2
     for (const { files, words } of kept) {
       for (const file of files) { chip(KEPT + 12, at, file); at += 27 }
       for (const said of words) { note(KEPT + 13, at + 11, said); at += 17 }
-      at += apart
+      at += 8
     }
   }
   const leaves = (y) => arrow([[LEFT + WIDE, y], [KEPT, y]])
@@ -64,7 +64,7 @@
       { icon: 'blocks', title: 'blind-designer', text: 'starts a screen over, not shown today’s look', on: ['Opus'] }],
   ])
   record(first, firstEnd, 'What you agreed', [
-    { files: ['brainstorm.md'], words: ['in a Build'] }, { files: ['charter.md'], words: ['in a Sweep'] }], TALL + GAP - 44)
+    { files: ['brainstorm.md'], words: ['in a Build'] }, { files: ['charter.md'], words: ['in a Sweep'] }])
   leaves((first + firstEnd) / 2)
 
   const yes = [LEFT, firstEnd + BETWEEN, 806 - LEFT, 50]

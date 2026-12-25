@@ -78,14 +78,14 @@
 <rect x="542.3" y="316" width="48.7" height="20" rx="10" class="tint-grey"/>
 <text x="566.7" y="330.2" text-anchor="middle" textLength="31" class="f-label t-Opus">Opus</text>
 <rect x="640" y="200" width="166" height="194" rx="14" class="tint-grey"/>
-<rect x="652" y="238" width="141.2" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(659 242.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="678" y="254.2" textLength="93.9" class="f-file c-yellow">brainstorm.md</text>
-<text x="653" y="276" textLength="51.6" class="f-small c-quiet">in a Build</text>
-<rect x="652" y="322" width="116.9" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(659 326.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="678" y="338.2" textLength="72.2" class="f-file c-yellow">charter.md</text>
-<text x="653" y="360" textLength="61.1" class="f-small c-quiet">in a Sweep</text>
+<rect x="652" y="254" width="141.2" height="24" rx="6" class="tint-yellow"/>
+<g transform="translate(659 258.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="678" y="270.2" textLength="93.9" class="f-file c-yellow">brainstorm.md</text>
+<text x="653" y="292" textLength="51.6" class="f-small c-quiet">in a Build</text>
+<rect x="652" y="306" width="116.9" height="24" rx="6" class="tint-yellow"/>
+<g transform="translate(659 310.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="678" y="322.2" textLength="72.2" class="f-file c-yellow">charter.md</text>
+<text x="653" y="344" textLength="61.1" class="f-small c-quiet">in a Sweep</text>
 <path d="M614 297L640 297" class="line"/>
 <path d="M635.2 293.4L640 297L635.2 300.6" class="line"/>
 <path d="M319 394L319 424" class="line"/>
