@@ -9,13 +9,18 @@ import { tmp } from './helpers.mjs'
 const TOOL = path.resolve(import.meta.dirname, '../../skills/visuals/picture.mjs')
 const browserless = findBrowser() ? false : 'this machine has no browser to draw with'
 
-/** The picture this script draws with the kit, and what the tool says of it. Run outside any repository, so in no style. */
-function draw(script) {
+/** The tool's run of a page that draws this script with the kit. Run outside any repository, so in no style. */
+function build(script) {
   const dir = tmp('kit')
   fs.writeFileSync(`${dir}/page.html`, `<!doctype html><meta charset="utf-8"><body><script src="kit.js"></script><script>{ title('A', 'b'); ${script}; finish(200, 'x') }</script></body>`)
-  const built = spawnSync(process.execPath, [TOOL, 'build', `${dir}/page.html`, `${dir}/a.svg`], { encoding: 'utf8', cwd: dir })
+  return { ...spawnSync(process.execPath, [TOOL, 'build', `${dir}/page.html`, `${dir}/a.svg`], { encoding: 'utf8', cwd: dir }), file: `${dir}/a.svg` }
+}
+
+/** The picture this script draws, and what the tool says of it. */
+function draw(script) {
+  const built = build(script)
   assert.equal(built.status, 0, built.stdout + built.stderr)
-  return { svg: fs.readFileSync(`${dir}/a.svg`, 'utf8'), said: built.stdout }
+  return { svg: fs.readFileSync(built.file, 'utf8'), said: built.stdout }
 }
 
 test('a picture in which nothing plays holds no animation, and no loop is told of it', { skip: browserless }, () => {
@@ -57,6 +62,14 @@ test('no text is in anything that plays: the line under the title and every capt
   assert.match(svg, /class="play"/)
   for (const words of ['A', 'b', 'x', 'The usual case', 'It fails']) assert.ok(still(svg).includes(`>${words}</text>`), words)
   assert.equal(still(svg).match(/<text/g).length, svg.match(/<text/g).length)
+})
+
+test('an older page that times a part by a story\'s seconds is still told that such parts are gone', { skip: browserless }, () => {
+  for (const [gone, script] of [['during', "const { from, to } = story('Short', 'blue', [at]); during(from, to, () => {})"], ['enter', "enter(story('Short', 'blue', [at]).from + 0.5, () => {})"]]) {
+    const { status, stdout } = build(`${BOX}; ${script}`)
+    assert.notEqual(status, 0)
+    assert.match(stdout, new RegExp(`${gone}\\(\\) is gone`))
+  }
 })
 
 test('the captions make their own room: the drawing moves down and the picture grows by as much, more for a second row', { skip: browserless }, () => {

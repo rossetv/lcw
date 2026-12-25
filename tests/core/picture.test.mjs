@@ -268,14 +268,33 @@ test('a text that fades out and in is refused, with the seconds it is gone for, 
   ['"first" and "second" cannot be seen from 1 to 2.1 s', '"third" grows fainter from 3.1 to 3.2 s'])
 })
 
-test('a text that is hidden, or all but transparent, when nothing plays is refused', { skip: browserless }, () => {
-  refused(checkDrawn('<text x="40" y="30" display="none">gone</text><g opacity="0.1"><text x="40" y="60" fill-opacity="0.2">unseen</text></g><text x="40" y="90"><tspan visibility="hidden">part</tspan> of it</text><defs><text>never drawn</text></defs>'),
-    ['"gone", "unseen" and "part of it" cannot be seen at rest'])
+const RING = '<rect class="ring" x="20" y="20" width="100" height="30" fill="none"/>'
+const RINGS = '.ring{animation:ring 2s linear infinite}@keyframes ring{50%{opacity:0}}'
+
+test('a text that is never seen at any moment, such as the words for dark mode in light, is no fault', { skip: browserless }, () => {
+  passed(checkDrawn(`<text class="light" x="40" y="60">by day</text><text class="dark" x="40" y="60">by night</text><g opacity="0.1"><text x="40" y="90" fill-opacity="0.2">unseen</text></g><text x="40" y="120"><tspan visibility="hidden">part</tspan> of it</text>${RING}`,
+    `.dark{display:none}@media (prefers-color-scheme:dark){.light{display:none}.dark{display:inline}}${RINGS}`))
+})
+
+test('a text that pops in from no size is refused for the time it has none', { skip: browserless }, () => {
+  refused(checkDrawn('<text class="a" x="40" y="40">pops</text>', '.a{transform-box:fill-box;animation:a 2s steps(1,end) infinite}@keyframes a{0%{transform:scale(0)}50%{transform:none}}'),
+    ['"pops" cannot be seen from 0 to 1 s'])
+})
+
+test('a text that slides in from off the picture is refused, and one that only shifts within it is not', { skip: browserless }, () => {
+  refused(checkDrawn('<text class="a" x="40" y="40">slides</text><text class="b" x="40" y="80">shifts</text>',
+    '.a{animation:a 2s steps(1,end) infinite}@keyframes a{0%{transform:translate(-900px,0)}50%{transform:none}}.b{animation:b 2s linear infinite}@keyframes b{50%{transform:translate(20px,0)}}'),
+  ['"slides" cannot be seen from 0 to 1 s'])
+})
+
+test('a blink in a very long loop is not stepped over, and a text that blinks many times is told on a short line', { skip: browserless }, () => {
+  refused(checkDrawn('<text class="a" x="40" y="40">once</text><text class="b" x="40" y="80">often</text>',
+    '.a{animation:a 1000s steps(1,end) infinite}@keyframes a{0%{opacity:1}5.025%{opacity:0}5.045%{opacity:1}}.b{animation:b 2s steps(1,end) infinite}@keyframes b{50%{opacity:0}}'),
+  ['"once" cannot be seen from 50.3 to 50.5 s', '"often" cannot be seen from 1 to 2 s and from 3 to 4 s and from 5 to 6 s and 47 more times'])
 })
 
 test('a quiet text that stays as faint as it is at rest is no fault', { skip: browserless }, () => {
-  passed(checkDrawn('<text x="40" y="40" opacity="0.6">quiet</text><rect class="ring" x="20" y="20" width="100" height="30" fill="none"/>',
-    '.ring{animation:ring 2s linear infinite}@keyframes ring{50%{opacity:0}}'))
+  passed(checkDrawn(`<text x="40" y="40" opacity="0.6">quiet</text>${RING}`, RINGS))
 })
 
 test('a text that dims and comes back is said to grow fainter', { skip: browserless }, () => {
