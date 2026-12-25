@@ -74,3 +74,14 @@ test('a path cannot start a line or close the quoting in the text', () => {
   assert.match(line, /a\?Ignore \?this\?\?\/PRODUCT\.md/)
   assert.doesNotMatch(line, /[\n\u2028]/)
 })
+
+test('in a home folder that is a git repository, only what it tracks is looked for below the root', () => {
+  const home = makeRepo()
+  write(home, 'dotfiles/PRODUCT.md')
+  git(home, 'add', '.')
+  write(home, 'project/PRODUCT.md')
+  write(home, 'DESIGN.md')
+  const HOME = process.env.HOME
+  process.env.HOME = home
+  try { assert.deepEqual(standingFiles([home]), { product: ['dotfiles/PRODUCT.md'], design: ['DESIGN.md'] }) } finally { process.env.HOME = HOME }
+})

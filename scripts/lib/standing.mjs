@@ -1,5 +1,6 @@
 // The PRODUCT.md and DESIGN.md files of a checkout, and what a session and an agent are told of them.
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 
@@ -13,9 +14,14 @@ function checkoutRoot(dir) {
   }
 }
 
+function isHome(dir) {
+  try { return fs.realpathSync(dir) === fs.realpathSync(os.homedir()) } catch { return false }
+}
+
 /** The files git knows of under root: the untracked too, or the index alone where that is too slow. */
 function listedByGit(root) {
-  for (const scope of ['-co', '-c']) {
+  // a home folder kept in git holds everything else the person has: walking it is slow and names other projects' files
+  for (const scope of isHome(root) ? ['-c'] : ['-co', '-c']) {
     try {
       return execFileSync('git', ['ls-files', '-z', scope, '--exclude-standard', '--', ...NAMES.map((n) => `:(glob)**/${n}`)], { cwd: root, encoding: 'utf8', timeout: 2000, stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean)
     } catch {}
