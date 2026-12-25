@@ -43,7 +43,7 @@ test('a launch that asks for a cloud agent is told to drop that unless the perso
 
 test('a launch of a blind designer names the redesign file, in a run and out of one, and no other design agent\'s does', async () => {
   const designer = (name) => ({ subagent_type: `lcw:${name}`, prompt: 'Draw it.' })
-  const redesign = /^LCW: Read: (\S+skills\/lcw\/redesign\.md) if this conversation does not hold it\.$/
+  const redesign = /^LCW: Read: (\S+skills\/lcw\/redesign\.md) if this conversation does not hold it, and if the brief was written without it, stop this designer and launch it again with one as that file says\.$/
   const said = await note(designer('blind-designer'))
   assert.match(said, redesign)
   assert.ok(fs.existsSync(redesign.exec(said)[1]), said)
