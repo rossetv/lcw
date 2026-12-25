@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn, spawnSync } from 'node:child_process'
 import { hookIn } from './hook-inproc.mjs'
-import { tmp, makeRepo, run, cli, begin, readJson, fakeClaude, installedConfig, git, START_HOOK, GATE_HOOK, LIMIT_HOOK, ACTIVITY_HOOK } from './helpers.mjs'
+import { tmp, makeRepo, run, cli, begin, readJson, fakeClaude, installedConfig, git, START_HOOK, AGENT_START_HOOK, GATE_HOOK, LIMIT_HOOK, ACTIVITY_HOOK } from './helpers.mjs'
 import * as gate from '../../scripts/lib/gate.mjs'
 import { cases } from './mark-cases.mjs'
 import { next as nextActivity } from '../../lib/activity.mjs'
@@ -1018,6 +1018,7 @@ const RULES = [
   /one you ask again keeps its number/, /No AI attribution, ever/, /local path or anything only this machine holds/, /names a spec, a brainstorm, a plan/, /only for a why the code cannot show/,
   /lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/,
   /not done while a page or picture still shows the old way[^\n]*name the pages changed, or the names you searched/,
+  /no expansion flag only zsh has[^\n]*never by a script typed into one/,
   /treat them as colleagues/, /human name/, /never a private label/, /never by itself the user's yes/, /Publish no session's name/,
   /Memory notes hold only particulars/, /how and when it was found/, /never the user's word/, /Never copy a note into a brief/,
   /answer you recommend and why[^\n]*work it out/, /Inside work the user approved[^\n]*after: \w/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
@@ -1075,6 +1076,29 @@ test('a subscriber is told every explanation in full, also watched by a Whip', a
   for (const told of [/these skills say how what people see should look/, /it puts LCW's status rows and the no-AI-attribution settings in place, and lets the spend banner ask again/, /to remove the plugin itself/, /can only ever mean one question/, /how one thing is deployed/]) assert.match(out, told)
 })
 
+// The text names the plugin's own folder several times, so its length follows that path.
+test('from a plugin folder with a long path, the fullest start still fits with its rules, and says what `lcw` stands for', async (ctx) => {
+  const base = tmp('long')
+  const hook = `${pluginCopy(`${base}/${'p'.repeat(239 - base.length)}`)}/scripts/hook-session-start.mjs`
+  const whip = fakeClaude()
+  ctx.after(() => whip.kill())
+  const t = await begin()
+  fs.writeFileSync(`${t.repo}/DESIGN.md`, 'Blue.\n')
+  fs.writeFileSync(`${t.home}/whip.json`, JSON.stringify({ session: 'boss', pid: whip.pid }))
+  areas(t.home, t.repo, 20)
+  for (const session of ['s1', 'other']) {
+    const { out } = await hookIn(hook, { home: t.home, cwd: t.repo, env: { ...KEY, ...clock, LCW_REPO_VISIBILITY: 'PUBLIC example-organisation/a-rather-long-repository-name', CLAUDE_CONFIG_DIR: installedConfig() }, input: JSON.stringify({ session_id: session, cwd: t.repo }) })
+    ctx.diagnostic(`${session}: ${out.length} characters`)
+    assert.equal(/Unfinished LCW run/.test(out), session === 's1')
+    assert.ok(out.length < 9500, `${session}: ${out.length} characters`)
+    assert.match(out, /no expansion flag only zsh has[^\n]*never by a script typed into one/)
+    // with no run every rule stays; how to set LCW up and uninstall it is what gives way
+    if (session === 'other') for (const rule of RULES.filter((r) => !r.source.includes('install'))) assert.match(out, rule)
+    assert.match(out, /run lcw cap 5000/)
+    assert.match(out, /LCW command line, written `lcw`[^\n]*node [^\n]*\/scripts\/lcw\.mjs/)
+  }
+})
+
 // an area of each other run, whole where its line says what that run has on
 const wholeAreas = (out) => out.split('\n').filter((l) => /^- .*other-\d+ .*tasks? /.test(l) && !l.includes('prints the rest')).length
 const areas = (home, repo, count) => {
@@ -1111,6 +1135,20 @@ test('with more areas than fit, the list is cut and the command it points to pri
   assert.match(out, /`lcw scope` prints the rest/)
   const listed = run(fileURLToPath(new URL('../../scripts/lcw.mjs', import.meta.url)), ['scope'], options)
   assert.match(listed.out, /other-60/)
+})
+
+test('every agent, and every session with a run or without one, is told in the same words which commands wait for a person', async () => {
+  const agent = run(AGENT_START_HOOK, [], { home: tmp('home'), input: JSON.stringify({ hook_event_name: 'SubagentStart', agent_type: 'Explore' }) })
+  assert.equal(agent.code, 0, agent.err)
+  const { hookEventName, additionalContext: rule } = JSON.parse(agent.out).hookSpecificOutput
+  assert.equal(hookEventName, 'SubagentStart')
+  assert.match(rule, /waits for a person[^\n]*flag only zsh has[^\n]*`rm` of a relative path after a `cd`[^\n]*two dollar signs together[^\n]*Write and Edit tools/)
+  const t = await begin()
+  for (const session of ['s1', 'other']) {
+    const { out } = await hookIn(START_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: session, cwd: t.repo }) })
+    assert.equal(/Unfinished LCW run/.test(out), session === 's1')
+    assert.ok(out.split('\n').includes(rule), session)
+  }
 })
 
 test('a run too long to tell in full is cut to fit, its rules kept, and points to lcw status', async () => {
