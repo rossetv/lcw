@@ -110,7 +110,7 @@
 <text x="554" y="600" textLength="179" class="f-small c-quiet">Failed, refused, or more than 10</text>
 <text x="554" y="616.5" textLength="69.3" class="f-small c-quiet">minutes old.</text>
 <text x="50" y="658" textLength="187.1" class="f-small c-quiet">Read again in about five minutes.</text>
-<text x="308" y="658" textLength="353.9" class="f-small c-quiet">A reset alone does not end the wait. A new good reading does.</text>
+<text x="308" y="658" textLength="413.1" class="f-small c-quiet">A reset alone does not end it. A new good reading below your mark does.</text>
 <path d="M780 584L793 584Q802 584 802 575L802 165Q802 156 793 156L780 156" class="line"/>
 <path d="M784.8 152.4L780 156L784.8 159.6" class="line"/>
 <g class="play off" style="animation-name:k41">

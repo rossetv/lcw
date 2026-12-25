@@ -73,7 +73,7 @@
   const over = card(X[1] + 12, 228, '"percentUsed":78', 78, 'yellow', 'It also waits while the reading says "blocked":true.')
   const missing = card(X[2], 228, '"status":"unavailable"', 0, 'grey', 'Failed, refused, or more than 10 minutes old.')
   note(X[0] + 26, END + 150, 'Read again in about five minutes.')
-  note(X[1] + 26, END + 150, 'A reset alone does not end the wait. A new good reading does.')
+  note(X[1] + 26, END + 150, 'A reset alone does not end it. A new good reading below your mark does.')
 
   // The way back: the reader goes on being run.
   const back = [[RIGHT, END + 76], [LANE, END + 76], [LANE, MID], [RIGHT, MID]]
