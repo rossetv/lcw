@@ -5,230 +5,238 @@ import { sessionsRows } from '../../lib/sessions.mjs'
 
 // Local times, so the clock times shown do not depend on the time zone.
 const at = (h, m, day = 24) => new Date(2026, 11, day, h, m).getTime()
-const NOW = at(14, 30)
-const COLS = 68
+const NOW = at(11, 30)
+const COLS = 62
+const ago = (min) => NOW - min * 60_000
 const text = (rows) => rows.map((r) => r.map((s) => s.t).join('').trimEnd())
 const spread = (left, right, cols = COLS) => left + ' '.repeat(cols - len(left) - len(right)) + right
 
-const line = (id, name, state, more = {}) => ({ id, name, state, since: at(14, 0), words: null, asks: null, own: null, files: null, agents: 0, shells: 0, run: null, ...more })
-const login = 'move everyone to the new login'
-const SIX = [
-  line('omar', 'Notes: Omar', 'quiet', { since: at(11, 20) }),
-  line('priya', 'Shop: Priya', 'waits', { since: at(14, 2), words: 'let people pay with a saved card', asks: { kind: 'question', text: 'which card comes first when there are two?' } }),
-  line('ada', 'Shop: Ada', 'work', { words: login, run: { stage: 'Build', progress: '4 of 9' }, files: { list: ['server/login/', 'server/sessions.js'], more: 11 } }),
-  line('luke', 'Shop: Luke', 'work', { words: 'the importer is slow, make it fast', files: { list: ['src/importer.js', 'src/queue.js'], more: 0 } }),
-  line('tom', 'Phone app: Tom', 'work', { words: login, files: { list: ['App/SignIn.swift'], more: 0 }, own: { waits: 'Ada: the new login on the server', at: at(14, 10) } }),
-  line('wen', 'Shop: Wen', 'quiet', { since: at(16, 0, 23) }),
+const line = (id, name, state, minutes, more = {}) => ({ id, name, state, since: ago(minutes), words: null, asks: null, own: null, files: null, agents: 0, shells: 0, run: null, pr: null, close: state === 'idle' ? false : null, ...more })
+const on = (t) => ({ own: { on: t, at: NOW } })
+const done = (id, name, what) => line(id, name, 'idle', 540, { close: true, ...on(what) })
+const LINES = [
+  line('pia', 'Shop: Pia', 'waits', 4, { words: 'make the checkout quicker', asks: { kind: 'question', text: 'which card comes first?' } }),
+  line('ada', 'Shop: Ada', 'work', 2, on('a page on how a refund goes, for you to read')),
+  line('wen', 'Shop: Wen', 'work', 9, { pr: 63, ...on('teaching the importer to read price lists') }),
+  done('luke', 'Shop: Luke', 'made the basket keep its items, #30'),
+  done('marta', 'Shop: Marta', 'tried the three changes by hand'),
+  done('omar', 'Shop: Omar', 'moved the receipts to the new printer, #31'),
+  line('mika', 'Blog: Mika', 'idle', 180, { files: { list: ['a.js', 'b.js'], more: 0 }, ...on('fixing the poster that does not load') }),
 ]
-const GOAL = {
-  title: 'the new login', members: ['Ada', 'Tom'], speaker: 'Ada',
-  announcements: [{ at: at(14, 20), text: 'The new login is on the test server.' }, { at: at(13, 55), text: 'The old login stays until the phone app is out.' }],
-}
-const draw = (lines, over = {}, cols = COLS, maxRows) => sessionsRows({ lines, goals: [], me: 'luke', ...over }, cols, NOW, maxRows)
+const team = (title, ids, speaker = null, announcements = [], lines = LINES) => ({
+  title, speaker, announcements, members: ids.map((id) => ({ id, name: lines.find((l) => l.id === id).name })),
+})
+const TEAM = team('Fitting the shop to the new tills', ['pia', 'ada', 'wen', 'omar', 'luke', 'marta'], 'Shop: Ada',
+  [{ at: at(11, 22), text: '#29 is merged, the shop is at 2.4.0' }, { at: at(11, 9), text: '#28 is merged: the new basket' }])
+const draw = ({ lines = LINES, goals = [TEAM], me = 'pia', cols = COLS, max } = {}) => text(sessionsRows({ lines, goals, me }, cols, NOW, max))
 
-test('six sessions on one goal read row by row as the approved picture', () => {
-  assert.deepEqual(text(draw(SIX, { goals: [GOAL] })), [
-    spread('◆ Sessions', '6 open'),
-    '',
-    '⚑ Waits on you',
-    spread('  Shop: Priya', 'since 14:02'),
-    '  “let people pay with a saved card”',
-    '  asks: which card comes first when there are two?',
-    '',
-    '● At work',
-    '  Shop: Luke  this tab',
-    '  “the importer is slow, make it fast”',
-    '  importer.js, queue.js',
-    '',
-    '  Shop: Ada  LCW · Build, 4 of 9',
-    '  “move everyone to the new login”',
-    '  login/, sessions.js and 11 more',
-    '',
-    '  Phone app: Tom',
-    '  “move everyone to the new login”',
-    '  SignIn.swift  waits for Ada: the new login on the server',
-    '',
-    '○ Quiet',
-    '  Notes: Omar  since 11:20   Shop: Wen  since yesterday',
-    '',
-    'On one goal: the new login   Ada, Tom · Ada speaks to you',
-    '  14:20  The new login is on the test server.',
-    '  13:55  The old login stays until the phone app is out.',
-  ])
+const WHOLE = [
+  spread('◆ Sessions', '7 open'),
+  '1 waits on you · 2 working · 1 idle · 3 you can close',
+  '',
+  spread('Team  Fitting the shop to the new tills', '6 members'),
+  'Ada speaks to you',
+  '',
+  spread('  ⚑ Pia  this tab', 'waits on you   4 min'),
+  '    “make the checkout quicker”',
+  '    asks: which card comes first?',
+  '',
+  spread('  ● Ada', 'working   2 min'),
+  '    a page on how a refund goes, for you to read',
+  '',
+  spread('  ● Wen', 'working   9 min'),
+  '    teaching the importer to read price lists',
+  '    #63 is not merged yet',
+  '',
+  '  Omar, Luke and Marta are done: see "You can close these"',
+  '',
+  '  Latest from the team',
+  '    11:22  #29 is merged, the shop is at 2.4.0',
+  '    11:09  #28 is merged: the new basket',
+  '',
+  spread('On their own', '1 session'),
+  '',
+  spread('  ○ Blog: Mika', 'idle     3 h'),
+  '    fixing the poster that does not load',
+  '    keep it: 2 changed files are not on main',
+  '',
+  spread('✓ You can close these', 'nothing is lost'),
+  '',
+  spread('  Luke   made the basket keep its items, #30', 'idle  9 h'),
+  spread('  Marta  tried the three changes by hand', 'idle  9 h'),
+  spread('  Omar   moved the receipts to the new printer, #31', 'idle  9 h'),
+]
+
+test('a team, a session on its own and those to close read row by row', () => {
+  assert.deepEqual(draw(), WHOLE)
 })
 
-test('the colours are the picture\'s', () => {
-  const spans = draw(SIX, { goals: [GOAL] }).flat()
+test('the colours tell the states apart', () => {
+  const spans = sessionsRows({ lines: LINES, goals: [TEAM], me: 'pia' }, COLS, NOW).flat()
   const colour = (t) => spans.find((s) => s.t.includes(t))?.c
   assert.deepEqual(
-    ['Waits on you', 'asks:', 'At work', 'Quiet', 'saved card', 'Build, 4 of 9', 'waits for Ada', 'this tab', 'On one goal'].map(colour),
-    ['needsYou', 'needsYou', 'ok', 'dim', 'mid', 'Opus', 'caution', 'dim', 'Fable'],
+    ['1 waits', '2 working', 'you can close', 'Fitting', 'asks:', 'make the checkout', 'not merged', 'keep it', 'nothing is lost'].map(colour),
+    ['needsYou', 'ok', 'insight', 'Fable', 'needsYou', 'mid', 'caution', 'caution', 'dim'],
   )
 })
 
-test('what a session has at work is named after the tab and the stage, and a permission says what it wants to use', () => {
-  const rows = text(draw([
-    line('luke', 'Luke', 'work', { run: { stage: 'Review' }, agents: 3, shells: 1 }),
-    line('ada', 'Ada', 'waits', { asks: { kind: 'permission', tool: 'Bash', text: 'npm publish' }, shells: 2 }),
-  ]))
-  assert.equal(rows.includes('  Luke  this tab  LCW · Review  3 agents  1 shell session'), true)
-  assert.equal(rows.includes(spread('  Ada  2 shell sessions', 'since 14:00')), true)
-  assert.equal(rows.includes('  wants to use Bash: npm publish'), true)
+test('with no team there is no "on their own" heading, and the entries follow the counts', () => {
+  const rows = draw({ goals: [] })
+  assert.deepEqual(rows.slice(2, 4), ['', spread('  ⚑ Shop: Pia  this tab', 'waits on you   4 min')])
+  assert.doesNotMatch(rows.join('\n'), /On their own|Team/)
 })
 
-test('what a session wrote about itself stands without quotes under the person\'s words, aged once over an hour', () => {
-  const rows = (ownAt) => text(draw([line('luke', 'Luke', 'work', { words: 'make it fast', own: { on: 'the importer', at: ownAt } })])).slice(4, 6)
-  assert.deepEqual(rows(at(14, 0)), ['  “make it fast”', '  the importer'])
-  assert.deepEqual(rows(at(11, 30)), ['  “make it fast”', '  the importer  3h ago'])
+test('a session on two teams stands under the first and is named under the second', () => {
+  const rows = draw({ goals: [TEAM, team('faster imports', ['ada', 'mika'])] })
+  const second = rows.slice(rows.findIndex((r) => r.startsWith('Team  faster')))
+  assert.equal(second.includes('  Shop: Ada is also on it, listed above'), true)
+  assert.equal(rows.filter((r) => r.startsWith('  ● ') && r.includes('Ada')).length, 1)
+  assert.equal(second.some((r) => r.startsWith('  ○ Blog: Mika')), true)
 })
 
-test('a session that wrote it waits for the person shows what for', () => {
-  const rows = text(draw([line('ada', 'Ada', 'waits', { own: { waits: 'the key to the test server', forPerson: true, at: NOW } })]))
-  assert.equal(rows.includes('  asks: the key to the test server'), true)
-})
-
-test('files fill one row and the rest are counted, those the caller left out too', () => {
-  const list = Array.from({ length: 12 }, (_, i) => `src/part-${i}.js`)
-  const rows = text(draw([line('luke', 'Luke', 'work', { files: { list, more: 5 } })], {}, 40))
-  assert.equal(rows.includes('  part-0.js, part-1.js and 15 more'), true)
-})
-
-test('a group with nothing in it is left out, and alone it says no other session is open', () => {
-  assert.deepEqual(text(draw([line('luke', 'Luke', 'work')])), [
-    spread('◆ Sessions', '1 open'), '', '● At work', '  Luke  this tab', '', 'No other session is open',
+test('with nothing to close there is no such group, and with everything closable the team still names them', () => {
+  assert.doesNotMatch(draw({ lines: LINES.map((l) => ({ ...l, close: false })) }).join('\n'), /close/)
+  const gone = LINES.slice(3, 6)
+  const rows = draw({ lines: gone, goals: [team('tills', ['omar', 'luke', 'marta'])], me: 'luke' })
+  assert.deepEqual(rows.slice(0, 5), [
+    spread('◆ Sessions', '3 open'), '3 you can close', '', spread('Team  tills', '3 members'), '',
   ])
+  assert.equal(rows[5], '  Omar, Luke and Marta are done: see "You can close these"')
+})
+
+test('a session not known to be closable stands among the idle, with what it holds only where it holds something', () => {
+  for (const [more, held] of [
+    [{}, null],
+    [{ pr: 8, shells: 1 }, '    keep it: #8 is not merged yet'],
+    [{ files: { list: ['a'], more: 0 } }, '    keep it: 1 changed file is not on main'],
+    [{ shells: 1 }, '    keep it: a command is still running'],
+    [{ run: { stage: 'Build' } }, '    keep it: its run is not finished'],
+  ]) {
+    const rows = draw({ lines: [line('a', 'Ada', 'idle', 5, { close: null, ...more })], goals: [] })
+    assert.equal(rows.includes(spread('  ○ Ada', 'idle   5 min')), true)
+    assert.equal(rows.find((r) => r.includes('keep it')) ?? null, held)
+  }
+})
+
+test('an entry says what it wrote, else the words, else that it has not said, and then what stands in its way', () => {
+  const rows = draw({ lines: [line('a', 'Ada', 'work', 3000, { landing: true, run: { stage: 'Build', progress: '4 of 9' }, own: { waits: 'the key to the test server', at: NOW } })], goals: [] })
+  assert.deepEqual(rows.slice(3, 8), [
+    spread('  ● Ada', 'working     2 d'), '    has not said what it is on', '    about to land',
+    '    waits for the key to the test server', '    LCW · Build, 4 of 9',
+  ])
+})
+
+const second = (state, more) => draw({ lines: [line('a', 'Ada', state, 5, more)], goals: [] })[4]
+
+test('what a session wrote it is on is aged once over an hour old, by when that was written', () => {
+  const wrote = (own) => second('work', { own: { on: 'the importer', ...own } })
+  assert.equal(wrote({ at: ago(60) }), '    the importer')
+  assert.equal(wrote({ at: ago(200) }), '    the importer  3 h ago')
+  assert.equal(wrote({ at: NOW, onAt: ago(200) }), '    the importer  3 h ago')
+  const long = second('work', { own: { on: 'x'.repeat(100), at: ago(200) } })
+  assert.equal(long.endsWith('…  3 h ago') && len(long) <= COLS, true, long)
+})
+
+test('with nothing written, one that works or waits shows the words and a stopped one never does', () => {
+  const more = { words: 'make it fast' }
+  assert.equal(second('work', more), '    “make it fast”')
+  assert.equal(second('waits', more), '    “make it fast”')
+  assert.equal(second('idle', more), '    has not said what it is on')
+})
+
+test('one to close that wrote nothing says so, without its words', () => {
+  const rows = draw({ lines: [line('a', 'Ada', 'idle', 540, { close: true, words: 'make it fast' })], goals: [] })
+  assert.equal(rows.at(-1), spread('  Ada  has not said what it was on', 'idle  9 h'))
+})
+
+test('a permission says what it wants to use, and a question it wrote down stands as what it asks', () => {
+  const rows = draw({ lines: [
+    line('a', 'Ada', 'waits', 1, { asks: { kind: 'permission', tool: 'Bash', text: 'npm publish' } }),
+    line('b', 'Bo', 'waits', 1, { own: { waits: 'the key', forPerson: true, at: NOW } }),
+    line('c', 'Cy', 'waits', 1),
+  ], goals: [] })
+  for (const r of ['    wants to use Bash: npm publish', '    asks: the key', '    waits for your answer']) assert.equal(rows.includes(r), true, r)
+})
+
+test('alone it says no other session is open', () => {
+  assert.equal(draw({ lines: [line('a', 'Ada', 'work', 1)], goals: [], me: 'a' }).at(-1), 'No other session is open')
+})
+
+test('a team drops only a prefix all its members share', () => {
+  const lines = [line('a', 'Shop: Ada', 'work', 1), line('b', 'Blog: Bo', 'work', 1)]
+  const rows = draw({ lines, goals: [team('login', ['a', 'b'], 'Shop: Ada', [], lines)] })
+  assert.equal(rows.includes('Shop: Ada speaks to you'), true)
+  assert.equal(rows.some((r) => r.startsWith('  ● Blog: Bo ')), true)
+})
+
+test('at 40 columns a long name and title are cut and every name, question and state stays', () => {
+  const lines = LINES.map((l) => (l.id === 'pia' ? { ...l, name: 'Shop: Pia who looks after the whole of the tills' } : l))
+  const rows = draw({ lines, goals: [{ ...TEAM, title: 'a title that goes on and on well past the edge of any pane at all' }], cols: 40 })
+  assert.equal(rows.every((r) => len(r) <= 40), true, rows.join('\n'))
+  assert.match(rows.join('\n'), /Team  a title .*… +6 members/)
+  assert.match(rows.join('\n'), /⚑ Pia wh.*… +waits on you +4 min/)
+  assert.match(rows.join('\n'), /asks: which card comes/)
+})
+
+const section = (rows, from, to) => {
+  const a = rows.findIndex((r) => r.startsWith(from)), b = to ? rows.findIndex((r) => r.startsWith(to)) : -1
+  return rows.slice(a, b < 0 ? rows.length : b).join('\n')
+}
+
+test('at every height nothing overflows and the question, the team and those to close are never lost', () => {
+  for (let max = 3; max <= WHOLE.length; max++) {
+    const rows = draw({ max })
+    const where = `at ${max}:\n${rows.join('\n')}`
+    assert.equal(rows.length <= max && rows.every((r) => len(r) <= COLS), true, where)
+    const all = rows.join('\n')
+    assert.match(all, /Pia.*which card comes first\?|Pia[^]*asks: which card comes first\?/, where)
+    assert.match(all, /Team +Fitting/, where)
+    for (const name of ['Pia', 'Ada', 'Wen', 'Luke', 'Marta', 'Omar']) assert.match(section(rows, 'Team', 'On their own'), new RegExp(`\\b${name}\\b`), where)
+    for (const name of ['Luke', 'Marta', 'Omar']) assert.match(all, new RegExp(`✓${name}|You can close these[^]*\\b${name}\\b`), where)
+  }
+})
+
+test('a shorter pane gives up announcements, then gaps, then the last rows of idle and then of working entries', () => {
+  const gone = (max) => { const rows = draw({ max }); return WHOLE.filter((r) => r && !rows.includes(r)) }
+  const latest = ['  Latest from the team', '    11:22  #29 is merged, the shop is at 2.4.0', '    11:09  #28 is merged: the new basket']
+  const keep = '    keep it: 2 changed files are not on main', poster = '    fixing the poster that does not load'
+  assert.deepEqual(gone(33), ['    11:09  #28 is merged: the new basket'])
+  assert.deepEqual(gone(32), latest)
+  assert.equal(draw({ max: 32 }).at(-1), 'More in a taller window')
+  // the blank rows between the groups outlast those within them
+  assert.equal(draw({ max: 24 }).filter((r) => !r).length, 3)
+  assert.deepEqual(gone(21), latest)
+  assert.deepEqual(gone(20), [...latest, keep])
+  assert.deepEqual(gone(19), [...latest, poster, keep])
+  assert.deepEqual(gone(18), ['    #63 is not merged yet', ...latest, poster, keep])
+})
+
+test('at 24 rows each of six on one team is named under the right heading', () => {
+  const rows = draw({ cols: 80, max: 24 })
+  for (const name of ['Pia', 'Ada', 'Wen']) assert.match(section(rows, 'Team', 'On their own'), new RegExp(`[⚑●] ${name}\\b`))
+  for (const name of ['Luke', 'Marta', 'Omar']) assert.match(section(rows, '✓'), new RegExp(`\\b${name}\\b`))
+  assert.match(section(rows, 'On their own', '✓'), /Blog: Mika/)
 })
 
 test('no row passes the width, with wide characters and long text everywhere', () => {
   const long = '漢字の長い文章です '.repeat(12)
-  const lines = ['waits', 'work', 'quiet'].map((state) => line(state, long, state, {
-    words: long, asks: { kind: 'question', text: long }, own: { on: long, waits: long, files: [long], at: at(9, 0) },
-    files: { list: [long, long], more: 3 }, agents: 12, shells: 4, run: { stage: 'Brainstorm', progress: '10 of 12' }, landing: true,
-  }))
-  for (const cols of [40, 68, 120]) {
-    for (const max of [Infinity, 9]) {
-      const rows = draw(lines, { goals: [{ ...GOAL, title: long, members: [long, long] }] }, cols, max)
-      assert.equal(Math.max(...rows.map((r) => r.reduce((n, s) => n + len(s.t), 0))) <= cols, true, `at ${cols} by ${max}`)
+  const lines = ['waits', 'work', 'idle'].map((state) => line(state, long, state, 1, {
+    words: long, asks: { kind: 'question', text: long }, own: { on: long, waits: long, at: NOW }, landing: true,
+    run: { stage: 'Brainstorm', progress: '10 of 12' }, pr: 12,
+  })).concat(line('gone', long, 'idle', 1, { close: true, words: long }))
+  const goals = [team(long, ['waits', 'gone'], long, [{ at: NOW, text: long }], lines), team(long, ['waits', 'work'], null, [], lines)]
+  for (const cols of [20, 40, 62, 120]) {
+    for (const max of [Infinity, 12, 6, 3]) {
+      const rows = draw({ lines, goals, cols, max })
+      assert.equal(rows.every((r) => len(r) <= cols), true, `at ${cols} by ${max}:\n${rows.join('\n')}`)
     }
   }
 })
 
 test('escape codes and control characters in a session\'s text never reach the screen', () => {
   const dirty = 'a\x1b[31mred\x1b[0m\x1b]0;title\x07 one\nrow\x07\u202e end\x1b'
-  const rows = text(draw([line('luke', dirty, 'work', { words: dirty, own: { on: dirty, at: NOW } })], { goals: [{ ...GOAL, announcements: [{ at: NOW, text: dirty }] }] }))
-  assert.equal(rows.includes('  “ared one row end”'), true)
+  const lines = [line('a', dirty, 'work', 1, { words: dirty })]
+  const rows = draw({ lines, goals: [team(dirty, ['a'], dirty, [{ at: NOW, text: dirty }], lines)] })
+  assert.equal(rows.includes('    “ared one row end”'), true)
   assert.equal(/[\x00-\x1f\x7f-\x9f\u202e]/.test(rows.join('')), false)
-})
-
-test('a session that waits with nothing known of what it asks says only that it waits for an answer', () => {
-  for (const asks of [null, { kind: 'permission', tool: null, text: '' }, { kind: 'question', tool: 'AskUserQuestion', text: '' }]) {
-    const rows = text(draw([line('ada', 'Ada', 'waits', { asks })]))
-    assert.equal(rows.includes('  waits for your answer'), true, JSON.stringify(asks))
-    assert.doesNotMatch(rows.join('\n'), /wants to use/)
-  }
-})
-
-// One waits, six are at work (Kit did something longest ago, then Ada, Noor, ...) and two are quiet, on two goals.
-const worker = (id, name, minute, more = {}) => line(id, name, 'work', {
-  since: at(14, minute), words: `${name} was asked to tidy the whole of the thing`, own: { on: `${name} is on its part`, at: NOW },
-  files: { list: [`src/${id}.js`], more: 0 }, ...more,
-})
-const NINE = [
-  line('pia', 'Pia', 'waits', { since: at(14, 2), words: 'let people pay later', asks: { kind: 'question', text: 'which date?' } }),
-  worker('luke', 'Luke', 25), worker('ada', 'Ada', 5, { run: { stage: 'Build', progress: '4 of 9' }, agents: 2 }),
-  worker('kit', 'Kit', 1), worker('noor', 'Noor', 10), worker('tom', 'Tom', 15), worker('eve', 'Eve', 20),
-  line('omar', 'Omar', 'quiet'), line('wen', 'Wen', 'quiet'),
-]
-const TWO = [GOAL, { ...GOAL, title: 'faster imports', members: ['Kit', 'Noor'], speaker: 'Kit' }]
-const nine = (maxRows) => text(draw(NINE, { goals: TWO }, COLS, maxRows))
-const NAMES = NINE.map((l) => l.name)
-const named = (rows) => NAMES.filter((n) => new RegExp(`\\b${n}\\b`).test(rows.filter((r) => !r.startsWith('On one goal')).join('\n')))
-
-test('a list taller than the pane gets shorter before any session is counted away', () => {
-  assert.equal(nine().length, 48)
-  for (const max of [48, 36, 24, 14]) {
-    const rows = nine(max)
-    assert.equal(rows.length <= max, true, `${rows.length} rows of ${max}`)
-    assert.deepEqual(named(rows), NAMES, `at ${max}`)
-    assert.doesNotMatch(rows.join('\n'), /\d more/, `at ${max}`)
-    assert.match(rows.join('\n'), /Pia[^]*which date\?/, `at ${max}`)
-  }
-  assert.deepEqual(nine(48), nine())
-})
-
-test('older announcements go first, then all of them, then changed files of those longest still', () => {
-  const lost = (max) => nine().filter((r) => !nine(max).includes(r))
-  assert.deepEqual(lost(46), ['  13:55  The old login stays until the phone app is out.', '  13:55  The old login stays until the phone app is out.'])
-  assert.equal(nine(43).some((r) => r.includes('14:20')), false)
-  assert.equal(nine(43).includes('  kit.js'), false)
-  assert.equal(nine(43).includes('  ada.js'), true)
-})
-
-test('the person\'s words go from the sessions longest still, leaving one row with the stage or the start of the words', () => {
-  const rows = nine(30)
-  assert.equal(rows.includes('  Ada  LCW · Build, 4 of 9  2 agents'), true)
-  assert.match(rows.join('\n'), /\n  Kit  “Kit was asked/)
-  assert.equal(rows.includes('  “Luke was asked to tidy the whole of the thing”'), true)
-})
-
-test('in a pane of few rows a waiting session is still named', () => {
-  const rows = nine(4)
-  assert.equal(rows.length, 4)
-  assert.match(rows.join('\n'), /Waits on you: Pia/)
-})
-
-test('a goal names its members and speaker without the repository, except two who would then read the same', () => {
-  const who = (members, speaker) => text(draw([], { goals: [{ title: 'login', members, speaker }] }, 100)).find((r) => r.startsWith('On one goal'))
-  assert.equal(who(['Shop: Ada', 'App: Tom'], 'Shop: Ada'), 'On one goal: login   Ada, Tom · Ada speaks to you')
-  assert.equal(who(['Shop: Ada', 'App: Ada', 'App: Tom'], 'App: Ada'), 'On one goal: login   Shop: Ada, App: Ada, Tom · App: Ada speaks to you')
-})
-
-const FOUR = [
-  line('luke', 'Shop: Luke', 'waits', { words: 'let people pay later', asks: { kind: 'question', text: 'which date?' } }),
-  line('mika', 'Shop: Mika', 'work', { words: login, files: { list: ['src/cart.js'], more: 0 } }),
-  line('ada', 'Shop: Ada', 'work', { words: login, files: { list: ['src/cart.js'], more: 0 } }),
-  line('noor', 'Blog: Noor', 'quiet'),
-]
-
-test('at any size a heading has an entry under it, nothing overflows and everyone is named', () => {
-  for (const [lines, goals] of [[FOUR, [GOAL]], [NINE, TWO]]) {
-    for (let cols = 60; cols <= 100; cols++) {
-      for (let max = 5; max <= 40; max++) {
-        const rows = text(draw(lines, { goals, me: 'mika' }, cols, max))
-        const where = `${lines.length} sessions at ${cols} by ${max}:\n${rows.join('\n')}`
-        assert.equal(rows.length <= max && rows.every((r) => len(r) <= cols), true, where)
-        rows.forEach((r, i) => {
-          if (/^\S (Waits on you|At work|Quiet)$/.test(r)) assert.match(rows[i + 1] ?? '', /^  (?!and \d)\S/, where)
-        })
-        for (const l of lines) assert.match(rows.join('\n'), new RegExp(`\\b${l.name.split(': ').pop()}\\b`), where)
-      }
-    }
-  }
-})
-
-test('a pane too low for one row each names each group on one line, asks the question and says what is left out', () => {
-  assert.deepEqual(text(draw(FOUR, { goals: [GOAL], me: 'mika' }, 76, 7)), [
-    spread('◆ Sessions', '4 open', 76),
-    '⚑ Waits on you: Luke',
-    '  asks: which date?',
-    '● At work: Mika (this tab), Ada',
-    '○ Quiet: Noor',
-    'On one goal: the new login   Ada, Tom · Ada speaks to you',
-    'More in a taller window',
-  ])
-  assert.equal(text(draw(FOUR, { goals: TWO, me: 'mika' }, 76, 6)).at(-1), '2 goals more: make the window taller')
-})
-
-test('more names than a low pane holds are wrapped, then counted, quiet ones first', () => {
-  const lines = Array.from({ length: 30 }, (_, i) => line(`s${i}`, `Session-${i}`, i ? (i < 20 ? 'work' : 'quiet') : 'waits'))
-  const rows = text(draw(lines, {}, 60, 5))
-  assert.equal(rows.length, 5)
-  assert.match(rows.join('\n'), /At work: Session-1,[^]*\n  Session-/)
-  assert.match(rows.join('\n'), /Quiet: Session-20 and 9 more/)
-})
-
-test('a list that dropped files or announcements says so where a row is left, and a whole one does not', () => {
-  const last = (max) => text(draw(FOUR, { goals: [GOAL], me: 'mika' }, 76, max)).at(-1)
-  assert.equal(last(12), 'More in a taller window')
-  assert.notEqual(last(40), 'More in a taller window')
 })

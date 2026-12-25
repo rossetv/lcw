@@ -4,22 +4,27 @@ import type { Row } from '../hooks/lcw-mod.mjs'
 export interface SessionLine {
   id: string
   name: string
-  state: 'waits' | 'work' | 'quiet'
+  state: 'waits' | 'work' | 'idle'
   since: number
   words?: string | null
   asks?: { kind: 'question' | 'permission'; text?: string | null; tool?: string | null } | null
   /** What the session wrote about itself. */
-  own?: { on?: string | null; files?: string[] | null; waits?: string | null; at: number } | null
+  own?: { on?: string | null; files?: string[] | null; waits?: string | null; at: number; onAt?: number | null } | null
   /** Paths from the repository's root; `more` counts those left out of the list. */
-  files?: { list: string[]; more: number } | null
+  files?: { list: string[]; more: number; from?: string | null } | null
   agents?: number
   shells?: number
   run?: { stage: string; progress?: string | null } | null
   landing?: unknown
+  /** Its pull request's number while that is not on the main branch. */
+  pr?: number | null
+  /** Whether it can be closed with nothing lost; null where that was not looked at or could not be told. */
+  close?: boolean | null
 }
 export interface SessionGoal {
   title: string
-  members: string[]
+  /** The open sessions on it. */
+  members: { id: string; name: string }[]
   speaker: string | null
   /** The latest two that stand, newest first. */
   announcements: { at: number; text: string }[]
