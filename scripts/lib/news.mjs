@@ -1,5 +1,6 @@
 // What a session is told of the others, at its next natural moment and once: their lines when it starts, a file it
-// shares with one of them, one about to land, new lines in its goals' chatter, and its own size. Nobody is woken.
+// shares with one of them, one about to land, a main that moved under its work, new lines in its goals' chatter,
+// and its own size. Nobody is woken.
 // The hooks load this at every step, so the heavy modules are imported only where there is something to look at.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -248,6 +249,36 @@ function sharedItems(files, others, has, unknown) {
       mark: (r) => { (r.shared ??= []).push(key) },
     }]
   }))
+}
+
+/**
+ * That main has moved under files this session has changed and not landed. Where there is nothing to say, at the
+ * first look or with nothing unlanded, the item only notes where main is; [] while that is where it was, or git
+ * gives no answer.
+ */
+async function movedItems(input, ids, kept, mine, { now, until }) {
+  const { mainAt, mainSince, openLines, repositoryOf, withFiles } = await import('./lines.mjs')
+  try {
+    const at = mainAt(repositoryOf(input.session_id) ?? (input.cwd || process.cwd()))
+    if (!at) return []
+    const { repo, tip } = at
+    const was = kept.main?.[repo]
+    if (was === tip) return []
+    const item = (text) => [{ text, quiet: true, told: (r) => r.main?.[repo] === tip, mark: (r) => { (r.main ??= {})[repo] = tip } }]
+    if (!was) return item('')
+    let line = mine ?? openLines({ now, repo, budget: BUDGET_MS, until }).find((l) => ids.includes(l.id))
+    if (line && !line.files) [line] = withFiles([line], { until })
+    if (!line?.changed) return []
+    if (!line.changed.length) return item('')
+    const { commits, files } = mainSince(repo, was, tip, { until })
+    if (!commits) return item('')
+    const both = line.changed.filter((file) => files.includes(file)).map((file) => cut(file, 100))
+    const moved = `Main has moved to ${tip.slice(0, 7)}, ${commits} new ${commits === 1 ? 'commit' : 'commits'}`
+    const what = both.length ? `, and it changed ${listed(both, 150)} too, which you have changed and not landed` : ', none of them to your files'
+    return item(`${moved}${what}. A branch not yet landed takes main in before it does.`)
+  } catch {
+    return []
+  }
 }
 
 /** Which of these sessions hold this one file, and which gave no answer about it. */
@@ -563,6 +594,7 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false } =
   }
   const shared = sharedItems(files, others, has, unknown)
   items.push(...shared)
+  items.push(...await movedItems(input, ids, kept, mine, { now, until }))
   // only a full look knows whether anything of theirs is left to land; the lines above mark those they told
   if (full) items.push(...landingItems(others))
   if (size) items.push(size)

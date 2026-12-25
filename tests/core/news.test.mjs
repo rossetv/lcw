@@ -878,7 +878,7 @@ test('a named file that was since edited and landed, by the session or its agent
   changed(m, 'first', repo, 'kept.txt')
   for (const file of ['a.txt', 'agents.txt']) {
     fs.writeFileSync(`${tree}/${file}`, 'mine\n')
-    assert.equal(await step(m, 'second', tree, file), '', file)
+    assert.doesNotMatch(await step(m, 'second', tree, file), /name-first/, file)
   }
   fs.writeFileSync(`${tree}/kept.txt`, 'mine\n')
   assert.match(await step(m, 'second', tree, 'kept.txt'), /name-first has changed kept\.txt too/)
@@ -974,4 +974,95 @@ test('a session is asked to say what it is on when the person\'s message names w
   await written({ on: 'the lexer', files: ['a.txt'] })
   assert.equal(await prompt(m, 'mine', repo, 'yes please'), '')
   assert.equal(await prompt(m, 'mine', repo, 'fix the lexer'), '', 'what only agrees is no message since')
+})
+
+let landings = 0
+/** A commit on the main checkout that writes these files: main moves under the sessions in their worktrees. */
+function land(repo, ...files) {
+  for (const file of files) fs.writeFileSync(`${repo}/${file}`, `main's ${file} ${++landings}\n`)
+  git(repo, 'add', ...files)
+  git(repo, 'commit', '-q', '-m', 'landed')
+  return git(repo, 'rev-parse', '--short=7', 'HEAD')
+}
+
+/** A session in a worktree of its own that has already had its first message. */
+async function worker(m, repo, id = 'mine') {
+  const tree = worktree(repo, id)
+  open(m, id, tree)
+  await prompt(m, id, tree)
+  return tree
+}
+
+test('a main that moved is told once, for where it is now, with the files it shares with what has not landed', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  changed(m, 'mine', tree, 'mine.txt')
+  assert.deepEqual(await calls.during(async () => assert.equal(await prompt(m, 'mine', tree), '')), [], 'alone and unmoved: no git, no ps')
+
+  land(repo, 'other.txt')
+  land(repo, 'a.txt')
+  const tip = land(repo, 'more.txt')
+  assert.equal(await prompt(m, 'mine', tree),
+    `Main has moved to ${tip}, 3 new commits, and it changed a.txt too, which you have changed and not landed. A branch not yet landed takes main in before it does.`)
+  assert.equal(await prompt(m, 'mine', tree), '')
+
+  const next = land(repo, 'other.txt')
+  assert.equal(await prompt(m, 'mine', tree),
+    `Main has moved to ${next}, 1 new commit, none of them to your files. A branch not yet landed takes main in before it does.`)
+})
+
+test('a main that moved is told at an edit, beside others', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'near', repo, { words: 'something else' })
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  land(repo, 'a.txt')
+  assert.match(await step(m, 'mine', tree, 'a.txt'), /Main has moved to \w{7}, 1 new commit, and it changed a\.txt too/)
+})
+
+test('a session with nothing unlanded is told of no move, the one that landed it included', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const idle = await worker(m, repo, 'idle')
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  git(tree, 'commit', '-q', '-a', '-m', 'mine')
+  git(repo, 'merge', '-q', '--no-ff', '-m', 'merge', 'mine')
+  assert.equal(await prompt(m, 'mine', tree), '')
+  assert.equal(await prompt(m, 'idle', idle), '')
+  changed(m, 'idle', idle, 'b.txt')
+  assert.equal(await prompt(m, 'idle', idle), '', 'a move from before it had anything is not told later')
+})
+
+test('where the repository has a remote, main is what was last fetched of it, packed or not', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
+  git(repo, 'symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main')
+  git(repo, 'pack-refs', '--all')
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  const tip = land(repo, 'a.txt')
+  assert.equal(await prompt(m, 'mine', tree), '', 'committed on the local main and never pushed')
+  git(repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
+  assert.match(await prompt(m, 'mine', tree), new RegExp(`Main has moved to ${tip}, 1 new commit`))
+})
+
+test('a move git cannot be asked about in time is not guessed at, and a later message tells it', async () => {
+  const m = machine()
+  const calls = counted(m)
+  const repo = makeRepo()
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  land(repo, 'a.txt')
+  calls.slow(repo)
+  m.env.LCW_LOOK_MS = '1500'
+  await calls.during(async () => assert.equal(await prompt(m, 'mine', tree), ''))
+  calls.slow(null)
+  m.env.LCW_LOOK_MS = '60000'
+  assert.match(await prompt(m, 'mine', tree), /changed a\.txt too/)
 })

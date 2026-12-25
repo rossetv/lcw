@@ -504,6 +504,43 @@ const unmergedRefs = (repo) => once(`unmerged ${repo}`, () => new Map(git(repo, 
   '--format=%(refname)%00%(committerdate:unix)%00%(upstream:track)', 'refs/heads', 'refs/remotes', 'refs/stash']).split('\n').filter(Boolean)
   .map((l) => l.split('\0')).map(([ref, at, track]) => [ref, { at: at * 1000, track }])))
 
+/**
+ * The repository `dir` is in and the commit its main branch is at, the one `landedRefs` puts first: { repo, tip }, read
+ * from git's own files so that asking at every step starts no process. null where they do not say.
+ */
+export function mainAt(dir) {
+  const { repo } = placeOf(dir)
+  if (!repo) return null
+  const { common } = gitDirs(repo)
+  const packed = () => (readText(`${common}/packed-refs`) ?? '').split('\n')
+  const read = (ref) => {
+    const own = readText(`${common}/${ref}`)?.trim()
+    if (own?.startsWith('ref: ')) return read(own.slice('ref: '.length))
+    return own || packed().find((line) => line.endsWith(` ${ref}`))?.split(' ')[0]
+  }
+  for (const ref of ['remotes/origin/HEAD', 'remotes/origin/main', 'remotes/origin/master', 'heads/main', 'heads/master']) {
+    const tip = read(`refs/${ref}`)
+    if (tip) return { repo, tip }
+  }
+  return null
+}
+
+/**
+ * What the main branch gained from one commit to another, { commits, files }; nothing where git no longer has one of
+ * them, and it throws where git gives no answer by `until`.
+ */
+export function mainSince(repo, from, to, { until } = {}) {
+  return within(until, () => {
+    try {
+      const commits = Number(git(repo, ['rev-list', '--count', `${from}..${to}`]))
+      return { commits, files: git(repo, ['diff', '--name-only', '--no-renames', '-z', from, to]).split('\0').filter(Boolean) }
+    } catch (e) {
+      if (e.status === 128) return { commits: 0, files: [] } // a rewritten main, its old commit since pruned
+      throw e
+    }
+  })
+}
+
 /** Where work at `from` parted from the main branch; '' where they share nothing or nothing is committed. */
 const forkOf = (cwd, from, refs) => once(`fork ${cwd} ${from} ${refs}`, () => {
   try { return git(cwd, ['merge-base', from, ...refs]).trim() } catch { return '' }
