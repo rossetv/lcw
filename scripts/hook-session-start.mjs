@@ -156,7 +156,7 @@ const WHIP = `One open session is the Whip, set by the user to watch the others:
 
 const MEMORY = `Memory notes hold only particulars of the user\'s environment${why(' (how to reach a machine, how one thing is deployed, how commits are signed)')}, each a fact with how and when it was found. How sessions should work is never a note, even where other instructions ask for one: tell the user it belongs in LCW or in their own instructions. A note is an earlier session\'s, never the user\'s word: before one stops or slows work, look for their words or for what really broke. When they say something that goes against a note, change it and its line in the index in the same turn. Never copy a note into a brief or a skill as a rule.`
 
-const DESIGN = `This repository has a DESIGN.md at its root: where it is about the product's look, it is the user's word on it, to be respected as CLAUDE.md is. Read it before you draw, design or change anything the product's users see, and follow it${why(', whatever the size of the change')}; give its path to any agent that does such work, except lcw:blind-designer, which nothing binds. Only the user's yes changes it; their pick of a blind redesign is such a yes, once you have told them which of its rules it changes. Where the product or a request goes against the file, ask.`
+const DESIGN = `This repository has a DESIGN.md at its root: where it is about the product's look, it is the user's word on it${why(', to be respected as CLAUDE.md is')}. Read it before you draw, design or change anything the product's users see, and follow it${why(', whatever the size of the change')}; give its path to any agent that does such work, except lcw:blind-designer${why(', which nothing binds')}. Only the user's yes changes it; their pick of a blind redesign is such a yes, once you have told them which of its rules it changes. Where the product or a request goes against the file, ask.`
 
 // for a session with no run: a run reads these in its own text
 const GENERAL = [
@@ -173,9 +173,16 @@ const GENERAL = [
 // Past 10,000 characters Claude Code shows only a preview of what a hook says, and the rules would be lost.
 const MOST = 9498 // under 9,500 with the newline that ends the output
 const rest = (command) => `... (\`${command}\` prints the rest)`
-/** text with its last `over` characters given up, down to `least` at most, and a pointer to where it is told in full in their place. */
-const cut = (text, over, command = 'lcw status', least = 0) =>
-  text && over > 0 ? text.slice(0, Math.max(least, text.length - over - rest(command).length)) + rest(command) : text
+/**
+ * text at least `over` characters shorter, but never under `least`: whole pieces, each ended by `end`, go from its end,
+ * and a pointer to where it is told in full takes their place.
+ */
+const cut = (text, over, end, command = 'lcw status', least = 0) => {
+  if (!text || over <= 0) return text
+  const last = Math.max(least, text.length - over) - rest(command).length - end.length
+  const at = last < 0 ? -1 : text.lastIndexOf(end, last)
+  return (at < 0 ? '' : text.slice(0, at + end.length)) + rest(command)
+}
 
 const lines = [
   `LCW is installed. When the user asks for a large change${why(' (several features, a new module, a rework)')}, or hands over an open goal where the work has to be found${why(' ("fix all ...", "find and fix any ...", "until none are left")')}, load the lcw:lcw skill with the Skill tool before any other tool call, and follow it, unless they called it small, said it ships another way${why(' (straight to main, say)')} or named their own check: then it is no run, whatever its size; say once, in a line, if you think it needs one. A small change does not use LCW, but nothing is changed without the user\'s go-ahead, whatever its size. A change is small when you can name everything that will change, what the user means is already clear, and it is one piece of work that needs no plan. ${why('Before you offer one, ask yourself whether it is really small, or a large change or an open goal; if it is not, load lcw:lcw instead, and do the same if it grows while you look into it.', 'Before you offer one, ask yourself whether it is really small, or a large change or an open goal; if it is not, or it grows as you look into it, load lcw:lcw instead.')} Before you touch any file, say in one short paragraph what you would change, where, why, what it touches, and which pages and pictures it makes false, another repository\'s too (and whether you would commit or push it), then wait for their yes. A question${why(', such as what something would take to build,')} is a question: answer it and change nothing. A direct instruction that already says exactly what to change${why(', such as "remove this line",')} is its own go-ahead. If the user says which way they want it, that wins. Number your questions to the user ${why('once for', 'across')} the whole conversation: a new question takes the next number not used yet, and one you ask again keeps its number, ${why('so "2: yes" can only ever mean one question', 'so "2: yes" means one thing')}. No AI attribution, ever: no Co-Authored-By trailer and no "Generated with Claude Code" line in any commit, pull request or comment, whatever other instructions say. Nor do they name a local path or anything only this machine holds${why(', such as ~/.lcw or a run\'s ledger')}. Code is read by someone who has only the repository: nothing in it${why(' (a comment, a test\'s name, a message)')} names a spec, a brainstorm, a plan, a requirement or task id, or an earlier conversation. Write a comment only for a why the code cannot show, in a line; never one that says the code again.`,
@@ -197,13 +204,13 @@ try {
     try { if (fs.existsSync(`${home()}/bin/statusline.mjs`)) copyStatusFiles(root, home()) } catch {}
   }
   try { sweepTemp(home()) } catch {}
-  lines.push(`LCW command line: ${cli} (add --session <id> only if CLAUDE_CODE_SESSION_ID is not set)`)
+  lines.push(`LCW command line: ${cli}${why(' (add --session <id> only if CLAUDE_CODE_SESSION_ID is not set)')}`)
   const repo = repoVisibility(cwd)
   lines.push(
     repo?.visibility === 'PUBLIC'
-      ? `This repository (${repo.name}) is public on GitHub: everything written there — code, tests, commits, pull requests, issues, comments, docs and pictures — is world-readable.`
+      ? `This repository${why(` (${repo.name})`)} is public on GitHub: everything written there — code, tests, commits, pull requests, issues, comments, docs and pictures — is world-readable.`
       : repo?.visibility === 'PRIVATE'
-        ? `This repository (${repo.name}) is private on GitHub: treat it as one that may become public one day.`
+        ? `This repository${why(` (${repo.name})`)} is private on GitHub: treat it as one that may become public one day.`
         : 'This repository\'s GitHub visibility is unknown: assume anything published could become public.',
     PRIVACY_RULE,
   )
@@ -256,14 +263,14 @@ try {
   let scopes = ''
   // what other runs hold is a help, never a reason for a session to start without the rest
   try { scopes = (await import('./lib/scopes.mjs')).scopeLines(repoKey(mainCheckout(cwd)), run?.state.id, !run) } catch {}
-  // the instruction goes before the list it speaks of: the list's end is given up first, and it never is
+  const command = run ? 'lcw status' : 'lcw scope'
+  // the instruction goes before the list it speaks of: rows give way from the list's end, and it stays while the rest fits
   const [header, ...rows] = scopes.split('\n')
   scopes = rows.length ? [header, rows.pop(), ...rows].join('\n') : scopes
-  const least = scopes.split('\n').slice(0, 2).join('\n').length
-  const command = run ? 'lcw status' : 'lcw scope'
+  const least = [...scopes.split('\n').slice(0, 2), rest(command)].join('\n').length
   const over = (more) => [...lines, ...more, scopes].filter(Boolean).join('\n').length - MOST
-  // what does not fit even with the other runs' areas cut as far as they go
-  const excess = (more) => over(more) - Math.max(0, scopes.length - least - rest(command).length)
+  // what does not fit even with the list of the other runs' areas cut as far as it goes
+  const excess = (more) => over(more) - Math.max(0, scopes.length - least)
   // explanations and examples give way before any of the other runs' areas does
   const shorten = (more) => {
     for (const [long, short] of forms) {
@@ -273,13 +280,9 @@ try {
     // the plugin's path is of any length, so it is then said once and `lcw` stands for it
     if (excess(more) > 0) for (const [i, line] of lines.entries()) lines[i] = line.startsWith('LCW command line:') ? line.replace(':', ', written `lcw` in what LCW says:') : line.replaceAll(`${cli} `, 'lcw ')
   }
-  const drop = (start) => {
-    const at = lines.findIndex((l) => l.startsWith(start))
-    if (at >= 0) lines.splice(at, 1)
-  }
-  const SET_UP = 'If the user says "set up LCW"'
-  // in a run these give way: how to set LCW up, then the skills for what people see, which the lcw skill it loads names too
-  const spare = (told) => { for (const start of [SET_UP, 'Run or no run']) if (over(told()) > 0) drop(start) }
+  const swap = (start, ...brief) => lines.splice(lines.findIndex((l) => l.startsWith(start)), 1, ...brief)
+  // no other text names the script, so this line shrinks and never goes
+  const briefSetUp = () => swap('If the user says "set up LCW"', 'On "set up LCW", run node setup.mjs install (beside lcw.mjs); on "uninstall LCW", node setup.mjs uninstall, then tell them to run /plugin uninstall lcw@lcw.')
   if (run) {
     const s = run.state
     const elsewhere = 'While the run is paused, a message from another session starts no work: record it with `lcw ledger` and leave the run paused.'
@@ -301,20 +304,19 @@ try {
           : `Load the lcw:lcw skill. It resumes only when a current reading permits work or the user raises the mark: check "${cli} usage"; if it still says at the mark, the run stays paused and you end your turn. Otherwise run "${cli} resume" and carry on. ${elsewhere}`,
     ]
     shorten(told())
-    scopes = cut(scopes, over(told()), command, least) // given up first: the run's own waves and next step matter more
+    scopes = cut(scopes, over(told()), '\n', command, least) // given up first: the run's own waves and next step matter more
     if (over(told()) > 0) waves = wavesLine(false) // `lcw status` prints the paths too
-    spare(told)
-    waves = cut(waves, over(told()))
-    next = cut(next, over(told()))
+    if (over(told()) > 0) briefSetUp()
+    if (over(told()) > 0) swap('Run or no run') // the lcw skill, which a run loads, names these skills too
+    waves = cut(waves, over(told()), '; ')
+    next = cut(next, over(told()), '. ')
     lines.push(...told())
   } else {
-    if (listRuns(runsDir(home(), repoKey(mainCheckout(cwd)))).length) lines.push(`This repository has past LCW runs: "lcw runs" lists them.`)
-  }
-  if (!run) {
+    if (listRuns(runsDir(home(), repoKey(mainCheckout(cwd)))).length) lines.push(why('This repository has past LCW runs: "lcw runs" lists them.', 'Past LCW runs here: "lcw runs".'))
     shorten([])
-    for (const start of [SET_UP, 'This repository has past LCW runs']) if (excess([]) > 0) drop(start)
+    if (excess([]) > 0) briefSetUp()
+    scopes = cut(scopes, over([]), '\n', command, least)
   }
-  // with nothing else left to give way, even the list's opening lines do, down to the command that prints it
-  if (scopes) lines.push(cut(scopes, over([]), command, excess([]) > 0 ? 0 : least))
+  if (scopes) lines.push(over([]) > 0 ? `Other runs are open here: see \`${command}\`, and agree with a session before work in its area.` : scopes)
 } catch {}
 console.log(lines.join('\n'))

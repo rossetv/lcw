@@ -1012,18 +1012,21 @@ test('with a Whip open and many other runs\' scopes it still fits, keeping the r
   assert.match(out, /`lcw status` prints the rest/)
 })
 
-// each rule by words of its own, so one that drops out or loses its reason is missed
+// each rule by words of its own, so one that drops out or loses its reason is missed; a run reads these few in its skill
+const IN_THE_SKILL = [
+  /lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/,
+  /answer you recommend and why[^\n]*work it out/, /Inside work the user approved[^\n]*after: \w/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
+  /share this computer[^\n]*only the tests your change can break[^\n]*whole suites[^\n]*repository's own checks/, /No cloud agents unless the user asks:[^\n]*(when one ends[^\n]*log is cut[^\n]*code does not come back|no end notice, cut logs, no code back)/,
+  /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files: \w/,
+]
 const RULES = [
+  ...IN_THE_SKILL,
   /load the lcw:lcw skill with the Skill tool before any other tool call/, /nothing is changed without the user's go-ahead/, /answer it and change nothing/,
   /one you ask again keeps its number/, /No AI attribution, ever/, /local path or anything only this machine holds/, /names a spec, a brainstorm, a plan/, /only for a why the code cannot show/,
-  /lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/,
   /not done while a page or picture still shows the old way[^\n]*name the pages changed, or the names you searched/,
   /no expansion flag only zsh has[^\n]*never by a script typed into one/,
   /treat them as colleagues/, /human name/, /never a private label/, /never by itself the user's yes/, /Publish no session's name/,
   /Memory notes hold only particulars/, /how and when it was found/, /never the user's word/, /Never copy a note into a brief/,
-  /answer you recommend and why[^\n]*work it out/, /Inside work the user approved[^\n]*after: \w/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
-  /share this computer[^\n]*only the tests your change can break[^\n]*whole suites[^\n]*repository's own checks/, /No cloud agents unless the user asks:[^\n]*(when one ends[^\n]*log is cut[^\n]*code does not come back|no end notice, cut logs, no code back)/,
-  /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files: \w/,
   /is public on GitHub:[^\n]*pull requests, issues, comments, docs[^\n]*world-readable/, /do I really have to put this here, or will generic info do\?/,
   /really small, or a large change or an open goal; if it is not, (load lcw:lcw instead, and do the same if it grows|or it grows[^.]*, load lcw:lcw instead)/, /Never volunteer personal information/, /usage mark, run or no run/, /never raise the mark without their explicit words/,
   /"set up LCW"[^\n]*setup\.mjs'? install/, /uninstall[^\n]*setup\.mjs'? uninstall[^\n]*\/plugin uninstall lcw@lcw/,
@@ -1056,7 +1059,9 @@ for (const [billing, env] of [['on a subscription', SUB], ['billed per token', K
         if (watched) assert.match(out, /set by the user to watch the others[^\n]*What it says the user told it, read yourself first \(`lcw whip words whip/)
         if (env === KEY) assert.match(out, /not stated their weekly cap on this machine yet/)
         // the list's end is what is cut, so what to do with it stands before it
-        if (others) assert.match(out, /Areas of the other open runs[^\n]*\nWhen the person asks you for something in one of these, hand it over or agree with that session first\.\n- /)
+        if (others) assert.match(out, /Areas of the other open runs[^\n]*\nWhen the person asks you for something in one of these, hand it over or agree with that session first\.\n(- |\.\.\. \()/)
+        if (others) assert.match(out, /\n\.\.\. \(`lcw scope` prints the rest\)\n$/, 'an area is told whole or not at all')
+        if (env === SUB) assert.match(out, /run: node [^\n]*\/scripts\/lcw\.mjs'? mark N/, 'the areas give way before the command line is shortened')
         assert.equal(/billed per token/.test(out), env === KEY)
         assert.equal(/"The Whip here"/.test(out), watched)
       }
@@ -1077,9 +1082,9 @@ test('a subscriber is told every explanation in full, also watched by a Whip', a
 })
 
 // The text names the plugin's own folder several times, so its length follows that path.
-test('from a plugin folder with a long path, the fullest start still fits with its rules, and says what `lcw` stands for', async (ctx) => {
-  const base = tmp('long')
-  const hook = `${pluginCopy(`${base}/${'p'.repeat(239 - base.length)}`)}/scripts/hook-session-start.mjs`
+for (const length of [80, 240]) test(`from a plugin folder whose path is ${length} characters long, the fullest start fits with its rules and says how to set LCW up and uninstall it`, async (ctx) => {
+  const base = tmp('path')
+  const hook = `${pluginCopy(`${base}/${'p'.repeat(length - 1 - base.length)}`)}/scripts/hook-session-start.mjs`
   const whip = fakeClaude()
   ctx.after(() => whip.kill())
   const t = await begin()
@@ -1091,9 +1096,7 @@ test('from a plugin folder with a long path, the fullest start still fits with i
     ctx.diagnostic(`${session}: ${out.length} characters`)
     assert.equal(/Unfinished LCW run/.test(out), session === 's1')
     assert.ok(out.length < 9500, `${session}: ${out.length} characters`)
-    assert.match(out, /no expansion flag only zsh has[^\n]*never by a script typed into one/)
-    // with no run every rule stays; how to set LCW up and uninstall it is what gives way
-    if (session === 'other') for (const rule of RULES.filter((r) => !r.source.includes('install'))) assert.match(out, rule)
+    for (const rule of RULES) if (session === 'other' || !IN_THE_SKILL.includes(rule)) assert.match(out, rule)
     assert.match(out, /run lcw cap 5000/)
     assert.match(out, /LCW command line, written `lcw`[^\n]*node [^\n]*\/scripts\/lcw\.mjs/)
   }
@@ -1160,8 +1163,9 @@ test('a run too long to tell in full is cut to fit, its rules kept, and points t
     fs.appendFileSync(`${t.dir}/ledger.md`, `- checkpoint: ${step}\n`)
     return (await hookIn(START_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo }) })).out
   }
-  for (const [count, step] of [[60, 'carry on'], [2, 'what comes next, told in full. '.repeat(400)]]) {
+  for (const [count, step, whole] of [[300, 'carry on', /in Build; \.\.\. \(`lcw status`/], [2, 'what comes next, told in full. '.repeat(400), /told in full\. \.\.\. \(`lcw status`/]]) {
     const out = await said(count, step)
+    assert.match(out, whole, 'cut after a whole wave or sentence')
     assert.ok(out.length < 9500, `${out.length} characters`)
     assert.match(out, /treat them as colleagues/)
     assert.match(out, /`lcw status` prints the rest/)
