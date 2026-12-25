@@ -15,7 +15,7 @@ lcw task <id> running
 
 The last line is for each task. The first milestone starts from `git -C <worktree> rev-parse HEAD`, and each later one from the commit the one before it ended at, so that every commit, fixes included, is in exactly one milestone's range and its check reads it.
 
-Launch each worker with the model and effort plan.md gives its task; you may change them now. Leave out the Agent tool's `isolation`: it would give the worker a worktree of its own in place of the run's.
+Launch for each task the kind of worker `SKILL.md` gives it, with the model and effort plan.md gives its task; you may change them now. Leave out the Agent tool's `isolation`: it would give the worker a worktree of its own in place of the run's.
 
 The next milestone starts as soon as this one's tasks are done, parked or dropped. Checks and their fixes run beside it: in past runs nearly a third of this stage went by with only fixes and checks at work and nothing planned being built.
 
@@ -25,6 +25,7 @@ The worker knows nothing of the intent but what its brief says. Beside what `SKI
 
 - what to build and why, in the words of the records that hold the intent, and their paths for reference;
 - what you settled: the approach, exact values, and what the person said must never happen, with none of your own added to that;
+- for a screen, how to see it running and the sizes to look at;
 - what done means, and its own test command from plan.md and no other, whatever checks the repository's instructions list;
 - the worktree's path, copied exactly from `lcw status`, and the files the task owns, its tests included, as paths relative to it: the worker's own working directory is the main checkout;
 - its task id, the full `lcw` command line and plan.md's commit convention, since the worker commits its own files and marks its own task done.

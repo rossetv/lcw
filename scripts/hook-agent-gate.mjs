@@ -56,7 +56,7 @@ try {
   if (run && (!input.agent_id || input.agent_type === 'lcw:orchestrator')) {
     const foreign = foreignLaunch(input.tool_input)
     if (foreign && !foreign.why) {
-      process.stderr.write(`LCW: this run launches LCW's agents only (lcw:spec-writer, lcw:planner, lcw:worker, lcw:requirements-reviewer, lcw:probe, lcw:code-reviewer, lcw:feasibility-reviewer, lcw:spec-reviewer, lcw:designer, lcw:design-polisher, lcw:blind-designer, lcw:orchestrator, lcw:advisor), not a ${foreign.type} agent. Use one of them. If none of them can do this job, launch it again with --bypass "<why>" as the first line of its prompt, the reason in words the person understands: the launch goes ahead and the ledger keeps a BYPASS line naming the agent and the reason, for the person to review and for LCW to be fixed so it is not needed.\n`)
+      process.stderr.write(`LCW: this run launches LCW's agents only (lcw:spec-writer, lcw:planner, lcw:worker, lcw:ui-worker, lcw:visuals-worker, lcw:requirements-reviewer, lcw:probe, lcw:code-reviewer, lcw:feasibility-reviewer, lcw:spec-reviewer, lcw:designer, lcw:design-polisher, lcw:blind-designer, lcw:orchestrator, lcw:advisor), not a ${foreign.type} agent. Use one of them. If none of them can do this job, launch it again with --bypass "<why>" as the first line of its prompt, the reason in words the person understands: the launch goes ahead and the ledger keeps a BYPASS line naming the agent and the reason, for the person to review and for LCW to be fixed so it is not needed.\n`)
       process.exit(2)
     }
     if (foreign) {

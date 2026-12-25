@@ -193,8 +193,25 @@ function placed(file, run, root) {
 
 // a question somebody else asked, quoted at the end, is not the session's own
 const ENDS_ASKING = /[?？][*_)`]*$/
-/** The last paragraph of a message that ends with a question, else ''. */
-const closingQuestion = (text) => (ENDS_ASKING.test(text.trim()) ? text.trim().split(/\n\s*\n/).at(-1) : '')
+const CHOICE = /^\s*(?:[-*+]|(?:\*\*|__)?\(?(?:\d+|[a-z])[.)])(?:\*\*|__)?\s/i
+const indent = (line) => /^\s*/.exec(line)[0].length
+/** Where the choices a text ends on begin, by line: under a question, which may be an item of a list itself. */
+function choicesFrom(lines) {
+  for (let i = lines.length - 1; i > 0 && (CHOICE.test(lines[i]) || /^\s/.test(lines[i]) || !lines[i]); i--) {
+    if (!CHOICE.test(lines[i])) continue
+    let above = i - 1
+    while (above > 0 && !lines[above].trim()) above--
+    if (ENDS_ASKING.test(lines[above].trimEnd()) && (!CHOICE.test(lines[above]) || indent(lines[above]) < indent(lines[i]))) return i
+  }
+  return 0
+}
+/** The last paragraph of a message that ends with a question, with the choices listed under it, else ''. */
+function closingQuestion(text) {
+  const lines = text.trim().split('\n')
+  const asks = ENDS_ASKING.test(lines.at(-1)) ? lines.length : choicesFrom(lines)
+  if (!asks) return ''
+  return [lines.slice(0, asks).join('\n').trimEnd().split(/\n\s*\n/).at(-1), ...lines.slice(asks)].join('\n')
+}
 
 const touched = (was, file) => { (was.fresh.files ??= {})[file] = 1 }
 
@@ -209,12 +226,16 @@ function keep(was, s, row, main) {
   }
   for (const f of list(row.toolUseResult?.bashEditDiff?.files)) if (typeof f?.filePath === 'string') touched(was, f.filePath)
   if (!main) return
+  const from = (row.attachment ?? row).origin?.kind
+  if (from && (row.type === 'user' || from !== 'task-notification')) was.byJob = from === 'task-notification'
   if (row.type === 'assistant' && !row.isSidechain && row.message?.stop_reason === 'end_turn') {
     const text = list(row.message.content).filter((b) => b?.type === 'text').map((b) => b.text).join('\n\n')
     const question = scrub(closingQuestion(text))
     // said again by a turn nobody asked for, it is still the first question
     const again = question && question === was.closing?.question && (was.personAt ?? 0) <= was.closing.at
-    if (text && !again) was.closing = { at, question }
+    // a background job that ends starts a turn too, and what is said in it answers nothing
+    const stands = !question && was.byJob && was.closing?.question
+    if (text && !again && !stands) was.closing = { at, question }
   }
   let said = []
   try { said = saidIn(row) } catch {}
@@ -428,7 +449,7 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   if (mine && !prompted && now - mine.at >= ASKED_MS) calls.push({ key: `ask:${s.id}:${mine.at}`, waits: true, phone: 'Work waits on your answer.', text: `It has waited ${duration(now - mine.at)} on your answer: ${quoted(scrub(mine.text), 220)}` })
   const { question, at: askedAt } = was.closing ?? {}
   const unanswered = !!question && now - askedAt >= ASKED_MS && now - askedAt < 24 * HOUR && (was.personAt ?? 0) <= askedAt
-  trip('asked', !s.run && !mine && unanswered && ['idle', 'shell'].includes(s.status), !unanswered, () => `its last message ends with a question nobody has answered for ${duration(now - askedAt)}: ${quoted(bothEnds(question, 600), Infinity)}. Call the person where only they can answer it; an offer they may well have left is no call`)
+  trip('asked', !s.run && !mine && unanswered && ['idle', 'shell'].includes(s.status), !unanswered, () => `its last message ends with a question nobody has answered for ${duration(now - askedAt)}: ${quoted(bothEnds(question, 600), Infinity)}. Call the person where only they can answer it (lcw whip call ${s.id.slice(0, 8)} asked, which goes once they write there); an offer they may well have left is no call`)
   if (ask && running(s.run)) calls.push({ key: `ask:${s.run.state.id}:${ask.at}`, waits: true, phone: 'Work waits on your answer.', text: `Work waits on your answer: ${quoted(ask.text, 220)}` })
   return { trips, calls, hour, share, silent: silent || !!was.told.silent }
 }

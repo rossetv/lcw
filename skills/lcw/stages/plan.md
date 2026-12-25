@@ -13,7 +13,7 @@ Whoever writes the plan finds these out first, with probes sent all at once for 
 
 ## How plan.md is written
 
-**Tasks.** A task is something one worker can build and test alone, with a clear edge: the files it owns, its tests included. What is open about it is settled now and written in it, above all where it is risky or changes how something looks: the approach, what the person said must never happen, the approved picture or the exact values, and the test that proves it.
+**Tasks.** A task is something one worker can build and test alone, with a clear edge: the files it owns, its tests included. A new picture for a document is a task of its own, apart from its page. What is open about it is settled now and written in it, above all where it is risky or changes how something looks: the approach, what the person said must never happen, the approved picture or the exact values, and the test that proves it.
 
 **Milestones.** As much as possible runs side by side, because that is what shortens the run. A milestone is a set of tasks that all run at once: none needs another's result, and no two own the same file, since the workers share one worktree. Nor do two run at once where a half-done edit in one would break the other's test command, as in one Go package. A task that needs another's result or file goes in a later milestone. Milestones run one after another, so have as few as the dependencies allow, each as wide as it can be, up to about ten tasks; split a wider one in two. Each gets a check, a blind review of its code.
 

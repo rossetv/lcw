@@ -190,6 +190,37 @@ test('a call goes away by itself once what caused it has', () => {
   assert.deepEqual(calls(), [])
 })
 
+test('a call about the question a session ended on goes once the person writes there; any other call of the Whip stays', () => {
+  world()
+  person(SHOP, 'fix the till', NOON + MIN)
+  add(log(SHOP), { type: 'assistant', timestamp: at(NOON + 2 * MIN), message: { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Shall I publish it?' }] } })
+  lookAt(3)
+  assert.equal(run('call', { args: ['22222222', 'asked'], input: 'It asks whether to publish.', now: NOON + 40 * MIN }).code, 0)
+  assert.equal(run('call', { args: ['22222222'], input: 'Its key has to be replaced.', now: NOON + 40 * MIN + 1 }).code, 0)
+  assert.match(run('call', { args: ['machine', 'asked'], input: 'x' }).out, /Usage/)
+  lookAt(41)
+  assert.equal(calls().length, 2)
+  person(SHOP, 'yes', NOON + 42 * MIN)
+  lookAt(43)
+  assert.deepEqual(calls(), ['Its key has to be replaced.'])
+  assert.doesNotMatch(run('brief', { now: NOON + 44 * MIN }).out, /whether to publish/)
+})
+
+test('a call about a question newer than the last look stays until the person writes after it', () => {
+  world()
+  const ends = (text, m) => add(log(SHOP), { type: 'assistant', timestamp: at(NOON + m * MIN), message: { stop_reason: 'end_turn', content: [{ type: 'text', text }] } })
+  ends('Done.', 1)
+  lookAt(2)
+  person(SHOP, 'and the drawer?', NOON + 3 * MIN)
+  ends('Shall I publish it?', 4)
+  run('call', { args: ['22222222', 'asked'], input: 'It asks whether to publish.', now: NOON + 5 * MIN })
+  lookAt(6)
+  assert.equal(calls().length, 1)
+  person(SHOP, 'yes', NOON + 7 * MIN)
+  lookAt(8)
+  assert.deepEqual(calls(), [])
+})
+
 test('while nothing is new the Whip is not woken, and what is new waits for the regular look', () => {
   world()
   lookAt(1)
@@ -867,7 +898,9 @@ test('the Whip strikes notes with what the person reads, which its brief and its
   const later = (days) => run('brief', { now: NOON + days * 24 * 60 * MIN }).out
   assert.doesNotMatch(later(8), /Removed:/, 'a brief has shown it')
   assert.match(run('notes', { args: ['back', fact] }).out, /has not removed.*Nothing was changed/)
-  assert.equal(run('notes', { args: ['back', rule] }).code, 0)
+  run('stop')
+  assert.equal(run('notes', { args: ['back', rule], as: SHOP }).code, 0, 'the person may ask any session, after the Whip has stopped too')
+  run('start')
   assert.equal(fs.readFileSync(rule, 'utf8'), 'Always ask first.\n')
   assert.doesNotMatch(run('memory', { now: NOON + 2 * MIN }).out, /Removed:/)
   assert.equal(strike([rule], 'Removed again.').code, 0)
