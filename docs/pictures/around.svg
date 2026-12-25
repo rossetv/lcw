@@ -132,8 +132,6 @@
 <path d="M717 308L717 256" class="line dash"/>
 <path d="M713.4 260.8L717 256L720.6 260.8" class="line"/>
 <text x="729" y="286" textLength="41.8" class="f-small c-quiet">nudges</text>
-<path d="M628 412L590 412" class="line dash"/>
-<path d="M594.8 408.4L590 412L594.8 415.6" class="line"/>
 <rect x="24" y="526" width="246" height="196" rx="14" class="tint-blue"/>
 <rect x="292" y="526" width="246" height="196" rx="14" class="tint-yellow"/>
 <rect x="560" y="526" width="246" height="196" rx="14" class="tint-orange"/>
