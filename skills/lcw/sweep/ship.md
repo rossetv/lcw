@@ -11,7 +11,7 @@ They are the wave's one run of the whole suites.
 1. Take in what has landed, where your way's file says so. A conflict goes as `sweep/review.md` says, its resolution read before step 2.
 2. `lcw wave step "final checks" --wave <n>` records and prints the commit they run on.
 3. A requirements-reviewer (Sonnet, medium) runs the suites, the repository's own checks and those tied to a shared service at that commit, as `stages/review.md` says. Give it every review range.
-4. In the same go launch the worker for the pull request's pictures, where it will have any and the ledger names none: `lcw ledger --wave <n> "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. If a later fix changes what one shows, tell that worker once the fix has passed, and write the first line again.
+4. In the same go launch `lcw:visuals-worker` for the pull request's pictures, where it will have any and the ledger names none: `lcw ledger --wave <n> "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. If a later fix changes what one shows, tell that worker once the fix has passed, and write the first line again.
 5. When they pass, `lcw wave step merging --wave <n>`. LCW names the files changed since. If the suites in fact ran on a later head and passed there, record that with step 2 again, and why in the ledger.
 
 **Nothing waits for an agent that will never report.** LCW names a task still marked running and goes ahead without what its agent commits later. Close it: `lcw task <id> done|dropped --wave <n>`.
