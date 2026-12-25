@@ -16,7 +16,7 @@ Whenever the human would otherwise have to imagine it. Draw it before you ask th
 
 One picture per question. Keep it and update it as the intent moves, so the human has one link and not five. A picture has to earn its place: do not draw what one sentence says as well.
 
-Who draws: in the brainstorm, the session that is talking with the human. In a run, for a document or the pull request, a worker draws from a brief that says exactly what the picture must show. A picture drawn with no such brief shows the wrong thing well. Probes can fetch the facts a picture needs.
+Who draws: in the brainstorm, the session that is talking with the human draws the diagrams, charts and transcripts, and a design agent draws the screens: `lcw:designer` for something new in the existing style, `lcw:design-polisher` to make what exists look better, `lcw:blind-designer` only for a complete redesign or a completely different way. In a run, for a document or the pull request, a worker draws from a brief that says exactly what the picture must show. A picture drawn with no such brief shows the wrong thing well. Probes can fetch the facts a picture needs.
 
 ## A first look comes first
 
@@ -24,8 +24,8 @@ The first mock or prototype of a design, new or redrawn, is there to settle the 
 
 - **Two or three key screens at most** for each direction, in the usual case, at one size.
 - **One path to click**, start to end, through those screens. That is enough even where the design is about how many parts connect.
-- **Real parts.** Few screens, never ugly ones: the buttons, cards and type are the product's own, taken from its latest code for the screens being drawn. Copy, rebuild or prepare no other part of the product, not even as material to draw with.
-- **Nothing beyond that:** no edge cases, no other states or sizes, no test scripts. Look at your own render once, and tell the human in a line what is left out.
+- **Real parts.** Few screens, never ugly ones: the buttons, cards and type are the product's own, taken from its latest code for the screens being drawn, except in a redesign drawn blind, which brings its own. Copy, rebuild or prepare no other part of the product, not even as material to draw with.
+- **Nothing beyond that**, except in a polish, which is all in the details: no edge cases, no other states or sizes, no test scripts. Look at your own render once, and tell the human in a line what is left out.
 
 Describing a direction in text is not showing it, and only the human approves one. One run built a clickable copy of a whole product and tested eleven journeys at two sizes before the human had seen anything. That took over two hours, and they turned the direction down at first sight.
 

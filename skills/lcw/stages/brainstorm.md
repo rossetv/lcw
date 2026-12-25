@@ -49,9 +49,9 @@ People understand what they can see, so show far more than you tell. Whenever th
 - **A choice:** the options side by side, drawn the same way, each with what it costs.
 - **Numbers:** a chart, or a table where the exact values matter.
 
-Where the repository has a DESIGN.md at its root, every mock of the product follows it, except in a new look for the whole product. Where it has none and a look is being settled, you may offer once to write one, short; never press for it, and never write it unasked.
+Where the repository has a DESIGN.md at its root, every mock of the product follows it, except the blind designer's (redesign.md). Where it has none and a look is being settled, you may offer once to write one, short; never press for it, and never write it unasked.
 
-Your first questions about anything the human will look at come with a first mock of your best reading. That the answers will change it is the reason to draw it now, not to wait: a picture is quicker to correct than six questions are to answer. A redesign, or a new screen they want options for, gets its first look just as early, from a designer who draws it blind (SKILL.md, "Agents"); your other questions go on while it is drawn.
+Your first questions about anything the human will look at come with a first mock of your best reading. That the answers will change it is the reason to draw it now, not to wait: a picture is quicker to correct than six questions are to answer. A screen is drawn by one of the three design agents (SKILL.md, "Agents", says which): launch it as early, and go on with your other questions while it draws.
 
 If the change has anything the human will look at, the brainstorm is not finished until they have approved a direction they saw drawn, not one described to them. If it has more than a few moving parts, it is not finished until they have seen a diagram of how they fit. Load the `lcw:visuals` skill with the Skill tool before you draw anything. It says how to make a picture good to look at, how to build a prototype locally from the product's own UI elements, how small the first one is, and how to put it in front of the human: as a local page for a prototype, or as a Claude artifact where there is one for the other pictures, a local page where there is not.
 
