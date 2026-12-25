@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="724" viewBox="0 0 830 724" role="img" aria-label="Three terminal windows with LCW’s question box. Tall: the full box, each answer on its own row. Lower: the short form, the question over a row of buttons. New, at 80 x 24: three rows, the question in the top border and the buttons under it."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:0.5s linear infinite}
+
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="723" rx="14" class="page"/>
+<style>.term{fill:#141312;stroke:#57534d}.grid{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.b{font-weight:700}</style>
+<text x="36" y="104" textLength="88.2" class="f-bold c-ink">A tall window:</text>
+<text x="36" y="121.5" textLength="62.9" class="f-small c-quiet">the full box</text>
+<rect x="232.8" y="88" width="561.2" height="274" rx="9" class="term"/>
+<path d="M232.79999999999995 110h561.2" stroke="#2b2926"/>
+<circle cx="247.79999999999995" cy="99" r="3.6" fill="#4a4641"/>
+<circle cx="260.79999999999995" cy="99" r="3.6" fill="#4a4641"/>
+<circle cx="273.79999999999995" cy="99" r="3.6" fill="#4a4641"/>
+<path d="M560.8 128H772Q778 128 778 134V338Q778 344 772 344H254.7Q248.7 344 248.7 338V134Q248.7 128 254.7 128H260.6" fill="none" stroke="#ee9bd6" stroke-width="1.3"/>
+<text x="268.5" y="132.3" textLength="284.4" fill="#ee9bd6" class="grid b">◆ LCW · Shop: Hana needs your answer</text>
+<text x="268.5" y="150.3" textLength="252.8" fill="#e9e6df" class="grid b">Which colour for the pay button?</text>
+<rect x="268.5" y="173" width="63.2" height="18" fill="#ee9bd6"/>
+<text x="276.4" y="186.3" textLength="39.5" fill="#141312" class="grid b">Green</text>
+<text x="355.4" y="186.3" textLength="181.7" fill="#b3aea4" class="grid">as the rest of the shop</text>
+<rect x="268.5" y="209" width="63.2" height="18" fill="#3a3732"/>
+<text x="276.4" y="222.3" textLength="39.5" fill="#e9e6df" class="grid b">Black</text>
+<text x="355.4" y="222.3" textLength="165.9" fill="#b3aea4" class="grid">as the new brand page</text>
+<rect x="268.5" y="245" width="63.2" height="18" fill="#3a3732"/>
+<text x="276.4" y="258.3" textLength="47.4" fill="#e9e6df" class="grid b">Other…</text>
+<text x="355.4" y="258.3" textLength="284.4" fill="#b3aea4" class="grid">your own answer, typed in the prompt</text>
+<rect x="268.5" y="281" width="63.2" height="18" fill="#3a3732"/>
+<text x="276.4" y="294.3" textLength="39.5" fill="#e9e6df" class="grid b">Later</text>
+<text x="355.4" y="294.3" textLength="252.8" fill="#b3aea4" class="grid">back when the session next stops</text>
+<text x="268.5" y="330.3" textLength="355.5" fill="#8c8880" class="grid">A press answers at once; the session is told.</text>
+<text x="36" y="402" textLength="103" class="f-bold c-ink">A lower window:</text>
+<text x="36" y="419.5" textLength="80.8" class="f-small c-quiet">the short form</text>
+<rect x="232.8" y="386" width="561.2" height="130" rx="9" class="term"/>
+<path d="M232.79999999999995 408h561.2" stroke="#2b2926"/>
+<circle cx="247.79999999999995" cy="397" r="3.6" fill="#4a4641"/>
+<circle cx="260.79999999999995" cy="397" r="3.6" fill="#4a4641"/>
+<circle cx="273.79999999999995" cy="397" r="3.6" fill="#4a4641"/>
+<path d="M560.8 426H772Q778 426 778 432V492Q778 498 772 498H254.7Q248.7 498 248.7 492V432Q248.7 426 254.7 426H260.6" fill="none" stroke="#ee9bd6" stroke-width="1.3"/>
+<text x="268.5" y="430.3" textLength="284.4" fill="#ee9bd6" class="grid b">◆ LCW · Shop: Hana needs your answer</text>
+<text x="268.5" y="448.3" textLength="252.8" fill="#e9e6df" class="grid b">Which colour for the pay button?</text>
+<rect x="268.5" y="471" width="71.1" height="18" fill="#ee9bd6"/>
+<text x="284.3" y="484.3" textLength="39.5" fill="#141312" class="grid b">Green</text>
+<rect x="355.4" y="471" width="71.1" height="18" fill="#3a3732"/>
+<text x="371.2" y="484.3" textLength="39.5" fill="#e9e6df" class="grid">Black</text>
+<rect x="442.3" y="471" width="79" height="18" fill="#3a3732"/>
+<text x="458.1" y="484.3" textLength="47.4" fill="#e9e6df" class="grid">Other…</text>
+<rect x="537.1" y="471" width="71.1" height="18" fill="#3a3732"/>
+<text x="552.9" y="484.3" textLength="39.5" fill="#e9e6df" class="grid">Later</text>
+<rect x="24" y="547.5" width="782" height="154" rx="14" class="shade"/>
+<rect x="24" y="546" width="782" height="154" rx="14" class="tint-blue marked"/>
+<text x="36" y="584" textLength="162.1" class="f-bold c-ink">80 x 24, the size Terminal</text>
+<text x="36" y="601.5" textLength="58.7" class="f-bold c-ink">opens at:</text>
+<text x="36" y="619" textLength="59.5" class="f-small c-quiet">three rows</text>
+<rect x="232.8" y="568" width="561.2" height="94" rx="9" class="term"/>
+<path d="M232.79999999999995 590h561.2" stroke="#2b2926"/>
+<circle cx="247.79999999999995" cy="579" r="3.6" fill="#4a4641"/>
+<circle cx="260.79999999999995" cy="579" r="3.6" fill="#4a4641"/>
+<circle cx="273.79999999999995" cy="579" r="3.6" fill="#4a4641"/>
+<path d="M592.4 608H772Q778 608 778 614V638Q778 644 772 644H254.7Q248.7 644 248.7 638V614Q248.7 608 254.7 608H260.6" fill="none" stroke="#ee9bd6" stroke-width="1.3"/>
+<text x="268.5" y="612.3" textLength="316" fill="#ee9bd6" class="grid b">◆ LCW · Which colour for the pay button?</text>
+<rect x="268.5" y="617" width="71.1" height="18" fill="#ee9bd6"/>
+<text x="284.3" y="630.3" textLength="39.5" fill="#141312" class="grid b">Green</text>
+<rect x="355.4" y="617" width="71.1" height="18" fill="#3a3732"/>
+<text x="371.2" y="630.3" textLength="39.5" fill="#e9e6df" class="grid">Black</text>
+<rect x="442.3" y="617" width="79" height="18" fill="#3a3732"/>
+<text x="458.1" y="630.3" textLength="47.4" fill="#e9e6df" class="grid">Other…</text>
+<rect x="537.1" y="617" width="71.1" height="18" fill="#3a3732"/>
+<text x="552.9" y="630.3" textLength="39.5" fill="#e9e6df" class="grid">Later</text>
+<text x="232.8" y="685" textLength="383.8" class="f-small c-quiet">Before, only the question showed here and the buttons were cut off.</text>
+<text x="24" y="40" textLength="355.9" class="f-title c-ink">The question box fits a low window</text>
+<text x="24" y="63" textLength="552.6" class="f-sub c-quiet">LCW asks above Claude Code’s prompt, in the fullest form the window has room for.</text>
+<rect x="742.9" y="535" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="752.9" y="550.2" textLength="24.2" class="f-label c-blue">new</text>
+</svg>
