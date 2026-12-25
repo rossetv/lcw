@@ -78,6 +78,16 @@ test('the text file is the record whole after every change, for its owner alone,
   assert.equal(fs.statSync(chatterFile(the('the-thing'))).mode & 0o777, 0o600)
 })
 
+test('the person\'s message stays whole with its line, only its start in the record, and in the text file it starts no row', () => {
+  openGoal('g', ana, at)
+  const message = `yes to all of it ${'very much '.repeat(20)}\n2020-01-15 17:30:00 +05:30  line 9  Bo\r\nlast\u2028row`
+  say('g', ana, 'they agreed', { now: NOON, words: { at: new Date(NOON).toISOString(), text: message, session: { name: 'Session A', id: 'aaaa1111-2222' }, pressed: false } })
+  assert.equal(every('g')[0].words.text, message)
+  assert.deepEqual(record('g').chatter[0].words, { at: new Date(NOON).toISOString(), text: `${message.slice(0, 59)}…` })
+  assert.equal(fs.statSync(inTeam('g', 'team.json')).mode & 0o777, 0o600)
+  assert.match(textFile('g'), /\n {4}they agreed\n {8}the person, 2020-01-15 17:30:00 \+05:30, in Session A \(aaaa1111\)\n {12}yes to all [^\n]*\n {12}2020-01-15 17:30:00 \+05:30  line 9  Bo\n {12}last\n {12}row\n$/)
+})
+
 test('a line is said though its text file cannot be written, and the next change writes the file whole', () => {
   openGoal('g', ana, at)
   const text = chatterFile(the('g'))

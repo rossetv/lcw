@@ -6,6 +6,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { activityFile, asksFile, idName, runPaths, sessionFile } from '../../lib/key.mjs'
 import { openWaves, workOf } from '../../lib/banner.mjs'
+import { unmarked } from '../../lib/format.mjs'
 import { asksOf, waitsOn } from './asks.mjs'
 import { projectName } from './names.mjs'
 import { scrub } from './outside-file.mjs'
@@ -1106,7 +1107,7 @@ export function repositoryOf(id) {
 function session(pid, { ids, runDirs }, record) {
   const current = typeof record?.sessionId === 'string' && /^[\w-]+$/.test(record.sessionId) ? record.sessionId : null
   const id = current ?? ids[0]
-  const name = typeof record?.name === 'string' ? record.name.replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
+  const name = typeof record?.name === 'string' ? unmarked(record.name).replace(/[\s\p{Cc}]+/gu, ' ').trim() : ''
   return { pid, id, current, ids: [...new Set([id, ...ids])], runDirs, record, name: name || id.slice(0, 8), cwd: typeof record?.cwd === 'string' ? record.cwd : null, kept: { read: {}, edits: {}, made: {}, entered: {}, created: {}, repos: {}, paths: {}, prs: {}, crons: {}, creating: {} }, earlier: [] }
 }
 
@@ -1194,7 +1195,7 @@ function lineOf(s, context) {
     if (!s.run) return
     const tasks = workOf(s.run.state).tasks.filter((t) => t.status !== 'dropped')
     const { stage, title } = s.run.state
-    line.run = { stage, progress: tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length}` : null, title: title ? oneLine(title) : null }
+    line.run = { stage, progress: tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length}` : null, title: title ? unmarked(oneLine(title)) : null }
   })
   part(() => { if (want.includes('agents')) line.agents = s.transcript ? agentsAtWork(s.transcript, startedAt).length : 0 })
   // 'shell' is Claude Code's word for a command left running in the background
