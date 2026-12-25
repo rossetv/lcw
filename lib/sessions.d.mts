@@ -36,8 +36,8 @@ export interface SessionGoal {
   /** The open sessions on it. */
   members: { id: string; name: string }[]
   speaker: string | null
-  /** The latest two that stand, newest first. */
-  announcements: { at: number; text: string }[]
+  /** The last two chatter lines, newest first. */
+  chatter: { at: number; by: string; text: string }[]
 }
 
 export function sessionsRows(input: { lines?: SessionLine[]; goals?: SessionGoal[]; me?: string }, cols: number, now: number, maxRows?: number): Row[]

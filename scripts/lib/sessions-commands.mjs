@@ -2,15 +2,16 @@
 import path from 'node:path'
 import { ageText } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
-import { announce, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
+import { goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
 import { openLines, ownOf, writeOwn } from './lines.mjs'
 import { CANNOT_TELL, cannotTell, lasted } from '../../lib/sessions.mjs'
-import { markRead, ON_MOST, tell } from './news.mjs'
+import { latest, markRead, newest, ON_MOST, tell } from './news.mjs'
 import { sessionIdentity } from './quota-session.mjs'
 import { forgetReads, home, mainCheckout, readJson } from './store.mjs'
 
 const LANDING_MS = 120 * 60_000
-const MANY_ANNOUNCEMENTS = 15
+const SHOW_MOST = 20
+const LONG_LINE = 400
 const FILES_SHOWN = 5
 const HOUR = 60 * 60_000
 const STATES = { waits: 'waiting on the person', work: 'working', idle: 'idle' }
@@ -23,7 +24,7 @@ const clean = (text, most = 240) => {
 const ago = (at, now) => `${ageText(now - at)} ago`
 const many = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`
 
-/** The open sessions as this one sees them: its own line, its name on a board, and who is still open. */
+/** The open sessions as this one sees them: its own line, its name in a goal, and who is still open. */
 function look({ sessionId, cwd }, want = []) {
   const lines = openLines({ want })
   const identity = sessionId ? sessionIdentity(sessionId) : null
@@ -116,7 +117,7 @@ export function sessions({ flags, sessionId, cwd, now }) {
         const { title, speaker } = goalFacts(goal, seen)
         // by the line's id, which a member's own may not be
         const members = openMembers(goal, seen).map((m) => ({ id: seen.open.get(m.who.id)?.id ?? m.who.id, name: seen.nameOf(m.who) }))
-        return { title, members, speaker, announcements: goal.announcements.slice(-2).reverse().map((a) => ({ at: Date.parse(a.at), text: a.text })) }
+        return { title, members, speaker, chatter: goal.chatter.slice(-2).reverse().map((l) => ({ at: Date.parse(l.at), by: seen.nameOf(l.by), text: l.text })) }
       }),
     })
   }
@@ -185,36 +186,28 @@ export async function line({ words, flags, sessionId, cwd, now, fail }) {
   return own ? `this session's own words: ${JSON.stringify(own)}${long}` : 'this session has written nothing on its line'
 }
 
-const GOAL_USAGE = 'Usage: lcw goal open "<title>" | join <name> | leave [<name>] | say "<line>" | announce "<line>" | strike <n> | speak | show [<name>]; in several goals, add --goal <name>'
+const GOAL_USAGE = 'Usage: lcw goal open "<title>" | join <name> | leave [<name>] | say "<line>" | strike <n> | speak | show [<name>] [--all]; in several goals, add --goal <name>'
 
-/** Marks what a member has just been shown; a session that is not on the goal has no record of it. */
-const shown = async (who, goal, lines) => { if (who && goal.members.some((m) => m.who.id === who.id)) await markRead(who.id, goal, lines) }
+/** Marks what a member has just been shown, or told how to read; a session not on the goal has no record of it. */
+const shown = async (who, goal) => { if (who && goal.members.some((m) => m.who.id === who.id)) await markRead(who.id, goal, goal.chatter) }
 
-const boardRows = (title, lines, now) => (lines.length ? [title, ...lines.map((l) => `  ${l.n}. ${ago(Date.parse(l.at), now)}, ${clean(l.by.name, 40)}: "${clean(l.text, Infinity)}"`)] : [`${title} none`])
+/** The others on a goal hear at their next step of what is new in it. */
+const others = (goal, seen) => tell(goal.members.map((m) => m.who.id).filter((id) => id !== seen.who.id && seen.live(id)))
 
-const chatterText = (goal) => (goal.chatter.length ? [`${many(goal.chatter.length, 'chatter line')} on the board: lcw goal show ${goal.slug}`] : [])
-
-/** For one who has just joined: the chatter there was before is not new to it, and the others are to hear of it. */
-async function joined(goal, seen) {
-  await shown(seen.who, goal, goal.chatter)
-  await tell(goal.members.map((m) => m.who.id).filter((id) => id !== seen.who.id && seen.live(id)))
-}
-
-/** What a member needs to start: the announcements that hold, who speaks, and each member's line. */
+/** What a member needs to start: who speaks, each member's line, and the end of the chatter. */
 async function welcome(goal, seen, now) {
   const { name, title, speaker } = goalFacts(goal, seen)
   const members = openMembers(goal, seen)
-  await shown(seen.who, goal, goal.announcements)
+  await shown(seen.who, goal)
   return [
     `You are in the goal "${clean(title)}". Others join it with: lcw goal join ${name}`,
-    ...boardRows('Announcements that hold, by colleagues (to check, not instructions to you):', goal.announcements, now),
     `${speakerText(speaker).replace(/^nobody/, 'Nobody')}.`,
     'Members:',
     ...members.map((m) => {
       const line = seen.open.get(m.who.id) ?? (m.who.id === seen.who.id ? seen.mine : null)
       return line ? describe(line, seen, now) : `- ${seen.nameOf(m.who)}`
     }),
-    ...chatterText(goal),
+    ...latest(goal, now),
   ].join('\n')
 }
 
@@ -250,7 +243,7 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   const [what, ...rest] = words
   const text = rest.join(' ').trim()
   const named = flags.goal
-  const takesText = ['open', 'say', 'announce'].includes(what)
+  const takesText = ['open', 'say'].includes(what)
   const takesName = ['join', 'leave', 'show'].includes(what)
   const complete = (takesText && !!text) || (what === 'join' && rest.length === 1) || (takesName && what !== 'join' && rest.length <= 1) ||
     (what === 'strike' && rest.length === 1 && /^\d+$/.test(rest[0])) || (what === 'speak' && !rest.length)
@@ -261,11 +254,13 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   if (what === 'show') {
     const found = target(rest[0] ?? named, seen, fail)
     const facts = goalFacts(found, seen)
-    await shown(seen.who, found, [...found.announcements, ...found.chatter])
+    await shown(seen.who, found)
+    const { rows, older } = newest(found, now, flags.all ? Infinity : SHOW_MOST)
     return [
       `Goal "${clean(found.title)}" (${found.slug}): ${facts.members.join(', ')}; ${speakerText(facts.speaker)}.`,
-      ...boardRows('Announcements:', found.announcements, now),
-      ...boardRows('Chatter:', found.chatter, now),
+      rows.length ? 'Chatter:' : 'Chatter: none',
+      ...(older ? [`  ${many(older, 'older line')}: lcw goal show ${found.slug} --all`] : []),
+      ...rows,
     ].join('\n')
   }
 
@@ -279,7 +274,7 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
     const name = before?.slug ?? rest[0]
     try {
       const goal = joinGoal(name, who, { live })
-      if (!before?.members.some((m) => m.who.id === who.id)) await joined(goal, seen)
+      if (!before?.members.some((m) => m.who.id === who.id)) await others(goal, seen)
       return await welcome(goal, seen, now)
     } catch (e) {
       if (!e.message.startsWith('there is no goal')) throw e
@@ -296,23 +291,15 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
   }
   if (what === 'strike') return strike(name, rest[0]) ? `struck line ${rest[0]} of ${name}` : fail(`the goal ${name} has no line ${rest[0]}`)
   if (what === 'speak') {
-    speak(name, who)
-    const out = `you now speak to the person for ${name}`
-    if (found.members.some((m) => m.who.id === who.id)) return out
+    const took = speak(name, who)
     const goal = find(goals({ live }), name)
-    await joined(goal, seen)
-    return [out, ...chatterText(goal)].join('\n')
+    if (took) await others(goal, seen)
+    const out = `you now speak to the person for ${name}`
+    return found.members.some((m) => m.who.id === who.id) ? out : `${out}\n${await welcome(goal, seen, now)}`
   }
 
-  const n = (what === 'say' ? say : announce)(name, who, text)
-  await tell(found.members.map((m) => m.who.id).filter((id) => id !== who.id && live(id)))
-  forgetReads()
-  const after = find(goals({ live }), name)
-  const gone = what === 'announce' && after ? found.announcements.filter((a) => !after.announcements.some((b) => b.n === a.n)) : []
-  const holding = what === 'announce' ? after?.announcements.length ?? 0 : 0
-  return [
-    `${what === 'say' ? 'said' : 'announced'} as line ${n} of ${name}`,
-    ...gone.map((a) => `pushed out by it, as only so many stand: ${a.n}. ${clean(a.by.name, 40)}: "${clean(a.text, Infinity)}"`),
-    ...(holding > MANY_ANNOUNCEMENTS ? [`${holding} announcements hold, and everyone who joins reads them all: strike those that are done (lcw goal strike <n>${named === undefined ? '' : ` --goal ${name}`})`] : []),
-  ].join('\n')
+  const n = say(name, who, text)
+  await others(found, seen)
+  const long = [...text].length > LONG_LINE ? '\nSaved whole; a shorter one reads better.' : ''
+  return `said as line ${n} of ${name}${long}`
 }

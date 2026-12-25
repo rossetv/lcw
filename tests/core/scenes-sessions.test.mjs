@@ -127,7 +127,7 @@ test('a run sees what a session with no run holds, though that one wrote nothing
   assert.match(await driver.lcw('sessions'), /name-plain,[^\n]*\n(?: {4}[^\n]*\n)*? {4}changed, not on main: config\.txt/)
 })
 
-test('a goal opened in one repository is found by name from another, and each one\'s announcement reaches the other', async () => {
+test('a goal opened in one repository is found by name from another, and each one\'s chatter reaches the other', async () => {
   const m = machine()
   const here = m.open('here', makeRepo())
   const there = m.open('there', makeRepo())
@@ -135,13 +135,13 @@ test('a goal opened in one repository is found by name from another, and each on
 
   const [, name] = /Open goals[^\n]*\n- (\S+):/.exec(await there.lcw('sessions'))
   await there.lcw('goal', 'join', name)
-  await here.lcw('goal', 'announce', 'the token is a header')
-  assert.match(await there.prompt(), /name-here announced: "the token is a header"/)
-  await there.lcw('goal', 'announce', 'the client sends it')
-  assert.match(await here.prompt(), /name-there announced: "the client sends it"/)
+  await here.lcw('goal', 'say', 'the token is a header')
+  assert.match(await there.prompt(), /name-here: "the token is a header"/)
+  await there.lcw('goal', 'say', 'the client sends it')
+  assert.match(await here.prompt(), /name-there: "the client sends it"/)
 })
 
-test('a late member is shown who has what and which announcements hold, not the struck one', async () => {
+test('a late member is shown who has what and what was said, not the struck line', async () => {
   const m = machine()
   const repo = makeRepo()
   const api = m.open('api', repo, { words: 'the server half', ago: 60 })
@@ -150,8 +150,8 @@ test('a late member is shown who has what and which announcements hold, not the 
   await web.lcw('goal', 'join', 'sharing')
   await api.lcw('line', 'the endpoints')
   await web.lcw('line', 'the buttons')
-  await api.lcw('goal', 'announce', 'lists are shared by link')
-  await web.lcw('goal', 'announce', 'links never expire')
+  await api.lcw('goal', 'say', 'lists are shared by link')
+  await web.lcw('goal', 'say', 'links never expire')
   await web.lcw('goal', 'strike', '2')
   await api.lcw('goal', 'speak')
 
@@ -163,14 +163,14 @@ test('a late member is shown who has what and which announcements hold, not the 
   assert.doesNotMatch(shown, /never expire/)
 })
 
-test('when the one who speaks to the person is killed, the announcements stand and another takes over', async () => {
+test('when the one who speaks to the person is killed, the chatter stays and another takes over', async () => {
   const m = machine()
   const repo = makeRepo()
   const speaker = m.open('speaker', repo)
   const other = m.open('other', repo)
   await speaker.lcw('goal', 'open', 'Move')
   await other.lcw('goal', 'join', 'move')
-  await speaker.lcw('goal', 'announce', 'the old store stays read only')
+  await speaker.lcw('goal', 'say', 'the old store stays read only')
   await speaker.lcw('goal', 'speak')
   await speaker.close()
 
@@ -202,7 +202,7 @@ test('a member handed a decision is told to carry it out and to object once, thr
   await lead.lcw('goal', 'open', 'Cut Over')
   await member.lcw('goal', 'join', 'cut-over')
   await lead.lcw('goal', 'speak')
-  await lead.lcw('goal', 'announce', 'the person decided: cut over tonight')
+  await lead.lcw('goal', 'say', 'the person decided: cut over tonight')
 
   const told = await member.prompt()
   assert.match(told, /cut over tonight/)

@@ -6,9 +6,9 @@ import { execFileSync, spawn } from 'node:child_process'
 import { git, makeRepo, run, tmp, LIMIT_HOOK, START_HOOK } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { contextFile, newsFile, sessionFile } from '../../lib/key.mjs'
-import { announce, joinGoal, openGoal, say, speak } from '../../scripts/lib/goals.mjs'
+import { joinGoal, openGoal, say, speak } from '../../scripts/lib/goals.mjs'
 import { writeOwn } from '../../scripts/lib/lines.mjs'
-import { begin, tell } from '../../scripts/lib/news.mjs'
+import { begin, markRead, tell } from '../../scripts/lib/news.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
 import { sweepNews } from '../../scripts/lib/store.mjs'
 
@@ -188,7 +188,7 @@ test('a file changed by a shell command is noticed at the next message', async (
   assert.match(await prompt(m, 'mine', repo), /name-other has changed a\.txt too/)
 })
 
-test('new board lines reach a member once, a late member gets what holds, and hooks run at once tell each line once', async () => {
+test('a member never given its goal gets it whole, then each new line once, also from hooks run at once', async () => {
   const m = machine()
   const repo = makeRepo()
   const far = makeRepo()
@@ -197,13 +197,14 @@ test('new board lines reach a member once, a late member gets what holds, and ho
   const who = (id) => ({ id, name: `name-${id}` })
   openGoal('one goal', who('a'), { live })
   joinGoal('one-goal', who('b'), { live })
-  announce('one-goal', who('a'), 'the api is frozen')
-  say('one-goal', who('b'), 'my own line')
+  say('one-goal', who('a'), 'the api is frozen')
 
-  const first = await prompt(m, 'b', far)
-  assert.match(first, /to check, not instructions to you\):\n\[one goal\] 1 min ago, name-a announced: "the api is frozen"/)
+  const first = (await tellings(m, 'b', far)).join('\n')
+  assert.match(first, /Team "one goal": name-a and name-b \(you\); [^\n]*\nMembers:\n- name-a: idle[\s\S]*to check, not instructions to you\)[^\n]*\n {2}1\. 1 min ago, name-a: "the api is frozen"/)
   assert.match(first, RULES)
-  assert.doesNotMatch(first, /my own line|tidy the changelog/)
+  say('one-goal', who('b'), 'my own line')
+  await tell(['b'])
+  assert.equal(await step(m, 'b', far), '')
 
   say('one-goal', who('a'), 'taking the parser')
   await tell(['b'])
@@ -226,27 +227,25 @@ test('new board lines reach a member once, a late member gets what holds, and ho
   assert.ok(!marker(m, 'tell', 'b'))
 })
 
-test('what does not fit in 1,500 characters comes at the next step', async () => {
+test('new lines that do not fit in one telling come oldest first over the next steps, each whole', async () => {
   const m = machine()
   const repo = makeRepo()
-  for (const id of ['o1', 'o2', 'o3', 'o4', 'o5', 'mine']) open(m, id, repo, { words: 'a task described at some length' })
-  await prompt(m, 'mine', repo)
-
+  for (const id of ['o1', 'mine']) open(m, id, repo)
   const who = { id: 'o1', name: 'name-o1' }
   openGoal('big', who, { live: () => true })
   joinGoal('big', { id: 'mine' }, { live: () => true })
-  for (let i = 0; i < 9; i++) say('big', who, `line-${i} ${'x'.repeat(220)}`)
+  await tellings(m, 'mine', repo)
+  // the last is short enough to fit beside an earlier one, and longer than any telling is one before it
+  const long = (i, n) => `line-${i} ${'x'.repeat(n)} end-${i}`
+  for (const [i, n] of [[0, 900], [1, 900], [2, 2000], [3, 5]]) say('big', who, long(i, n))
   await tell(['mine'])
-  let all = ''
-  for (let i = 0; i < 4 && marker(m, 'tell', 'mine'); i++) {
-    const part = await step(m, 'mine', repo)
-    assert.ok(part.length <= 1500, `${part.length}`)
-    all += part
-  }
-  for (let i = 0; i < 9; i++) assert.equal(all.split(`line-${i} `).length - 1, 1, `line-${i}`)
+  const parts = []
+  for (let i = 0; i < 6 && marker(m, 'tell', 'mine'); i++) parts.push(await step(m, 'mine', repo))
+  assert.deepEqual(parts.join('\n').match(/(line|end)-\d/g), [0, 1, 2, 3].flatMap((i) => [`line-${i}`, `end-${i}`]))
+  for (const part of parts) assert.ok(part.length <= 1500 || part.match(/line-\d/g).length === 1, `${part.length}`)
 })
 
-test('a session with no run hears its size once per 200,000 tokens, and after a compaction the rules and announcements again', async () => {
+test('a session with no run hears its size once per 200,000 tokens, and after a compaction the rules and its goal again', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'mine', repo)
@@ -266,7 +265,7 @@ test('a session with no run hears its size once per 200,000 tokens, and after a 
   assert.match(await prompt(m, 'mine', repo), /about 205,000/)
 
   openGoal('held', { id: 'mine' }, { live: () => true })
-  announce('held', { id: 'x', name: 'name-x' }, 'ship on friday')
+  say('held', { id: 'x', name: 'name-x' }, 'ship on friday')
   await prompt(m, 'mine', repo)
   const again = await hook(WORDS_HOOK, m, 'mine', repo, { source: 'compact' })
   assert.match(again, RULES)
@@ -476,44 +475,82 @@ function shared(...ids) {
 }
 
 /** Every telling a member gets until nothing is left, one text each. */
-async function tellings(m, id, cwd) {
-  const all = [await prompt(m, id, cwd)]
+async function tellings(m, id, cwd, text) {
+  const all = [await prompt(m, id, cwd, text)]
   for (let i = 0; i < 20 && marker(m, 'tell', id); i++) all.push(await step(m, id, cwd))
   return all
 }
 
-test('an announcement arrives whole with its age and writer, and only a line longer than a telling is cut, as is long chatter', async () => {
+test('after a compaction or a clear a member is given the newest ten lines, the rest counted and never told after', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'a', repo)
   open(m, 'b', repo)
   const who = shared('a', 'b')
-  announce('one-goal', who('a'), `${'fact '.repeat(64)}see commit abc123`, { now: Date.now() - 5 * MIN })
-  announce('one-goal', who('a'), `huge ${'h'.repeat(2000)} the-end`)
-  say('one-goal', who('a'), `talk ${'t'.repeat(300)} the-tail`)
-  const all = await tellings(m, 'b', repo)
-  for (const part of all) assert.ok(part.length <= 1500, `${part.length}`)
-  const text = all.join('\n')
-  assert.match(text, /\[one goal\] 5 min ago, name-a announced: "fact [^\n]*see commit abc123"/)
-  assert.match(text, /announced: "huge h+…[^\n]*lcw goal show one-goal/)
-  assert.match(text, /min ago, name-a: "talk t+…[^\n]*lcw goal show one-goal/)
-  assert.doesNotMatch(text, /the-end|the-tail/)
+  for (let i = 10; i < 26; i++) say('one-goal', who('a'), `fact-${i} ${'x'.repeat(300)} end-${i}`, { now: Date.now() - (30 - i) * MIN })
+  const newest = Array.from({ length: 10 }, (_, i) => `end-${i + 16}`)
+  const after = await hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' })
+  assert.match(after, RULES)
+  assert.deepEqual(after.match(/end-\d+/g), newest)
+  assert.match(after, /6 older lines: `lcw goal show one-goal --all`/)
+  assert.ok(after.length < 10_000, `${after.length}`)
+  assert.doesNotMatch((await tellings(m, 'b', repo)).join('\n'), /end-\d/)
+
+  await start(m, 'b', repo, 'clear')
+  const cleared = (await tellings(m, 'b', repo)).join('\n')
+  assert.deepEqual(cleared.match(/end-\d+/g), newest)
+  assert.equal(cleared.match(/Team "one goal"/g).length, 1)
+  assert.equal(await prompt(m, 'b', repo), '')
 })
 
-test('a compaction says how many older announcements it left out, and those are not counted as read', async () => {
+test('after a compaction, what does not fit a hook is left out whole and counted', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'a', repo)
   open(m, 'b', repo)
   const who = shared('a', 'b')
-  for (let i = 10; i < 26; i++) announce('one-goal', who('a'), `fact-${i} ${'x'.repeat(230)}`, { now: Date.now() - (30 - i) * MIN })
+  for (let i = 0; i < 6; i++) say('one-goal', who('a'), `fact-${i} ${'x'.repeat(2000)} end-${i}`)
   const after = await hook(WORDS_HOOK, m, 'b', repo, { source: 'compact' })
-  const shown = after.match(/fact-\d+/g)
-  const [, older] = /(\d+) older ones: lcw goal show one-goal/.exec(after)
-  assert.equal(shown.length + Number(older), 16)
-  assert.equal(shown.at(-1), 'fact-25')
-  const later = (await tellings(m, 'b', repo)).join('\n').match(/fact-\d+/g)
-  assert.deepEqual([...later, ...shown], Array.from({ length: 16 }, (_, i) => `fact-${i + 10}`))
+  assert.deepEqual(after.match(/(fact|end)-\d/g), ['fact-4', 'end-4', 'fact-5', 'end-5'])
+  assert.match(after, /4 older lines: /)
+  assert.ok(after.length < 10_000, `${after.length}`)
+})
+
+test('the person\'s second message in a row to one that does not speak says to take over, at most once an hour', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  const who = shared('a', 'b')
+  speak('one-goal', who('a'))
+  const TAKE = /The person is talking to you: if they now direct the team through you, take over with `lcw goal speak`\. A question to you alone changes nothing\./
+  const say_ = async (id, text) => (await tellings(m, id, repo, text)).join('\n')
+
+  assert.doesNotMatch(await say_('b', 'move the button'), TAKE)
+  assert.doesNotMatch(await say_('a', 'how far is the importer'), TAKE)
+  assert.doesNotMatch(await say_('b', 'and the label too'), TAKE, 'they typed to the speaker in between')
+  assert.match(await say_('b', 'now the colour'), TAKE)
+  assert.doesNotMatch(await say_('b', 'and the size'), TAKE, 'told within the hour')
+  assert.doesNotMatch(await say_('a', 'rename the export button'), TAKE)
+
+  const file = newsFile(m.home, 'b')
+  write(file, { ...JSON.parse(fs.readFileSync(file, 'utf8')), speakNudged: Date.now() - 61 * MIN })
+  await say_('b', 'sort the list by date')
+  assert.match(await say_('b', 'and bold the total'), TAKE)
+})
+
+test('with nobody speaking the first message says to take over, but not one that is not the person\'s', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const dead = open(m, 'a', repo)
+  open(m, 'b', repo)
+  open(m, 'c', repo)
+  const who = shared('a', 'b', 'c')
+  speak('one-goal', who('a'))
+  dead.kill()
+  await new Promise((done) => dead.on('exit', done))
+  assert.doesNotMatch((await tellings(m, 'b', repo, 'Another Claude session sent a message: the build is done')).join('\n'), /take over with/)
+  assert.match((await tellings(m, 'b', repo, 'move the button')).join('\n'), /take over with `lcw goal speak`/)
 })
 
 test('a member that has ended is neither named as on the goal nor as speaking, and any member may take over', async () => {
@@ -527,7 +564,8 @@ test('a member that has ended is neither named as on the goal nor as speaking, a
   await new Promise((done) => dead.on('exit', done))
   const said = await prompt(m, 'b', repo)
   assert.match(said, /Team "one goal": name-b \(you\); nobody speaks to the person now, and any member may \(`lcw goal speak`\)\./)
-  assert.doesNotMatch(said, /name-a/)
+  // what it wrote stays in the chatter
+  assert.doesNotMatch(said, /name-a(?!: ")/)
 })
 
 test('planned files and waits are in the lines others see, and a planned file is told at an edit, once', async () => {
@@ -622,7 +660,8 @@ test('past four others, those with changed or planned files and then the lately 
   changed(m, 'edits', repo, 'a.txt')
   writeOwn('plans', { files: ['b.txt'] })
   const said = await prompt(m, 'mine', repo)
-  assert.ok(said.length <= 1500, `${said.length}`)
+  const [news] = said.split('\nWorking beside')
+  assert.ok(news.length <= 1500 && said.length <= 2500, `${news.length} ${said.length}`)
   assert.deepEqual([...said.matchAll(/^- name-(\w+):/gm)].map((x) => x[1]).sort(), ['edits', 'fresh', 'plans', 'recent'])
   assert.match(said, /2 more: name-older and name-oldest \(`lcw sessions`/)
 })
@@ -649,7 +688,11 @@ test('rules that do not fit beside what brings them come at the next step', asyn
   const far = makeRepo()
   open(m, 'b', far)
   const who = shared('a', 'b')
-  announce('one-goal', who('a'), `long ${'x'.repeat(1200)}`)
+  await tellings(m, 'b', far)
+  const file = newsFile(m.home, 'b')
+  write(file, { ...JSON.parse(fs.readFileSync(file, 'utf8')), rules: false })
+  say('one-goal', who('a'), `long ${'x'.repeat(1200)}`)
+  await tell(['b'])
   const [first, ...rest] = await tellings(m, 'b', far)
   assert.doesNotMatch(first, RULES)
   assert.match(rest.join(''), RULES)
@@ -719,12 +762,15 @@ test('a team of six with long lines is stated once, in whole rows, within the ro
   const who = shared(...others, 'mine')
   for (const id of others) joinGoal(openGoal('one goal', who('ada'), { live: () => true }).slug, who(id), { live: () => true })
   speak('one-goal', who('ada'))
+  // it joined by the command, which gave it the goal
+  await markRead('mine', openGoal('one goal', who('mine'), { live: () => true }), [])
   const on = `${'rewrite the parser '.repeat(5)}end`
   for (const id of others) changed(m, id, repo, `${id}-${'c'.repeat(40)}.txt`)
   for (const id of others) writeOwn(id, { on, files: ['a-rather-long-folder-name/and-a-long-file-name.mjs', 'b'.repeat(60)], waits: 'word '.repeat(40), at: Date.now() - 4 * MIN })
 
   const said = await prompt(m, 'mine', repo, 'go on')
-  assert.ok(said.length <= 1500, `${said.length}`)
+  const [news] = said.split('\nWorking beside')
+  assert.ok(news.length <= 1500, `${news.length}`)
   assert.match(said, /^Team "one goal": [^\n]*name-ada[^\n]*; name-ada speaks to the person\.\nOther sessions/)
   assert.doesNotMatch(said, /lcw goal join/)
   assert.equal(said.match(/Team "/g).length, 1)

@@ -23,11 +23,11 @@ const LINES = [
   done('omar', 'Shop: Omar', 'moved the receipts to the new printer, #31'),
   line('mika', 'Blog: Mika', 'idle', 180, { files: { list: ['a.js', 'b.js'], more: 0 }, ...on('fixing the poster that does not load') }),
 ]
-const team = (title, ids, speaker = null, announcements = [], lines = LINES) => ({
-  title, speaker, announcements, members: ids.map((id) => ({ id, name: lines.find((l) => l.id === id).name })),
+const team = (title, ids, speaker = null, chatter = [], lines = LINES) => ({
+  title, speaker, chatter, members: ids.map((id) => ({ id, name: lines.find((l) => l.id === id).name })),
 })
 const TEAM = team('Fitting the shop to the new tills', ['pia', 'ada', 'wen', 'omar', 'luke', 'marta'], 'Shop: Ada',
-  [{ at: at(11, 22), text: '#29 is merged, the shop is at 2.4.0' }, { at: at(11, 9), text: '#28 is merged: the new basket' }])
+  [{ at: at(11, 22), by: 'Shop: Ada', text: '#29 is merged, the shop is at 2.4.0' }, { at: at(11, 9), by: 'Shop: Wen', text: '#28 is merged: the new basket' }])
 const draw = ({ lines = LINES, goals = [TEAM], me = 'pia', cols = COLS, max } = {}) => text(sessionsRows({ lines, goals, me }, cols, NOW, max))
 
 const WHOLE = [
@@ -51,8 +51,8 @@ const WHOLE = [
   '  Omar, Luke and Marta are done: see "You can close these"',
   '',
   '  Latest from the team',
-  '    11:22  #29 is merged, the shop is at 2.4.0',
-  '    11:09  #28 is merged: the new basket',
+  '    11:22  Ada: #29 is merged, the shop is at 2.4.0',
+  '    11:09  Wen: #28 is merged: the new basket',
   '',
   spread('On their own', '1 session'),
   '',
@@ -209,11 +209,11 @@ test('at every height nothing overflows and the question, the team and those to 
   }
 })
 
-test('a shorter pane gives up announcements, then gaps, then the last rows of idle and then of working entries', () => {
+test('a shorter pane gives up the chatter, then gaps, then the last rows of idle and then of working entries', () => {
   const gone = (max) => { const rows = draw({ max }); return WHOLE.filter((r) => r && !rows.includes(r)) }
-  const latest = ['  Latest from the team', '    11:22  #29 is merged, the shop is at 2.4.0', '    11:09  #28 is merged: the new basket']
+  const latest = ['  Latest from the team', '    11:22  Ada: #29 is merged, the shop is at 2.4.0', '    11:09  Wen: #28 is merged: the new basket']
   const keep = '    keep it: 2 changed files are not on main', poster = '    fixing the poster that does not load'
-  assert.deepEqual(gone(33), ['    11:09  #28 is merged: the new basket'])
+  assert.deepEqual(gone(33), ['    11:09  Wen: #28 is merged: the new basket'])
   assert.deepEqual(gone(32), latest)
   assert.equal(draw({ max: 32 }).at(-1), 'More in a taller window')
   // the blank rows between the groups outlast those within them
@@ -272,11 +272,20 @@ test('the second row under one to close starts under the first', () => {
   }
 })
 
-test('a short pane gives up second rows right after the announcements, and marks what it cut', () => {
+test('a long chatter line takes two rows and no more, under its own start', () => {
+  const said = `${'the importer is on the test server and '.repeat(5)}the-end`
+  const rows = draw({ goals: [{ ...TEAM, chatter: [{ at: at(11, 22), by: 'Shop: Ada', text: said }] }] })
+  const from = rows.findIndex((r) => r.startsWith('    11:22  Ada: the importer'))
+  assert.match(rows[from + 1], /^ {11}\S.*…$/)
+  assert.equal(rows[from + 2], '')
+})
+
+test('a short pane gives up second rows right after the chatter, and marks what it cut', () => {
   const lines = LINES.map((l) => (l.own ? { ...l, ...on(long) } : l))
   for (const cols of [62, 40]) {
     const whole = draw({ lines, goals: [TEAM], cols })
-    const rows = draw({ lines, goals: [TEAM], cols, max: whole.length - 5 })
+    const bare = draw({ lines, goals: [{ ...TEAM, chatter: [] }], cols })
+    const rows = draw({ lines, goals: [TEAM], cols, max: bare.length - 1 })
     assert.equal(rows.filter(Boolean).length > 0 && whole.includes('') && rows.filter((r) => !r).length, whole.filter((r) => !r).length - 1, rows.join('\n'))
     assert.match(rows.join('\n'), /finish the importer.*…/)
     assert.match(rows.join('\n'), /#63 is not merged yet/)

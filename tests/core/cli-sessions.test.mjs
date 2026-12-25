@@ -91,8 +91,8 @@ test('the list for the person has the box\'s text, and quick reads no files, age
   open(m, 'perm', repo, { edits: ['x.txt'], box: { name: 'Bash', input: { command: 'make release' } } })
   const mine = as(m, 'mine', repo)
   await ok(mine, 'goal', 'open', 'Big Move')
-  for (const word of ['first', 'second', 'third']) await ok(mine, 'goal', 'announce', word)
   await ok(mine, 'goal', 'speak')
+  for (const word of ['first', 'second', 'third']) await ok(mine, 'goal', 'say', word)
 
   const full = JSON.parse(await ok(mine, 'sessions', '--pane'))
   const perm = full.lines.find((l) => l.id === 'perm')
@@ -102,8 +102,8 @@ test('the list for the person has the box\'s text, and quick reads no files, age
   assert.deepEqual([perm.agents, perm.shells, typeof perm.since], [0, 0, 'number'])
   const [goal] = full.goals
   assert.deepEqual([goal.title, goal.members, goal.speaker], ['Big Move', [{ id: 'mine', name: 'name-mine' }], 'name-mine'])
-  assert.deepEqual(goal.announcements.map((a) => a.text), ['third', 'second'])
-  assert.equal(typeof goal.announcements[0].at, 'number')
+  assert.deepEqual(goal.chatter.map((l) => [l.by, l.text]), [['name-mine', 'third'], ['name-mine', 'second']])
+  assert.equal(typeof goal.chatter[0].at, 'number')
 
   const quick = JSON.parse(await ok(mine, 'sessions', '--pane', '--quick'))
   for (const l of quick.lines) assert.deepEqual([l.files, l.agents, l.shells], [null, null, null])
@@ -254,7 +254,7 @@ test('about to land with nothing unlanded is written down as such, not refused',
   assert.match(out, /not shown .*about to land.*nothing/i)
 })
 
-test('members share a goal: a late one gets what holds, is not shown it again, and any member strikes and speaks', async () => {
+test('members share a goal: a late one gets what was said, is not told it again, and any member strikes and speaks', async () => {
   const m = machine()
   const repo = makeRepo()
   const far = makeRepo()
@@ -264,8 +264,8 @@ test('members share a goal: a late one gets what holds, is not shown it again, a
   const b = as(m, 'b', far)
 
   assert.match(await ok(a, 'goal', 'open', 'One', 'Goal'), /lcw goal join one-goal/)
-  await ok(a, 'goal', 'announce', 'the api is frozen')
-  await ok(a, 'goal', 'announce', 'struck soon')
+  await ok(a, 'goal', 'say', 'the api is frozen')
+  await ok(a, 'goal', 'say', 'struck soon')
   await ok(a, 'goal', 'speak')
   assert.match(await ok(a, 'sessions'), /Open goals[^\n]*\n- one-goal: "One Goal"; name-a; name-a speaks to the person/)
   await ok(a, 'goal', 'strike', '2')
@@ -282,18 +282,20 @@ test('members share a goal: a late one gets what holds, is not shown it again, a
   assert.match(hook.out, /a quiet word/)
   assert.doesNotMatch(hook.out, /the api is frozen/)
 
-  await ok(b, 'goal', 'speak')
+  fs.rmSync(tellFile(m.home, 'a'), { force: true })
+  assert.equal((await ok(b, 'goal', 'speak')).trim(), 'you now speak to the person for one-goal')
+  assert.ok(fs.existsSync(tellFile(m.home, 'a')), 'the one that spoke before is to hear of it')
   await ok(b, 'goal', 'strike', '1')
   assert.equal((await b('goal', 'strike', '9')).code, 1)
   const board = await ok(a, 'goal', 'show')
   assert.match(board, /name-b speaks to the person/)
-  assert.match(board, /Announcements: none\nChatter:\n {2}3\. .*name-a: "a quiet word"/)
+  assert.match(board, /Chatter:\n {2}3\. .*name-a: "now speaks to the person"\n {2}4\. .*name-a: "a quiet word"\n {2}5\. .*name-b: "now speaks to the person"/)
 
   await ok(b, 'goal', 'leave')
   assert.match(await ok(a, 'goal', 'show'), /: name-a; nobody speaks to the person/)
 })
 
-test('a session in several goals says which, and only so many announcements stand', async () => {
+test('a session in several goals says which, and what is not a command or a goal is refused', async () => {
   const m = machine()
   const repo = makeRepo()
   const child = open(m, 'a', repo)
@@ -302,12 +304,10 @@ test('a session in several goals says which, and only so many announcements stan
   await ok(a, 'goal', 'open', 'first')
   await ok(a, 'goal', 'open', 'second')
 
-  const which = await a('goal', 'announce', 'x')
+  const which = await a('goal', 'say', 'x')
   assert.equal(which.code, 1)
   assert.match(which.out, /first, second|second, first/)
-  for (let i = 1; i <= 20; i++) await ok(a, 'goal', 'announce', `fact ${i}`, '--goal', 'first')
-  assert.match(await ok(a, 'goal', 'announce', 'fact 21', '--goal', 'first'), /pushed out[^\n]*name-a: "fact 1"/)
-  for (const bad of [['goal'], ['goal', 'open', '!!!'], ['goal', 'strike', 'two'], ['goal', 'say', '  '], ['goal', 'join', 'nothing'], ['goal', 'show', 'nothing']]) {
+  for (const bad of [['goal'], ['goal', 'open', '!!!'], ['goal', 'announce', 'x'], ['goal', 'strike', 'two'], ['goal', 'say', '  '], ['goal', 'join', 'nothing'], ['goal', 'show', 'nothing']]) {
     assert.equal((await a(...bad)).code, 1, bad.join(' '))
   }
 
@@ -341,7 +341,7 @@ test('opening a title another open goal has joins nothing and says whose it is, 
   assert.match(await ok(a, 'goal', 'open', 'Parser'), /^You are in the goal "Parser"/)
 })
 
-test('one who joins is told how many chatter lines there are and never sent them, and those there are told of it', async () => {
+test('one who joins is given the newest ten lines whole, is not told them again, and those there hear of it', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'a', repo)
@@ -350,30 +350,31 @@ test('one who joins is told how many chatter lines there are and never sent them
   const b = as(m, 'b', repo)
   const hookOf = async (id) => (await hookIn(LIMIT_HOOK, { home: m.home, cwd: repo, env: m.env, input: JSON.stringify({ session_id: id, cwd: repo, hook_event_name: 'UserPromptSubmit', prompt: 'go on' }) })).out
   await ok(a, 'goal', 'open', 'first')
-  for (const word of ['old one', 'old two']) await ok(a, 'goal', 'say', word)
+  for (let i = 1; i <= 11; i++) await ok(a, 'goal', 'say', `word ${i} ${'w'.repeat(300)} end-${i}`)
 
   const joined = await ok(b, 'goal', 'join', 'first')
-  assert.match(joined, /2 chatter lines[^\n]*lcw goal show first/)
-  assert.doesNotMatch(joined, /old (one|two)/)
-  assert.doesNotMatch(await hookOf('b'), /old (one|two)/)
+  assert.deepEqual(joined.match(/end-\d+/g), Array.from({ length: 10 }, (_, i) => `end-${i + 2}`))
+  assert.match(joined, /1 older line: `lcw goal show first --all`/)
+  assert.doesNotMatch(await hookOf('b'), /end-\d/)
   assert.ok(fs.existsSync(tellFile(m.home, 'a')))
   assert.match(await hookOf('a'), /name-b joined the goal/)
-
-  // a member that asks to join again has not been shown what is new to it
-  await ok(a, 'goal', 'say', 'newer word')
-  await ok(b, 'goal', 'join', 'first')
-  assert.match(await hookOf('b'), /newer word/)
 })
 
-test('an announcement that leaves more than 15 holding says to strike those that are done', async () => {
+test('show prints the newest twenty lines and says how many are older, --all prints every one, and a long line is saved and answered', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'a', repo)
   const a = as(m, 'a', repo)
   await ok(a, 'goal', 'open', 'first')
-  for (let i = 1; i < 15; i++) await ok(a, 'goal', 'announce', `fact ${i}`)
-  assert.doesNotMatch(await ok(a, 'goal', 'announce', 'fact 15'), /lcw goal strike/)
-  assert.match(await ok(a, 'goal', 'announce', 'fact 16'), /16 announcements hold[^\n]*lcw goal strike <n>/)
+  for (let i = 1; i <= 21; i++) await ok(a, 'goal', 'say', `fact-${i}.`)
+  assert.equal((await ok(a, 'goal', 'say', 'x'.repeat(400))).trim(), 'said as line 22 of first')
+  assert.match(await ok(a, 'goal', 'say', `${'x'.repeat(400)} the-end`), /line 23 of first\n.*shorter/)
+
+  const some = await ok(a, 'goal', 'show')
+  assert.match(some, /3 older lines: lcw goal show first --all/)
+  assert.doesNotMatch(some, /fact-3\./)
+  assert.match(some, /fact-4\.[\s\S]*the-end/)
+  assert.match(await ok(a, 'goal', 'show', '--all'), /fact-1\./)
 })
 
 test('when a session said what it is on stays through a change of its files, and a long one is saved and answered', async () => {
