@@ -2,7 +2,7 @@
 
 ## Your screen
 
-<p align="center"><img src="pictures/screen.svg" width="830" alt="A terminal while LCW works on a Build. Above the prompt, a card shows the run’s name and time, how it is going, its share of your week, its six stages, its tasks, and each agent with its model, tokens and time. Under the prompt, two rows beside a small creature show the session’s model and how full its context is, its team, the repository and branch, and your week’s usage against the 75% mark LCW stops at."></p>
+<p align="center"><img src="pictures/screen.svg" width="830" alt="A terminal while LCW works on a Build. Above the prompt, a card shows the run’s name and time, how it is going, its share of your week, its six stages, its tasks, and each agent with its model, tokens and time: click one to talk to it. Under the prompt, two rows beside a small creature show the session’s model and how full its context is, its team, the repository and branch, then lines added and removed if they fit, your week’s usage against the 75% mark LCW stops at, when the week resets, and if you are under or over an even pace."></p>
 
 The card also lists the questions waiting for you: answer by number, such as "1 yes, 2 UTC". In a Sweep it has a line for each open wave; click one to fold its agents away. An amber or red mark beside an agent means it has gone quiet.
 
