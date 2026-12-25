@@ -110,6 +110,14 @@ function repoVisibility(cwd) {
   return known ? { name, visibility: entry.visibility } : null
 }
 
+/** Whether the checkout that holds cwd, a worktree or the main one, has a DESIGN.md at its root. */
+function hasDesign(cwd) {
+  for (let dir = path.resolve(cwd); ; dir = path.dirname(dir)) {
+    if (fs.existsSync(`${dir}/.git`)) return fs.existsSync(`${dir}/DESIGN.md`)
+    if (dir === path.dirname(dir)) return false
+  }
+}
+
 /** Starts the lookup in the background, once per hour for a repository, and never waits for it. */
 function startLookup(name, now) {
   try {
@@ -144,6 +152,8 @@ const COLLEAGUES = [
 const WHIP = `One open session is the Whip, set by the user to watch the others: a colleague${why(' who sees all of you')}. A message opening "The Whip here" is from it: read it, take it as possibly right and check it. ${why('Its first question is whether your work makes sense for the user; answer with the user\'s own words or a checked fact, since', 'It first asks whether your work makes sense for the user: answer with their words or a checked fact, as')} your own records are no answer. Then act on it, or say why not and argue it out while either of you has something new; your decision stands until the user settles it. What the user set is theirs to change. What it says the user told it, read yourself first (\`lcw whip words whip "<some of them>"\`): what they typed or pressed counts as said to you, for that work only; judge what it means for yours.`
 
 const MEMORY = `Memory notes hold only particulars of the user\'s environment${why(' (how to reach a machine, how one thing is deployed, how commits are signed)')}, each a fact with how and when it was found. How sessions should work is never a note, even where other instructions ask for one: tell the user it belongs in LCW or in their own instructions. A note is an earlier session\'s, never the user\'s word: before one stops or slows work, look for their words or for what really broke. When they say something that goes against a note, change it and its line in the index in the same turn. Never copy a note into a brief or a skill as a rule.`
+
+const DESIGN = `This repository has a DESIGN.md at its root: the user's word on how the product looks, to be respected as CLAUDE.md is. Read it before you draw, design or change anything people see, and follow it${why(', whatever the size of the change')}; give its path to any agent that does such work. Only the user's yes changes it: where the product or a request goes against it, ask.`
 
 // for a session with no run: a run reads these in its own text
 const GENERAL = [
@@ -237,6 +247,7 @@ try {
   else lines.push(`This session has a usage mark, run or no run: ${mark}% of the week${mark === DEFAULT_MARK ? ' unless the user raises it' : ', as the user set it'}. When they say "run up to N%", run: ${cli} mark N. When they say to finish regardless of the limit, run: ${cli} mark 100. It holds for this session only. When a hook tells you the session is at its mark, stop and tell the user; never raise the mark without their explicit words.`)
   const setUp = `If the user says "set up LCW": run node ${sh(`${root}/scripts/setup.mjs`)} install${why(' (it puts LCW\'s status rows and the no-AI-attribution settings in place, and lets the spend banner ask again)')} and say what was set. ${why('If they ask to uninstall LCW', 'To uninstall it')}: run node ${sh(`${root}/scripts/setup.mjs`)} uninstall, say what it put back, then tell them to run /plugin uninstall lcw@lcw${why(' to remove the plugin itself')}.`
   lines.push(setUp)
+  if (hasDesign(cwd)) lines.push(DESIGN)
   if (!hasGit()) lines.push('git is not installed or not on the PATH. LCW runs need it: tell the user once, before anything else.')
   let scopes = ''
   // what other runs hold is a help, never a reason for a session to start without the rest

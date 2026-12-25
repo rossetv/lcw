@@ -25,6 +25,10 @@ A session with no run is told when its conversation passes 200,000 tokens, and a
 
 A session that writes a memory note is reminded to keep facts about your setup there, not rules on how sessions should work: tell those to LCW, or write them in your own instructions.
 
+## Your product's look
+
+A `DESIGN.md` at the root of a repository is optional. Where there is one, Claude follows it in anything people see, as it follows `CLAUDE.md`, and changes it only with your yes. Keep it short.
+
 ## If something is off
 
 - **Clicks do nothing.** They need Claude Code's fullscreen renderer. LCW turns it on once, from your next start, unless you have chosen a renderer; `/tui default` goes back. Without clicks, reach an agent with ctrl+x, Tab, Tab, Enter.
