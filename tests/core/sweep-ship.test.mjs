@@ -2,7 +2,27 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmp, makeRepo, git, cli, begin } from './helpers.mjs'
-import { sweep, hunting, shipping, commit, overlapping, bothShipping } from './sweep-kit.mjs'
+import { sweep, hunting, shipping, commit, overlapping } from './sweep-kit.mjs'
+
+/** Records every fix of wave n as passed, one added where it has none: what a wave in Review needs before it ships. */
+async function passed(t, n) {
+  const ids = () => t.state().sweep.waves[n - 1].requirements.map((r) => r.id)
+  const ok = async (...a) => { const r = await t.cli(...a, '--wave', String(n)); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`) }
+  if (!ids().length) await ok('req', 'add', `F${n}`, 'fix')
+  for (const id of ids()) await ok('req', id, 'pass')
+}
+
+/** As overlapping(), with both waves reviewed and in Ship, and a closure committed on wave 1. */
+async function bothShipping() {
+  const t = await overlapping()
+  await t.at(2, 'stage', 'Review')
+  for (const n of [1, 2]) {
+    await passed(t, n)
+    await t.at(n, 'stage', 'Ship')
+  }
+  commit(t.wt1, 'd.txt', 'closure\n')
+  return t
+}
 
 test('status prints every open wave with its stage, round, worktree, review range and own lists', async () => {
   const t = await overlapping()
@@ -152,11 +172,12 @@ test('wave shipped fast-forwards the sweep\'s branch, counts what passed and wha
   const t = await hunting()
   await t.cli('wave', 'add', '3', '1')
   await t.start()
-  await t.cli('stage', 'Ship')
+  await t.cli('stage', 'Review')
   for (const id of ['F1', 'F2', 'F3']) await t.cli('req', 'add', id, `fix ${id}`)
   await t.cli('req', 'F1', 'pass')
   await t.cli('req', 'F2', 'pass')
   await t.cli('req', 'F3', 'drop')
+  await t.cli('stage', 'Ship')
   const tip = commit(t.wt, 'b.txt', 'fixed\n')
   const r = await t.ship('--pr', '12')
   assert.equal(r.code, 0, r.out)
@@ -184,6 +205,7 @@ test('a partly fixed fix ships but is not counted as fixed, and status says how 
   await t.start()
   await t.cli('req', 'add', 'F1', 'fix one')
   await t.cli('req', 'add', 'F2', 'fix two')
+  await t.cli('stage', 'Review')
   await t.cli('req', 'F1', 'pass')
   assert.equal((await t.cli('req', 'F2', 'partial')).code, 0)
   await t.cli('stage', 'Ship')
@@ -196,6 +218,7 @@ test('a partly fixed fix ships but is not counted as fixed, and status says how 
 
 test('wave shipped is refused when the sweep\'s branch cannot fast-forward to the wave, and nothing moves', async () => {
   const t = await shipping(1)
+  await passed(t, 1)
   commit(t.wt, 'b.txt', 'fix\n')
   await t.cli('wave', 'step', 'final checks')
   await t.cli('wave', 'step', 'merging')
@@ -213,7 +236,7 @@ test('a task whose problem was not real is dropped in a build too, and counts as
   const r = await t.cli('task', 'F1', 'dropped')
   assert.equal(r.code, 0, r.out)
   assert.equal(t.state().tasks[0].status, 'dropped')
-  await t.cli('stage', 'Build')
+  for (const stage of ['Spec', 'Plan', 'Build']) await t.cli('stage', stage)
   assert.doesNotMatch((await t.cli('status')).out, /parked/)
 })
 

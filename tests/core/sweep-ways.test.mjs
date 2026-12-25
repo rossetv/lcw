@@ -8,6 +8,13 @@ import { toPlain } from '../../lib/paint.mjs'
 
 const STACKED_FILE = /skills\/lcw\/sweep\/stacked\.md/
 
+/** Records every fix of wave n as passed, one added where it has none: what a wave in Review needs before it ships. */
+async function passed(t, n) {
+  const ids = () => t.state().sweep.waves[n - 1].requirements.map((r) => r.id)
+  if (!ids().length) await t.on(n, 'req', 'add', `F${n}`, 'fix')
+  for (const id of ids()) await t.on(n, 'req', id, 'pass')
+}
+
 /** A sweep of one choice with its waves queued; prs null: the choice was never recorded. */
 async function sweeping(prs, ...waves) {
   const t = await hunting()
@@ -27,6 +34,7 @@ async function sweeping(prs, ...waves) {
   }
   t.checks = async (n) => {
     await t.on(n, 'stage', 'Review')
+    await passed(t, n)
     await t.on(n, 'stage', 'Ship')
     await t.on(n, 'wave', 'step', 'final checks')
     return await t.on(n, 'wave', 'step', 'merging')
@@ -51,7 +59,9 @@ test('one at the end: waves are cut from the sweep\'s branch and land in any ord
   assert.match(t.card(), /1 done/)
   assert.match(await t.run('status'), /^ {2}3 \[shipped\]/m)
 
-  for (const a of [['wave', 'round'], ['stage', 'Ship']]) assert.doesNotMatch(await t.on(1, ...a), /taken in|lacks/, `not said at every step: ${a.join(' ')}`)
+  assert.doesNotMatch(await t.on(1, 'wave', 'round'), /taken in|lacks/, 'not said at every step: wave round')
+  await passed(t, 1)
+  assert.doesNotMatch(await t.on(1, 'stage', 'Ship'), /taken in|lacks/, 'not said at every step: stage Ship')
   assert.match(await t.on(1, 'wave', 'step', 'final checks'), /Wave 1 has not taken in the latest of wave 3,.*lcw wave take --wave 1/)
   assert.match(await t.on(1, 'wave', 'step', 'merging'), /Wave 1 has not taken in the latest of wave 3,/)
   const refused = await t.cli('wave', 'shipped', '--wave', '1')
@@ -75,6 +85,7 @@ test('a sweep whose choice was never recorded works as one at the end', async ()
   assert.equal(git(two.wt, 'rev-parse', 'HEAD~1'), base)
   assert.doesNotMatch(await t.run('status'), STACKED_FILE)
   await t.on(1, 'stage', 'Review')
+  await passed(t, 1)
   assert.match(await t.on(1, 'wave', 'step', 'merging'), /no final checks are on record for wave 1\. Nothing else tests this code until the pull request at the end/)
 })
 
@@ -83,7 +94,6 @@ test('one at the end: a wave that lands nothing asks for no take-in and moves no
   await t.wave('a.txt')
   await t.run('req', 'add', 'F1', 'x', '--wave', '1')
   await t.wave(null)
-  await t.run('req', 'F1', 'pass', '--wave', '1')
   await t.checks(1)
   await t.on(1, 'wave', 'shipped')
   const tip = t.head()
@@ -102,6 +112,7 @@ test('one at the end: one run of the checks covers several waves, and each landi
   for (const n of [1, 2, 3]) git(run, 'merge', '-q', '--no-edit', `lcw/tidy-wave-${n}`)
   const all = git(run, 'rev-parse', 'HEAD')
   for (const n of [1, 2, 3]) {
+    await passed(t, n)
     await t.on(n, 'stage', 'Ship')
     await t.on(n, 'wave', 'step', 'final checks', '--at', all)
     await t.on(n, 'wave', 'step', 'merging')
@@ -128,6 +139,7 @@ test('merged as it goes: a wave whose checks ran on several waves together says 
   git(t.repo, 'worktree', 'add', '-q', '--detach', run, later)
   for (const n of [1, 2]) git(run, 'merge', '-q', '--no-edit', `lcw/tidy-wave-${n}`)
   for (const n of [1, 2]) {
+    await passed(t, n)
     await t.on(n, 'stage', 'Ship')
     await t.on(n, 'wave', 'step', 'final checks', '--at', git(run, 'rev-parse', 'HEAD'))
     await t.on(n, 'wave', 'step', 'merging')
@@ -213,6 +225,7 @@ async function chained() {
   const two = await t.wave('b.txt')
   await t.on(2, 'stage', 'Review')
   const later = commit(one.wt, 'later.txt', 'one, later\n')
+  await t.on(1, 'wave', 'step', 'closures') // wave 2 holds its commits, so its review has to have passed
   t.edit((s) => { delete s.sweep.prs })
   return { t, one, two, later }
 }
@@ -242,6 +255,7 @@ test('a sweep open before the update: an empty wave on top of another still ship
   await t.wave(null)
   commit(one.wt, 'later.txt', 'one, later\n')
   await t.on(2, 'wave', 'take')
+  await t.on(1, 'wave', 'step', 'closures')
   t.edit((s) => { s.sweep.prs = 'end' })
   const tip = t.head()
   await t.on(2, 'wave', 'step', 'merging')
