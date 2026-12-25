@@ -324,7 +324,7 @@ test('members share a goal: a late one gets what was said, is not told it again,
   assert.equal((await b('goal', 'strike', '9')).code, 1)
   const board = await ok(a, 'goal', 'show')
   assert.match(board, /name-b speaks to the person/)
-  assert.match(board, /^Goal [^\n]*\nAll of it: \S+one-goal\.chatter\.txt\nChatter\. Now \d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d\d:\d\d\.\n {2}3\. .*name-a: "now speaks to the person"\n {2}4\. .*name-a: "a quiet word"\n {2}5\. .*name-b: "now speaks to the person"/)
+  assert.match(board, /^Goal [^\n]*\nChatter between its members, whole, to read: \S+one-goal\.chatter\.txt\nDirect messages [^\n]*\nChatter\. Now \d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d\d:\d\d\.\n {2}3\. .*name-a: "now speaks to the person"\n {2}4\. .*name-a: "a quiet word"\n {2}5\. .*name-b: "now speaks to the person"/)
 
   assert.doesNotMatch(board, /struck soon/)
   const all = await ok(a, 'goal', 'show', '--all')
@@ -479,7 +479,7 @@ test('show prints the log of an ended goal and says it has ended, also once it w
   assert.ok(!fs.existsSync(`${m.home}/goals/old-work.json`))
   const shown = await ok(b, 'goal', 'show', 'Old Work')
   assert.match(shown, ended)
-  assert.match(fs.readFileSync(/^All of it: (.+\.\d+\.chatter\.txt)$/m.exec(shown)[1], 'utf8'), /the api is frozen/)
+  assert.match(fs.readFileSync(/^Chatter between its members, whole, to read: (.+\.\d+\.chatter\.txt)$/m.exec(shown)[1], 'utf8'), /the api is frozen/)
 })
 
 test('opening a title another open goal has joins nothing and says whose it is, with both ways on', async () => {

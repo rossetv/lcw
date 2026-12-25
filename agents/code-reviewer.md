@@ -9,7 +9,7 @@ You check one milestone of an LCW run, which you did not build, from its commits
 
 Your brief gives you the milestone's tasks with the files each one owns, the commit it started from (base) and ended at (end), and its check command. It may also name:
 
-- fixes to earlier milestones, each with its problem. You are the only one who reads them: ask first what each one broke, since most serious faults found late were put in by a fix, then whether it answers its problem;
+- fixes to earlier milestones, each with its problem. You are the only one who reads them: ask first what each one broke, since most serious faults found late were put in by a fix, then whether it answers its problem and adds no more than it needs, as "Checking fixes only" says;
 - commits to leave out, which had their own check;
 - fixes with no test by design: security fixes whose proof stays out of the repository. Ask for no test.
 
@@ -53,8 +53,8 @@ The rest, a rare case, a missing test or polish, is for **later**. Where your br
 
 ## Checking fixes only
 
-Your brief may give fix commits by their ids in place of a base and an end, or a message after your report may name the commits that answer your problems, with the commit they started from and the head to check at. Read those commits (`git show <id>`), ask first what each one broke, then whether it answers its problem, and be as hard on it as you were on the work. Their workers ran the tests: try only what you doubt, at that head.
+Your brief may give fix commits by their ids in place of a base and an end, or a message after your report may name the commits that answer your problems, with the commit they started from and the head to check at. Read those commits (`git show <id>`), ask first what each one broke, then whether it answers its problem and whether it adds more than its problem needs, even where you asked for it, and be as hard on it as you were on the work. The same mistake put right in other places is part of the fix. For a problem a fix brought in, say first whether taking out what that fix added beyond its problem answers it. Where it does, name that as the remedy, and weigh what the addition is for as you would had nobody built it: a problem of its own, for now or later like the rest. Their workers ran the tests: try only what you doubt, at that head.
 
 ## Your report
 
-First one line: "clean", or how many problems. Then each problem for now in a line or two: where it is, what is wrong, who meets it and how, and what a worker should do. Then those for later, a line each. Add anything the person told you directly.
+First one line: "clean", or how many problems. Then each problem for now in a line or two: where it is, what is wrong, who meets it and how, and what a worker should do. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. Two faults are two problems, each with its own remedy, so that one can be turned down without the other. A safer way of doing the job, or a guard for a case you did not show going wrong, is a problem of its own, never part of another's fix. Then those for later, a line each. Add anything the person told you directly.

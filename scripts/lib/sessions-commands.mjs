@@ -5,6 +5,7 @@ import { ageText, stamp } from '../../lib/format.mjs'
 import { idName } from '../../lib/key.mjs'
 import { isWhip, whipFile } from '../../lib/whip.mjs'
 import { chatterFile, endedGoal, goals, goalsOf, joinGoal, leaveGoal, openGoal, say, speak, strike } from './goals.mjs'
+import { messagesFile } from './message-log.mjs'
 import { openLines, ownOf, writeOwn } from './lines.mjs'
 import { CANNOT_TELL, cannotTell, lasted, SETTLED } from '../../lib/sessions.mjs'
 import { latest, markRead, newest, ON_MOST, standing, tell } from './news.mjs'
@@ -312,7 +313,8 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
     const file = written(found.chatterFile ?? chatterFile(found.slug))
     return [
       `Goal "${clean(found.title)}" (${found.slug}): ${over ? 'it has ended, no member is still open' : `${facts.members.join(', ')}; ${speakerText(facts.speaker)}`}.`,
-      ...(file ? [`All of it: ${file}`] : []),
+      ...(file ? [`Chatter between its members, whole, to read: ${file}`] : []),
+      `Direct messages between its members, whole, for audit: ${fs.existsSync(messagesFile(found.slug)) ? messagesFile(found.slug) : 'none yet'}`,
       rows.length ? `Chatter. Now ${stamp(now)}.` : 'Chatter: none',
       ...(older ? [`  ${many(older, 'older line')}: lcw goal show ${found.slug} --all`] : []),
       ...rows,
