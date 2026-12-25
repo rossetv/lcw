@@ -1,6 +1,8 @@
 # Making a screen good
 
-For a mock, a prototype, or a new look for a screen of the product.
+For a mock, a prototype, or a new look for a screen of the product. It wears the product's own colours, type and parts, taken from its latest code, wherever it is shown. A first look keeps to the limits in `showing.md`: the usual case, at one size.
+
+A mock moves only as the product moves, at the product's own pace, with its waits cut short, and a reader who asked for less motion (`prefers-reduced-motion`) gets it still. Give no box a fixed size that its text can outgrow.
 
 - **Real content.** The project's real names, the words the product would really use, numbers that could be true. Never "Lorem ipsum" or "Item 1".
 - **The states that matter.** In a first look, the usual one. In a pull request, a document, or a direction the human already likes, also those they have to judge: empty, full, gone wrong, and the awkward one, such as the very long name or the narrow window.

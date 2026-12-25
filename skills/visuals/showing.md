@@ -1,6 +1,6 @@
 # Showing the human a design
 
-For the brainstorm and for any design they have to approve: when to draw, how small the first one is, where it goes, and what an approval means. How to draw is in SKILL.md.
+For the brainstorm and for any design they have to approve: when to draw, how small the first one is, where it goes, and what an approval means. How to draw a diagram is in SKILL.md, and a screen in `screen.md`.
 
 ## When to show
 
