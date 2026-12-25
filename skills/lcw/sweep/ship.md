@@ -10,6 +10,8 @@ What a wave adds to `stages/ship.md`. "Your way's file" below is the one the cha
 
 A wave comes here with its final checks run in Review (`sweep/review.md`). Run them again here only where it waited in Ship and then took in landed work that changed code, before anything of it is pushed: `lcw wave step "final checks" --wave <n>`, the run, then `lcw wave step merging --wave <n>`. When that run fails, `lcw stage Review --wave <n>`, then as "When they fail" there.
 
+Any other work after Ship began that changes a fix goes back first too: `lcw stage Review --wave <n>`, `lcw req <F id> todo`, the work built and read there, a new verdict, the final checks, Ship, and only then the push.
+
 ## A suite this machine cannot run
 
 This holds for every way. In Review, name it in the wave's ledger: `lcw ledger --wave <n> "left for GitHub in Ship: <suite>, because <why>"`. The wave is pushed at its merging step and its pull request opened as a draft. Then it waits in Ship for GitHub's answer on that suite (`lcw set waits=...`), with neither `lcw wave shipped` nor `lcw merge` before it.

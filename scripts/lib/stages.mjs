@@ -20,8 +20,11 @@ export const isClosures = (item) => /^C\d+$/.test(item.id)
 /** Whether a Build or a wave, or anything in it, went past a refusal and has not been put right. */
 export const anyForced = (of) => Boolean(of.forced?.length || of.forcedDrops?.length || (of.requirements ?? []).some((r) => r.forced?.length))
 
+/** Whether a Build or a wave may not go out even in Ship: something past a refusal, or a requirement unsettled. */
+export const notRight = (of) => anyForced(of) || unsettled(of).length > 0
+
 export function passedReview(wave) {
-  if (wave.status === 'shipped') return !anyForced(wave)
+  if (wave.status === 'shipped') return !notRight(wave)
   const reviewed = wave.stage === 'Ship' || (wave.stage === 'Review' && (wave.step === 'closures' || wave.step === 'final checks'))
   // a wave with nothing on record, or only parked fixes, had nothing judged
   const judged = (wave.requirements ?? []).some((r) => r.status === 'pass' || r.status === 'partial')
@@ -31,7 +34,7 @@ export function passedReview(wave) {
 /** Whether the run's publishing is checked at all. */
 export function held(state) {
   if (state.status === 'finished' || state.status === 'stopped' || !begun(state)) return false
-  return state.shape === 'sweep' || state.stage !== 'Ship' || anyForced(state)
+  return state.shape === 'sweep' || state.stage !== 'Ship' || notRight(state)
 }
 
 /** The commits up to `commit` that were made on the wave's own branch since its base, by the branch's log. */
@@ -91,17 +94,22 @@ function redo(of, flag) {
 export function nextStep(state, wave) {
   if (state.shape === 'sweep' && !wave) {
     const waves = state.sweep?.waves ?? []
-    const first = waves.find((w) => w.status === 'running' && w.stage) ?? waves.find((w) => w.status === 'shipped' && anyForced(w))
+    const first = waves.find((w) => w.status === 'running' && w.stage) ?? waves.find((w) => w.status === 'shipped' && notRight(w))
     return first ? nextStep(state, first) : OUTSIDE
   }
   const of = wave ?? state
   const flag = wave ? ` --wave ${wave.n}` : ''
   if (of.stage === 'Ship' || wave?.status === 'shipped') {
-    if (anyForced(of)) return redo(of, flag) || OUTSIDE
-    if (wave?.status === 'shipped') return OUTSIDE
+    const steps = anyForced(of) ? redo(of, flag) : ''
+    if (steps) return steps
+    const open = unsettled(of)
+    if (open.length || !wave) {
+      const record = `record what has not passed${open.length ? ` (${open.join(', ')})` : ''}, \`lcw req <id> pass --by <its reviewer's agent id>${flag}\``
+      return wave?.status === 'shipped' ? record : `${record}, or go back with \`lcw stage Review${flag}\``
+    }
+    if (anyForced(of) || wave?.status === 'shipped') return OUTSIDE
     if (wave?.step === 'merging') return `push its branch and open its pull request, then \`lcw wave shipped${flag}\``
-    if (wave) return `run \`lcw wave step merging${flag}\``
-    return `record what has not passed, \`lcw req <id> pass --by <its reviewer's agent id>\`, or go back with \`lcw stage Review\``
+    return `run \`lcw wave step merging${flag}\``
   }
   if (of.stage === 'Review') {
     const verdicts = `record each verdict with \`lcw req <id> pass --by <its reviewer's agent id>${flag}\``

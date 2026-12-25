@@ -98,7 +98,7 @@ test('a wave has passed its review in Ship, or in Review once it is at closures 
     { stage: 'Ship', requirements: [{ id: 'F1', status: 'todo' }] }, { stage: 'Ship', requirements: [{ id: 'F1', status: 'failing' }] },
     { stage: 'Ship', forced: ['Ship'] }, { stage: 'Ship', requirements: [{ ...passed, forced: ['verdict'] }] },
   ]) assert.equal(passedReview(wave(no)), false, JSON.stringify(no))
-  assert.equal(passedReview(wave({ status: 'shipped', stage: 'Ship', requirements: [{ id: 'F1', status: 'todo' }] })), true)
+  for (const status of ['todo', 'failing']) assert.equal(passedReview(wave({ status: 'shipped', stage: 'Ship', requirements: [{ id: 'F1', status }] })), false, status)
   assert.equal(passedReview(wave({ status: 'shipped', forced: ['merging'] })), false)
 })
 
@@ -110,8 +110,10 @@ test('a wave not shipped has passed only with a fix or a closures item judged', 
   for (const item of [{ id: 'C1', status: 'pass' }, { id: 'F1', status: 'partial' }]) assert.equal(passedReview(wave({ stage: 'Ship', requirements: [item, { id: 'F2', status: 'parked' }] })), true, item.id)
 })
 
-test('a Build is held until Ship, and in Ship while anything in it went past a refusal', () => {
+test('a Build is held until Ship, and in Ship while a requirement is unsettled or anything went past a refusal', () => {
   const build = (more) => ({ shape: 'build', status: 'running', stage: 'Ship', requirements: [passed], ...more })
+  for (const status of ['todo', 'failing']) assert.equal(held(build({ requirements: [passed, { id: 'R2', status }] })), true, status)
+  assert.equal(held(build({ tasks: [{ id: 'L1', status: 'todo' }] })), false)
   assert.equal(held(build({ stage: 'Build' })), true)
   assert.equal(held(build({ stage: 'Review' })), true)
   assert.equal(held(build()), false)
@@ -153,6 +155,12 @@ test('in a sweep the next step is for a running wave, and a shipped one only whe
   assert.match(nextStep(sweep(shipped({ requirements: [{ ...passed, forced: ['verdict'] }] }))), /`lcw req R1 pass\|failing .* --wave 1`/)
   assert.doesNotMatch(nextStep(sweep(shipped())), /--wave/)
   assert.doesNotMatch(nextStep(sweep(), shipped()), /merging/)
+  // a shipped wave enters no stage again, so only its verdict is asked for, past a refusal or not
+  for (const more of [{}, { forced: ['merging'] }]) {
+    const failing = nextStep(sweep(shipped({ ...more, requirements: [{ id: 'F1', status: 'failing' }] })))
+    assert.match(failing, /F1 failing.*`lcw req <id> pass .* --wave 1`/)
+    assert.doesNotMatch(failing, /lcw stage/)
+  }
 })
 
 test('a wave at its merging step is told to open its pull request, and one in Review to record verdicts before its final checks', () => {

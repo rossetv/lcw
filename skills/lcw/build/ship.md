@@ -21,7 +21,7 @@ Tell the person the link, the lines of Check in a sentence or two, anything you 
 ## Before the run finishes
 
 - **GitHub's checks**: read them once they end. Wait with one background command that polls `gh pr checks <n> --json name,bucket,link` once a minute, since every session shares the account's calls; `--watch` fails on any red job.
-- **One the run made red** takes it back to Review: `lcw req <id> todo` for the requirement the fix answers, then `lcw stage Review`. The fix is built and read there and its requirement passes, then `lcw stage Ship`, and only then the next push.
+- **One the run made red**, like any work after Ship began that changes a requirement, goes back first: `lcw stage Review`, `lcw req <id> todo`, the work built and read there, a new verdict, `lcw stage Ship`, and only then the next push.
 - **A suite left for GitHub** in Review is waited for. Where no job will answer it, ask the person.
 - **What only the live system can prove** is proved here by a reviewer, once it is live. If it fails, take it back, `lcw req <id> failing --by <that reviewer's agent id>`, and `lcw stage Review`.
 

@@ -58,12 +58,20 @@ test('a Build is held in every stage before Ship, in Ship when something was for
 })
 
 test('a Build in Ship, one stopped or finished, one not yet begun, and a session with no run are not held', async () => {
-  for (const state of [build('Ship'), build('Build', { status: 'stopped' }), build('Build', { status: 'finished' }),
-    { shape: 'build', stage: 'Brainstorm' }, { shape: 'build', stage: 'Ship', requirements: [{ id: 'R1', status: 'pass' }] }]) {
+  const settled = [{ id: 'R1', status: 'pass' }, { id: 'R2', status: 'partial' }, { id: 'R3', status: 'parked' }]
+  for (const state of [build('Ship', { requirements: settled }), build('Build', { status: 'stopped' }), build('Build', { status: 'finished' }),
+    { shape: 'build', stage: 'Brainstorm' }]) {
     const t = run(state)
     for (const command of EVERY) await t.passes(command)
   }
   await run(build('Build')).passes('git push', { session: 'other' })
+})
+
+test('a Build in Ship is held while a requirement is failing or unjudged, and says which', async () => {
+  for (const status of ['failing', 'todo']) {
+    const t = run(build('Ship', { requirements: [{ id: 'R1', status: 'pass' }, { id: 'R2', status }] }))
+    for (const command of EVERY) assert.match(await t.refused(command), new RegExp(`^Next: .*R2 ${status}.*\`lcw stage Review\``, 'm'))
+  }
 })
 
 test('a forced verdict keeps a Build in Ship held until it is recorded again', async () => {
@@ -188,6 +196,19 @@ test('a merge by hand is free only for a shipped wave\'s own pull request', asyn
   }
   await sweep(wave({ ...shipped, forced: ['merging'] })).refused('gh pr merge 7')
   await sweep(wave({ ...passed, pr: 7 })).refused('gh pr merge 7')
+})
+
+test('a wave with a fix failing or unjudged is held at its merging step and after shipping, and says which', async () => {
+  for (const status of ['failing', 'todo']) {
+    const requirements = [{ id: 'F1', status: 'pass' }, { id: 'F2', status }]
+    const merging = sweep(wave({ ...passed, requirements }))
+    for (const command of ['git push origin lcw/tidy-w1', 'gh pr create --head lcw/tidy-w1', 'git push origin lcw/tidy']) await merging.refused(command)
+    assert.match(await merging.refused('git push origin lcw/tidy-w1'), new RegExp(`^Next: .*F2 ${status}.*--wave 1`, 'm'))
+    const shipped = sweep(wave({ ...passed, status: 'shipped', pr: 7, requirements }), wave({ n: 2, branch: 'lcw/tidy-w2' }))
+    for (const command of ['git push origin lcw/tidy-w1', 'gh pr merge 7', 'git push origin lcw/tidy', 'gh release create v1']) {
+      assert.match(await shipped.refused(command), new RegExp(`wave 1.*F2 ${status}`), command)
+    }
+  }
 })
 
 test('a release or a workflow waits for a shipped wave, and goes out from the default or the sweep\'s branch', async () => {

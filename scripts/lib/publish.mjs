@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { readCommands, actsIn } from './shell-words.mjs'
-import { anyForced, factsOf, holdsUnpassed, nextStep } from './stages.mjs'
+import { factsOf, holdsUnpassed, nextStep, notRight, unsettled } from './stages.mjs'
 import { howTo } from './bypass.mjs'
 
 /** git's answer, or null where git ran and said no. Not found or too slow throws: that is a failure of the check. */
@@ -77,7 +77,7 @@ function reachesDefault(act) {
 }
 
 const waves = (state) => state.sweep?.waves ?? []
-const waveFree = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && !anyForced(wave)
+const waveFree = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && !notRight(wave)
 const branchFree = (state, name) => waves(state).some((w) => w.branch === name && waveFree(w))
   || (name === state.branch && !holdsUnpassed(state))
 
@@ -126,7 +126,7 @@ function sweepRefuses(act, state) {
   if (url && !namesOrigin(url[1], state)) return no()
   const number = url?.[2] ?? /^#?(\d+)$/.exec(ref ?? '')?.[1]
   const wave = waves(state).find((w) => w.pr && (number ? Number(w.pr) === Number(number) : w.branch === ref))
-  return wave?.status === 'shipped' && !anyForced(wave) ? null : { wave }
+  return wave?.status === 'shipped' && waveFree(wave) ? null : { wave }
 }
 
 /** The acts of the command this held run may not do now. */
@@ -142,10 +142,11 @@ export function judge({ command, cwd, state }) {
 
 const CAPITALS = 'YOU ARE NOT ALLOWED TO MERGE WORK TO MAIN OR DEPLOY BEFORE A REVIEW PHASE.'
 
-/** What of the run, or of its waves, went past a refusal and still counts. */
-function forced(state) {
-  const all = state.shape === 'sweep' ? waves(state).filter(anyForced).map((w) => [`wave ${w.n}: `, w]) : [['', state]]
+/** What of the run, or of its waves, went past a refusal and still counts, and what a shipped wave has unsettled. */
+function stillHeld(state) {
+  const all = state.shape === 'sweep' ? waves(state).filter(notRight).map((w) => [`wave ${w.n}: `, w]) : [['', state]]
   return all.flatMap(([which, of]) => [
+    ...(of.status === 'shipped' ? unsettled(of).map((item) => `${which}${item}`) : []),
     ...(of.forced?.length ? [`${which}${of.forced.join(' and ')} was entered by a bypass`] : []),
     ...(of.requirements ?? []).filter((r) => r.forced?.length).map((r) => `${which}${r.id}'s ${r.forced.join(' and ')} went past a refusal`),
     ...(of.forcedDrops ?? []).map((d) => `${which}${d.id} was dropped past a refusal`),
@@ -158,7 +159,7 @@ const SPELL = { path: 'The command does not tell which folder it acts in: write 
 export function refusal(state, refused, { agent = false } = {}) {
   const [first] = refused
   const sweep = state.shape === 'sweep'
-  const past = forced(state)
+  const past = stillHeld(state)
   return [
     `LCW: refused. ${factsOf(state)}`,
     ...(past.length ? [`Still held, since ${past.join('; ')}.`] : []),
