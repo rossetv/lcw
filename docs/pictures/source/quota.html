@@ -36,16 +36,11 @@
   arrow(print)
   note(C + 12, OUT - 15, 'prints one line of JSON')
   const command = [{ t: '$ ', c: 'dim' }, { t: 'node ~/quota-reader.mjs' }]
-  // A full line of the window, then the rest, with what LCW compares set in bold.
-  const reading = (percent) => {
-    const all = JSON.stringify({ v: 1, status: 'ok', accountKey: 'a'.repeat(64), weekly: { percentUsed: percent, resetsAt: '2099-01-05T12:00:00Z' }, blocked: false })
-    const rest = all.slice(COLS), told = `"percentUsed":${percent}`, at = rest.indexOf(told)
-    const ok = '"status":"ok"', from = all.indexOf(ok)
-    return [
-      [{ t: all.slice(0, from), c: 'dim' }, { t: ok, b: true }, { t: all.slice(from + ok.length, COLS), c: 'dim' }],
-      [{ t: rest.slice(0, at), c: 'dim' }, { t: told, b: true, c: 'accent' }, { t: rest.slice(at + told.length), c: 'dim' }],
-    ]
-  }
+  // Broken between two keys, with the long account key shortened and what LCW compares set in bold.
+  const reading = (percent) => [
+    [{ t: '{"v":1,', c: 'dim' }, { t: '"status":"ok"', b: true }, { t: ',"accountKey":"aaaa…aaaa",', c: 'dim' }],
+    [{ t: '"weekly":{', c: 'dim' }, { t: `"percentUsed":${percent}`, b: true, c: 'accent' }, { t: ',"resetsAt":"2099-01-05T12:00:00Z"},"blocked":false}', c: 'dim' }],
+  ]
   const none = [[{ t: '{"v":1,', c: 'dim' }, { t: '"status":"unavailable"', b: true, c: 'accent' }, { t: ',"code":"no-weekly-window"}', c: 'dim' }]]
   const printed = terminal([X[0], OUT], [command, ...reading(42)], { title: 'what your reader prints', cols: COLS, padding: PAD })
   const [tx, ty] = [X[0] + PAD, OUT + STYLE.window.bar + PAD - 4]
