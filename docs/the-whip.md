@@ -13,6 +13,6 @@
 | Catch up | Ask it "how are things?" |
 | Stop it | Say "stop whipping" |
 
-It watches every session on the computer, also one doing a small change. It asks first whether the work makes sense for you. Waits and circles come second. When something looks odd, on the computer or in the work, it digs until it knows the cause, tells the sessions behind it, and keeps it open until then. A fresh reader costs about half a dollar a reading, at most 12 a day for each run, and none when nothing is new. It also warns when private data gets out, and tells two sessions on similar things about each other, so they can share the work.
+It watches every session on the computer, also one doing a small change. It notices when one has asked you something and got no answer for half an hour. It asks first whether the work makes sense for you. Waits and circles come second. When something looks odd, on the computer or in the work, it digs until it knows the cause, tells the sessions behind it, and keeps it open until then. A fresh reader costs about half a dollar a reading, at most 12 a day for each run, and none when nothing is new. It also warns when private data gets out, and tells two sessions on similar things about each other, so they can share the work.
 
 It only advises: it stops nobody, and never edits, merges or approves anything.

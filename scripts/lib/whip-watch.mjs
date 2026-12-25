@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { activityFile } from '../../lib/key.mjs'
+import { activityFile, idName } from '../../lib/key.mjs'
 import { isOpenWave } from '../../lib/banner.mjs'
 import { clip, duration } from '../../lib/format.mjs'
 import { saidTwice } from '../../lib/outside.mjs'
@@ -190,6 +190,11 @@ function placed(file, run, root) {
   return tree ? file.slice(tree.length + 1).replace(/^\.claude\/worktrees\/[^/]+\//, '') : file
 }
 
+// a question somebody else asked, quoted at the end, is not the session's own
+const ENDS_ASKING = /[?？][*_)`]*$/
+/** The last paragraph of a message that ends with a question, else ''. */
+const closingQuestion = (text) => (ENDS_ASKING.test(text.trim()) ? text.trim().split(/\n\s*\n/).at(-1) : '')
+
 const touched = (was, file) => { (was.fresh.files ??= {})[file] = 1 }
 
 /** Keeps what the person said (the last six messages) and which files a row changes. */
@@ -203,6 +208,10 @@ function keep(was, s, row, main) {
   }
   for (const f of list(row.toolUseResult?.bashEditDiff?.files)) if (typeof f?.filePath === 'string') touched(was, f.filePath)
   if (!main) return
+  if (row.type === 'assistant' && !row.isSidechain && row.message?.stop_reason === 'end_turn') {
+    const text = list(row.message.content).filter((b) => b?.type === 'text').map((b) => b.text).join('\n\n')
+    if (text) was.closing = { at, question: scrub(closingQuestion(text)) }
+  }
   let said = []
   try { said = saidIn(row) } catch {}
   for (const m of said) {
@@ -408,6 +417,12 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   const boxSince = Math.max(doing?.at ?? now, (!s.run && s.statusSince) || 0)
   if (doing?.state === 'needs' && now - boxSince >= STANDS_MS && boxOpen(s) && (!s.run || (was.mainAt ?? 0) <= doing.at + 10_000)) calls.push({ key: `prompt:${s.id}:${boxSince}`, text: `It has waited ${duration(now - boxSince)} for you to approve or answer something in its own window.` })
   const ask = at.asks.find((a) => now - (Date.parse(a.at) || Number(a.at) || now) >= ASKED_MS)
+  const own = s.run ? null : readJson(`${home()}/lines/own/${idName(s.id)}.json`)
+  const saysSo = own?.forPerson && (was.personAt ?? 0) <= own.at
+  if (saysSo && now - own.at >= ASKED_MS) calls.push({ key: `ask:${s.id}:${squash(own.waits)}`, waits: true, phone: 'Work waits on your answer.', text: `It has waited ${duration(now - own.at)} on your answer${own.waits ? `: ${quoted(scrub(own.waits), 220)}` : '.'}` })
+  const { question, at: askedAt } = was.closing ?? {}
+  const unanswered = !!question && now - askedAt >= ASKED_MS && now - askedAt < 24 * HOUR && (was.personAt ?? 0) <= askedAt
+  trip('asked', !s.run && !saysSo && unanswered && ['idle', 'shell'].includes(s.status), !unanswered, () => `its last message ends with a question nobody has answered for ${duration(now - askedAt)}: ${quoted(bothEnds(question, 600), Infinity)}. Call the person where only they can answer it; an offer they may well have left is no call`)
   if (ask && running(s.run)) calls.push({ key: `ask:${s.run.state.id}:${ask.at}`, waits: true, phone: 'Work waits on your answer.', text: `Work waits on your answer: ${quoted(ask.text, 220)}` })
   return { trips, calls, hour, share, silent: silent || !!was.told.silent }
 }
