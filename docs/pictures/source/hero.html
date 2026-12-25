@@ -60,7 +60,7 @@
   enter(2.85, () => rows(asked, BOX))
   enter(3.2, () => mark(1, go + ROW / 2))
   const button = [left + 3 * 8, go, 16 * 8, ROW]
-  during(3.5, 4.05, () => rect(button[0] - 3, go - 3, button[2] + 6, ROW + 6, 'bar1', 'ring l-blue'))
+  during(3.5, 4.05, () => rect(button[0] - 3, go - 3, button[2] + 6, ROW + 6, 'bar', 'ring l-blue'))
   enter(3.25, () => put(`<path transform="translate(${button[0] + 98} ${go + 7})" d="M0 0V17L4 13.2L6.6 19L9.4 17.8L6.8 12.2H12Z" class="solid-blue s-white"/>`), 'translate(90px,50px)')
 
   // The card while agents work: its tasks fill, its agents come in one by one.

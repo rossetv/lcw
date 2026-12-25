@@ -184,7 +184,7 @@
 <g transform="translate(614 552) scale(1.25)"><path d="M-13 8V-1Q-13 -8 -6 -8H6Q13 -8 13 -1V8Z" class="solid-yellow"/><path d="M-6 -4L-3 2M0 -4L3 2M6 -4L9 2" class="icon s-white"/></g>
 <text x="614" y="582" text-anchor="middle" textLength="45.4" class="f-small c-ink">Rye loaf</text>
 <text x="614" y="598" text-anchor="middle" textLength="33" class="f-small c-quiet">€4.50</text>
-<rect x="621" y="518" width="26" height="20" rx="11" class="solid-pink"/>
+<rect x="621" y="518" width="26" height="20" rx="10" class="solid-pink"/>
 <text x="634" y="532.2" text-anchor="middle" textLength="5.9" class="f-label c-white">1</text>
 <rect x="651" y="526" width="64" height="82" rx="10" class="card"/>
 <g transform="translate(683 552) scale(1.25)"><path d="M-11 6Q-12 -8 0 -8Q12 -8 11 6Q0 9 -11 6Z" class="solid-yellow"/><path d="M-4 -3Q0 -5 4 -3" class="icon s-white"/></g>
@@ -194,7 +194,7 @@
 <g transform="translate(752 552) scale(1.25)"><path d="M-10 0A10 10 0 1 1 10 0A10 10 0 1 1 -10 0ZM-3.5 0A3.5 3.5 0 1 0 3.5 0A3.5 3.5 0 1 0 -3.5 0Z" class="solid-yellow"/><path d="M-5 -5L-4.5 -4.5M1 -7L1.5 -6.5M6 -3L6.5 -2.5" class="icon s-white"/></g>
 <text x="752" y="582" text-anchor="middle" textLength="31.7" class="f-small c-ink">Bagel</text>
 <text x="752" y="598" text-anchor="middle" textLength="31" class="f-small c-quiet">€1.50</text>
-<rect x="759" y="518" width="26" height="20" rx="11" class="solid-pink"/>
+<rect x="759" y="518" width="26" height="20" rx="10" class="solid-pink"/>
 <text x="772" y="532.2" text-anchor="middle" textLength="7.9" class="f-label c-white">3</text>
 <rect x="608" y="620" width="150" height="28" rx="14" class="solid-pink"/>
 <text x="683" y="638.4" text-anchor="middle" textLength="92.2" class="f-label c-white">Order for €9.00</text>

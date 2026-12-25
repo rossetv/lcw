@@ -12,7 +12,7 @@
   const middle = (i) => X[i] + W / 2
   const words = (x, y, s, font = 'small', color = 'ink', anchor) => note(x, y, s, { font, color, anchor })
   const hair = (x, y, to) => put(`<path d="M${x} ${y}H${to}" class="line hair"/>`)
-  const ground = (at) => { corners.set(at.join(), 14); rect(...at, 14, 'tint-grey') }
+  const ground = (at) => { corners.set(at.join(), 'panel'); rect(...at, 'panel', 'tint-grey') }
 
   // ---- the bakery's order page, as it is and as each agent draws it
   const BREADS = [['Rye loaf', '€4.50', 1], ['Bun', '€1.00', 0], ['Bagel', '€1.50', 3]]

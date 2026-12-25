@@ -75,15 +75,20 @@ Object.assign(COLORS, STYLE.colors)
 Object.assign(FONTS, STYLE.fonts)
 
 {
-  // A corner by its name above, or by the number the kit gives it. A ring stands one outside its box.
+  // A corner by its name above, or by the number the kit gives it. A ring stands one outside its box, so it is one
+  // rounder, unless the box is square. The kit's light() asks for a ring with that 1 added: 15 for 14, 'chip1' for 'chip'.
   const KIT = { 14: 'panel', 12: 'bubble', 11: 'label', 10: 'card', 6: 'chip' }
   const corner = (r, cls = '') => {
-    if (/\bring\b/.test(cls)) return corner(typeof r === 'number' ? r - 1 : r.slice(0, -1)) + 1
+    if (/\bring\b/.test(cls)) {
+      const own = corner(typeof r === 'number' ? r - 1 : r.replace(/1$/, ''))
+      return own && own + 1
+    }
     const kind = typeof r === 'number' ? KIT[r] : r
     return kind === undefined ? r : STYLE.corners[known(STYLE.corners, kind, 'corner')]
   }
   const plainRect = rect, plainCss = css, plainFinish = finish
-  rect = (x, y, w, h, r, cls) => plainRect(x, y, w, h, corner(r, cls), cls)
+  // Never rounder than half its height: past that a browser draws an egg and not a pill.
+  rect = (x, y, w, h, r, cls) => plainRect(x, y, w, h, Math.min(corner(r, cls), round(w / 2), round(h / 2)), cls)
   tile = (x, y, size, name, color) => {
     plainRect(x, y, size, size, round(size * STYLE.corners.tile), `solid-${known(COLORS, color, 'color')}`)
     icon(x + size * 0.18, y + size * 0.18, size * 0.64, name, 'white')

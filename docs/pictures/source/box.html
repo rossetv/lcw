@@ -81,7 +81,7 @@
   story('One press answers.', 'green', [{ box: lowest3.win, color: 'blue', time: 0.5 }, { path: press, time: 0.25 }, { box: answer, time: 0.7 }])
   on(playing, () => during(pressed, pressed + 1.1, () => {
     const [x, y, w, h] = button
-    rect(x - 2, y - 2, w + 4, h + 4, 7, 'ring l-blue')
+    rect(x - 2, y - 2, w + 4, h + 4, 'chip', 'ring l-blue')
     put(`<path d="M${x + w - 14} ${y + 8}v17l4.2-3.8 2.9 6.4 3.2-1.5-2.9-6.2h5.6z" class="on-page s-ink"/>`)
   }))
   finish(END + 2 * TALL + GAP + 24, 'The same question from a session in three windows, each lower than the last. The high one shows every answer with what it means, the lower one puts the question over a row of buttons, and the very low one fits the question and the same buttons into three rows. A press on the pink button, the one Claude recommends, answers at once.')

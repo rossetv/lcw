@@ -217,8 +217,8 @@
 <text x="591" y="1241.4" textLength="96" class="f-term t-dim">resets in 3d</text>
 <text x="695" y="1241.4" textLength="8" class="f-term t-dim">·</text>
 <text x="711" y="1241.4" textLength="72" class="f-term t-ok">11% spare</text>
-<rect x="417" y="1107" width="140" height="20" rx="6" class="icon s-yellow"/>
-<rect x="465" y="1209" width="124" height="20" rx="6" class="icon s-yellow"/>
+<rect x="417" y="1107" width="140" height="20" rx="7" class="ring l-yellow"/>
+<rect x="465" y="1209" width="124" height="20" rx="7" class="ring l-yellow"/>
 <rect x="24" y="1279.5" width="782" height="44" rx="10" class="shade"/>
 <rect x="24" y="1278" width="782" height="44" rx="10" class="card"/>
 <g transform="translate(38 1291) scale(0.75)" class="icon s-yellow"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
