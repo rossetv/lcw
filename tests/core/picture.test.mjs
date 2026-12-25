@@ -135,7 +135,11 @@ test('a picture whose size is no size is refused before a browser starts, which 
 
 test('a browser that hangs is ended at the time limit, and what it was doing is said', async () => {
   const { dir, browser } = standIn(HANGS)
-  await assert.rejects(browse(browser, [], 'reading a.svg', 1), /hung while reading a\.svg, and was ended after 1 seconds?\./)
+  // On a busy machine the stand-in may be ended before it has said who it is: then once more, with a longer limit.
+  for (const limit of [1, 5, 25]) {
+    await assert.rejects(browse(browser, [], 'reading a.svg', limit), new RegExp(`hung while reading a\\.svg, and was ended after ${limit} seconds`))
+    if (fs.existsSync(`${dir}/pid`)) break
+  }
   await until(() => ended(dir), 'the browser lives on')
 })
 
