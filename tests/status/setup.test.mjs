@@ -219,6 +219,23 @@ describe('setup and the command it writes', { concurrency: true }, () => {
     }
   })
 
+  test('a run that cannot save the settings takes back the record of rows it never set, and no record that was there before', { skip: process.getuid?.() === 0 && 'root writes anywhere' }, async () => {
+    const theirs = { type: 'command', command: 'my-line' }
+    for (const [cmd, line, before, after] of [['install', theirs, {}, {}], ['auto', undefined, {}, {}], ['install', theirs, { statusline: 'moved' }, { statusline: 'moved' }], ['auto', oldLine, {}, { statusline: 'moved' }]]) {
+      const home = tmp('home'), dir = tmp('s'), settings = dir + '/settings.json'
+      fs.writeFileSync(home + '/notices.json', JSON.stringify({ guide: 'never', ...before }))
+      const text = JSON.stringify({ statusLine: typeof line === 'function' ? line(home) : line })
+      fs.writeFileSync(settings, text)
+      fs.chmodSync(dir, 0o555)
+      const r = await setup(home, settings, cmd)
+      fs.chmodSync(dir, 0o755)
+      assert.equal(r.code, 1)
+      assert.match(r.err, /EACCES/)
+      assert.equal(fs.readFileSync(settings, 'utf8'), text)
+      assert.deepEqual(notices(home), { guide: 'never', ...after }, `${cmd} over ${text}`)
+    }
+  })
+
   test('auto leaves the status line alone when the folder\'s own settings set one, but still turns attribution off', async () => {
     for (const f of ['settings.json', 'settings.local.json']) {
       const home = tmp('home'), settings = tmp('s') + '/settings.json', cwd = tmp('proj')

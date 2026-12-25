@@ -88,6 +88,7 @@ function save(settings) {
     if (backup) put(fs.readFileSync(backup, 'utf8'))
     fail('the written settings did not parse; restored the backup.')
   }
+  promised = false
 }
 
 const mine = (sl) => isLcwStatusLine(sl?.command, lcw)
@@ -101,6 +102,14 @@ function otherWorking(sl) {
   return other && other !== lcw && isLcwStatusLine(command, other) && fs.existsSync(`${dir}/statusline.mjs`) ? dir : null
 }
 
+let promised = false // this run has recorded rows that are not in the settings yet
+// on exit, as a save fails by throwing or by ending the run
+process.on('exit', () => {
+  if (!promised) return
+  const { statusline, ...notices } = readJson(noticesFile(lcw)) ?? {}
+  writeJson(noticesFile(lcw), notices)
+})
+
 /** Records in the notices that LCW's rows were in place: only then can the box say they were replaced. Returns whether it wrote. */
 function recordRows() {
   const notices = readJson(noticesFile(lcw)) ?? {}
@@ -112,10 +121,13 @@ function recordRows() {
 /**
  * The record, before LCW's command goes in the settings. It also quiets older mods, whose "replaced" box stays away
  * while any statusline notice is set: they read the notices and the settings together, so a command they do not know
- * as LCW's waits a moment behind it.
+ * as LCW's waits a moment behind it. Until the settings are saved the record is only a promise, unless LCW's rows are
+ * there already: a run that ends before that takes it back.
  */
-function recordRowsFirst() {
-  if (!recordRows() || lines.node.includes(command)) return
+function recordRowsFirst(s) {
+  if (!recordRows()) return
+  promised = !mine(s.statusLine)
+  if (lines.node.includes(command)) return
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300)
 }
 
@@ -128,11 +140,11 @@ function setStatusLine(s) {
     writeAtomic(prevFile, JSON.stringify(s.statusLine, null, 2) + '\n')
     out(`saved your previous statusLine to ${prevFile}`)
   } else if (!s.statusLine) fs.rmSync(prevFile, { force: true }) // the person deleted the saved line: uninstall must not bring it back
+  recordRowsFirst(s)
   // every second, the shortest Claude Code allows: the mascot moves once a second. A padding of 0 starts the
   // rows two cells in and shows COLUMNS - 4 of them whole (seen in 2.1.327; the launcher tells the script how much
   // room it has).
   s.statusLine = { type: 'command', command, refreshInterval: 1, padding: 0 }
-  recordRowsFirst()
   out(`set statusLine to: ${command}`)
 }
 
@@ -247,8 +259,8 @@ if (cmd === 'install') {
     if (mine(s.statusLine) && s.statusLine.command.trim() !== command) {
       // LCW's own older command, brought up to date without a word; the rest of the setting stays as it is
       copyStatusFiles(pluginRoot, lcw)
+      recordRowsFirst(s)
       s.statusLine = { ...s.statusLine, command }
-      recordRowsFirst()
       moved = true
     } else if (mine(s.statusLine)) {
       recordRows() // rows set where no record was kept
