@@ -1,6 +1,6 @@
 # Review
 
-The finished work is checked against what the person meant: by independent reviewers, and by a check of your own, since you hold the intent. The file of your run's shape adds what its reviewers are given, where the concerns that wait are written, when the suites run and how the review ends.
+The finished work is checked against what the person meant: by independent reviewers, and by a check of your own, since you hold the intent. It is meant to take far less time by the clock, and fewer agents and tokens, than reviews once did: they ran too long and cost too much, the time above all, so weigh that when you choose how many reviewers or rounds. The file of your run's shape adds what its reviewers are given, where the concerns that wait are written, when the suites run and how the review ends.
 
 How a reviewer reads, runs and reports is in its own file; a brief or a message gives what is particular to this work.
 
