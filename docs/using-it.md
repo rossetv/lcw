@@ -21,7 +21,7 @@
 
 ## What LCW brings up
 
-A session with no run is told when its conversation passes 200,000 tokens, and again each further 200,000: it should write down where the work stands and start fresh.
+A session with no run is told when its conversation passes 200,000 tokens, and again each further 200,000. Claude can then write down what matters and compact itself when its turn ends, carrying on with the next step, or hand that step to a fresher session. A message of yours sent before then cancels the next step.
 
 A session that writes a memory note is reminded to keep facts about your setup there, not rules on how sessions should work: tell those to LCW, or write them in your own instructions.
 
