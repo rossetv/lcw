@@ -19,7 +19,7 @@ Run commands in the foreground, with a long enough limit. A longer one goes in t
 
 ## Launching the tasks
 
-Record the start, which from a workstream's second milestone on is the commit the one before ended at: `lcw ledger "milestone <n> of <workstream> starts from <commit>"`. Then launch the tasks together: they own separate files. For each, `lcw task <task> running`, then a worker with a plain description, no name and no `isolation`, on the model and effort plan.md gives, both named. Its brief holds:
+Record the start, which from a workstream's second milestone on is the commit the one before ended at: `lcw ledger "milestone <n> of <workstream> starts from <commit>"`. Then launch the tasks together: they own separate files. For each, `lcw task <task> running`, then a worker with a plain description, no name and no `isolation`, on the model and effort plan.md gives, both named. A task whose brief hands over a design to build, such as a `to-build.md` or an approved prototype, goes to `lcw:ui-worker`, one that draws a picture for a document to `lcw:visuals-worker` (Opus, medium), and every other to `lcw:worker`. The brief holds:
 
 - the task and its id, and the intent it serves, since the worker knows no more than you write;
 - the worktree's path, copied exactly from your brief, and the files it owns, relative to it;

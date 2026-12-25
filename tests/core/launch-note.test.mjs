@@ -31,8 +31,17 @@ test('a worker on Opus is asked what is still open, unless its brief says', asyn
   assert.equal(await note(worker({ model: 'claude-opus-5-5', effort: 'medium', prompt: 'Build T1.\nWhy Opus: nobody has found the cause' })), '')
 })
 
-test('a worker on Fable is told Fable never implements, whatever its brief says', async () => {
-  assert.match(await note(worker({ model: 'fable', effort: 'high', prompt: 'Why Opus: x' })), /Fable never implements/)
+test('the worker for screens owes the same reason for Opus, and the one for pictures, on Opus by its own file, owes none', async () => {
+  assert.match(await note(worker({ subagent_type: 'lcw:ui-worker', model: 'opus', effort: 'medium' })), /What is still open/)
+  assert.equal(await note(worker({ subagent_type: 'lcw:ui-worker' })), '')
+  assert.equal(await note(worker({ subagent_type: 'lcw:visuals-worker' })), '')
+  assert.equal(await note(worker({ subagent_type: 'lcw:visuals-worker', model: 'opus', effort: 'medium' })), '')
+})
+
+test('a worker of any kind on Fable is told Fable never implements, whatever its brief says', async () => {
+  for (const [type, instead] of [['worker', 'Sonnet'], ['ui-worker', 'Sonnet'], ['visuals-worker', 'Opus']]) {
+    assert.match(await note(worker({ subagent_type: `lcw:${type}`, model: 'fable', effort: 'high', prompt: 'Why Opus: x' })), new RegExp(`Fable never implements.*launch the task on ${instead}, medium`), type)
+  }
 })
 
 test('a launch that asks for a cloud agent is told to drop that unless the person asked, and that it may run on this machine, whatever kind of agent it is', async () => {
@@ -127,6 +136,16 @@ test('the refusal names every agent LCW has, and no other', async () => {
   const r = await hookIn(GATE_HOOK, { home: t.home, cwd: t.repo, input: JSON.stringify({ session_id: 's1', cwd: t.repo, tool_input: { subagent_type: 'general-purpose', prompt: 'Design it.' } }) })
   const files = fs.readdirSync(new URL('../../agents/', import.meta.url)).map((f) => `lcw:${f.replace(/\.md$/, '')}`)
   assert.deepEqual(/only \(([^)]*)\)/.exec(r.err)[1].split(', ').sort(), files.sort())
+})
+
+test('every file and skill of the plugin that an agent is sent to is there', () => {
+  const root = new URL('../../', import.meta.url)
+  const sent = fs.readdirSync(new URL('agents/', root)).flatMap((f) => {
+    const text = fs.readFileSync(new URL(`agents/${f}`, root), 'utf8')
+    return [...[...text.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+\w)/g)].map((m) => m[1]), ...[...text.split('\n---')[0].matchAll(/^ +- lcw:([\w-]+)$/gm)].map((m) => `skills/${m[1]}/SKILL.md`)]
+  })
+  assert.ok(sent.includes('agents/worker.md') && sent.includes('skills/visuals/SKILL.md'))
+  for (const file of sent) assert.ok(fs.existsSync(new URL(file, root)), file)
 })
 
 test('every design agent is asked for better visuals, whoever launches them and with whatever brief', () => {

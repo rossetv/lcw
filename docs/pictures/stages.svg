@@ -179,7 +179,7 @@
 <text x="54" y="856.2" textLength="8.1" class="f-sb c-white">4</text>
 <text x="77" y="856.2" textLength="29.9" class="f-sb c-sv">Build</text>
 <text x="40" y="884" textLength="575.3" class="f-p c-quiet">Workers build a milestone’s tasks side by side, in the run’s worktree. Each milestone is checked</text>
-<text x="40" y="901" textLength="153.8" class="f-p c-quiet">while the next one builds.</text>
+<text x="40" y="901" textLength="481.8" class="f-p c-quiet">while the next one builds. A ui-worker builds a screen from its design, as drawn.</text>
 <rect x="38" y="919.5" width="232" height="44" rx="9" class="shade"/>
 <rect x="38" y="918" width="232" height="44" rx="9" class="card"/>
 <rect x="47" y="927" width="26" height="26" rx="7.3" class="b-sv"/>
@@ -251,8 +251,8 @@
 <circle cx="58" cy="1212" r="9" class="b-sv"/>
 <text x="54" y="1216.2" textLength="8" class="f-sb c-white">6</text>
 <text x="77" y="1216.2" textLength="26.3" class="f-sb c-sv">Ship</text>
-<text x="40" y="1246" textLength="365.3" class="f-p c-quiet">The main session writes the draft pull request, with pictures.</text>
-<text x="40" y="1263" textLength="289.4" class="f-p c-quiet">A sweep sends one per wave, or one at the end.</text>
+<text x="40" y="1246" textLength="382.4" class="f-p c-quiet">The main session writes the draft pull request; a visuals-worker</text>
+<text x="40" y="1263" textLength="403.6" class="f-p c-quiet">draws its pictures. A sweep sends one per wave, or one at the end.</text>
 <rect x="570" y="1221.5" width="220" height="64" rx="10" class="shade"/>
 <rect x="570" y="1220" width="220" height="64" rx="10" class="t-ok"/>
 <rect x="582" y="1237" width="30" height="30" rx="8.4" class="b-ok"/>
