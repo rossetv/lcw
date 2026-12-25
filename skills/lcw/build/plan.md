@@ -14,7 +14,7 @@ Each detail brainstorm.md leaves to Claude, decided by what serves the intent an
 
 **How each approved example is reached**, if the spec lists any, so that Review can compare the real thing with it: the repository's own way to run with sample data (an end-to-end harness, a mock server, fixtures, a command with sample input), the window size a mock shows, and the steps to each state. Sample data that does not exist yet is part of a task. A state that needs a live service, a real account or a real failure is marked "not compared", with why; the pull request will say so.
 
-**What GitHub's checks do.** Only a public repository counts as having them, since there they run free. Record the jobs that run the tests, by name, and whether each works now, on the default branch and on recent pull requests, judged job by job and not by a run's overall colour; what they leave out, such as a job that skips draft pull requests; and what else those workflows do, such as publishing or previews. The jobs that work run the suites on the final head (`build/review.md`). One that does not work counts as left out, and its suite runs here.
+**What GitHub's checks do**, which Ship needs: the whole suites run on this machine, in Review. Name each suite this machine cannot run. Only a public repository counts as having checks, since there they run free. Record the jobs that run the tests, by name, and whether each works now, on the default branch and on recent pull requests, judged job by job and not by a run's overall colour; what they leave out, such as a job that skips draft pull requests; and what else those workflows do on a push, such as publishing or previews.
 
 ## Check it
 

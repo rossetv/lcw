@@ -4,6 +4,8 @@ The finished work is checked against what the person meant: by independent revie
 
 How a reviewer reads, runs and reports is in its own file; a brief or a message gives what is particular to this work.
 
+Review opens on finished work: `lcw stage Review` is refused while a task is open. Going back to it from Ship is free, a fix's task open or not. Checks during Build, and fixes built during Review, are not the Review: it has passed only when each requirement has its reviewer's pass.
+
 ## The first round
 
 Launch these together:
@@ -14,7 +16,9 @@ Launch these together:
 
 Give each requirements-reviewer the paths of what was agreed and of the worktree, the range of the change, the head to check at (`git rev-parse HEAD` there), how plan.md makes a throwaway worktree ready, and its own ids. It starts with fresh eyes, so nothing from the ledger goes in its brief, nor in a later message.
 
-Write down who is out, so that a compaction loses none: `lcw ledger "round 1: milestone <n>'s check by <id>; reviewers <id> for <ids>, ...; own check by <id>"`, and a line as each reports. Record each verdict as it comes: `lcw req <id> pass`, or `failing`. What a milestone's check finds, an earlier one still out included, is judged and fixed with the round's concerns. The round is over when all of them have reported.
+Write down who is out, so that a compaction loses none: `lcw ledger "round 1: milestone <n>'s check by <id>; reviewers <id> for <ids>, ...; own check by <id>"`, and a line as each reports. Record each verdict as it comes, as the reviewer gave it: `lcw req <id> pass --by <its agent id>`, or `failing --by` the same. One you dispute goes to a fresh reviewer, who gets the requirement and the code and not your view. What a milestone's check finds, an earlier one still out included, is judged and fixed with the round's concerns. The round is over when all of them have reported.
+
+What only the live system can prove is judged on what can be seen before, and proved in Ship: `lcw ledger "<id>: judged on what can be seen before going live"`. A script or list of steps for going live is read by a reviewer before it runs.
 
 ## Judging
 
@@ -26,13 +30,13 @@ Reviewers raise everything they find, and some of it challenges decisions they w
 - a wrong amount, or a fault of saving, privacy or access, in a situation that really happens and not only in an unusual order, size or timing;
 - however rare, what cannot be taken back: money spent, saved things destroyed that the person cannot simply get again, or something shown to, or done by, a person who may not;
 - something that grows without limit or breaks within months. Accept one only for a reason you would defend to the person;
-- a requirement that fails for one of these reasons, or something the person said, in their own words, must never happen.
+- every failing requirement, and something the person said, in their own words, must never happen. Whether a case fails a requirement or waits is the reviewer's call, in its report.
 
-**What waits.** The rest is real and is not dropped, but it does not hold the review: a rare case, a missing test of anything but money, access or what cannot simply be got again, wording, finer polish. No reason needs writing for it. Where a reviewer's "rare" does not convince you, move the concern up, and where its "now" does not, move it down: a report whose every concern was taken for now is a sign that nobody weighed them.
+**What waits.** The rest is real and is not dropped, but it does not hold the review: a rare case, a missing test of anything but money, access or what cannot simply be got again, wording, finer polish. No reason needs writing for it. Where a reviewer's "rare" does not convince you, move the concern up, and where its "now" does not, move it down, though never a failing requirement: a report whose every concern was taken for now is a sign that nobody weighed them.
 
 **When a fix brings the next problem**, first make the fix smaller: where its reviewer says that taking out what it added beyond its problem answers it, that is the fix. Guard what it added with a second fix only where the reviewer says the first problem would come back without it. In one run the fixes of a small feature came to more lines than the feature.
 
-**When it is good enough.** The review ends when you have made the call on every concern of a round, none needs a change now, and your own check finds nothing that does. Then stop: another round would find something to say and make nothing better for the person.
+**When it is good enough.** The review ends when you have made the call on every concern of a round, none needs a change now, each requirement has its reviewer's pass, and your own check finds nothing that does. Then stop: another round would find something to say and make nothing better for the person.
 
 ## Fixing
 
@@ -78,9 +82,9 @@ Does the whole do what the person meant? Have a requirements-reviewer (Sonnet, h
 
 ## The suites
 
-The whole test suites run once, on the head the review settles on. No round before that runs them: the milestone checks and each fix's worker have run the tests of the packages they touched. Work that is ready together is put together first, and one run covers all of it. A change only to styling, spacing, copy, comments or documents has no suites to run: a reviewer looks at the result, and runs the repository's build or lint if it has one.
+The whole test suites run once, on this machine, on the head the review settles on, before anything is pushed. A suite this machine cannot run is named: `lcw ledger "left for GitHub in Ship: <suite>, because <why>"`. No round before that runs them: the milestone checks and each fix's worker have run the tests of the packages they touched. Work that is ready together is put together first, and one run covers all of it. A change only to styling, spacing, copy, comments or documents has no suites to run: a reviewer looks at the result, and runs the repository's build or lint if it has one.
 
-Start them when a round leaves nothing to change, or beside one you expect to be the last. On a head that still moves, the run is wasted. On this machine one requirements-reviewer (Sonnet, medium) runs them at that commit, from plan.md's list, with the repository's own checks it names. A test that already failed at the commit the change started from does not hold the run: `lcw ledger "already broken: <test>"`. One the run broke starts a new round.
+Start them when a round leaves nothing to change, or beside one you expect to be the last. On a head that still moves, the run is wasted. One requirements-reviewer (Sonnet, medium) runs them at that commit, from plan.md's list, with the repository's own checks it names. A test that already failed at the commit the change started from does not hold the run: `lcw ledger "already broken: <test>"`. One the run broke starts a new round.
 
 Several whole-suite runs at once slow each other until they time out, so prefer one at a time, but wait for no other session.
 

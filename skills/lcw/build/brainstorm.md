@@ -12,7 +12,7 @@ The person has said what they want, or asked whether it could be done. Find out 
 - how each run ended: left as a draft, merged, or merged and deployed, and how long after it finished (state.json has the pull request and `finishedAt`; `gh pr view <url> --json state,mergedAt` has the rest; a deploy counts only where a record shows it);
 - what was parked, limited or left unfinished that this request touches.
 
-Tell the person in a line or two what you took from it. Play an earlier decision back as a reading they can strike ("last time you chose X because Y; I am taking that to hold here") instead of asking again, and do the same where they usually had you merge, deploy and check the result live after the pull request. What they say now wins; where it goes against an earlier decision, ask which stands.
+Tell the person in a line or two what you took from it. Play an earlier decision back as a reading they can strike ("last time you chose X because Y; I am taking that to hold here") instead of asking again, and do the same where they usually had you merge, deploy and check the result live after the pull request, saying when: at Ship, after Review. What they say now wins; where it goes against an earlier decision, ask which stands.
 
 Take over the person's words, not the rulebook an earlier session built on them, which has been followed as if it were theirs. Write what you took in brainstorm.md under "From earlier runs", with each run's id.
 
@@ -78,6 +78,8 @@ Open with the question in bold: is this what they want built? Then, short, with 
 - how anyone would know it is finished;
 - any page in another repository this makes false, so that their Go covers correcting it;
 - your readings, a line each. A playback once held thirty, and one buried in a long list gets approved unread: if the list runs long, move what they would not notice to "Left to Claude". Say how many details you will decide yourself, and that the pull request names any that turns out risky.
+
+A reading or line here that mentions merging or deploying says when: at Ship, after Review.
 
 Say that this is the one approval the run needs: from here you go on alone to a draft pull request, and come back only if something they agreed cannot be built as agreed. End with the question again and the three replies:
 
