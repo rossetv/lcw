@@ -1250,7 +1250,12 @@ test('the branch a pull request is from is read in the command that opened it, a
     'the destination of a push': [create('git push origin HEAD:refs/heads/gone && gh pr create'), null],
     'a push of HEAD': [create('git push -u origin HEAD && gh pr create'), 1],
     'a push that deletes': [create('git push origin --delete gone && gh pr create'), 1],
-    'neither': [[{ ...said(repo, 'go', 50), gitBranch: 'gone' }, ...create('gh pr create --fill')], 1],
+    'a bare push since': [create('git push origin gone && git push && gh pr create'), 1],
+    'a move to another folder since': [create('git push origin gone && cd ../w2 && gh pr create --base gone'), 1],
+    'a checkout since': [create('git push origin gone && git checkout other && gh pr create'), 1],
+    'a switch since': [create('git push origin gone && git -C ../w2 switch other && gh pr create'), 1],
+    'a push of @': [create('git push origin @ && gh pr create'), 1],
+    'neither':[[{ ...said(repo, 'go', 50), gitBranch: 'gone' }, ...create('gh pr create --fill')], 1],
     'viewed once the command was answered': [[bash(repo, 'gh pr create --head gone', 1), result(repo, 'b1'), link(1)], 1],
     'written again during another command': [[...create('gh pr create --head work'), bash(repo, 'gh pr create --head gone', 2), link(1)], 1],
   }

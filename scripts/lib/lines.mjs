@@ -313,8 +313,10 @@ function openedFrom(command) {
   for (const part of plain.split(/[;&|()\n]+/)) {
     const words = part.split(/\d*[<>]/)[0].trim().split(/\s+/)
     const run = words.join(' ')
-    const [, sent] = /(?:^| )git(?: -[Cc] \S+)* push(?: (.*))?$/.exec(run) ?? []
-    if (sent) push = pushed(sent.split(' '))
+    const sent = /(?:^| )git(?: -[Cc] \S+)* push(?: (.*))?$/.exec(run)
+    if (sent) push = pushed((sent[1] ?? '').split(' '))
+    // once the command moves on, the push before may be of another pull request's branch
+    else if (/(^| )(cd|git(?: -[Cc] \S+)* (checkout|switch))( |$)/.test(run)) push = null
     if (!/(^| )gh pr create( |$)/.test(run)) continue
     const flag = words.findIndex((word) => /^(--head(=|$)|-H$)/.test(word))
     const named = flag < 0 ? push : words[flag].split('=')[1] ?? words[flag + 1]
@@ -323,7 +325,7 @@ function openedFrom(command) {
   }
   if (!creates) return undefined
   // of two, a link does not say which it is from; and what a shell fills in cannot be told from here
-  return creates > 1 || !head || /[$"'`]|^(main|master|HEAD)$/.test(head) ? null : head
+  return creates > 1 || !head || /[$"'`]|^(main|master|HEAD|@)$/.test(head) ? null : head
 }
 
 /** Takes one line of a transcript into what is kept of a session; `main` is its own conversation, not an agent's. */
