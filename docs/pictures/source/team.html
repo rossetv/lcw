@@ -28,9 +28,9 @@
   const [otto, ines, maeve] = tab
   panel([LEFT, TABS, X[1] + W + 12 - LEFT, UNDER - TABS], 'Project: Bakery')
   panel([X[2] - 12, TABS, W + 24, UNDER - TABS], 'Project: Courier')
-  node(otto, { icon: 'claude', color: 'grey', title: 'Bakery: Otto', text: 'on its own, trying a faster queue for orders' })
+  node(otto, { icon: 'claude', color: 'teal', title: 'Bakery: Otto', text: 'on its own, trying a faster queue for orders' })
   node(ines, { icon: 'claude', color: 'orange', title: 'Bakery: Ines', text: 'letting customers pick a delivery time' })
-  node(maeve, { icon: 'claude', color: 'orange', title: 'Courier: Maeve', text: 'showing the chosen time on the driver’s list' })
+  node(maeve, { icon: 'claude', color: 'pink', title: 'Courier: Maeve', text: 'showing the chosen time on the driver’s list' })
   crown(X[1] + 52 + measure('Bakery: Ines', 'bold') * 1.06 + 5, ines[1] + 6.5, 1.4)
 
   const asks = [[MID[1], ines[1]], [MID[1], you[1] + you[3]]]
@@ -50,7 +50,7 @@
   const said = (i, side, who, time, words) => {
     const y = TALK + 22 + i * 60, x = side === 'left' ? talk[0] + 14 : RIGHT - 14
     note(side === 'left' ? x + 38 : x - 38, y + 11, `${who}, ${time}`, { anchor: side === 'left' ? undefined : 'end' })
-    bubble(side, x, y + 17, words, { icon: 'claude', color: 'orange' })
+    bubble(side, x, y + 17, words, { icon: 'claude', color: side === 'left' ? 'orange' : 'pink' })
   }
   said(0, 'left', 'Bakery: Ines', '13:46', 'now speaks to the person')
   note(RIGHT - 16, TALK + 33, 'Team: Delivery times', { font: 'bold', color: 'purple', anchor: 'end' })
@@ -119,7 +119,7 @@
   enter(start + 1.75, () => said(2, 'right', 'Courier: Maeve', '14:08', 'The driver’s list reads the new delivery time field.'))
   story('The chatter: each reads what is new, nobody is woken.', 'purple', [
     step(ines, 0.25, 'orange'), go(link[0], 0.3), step(talk, 0.2), go(back(link[1]), 0.3),
-    step(maeve, 0.4, 'orange'), go(link[1], 0.3), step(talk, 0.2), go(back(link[0]), 0.3), step(ines, 0.2, 'orange'),
+    step(maeve, 0.4, 'pink'), go(link[1], 0.3), step(talk, 0.2), go(back(link[0]), 0.3), step(ines, 0.2, 'orange'),
   ])
   const second = clock
   corners.set(asked.join(), 'chip')
