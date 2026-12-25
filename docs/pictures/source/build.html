@@ -110,13 +110,18 @@
   note(L + PAD + 42, ASK + 42.5, 'The main things work. Ship now, or keep going?', { font: 'head', color: 'ink' })
   note(R - PAD, ASK + 41.5, 'the work goes on while you decide', { anchor: 'end' })
   const now = [L + PAD, ASK + 64, IN, 74], more = [RIGHT, ASK + 64, IN, 74]
-  node(now, { icon: 'send', color: 'blue', title: 'Ship now', text: 'Nothing new starts. Fixes under way are finished and checked first.' })
+  node(now, { icon: 'send', color: 'blue', title: 'Ship now', text: 'No new work starts. Fixes under way are finished and checked first.' })
   node(more, { icon: 'eye', color: 'blue', title: 'Keep going', text: 'It reviews and fixes until a round leaves nothing to change.' })
 
+  // Whatever the answer, the review ends the same way.
+  const END = ASK + 152 + 32, close = [L, END, FULL, 58]
+  const toClose = down(TRUNK, ASK + 152, END)
+  node(close, { icon: 'check', color: 'green', title: 'The review ends', text: 'Your whole test suites run once, and pages and pictures the change made false are put right.' })
+
   // The ways out, side by side.
-  const OUT = ASK + 152 + 34, HIGH = 222
+  const OUT = END + 58 + 34, HIGH = 222
   const draft = [L, OUT, HALF, HIGH], later = [RIGHT, OUT, HALF, HIGH]
-  const toDraft = down(TRUNK, ASK + 152, OUT)
+  const toDraft = down(TRUNK, END + 58, OUT)
   panel(draft, 'Your draft pull request', { color: 'green', tint: 'green' })
   panel(later, 'Sometimes a follow-up', { color: 'green', tint: 'green' })
   const paper = (x) => [x + PAD, OUT + 22, HALF - 2 * PAD, 142]
@@ -137,10 +142,10 @@
     ...quick(0.1, toPlan), green(cold, 0.1), purple(plan, 0.2), ...quick(0.1, fromPlan),
     ...one.workers.map((w) => purple(w, 0.1)), ...quick(0.1, toRead, toTwo), green(read, 0.1), ...two.workers.map((w) => purple(w, 0.1)),
     ...quick(0.08, toReview), ...looks.map((l) => green(l, 0.1)), ...quick(0.12, fixes[0]), purple(fix, 0.18), { path: [...fixes[0]].reverse(), time: 0.12 },
-    ...quick(0.08, toAsk), { box: more, time: 0.15 }, ...quick(0.1, toDraft), green(draft, 0.3),
+    ...quick(0.08, toAsk), { box: more, time: 0.15 }, ...quick(0.08, toClose), green(close, 0.2), ...quick(0.1, toDraft), green(draft, 0.3),
   ])
   story('“Ship now”: the rare cases follow separately.', 'orange', [
-    { box: ask, time: 0.2 }, { box: now, time: 0.35 }, ...quick(0.15, toDraft), green(draft, 0.25), ...quick(0.15, toLater), green(later, 0.4),
+    { box: ask, time: 0.15 }, { box: now, time: 0.25 }, ...quick(0.1, toClose), green(close, 0.2), ...quick(0.1, toDraft), green(draft, 0.2), ...quick(0.1, toLater), green(later, 0.35),
   ])
   finish(OUT + HIGH + 24, 'A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. Once the main things work you can ship now or keep going, and it ends in a draft pull request, sometimes with a second draft for the rare cases, to merge after the first.')
 }
