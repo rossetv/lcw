@@ -65,6 +65,17 @@ test('the text file is the record whole after every change, for its owner alone,
   assert.equal(fs.statSync(chatterFile('the-thing')).mode & 0o777, 0o600)
 })
 
+test('a line is said though its text file cannot be written, and the next change writes the file whole', () => {
+  openGoal('g', ana, at)
+  fs.rmSync(chatterFile('g'))
+  fs.mkdirSync(chatterFile('g'))
+  assert.equal(say('g', ana, 'first', later), 1)
+  assert.deepEqual(texts(the('g').chatter), ['first'])
+  fs.rmdirSync(chatterFile('g'))
+  say('g', ana, 'second', later)
+  assert.match(textFile('g'), /line 1  Ana\n    first\n[\s\S]*line 2  Ana\n    second\n/)
+})
+
 test('an older LCW is never given a struck line, and its write keeps the mark', () => {
   openGoal('g', ana, at)
   say('g', ana, 'wrong', later)

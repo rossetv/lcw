@@ -73,7 +73,8 @@ function save(file, goal) {
   const log = goal.chatter.filter((l) => !l.struck)
   const struck = goal.chatter.filter((l) => l.struck)
   writeJson(file, { ...goal, struck, log, chatter: log.slice(-OLD_READERS_MOST) })
-  writeAtomic(textOf(file), asText(goal), 0o600)
+  // only a view of the record just saved: a failure would have the line said again, and the next save writes it whole
+  try { writeAtomic(textOf(file), asText(goal), 0o600) } catch {}
 }
 
 /** Renames an ended goal's file and its text, so that a new goal of the same title writes over neither. */
