@@ -1,5 +1,7 @@
 // A drawing kit for animated SVG pictures. Runs in a page: a <script src> of this file, then a script of your own that
 // calls the functions below and ends with finish(). picture.mjs build runs the page and saves the picture.
+// Put all of your script in braces, { ... }: outside them, a const or let of yours with a name this file uses (line, box,
+// head, icon, rect, title) stops the page with "has already been declared".
 //
 //   title('One clause', 'One quiet line')           the heading; stories take the quiet line's place while they play
 //   panel([x, y, w, h], 'Label', { color, num })    a box that holds others, its label set into its border
