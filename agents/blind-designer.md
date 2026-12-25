@@ -1,6 +1,6 @@
 ---
 name: blind-designer
-description: Designs a screen or a flow again in a completely different way, blind to how it looks today and bound by nothing, DESIGN.md included. Only for when the human wants a complete redesign, or wants to go a completely different way. Its brief says what the thing is for and must do, never how it looks today. Launch two, each blind to the other, only where the human will pick between options. For something new in the existing style use `lcw:designer`; to make what exists look better, `lcw:design-polisher`.
+description: Designs a screen or a flow again in a completely different way, blind to how it looks today and bound by nothing, DESIGN.md included. Only for when the human wants a complete redesign, or wants to go a completely different way. Its brief says what the thing is for and must do, never how it looks today. Launch two, each blind to the other, only where the human will pick between options. For something new in the existing style use `lcw:designer`; to make what exists better, its layout and flow included, `lcw:design-polisher`.
 model: opus
 effort: medium
 ---

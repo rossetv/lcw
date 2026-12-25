@@ -1043,7 +1043,7 @@ const IN_THE_FILE = [
   /load the lcw:lcw skill before any other tool call/, /that wins: no run/, /Nothing is changed without the user's go-ahead/, /answer it and change nothing/,
   /a repeat by its old number/, /No AI attribution, ever/, /only the repository: name no local path, spec, plan, task id/, /only for a why the code cannot show/,
   /lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/,
-  /lcw:designer for something new[^\n]*lcw:design-polisher to make what exists look better[^\n]*lcw:blind-designer is only for/,
+  /lcw:designer for something new[^\n]*lcw:design-polisher to make what exists better, its flow too[^\n]*lcw:blind-designer is only for/,
   /not done while a page or picture still shows the old way[^\n]*say which changed or what you searched/,
   /memory note holds only a fact of the user's environment/, /How sessions should work is never a note/, /how and when it was found/, /never the user's word/, /never copy one into a brief/,
   /answer you recommend and why/, /choice the user's intent answers[^\n]*tell them after, since \w/, /hard to undo goes to them first/, /fetched again, delete without asking/,

@@ -15,7 +15,8 @@ This table is guidance, not a rule.
 | Worker (`lcw:worker`): any task whose approach is settled, risky code, review fixes and documents included | Sonnet | medium |
 | A screen from a design handed over (`lcw:ui-worker`) | Sonnet | medium |
 | Worker on a task that is still open after a better brief | Opus | medium |
-| The design agents (`lcw:designer`, `lcw:design-polisher`, `lcw:blind-designer`), and pictures for a document or a pull request (`lcw:visuals-worker`) | Opus | medium |
+| The design agents (`lcw:designer`, `lcw:design-polisher`, `lcw:blind-designer`) | Opus, always | medium |
+| Pictures for a document or a pull request (`lcw:visuals-worker`) | Opus | medium |
 | Review against the spec | Sonnet | high |
 | Review against the spec, for a group whose requirements are rules about who may do or see what | Opus | high |
 | The milestone check | Sonnet | high |
