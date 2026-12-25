@@ -14,6 +14,7 @@ import { alive, claudeAlive } from './awake.mjs'
 import { clearPlace, judgeMachine, leftoverLines, measureLeftovers, readMachine } from './machine.mjs'
 import { holds, privateFile, privateValues } from './leaks.mjs'
 import { findRun } from './runs.mjs'
+import { asksOf, waitsOn } from './asks.mjs'
 import { home, mainCheckout, readJson, readText, writeAtomic, writeJson } from './store.mjs'
 import { scrub } from './outside-file.mjs'
 import { READ_EVERY_MS, judgeUsual, readPrograms, tempItems, usualLine } from './usual.mjs'
@@ -381,7 +382,7 @@ function nudge({ sessionId, now, args: [word, flag], input }) {
   const was = readJson(seenFile())?.sessions?.[s.id]
   const facts = [
     state?.status === 'paused' && 'It is paused, so it reads this when it carries on.',
-    (state?.status === 'with-you' || (state?.asks ?? []).some((a) => !a.nowait)) && 'It waits on the person, so it may answer only after them.',
+    (state?.status === 'with-you' || waitsOn({ run: state?.asks, own: asksOf([s.id]) })) && 'It waits on the person, so it may answer only after them.',
     state && atItsMark(state.driver ?? s.id, now) && 'It is at its usage mark, so it starts nothing new until that lifts.',
     now - (was?.personAt ?? 0) < TALKING_MS && 'The person wrote to it in the last ten minutes: they are there.',
   ].filter(Boolean)

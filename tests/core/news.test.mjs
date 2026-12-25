@@ -104,7 +104,8 @@ test('the first message brings the others\' lines and the rules once, with their
   assert.match(said, /name-other: waiting on the person for 2 min; the person last wrote there: "fix the flaky login test"; asks for leave to use Bash\n/)
   assert.match(said, RULES)
   for (const command of ['lcw line --files a,b', 'lcw line --waits', 'lcw line --landing', 'lcw sessions']) assert.ok(said.includes(`\`${command}`), command)
-  assert.match(said, /lcw line --waits[^\n]*`--person` if for the person/)
+  assert.match(said, /lcw line --waits "for what"`\./)
+  assert.doesNotMatch(said, /--person/)
   assert.doesNotMatch(said, /token-123|private matter|name-far/)
   assert.equal(await prompt(m, 'mine', repo), '', 'told once')
 
@@ -136,7 +137,7 @@ test('an idle one that says something of itself keeps a short row, and a team is
   assert.match(told, /If your goal is theirs: `lcw goal join /)
 })
 
-test('files are named once, and a colleague\'s message asks once about each wait, for the person or not', async () => {
+test('files are named once, and a colleague\'s message asks once about each wait', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'mine', repo)
@@ -147,19 +148,20 @@ test('files are named once, and a colleague\'s message asks once about each wait
   assert.match(told, /changed, not on main: importer\.js/)
   assert.doesNotMatch(told, /about to change/)
 
-  const message = 'Another Claude session sent a message:\n<cross-session-message from="x">the build is done</cross-session-message>'
+  // as a hook gets it: the line that says who sent it is only in the transcript
+  const message = '<cross-session-message from="x">the build is done</cross-session-message>'
   writeOwn('mine', { waits: 'the build' })
   const first = await prompt(m, 'mine', repo, message)
   assert.match(first, /Your line says you wait for "the build": change it if this was it\./)
   assert.doesNotMatch(await prompt(m, 'mine', repo, message), /Your line says you wait/)
-  writeOwn('mine', { waits: 'a yes', forPerson: true })
-  assert.match(await prompt(m, 'mine', repo, message), /Your line says you wait on the person for "a yes": change it if that is done\./)
+  writeOwn('mine', { waits: 'a yes' })
+  assert.match(await prompt(m, 'mine', repo, message), /Your line says you wait for "a yes": change it if this was it\./)
   assert.doesNotMatch(await prompt(m, 'mine', repo, message), /Your line says you wait/)
-  writeOwn('mine', { waits: 'a yes', forPerson: true, waitsAt: Date.now() + 1000 })
+  writeOwn('mine', { waits: 'a yes', waitsAt: Date.now() + 1000 })
   assert.match(await prompt(m, 'mine', repo, message), /for "a yes": change it/, 'the same words for a later wait')
 })
 
-test('a chatter line of its goal asks a session once about each wait, for the person or not', async () => {
+test('a chatter line of its goal asks a session once about each wait', async () => {
   const m = machine()
   const repo = makeRepo()
   open(m, 'mine', repo)
@@ -175,13 +177,10 @@ test('a chatter line of its goal asks a session once about each wait, for the pe
     assert.match(told, new RegExp(text))
     return told
   }
-  for (const [own, asked] of [
-    [{ waits: 'a review', forPerson: true }, /Your line says you wait on the person for "a review": change it if that is done\./],
-    [{ waits: 'the build' }, /Your line says you wait for "the build": change it if this was it\./],
-  ]) {
-    writeOwn('mine', own)
-    assert.match(await hears(`news of ${own.waits}`), asked)
-    assert.doesNotMatch(await hears(`more on ${own.waits}`), /Your line says you wait/)
+  for (const waits of ['a review', 'the build']) {
+    writeOwn('mine', { waits })
+    assert.match(await hears(`news of ${waits}`), new RegExp(`Your line says you wait for "${waits}": change it if this was it\\.`))
+    assert.doesNotMatch(await hears(`more on ${waits}`), /Your line says you wait/)
   }
 })
 
@@ -347,24 +346,6 @@ test('a session with no run hears its size once per 200,000 tokens, and after a 
   assert.match(again, RULES)
   assert.match(again, /ship on friday/)
   assert.equal(await prompt(m, 'mine', repo), '')
-})
-
-test('only the person\'s own message takes down that a session waits on them', async () => {
-  const m = machine()
-  const repo = makeRepo()
-  open(m, 'mine', repo)
-  writeOwn('mine', { on: 'the parser', waits: 'your pick', forPerson: true, at: 5 })
-  const own = () => JSON.parse(fs.readFileSync(`${m.home}/lines/own/mine.json`, 'utf8'))
-  for (const text of [
-    '<task-notification><status>completed</status></task-notification>',
-    'Another Claude session sent a message:\n<cross-session-message from="x">go</cross-session-message>',
-    'The lcw plugin sent a message:\nCarry on with the run.',
-  ]) {
-    await prompt(m, 'mine', repo, text)
-    assert.equal(own().forPerson, true, text)
-  }
-  await prompt(m, 'mine', repo, 'the second one')
-  assert.deepEqual([own().forPerson, own().waits, own().on, own().at], [false, '', 'the parser', 5])
 })
 
 test('a start sweeps the markers and records of sessions that have ended', async () => {
@@ -945,6 +926,8 @@ test('a session is asked to say what it is on when the person\'s message names w
     '[Image #1]',
     'Another Claude session sent a message:\n<cross-session-message from="x">fix the parser</cross-session-message>\nThis came from another session.',
     'The lcw plugin sent a message:\nCarry on with the run.',
+    '<cross-session-message from="x">fix the parser</cross-session-message>',
+    'LCW: your last turn ended because the API was overloaded. Carry on from where it stopped.',
     '<task-notification><status>completed</status></task-notification>',
   ]) assert.equal(await prompt(m, 'mine', repo, text), '', text)
 

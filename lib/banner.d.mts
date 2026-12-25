@@ -28,6 +28,8 @@ export interface Banner {
   reason?: 'long' | 'several'
   /** True on the answer box of asks that hold nothing (lcw ask --no-wait). */
   forYou?: boolean
+  /** True on the answer box of the session's own asks, raised with no run. */
+  own?: boolean
   /** The option drawn filled as the one recommended: its id, or null for none. Absent on a box whose first option is the one filled. */
   recommended?: string | null
 }
@@ -61,6 +63,8 @@ export interface BannerFacts {
   /** The machine is a Mac: the cleanup box says "this Mac", else "this computer". */
   mac?: boolean
   run?: BannerRun | null
+  /** The session's own asks, raised with no run: its identity, the name it goes by, and the asks as a run's are. */
+  session?: { id: string; name?: string; asks: NonNullable<BannerRun['asks']> } | null
   /** The Whip's open calls, oldest first, in the Whip's own session. */
   calls?: { n: number; name?: string; text: string }[]
   /** A point an outside check made twice, for the person; left out while a Whip is open. */

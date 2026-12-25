@@ -96,7 +96,7 @@ const STOPPED = /^(Stop that work)\. An outside check has said this twice \([\w-
 
 /** What a press on LCW's box was, from the prompt LCW made of it: the button, the question it answered and the kind of box. */
 function pressOf(text) {
-  const answered = /answered ask \d+ of the run [\s\S]*?\), "([\s\S]*)", by pressing an option on LCW's box: "([\s\S]*)"\. LCW has recorded/.exec(text)
+  const answered = /answered ask \d+(?: of the run [\s\S]*?\))?, "([\s\S]*)", by pressing an option on LCW's box: "([\s\S]*)"\. LCW has recorded/.exec(text)
   if (answered) return { text: answered[2], question: answered[1], box: 'ask' }
   for (const box of BOXES) {
     const found = box.exec(text)

@@ -49,12 +49,17 @@ export function runFact(state, kept) {
   return {
     id: state.id, title: state.name || state.id, stage: state.stage, status: state.status, pausedReason: state.pausedReason ?? undefined,
     pausedAt: state.pausedAt ?? undefined, runningSince: state.runningSince ?? undefined, ...taskCounts(state),
-    asks: asks.filter((a) => Number.isFinite(a?.n)).map(askOf).sort((a, b) => a.n - b.n),
+    asks: asksIn(asks),
     awake: !!kept, guide: state.guide === true, firstOnMachine: state.firstOnMachine === true, shape: shapeOf(state),
     approval: approvalOf(state),
     questions: questionsOf(state),
   }
 }
+
+const asksIn = (list) => list.filter((a) => Number.isFinite(a?.n)).map(askOf).sort((a, b) => a.n - b.n)
+
+/** The session's own open asks as the answer box reads them, from its asks files as read (null where there is none). */
+export const ownAsks = (files) => asksIn(files.filter(Array.isArray).flat())
 
 const optionOf = (o) => ({ key: String(o.key), label: String(o.label ?? ''), meaning: String(o.meaning ?? '') })
 
@@ -245,9 +250,9 @@ export function resumePrompt(root, sessionId, u, resumed) {
   ].join(' ')
 }
 
-/** After an option pressed on the answer box: LCW has recorded the answer, act on it. */
+/** After an option pressed on the answer box: LCW has recorded the answer, act on it. run is null for an ask of the session's own. */
 export function answeredPrompt(run, ask, words) {
-  return `LCW: the person answered ask ${ask.n} of the run ${run.title} (${run.id}), ${quote(ask.text)}, by pressing an option on LCW's box: ${quote(words)}. LCW has recorded it with lcw answer, so do not record it again. Act on it.`
+  return `LCW: the person answered ask ${ask.n}${run ? ` of the run ${run.title} (${run.id})` : ''}, ${quote(ask.text)}, by pressing an option on LCW's box: ${quote(words)}. LCW has recorded it with lcw answer, so do not record it again. Act on it.`
 }
 
 /** Fix it on the failing spend check. */
@@ -328,13 +333,18 @@ export function pressPlan(banner, option, facts, ctx) {
     }
     case 'answer': {
       // the box holds the asks of one kind: those that hold the run, or those that hold nothing
-      const a = run?.asks?.find((x) => !!x.nowait === !!banner.forYou)
+      const a = (banner.own ? facts?.session : run)?.asks?.find((x) => !!x.nowait === !!banner.forYou)
       const o = a?.options?.find((x) => x.key === option)
       if (!o) return { fill: a?.n, dismiss: true }
       if (a.n !== banner.askN) return null
       // Not dismissed: once this ask is answered the box shows the next one, if any.
       const words = o.meaning ? o.label + ': ' + o.meaning : o.label
-      return { steps: [lcw('answer', String(a.n), words, '--pressed')], owe: answeredPrompt(run, a, words) }
+      if (!banner.own) return { steps: [lcw('answer', String(a.n), words, '--pressed')], owe: answeredPrompt(run, a, words) }
+      // --own, as a run bound since may hold an ask of the same number
+      return {
+        steps: [lcw('answer', String(a.n), words, '--pressed', '--own')], prompt: { text: answeredPrompt(null, a, words) },
+        promptFailed: `LCW recorded your answer but could not tell the session. Type ${quote('My answer to your ask ' + a.n + ' is ' + words)} and press Enter.`,
+      }
     }
     case 'question': {
       const q = run?.questions?.open?.[0]
