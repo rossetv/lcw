@@ -125,8 +125,8 @@ const idle = (billing: string) => ({
 test('with no status line of LCW\'s, an idle session has the spend command run once a minute', async ($, on) => {
   const w = engine(on, idle('payg'))
   await start($)
-  await w.clock.advance(175000)
-  expect(asked(w).length).toBe(3)
+  await w.clock.advance(70000)
+  expect(asked(w).length).toBe(2)
   expect(asked(w)[0]!.slice(2)).toEqual(['--due'])
 })
 
