@@ -15,7 +15,8 @@
 //                                                   drawn end to end. A step may be { box | path, color, time };
 //                                                   leave time out, and keep the caption to about eight words: a longer one
 //                                                   holds its story back until it is read. Returns { from, to }, the
-//                                                   seconds it plays between, for enter() and during() in step with it
+//                                                   seconds it plays between, to keep during() in step with it, and
+//                                                   enter() too, from 1.5 on: the first story starts before that
 //   enter(second, () => { ... })                    what the function draws comes in at that second
 //   during(from, to, () => { ... })                 what it draws is seen only between the two
 //   finish(height, 'what the picture shows, for a reader who cannot see it')

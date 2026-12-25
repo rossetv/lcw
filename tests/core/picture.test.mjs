@@ -135,7 +135,11 @@ test('a picture whose size is no size is refused before a browser starts, which 
 
 test('a browser that hangs is ended at the time limit, and what it was doing is said', async () => {
   const { dir, browser } = standIn(HANGS)
-  await assert.rejects(browse(browser, [], 'reading a.svg', 1), /hung while reading a\.svg, and was ended after 1 seconds?\./)
+  // On a busy machine the stand-in may be ended before it has said who it is: then once more, with a longer limit.
+  for (const limit of [1, 5, 25]) {
+    await assert.rejects(browse(browser, [], 'reading a.svg', limit), new RegExp(`hung while reading a\\.svg, and was ended after ${limit} seconds`))
+    if (fs.existsSync(`${dir}/pid`)) break
+  }
   await until(() => ended(dir), 'the browser lives on')
 })
 
@@ -149,6 +153,36 @@ test('stopping the tool ends its browser too, and leaves no temporary folder', a
   assert.notEqual(await closed, 0)
   await until(() => ended(dir), 'the browser lives on')
   assert.deepEqual(fs.readdirSync(temp), [])
+})
+
+test('a stop that comes just as a browser ends by itself is not lost', () => {
+  const { dir, use } = standIn('for a in "$@"; do case $a in --screenshot=*) : > "${a#--screenshot=}";; esac; done; [ -e DIR/once ] || { : > DIR/once; kill -TERM $PPID; }')
+  fs.writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 10 10"></svg>')
+  const r = use('render', `${dir}/a.svg`, dir)
+  assert.equal(r.status, 2, r.stdout)
+  assert.match(r.stdout, /^Stopped while drawing .*a-light\.png/)
+})
+
+test('when nobody reads what it says any more, the check still ends as it would have, and leaves no temporary folder', async () => {
+  const { dir, browser } = standIn(`echo '<pre id="measured">{"texts":[],"overlaps":[]}</pre>'`), temp = tmp('temp')
+  fs.writeFileSync(`${dir}/a.svg`, '<svg viewBox="0 0 10 10"></svg>')
+  const tool = spawn(process.execPath, [TOOL, 'check', ...Array(3).fill(`${dir}/a.svg`)], { env: { ...process.env, LCW_BROWSER: browser, TMPDIR: temp } })
+  tool.stdout.destroy()
+  let said = ''
+  tool.stderr.on('data', (data) => { said += data })
+  assert.equal(await new Promise((done) => tool.on('close', done)), 0, said)
+  assert.equal(said, '')
+  assert.deepEqual(fs.readdirSync(temp), [])
+})
+
+test('a file that is not there is said to be missing, and no browser is blamed for it', () => {
+  const { dir, use } = standIn('exit 1'), gone = `${dir}/nothere`
+  for (const args of [['check', gone], ['build', gone, `${dir}/a.svg`], ['render', gone, dir]]) {
+    const r = use(...args)
+    assert.equal(r.status, 2, args[0])
+    assert.match(r.stdout, /no such file.*nothere/)
+    assert.doesNotMatch(r.stdout, /browser failed/)
+  }
 })
 
 test('a browser that fails never leaves a command saying all is well', () => {
