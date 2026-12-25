@@ -506,23 +506,38 @@ const unmergedRefs = (repo) => once(`unmerged ${repo}`, () => new Map(git(repo, 
 
 /**
  * The repository `dir` is in and the commit its main branch is at, the one `landedRefs` puts first: { repo, tip }, read
- * from git's own files so that asking at every step starts no process. null where they do not say.
+ * from git's own files so that asking at every step starts no process. null outside a repository. packed-refs can be
+ * megabytes, so what was found in it is kept: `seen` is that, by repository, and `read` what to keep in its place.
  */
-export function mainAt(dir) {
+export function mainAt(dir, seen) {
   const { repo } = placeOf(dir)
   if (!repo) return null
   const { common } = gitDirs(repo)
-  const packed = () => (readText(`${common}/packed-refs`) ?? '').split('\n')
-  const read = (ref) => {
+  const file = `${common}/packed-refs`
+  let kept, lines, read
+  const packed = (ref) => {
+    if (!kept) {
+      const stat = fs.statSync(file, { throwIfNoEntry: false })
+      const at = stat ? `${stat.mtimeMs} ${stat.size}` : ''
+      kept = seen?.[repo]?.at === at ? seen[repo] : { at, refs: {} }
+    }
+    if (kept.at && !(ref in kept.refs)) {
+      lines ??= (readText(file) ?? '').split('\n')
+      read = kept = { at: kept.at, refs: { ...kept.refs, [ref]: lines.find((line) => line.endsWith(` ${ref}`))?.split(' ')[0] ?? '' } }
+    }
+    return kept.refs[ref]
+  }
+  const at = (ref) => {
     const own = readText(`${common}/${ref}`)?.trim()
-    if (own?.startsWith('ref: ')) return read(own.slice('ref: '.length))
-    return own || packed().find((line) => line.endsWith(` ${ref}`))?.split(' ')[0]
+    if (own?.startsWith('ref: ')) return at(own.slice('ref: '.length))
+    return own || packed(ref)
   }
+  let tip
   for (const ref of ['remotes/origin/HEAD', 'remotes/origin/main', 'remotes/origin/master', 'heads/main', 'heads/master']) {
-    const tip = read(`refs/${ref}`)
-    if (tip) return { repo, tip }
+    tip = at(`refs/${ref}`)
+    if (tip) break
   }
-  return null
+  return { repo, tip, read: read && kept }
 }
 
 /**
