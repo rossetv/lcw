@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { format } from 'node:util'
-import { runsDir, repoKey, runPaths, placeFile, slug, sessionFile, spendFile, contextFile } from '../lib/key.mjs'
+import { runsDir, repoKey, runPaths, placeFile, slug, sessionFile, spendFile, contextFile, compactFile } from '../lib/key.mjs'
 import { compactChoice, tokensText, KEEP_UNDER } from '../lib/checkpoint.mjs'
 import { home, readJson, writeJson, writeAtomic, git, mainCheckout, saveState, appendLedger as appendRunLedger, loadState } from './lib/store.mjs'
 import { asksOf, changeAsks } from './lib/asks.mjs'
@@ -27,7 +27,7 @@ import { configureQuota, disableQuota, readQuotaState } from './lib/quota-comman
 import { QUOTA_SOURCE_ID, evaluateQuota, quotaOff } from '../lib/quota.mjs'
 import { dollars, ageText } from '../lib/format.mjs'
 import { isOpenWave } from '../lib/banner.mjs'
-import { noteQuotaSession, readSessionQuota, quotaUsage, quotaLine, sessionBilling } from './lib/quota-session.mjs'
+import { noteQuotaSession, readSessionQuota, quotaUsage, quotaLine, sessionBilling, sessionIdentity } from './lib/quota-session.mjs'
 
 import * as outside from './lib/outside.mjs'
 import { scopeChange, scopeEnd, scopeLines, sharedFolders, areaSaid, sessionNames, quoted, shellWord } from './lib/scopes.mjs'
@@ -157,6 +157,7 @@ let held = null // the run, locked and freshly read, for commands that change st
 const NO_RUN = 'No LCW run for this session. Use "lcw start <name> --title ..." or "lcw runs".'
 const need = () => held || findRun({ sessionId, cwd }) || fail(NO_RUN)
 const mySession = () => sessionId ?? fail('this needs a session: run it inside Claude Code, or name one with --session <id>')
+const SMALL_CONTEXT = 100_000
 const NO_WAVE = 'This session has no open run, so --waiting and --wave mean nothing here. Nothing was changed.'
 const out = (...lines) => print(lines.join('\n'))
 // The other open sessions' runs in this repository, at a moment their news can be acted on: 'start', 'plan' or 'landed'
@@ -528,6 +529,12 @@ function contextOf(id) {
   return c && Number(c.tokens) > 0 && now() - Number(c.at) < 10 * 60000 ? c : null
 }
 
+/** This session's context read for a checkpoint: the hooks' reading may be turns old, and a compaction removes it. */
+function contextNow() {
+  if (sessionId) try { keepSize({ transcript_path: outside.transcriptOf(sessionId)?.file }, [sessionId], now()) } catch {}
+  return contextOf(sessionId)
+}
+
 function nextStepOf(run) {
   const line = fs.readFileSync(run.paths.ledger, 'utf8').split('\n').reverse().find((l) => l.includes(' checkpoint: '))
   return line ? line.split(' checkpoint: ').slice(1).join(' checkpoint: ') : null
@@ -621,6 +628,16 @@ function inOtherRepo(root) {
 }
 const topLevel = () => { try { return git(cwd, 'rev-parse', '--show-toplevel') } catch { return fail('lcw pictures runs inside a git repository. Nothing was pushed.') } }
 const currentBranch = () => git(topLevel(), 'branch', '--show-current') || 'a-small-change'
+
+// With no run a session can still compact itself: the mod reads what this writes when the turn ends.
+function ownCheckpoint(step) {
+  if (!flags.compact || flags.keep !== undefined) fail('This session has no run, so a checkpoint only compacts it: lcw checkpoint --compact ["<next step>"]. Nothing was changed.')
+  mySession()
+  const ctx = contextNow()
+  writeJson(compactFile(home(), sessionIdentity(sessionId)), { step, at: now() })
+  out(`${ctx ? `context ${tokensText(ctx.tokens)}` : 'context size unknown'}: the compaction happens when this turn ends, so end your turn now, and say in your last message that you are compacting yourself and what comes next. A message from the person, or their stopping the turn, before then cancels it; run this again if you still want it.`,
+    ...(ctx && ctx.tokens < SMALL_CONTEXT ? ['A compaction this small saves little and loses detail.'] : []))
+}
 
 function ownAsk(text, nowait, choice) {
   mySession()
@@ -1011,13 +1028,12 @@ const commands = {
   },
 
   checkpoint() {
-    const run = need()
+    const run = held || findRun({ sessionId, cwd })
     // one line: the ledger holds the step on one, and `status` shows it from there
     const step = rest.join(' ').replace(/\s+/g, ' ').trim()
+    if (!run) return ownCheckpoint(step)
     const usage = 'Usage: lcw checkpoint "<next step>" | checkpoint --compact ["<next step>"] | checkpoint --keep "<why>" ["<next step>"]'
-    // the hooks' reading may be turns old, and a compaction removes it
-    if (sessionId) try { keepSize({ transcript_path: outside.transcriptOf(sessionId)?.file }, [sessionId], now()) } catch {}
-    const ctx = contextOf(sessionId)
+    const ctx = contextNow()
     const size = ctx ? `context ${tokensText(ctx.tokens)}` : 'context size unknown'
     const compact = (s) => {
       writeAtomic(run.paths.checkpoint, s)

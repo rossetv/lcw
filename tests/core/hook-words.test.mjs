@@ -44,10 +44,14 @@ test('the newest words are kept and the whole stays well under what Claude Code 
   assert.ok(out.length < 10000, `${out.length} characters`)
 })
 
-test('a session with no run, a finished run, another session\'s run or nothing said prints nothing', async () => {
+test('after a compaction a session with no unfinished run gets them back too', async () => {
   const none = scene()
   fs.rmSync(`${none.home}/sessions/s1.json`)
-  for (const [name, s] of [['no run', none], ['finished', scene({ status: 'finished' })], ['not the driver', scene({ driver: 'other' })], ['nothing said', scene({ messages: [] })]]) {
+  for (const s of [none, scene({ status: 'finished' })]) assert.match(await told(s), /keep the old export/)
+})
+
+test('another session\'s run or nothing said prints nothing', async () => {
+  for (const [name, s] of [['not the driver', scene({ driver: 'other' })], ['nothing said', scene({ messages: [] })]]) {
     assert.equal(await told(s), '', name)
   }
 })
@@ -63,4 +67,9 @@ test('after /clear the same Claude Code still drives its run under its new sessi
 test('broken input prints nothing and exits 0', () => {
   const r = run(HOOK, [], { home: tmp('words'), cwd: tmp('words'), input: 'garbage' })
   assert.deepEqual([r.code, r.out, r.err], [0, '', ''])
+})
+
+test('a subagent\'s compaction is given none of the person\'s messages', async () => {
+  const s = scene()
+  assert.equal(await told({ ...s, input: JSON.stringify({ ...JSON.parse(s.input), agent_id: 'a1' }) }), '')
 })

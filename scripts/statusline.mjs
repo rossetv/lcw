@@ -4,9 +4,10 @@ import path from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import { usageFile, activityFile, sessionFile, spendFile, spendDir, runPaths, contextFile } from '../lib/key.mjs'
+import { usageFile, activityFile, sessionFile, spendFile, spendDir, runPaths, contextFile, compactFile, COMPACT_STANDS_MS } from '../lib/key.mjs'
 import { home, readJson, readText, writeJson, holdReads, heldFiles } from './lib/store.mjs'
 import { findRun } from './lib/runs.mjs'
+import { namesOf } from './lib/asks.mjs'
 import { settleGate, gateStands, sessionIds, sessionMark, DEFAULT_MARK, driverMark } from './lib/gate.mjs'
 import { maybeRefresh, readSetting, WINDOW_MS } from './lib/spend-command.mjs'
 import { readMoney, recordSpend, dropSpend, setBilling } from './lib/money.mjs'
@@ -179,6 +180,7 @@ function readRecords(inp, now, gitFresh = undefined) {
   const runBranch = latest ? latest.branch ?? run.state.branch : run?.state.branch
   const mapped = mapInput(inp, now, mark, runTree ? [] : ['diff'], gitFresh)
   const input = mapped.input
+  if (namesOf(ids).some((name) => now - readJson(compactFile(h, name))?.at < COMPACT_STANDS_MS)) input.compacting = true
   // The context's size for lcw checkpoint, which cannot see it: the tokens the last request held, as Claude Code
   // counts them, and the window its share is of. That window is the span before Claude Code compacts by itself,
   // which can be well under the size it reports: the share of the reported size read two and a half times too

@@ -12,7 +12,7 @@ const FEW = {
   question: 'a sweep\'s short question boxes',
   approval: 'ask for the go-ahead',
   ledger: 'write a log line',
-  checkpoint: 'record the next step',
+  checkpoint: 'record the next step, or compact this session',
   mark: 'set the usage limit',
   cap: 'set the weekly dollar cap',
   'spend-command': 'your own spend figure',
@@ -152,7 +152,7 @@ const PARAGRAPHS = [
     ['question', 'question add <id> --text --why [--fix <id>] --a "<label>: <meaning>" --b ... [--c ...] --recommend <a|b|c> puts a short question to the person in LCW\'s box, in a sweep, the recommended option drawn in pink, and --fix <id> names the parked fix it is about, so that fix leaves the parked count only once; question <id> pick <a|b|c|park> is what a press records, question <id> answer "<words>" records an answer they typed, question <id> used marks one acted on, and question alone lists them.'],
   ],
   [
-    ['checkpoint', 'checkpoint "<next step>" records the next step: under 200K tokens of context nothing compacts and the turn carries on; from 200K (160K where the window\'s size is not known) it asks for checkpoint --compact (compact when the turn ends) or checkpoint --keep "<why>" ["<next step>"]; near the window\'s end, or with no reading of the size, it compacts. checkpoint --compact "<step>" compacts at any size.'],
+    ['checkpoint', 'checkpoint "<next step>" records the next step: under 200K tokens of context nothing compacts and the turn carries on; from 200K (160K where the window\'s size is not known) it asks for checkpoint --compact (compact when the turn ends) or checkpoint --keep "<why>" ["<next step>"]; near the window\'s end, or with no reading of the size, it compacts. checkpoint --compact "<step>" compacts at any size. It works with no run too, where it is the only form: the session is compacted when its turn ends and then prompted with the step, or stays idle with none.'],
   ],
   [
     ['worktree wave', 'worktree --in <folder> and wave start --in <folder> name another folder, by its full path, for the worktrees the run makes from then on, when git cannot make one in the repository\'s .claude/worktrees on this machine, and say that the run has moved them;'],

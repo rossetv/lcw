@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { begin, tmp } from './helpers.mjs'
+import { begin, cli, makeRepo, tmp } from './helpers.mjs'
 import { compactChoice } from '../../lib/checkpoint.mjs'
 
 /** A run whose session's status line last saw a context of this many tokens in a 1M window. */
@@ -113,4 +113,52 @@ test('--keep refused for no context reading still records the step, so --compact
   assert.match(r.out, /checkpoint --compact/)
   assert.equal((await t.cli('checkpoint', '--compact')).code, 0)
   assert.equal(fs.readFileSync(`${t.dir}/checkpoint`, 'utf8'), 'start the review')
+})
+
+/** A session with no run, whose status line last saw a context of this many tokens (none: no reading). */
+function alone(tokens) {
+  const home = tmp('home')
+  if (tokens) {
+    fs.mkdirSync(`${home}/cache`, { recursive: true })
+    fs.writeFileSync(`${home}/cache/context-s1.json`, JSON.stringify({ tokens, window: 1_000_000, at: Date.now() }))
+  }
+  const o = { home, cwd: makeRepo(), session: 's1' }
+  const asked = () => (fs.existsSync(`${home}/compact/s1.json`) ? JSON.parse(fs.readFileSync(`${home}/compact/s1.json`, 'utf8')) : null)
+  return { asked, cli: (...a) => cli(a, o) }
+}
+
+test('with no run, --compact records the step in the session\'s own file and says to end the turn and tell the person', async () => {
+  const t = alone(320_000)
+  const before = Date.now()
+  const r = await t.cli('checkpoint', '--compact', 'write the migration')
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.asked().step, 'write the migration')
+  assert.ok(t.asked().at >= before)
+  assert.match(r.out, /320K.*end your turn now.*last message/s)
+  assert.match(r.out, /message from the person.*stopping the turn.*cancels/)
+  assert.doesNotMatch(r.out, /saves little/)
+})
+
+test('with no run, --compact without a step records an empty one', async () => {
+  const t = alone()
+  assert.equal((await t.cli('checkpoint', '--compact')).code, 0)
+  assert.equal(t.asked().step, '')
+})
+
+test('under 100K a compaction with no run is said to save little, and still done', async () => {
+  const t = alone(60_000)
+  const r = await t.cli('checkpoint', '--compact')
+  assert.equal(r.code, 0)
+  assert.match(r.out, /saves little/)
+  assert.ok(t.asked())
+})
+
+test('with no run, a plain checkpoint and --keep are refused with the form that works, and record nothing', async () => {
+  const t = alone(320_000)
+  for (const args of [['a step'], ['--keep', 'why'], ['--keep', 'why', '--compact'], []]) {
+    const r = await t.cli('checkpoint', ...args)
+    assert.equal(r.code, 1, args.join(' '))
+    assert.match(r.out, /no run.*lcw checkpoint --compact \["<next step>"\]/s, args.join(' '))
+  }
+  assert.equal(t.asked(), null)
 })

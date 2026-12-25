@@ -440,7 +440,7 @@ test('a session with no run hears its size once per 200,000 tokens, and after a 
   size(190_000)
   assert.equal(await prompt(m, 'mine', repo), '')
   size(210_000)
-  assert.match(await prompt(m, 'mine', repo), /about 210,000 tokens, and every turn reads all of it again.*start fresh/)
+  assert.match(await prompt(m, 'mine', repo), /about 210,000 tokens, and every turn reads all of it again.*`lcw checkpoint --compact "<next step>"`.*fresher session/)
   size(390_000)
   assert.equal(await prompt(m, 'mine', repo), '')
   size(400_000)
