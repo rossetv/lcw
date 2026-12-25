@@ -32,11 +32,11 @@ try {
     const ids = sessionIds(input)
     const id = ids[0] // the id the status line looks under
     if (input.hook_event_name === 'SessionEnd' && input.session_id) fs.rmSync(afterFile(home(), input.session_id), { force: true })
-    // an ask the person wrote past, neither kept nor asked anew, is answered when the turn ends; a failed one has no Stop
+    // a failed turn has no Stop, so it ends no ask
     if (input.hook_event_name === 'Stop' && fs.existsSync(asksDir(home()))) {
       try {
-        const { asksOf, changeAsks } = await import('./lib/asks.mjs')
-        if (asksOf(ids).some((a) => a.due)) changeAsks(ids, (asks) => asks.filter((a) => !a.due), WAIT_MS)
+        const { afterTurn, asksOf, changeAsks } = await import('./lib/asks.mjs')
+        if (asksOf(ids).some((a) => a.due)) changeAsks(ids, (asks) => afterTurn(asks, input.transcript_path), WAIT_MS)
       } catch {}
     }
     if (id) {

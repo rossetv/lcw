@@ -149,7 +149,7 @@ test('every session start, and one whose input cannot be read, names the skills 
     assert.ok(at > 0 && (command < 0 || at < command), input)
     assert.match(out, /never by itself the user's yes/, input)
     assert.match(out, /typed or pressed[\s\S]*lcw whip words <session>[\s\S]*do not ask again/, input)
-    assert.match(out, /your agents may too/, input)
+    assert.match(out, /An agent of yours writes only to a name you give it/, input)
     assert.match(out, /"Colleagues" in the lcw:lcw skill/, input)
     assert.match(out, /human name[\s\S]*"Luke here"[\s\S]*call others by theirs/, input)
     assert.match(out, /how sure you are[\s\S]*never a private label/, input)
@@ -1043,11 +1043,11 @@ const IN_THE_FILE = [
   /load the lcw:lcw skill before any other tool call/, /that wins: no run/, /Nothing is changed without the user's go-ahead/, /answer it and change nothing/,
   /a repeat by its old number/, /No AI attribution, ever/, /only the repository: name no local path, spec, plan, task id/, /only for a why the code cannot show/,
   /lcw:docs before[^\n]*lcw:visuals before[^\n]*lcw:pull-request before/,
-  /lcw:designer for something new[^\n]*lcw:design-polisher to make what exists look better[^\n]*lcw:blind-designer is only for/,
+  /lcw:designer for something new[^\n]*lcw:design-polisher to make what exists look better[^\n]*lcw:blind-designer only for a complete redesign/,
   /not done while a page or picture still shows the old way[^\n]*say which changed or what you searched/,
   /memory note holds only a fact of the user's environment/, /How sessions should work is never a note/, /how and when it was found/, /never the user's word/, /never copy one into a brief/,
   /answer you recommend and why/, /choice the user's intent answers[^\n]*tell them after, since \w/, /hard to undo goes to them first/, /fetched again, delete without asking/,
-  /plain words are enough/, /load lcw:learn/, /senior partner who answers for the result/, /Look for the holes first/, /assumptions apart from the user's words/, /polish that shows them more is welcome/,
+  /plain words are enough/, /ask plainly if their message began your turn[^\n]*`lcw ask/, /senior partner who answers for the result/, /Look for the holes first/, /assumptions apart from the user's words/, /polish that shows them more is welcome/,
   /simplest thing that is correct/, /Report any defect[^\n]*Leave taste/, /Say done only of what was run and seen/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
   /all slow down: run only those your change can break[^\n]*whole suites to GitHub's checks/, /No cloud agents unless the user asks:[^\n]*when one ends[^\n]*code does not come back/,
   /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines you change yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files: \w/,

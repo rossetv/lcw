@@ -34,7 +34,7 @@ function session(id = 'mine', { home = tmp('asks'), cwd = makeRepo(), transcript
   return {
     home, cwd, run, ok, asks,
     says: context,
-    stop: () => hook(ACTIVITY_HOOK, { hook_event_name: 'Stop' }),
+    stop: (more) => hook(ACTIVITY_HOOK, { hook_event_name: 'Stop', ...more }),
     fails: () => hook(ACTIVITY_HOOK, { hook_event_name: 'StopFailure', error: 'overloaded' }),
     compacted: () => hook(WORDS_HOOK, { hook_event_name: 'SessionStart', source: 'compact' }),
   }
@@ -129,6 +129,30 @@ test('a turn stopped by an error loses no ask, which lapses at the next turn tha
   await s.fails()
   assert.equal(s.asks().length, 1)
   await s.stop()
+  assert.deepEqual(s.asks(), [])
+})
+
+test('a message sent while the last words are written ends no ask before the turn that reads it', async () => {
+  const file = path.join(tmp('talk'), 'mine.jsonl')
+  const row = (type, more) => fs.appendFileSync(file, `${JSON.stringify({ type, timestamp: new Date().toISOString(), ...more })}\n`)
+  row('assistant', { message: { content: [{ type: 'text', text: 'Which one?' }] } })
+  const s = session()
+  const stop = () => s.stop({ transcript_path: file })
+  await s.ok('ask', 'Which colour?')
+  await s.says('blue')
+  await stop()
+  assert.deepEqual(texts(s), ['Which colour?'], 'not read yet')
+  row('user', { origin: { kind: 'human' }, message: { content: 'blue' } })
+  await stop()
+  assert.deepEqual(s.asks(), [])
+
+  // a transcript that never shows the message holds an ask for one turn only
+  fs.writeFileSync(file, '{}\n')
+  await s.ok('ask', 'Which size?')
+  await s.says('small')
+  await stop()
+  assert.equal(s.asks().length, 1)
+  await stop()
   assert.deepEqual(s.asks(), [])
 })
 

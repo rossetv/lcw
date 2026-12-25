@@ -633,7 +633,7 @@ async function byThePerson(prompt) {
 export async function answered(input, ids, { runAsks = [] } = {}) {
   const mine = await ownAsks()
   if (!mine?.asksOf(ids).length || !(await byThePerson(String(input.prompt ?? '')))) return ''
-  const asks = mine.changeAsks(ids, (all) => all.map((a) => ({ ...a, due: true })), LOCK_MS)
+  const asks = mine.changeAsks(ids, (all) => all.map(({ passed, ...a }) => ({ ...a, due: Date.now() })), LOCK_MS)
   if (!asks.length) return ''
   return [
     `LCW: the person wrote while you had ${asks.length > 1 ? 'asks' : 'an ask'} open. For each, record their answer (\`lcw answer <n> "<their words>"\`) or say it still stands (\`lcw ask --keep <n>\`); otherwise it counts as answered when this turn ends.`,
