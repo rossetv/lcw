@@ -336,7 +336,7 @@ test('stuck work is looked at once and told to the orchestrator once', async ($,
   expect(e.calls('stuck').length).toBe(1)
   expect(e.did.prompts.length).toBe(1)
   expect(e.did.prompts[0]!.text).toContain('It has been in Build for 4 h.')
-  expect(e.did.prompts[0]!.text).toContain('Ship now')
+  expect(e.did.prompts[0]!.text).toContain('Keep going: ')
 })
 
 test('with a Whip open, the orchestrator is still told of its stuck work', async ($, on) => {
