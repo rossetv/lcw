@@ -35,7 +35,7 @@ Do not promise a list or other proof "in the pull request": one such promise fil
 People understand what they see, so draw what they would otherwise have to imagine, before you ask the question it answers. The `lcw:visuals` skill says how to draw each picture and put it in front of them.
 
 - **What they will see**: a mock, with your first questions about it, since a picture is quicker to correct than six questions are to answer. Start with a rough direction: two or three key screens, the usual case, one path to click, no edge cases. Once they like it, draw only what they still have to choose, and put the rest in brainstorm.md in words.
-- **What they would try**: a clickable prototype made from the product's real buttons, inputs and styles, as a local page opened in their own browser and not a Claude artifact.
+- **What they would try**: a clickable prototype made from the product's real buttons, inputs and styles, as a local page opened in their Chrome and not a Claude artifact.
 - **A choice**: a few ideas side by side, drawn the same way, each with what it costs, for them to pick from.
 - **How it works**: a diagram, with what happens when a step fails.
 - **Text or numbers it gives back**: a terminal transcript, a table or a chart.
