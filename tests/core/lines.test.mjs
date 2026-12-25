@@ -4,7 +4,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { git, makeRepo, tmp } from './helpers.mjs'
-import { lately, openLines, repositoryOf, whoHolds, writeOwn } from '../../scripts/lib/lines.mjs'
+import { sessionsLook } from '../../hooks/lcw-mod.mjs'
+import { lately, openLines as openLinesHere, repositoryOf, whoHolds, writeOwn } from '../../scripts/lib/lines.mjs'
 import { processStamp } from '../../scripts/lib/share.mjs'
 
 const NOW = Date.parse('2026-01-15T12:00:00Z')
@@ -13,6 +14,13 @@ const at = (minutesAgo) => new Date(NOW - minutesAgo * MIN).toISOString()
 
 const children = []
 after(() => children.forEach((c) => c.kill()))
+
+/** The lines of a machine whose temporary folder is not the one these tests make their repositories in. */
+function openLines(options) {
+  const was = process.env.TMPDIR
+  process.env.TMPDIR = '/nowhere'
+  try { return openLinesHere(options) } finally { if (was === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = was }
+}
 
 /** A scratch machine of its own: LCW's home and Claude Code's config folder. */
 function machine() {
@@ -53,6 +61,9 @@ function session(id, cwd, { rows = [], status = 'idle', record = {}, lcw = {}, p
   return pid
 }
 
+/** A row Claude Code writes for a command it runs itself. */
+const local = (cwd, content, minutesAgo, more) => ({ type: 'user', timestamp: at(minutesAgo), cwd, message: { role: 'user', content }, ...more })
+
 const only = (options) => {
   const lines = openLines({ now: NOW, ...options })
   assert.equal(lines.length, 1)
@@ -70,16 +81,16 @@ test('a session with no run has a line with its name, project and the words that
   assert.equal(line.project.toLowerCase(), path.basename(repo).toLowerCase())
 })
 
-test('an idle session is at work while lately and quiet after', () => {
+test('a session is idle from the end of its turn, and lately for half an hour more', () => {
   machine()
   const repo = makeRepo()
   session('s1', repo, { rows: [said(repo, 'tidy the changelog', 90)] })
   const line = only()
-  assert.equal(line.state, 'quiet')
+  assert.equal(line.state, 'idle')
   assert.equal(line.since, NOW - 90 * MIN)
   assert.equal(lately(line, NOW), false)
   append(transcriptFile('s1'), [said(repo, 'now tidy the readme', 1)])
-  assert.equal(only().state, 'work')
+  assert.deepEqual([only().state, only().since, lately(only(), NOW)], ['idle', NOW - MIN, true])
 })
 
 test('a permission box and a question box make a session wait, and the answer puts it back to work', () => {
@@ -141,11 +152,6 @@ test('a file whose content reached main by a squash merge is no longer listed', 
   fs.writeFileSync(`${tree}/a.txt`, 'two\n')
   session('s1', tree, { rows: [said(tree, 'add a landing page')] })
   assert.deepEqual(only({ want: ['files'] }).files, { list: ['a.txt', 'landed.txt'], more: 0, from: 'git' })
-
-  session('s2', tree, { rows: [edit(tree, 'a.txt', 1)] })
-  const shared = Object.fromEntries(openLines({ now: NOW, want: ['files'] }).map((l) => [l.id, l.files]))
-  assert.deepEqual([shared.s1.from, shared.s2.list], ['edits', ['a.txt']], 'a worktree two sessions use says nothing of who')
-  fs.rmSync(`${process.env.LCW_HOME}/sessions/s2.json`)
 
   git(repo, 'merge', '-q', '--squash', 'side')
   git(repo, 'commit', '-q', '-m', 'squashed')
@@ -214,11 +220,11 @@ test('what a session wrote about itself shows, and expires', () => {
   session('s1', repo, { rows: [said(repo, 'ship the page', 20)] })
   writeOwn('s1', { on: 'the landing page', waits: 'your go-ahead', forPerson: true, landing: true, at: NOW - 10 * MIN })
   let line = only()
-  assert.deepEqual([line.state, line.asks.text, line.own.on, line.landing], ['waits', 'your go-ahead', 'the landing page', true])
+  assert.deepEqual([line.state, line.asks, line.own.waits, line.own.on, line.landing], ['waits', null, 'your go-ahead', 'the landing page', true])
 
   append(transcriptFile('s1'), [said(repo, 'go', 1)])
   line = only()
-  assert.deepEqual([line.state, line.own.forPerson], ['work', false])
+  assert.deepEqual([line.state, line.own.forPerson], ['idle', false])
   assert.equal(only({ want: ['files'] }).landing, false, 'nothing of it is left to land')
   assert.equal(openLines({ now: NOW + 3 * 60 * MIN })[0].landing, false, 'two hours have passed')
 })
@@ -243,12 +249,12 @@ test('a run shows its stage and progress, and waits on a question that holds wor
   const runDir = `${root}/lcw/repos/r/runs/one`
   const state = (asks) => ({
     driver: 's1', repoRoot: repo, stage: 'Ship', status: 'running', asks,
-    tasks: [{ id: 'T1', status: 'done' }, { id: 'T2', status: 'todo' }, { id: 'T3', status: 'dropped' }],
+    tasks: [{ id: 'T1', status: 'done' }, { id: 'T2', status: 'todo' }, { id: 'T3', status: 'dropped' }], title: 'The new till',
   })
   write(`${runDir}/state.json`, state([{ n: 1, text: 'Which name?', at: NOW - 7 * MIN }]))
   session('s1', repo, { status: 'busy', lcw: { runDir } })
   let line = only()
-  assert.deepEqual([line.run, line.landing], [{ stage: 'Ship', progress: '1 of 2' }, true])
+  assert.deepEqual([line.run, line.landing], [{ stage: 'Ship', progress: '1 of 2', title: 'The new till' }, true])
   assert.deepEqual([line.state, line.since, line.asks.text], ['waits', NOW - 7 * MIN, 'Which name?'])
   write(`${runDir}/state.json`, state([{ n: 1, text: 'Look when you can', nowait: true, at: NOW }]))
   assert.equal(only().state, 'work')
@@ -259,7 +265,10 @@ test('a session whose records cannot be read still has a line, beside the others
   const repo = makeRepo()
   session('broken', repo, { rows: [said(repo, 'sort the imports')], status: 'waiting', record: { waitingFor: 'input needed' } })
   session('fine', repo, { rows: [said(repo, 'write the guide')], status: 'busy' })
-  fs.mkdirSync(`${process.env.LCW_HOME}/lines/pos/broken.json`, { recursive: true }) // its position cannot be saved
+  openLines({ now: NOW })
+  const saved = fs.readdirSync(`${process.env.LCW_HOME}/lines`, { recursive: true }).find((name) => name.endsWith('broken.json'))
+  fs.rmSync(`${process.env.LCW_HOME}/lines/${saved}`)
+  fs.mkdirSync(`${process.env.LCW_HOME}/lines/${saved}`) // its position cannot be saved
   const lines = Object.fromEntries(openLines({ now: NOW }).map((l) => [l.id, l]))
   assert.deepEqual([lines.broken.name, lines.broken.state, lines.fine.words], ['name-broken', 'waits', 'write the guide'])
 })
@@ -271,12 +280,13 @@ test('saved positions of an ended session are removed, and repo keeps only its s
   const pid = session('s1', repo, { rows: [said(repo, 'count the words')] })
   session('s2', other, { rows: [said(other, 'count the lines')] })
   assert.deepEqual(openLines({ now: NOW, repo }).map((l) => l.id), ['s1'])
-  const saved = `${process.env.LCW_HOME}/lines/pos/s1.json`
-  assert.ok(fs.existsSync(saved))
+  const lines = `${process.env.LCW_HOME}/lines`
+  const saved = fs.readdirSync(lines, { recursive: true }).filter((name) => name.endsWith('s1.json'))
+  assert.equal(saved.length, 1)
   fs.rmSync(`${process.env.CLAUDE_CONFIG_DIR}/sessions/${pid}.json`)
   fs.rmSync(`${process.env.LCW_HOME}/sessions/s1.json`)
   openLines({ now: NOW })
-  assert.equal(fs.existsSync(saved), false)
+  assert.equal(fs.existsSync(`${lines}/${saved[0]}`), false)
 })
 
 test('a menu the person opened does not make a session wait, unless something is asking them', () => {
@@ -284,14 +294,16 @@ test('a menu the person opened does not make a session wait, unless something is
   const repo = makeRepo()
   const menu = { status: 'waiting', record: { waitingFor: 'dialog open' } }
   session('s1', repo, { ...menu, rows: [said(repo, 'run the build'), call(repo, 't1', 'Bash', { command: 'npm run build' })] })
-  assert.deepEqual([only().state, only().asks], ['work', null])
+  assert.deepEqual([only().state, only().asks], ['idle', null])
 
   append(transcriptFile('s1'), [result(repo, 't1'), call(repo, 't2', 'AskUserQuestion', { questions: [{ question: 'Which colour?' }] })])
   assert.deepEqual([only().state, only().asks.text], ['waits', 'Which colour?'])
   append(transcriptFile('s1'), [result(repo, 't2')])
 
   writeOwn('s1', { waits: 'your go-ahead', forPerson: true, at: NOW })
-  assert.deepEqual([only().state, only().asks.text], ['waits', 'your go-ahead'])
+  assert.deepEqual([only().state, only().own.waits, only().since], ['waits', 'your go-ahead', NOW])
+  writeOwn('s1', { waits: 'your go-ahead', forPerson: true, waitsAt: NOW - 5 * MIN, at: NOW })
+  assert.equal(only().since, NOW - 5 * MIN)
   writeOwn('s1', null)
 
   const runDir = `${root}/lcw/repos/r/runs/one`
@@ -399,7 +411,7 @@ test('a command left running in the background does not keep an idle session at 
   const repo = makeRepo()
   session('s1', repo, { rows: [said(repo, 'start the dev server', 90)], status: 'shell', record: { statusUpdatedAt: NOW - 90 * MIN } })
   const line = only()
-  assert.deepEqual([line.state, line.since, lately(line, NOW)], ['quiet', NOW - 90 * MIN, false])
+  assert.deepEqual([line.state, line.since, lately(line, NOW)], ['idle', NOW - 90 * MIN, false])
 })
 
 test('a permission box never shows a call that was answered, although a later row repeats it', () => {
@@ -479,4 +491,703 @@ test('a finished run keeps its whole branch on the line, stacked as it was, thou
   git(repo, 'update-ref', 'refs/remotes/origin/upper', 'upper')
   git(repo, 'branch', '-qD', 'upper')
   assert.deepEqual(only({ want: ['files'] }).files.list, ['own.txt'])
+})
+
+test('a command Claude Code runs itself moves neither what a session does nor since when', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, {
+    rows: [said(repo, 'tidy the changelog', 90), call(repo, 't1', 'Read', {}, 80)],
+    record: { statusUpdatedAt: NOW - MIN },
+  })
+  append(transcriptFile('s1'), [
+    local(repo, '<local-command-caveat>Run in Claude Code, not sent to you.</local-command-caveat>', 1, { isMeta: true }),
+    local(repo, '<command-name>/reload-plugins</command-name>\n<command-args></command-args>', 1),
+    local(repo, [{ type: 'text', text: '<local-command-stdout>Reloaded</local-command-stdout>' }], 1),
+    local(repo, 'The summarized conversation so far', 1, { isCompactSummary: true }),
+  ])
+  const line = only()
+  assert.deepEqual([line.state, line.since, lately(line, NOW)], ['idle', NOW - 80 * MIN, false])
+  append(transcriptFile('s1'), [call(repo, 't2', 'Read', {}, 1)])
+  assert.equal(only().since, NOW - MIN, 'a command that starts a turn is seen by the turn')
+})
+
+test('another version of LCW that read a transcript first hides nothing of it', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, { rows: [said(repo, 'tidy the changelog', 80), edit(repo, 'b.txt', 1)] })
+  fs.writeFileSync(`${repo}/b.txt`, 'b\n')
+  const file = transcriptFile('s1')
+  write(`${process.env.LCW_HOME}/lines/pos/s1.json`, { v: 4, read: { [file]: fs.statSync(file).size }, edits: {}, made: {}, named: {} })
+  assert.deepEqual([only().words, only({ want: ['files'] }).files.list], ['tidy the changelog', ['b.txt']])
+})
+
+/** An idle session that holds nothing, its last turn 40 minutes ago, with all a whole look asks for. */
+function closableSession({ edits = [], ...options } = {}) {
+  const root = machine()
+  const repo = makeRepo()
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  session('s1', tree, { rows: [said(tree, 'tidy the changelog', 40)], ...options })
+  return { root, repo, tree }
+}
+const whole = () => only({ want: ['files', 'agents', 'shells'] })
+
+test('a session idle for half an hour that holds nothing can be closed, and a quick look does not say', () => {
+  closableSession()
+  assert.equal(whole().close, true)
+  assert.equal(only().close, null)
+  assert.equal(only({ want: ['files', 'agents'] }).close, null)
+})
+
+test('each thing a session holds keeps it from being closed', () => {
+  const holds = {
+    'idle for less than half an hour': ({ tree }) => append(transcriptFile('s1'), [said(tree, 'one more thing', 29)]),
+    'a changed file': ({ tree }) => fs.writeFileSync(`${tree}/new.txt`, 'x\n'),
+    'a wait it wrote': () => writeOwn('s1', { waits: 'the build', at: NOW - 40 * MIN }),
+    'a file it is about to change': () => writeOwn('s1', { files: ['till.js'], at: NOW - 40 * MIN }),
+    'a question for the person': () => writeOwn('s1', { forPerson: true, at: NOW - MIN }),
+    'an agent at work': () => {
+      const agents = transcriptFile('s1').replace('.jsonl', '/subagents')
+      write(`${agents}/agent-a.meta.json`, {})
+      write(`${agents}/agent-a.jsonl`, '')
+    },
+    'a run that is not finished': ({ root, repo }) => {
+      const runDir = `${root}/lcw/repos/r/runs/one`
+      write(`${runDir}/state.json`, { driver: 's1', repoRoot: repo, stage: 'Build', status: 'paused', tasks: [], asks: [] })
+      write(`${process.env.LCW_HOME}/sessions/s1.json`, { ...JSON.parse(fs.readFileSync(`${process.env.LCW_HOME}/sessions/s1.json`, 'utf8')), runDir })
+    },
+  }
+  for (const [name, hold] of Object.entries(holds)) {
+    const made = closableSession()
+    hold(made)
+    assert.equal(whole().close, false, name)
+  }
+  closableSession()
+  writeOwn('s1', { files: ['till.js'], at: NOW - 121 * MIN })
+  assert.deepEqual([whole().close, whole().own.files], [true, []], 'files it named long ago, which a shell command may have changed')
+  closableSession({ status: 'shell' })
+  assert.deepEqual([whole().close, whole().shells], [false, 1], 'a command still running')
+})
+
+test('where a part of what a session holds cannot be read, whether it can be closed is not told', () => {
+  const unread = {
+    'its files': ({ repo }) => fs.writeFileSync(`${repo}/.git/worktrees/w/index`, 'broken'),
+    'what it wrote': () => write(`${process.env.LCW_HOME}/lines/own/s1.json`, '{'),
+    'its run': ({ root }) => {
+      const runDir = `${root}/lcw/repos/r/runs/one`
+      write(`${runDir}/state.json`, '{')
+      write(`${process.env.LCW_HOME}/sessions/s1.json`, { ...JSON.parse(fs.readFileSync(`${process.env.LCW_HOME}/sessions/s1.json`, 'utf8')), runDir })
+    },
+    'its transcript': () => fs.rmSync(transcriptFile('s1')),
+  }
+  for (const [name, spoil] of Object.entries(unread)) {
+    const made = closableSession()
+    spoil(made)
+    assert.equal(whole().close, null, name)
+  }
+  closableSession({ status: null })
+  assert.equal(whole().close, null, 'what runs in it')
+})
+
+const link = (prNumber, prRepository = 'owner/thing', minutesAgo = 41) => ({ type: 'pr-link', prNumber, prRepository, timestamp: at(minutesAgo) })
+
+test('the last pull request main holds no merge of is given, with or without files, and keeps the session', () => {
+  machine()
+  const repo = makeRepo()
+  git(repo, 'remote', 'add', 'origin', 'https://example.test/owner/thing.git')
+  session('s1', repo, { rows: [said(repo, 'go', 50), link(61, 'owner/thing', 45), link(62)] })
+  const seen = () => { const { pr, close } = whole(); return [pr, close] }
+  assert.deepEqual(seen(), [62, false])
+  assert.equal(only().pr, null, 'a quick look does not say')
+
+  git(repo, 'commit', '-q', '--allow-empty', '-m', 'docs: say more', '-m', 'as in (#62), see Merge pull request #620 ')
+  assert.deepEqual(seen(), [62, false], 'a mention is no merge')
+  git(repo, 'commit', '-q', '--allow-empty', '-m', 'feat: a thing (#62)')
+  assert.deepEqual(seen(), [61, false], 'squashed, and the one before is still open')
+  git(repo, 'commit', '-q', '--allow-empty', '-m', 'Merge pull request #61 from owner/side')
+  assert.deepEqual(seen(), [null, true], 'both merged')
+
+  append(transcriptFile('s1'), [link(7, 'someone/else')])
+  assert.deepEqual(seen(), [null, null], 'of a repository that is not here')
+})
+
+test('a pasted image, a path or a link alone does not replace what a session is on', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, {
+    rows: ['fix the flaky login test', '[Image #1]', '[Image #1] [Image #2]', '/tmp/shots/one.png', 'https://example.test/a/b', '~/notes/plan.md [Image #3]']
+      .map((text) => said(repo, text)),
+  })
+  assert.equal(only().words, 'fix the flaky login test')
+  append(transcriptFile('s1'), [said(repo, 'now the second parser [Image #4]', 1)])
+  assert.equal(only().words, 'now the second parser [Image #4]')
+})
+
+test('a quick look keeps what only a whole one tells, and whether it can be closed only while no turn came between', () => {
+  const line = (more) => ({ id: 's1', state: 'idle', since: 5, files: null, agents: null, shells: null, pr: null, close: null, ...more })
+  const last = { lines: [line({ files: { list: ['a'], more: 0 }, agents: 0, shells: 0, pr: 62, close: false })], goals: [] }
+  const after = (more) => sessionsLook(JSON.stringify({ lines: [line(more)], goals: [] }), last, false).lines[0]
+  assert.deepEqual([after({}).close, after({}).pr, after({}).files.list], [false, 62, ['a']])
+  assert.equal(after({ since: 9 }).close, null)
+  assert.equal(after({ state: 'work' }).close, null)
+  assert.equal(sessionsLook(JSON.stringify({ lines: [line({})], goals: [] }), null, false).lines[0].close, null)
+  assert.equal(sessionsLook(JSON.stringify({ lines: [line({})], goals: [] }), { lines: [line({ unsure: true })], goals: [] }, false).lines[0].unsure, true)
+  last.lines[0] = { ...last.lines[0], keep: 'it watches the other sessions' }
+  assert.equal(after({}).keep, 'it watches the other sessions')
+  assert.equal(after({ since: 9 }).keep, undefined)
+  last.lines[0] = { ...last.lines[0], asked: true, wakes: false }
+  assert.deepEqual([after({ asked: null, wakes: null }).asked, after({ asked: null, wakes: null }).wakes, after({ asked: false }).asked], [true, false, false])
+})
+
+const recap = (content, minutesAgo) => ({ type: 'system', subtype: 'away_summary', content, timestamp: at(minutesAgo) })
+
+test('the last recap is kept in its first sentence, moves no time and ends when the person asks for something new', () => {
+  machine()
+  const repo = makeRepo()
+  session('s1', repo, { rows: [said(repo, 'make it fast', 50), recap('An older one.', 45)] })
+  const before = only()
+  append(transcriptFile('s1'), [recap('Goal: make [the importer](https://x.test/a) faster, see https://x.test/b; it is a finished draft. Next: merge it. (turn off recaps in /config)', 20)])
+  const line = only()
+  assert.deepEqual(line.recap, { text: 'Goal: make the importer faster, see; it is a finished draft.', at: NOW - 20 * MIN })
+  assert.deepEqual([line.at, line.since], [before.at, before.since])
+  append(transcriptFile('s1'), [recap(`${'word '.repeat(40)}end.`, 10)])
+  const cut = only().recap.text
+  assert.equal(cut.length <= 100 && cut.endsWith('word…'), true, cut)
+  append(transcriptFile('s1'), [said(repo, 'https://example.test/a', 5)])
+  assert.notEqual(only().recap, null)
+  append(transcriptFile('s1'), [said(repo, 'now the parser', 4)])
+  assert.equal(only().recap, null)
+})
+
+test('only a whole look says it could not tell whether a session holds work', () => {
+  closableSession()
+  assert.deepEqual([whole().unsure, only().unsure], [false, false])
+  // a note that cannot be read may say it waits for something
+  write(`${process.env.LCW_HOME}/lines/own/s1.json`, '{')
+  assert.deepEqual([whole().close, whole().unsure, only().unsure], [null, true, false])
+})
+
+const bash = (cwd, command, n, minutesAgo = 50) => call(cwd, `b${n}`, 'Bash', { command }, minutesAgo)
+const all = (now = NOW) => Object.fromEntries(openLines({ now, want: ['files', 'agents', 'shells'] }).map((l) => [l.id, l]))
+
+test('a worktree is held by the session that made it, however its files changed, not by one that only stands in it', () => {
+  machine()
+  const repo = makeRepo()
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  session('maker', repo, { rows: [said(repo, 'build it', 50), bash(repo, `cd ${repo}/.claude && git worktree add -q -b side worktrees/w`, 1)] })
+  session('reader', repo, { rows: [said(tree, 'look at it', 40), bash(tree, `cd ${tree} && ls`, 2, 40)] })
+  // what an agent does by shell leaves no edit in any transcript
+  commit(tree, 'built.txt')
+  fs.writeFileSync(`${tree}/half.txt`, 'h\n')
+  let lines = all()
+  assert.deepEqual([lines.maker.files.list, lines.maker.close], [['half.txt', 'built.txt'], false])
+  assert.deepEqual([lines.reader.files.list, lines.reader.close], [[], true])
+
+  fs.rmSync(`${tree}/half.txt`)
+  git(repo, 'worktree', 'remove', tree)
+  assert.deepEqual(all().maker.files.list, ['built.txt'], 'the worktree is gone and its branch is not merged')
+  git(repo, 'merge', '-q', '--no-ff', '-m', 'merged', 'side')
+  lines = all()
+  assert.deepEqual([lines.maker.files.list, lines.maker.close], [[], true])
+})
+
+test('a worktree an agent of the session made or it entered is its own', () => {
+  machine()
+  const repo = makeRepo()
+  for (const name of ['agents', 'entered']) {
+    git(repo, 'worktree', 'add', '-q', '-b', name, `${repo}/.claude/worktrees/${name}`)
+    fs.writeFileSync(`${repo}/.claude/worktrees/${name}/${name}.txt`, 'x\n')
+  }
+  session('s1', repo, { rows: [said(repo, 'go', 50), call(repo, 't1', 'EnterWorktree', { name: 'entered' }, 45)] })
+  append(`${transcriptFile('s1').replace('.jsonl', '/subagents')}/agent-a.jsonl`, [bash(repo, 'git worktree add .claude/worktrees/agents', 1)])
+  assert.deepEqual(all().s1.files.list.sort(), ['agents.txt', 'entered.txt'])
+})
+
+/** Runs fn with what git commits in it dated so many minutes ago. */
+function dated(minutesAgo, fn) {
+  process.env.GIT_COMMITTER_DATE = process.env.GIT_AUTHOR_DATE = at(minutesAgo)
+  try { return fn() } finally { delete process.env.GIT_COMMITTER_DATE; delete process.env.GIT_AUTHOR_DATE }
+}
+const wrote = (file, minutesAgo) => {
+  fs.writeFileSync(file, `${file}\n`)
+  fs.utimesSync(file, new Date(at(minutesAgo)), new Date(at(minutesAgo)))
+}
+const branched = (cwd, branch, name, minutesAgo) => dated(minutesAgo, () => { git(cwd, 'checkout', '-qb', branch); commit(cwd, name) })
+
+/** A repository with a remote of its own to push to. */
+function pushable() {
+  const repo = makeRepo()
+  const remote = tmp('remote')
+  git(remote, 'init', '-q', '--bare')
+  git(repo, 'remote', 'add', 'origin', remote)
+  git(repo, 'push', '-q', 'origin', 'main')
+  return repo
+}
+
+/** Whether a session that ran these commands 50 minutes ago and stopped 40 minutes ago can be closed. */
+function closeAfter(cwd, commands, rows = []) {
+  session('s1', cwd, { rows: [said(cwd, 'go', 55), ...commands.map((command, i) => bash(cwd, command, i)), ...rows, result(cwd, 'b0', 40)] })
+  return all().s1.close
+}
+
+test('work in a second repository keeps a session from being called safe to close', () => {
+  const works = {
+    'a file it edited': (other) => { wrote(`${other}/x.txt`, 45); return ['ls', edit(other, 'x.txt', 1)] },
+    'a worktree with a commit': (other) => {
+      git(other, 'worktree', 'add', '-q', '-b', 'side', `${other}-w`)
+      dated(45, () => commit(`${other}-w`, 'x.txt'))
+      return [`cd ${other} && git worktree add -b side ../w && make`]
+    },
+    'a path up to what a shell fills in': (other) => { wrote(`${other}/x.txt`, 45); return [`for n in 1 2; do ./gen > ${path.dirname(other)}/$n/x.txt; done`] },
+    'a path with a space, quoted': (other) => {
+      fs.renameSync(other, `${other} b`)
+      wrote(`${other} b/x.txt`, 45)
+      return [`./gen "${other} b/x.txt"`]
+    },
+    'a script it wrote': (other) => { wrote(`${other}/x.txt`, 45); return ['sh go.sh', call('/', 'w', 'Write', { file_path: '/nowhere/go.sh', content: `cd ${other}\nmake` })] },
+  }
+  for (const [name, work] of Object.entries(works)) {
+    const root = machine()
+    fs.mkdirSync(`${root}/dev`)
+    const other = `${root}/dev/other`
+    fs.renameSync(makeRepo(), other)
+    const [command, ...rows] = work(other)
+    assert.equal(closeAfter(makeRepo(), [command], rows), null, name)
+  }
+  const root = machine()
+  const [one, two] = [`${root}/dev/one`, `${root}/dev/two`]
+  fs.mkdirSync(`${root}/dev`)
+  for (const repo of [one, two]) fs.renameSync(makeRepo(), repo)
+  wrote(`${two}/x.txt`, 45)
+  assert.equal(closeAfter(`${root}/dev`, ['for r in *; do make -C $r; done']), null, 'started above the repositories')
+})
+
+test('work done by shell alone in its own repository keeps a session from being called safe to close', () => {
+  const works = {
+    'a branch pushed from the main checkout': (repo) => { branched(repo, 'feat', 'x.txt', 45); git(repo, 'push', '-q', 'origin', 'feat'); git(repo, 'checkout', '-q', 'main') },
+    'a pushed branch deleted here': (repo) => {
+      branched(repo, 'feat', 'x.txt', 45)
+      git(repo, 'push', '-q', 'origin', 'feat')
+      git(repo, 'checkout', '-q', 'main')
+      git(repo, 'branch', '-qD', 'feat')
+    },
+    'files on a branch it stands on': (repo) => { git(repo, 'checkout', '-qb', 'feat'); wrote(`${repo}/x.txt`, 45) },
+    'a file taken away': (repo) => { fs.rmSync(`${repo}/a.txt`); fs.utimesSync(repo, new Date(at(45)), new Date(at(45))) },
+    'a stash': (repo) => { fs.writeFileSync(`${repo}/a.txt`, 'two\n'); dated(45, () => git(repo, 'stash', '-q')) },
+    'a detached worktree': (repo) => { git(repo, 'worktree', 'add', '-q', '--detach', `${repo}-w`); dated(45, () => commit(`${repo}-w`, 'x.txt')) },
+    'worktrees made in a loop': (repo) => { git(repo, 'worktree', 'add', '-q', '-b', 'n1', `${repo}-1`); dated(45, () => commit(`${repo}-1`, 'x.txt')) },
+  }
+  for (const [name, work] of Object.entries(works)) {
+    machine()
+    const repo = pushable()
+    work(repo)
+    assert.equal(closeAfter(repo, ['for n in 1 2; do git worktree add "../w-$n" -b "n$n"; done; sh do.sh']), null, name)
+  }
+  machine()
+  const repo = pushable()
+  git(repo, 'config', 'remote.origin.url', 'https://example.test/owner/thing.git')
+  branched(repo, 'feat', 'x.txt', 45)
+  git(repo, 'checkout', '-q', 'main')
+  assert.equal(closeAfter(repo, ['sh do.sh'], [link(7)]), false, 'with its pull request')
+})
+
+test('a commit left behind on a detached head keeps a session from being called safe to close', () => {
+  const left = (dir) => {
+    const was = git(dir, 'branch', '--show-current').trim()
+    git(dir, 'checkout', '-q', '--detach')
+    dated(45, () => commit(dir, 'x.txt'))
+    git(dir, 'checkout', '-q', was)
+  }
+  const works = {
+    'in the main checkout': (repo) => { left(repo); return repo },
+    'in the linked worktree it works in': (repo) => { git(repo, 'worktree', 'add', '-q', '-b', 'side', `${repo}-w`); left(`${repo}-w`); return `${repo}-w` },
+  }
+  for (const [name, work] of Object.entries(works)) {
+    machine()
+    assert.equal(closeAfter(work(makeRepo()), ['sh do.sh']), null, name)
+  }
+})
+
+test('work from before a session was resumed is still its own', () => {
+  machine()
+  const repo = makeRepo()
+  wrote(`${repo}/x.txt`, 200)
+  session('s1', repo, { rows: [said(repo, 'go', 220), said(repo, 'and?', 40)] })
+  assert.equal(all().s1.close, null)
+})
+
+test('what an agent did after the last turn of its session ended is still the session\'s', () => {
+  machine()
+  const repo = makeRepo()
+  wrote(`${repo}/x.txt`, 34)
+  const agent = `${transcriptFile('s1').replace('.jsonl', '/subagents')}/agent-a.jsonl`
+  append(agent, [bash(repo, 'sh do.sh', 9, 34)])
+  fs.utimesSync(agent, new Date(at(33)), new Date(at(33)))
+  assert.equal(closeAfter(repo, ['ls']), null)
+})
+
+test('a folder that only holds an empty .git is no repository that could not be read', () => {
+  const root = machine()
+  fs.mkdirSync(`${root}/husk/.git`, { recursive: true })
+  assert.equal(closeAfter(makeRepo(), [`ls ${root}/husk`]), true)
+})
+
+test('a repository cloned by a command that had not run when it was read is looked at', () => {
+  const root = machine()
+  const repo = makeRepo()
+  const now = Date.now()
+  const row = (r) => ({ ...r, timestamp: new Date(now).toISOString() })
+  session('s1', repo, { rows: [row(said(repo, 'go')), row(bash(repo, `git clone u ${root}/new && cd ${root}/new && make`, 1))], record: { startedAt: now } })
+  all(now)
+  fs.renameSync(makeRepo(), `${root}/new`)
+  fs.writeFileSync(`${root}/new/x.txt`, 'x\n')
+  assert.equal(all(now + 40 * MIN).s1.close, null)
+})
+
+test('a worktree is traced to its maker by the names in the command, also once pushed and removed before anybody looked', () => {
+  const adds = {
+    'the branch after the path': (tree) => `git worktree add ../${path.basename(tree)} -b side`,
+    'values it sets itself': (tree) => `WT=${tree}; B=side; git worktree add "$WT" -b "$B"; cd "$WT" && make`,
+  }
+  for (const gone of [false, true]) {
+    for (const [name, add] of Object.entries({ ...adds, 'no branch named': (tree) => `git worktree add ../${path.basename(tree)}` })) {
+      machine()
+      const repo = pushable()
+      const tree = `${repo}-w`
+      git(repo, 'worktree', 'add', '-q', tree, '-b', name === 'no branch named' ? path.basename(tree) : 'side')
+      commit(tree, 'x.txt')
+      if (gone) {
+        git(tree, 'push', '-q', 'origin', 'HEAD')
+        git(repo, 'worktree', 'remove', tree)
+      }
+      assert.equal(closeAfter(repo, [add(tree)]), false, `${name}, ${gone ? 'removed' : 'standing'}`)
+      assert.deepEqual(all().s1.files.list, ['x.txt'])
+    }
+  }
+})
+
+test('a worktree on a branch that was there before, or that a failed command named, is not its maker\'s work', () => {
+  machine()
+  const repo = pushable()
+  dated(300, () => { git(repo, 'checkout', '-qb', 'theirs'); commit(repo, 'theirs.txt'); git(repo, 'push', '-q', 'origin', 'theirs'); git(repo, 'checkout', '-q', 'main') })
+  const tree = `${repo}-w`
+  git(repo, 'worktree', 'add', '-q', tree, 'theirs')
+  session('s1', repo, { rows: [said(repo, 'go', 55), bash(repo, `git worktree add ${tree} theirs`, 1), bash(repo, 'git worktree add ../other -b theirs', 2)] })
+  assert.deepEqual(all().s1.files.list, [])
+  commit(tree, 'mine.txt')
+  assert.deepEqual(all().s1.files.list, ['mine.txt'])
+
+  // the call is written down once the shell has moved
+  git(repo, 'branch', 'again', 'theirs~1')
+  const inside = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', inside, 'again')
+  append(transcriptFile('s1'), [bash(inside, 'git worktree add .claude/worktrees/w again && cd .claude/worktrees/w', 4)])
+  fs.writeFileSync(`${inside}/half.txt`, 'h\n')
+  assert.deepEqual(all().s1.files.list.sort(), ['half.txt', 'mine.txt'])
+  fs.rmSync(`${inside}/half.txt`)
+
+  const standing = `${repo}-theirs`
+  dated(300, () => { git(repo, 'worktree', 'add', '-q', '-b', 'more', standing); commit(standing, 'more.txt') })
+  fs.utimesSync(`${standing}/.git`, new Date(at(300)), new Date(at(300)))
+  append(transcriptFile('s1'), [bash(repo, `git worktree add ${standing} -b mine`, 3)])
+  assert.deepEqual(all().s1.files.list, ['mine.txt'])
+})
+
+test('a file a colleague edited once is not theirs when it was changed again long after', () => {
+  machine()
+  const repo = makeRepo()
+  wrote(`${repo}/x.txt`, 45)
+  session('s2', repo, { rows: [said(repo, 'go', 90), call(repo, 'e', 'Edit', { file_path: `${repo}/x.txt` }, 90)] })
+  assert.equal(closeAfter(repo, ['sh do.sh']), null)
+})
+
+test('a file changed only in the commit that merged main in is listed', () => {
+  machine()
+  const repo = makeRepo()
+  const tree = `${repo}/.claude/worktrees/w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  commit(repo, 'on-main.txt')
+  git(tree, 'merge', '-q', '--no-ff', '--no-commit', 'main')
+  fs.writeFileSync(`${tree}/a.txt`, 'merged\n')
+  git(tree, 'commit', '-qam', 'take main in')
+  session('s1', tree)
+  assert.deepEqual(only({ want: ['files'] }).files.list, ['a.txt'])
+})
+
+test('what a tab did before a /clear is still its own', () => {
+  machine()
+  const repo = makeRepo()
+  const tree = `${repo}-w`
+  git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+  commit(tree, 'x.txt')
+  const pid = session('before', repo, { rows: [said(repo, 'go', 55), bash(repo, `git worktree add -b side ${tree}`, 1)] })
+  session('after', repo, { pid, rows: [said(repo, 'something else', 40)] })
+  const { after } = all()
+  assert.deepEqual([after.files.list, after.close], [['x.txt'], false])
+})
+
+test('a session can be closed beside work that is merged, a colleague\'s, older than it or made after it stopped', () => {
+  const besides = {
+    'merged': (repo) => { branched(repo, 'feat', 'x.txt', 45); git(repo, 'checkout', '-q', 'main'); git(repo, 'merge', '-q', '--no-ff', '-m', 'merged', 'feat') },
+    'squashed onto a main branch that had moved on': (repo) => {
+      const lines = [...'abcdefgh']
+      const put = (n) => { lines[n] = 'new'; fs.writeFileSync(`${repo}/l.txt`, lines.join('\n')); git(repo, 'add', '.'); dated(45, () => git(repo, 'commit', '-qm', 'l')) }
+      fs.writeFileSync(`${repo}/l.txt`, lines.join('\n'))
+      git(repo, 'add', '.')
+      git(repo, 'commit', '-qm', 'l')
+      git(repo, 'checkout', '-qb', 'feat')
+      put(0)
+      git(repo, 'checkout', '-q', 'main')
+      lines[0] = 'a'
+      put(7)
+      git(repo, 'merge', '-q', '--squash', 'feat')
+      git(repo, 'commit', '-qm', 'squashed')
+    },
+    'a colleague\'s worktree and file': (repo) => {
+      git(repo, 'worktree', 'add', '-q', '-b', 'side', `${repo}-w`)
+      dated(45, () => commit(`${repo}-w`, 'x.txt'))
+      wrote(`${repo}-w/half.txt`, 45)
+      wrote(`${repo}/theirs.txt`, 45)
+      session('s2', repo, { rows: [said(repo, 'go', 55), bash(repo, `git worktree add -b side ${repo}-w`, 1), call(repo, 'e', 'Edit', { file_path: `${repo}/theirs.txt` }, 45)] })
+    },
+    'older': (repo) => { branched(repo, 'feat', 'x.txt', 300); wrote(`${repo}/y.txt`, 300) },
+    'made after': (repo) => { branched(repo, 'feat', 'x.txt', 20); wrote(`${repo}/y.txt`, 20) },
+  }
+  for (const [name, beside] of Object.entries(besides)) {
+    machine()
+    const repo = makeRepo()
+    beside(repo)
+    assert.equal(closeAfter(repo, [`cd ${repo} && ls`]), true, name)
+  }
+})
+
+test('a repository tried out in a temporary folder is thrown away with it, unless it has somewhere to push to', () => {
+  machine()
+  const scratch = tmp('scratch')
+  const other = `${scratch}/other`
+  fs.renameSync(makeRepo(), other)
+  wrote(`${other}/x.txt`, 45)
+  const repo = makeRepo()
+  session('s1', repo, { rows: [said(repo, 'go', 55), bash(repo, `cd ${other} && make`, 1), result(repo, 'b1', 40)] })
+  const close = () => {
+    const was = process.env.TMPDIR
+    process.env.TMPDIR = scratch
+    try { return openLinesHere({ now: NOW, want: ['files', 'agents', 'shells'] })[0].close } finally { if (was === undefined) delete process.env.TMPDIR; else process.env.TMPDIR = was }
+  }
+  assert.equal(close(), true)
+  git(other, 'remote', 'add', 'origin', 'https://example.test/owner/thing.git')
+  assert.equal(close(), null)
+})
+
+test('a long unbroken text does not hold a look up', () => {
+  machine()
+  const repo = makeRepo()
+  const long = 'x'.repeat(2_000_000)
+  const text = { type: 'assistant', timestamp: at(41), cwd: repo, message: { content: [{ type: 'text', text: `${long}${'\n'.repeat(2_000_000)}Which?` }] } }
+  session('s1', repo, { rows: [bash(repo, `echo ${long}`, 1), bash(repo, '\n'.repeat(2_000_000), 2), text] })
+  assert.equal(only().asked, true)
+})
+
+test('a session whose last message asks something, or that will wake by itself, is not offered for closing', () => {
+  const reply = (cwd, text, more) => ({ type: 'assistant', timestamp: at(40), cwd, message: { content: [{ type: 'text', text }], ...more } })
+  const after = (rows) => {
+    const { tree } = closableSession()
+    append(transcriptFile('s1'), rows(tree))
+    const { asked, wakes, close, state } = whole()
+    return [asked, wakes, close, state]
+  }
+  assert.deepEqual(after((tree) => [reply(tree, 'Done. Shall I merge it?')]), [true, false, false, 'idle'])
+  assert.deepEqual(after((tree) => [reply(tree, 'Shall I merge it?'), reply(tree, 'No response requested.', { model: '<synthetic>' })]), [true, false, false, 'idle'])
+  const quoted = 'You said "why?". The `a ? b : c` is in [the page](https://x.test/p?q=1) and https://x.test/?a\n```\nwhat?\n```\n> really?\nDone.'
+  assert.deepEqual(after((tree) => [reply(tree, quoted)]), [false, false, true, 'idle'])
+  assert.deepEqual(after((tree) => [reply(tree, 'Which one?'), reply(tree, 'The build is done.')]), [true, false, false, 'idle'], 'only the person ends it')
+  assert.deepEqual(after((tree) => [reply(tree, 'Which one?'), said(tree, 'the second', 40), reply(tree, 'Done.')]), [false, false, true, 'idle'])
+  assert.deepEqual(after((tree) => [reply(tree, 'Why does it fail?', { stop_reason: 'tool_use' }), reply(tree, 'Fixed.')]), [false, false, true, 'idle'], 'said between its calls')
+
+  const wakeup = (tree, minutes) => [
+    call(tree, 'w', 'ScheduleWakeup', { delaySeconds: 3600, prompt: 'go on' }, 40),
+    { ...result(tree, 'w', 40), toolUseResult: { scheduledFor: NOW + minutes * MIN } },
+  ]
+  assert.deepEqual(after((tree) => wakeup(tree, 20)), [false, true, false, 'idle'])
+  assert.deepEqual(after((tree) => wakeup(tree, -5)), [false, false, true, 'idle'])
+  assert.deepEqual(after((tree) => [...wakeup(tree, 20), call(tree, 'x', 'ScheduleWakeup', { stop: true }, 39)]), [false, false, true, 'idle'])
+
+  const cron = (tree, minutesAgo) => [
+    call(tree, 'c', 'CronCreate', { cron: '0 9 * * *', prompt: 'look' }, minutesAgo),
+    { ...result(tree, 'c', minutesAgo), toolUseResult: { id: '0123abcd' } },
+  ]
+  assert.deepEqual(after((tree) => cron(tree, 40)), [false, true, false, 'idle'])
+  assert.deepEqual(after((tree) => [...cron(tree, 41), call(tree, 'd', 'CronDelete', { id: '0123abcd' }, 40)]), [false, false, true, 'idle'])
+  assert.deepEqual(after((tree) => cron(tree, 90)), [false, false, true, 'idle'], 'set before the process started')
+})
+
+/** A repository with a remote that stands in `${root}/dev`, so that a command can name it. */
+function placedRepo(root, name) {
+  const dir = `${root}/dev/${name}`
+  fs.mkdirSync(`${root}/dev`, { recursive: true })
+  fs.renameSync(pushable(), dir)
+  return dir
+}
+
+test('a commit of the local main that no remote has is not landed', () => {
+  const works = {
+    'in its own repository': (repo) => { dated(45, () => commit(repo, 'x.txt')); return 'ls' },
+    'in a second one': (repo, other) => { dated(45, () => commit(other, 'x.txt')); return `make -C ${other}` },
+    'in a worktree it made for the main branch': (repo) => {
+      git(repo, 'checkout', '-qb', 'dev')
+      git(repo, 'worktree', 'add', '-q', `${repo}-main`, 'main')
+      dated(45, () => commit(`${repo}-main`, 'x.txt'))
+      return `git worktree add ${repo}-main main`
+    },
+    'in the worktree of the main branch it was started in': (repo) => {
+      git(repo, 'checkout', '-qb', 'dev')
+      git(repo, 'worktree', 'add', '-q', `${repo}-main`, 'main')
+      dated(45, () => commit(`${repo}-main`, 'x.txt'))
+      return { cwd: `${repo}-main`, command: 'ls' }
+    },
+    'a branch merged there and deleted': (repo) => {
+      branched(repo, 'feat', 'x.txt', 45)
+      git(repo, 'checkout', '-q', 'main')
+      dated(45, () => git(repo, 'merge', '-q', '--no-ff', '-m', 'merged', 'feat'))
+      git(repo, 'branch', '-qd', 'feat')
+      return 'sh do.sh'
+    },
+  }
+  for (const [name, work] of Object.entries(works)) {
+    const root = machine()
+    const repo = placedRepo(root, 'own')
+    const told = work(repo, placedRepo(root, 'other'))
+    assert.equal(closeAfter(told.cwd ?? repo, [told.command ?? told]), null, name)
+  }
+})
+
+/** Commits a flag turned on and then off again. */
+function flagged(repo) {
+  for (const value of ['on', 'off']) dated(200, () => {
+    fs.writeFileSync(`${repo}/flag`, `${value}\n`)
+    git(repo, 'add', 'flag')
+    git(repo, 'commit', '-qm', value)
+  })
+  git(repo, 'push', '-q', 'origin', 'main')
+}
+const revert = (cwd) => dated(45, () => git(cwd, 'revert', '--no-edit', 'HEAD'))
+function turnOn(repo) {
+  fs.writeFileSync(`${repo}/flag`, 'on\n')
+  fs.utimesSync(`${repo}/flag`, new Date(at(45)), new Date(at(45)))
+}
+
+test('work that puts a file back to an earlier version is not landed', () => {
+  const works = {
+    'an edit not committed': (repo) => { turnOn(repo); return ['ls'] },
+    'a revert on a branch not pushed': (repo) => { git(repo, 'checkout', '-qb', 'undo'); revert(repo); return ['ls'] },
+    'a revert on the local main': (repo) => { revert(repo); return ['ls'] },
+    'a revert in a worktree it made': (repo) => {
+      git(repo, 'worktree', 'add', '-q', '-b', 'undo', `${repo}-w`)
+      revert(`${repo}-w`)
+      return [`git worktree add -b undo ${repo}-w`]
+    },
+  }
+  for (const [name, work] of Object.entries(works)) {
+    const root = machine()
+    const repo = placedRepo(root, 'own')
+    flagged(repo)
+    assert.notEqual(closeAfter(repo, work(repo)), true, name)
+  }
+  const root = machine()
+  const other = placedRepo(root, 'other')
+  flagged(other)
+  turnOn(other)
+  assert.equal(closeAfter(placedRepo(root, 'own'), [`sed -i '' s/off/on/ ${other}/flag`]), null, 'by shell in another repository')
+})
+
+test('work that landed and was changed again on the main branch afterwards stays landed', () => {
+  for (const how of [['--squash'], ['--no-ff', '-m', 'merged'], ['--ff-only']]) {
+    machine()
+    const repo = makeRepo()
+    const tree = `${repo}/.claude/worktrees/w`
+    git(repo, 'worktree', 'add', '-q', '-b', 'side', tree)
+    commit(tree, 'x.txt')
+    session('s1', repo, { rows: [edit(tree, 'x.txt', 1)] })
+    git(repo, 'merge', '-q', ...how, 'side')
+    if (how[0] === '--squash') git(repo, 'commit', '-qm', 'squashed')
+    fs.writeFileSync(`${repo}/x.txt`, 'later\n')
+    git(repo, 'commit', '-qam', 'later')
+    assert.deepEqual(only({ want: ['files'] }).files.list, [], how[0])
+  }
+})
+
+test('a file reached through a symbolic link is work in the repository it leads to', () => {
+  const works = {
+    'a command, into a linked folder': (root) => ({ commands: [`./gen > ${root}/links/sub/x.txt`] }),
+    'an edit of a link to the file itself': (root) => {
+      fs.symlinkSync(`${root}/dev/other/sub/x.txt`, `${root}/links/x.txt`)
+      return { rows: [edit(`${root}/links`, 'x.txt', 1)] }
+    },
+  }
+  for (const [name, work] of Object.entries(works)) {
+    const root = machine()
+    const other = placedRepo(root, 'other')
+    fs.mkdirSync(`${other}/sub`)
+    wrote(`${other}/sub/x.txt`, 45)
+    fs.mkdirSync(`${root}/links`)
+    fs.symlinkSync(`${other}/sub`, `${root}/links/sub`)
+    const { commands = ['ls'], rows } = work(root)
+    assert.equal(closeAfter(placedRepo(root, 'own'), commands, rows), null, name)
+  }
+})
+
+test('a branch gone from the remote and committed to again is not done with, while one squashed onto a moved main is', () => {
+  machine()
+  const repo = pushable()
+  const lines = Array.from({ length: 9 }, (_, i) => `${i}\n`)
+  const put = (name, change, message) => {
+    fs.writeFileSync(`${repo}/${name}`, change.join(''))
+    git(repo, 'add', name)
+    dated(45, () => git(repo, 'commit', '-qm', message))
+  }
+  put('a.txt', lines, 'long')
+  git(repo, 'checkout', '-qb', 'feat')
+  put('a.txt', ['first\n', ...lines.slice(1)], 'first')
+  git(repo, 'push', '-qu', 'origin', 'feat')
+  git(repo, 'checkout', '-q', 'main')
+  put('a.txt', [...lines.slice(0, 8), 'last\n'], 'last')
+  git(repo, 'merge', '-q', '--squash', 'feat')
+  dated(45, () => git(repo, 'commit', '-qm', 'squashed'))
+  git(repo, 'push', '-q', 'origin', 'main', ':feat')
+  // edited in a worktree of the branch, which is gone since
+  const tree = `${repo}/.claude/worktrees/w`
+  session('s1', repo, { rows: [edit(tree, 'a.txt', 1), edit(tree, 'b.txt', 2)] })
+  git(repo, 'worktree', 'add', '-q', tree, 'feat')
+  only()
+  git(repo, 'worktree', 'remove', tree)
+  assert.deepEqual(only({ want: ['files'] }).files.list, [], 'squashed')
+  git(repo, 'checkout', '-q', 'feat')
+  put('b.txt', ['more\n'], 'more')
+  git(repo, 'checkout', '-q', 'main')
+  assert.ok(only({ want: ['files'] }).files.list.includes('b.txt'), 'committed to again')
+})
+
+test('a pull request merged by rebase is merged once all its branch holds has landed', () => {
+  machine()
+  const repo = pushable()
+  git(repo, 'branch', 'empty')
+  branched(repo, 'feat', 'x.txt', 45)
+  git(repo, 'push', '-q', 'origin', 'feat')
+  git(repo, 'checkout', '-q', 'main')
+  git(repo, 'config', 'remote.origin.pushurl', git(repo, 'config', 'remote.origin.url'))
+  git(repo, 'config', 'remote.origin.url', 'https://example.test/owner/thing.git')
+  const on = (gitBranch, n) => [{ ...said(repo, 'go', 50), gitBranch }, link(n)]
+  session('s1', repo, { rows: on('feat', 7) })
+  session('s2', repo, { rows: on('empty', 8) })
+  const prs = () => { const { s1, s2 } = all(); return [s1.pr, s2.pr] }
+  assert.deepEqual(prs(), [7, 8])
+  commit(repo, 'first.txt')
+  git(repo, 'cherry-pick', 'feat')
+  git(repo, 'push', '-q', 'origin', 'main')
+  fs.writeFileSync(`${repo}/x.txt`, 'later\n')
+  git(repo, 'commit', '-qam', 'later')
+  git(repo, 'push', '-q', 'origin', 'main')
+  assert.deepEqual(prs(), [null, 8], 'a branch with nothing of its own says nothing')
 })
