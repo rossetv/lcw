@@ -133,7 +133,7 @@ function keepNeeded(seen, open) {
       if (!speaker || speaker.state !== 'idle' || speaker.keep) continue
       const needed = openMembers(goal, seen).some((m) => {
         const member = seen.open.get(m.who.id)
-        return !!member && member !== speaker && member.close !== true
+        return !!member && member !== speaker && member.close !== true && !isWhip(whip, member.id)
       })
       if (needed) {
         keep(speaker, 'it speaks to you for its team')

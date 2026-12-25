@@ -18,6 +18,7 @@ import { added, eachLine, PASTES, saidOn } from './transcript.mjs'
 const MIN = 60_000
 const LATELY_MS = 30 * MIN
 const LANDING_MS = 120 * MIN
+const PLANNED_MS = 120 * MIN
 const TAIL = 2 * 1024 * 1024 // of a transcript, all that is read once the budget is spent
 const END = 64 * 1024 // of an agent's transcript, to see how it ends
 const MOST_FILES = 40
@@ -990,9 +991,9 @@ function save(s) {
 
 const real = (dir) => once(`real ${dir}`, () => { try { return fs.realpathSync(dir) } catch { return dir } })
 
-/** Of the files a session named, those neither it nor its agents have edited since. */
-function stillPlanned(s, files, since, deadline) {
-  if (!files.length) return files
+/** Of the files a session named, those neither it nor its agents have edited since; none after a while, as an edit made by a shell command is not seen. */
+function stillPlanned(s, files, since, deadline, now) {
+  if (!files.length || now - since >= PLANNED_MS) return []
   try { readAgents(s, deadline) } catch {}
   const later = Object.entries(s.kept.edits).filter(([, at]) => at > since).map(([file]) => file)
   const repo = s.repo && real(s.repo)
@@ -1067,7 +1068,7 @@ function lineOf(s, context) {
     line.own = {
       ...own,
       onAt: own.onAt ?? own.at,
-      files: stillPlanned(s, own.files ?? [], own.filesAt ?? own.at, deadline),
+      files: stillPlanned(s, own.files ?? [], own.filesAt ?? own.at, deadline, now),
       forPerson: !!own.forPerson && !(s.kept.personAt > own.at),
       landing: !!own.landing && now - own.at < LANDING_MS && !nothingLeft,
     }

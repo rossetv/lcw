@@ -152,6 +152,8 @@ test('files are named once, and a colleague\'s message asks once about each wait
   writeOwn('mine', { waits: 'a yes', forPerson: true })
   assert.match(await prompt(m, 'mine', repo, message), /Your line says you wait on the person for "a yes": change it if that is done\./)
   assert.doesNotMatch(await prompt(m, 'mine', repo, message), /Your line says you wait/)
+  writeOwn('mine', { waits: 'a yes', forPerson: true, waitsAt: Date.now() + 1000 })
+  assert.match(await prompt(m, 'mine', repo, message), /for "a yes": change it/, 'the same words for a later wait')
 })
 
 test('a chatter line of its goal asks a session once about each wait, for the person or not', async () => {

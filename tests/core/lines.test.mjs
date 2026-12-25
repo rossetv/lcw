@@ -563,6 +563,9 @@ test('each thing a session holds keeps it from being closed', () => {
     hold(made)
     assert.equal(whole().close, false, name)
   }
+  closableSession()
+  writeOwn('s1', { files: ['till.js'], at: NOW - 121 * MIN })
+  assert.deepEqual([whole().close, whole().own.files], [true, []], 'files it named long ago, which a shell command may have changed')
   closableSession({ status: 'shell' })
   assert.deepEqual([whole().close, whole().shells], [false, 1], 'a command still running')
 })

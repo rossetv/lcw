@@ -362,11 +362,13 @@ const typed = (content) => ({ type: 'user', origin: { kind: 'human' }, message: 
 
 /** What the session's line still says it waits for may be over once a colleague is heard from: asked once for each wait. */
 function waitItem(own, kept) {
-  if (!own?.waits || kept.waitAsked === own.waits) return []
+  // the same words may be a later wait
+  const asked = `${own?.waitsAt ?? ''} ${own?.waits}`
+  if (!own?.waits || kept.waitAsked === asked) return []
   const wait = `"${brief(own.waits, ON_MOST)}"`
   const text = own.forPerson ? `Your line says you wait on the person for ${wait}: change it if that is done.`
     : `Your line says you wait for ${wait}: change it if this was it.`
-  return [{ text, quiet: true, told: (r) => r.waitAsked === own.waits, mark: (r) => { r.waitAsked = own.waits } }]
+  return [{ text, quiet: true, told: (r) => r.waitAsked === asked, mark: (r) => { r.waitAsked = asked } }]
 }
 
 /** For a member the person keeps typing to while another speaks for its goal, or nobody does. */
