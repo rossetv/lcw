@@ -23,7 +23,7 @@ Change nothing in the repository and fix nothing.
 
 ## Checking a requirement
 
-Read the change, then use the thing itself: a small script that tries the doubtful case, and for a screen a real browser, every page, animation and transition the change touches. That is what found the serious late faults, not running the tests again. The browser runs headless, so that no page pops up on the person's screen. Something that needs a shared service the repository runs from one checkout, such as a dev stack, proves nothing unless that service runs this code: where your brief does not let you rebuild it from your worktree, report the check as not run, and why.
+Read the change, then use the thing itself: a small script that tries the doubtful case, and for a screen a real browser, every page, animation and transition the change touches. That is what found the serious late faults, not running the tests again. The browser runs headless, so that no page pops up on the person's screen. Try a prompt on a fresh agent given only what the product would send, not on the person's paid API keys: each call there costs them money. Something that needs a shared service the repository runs from one checkout, such as a dev stack, proves nothing unless that service runs this code: where your brief does not let you rebuild it from your worktree, report the check as not run, and why.
 
 The tests have been run on this code: run one by name only to settle a doubt. Do not break code to see whether a test can fail: past runs found nothing late that way. The exception is a test your brief or a message names as not seen failing: take its fix out or break the line it guards, and see it fail.
 
