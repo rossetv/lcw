@@ -1,0 +1,125 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('How LCW works', 'Say what you want. You are asked for one yes, then it works alone.')
+  cornerMascot()
+
+  // Three columns, and a lane on the right for the way back.
+  const W = 240, X = [24, 282, 540], RIGHT = X[2] + W, LANE = 802
+  const down = (x, from, to, more) => { const path = [[x, from], [x, to]]; arrow(path, more); return path }
+
+  const you = [X[1], 88, W, 58]
+  node(you, { icon: 'person', color: 'blue', title: 'You', text: 'say what you want', tint: true })
+  const ask = [X[0], 176, RIGHT - X[0], 58]
+  const asked = down(X[1] + W / 2, 146, 176)
+  node(ask, { icon: 'claude', color: 'orange', title: 'How big is it?', text: 'Claude tells from your words. If you say which way you want it, that wins.', tint: true })
+
+  // The three ways: your yes stands on one line across them.
+  const TOP = 294, ROWS = [TOP + 24, TOP + 114, TOP + 204], TALL = 72, PANEL = 294
+  const ways = [
+    { label: 'A small change', words: '“Make the Order button bigger”', steps: [
+      { icon: 'claude', color: 'orange', title: 'Claude says', text: 'what it would change, and where' },
+      { title: 'You say yes', text: 'nothing changes before that' },
+      { icon: 'hammer', color: 'purple', title: 'It is changed', text: 'and read by a reviewer before it is published' }] },
+    { label: 'One large change: a Build', words: '“Let customers pick a delivery time”', steps: [
+      { icon: 'chat', color: 'orange', title: 'Brainstorm', text: 'questions, until it knows what you mean' },
+      { title: 'You approve once', text: 'the one yes a Build needs' },
+      { icon: 'pen', color: 'purple', title: 'Spec', text: 'an agent writes it down, another reads it cold' }] },
+    { label: 'An open goal: a Sweep', words: '“Find and fix the bugs in the checkout”', steps: [
+      { icon: 'chat', color: 'orange', title: 'Charter', text: 'goals, limits, and when it stops' },
+      { title: 'You approve once', text: 'the one yes a Sweep needs' },
+      { icon: 'search', color: 'purple', title: 'Hunt', text: 'agents find problems; fixes go into waves' }] },
+  ].map(({ label, words, steps }, i) => {
+    const x = X[i]
+    const into = down(x + 12, 234, TOP)
+    note(x + 22, 266, words)
+    panel([x, TOP, W, PANEL], label)
+    const boxes = steps.map((step, k) => {
+      const at = [x + 12, ROWS[k], W - 24, TALL]
+      node(at, k === 1 ? { icon: 'person', color: 'blue', tint: true, ...step } : step)
+      return at
+    })
+    const links = [0, 1].map((k) => down(x + W / 2, ROWS[k] + TALL, ROWS[k + 1]))
+    return { into, boxes, links, under: TOP + PANEL }
+  })
+
+  // What a Build and a Sweep share, drawn once: each step, and what checks it.
+  const OWN = ways[0].under + 40
+  const steps = [
+    { h: 64, icon: 'list', title: 'Plan', text: 'split into tasks', check: 'Compared', by: 'with what you approved' },
+    { h: 76, icon: 'hammer', title: 'Build', text: 'agents work side by side', check: 'One code review per milestone', by: 'by an agent that sees the code, and not the plan’s reasons' },
+    { h: 64, icon: 'eye', title: 'Review', text: 'fresh agents try it', check: 'Compared again', by: 'with what you approved; what falls short is fixed' },
+    { h: 64, icon: 'send', title: 'Ship', text: 'pictures and text', check: 'Nothing goes out unreviewed', by: 'no push before a reviewer has passed it' },
+  ]
+  const left = X[1] + 14, first = 156, second = left + first + 28, last = RIGHT - 14 - second
+  let y = OWN + 26
+  const own = steps.map(({ h, icon, title, text, check, by }) => {
+    const step = [left, y, first, h], shield = [second, y, last, h]
+    y += h + 22
+    return { step, shield, icon, title, text, check, by }
+  })
+  const shared = [X[1], OWN, RIGHT - X[1], y - 22 + 16 - OWN], END = OWN + shared[3]
+  panel(shared, 'On its own', { color: 'purple', tint: 'purple' })
+  own.forEach(({ step, shield, icon, title, text, check, by }, i) => {
+    node(step, { icon, color: 'purple', title, text })
+    node(shield, { icon: 'shield', color: 'green', title: check, text: by })
+    arrow([[left + first, step[1] + step[3] / 2], [second, step[1] + step[3] / 2]], { both: true })
+    if (i) down(left + first / 2, own[i - 1].step[1] + own[i - 1].step[3], step[1])
+  })
+  const toPlan = [1, 2].map((i) => down(X[i] + W / 2, ways[i].under, OWN))
+
+  // A Sweep's way back.
+  const ship = own[3].shield, hunt = ways[2].boxes[2]
+  const back = [[RIGHT, ship[1] + ship[3] / 2], [LANE, ship[1] + ship[3] / 2], [LANE, hunt[1] + TALL / 2], [hunt[0] + hunt[2], hunt[1] + TALL / 2]]
+  arrow(back)
+  sideLabel(LANE, (OWN + END) / 2, 'until a round finds nothing to fix')
+
+  // The mark it stops at, beside the work it stops.
+  const mark = [X[0] + 48, own[1].step[1] - 11, W - 48, 98]
+  box(mark, 'card dash')
+  icon(mark[0] + 12, mark[1] + 12, 18, 'gauge', 'yellow')
+  note(mark[0] + 36, mark[1] + 26, 'Your usage mark', { font: 'bold', color: 'ink' })
+  const bar = [mark[0] + 14, mark[1] + 40, mark[2] - 28, 8], at = bar[0] + bar[2] * 0.75
+  rect(...bar, 'bar', 'tint-grey')
+  rect(bar[0], bar[1], bar[2] * 0.52, 8, 'bar', 'solid-yellow')
+  put(`<path d="M${at} ${bar[1] - 4}v16" class="line s-ink"/>`)
+  note(mark[0] + 14, mark[1] + 70, 'It stops at 75% of your week, unless you raise it.', { width: mark[2] - 22 })
+  put(`<path d="M${mark[0] + mark[2]} ${mark[1] + mark[3] / 2}H${X[1]}" class="line dash"/>`)
+
+  // The ways out, side by side.
+  const OUT = END + 46, HIGH = 154
+  const ends = X.map((x) => [x, OUT, W, HIGH])
+  node(ends[0], { icon: 'check', color: 'green', title: 'Your change is made', text: 'no run was needed', tint: true })
+  panel(ends[1], 'A Build', { color: 'green', tint: 'green' })
+  panel(ends[2], 'A Sweep', { color: 'green', tint: 'green' })
+  const outs = [down(X[0] + 24, ways[0].under, OUT), down(X[1] + W / 2, END, OUT), down(X[2] + W / 2, END, OUT)]
+  const row = (x, y, name, color, head, text) => {
+    tile(x, y, 26, name, color)
+    note(x + 36, y + (text ? 10 : 17.5), head, { font: 'bold', color: 'ink' })
+    if (text) note(x + 36, y + 26.5, text)
+  }
+  row(X[1] + 16, OUT + 34, 'merge', 'grey', 'One draft pull request', 'you review and merge it')
+  row(X[1] + 16, OUT + 88, 'merge', 'grey', 'Sometimes a second', 'for rare cases still open')
+  note(X[2] + 16, OUT + 32, 'one of these, as you chose')
+  row(X[2] + 16, OUT + 42, 'merge', 'grey', 'A draft for each wave')
+  row(X[2] + 16, OUT + 75, 'merge', 'grey', 'One draft at the end')
+  row(X[2] + 16, OUT + 108, 'merge', 'purple', 'Merged by LCW', 'on criteria you give')
+
+  const quick = (time, ...parts) => parts.map((part) => (Array.isArray(part[0]) ? { path: part, time } : { box: part, time }))
+  const [, build, sweep] = ways
+  story('A Build: one yes, then a draft to review.', 'blue', [
+    ...quick(0.12, you, asked, ask, build.into, build.boxes[0], build.links[0]), { box: build.boxes[1], time: 0.35 },
+    ...quick(0.12, build.links[1], build.boxes[2], toPlan[0]),
+    ...own.map(({ step }) => ({ box: step, color: 'purple', time: 0.2 })), ...quick(0.12, outs[1]), { box: ends[1], color: 'green', time: 0.4 },
+  ])
+  story('A Sweep: it hunts again, until nothing is left.', 'orange', [
+    ...quick(0.12, hunt, toPlan[1]), { box: shared, time: 0.3 }, { path: back, time: 0.6 }, { box: hunt, time: 0.3 },
+    ...quick(0.12, toPlan[1]), { box: shared, time: 0.3 }, ...quick(0.12, outs[2]), { box: ends[2], color: 'green', time: 0.4 },
+  ])
+  finish(OUT + HIGH + 24, 'How LCW works, from top to bottom. You say what you want, and Claude tells how big it is: a small change is made after your yes, a large one becomes a Build with a brainstorm and a spec, an open goal a Sweep with a charter and a hunt, each approved by you once. Both then plan, build, review and ship on their own, with a check at each step; a Build ends in a draft pull request, and a Sweep hunts again until a round finds nothing to fix.')
+}
+</script></body>
