@@ -79,12 +79,14 @@ function reachesDefault(act) {
 const waves = (state) => state.sweep?.waves ?? []
 // a wave shipped empty has nothing of its own to publish, and its branch may hold another's unreviewed commits
 const waveFree = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && !wave.empty && !notRight(wave)
-const branchFree = (state, name) => waves(state).some((w) => w.branch === name && waveFree(w))
+// a wave may have taken in another's commits since the door to its merging step let it through
+const carried = (state, wave) => (wave.status === 'shipped' ? null : holdsUnpassed(state, wave.branch))
+const branchFree = (state, name) => waves(state).some((w) => w.branch === name && waveFree(w) && !carried(state, w))
   || (name === state.branch && !holdsUnpassed(state))
 
 /** A release or a workflow goes out from the default branch or the sweep's, once a wave has shipped. */
 function releaseFree({ ref }, state) {
-  if (!waves(state).some((w) => w.status === 'shipped') || holdsUnpassed(state)) return false
+  if (!waves(state).some((w) => w.status === 'shipped' && !w.empty) || holdsUnpassed(state)) return false
   if (ref === null) return true
   const head = ask(state.repoRoot, 'symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD')
   const from = String(ref).replace(/^refs\/heads\//, '')
@@ -93,13 +95,21 @@ function releaseFree({ ref }, state) {
 
 /** Why a sweep may not do this act now, or null where it may. `cannot` names what the command has to spell out. */
 function sweepRefuses(act, state) {
-  const no = (names = [], cannot) => ({ cannot, wave: waves(state).find((w) => names.includes(w.branch)) })
+  const no = (names = [], cannot) => {
+    const named = waves(state).filter((w) => names.includes(w.branch))
+    for (const wave of named.filter(waveFree)) {
+      const held = carried(state, wave)
+      if (held) return { cannot, wave, held }
+    }
+    return { cannot, wave: named[0] }
+  }
   if (act.act === 'push') {
     if (!act.folder) return no([], 'path')
     if (!sameRepo(act.folder, state)) return no()
     const names = pushed(act)
     if (names === null) return no([], 'branch')
-    const free = !act.all && !act.tags && names.length && names.every((name) => branchFree(state, name))
+    // a plain push names its branch twice, and each look at it costs git calls
+    const free = !act.all && !act.tags && names.length && [...new Set(names)].every((name) => branchFree(state, name))
     return free ? null : no(names)
   }
   if (act.repo) {
@@ -161,6 +171,7 @@ export function refusal(state, refused, { agent = false } = {}) {
   const [first] = refused
   const sweep = state.shape === 'sweep'
   const past = stillHeld(state)
+  const carrying = refused.find((r) => r.held)
   return [
     `LCW: refused. ${factsOf(state)}`,
     ...(past.length ? [`Still held, since ${past.join('; ')}.`] : []),
@@ -168,8 +179,11 @@ export function refusal(state, refused, { agent = false } = {}) {
     ...(refused.some((r) => r.act === 'push' || r.act === 'pr')
       ? [`Nothing of a run is pushed, or opened as a pull request, before its Review has passed and it is ${sweep ? 'at its merging step' : 'in Ship'}.`]
       : []),
+    ...(carrying ? [`Wave ${carrying.wave.n} holds commits of wave ${carrying.held.n}, whose Review has not passed; nothing unreviewed goes to GitHub.`] : []),
     ...[...new Set(refused.map((r) => r.cannot).filter(Boolean))].map((what) => SPELL[what]),
-    `Next: ${nextStep(state, first.wave)}.`,
+    carrying
+      ? `Next: get wave ${carrying.held.n} through its Review first: ${nextStep(state, carrying.held)}. One that changes nothing of its own is closed with \`lcw wave shipped --wave ${carrying.held.n}\` instead.`
+      : `Next: ${nextStep(state, first.wave)}.`,
     'Another route (a script, ssh, an API) is the same breach. The person\'s leave to merge, urgency, a small or ready piece, or a piece with its own reviewers is no reason: tell the person.',
     ...(agent
       ? ['An agent cannot bypass this: report it to your orchestrator.']

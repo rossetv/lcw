@@ -66,17 +66,32 @@ function answers(repoRoot, ...args) {
   }
 }
 
-/** The first wave that keeps the sweep's branch from being pushed, or null. */
-export function holdsUnpassed(state) {
+/**
+ * The first wave that keeps a branch from being pushed, or null: the sweep's own by default, else a wave's, which that
+ * wave's own commits do not keep back.
+ */
+export function holdsUnpassed(state, branch = state.branch) {
   const { repoRoot } = state
-  const there = (branch) => answers(repoRoot, 'rev-parse', '--verify', '-q', `refs/heads/${branch}`)
-  const landed = (sha) => answers(repoRoot, 'merge-base', '--is-ancestor', sha, `refs/heads/${state.branch}`)
+  const own = branch === state.branch
+  const has = (ref) => answers(repoRoot, 'rev-parse', '--verify', '-q', ref)
+  const there = (name) => has(`refs/heads/${name}`)
+  const landed = (sha) => answers(repoRoot, 'merge-base', '--is-ancestor', sha, `refs/heads/${branch}`)
+  let found
+  // what the branches waves land on held when last fetched is published already
+  const published = () => [state.sweep?.into, 'HEAD', 'main', 'master'].filter(Boolean).map((name) => `refs/remotes/origin/${name}`).filter(has)
   return (state.sweep?.waves ?? []).find((wave) => {
     if (passedReview(wave)) return false
-    if (wave.status === 'shipped') return true
+    // what a shipped wave left unreviewed is on the sweep's branch
+    if (wave.status === 'shipped') return own
     // a queued wave has no branch, and one whose branch is gone has no log to tell by
-    if (!wave.branch || !there(wave.branch) || !there(state.branch)) return false
-    return madeHere(repoRoot, wave, `refs/heads/${wave.branch}`).some(landed)
+    if ((!own && wave.branch === branch) || !wave.branch || !there(wave.branch) || !(found ??= there(branch))) return false
+    if (own) return madeHere(repoRoot, wave, `refs/heads/${wave.branch}`).some(landed)
+    const made = madeHere(repoRoot, wave, `refs/heads/${branch}`)
+    if (!made.length) return false
+    // what landed with another wave is on record
+    const past = [...published(), ...(wave.landed ?? []).map((l) => l.to)]
+    const beyond = new Set(git(repoRoot, 'rev-list', `${wave.base}..refs/heads/${branch}`, ...past.map((ref) => `^${ref}`)).split('\n'))
+    return made.some((sha) => beyond.has(sha))
   }) ?? null
 }
 

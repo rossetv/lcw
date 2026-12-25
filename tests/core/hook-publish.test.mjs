@@ -203,6 +203,51 @@ test('a wave shipped empty frees neither a push nor a pull request of its branch
   for (const command of ['git push origin lcw/tidy-w1', 'git push', 'gh pr create --head lcw/tidy-w1']) await t.refused(command)
 })
 
+/** A sweep's repository with a commit made on each of two waves' branches, side by side. */
+function twoBranches() {
+  const repo = makeRepo()
+  git(repo, 'remote', 'add', 'origin', 'https://github.com/acme/widgets.git')
+  const from = git(repo, 'rev-parse', 'HEAD')
+  git(repo, 'branch', 'lcw/tidy')
+  for (const n of [1, 2]) {
+    git(repo, 'checkout', '-q', '-b', `lcw/tidy-w${n}`, from)
+    fs.writeFileSync(`${repo}/w${n}.txt`, 'x\n')
+    git(repo, 'add', `w${n}.txt`)
+    git(repo, 'commit', '-q', '-m', `fix ${n}`)
+  }
+  /** Wave 2 at its merging step, with wave 1 as given. */
+  const hook = (one) => run({ shape: 'sweep', stage: 'Ship', begun: true, branch: 'lcw/tidy', sweep: { prs: 'merged', into: 'main', waves: [
+    wave({ base: from, ...one }), wave({ n: 2, branch: 'lcw/tidy-w2', base: from, ...passed }),
+  ] } }, repo)
+  return { repo, hook }
+}
+
+const OWN = ['git push origin lcw/tidy-w2', 'git push', 'gh pr create --head lcw/tidy-w2']
+
+test('a wave at its merging step that has since taken in another\'s unreviewed commits is held until that one passes', async () => {
+  const { repo, hook } = twoBranches()
+  git(repo, 'merge', '-q', '--no-edit', 'lcw/tidy-w1')
+  const held = hook({})
+  for (const command of OWN) {
+    const said = await held.refused(command)
+    assert.match(said, /Wave 2 holds commits of wave 1, whose Review has not passed/, command)
+    assert.match(said, /^Next: get wave 1 through its Review first: .*--wave 1.*lcw wave shipped --wave 1/m, command)
+  }
+  for (const command of OWN) await hook(passed).passes(command)
+  // what landed with another wave is on record, whatever became of the wave that made it
+  await hook({ landed: [{ to: git(repo, 'rev-parse', 'lcw/tidy-w1') }] }).passes('git push')
+})
+
+test('a wave at its merging step still pushes what the target branch already holds of an unreviewed wave', async () => {
+  const { repo, hook } = twoBranches()
+  git(repo, 'checkout', '-q', 'main')
+  git(repo, 'merge', '-q', '--no-ff', '--no-edit', 'lcw/tidy-w1')
+  git(repo, 'update-ref', 'refs/remotes/origin/main', 'main')
+  git(repo, 'checkout', '-q', 'lcw/tidy-w2')
+  git(repo, 'merge', '-q', '--no-edit', 'origin/main')
+  for (const command of OWN) await hook({}).passes(command)
+})
+
 test('a wave with a fix failing or unjudged is held at its merging step and after shipping, and says which', async () => {
   for (const status of ['failing', 'todo']) {
     const requirements = [{ id: 'F1', status: 'pass' }, { id: 'F2', status }]
@@ -224,7 +269,7 @@ test('a release or a workflow waits for a shipped wave, and goes out from the de
   for (const command of ['gh workflow run x.yml --ref lcw/tidy-w1', 'gh release create v1 --target abc123', 'gh workflow run x.yml --ref "$REF"',
     'gh workflow run x.yml -R acme/other']) await free.refused(command)
   await free.refused('gh workflow run x.yml', { cwd: plainRepo })
-  for (const held of [sweep(wave(passed)), sweep(wave({ ...shipped, forced: ['merging'] })),
+  for (const held of [sweep(wave(passed)), sweep(wave({ ...shipped, forced: ['merging'] })), sweep(wave({ ...shipped, requirements: [], empty: true })),
     sweep(wave({ requirements: [], tasks }), wave({ ...shipped, n: 2, branch: 'gone' }))]) {
     for (const command of releases) await held.refused(command)
   }
