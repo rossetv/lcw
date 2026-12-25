@@ -158,7 +158,7 @@ function describe(line, now) {
   }
   if (list.length) {
     const more = list.length - 3 + line.files.more
-    const names = `${list.slice(0, 3).join(', ')}${more > 0 ? ` and ${more} more` : ''}`
+    const names = `${unmarked(list.slice(0, 3).join(', '))}${more > 0 ? ` and ${more} more` : ''}`
     parts.push(`changed, not on main: ${names.length <= 90 ? names : `${list.length + line.files.more} files`}`)
   }
   if (line.landing) parts.push('about to land on main')

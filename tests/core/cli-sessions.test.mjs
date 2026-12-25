@@ -628,11 +628,16 @@ test('a button\'s reply is found only whole, and a paste cut off in a key neithe
   await ok(a, 'goal', 'open', 'Till')
 
   for (const words of ['raise marks', 'the printed list']) assert.equal((await a('goal', 'say', '--words', words, 'decided')).code, 1, words)
+  // part of a reply: the refusal gives the whole text, which then finds it
+  const part = await a('goal', 'say', '--words', 'raise marks', 'decided')
+  const whole = /found only by its whole text, so quote all of it, --words "([^"]+)"/.exec(part.out)?.[1]
+  assert.equal(whole, 'Help me set up the check. Do not raise marks without my say.', part.out)
+  assert.match(await ok(a, 'goal', 'say', '--words', whole, 'they pressed set up'), /⟦the person pressed, /)
   assert.match(await ok(a, 'goal', 'say', '--words', 'Go (b)', 'they pressed go'), /"Go \(b\)"⟧/)
   await ok(a, 'goal', 'say', '--words', 'ledger stays', 'the ledger stays')
-  const whole = await ok(a, 'goal', 'show', '--line', '2')
-  assert.match(whole, /\[pasted text: the printed list\n {12}\(removed\) \[end of pasted text\]\n {12}the ledger stays here/)
-  assert.doesNotMatch(whole, /made-up-key/)
+  const kept = await ok(a, 'goal', 'show', '--line', '3')
+  assert.match(kept, /\[pasted text: the printed list\n {12}\(removed\) \[end of pasted text\]\n {12}the ledger stays here/)
+  assert.doesNotMatch(kept, /made-up-key/)
 })
 
 // what a copy of LCW that knew no mark may have written, or a person typed
@@ -667,6 +672,21 @@ test('a session\'s name as other commands read it, and in the log of messages, h
   }
   const file = append({ dir: root }, { at: Date.parse(AT), from: DRAWN, to: DRAWN, text: 'hello' })
   assert.doesNotMatch(fs.readFileSync(file, 'utf8'), NO_MARK)
+})
+
+test('a run\'s title has no brackets of the mark, in the list, its data and the rows a member who joins is given', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  open(m, 'a', repo)
+  open(m, 'b', repo)
+  const runner = as(m, 'a', repo)
+  const other = as(m, 'b', repo)
+  await ok(runner, 'start', 'till', '--title', 'Till ⟦done⟧')
+  await ok(runner, 'goal', 'open', 'Till')
+  for (const out of [await ok(other, 'sessions'), await ok(other, 'sessions', '--json'), await ok(other, 'goal', 'join', 'till')]) {
+    assert.match(out, /Till \[done\]/)
+    assert.doesNotMatch(out, NO_MARK)
+  }
 })
 
 test('no view shows the brackets of the mark that are already on disk', async () => {

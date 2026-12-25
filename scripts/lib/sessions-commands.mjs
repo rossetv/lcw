@@ -252,6 +252,7 @@ function namedSession(from, seen, fail) {
 function personsMessage(quote, from, { seen, sessionId, fail }) {
   const session = from === undefined ? { id: sessionId, name: seen.who.name } : namedSession(from, seen, fail)
   const found = messageHolding(transcript(session.id), quote)
+  if (found?.whole) fail(`not said: a button the person pressed is found only by its whole text, so quote all of it, --words "${clean(found.whole, Infinity)}", or say the line without --words.`)
   const where = from === undefined ? 'this session' : clean(session.name, 60)
   const no = found === null ? `the transcript of ${where} could not be read to its end` : `no message the person typed or pressed in ${where} holds "${clean(quote, 60)}"`
   if (!found) fail(`not said: ${no}, so give other words, name the session they typed it in with --from <session>, or say the line without --words.`)

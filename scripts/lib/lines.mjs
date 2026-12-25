@@ -1181,7 +1181,7 @@ function lineOf(s, context) {
     if (!s.run) return
     const tasks = workOf(s.run.state).tasks.filter((t) => t.status !== 'dropped')
     const { stage, title } = s.run.state
-    line.run = { stage, progress: tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length}` : null, title: title ? oneLine(title) : null }
+    line.run = { stage, progress: tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length}` : null, title: title ? unmarked(oneLine(title)) : null }
   })
   part(() => { if (want.includes('agents')) line.agents = s.transcript ? agentsAtWork(s.transcript, startedAt).length : 0 })
   // 'shell' is Claude Code's word for a command left running in the background
