@@ -58,7 +58,7 @@ export function sessionLine(files, why) {
   if (!product && !design) return ''
   const long = [
     `This repository has ${listed(files)}. Each holds for its folder and everything below it: every one from the files you change up to the root counts, wherever the session was opened, and where two contradict each other the closer wins.`,
-    product && 'PRODUCT.md says what the product is and must never do. Read it before you plan or change anything it covers, and obey what it means, not only its letter; what it does not mention is open. It limits work and never orders any. Work that goes against it, the user\'s own request included, is not built until you have shown them the line as it is and as it would become and they have said yes; then the line changes first. The same holds for work in shared code that makes a service go against its own PRODUCT.md. Only their yes changes the file: their own words on how it is to change are that yes, so do not ask again, while a request that merely goes against it is not.',
+    product && 'PRODUCT.md says what the product is and must never do. Read it before you plan or change anything it covers, and obey what it means, not only its letter; what it does not mention is open. It limits work and never orders any. Work that goes against it, the user\'s own request included, is not built until you have shown them the line as it is and as it would become, changed no more than the work needs and keeping the rest of its limit, and they have said yes; then the line changes first. The same holds for work in shared code that makes a service go against its own PRODUCT.md. Only their yes changes the file: their own words on how it is to change are that yes, so do not ask again, while a request that merely goes against it is not.',
     design && 'DESIGN.md is the user\'s word on the product\'s look. Read and follow it before you draw or change anything the product\'s users see, however small, and give its path to any agent that does, except lcw:blind-designer, which it does not bind. Only the user\'s yes changes it; their pick of a blind redesign is such a yes, once you have told them which of its rules it changes. Where a request goes against it, ask.',
     product && design && BOTH,
   ]
@@ -66,7 +66,7 @@ export function sessionLine(files, why) {
     `This repository has ${listed(files, 100)}, each for its folder and all below, with those above; the closer wins${product && design ? ', and PRODUCT.md over DESIGN.md' : ' a contradiction'}.`,
     product && 'Before you plan or change anything, read PRODUCT.md and obey its meaning, in shared code a service uses too; it only limits.',
     design && 'Before you draw or change what users see, however small, follow DESIGN.md, and give agents that do its path, except lcw:blind-designer.',
-    product && 'Work against PRODUCT.md, the user\'s wish too, waits: show them the line now and as it would be. Only their yes changes it, before the work; their words on how to change it are one.',
+    product && 'Work against PRODUCT.md, the user\'s wish too, waits: show them the line before and after, changed only as needed. Only their yes changes it, before the work; their words on how to change it are one.',
     design && 'Where a request goes against DESIGN.md, ask; only their yes changes it, their pick of a blind redesign too, once told which rules it changes.',
   ]
   return why(long.filter(Boolean).join(' '), short.filter(Boolean).join(' '))

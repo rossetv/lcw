@@ -528,6 +528,7 @@ const STANDING = [
   /Where the two disagree, PRODUCT\.md wins|PRODUCT\.md over DESIGN\.md/,
   /makes a service go against its own PRODUCT\.md|in shared code a service uses too/,
   /Where a request goes against (it|DESIGN\.md), ask/,
+  /no more than the work needs|changed only as needed/,
 ]
 
 test('session-start hook binds by place and does not take over from the main checkout', async () => {

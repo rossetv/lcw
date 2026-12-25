@@ -166,6 +166,7 @@ test('writing or editing a PRODUCT.md, at the root or below, gets the same word 
   assert.match(said[0], /If not, put it back as it was and ask/)
   assert.match(said[0], /does not say they approved it, put it back and report/)
   assert.match(said[0], /add it only on their yes/)
+  assert.match(said[0], /new file, it holds only what they said/)
   assert.equal(t.stubRan(), null)
 })
 
