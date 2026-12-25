@@ -285,6 +285,24 @@ test('a shorter pane gives up the chatter, then gaps, then the last rows of idle
   assert.deepEqual(gone(18), ['    #63 is not merged yet', ...latest, poster, keep])
 })
 
+test("the path of a team's whole chatter stands whole under its latest lines, over as many rows as it needs", () => {
+  const file = '~/.lcw/goals/fitting-the-shop-to-the-new-tills.chatter.txt'
+  const goals = [{ ...TEAM, chatterFile: file }]
+  const under = (cols) => {
+    const rows = draw({ goals, cols }), from = rows.indexOf('    All of it:') + 1
+    assert.ok(from > rows.findIndex((r) => r.includes('#28 is merged')), `at ${cols}`)
+    return rows.slice(from, rows.indexOf('', from)).map((r) => r.slice(4))
+  }
+  assert.deepEqual(under(70), [file])
+  assert.deepEqual(under(50), ['~/.lcw/goals/', 'fitting-the-shop-to-the-new-tills.chatter.txt'])
+  assert.deepEqual(under(34), ['~/.lcw/goals/', 'fitting-the-shop-to-the-new-ti', 'lls.chatter.txt'])
+  for (let cols = 20; cols < 70; cols++) assert.equal(under(cols).join(''), file, `at ${cols}`)
+  // a low pane gives up the path before the chatter it stands under
+  const low = draw({ goals, max: 34 })
+  assert.equal(low.some((r) => /All of it|chatter\.txt/.test(r)), false)
+  assert.ok(low.some((r) => r.includes('#28 is merged')))
+})
+
 test('at 24 rows each of six on one team is named under the right heading', () => {
   const rows = draw({ cols: 80, max: 24 })
   for (const name of ['Pia', 'Ada', 'Wen']) assert.match(section(rows, 'Team', 'On their own'), new RegExp(`[⚑●] ${name}\\b`))

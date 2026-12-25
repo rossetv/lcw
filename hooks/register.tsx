@@ -5,7 +5,7 @@ import type { LcwCompletion } from '../types'
 import {
   activityFile, afterFile, asksFile, capFile, cleanupFile, compactFile, COMPACT_STANDS_MS, noticesFile, proxyQuotaNoticeFile, quotaFile, runPaths, runsDir, sessionFile, sessionNames, spendCommandFile, spendDir, spendFile, spendReadingFile, updateFile, usageFile,
 } from '../lib/key.mjs'
-import { bannerFor, bannerRows, limitsShort } from '../lib/banner.mjs'
+import { bannerFor, bannerRows, fittingRows, limitsShort } from '../lib/banner.mjs'
 import type { Banner, BannerFacts } from '../lib/banner.mjs'
 import { moneyFrom, readingOf, spendFileCounts } from '../lib/spend.mjs'
 import { buildView, foldKey, roundFoldKey, sharedKey, renderCard } from '../lib/card.mjs'
@@ -1339,6 +1339,8 @@ async function carryOut($: EngineInterface, banner: Banner, plan: Plan) {
   }
   if ('fill' in plan && !(await fillAnswer($, plan.fill))) {
     S.banner.answerFill = String(banner.key)
+    // the box says it only in its full form
+    $.ui.toast(`LCW could not fill your prompt. Type your answer there, starting with ${plan.fill}:`, { timeoutMs: 10000 })
     S.dirty = true
     return
   }
@@ -2310,12 +2312,10 @@ export const register: Register = (on) => {
       // Over a run's card the box is as wide as the card, which takes the whole width.
       const watching = !run && S.whip && !e.props.hasSurvey ? whipRows(S.whipNext?.card, S.whip, cols, await $.clock.now(), room, S.whipHeld) : []
       let drawn = shown && !e.props.hasSurvey ? bannerRows(shown, cols, !!run || watching.length > 0, false, S.clicks) : []
-      // With no run there is no card to make room for, but the window may still be too low for the full box: it takes its tight or short form.
-      if (!run && drawn.length > room) {
-        const wide = watching.length > 0
-        if (shown?.kind === 'approve') drawn = bannerRows(shown, cols, wide, true, S.clicks)
-        else if (shown?.kind === 'question' || (shown?.kind === 'answer' && !!shown.choices)) drawn = bannerRows({ ...shown, choices: undefined, lines: [] }, cols, wide, false, S.clicks)
-      }
+      // Too low a window for the full box, whatever is drawn under it.
+      const low = drawn.length > room
+      // With no run there is no card to make room for: the box takes its tight form, or the first of its lower ones that fits.
+      if (!run && low && shown) drawn = shown.kind === 'approve' ? bannerRows(shown, cols, watching.length > 0, true, S.clicks) : fittingRows(shown, cols, room, watching.length > 0, S.clicks)
       let banner = drawn
       if ((!run && !banner.length && !watching.length) || e.props.hasSurvey) {
         S.holdsCard = !!run
@@ -2346,15 +2346,16 @@ export const register: Register = (on) => {
         card = draw(room, boxed)
         // The approval box has a tight form, one row shorter, for where the full one does not fit above the card.
         if (shown?.kind === 'approve' && drawn.length && room - drawn.length - 1 < Math.min(CARD_ROOM, card.length)) banner = drawn = bannerRows(shown, cols, true, true, S.clicks)
-        // A question, and an ask with options, has a short form too: the question and its buttons in a row, without what each one means.
+        // A question, and an ask with options, takes a lower form where the full one leaves the card too little; an ask with none, where the window is too low for the box alone.
         const choosing = shown?.kind === 'question' || (shown?.kind === 'answer' && !!shown.choices)
-        if (choosing && drawn.length && room - drawn.length - 1 < Math.min(CARD_ROOM, card.length)) banner = drawn = bannerRows({ ...shown, choices: undefined, lines: [] }, cols, true, false, S.clicks)
+        if (drawn.length && (choosing || shown?.kind === 'answer')) banner = drawn = fittingRows(shown!, cols, room, true, S.clicks, choosing ? room - 1 - Math.min(CARD_ROOM, card.length) : room)
         // Where both do not fit, the approval or the question box (or an ask's options, an ask that holds nothing, or the session's own) stays
-        // and the card takes what is left, or goes: only the box asks it. Any other box waits and the card keeps the rows it needs (up to
+        // and the card takes what is left, or goes: only the box asks it. So does any ask's box in a window too low for its full form, which
+        // would cut the card as well, where a lower form fits. Any other box waits and the card keeps the rows it needs (up to
         // CARD_ROOM), since the card carries what that box says.
         const left = room - drawn.length - 1
         if (drawn.length && left < Math.min(CARD_ROOM, card.length)) {
-          if (shown?.kind === 'approve' || choosing || shown?.forYou || shown?.own) {
+          if (shown?.kind === 'approve' || choosing || shown?.forYou || shown?.own || (low && shown?.kind === 'answer' && drawn.length <= room)) {
             card = draw(left, boxed)
             if (card.length > left) card = []
           } else {

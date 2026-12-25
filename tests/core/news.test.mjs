@@ -1148,3 +1148,25 @@ test('a step that git does not answer counts as no try, so the next message stil
   calls.fail(null)
   assert.match(await prompt(m, 'mine', tree), /Main has moved/)
 })
+
+test('a main that is only in packed-refs is not read from there again until the file changes', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  git(repo, 'pack-refs', '--all')
+  const packed = `${repo}/.git/packed-refs`
+  const stamp = (at) => fs.utimesSync(packed, at, at)
+  stamp(NOON / 1000)
+  const tree = await worker(m, repo)
+  changed(m, 'mine', tree, 'a.txt')
+  const was = git(repo, 'rev-parse', 'main')
+  land(repo, 'a.txt')
+  const tip = git(repo, 'rev-parse', 'main')
+  fs.writeFileSync(packed, fs.readFileSync(packed, 'utf8').replace(was, tip)) // the same size
+  fs.rmSync(`${repo}/.git/refs/heads/main`)
+  stamp(NOON / 1000)
+  assert.equal(await prompt(m, 'mine', tree), '', 'unchanged in time and size, so not read')
+  stamp(NOON / 1000 + 60)
+  assert.match(await prompt(m, 'mine', tree), new RegExp(`Main has moved to ${tip.slice(0, 7)}`))
+  const next = land(repo, 'a.txt')
+  assert.match(await prompt(m, 'mine', tree), new RegExp(`Main has moved to ${next}`), 'its own file wins over the packed one')
+})

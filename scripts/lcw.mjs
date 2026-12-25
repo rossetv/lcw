@@ -622,8 +622,6 @@ function inOtherRepo(root) {
 const topLevel = () => { try { return git(cwd, 'rev-parse', '--show-toplevel') } catch { return fail('lcw pictures runs inside a git repository. Nothing was pushed.') } }
 const currentBranch = () => git(topLevel(), 'branch', '--show-current') || 'a-small-change'
 
-const nextAsk = (asks) => Math.max(0, ...asks.map((a) => a.n)) + 1
-
 // With no run a session can still compact itself: the mod reads what this writes when the turn ends.
 function ownCheckpoint() {
   if (!flags.compact || flags.keep !== undefined) fail('This session has no run, so a checkpoint only compacts it: lcw checkpoint --compact ["<next step>"]. Nothing was changed.')
@@ -638,8 +636,8 @@ function ownAsk(text, nowait, choice) {
   mySession()
   if (flags.waiting !== undefined || flags.wave !== undefined) fail(NO_WAVE)
   let n
-  changeAsks([sessionId], (asks) => {
-    n = nextAsk(asks)
+  changeAsks([sessionId], (asks, last) => {
+    n = last + 1
     return [...asks, { n, text, at: now(), ...(nowait ? { nowait: true } : {}), ...choice }]
   })
   out(nowait ? `ask ${n}: nothing waits on it` : `ask ${n}`)
@@ -962,8 +960,12 @@ const commands = {
     const wave = flags.wave === undefined ? ownWave(run.state) : waveOf(run.state)
     let n
     change(run, `${nowait ? 'ask, nothing waits' : 'ask'}: ${text}`, (s) => {
-      // an ask keeps its number until it is answered, so the numbers the human sees never shift under them
-      n = nextAsk([...s.asks, ...asksOf([sessionId])])
+      // a number given is never given again, by the run or by this session after it, so the numbers the human sees mean one thing
+      changeAsks([sessionId], (asks, last) => {
+        n = Math.max(last, s.lastAsk ?? 0, ...s.asks.map((a) => a.n)) + 1
+        return [...asks, { last: n }]
+      })
+      s.lastAsk = n
       s.asks.push({ n, text, at: now(), waiting: Number(flags.waiting) || 0, ...(wave ? { wave: wave.n } : {}), ...(nowait ? { nowait: true } : {}), ...choice })
       if (wave && !nowait) wave.waiting = true
     }, wave)
