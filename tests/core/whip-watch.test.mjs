@@ -488,6 +488,8 @@ test('with no run, what is no open question of the session wakes nobody', () => 
     ['answered', [ask, typed('no', NOON + MIN)]],
     ['a later turn ended with none', [ask, closed('Published.', NOON + MIN)]],
     ['not where the message ends', [closed('Why did it fail? The lock was held.')]],
+    ['a question above a list, with more said after it', [closed('Which one?\n1. Red\n2. Blue\n\nI took red.')]],
+    ['a list with no question above it', [closed('Done:\n- the till\n- the drawer')]],
     ['a question it quotes', [closed('Ask the next session: "did it come up?"')]],
     ['text between two steps', [{ ...ask, message: { ...ask.message, stop_reason: 'tool_use' } }]],
     ['an agent\'s own', [{ ...ask, isSidechain: true }]],
@@ -495,6 +497,25 @@ test('with no run, what is no open question of the session wakes nobody', () => 
     ['at a box, which has a call of its own', [ask], { status: 'waiting' }],
   ]) assert.deepEqual(plain(rows, 40, more).trips, [], why)
   assert.deepEqual(plain([ask], 25 * 60).trips, [], 'left for a day')
+})
+
+test('with no run, a question with its choices listed under it is told with them', () => {
+  for (const list of ['1. Red\n2. Blue', '- a) Red\n- b) Blue', '\n**a)** Red\n   as today\n\n**b)** Blue']) {
+    const { trips } = plain([closed(`The till is fixed.\n\n**Which one do you want?**\n${list}`)], 31)
+    assert.match(trips[0]?.text ?? '', /"\*\*Which one do you want\?\*\*.*Red.*Blue"/s, list)
+  }
+})
+
+test('with no run, a question stands when a background job ends after it, and not when somebody writes', () => {
+  const ask = closed('Shall I publish it?')
+  const told = (kind, row = {}) => ({ type: 'user', timestamp: at(NOON + MIN), origin: { kind }, message: { content: 'x' }, ...row })
+  const done = closed('That was the last check.', NOON + 2 * MIN)
+  const { trips, look } = plain([ask, told('task-notification'), done], 31)
+  assert.match(trips[0]?.text ?? '', /for 31m: "Shall I publish it\?"/)
+  assert.deepEqual(look(50).trips, [])
+  assert.deepEqual(plain([ask, told('peer'), done], 40).trips, [])
+  assert.deepEqual(plain([ask, told('task-notification'), told(undefined, { type: 'attachment', attachment: { type: 'queued_command', prompt: 'x', origin: { kind: 'peer' } } }), done], 40).trips, [])
+  assert.deepEqual(plain([ask, told('task-notification'), done, typed('yes', NOON + 3 * MIN)], 40).trips, [])
 })
 
 test('with no run, a session that says it waits on the person calls them, until they write to it', () => {

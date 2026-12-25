@@ -238,6 +238,7 @@ export function look({ sessionId, now, first = false }) {
     // what caused a call has gone: the box goes with it
     const stands = new Set(calls.map((c) => c.key))
     if (found) for (const c of whip.calls ?? []) if (['open', 'taken'].includes(c.state) && /^(failed|prompt|ask|undriven|ready):/.test(c.key) && !stands.has(c.key)) c.state = 'cleared'
+    for (const c of whip.calls ?? []) if (['open', 'taken'].includes(c.state) && c.asked && seen.sessions[c.asked.session]?.personAt > c.asked.at) c.state = 'cleared'
     // a phone is not rung at night for what can wait, nor for a second thing that waits while a first one does
     const up = now - Math.max(...Object.values(said), 0) < 2 * HOUR || (new Date(now).getHours() >= 8 && new Date(now).getHours() < 22)
     const ringing = openCalls(whip).some((c) => c.waits && c.push)
@@ -458,14 +459,15 @@ const LEFT = 'they pressed "Leave it", which settles what this call asked of the
 const REST = '… The rest is in the Whip\'s tab, and in lcw whip brief.'
 const cut = (text) => (text.length <= CALL ? text : `${text.slice(0, CALL - REST.length).trimEnd()}${REST}`)
 
-function call({ sessionId, now, args: [word], input }) {
+function call({ sessionId, now, args: [word, why], input }) {
   mustBe(sessionId)
   const { text } = readParts(input, [])
-  if (!word || !text) refuse('Usage: lcw whip call <session>|machine <<\'EOF\'\n<what you need from the person, in a sentence or two; it goes to their phone, so nothing private>\nEOF')
+  if (!word || !text || (why && (why !== 'asked' || word === 'machine'))) refuse('Usage: lcw whip call <session> [asked]|machine <<\'EOF\'\n<what you need from the person, in a sentence or two; it goes to their phone, so nothing private>\nEOF\nasked: the session ended on a question, and the call goes once they write there.')
   const s = word === 'machine' ? null : target(word)
   if (isPrivate(text)) refuse('That text holds a value listed as private, and a call goes to their phone. Say it without the value.')
   return change((whip) => {
     const n = raise(whip, { key: `call:${now}`, name: s?.name ?? '', text: cut(text), whole: text, urgent: true }, now)
+    if (why) whip.calls.at(-1).asked = { session: s.id, at: readJson(seenFile())?.sessions?.[s.id]?.closing?.at ?? now }
     noteUseful(whip)
     return `call ${n}: it shows in LCW's box here and goes to their phone.`
   })
@@ -716,7 +718,8 @@ const causes = (whip, since) => (whip.odd ?? []).filter((o) => o.cause && o.sett
 
 /** The memory notes to judge, with how to judge them; and what the Whip decided on them. */
 function notes({ sessionId, now, args: [verb, ...rest], input }) {
-  mustBe(sessionId)
+  // a note is wanted back when the person says so, which may be after the Whip has stopped
+  if (verb !== 'back') mustBe(sessionId)
   if (!verb) {
     const found = notesToRead(home()).slice(0, NOTES_READ)
     if (!found.length) return 'No memory note is left to read.'
@@ -806,7 +809,7 @@ function brief({ sessionId, now, args = [] }) {
   if (known.length) lines.push('Causes found:', ...known)
   const struck = struckLines(whip, now)
   if (struck.length) {
-    lines.push('Memory notes removed, as rules on how sessions should work. Any can be put back:', ...struck)
+    lines.push('Memory notes removed, as rules on how sessions should work. Any can be put back, from any session, with lcw whip notes back <file>:', ...struck)
     change((w) => { for (const s of w.struck) s.shown = true })
   }
   const lessons = [...new Set([...nudges, ...(whip.odd ?? []).filter((o) => o.settledAt >= from)].map((n) => n.lesson).filter(Boolean))]

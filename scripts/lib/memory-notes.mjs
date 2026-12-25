@@ -90,15 +90,15 @@ const LINK = /\[(?:[^[\]]|\[[^[\]]*\])*\]\(([^)]*)\)/g
 const BETWEEN = /^\s*(?:[,;&+/·]\s*(?:and\s)?|and\s)\s*$/
 
 // the note a link's target stands for: as written, or without its anchor and %-escapes
-function noteOf(dir, target) {
+function noteOf(dir, target, is = isNote) {
   let plain = target.replace(/#.*$/, '')
   try { plain = decodeURIComponent(plain) } catch {}
-  return [target, plain].map((t) => path.resolve(dir, t)).find(isNote)
+  return [target, plain].map((t) => path.resolve(dir, t)).find(is)
 }
 
 /** The line without its links to the struck notes; null when it keeps no other note, undefined when they cannot be cut out. */
-function without(line, dir, struck) {
-  const links = (text) => [...text.matchAll(LINK)].map((m) => ({ from: m.index, to: m.index + m[0].length, note: noteOf(dir, m[1]) }))
+function without(line, dir, struck, is = isNote) {
+  const links = (text) => [...text.matchAll(LINK)].map((m) => ({ from: m.index, to: m.index + m[0].length, note: noteOf(dir, m[1], is) }))
   const before = links(line)
   if (!before.some((l) => struck.includes(l.note))) return line
   if (!before.some((l) => l.note && !struck.includes(l.note))) return null
@@ -143,6 +143,28 @@ export function strike(lcwHome, files) {
   return { said, copies: dated }
 }
 
+/** The index with the note listed as its `old` lines had it: in the line it shared with others, where that is still there. */
+function relisted(text, old, file) {
+  const dir = path.dirname(file)
+  // the others of a line may be struck too, and are then no files
+  const is = (f) => f.endsWith('.md') && path.dirname(f) === dir && path.basename(f) !== INDEX
+  const lines = text.split('\n')
+  const added = []
+  for (const whole of old) {
+    const on = [...whole.matchAll(LINK)].map((m) => noteOf(dir, m[1], is)).filter(Boolean)
+    if (!on.includes(file) || lines.includes(whole)) continue
+    const gone = on.filter((f) => !isNote(f))
+    const line = without(whole, dir, gone, is) ?? whole
+    const shared = without(whole, dir, [...gone, file], is)
+    const at = shared ? lines.indexOf(shared) : -1
+    if (at >= 0) lines[at] = line
+    // the others are listed elsewhere by now
+    else added.push(without(whole, dir, on.filter((f) => f !== file), is) ?? line)
+  }
+  const kept = lines.join('\n')
+  return added.length ? `${kept}${kept && !kept.endsWith('\n') ? '\n' : ''}${added.join('\n')}\n` : kept
+}
+
 /** Puts a struck note and its lines of the index back from the folder of its copies, for good. */
 export function putBack(lcwHome, file, copies) {
   const from = path.join(copies, path.basename(path.dirname(path.dirname(file))))
@@ -150,9 +172,8 @@ export function putBack(lcwHome, file, copies) {
   const index = path.join(path.dirname(file), INDEX)
   const read = (f) => { try { return fs.readFileSync(f, 'utf8') } catch { return '' } }
   const now = read(index)
-  const lines = read(path.join(from, INDEX)).split('\n')
-    .filter((line) => !now.split('\n').includes(line) && [...line.matchAll(LINK)].some((m) => noteOf(path.dirname(file), m[1]) === file))
-  if (lines.length) writeAtomic(fs.existsSync(index) ? fs.realpathSync(index) : index, `${now}${now && !now.endsWith('\n') ? '\n' : ''}${lines.join('\n')}\n`)
+  const back = relisted(now, read(path.join(from, INDEX)).split('\n'), file)
+  if (back !== now) writeAtomic(fs.existsSync(index) ? fs.realpathSync(index) : index, back)
   const kept = readJson(memoryKeptFile(lcwHome)) || {}
   writeJson(memoryKeptFile(lcwHome), { ...kept, [file]: PUT_BACK })
 }

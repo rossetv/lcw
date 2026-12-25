@@ -111,6 +111,30 @@ test('a struck note put back stays, whatever it says later, and its index line i
   assert.deepEqual(m.list(), [])
 })
 
+test('a note put back takes its place in the line it shared, whatever else of it was struck, and no note is listed twice', () => {
+  const [all, some] = ['- [A](a.md), [B](b.md), [C](c.md): the bells\n', '- [B](b.md), [C](c.md): the bells\n']
+  const m = machine()
+  const [a, b] = ['a.md', 'b.md', 'c.md'].map((name) => m.note('one', name, 'Always ring twice.\n'))
+  const index = m.note('one', 'MEMORY.md', all)
+  const listed = () => fs.readFileSync(index, 'utf8')
+  const alone = m.strike(a).copies
+  assert.equal(listed(), some)
+  m.putBack(a, alone)
+  assert.equal(listed(), all)
+
+  const both = m.strike(a, b).copies
+  assert.equal(listed(), '- [C](c.md): the bells\n')
+  m.putBack(a, both)
+  assert.equal(listed(), '- [A](a.md), [C](c.md): the bells\n')
+  m.putBack(b, both)
+  assert.equal(listed(), all)
+
+  const again = m.strike(a).copies
+  fs.writeFileSync(index, '- [B](b.md)\n- [C](c.md): rewritten\n')
+  m.putBack(a, again)
+  assert.equal(listed(), '- [B](b.md)\n- [C](c.md): rewritten\n- [A](a.md): the bells\n')
+})
+
 test('only a real file in a memory folder of a project is a note', () => {
   const m = machine()
   const file = m.note('one', 'a.md', 'Always ring twice.\n')
