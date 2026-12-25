@@ -173,6 +173,16 @@ test('a resume the engine already holds is not handed to it again by a reloaded 
   expect(w.resumes().length).toBe(1)
 })
 
+test('a held resume stays on record through a reload, so a restart afterwards still sends it', async ($, on) => {
+  const owed = { session: 's1', runDir: RUN, text: 'LCW checkpoint: carry on', by: 4242 }
+  const kept = { owed: { shape: 'kept-1', value: owed } }
+  const w = engine(on, files(), { pid: 4242, kept })
+  await start($)
+  await w.clock.advance(60000)
+  expect(w.resumes()).toEqual([])
+  expect(kept.owed.value).toEqual(owed)
+})
+
 test('a resume handed over by a Claude Code that has since restarted is sent again', async ($, on) => {
   const owed = { session: 's1', runDir: RUN, text: 'LCW checkpoint: carry on', by: 4141 }
   const w = engine(on, files(), { pid: 4242, kept: { owed: { shape: 'kept-1', value: owed } } })
