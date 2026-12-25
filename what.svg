@@ -1,0 +1,169 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="928" viewBox="0 0 830 928" role="img" aria-label="The goals folder as a file tree. Each team has a folder named for the team and the local time it was opened, holding team.json, lines.jsonl, chatter.txt and messages.txt. A team that ended keeps its folder, marked by a file named past. Flat files from before are moved in once. For a team with 1,000 lines the status line reads 5 KB at each draw, where it read 258 KB."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:7.3s linear infinite}
+@keyframes k0{0%,17.93%{opacity:0}20.69%,31.72%{opacity:1}34.48%,100%{opacity:0}}@keyframes k1{0%,30.34%{opacity:0}33.1%,41.38%{opacity:1}44.14%,100%{opacity:0}}@keyframes k2{0%,40%{opacity:0}42.76%,51.03%{opacity:1}53.79%,100%{opacity:0}}@keyframes k3{0%,13.79%{opacity:1;transform:none}17.24%{opacity:0;transform:none}17.93%,22.07%{opacity:0;transform:translateY(6px)}25.52%,100%{opacity:1;transform:none}}@keyframes k4{0%,13.79%{opacity:1;transform:none}17.24%{opacity:0;transform:none}17.93%,21.38%{opacity:0;transform:translateY(6px)}24.83%,100%{opacity:1;transform:none}}@keyframes k5{0%,13.79%{opacity:1;transform:none}17.24%{opacity:0;transform:none}17.93%,30.34%{opacity:0;transform:translateY(6px)}33.79%,100%{opacity:1;transform:none}}@keyframes k6{0%,13.79%{opacity:1;transform:none}17.24%{opacity:0;transform:none}17.93%,40%{opacity:0;transform:translateY(6px)}43.45%,100%{opacity:1;transform:none}}@keyframes k7{0%,55.17%{opacity:0}57.93%,66.21%{opacity:1}68.97%,100%{opacity:0}}@keyframes k8{0%,64.83%{opacity:0;stroke-dashoffset:620.5}65.1%{opacity:1;stroke-dashoffset:620.5}74.48%,78.62%{opacity:1;stroke-dashoffset:0}82.76%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k9{0%,64.83%{transform:translate(790px,744px);opacity:0}65.24%{transform:translate(790px,744px);opacity:1}65.41%{transform:translate(801px,744px);opacity:1}65.52%{transform:translate(807.8px,741.8px);opacity:1}65.61%{transform:translate(810px,735px);opacity:1}74.11%{transform:translate(810px,165px);opacity:1}74.21%{transform:translate(807.8px,158.3px);opacity:1}74.32%{transform:translate(801px,156px);opacity:1}74.48%{transform:translate(790px,156px);opacity:1}77.24%,100%{transform:translate(790px,156px);opacity:0}}@keyframes k10{0%,74.48%{opacity:0}77.24%,86.9%{opacity:1}89.66%,100%{opacity:0}}@keyframes k11{0%,55.17%{opacity:0}57.93%,65.52%{opacity:1}68.28%,100%{opacity:0}}@keyframes k12{0%,14.48%{opacity:1}17.24%,89.66%{opacity:0}93.1%,100%{opacity:1}}@keyframes k13{0%,17.93%{opacity:0}20.69%,51.03%{opacity:1}53.79%,100%{opacity:0}}@keyframes k14{0%,55.17%{opacity:0}57.93%,86.9%{opacity:1}89.66%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="927" rx="14" class="page"/>
+<path d="M36 112V744M36 156H52M36 564H52M36 744H52" class="line"/>
+<path d="M76 190V486M76 240H100M76 333H100M76 418H100M76 486H100" class="line"/>
+<path d="M76 592V642M76 642H100" class="line"/>
+<g transform="translate(24 86) scale(1)" class="icon s-grey"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="56" y="103" textLength="47" class="f-code c-ink">goals/</text>
+<rect x="52" y="123.5" width="738" height="68" rx="10" class="shade"/>
+<rect x="52" y="122" width="738" height="68" rx="10" class="tint-blue marked"/>
+<rect x="64" y="141" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(69.4 146.4) scale(0.8)" class="icon s-white"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="104" y="144" textLength="234.8" class="f-code c-ink">till-work_2020-01-15_17-00-00/</text>
+<text x="104" y="160.5" textLength="552.2" class="f-small c-quiet">The team's name and the local time it was opened. Never renamed, so a path stays good after the</text>
+<text x="104" y="177" textLength="62.6" class="f-small c-quiet">team ends.</text>
+<text x="366.9" y="144" textLength="56.9" class="f-label c-ink">open now</text>
+<rect x="100" y="207.5" width="690" height="68" rx="10" class="shade"/>
+<rect x="100" y="206" width="690" height="68" rx="10" class="tint-blue marked"/>
+<rect x="112" y="225" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(117.4 230.4) scale(0.8)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="152" y="228" textLength="70.4" class="f-code c-ink">team.json</text>
+<text x="152" y="244.5" textLength="528.3" class="f-small c-quiet">The small record: members, who speaks to the person, and the newest 20 lines. All the status</text>
+<text x="152" y="261" textLength="58.3" class="f-small c-quiet">line reads.</text>
+<rect x="100" y="291.5" width="690" height="86" rx="10" class="shade"/>
+<rect x="100" y="290" width="690" height="86" rx="10" class="tint-blue marked"/>
+<rect x="112" y="301" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(117.4 306.4) scale(0.8)" class="icon s-white"><path d="M9.6 6.2H20M9.6 12H20M9.6 17.8H20M4 6.2l1.2 1.2L7.4 5M4 12l1.2 1.2 2.2-2.4M4 17.8L5.2 19l2.2-2.4"/></g>
+<text x="152" y="311" textLength="86.1" class="f-code c-ink">lines.jsonl</text>
+<text x="152" y="327.5" textLength="313.7" class="f-small c-quiet">Every line said or struck, one a row. Only ever added to.</text>
+<rect x="152" y="339" width="624" height="26" rx="6" class="card"/>
+<rect x="100" y="393.5" width="690" height="52" rx="10" class="shade"/>
+<rect x="100" y="392" width="690" height="52" rx="10" class="card marked"/>
+<rect x="112" y="403" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(117.4 408.4) scale(0.8)" class="icon s-white"><path d="M4 5.4h16v10.8h-8.6L7 20v-3.8H4zM8 9.2h8M8 12.4h5"/></g>
+<text x="152" y="414.3" textLength="86.1" class="f-code c-ink">chatter.txt</text>
+<text x="152" y="430.8" textLength="450.2" class="f-small c-quiet">The same lines as text for a person, each with its time. Moved here, unchanged.</text>
+<rect x="100" y="461.5" width="690" height="52" rx="10" class="shade"/>
+<rect x="100" y="460" width="690" height="52" rx="10" class="card marked"/>
+<rect x="112" y="471" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(117.4 476.4) scale(0.8)" class="icon s-white"><path d="M20.6 3.4L3.4 10.2l6.8 3.6 3.6 6.8zM10.2 13.8l4.4-4.4"/></g>
+<text x="152" y="482.3" textLength="93.9" class="f-code c-ink">messages.txt</text>
+<text x="152" y="498.8" textLength="505.8" class="f-small c-quiet">What two members write to each other directly, whole, for audit. Moved here, unchanged.</text>
+<rect x="52" y="537.5" width="738" height="56" rx="10" class="shade"/>
+<rect x="52" y="536" width="738" height="56" rx="10" class="tint-blue marked"/>
+<rect x="64" y="549" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(69.4 554.4) scale(0.8)" class="icon s-white"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
+<text x="104" y="560.3" textLength="234.8" class="f-code c-ink">till-work_2020-01-14_15-00-00/</text>
+<text x="104" y="576.8" textLength="414" class="f-small c-quiet">A team that ended keeps its folder. A new team may take the same name.</text>
+<text x="366.9" y="560" textLength="36.9" class="f-label c-quiet">ended</text>
+<rect x="100" y="609.5" width="286" height="68" rx="10" class="shade"/>
+<rect x="100" y="608" width="286" height="68" rx="10" class="card"/>
+<rect x="112" y="627" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(117.4 632.4) scale(0.8)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="152" y="630" textLength="120.6" class="f-bold c-ink">The same four files</text>
+<text x="152" y="646.5" textLength="121.7" class="f-small c-quiet">team.json, lines.jsonl,</text>
+<text x="152" y="663" textLength="140.1" class="f-small c-quiet">chatter.txt, messages.txt</text>
+<rect x="402" y="609.5" width="388" height="68" rx="10" class="shade"/>
+<rect x="402" y="608" width="388" height="68" rx="10" class="tint-blue marked"/>
+<rect x="414" y="627" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(419.4 632.4) scale(0.8)" class="icon s-white"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="454" y="630" textLength="31.3" class="f-code c-ink">past</text>
+<text x="454" y="646.5" textLength="278.5" class="f-small c-quiet">Marks a team that is over, so it is skipped without</text>
+<text x="454" y="663" textLength="63.7" class="f-small c-quiet">being read.</text>
+<rect x="52" y="700" width="738" height="84" rx="10" class="card dash"/>
+<text x="66" y="723" textLength="181" class="f-bold c-ink">Files from before the change</text>
+<text x="776" y="723" text-anchor="end" textLength="286.7" class="f-small c-quiet">Moved in once, at LCW's next look. Nothing is lost.</text>
+<rect x="66" y="740" width="149.3" height="28" rx="6" class="card dash"/>
+<g transform="translate(73 746.5) scale(0.625)" class="icon s-quiet"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="92" y="758.2" textLength="101.1" class="f-file c-quiet">till-work.json</text>
+<rect x="227.3" y="740" width="205.9" height="28" rx="6" class="card dash"/>
+<g transform="translate(234.3 746.5) scale(0.625)" class="icon s-quiet"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="253.3" y="758.2" textLength="151.7" class="f-file c-quiet">till-work.chatter.txt</text>
+<rect x="445.2" y="740" width="214" height="28" rx="6" class="card dash"/>
+<g transform="translate(452.2 746.5) scale(0.625)" class="icon s-quiet"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="471.2" y="758.2" textLength="158.9" class="f-file c-quiet">till-work.messages.txt</text>
+<path d="M790 744L801 744Q810 744 810 735L810 165Q810 156 801 156L790 156" class="line"/>
+<path d="M794.8 152.4L790 156L794.8 159.6" class="line"/>
+<rect x="24" y="813.5" width="782" height="96" rx="14" class="shade"/>
+<rect x="24" y="812" width="782" height="96" rx="14" class="tint-grey"/>
+<text x="44" y="839" textLength="561.4" class="f-bold c-ink">For a team with 1,000 lines the status line reads 5 KB at each draw, where it read 258 KB.</text>
+<text x="104" y="865" text-anchor="end" textLength="33.6" class="f-head c-blue">5 KB</text>
+<rect x="116" y="853" width="12" height="14" rx="2" class="solid-blue"/>
+<text x="104" y="891" text-anchor="end" textLength="53" class="f-head c-quiet">258 KB</text>
+<rect x="116" y="879" width="619" height="14" rx="2" class="solid-grey"/>
+<g class="play" style="animation-name:k3">
+<text x="162" y="356.2" textLength="512.9" class="f-file c-ink">12. 2020-01-15 17:42:07, Session A: &quot;the till rounds to two places now&quot;</text>
+</g>
+<g class="play" style="animation-name:k4">
+</g>
+<g class="play" style="animation-name:k5">
+</g>
+<g class="play" style="animation-name:k6">
+</g>
+<text x="24" y="40" textLength="499.4" class="f-title c-ink">A folder for each team, from the moment it opens</text>
+<g class="play" style="animation-name:k12">
+<text x="24" y="63" textLength="496.8" class="f-sub c-quiet">What a team of sessions keeps on your disk, in one place that never moves.</text>
+</g>
+<g class="play off" style="animation-name:k0">
+<rect x="99" y="289" width="692" height="88" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k1">
+<rect x="99" y="205" width="692" height="70" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k2">
+<rect x="99" y="391" width="692" height="54" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k7">
+<rect x="51" y="699" width="740" height="86" rx="11" class="ring l-grey"/>
+</g>
+<path d="M790 744L801 744Q810 744 810 735L810 165Q810 156 801 156L790 156" stroke-dasharray="620.5" class="play off hot l-blue" style="animation-name:k8"/>
+<g class="play off" style="animation-name:k9"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k10">
+<rect x="51" y="121" width="740" height="70" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k11">
+<rect x="66" y="740" width="149.3" height="28" rx="6" class="solid-grey"/>
+<g transform="translate(73 746.5) scale(0.625)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="92" y="758.2" textLength="101.1" class="f-file c-white">till-work.json</text>
+<rect x="227.3" y="740" width="205.9" height="28" rx="6" class="solid-grey"/>
+<g transform="translate(234.3 746.5) scale(0.625)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="253.3" y="758.2" textLength="151.7" class="f-file c-white">till-work.chatter.txt</text>
+<rect x="445.2" y="740" width="214" height="28" rx="6" class="solid-grey"/>
+<g transform="translate(452.2 746.5) scale(0.625)" class="icon s-white"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="471.2" y="758.2" textLength="158.9" class="f-file c-white">till-work.messages.txt</text>
+</g>
+<g class="play off" style="animation-name:k13">
+<text x="24" y="63" textLength="303.7" class="f-sub c-blue">A member says a line: three files, in this order.</text>
+</g>
+<g class="play off" style="animation-name:k14">
+<text x="24" y="63" textLength="288.2" class="f-sub c-blue">Files from before the change move in, once.</text>
+</g>
+<rect x="728.9" y="111" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="738.9" y="126.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="728.9" y="195" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="738.9" y="210.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="728.9" y="279" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="738.9" y="294.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="698.9" y="381" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="708.9" y="396.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="698.9" y="449" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="708.9" y="464.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="728.9" y="525" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="738.9" y="540.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="728.9" y="597" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="738.9" y="612.2" textLength="24.2" class="f-label c-blue">new</text>
+<g class="play" style="animation-name:k4">
+<rect x="300" y="279" width="231.6" height="22" rx="11" class="on-page"/>
+<circle cx="318" cy="290" r="9" class="solid-blue"/>
+<text x="318" y="294.2" text-anchor="middle" textLength="5.9" class="f-label c-white">1</text>
+<text x="334" y="294.2" textLength="169.2" class="f-label c-blue">a line said is added here first</text>
+</g>
+<g class="play" style="animation-name:k5">
+<rect x="300" y="195" width="266.7" height="22" rx="11" class="on-page"/>
+<circle cx="318" cy="206" r="9" class="solid-blue"/>
+<text x="318" y="210.2" text-anchor="middle" textLength="7.6" class="f-label c-white">2</text>
+<text x="334" y="210.2" textLength="200.6" class="f-label c-blue">then replaced, with the newest 20</text>
+</g>
+<g class="play" style="animation-name:k6">
+<rect x="300" y="381" width="224.1" height="22" rx="11" class="on-page"/>
+<circle cx="318" cy="392" r="9" class="solid-blue"/>
+<text x="318" y="396.2" text-anchor="middle" textLength="7.9" class="f-label c-white">3</text>
+<text x="334" y="396.2" textLength="162.6" class="f-label c-blue">then redrawn from the lines</text>
+</g>
+</svg>
