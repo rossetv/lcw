@@ -33,24 +33,10 @@ const namesOrigin = (repo, state) => repo.replace(/^(https?:\/\/)?github\.com\//
 
 const currentBranch = (dir) => ask(dir, 'symbolic-ref', '-q', '--short', 'HEAD')
 
-const rooted = (dir) => /^([A-Za-z]:|\/|~|\$)/.test(dir)
-/** Each act of the line, its folder resolved; null where the text does not tell which it is. */
-function acts(command, cwd) {
-  let lost = false
-  return readCommands(command).commands.flatMap((one) => {
-    const [name, ...args] = one.words
-    if (name === 'cd') {
-      const to = args.find((word) => word === '-' || !word.startsWith('-'))
-      lost ||= !to || to === '-' || /[$`]/.test(to)
-    }
-    return actsIn([one]).map((act) => ({ ...act, folder: folder(act.dir, cwd, lost) }))
-  })
-}
-
-function folder(dir, cwd, lost) {
-  if (lost && !(dir && rooted(dir))) return null
+/** The folder an act runs in, or null where the text does not tell which it is. */
+function folder(dir, cwd) {
   if (dir === null) return cwd
-  if (/[$`]/.test(dir) || /^~[^/]/.test(dir)) return null
+  if (dir === undefined || /[$`]/.test(dir) || /^~[^/]/.test(dir)) return null
   return path.resolve(cwd, dir.replace(/^~/, process.env.HOME))
 }
 
@@ -95,10 +81,18 @@ const waveFree = (wave) => (wave.step === 'merging' || wave.status === 'shipped'
 const branchFree = (state, name) => waves(state).some((w) => w.branch === name && waveFree(w))
   || (name === state.branch && !holdsUnpassed(state))
 
+/** A release or a workflow goes out from the default branch or the sweep's, once a wave has shipped. */
+function releaseFree({ ref }, state) {
+  if (!waves(state).some((w) => w.status === 'shipped') || holdsUnpassed(state)) return false
+  if (ref === null) return true
+  const head = ask(state.repoRoot, 'symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD')
+  const from = String(ref).replace(/^refs\/heads\//, '')
+  return from === state.branch || (head ? [head.replace(/^origin\//, '')] : ['main', 'master']).includes(from)
+}
+
 /** Why a sweep may not do this act now, or null where it may. `cannot` names what the command has to spell out. */
 function sweepRefuses(act, state) {
   const no = (names = [], cannot) => ({ cannot, wave: waves(state).find((w) => names.includes(w.branch)) })
-  if (act.act === 'release') return no()
   if (act.act === 'push') {
     if (!act.folder) return no([], 'path')
     if (!sameRepo(act.folder, state)) return no()
@@ -111,6 +105,7 @@ function sweepRefuses(act, state) {
     if (!namesOrigin(act.repo, state)) return no()
   } else if (!act.folder) return no([], 'path')
   else if (!sameRepo(act.folder, state)) return no()
+  if (act.act === 'release') return releaseFree(act, state) ? null : no()
   if (act.act === 'pr') {
     let head = act.head
     if (!head) {
@@ -136,7 +131,8 @@ function sweepRefuses(act, state) {
 
 /** The acts of the command this held run may not do now. */
 export function judge({ command, cwd, state }) {
-  return acts(command, cwd).flatMap((act) => {
+  return actsIn(readCommands(command).commands).flatMap((one) => {
+    const act = { ...one, folder: folder(one.dir, cwd) }
     const why = state.shape === 'sweep' ? sweepRefuses(act, state) : {}
     if (!why) return []
     const capitals = act.act === 'merge' || act.act === 'release' || (act.act === 'push' && reachesDefault(act))

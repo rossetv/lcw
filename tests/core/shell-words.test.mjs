@@ -4,7 +4,7 @@ import { readCommands, actsIn, bypassed } from '../../scripts/lib/shell-words.mj
 
 // an act as one line: what it is, then each thing it names
 const said = ({ act, dir, remote, refs, all, tags, delete: deletes, head, ref, repo }) => [act,
-  dir && `dir=${dir}`, remote && `remote=${remote}`, ...(refs ?? []).map((r) => `${r.from ?? ''}>${r.to}`),
+  dir === undefined ? 'dir=?' : dir && `dir=${dir}`,remote && `remote=${remote}`, ...(refs ?? []).map((r) => `${r.from ?? ''}>${r.to}`),
   all && 'all', tags && 'tags', deletes && 'delete', head && `head=${head}`, ref && `ref=${ref}`, repo && `repo=${repo}`]
   .filter(Boolean).join(' ')
 
@@ -33,7 +33,14 @@ const CASES = [
   ['cd /w && git push', 'push dir=/w'],
   ['cd /w; cd sub && git -C ../other push', 'push dir=/w/other'],
   ['(cd /w && ls); git push', 'push'],
-  ['cd "$TREE" && git push', 'push'],
+  ['cd "$TREE" && git push', 'push dir=?'],
+  ['cd - && git push', 'push dir=?'],
+  ['cd "$W"; cd sub && git -C ../x push', 'push dir=?'],
+  ['cd "$W" && git -C sub push', 'push dir=?'],
+  ['cd "$W"; cd /w && git push', 'push dir=/w'],
+  ['cd "$W" && git -C /w push', 'push dir=/w'],
+  ['cd "$W" && gh pr create', 'pr dir=?'],
+  ['cd - && bash -c "git push"', 'push dir=?'],
   ['git -c a=b --no-pager --git-dir /g push origin HEAD:refs/heads/main', 'push remote=origin HEAD>main'],
   ['git push origin +a:b :old', 'push remote=origin a>b >old delete'],
   ['git push -d origin old', 'push remote=origin >old delete'],
@@ -64,6 +71,9 @@ const CASES = [
   ['gh release new v1', 'release'],
   ['gh release edit v1 --draft=false', 'release'],
   ['gh workflow run deploy.yml', 'release'],
+  ['gh workflow run deploy.yml --ref lcw/x -f env=live', 'release ref=lcw/x'],
+  ['gh workflow run -r lcw/x deploy.yml', 'release ref=lcw/x'],
+  ['gh release create v1 --target main --notes "--target other"', 'release ref=main'],
   ['git push && gh pr create', 'push', 'pr'],
   // text that cannot be split
   ['git push; echo "open', 'push'],

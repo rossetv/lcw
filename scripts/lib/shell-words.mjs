@@ -85,7 +85,7 @@ function scan(text, start, out, startDir, nested) {
     const run = stripped(words)
     words = []
     if (!run.length) return
-    out.commands.push({ words: run, dir: dir ?? null })
+    out.commands.push({ words: run, dir })
     if (run[0] === 'cd') {
       const to = run.slice(1).find((word) => word === '-' || !word.startsWith('-'))
       dir = !to || to === '-' || /[$`]/.test(to) ? undefined : moved(dir, to)
@@ -181,7 +181,7 @@ function scan(text, start, out, startDir, nested) {
 
 /**
  * The simple commands of a line, those inside substitutions and `bash -c` included, each with the folder a `cd` before
- * it moved to (null where none did, or where it cannot be told), and the comment the line ends with.
+ * it moved to (null where none did, undefined where it cannot be told), and the comment the line ends with.
  */
 export function readCommands(text) {
   const out = { commands: [], trailing: [] }
@@ -248,7 +248,7 @@ function gitAct(words, from) {
       refs.push({ from: !source || (push.has('-d', '--delete') && colon < 0) ? null : name(source), to: name(target) })
     }
   }
-  return { act: 'push', dir: dir ?? null, remote, refs, all, tags, delete: deletes }
+  return { act: 'push', dir, remote, refs, all, tags, delete: deletes }
 }
 
 const GH_WITH_VALUE = {
@@ -256,20 +256,25 @@ const GH_WITH_VALUE = {
     '-l', '--label', '-m', '--milestone', '-p', '--project', '-r', '--reviewer', '-T', '--template', '--recover'],
   merge: ['-b', '--body', '-F', '--body-file', '-t', '--subject', '-A', '--author-email', '--match-head-commit'],
 }
+const RELEASE_WITH_VALUE = {
+  release: ['--target', '-n', '--notes', '-F', '--notes-file', '-t', '--title', '--discussion-category', '--notes-start-tag', '--tag'],
+  workflow: ['-r', '--ref', '-f', '--raw-field', '-F', '--field'],
+}
 const GH_REPO = ['-R', '--repo']
 
 function ghAct(words, from) {
   const [group, verb] = parsed(words.slice(1), [...GH_REPO, '--hostname']).rest
   const action = verb === 'new' ? 'create' : verb
-  const withValue = group === 'pr' ? GH_WITH_VALUE[action] ?? [] : []
+  const withValue = group === 'pr' ? GH_WITH_VALUE[action] ?? [] : RELEASE_WITH_VALUE[group] ?? []
   const gh = parsed(words.slice(1), [...GH_REPO, '--hostname', ...withValue])
   if (gh.has('--help')) return null
-  const at = { dir: from ?? null, repo: gh.of(...GH_REPO) }
+  const at = { dir: from, repo: gh.of(...GH_REPO) }
   if (group === 'pr' && action === 'create') return { act: 'pr', ...at, head: gh.of('-H', '--head') }
   if (group === 'pr' && action === 'merge') return gh.has('--disable-auto') ? null : { act: 'merge', ...at, ref: gh.rest[2] ?? null }
   const released = (group === 'release' && (action === 'create' || (action === 'edit' && gh.of('--draft') === 'false')))
     || (group === 'workflow' && action === 'run')
-  return released ? { act: 'release', ...at } : null
+  // the branch or commit it goes out from, null where none is named, which is the default branch
+  return released ? { act: 'release', ...at, ref: group === 'workflow' ? gh.of('-r', '--ref') : gh.of('--target') } : null
 }
 
 /** What the commands publish, in their order. */

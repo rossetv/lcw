@@ -68,7 +68,7 @@ test('a Build in Ship, one stopped or finished, one not yet begun, and a session
 
 test('a forced verdict keeps a Build in Ship held until it is recorded again', async () => {
   const t = run(build('Ship', { requirements: [{ id: 'R1', status: 'pass', forced: ['verdict'] }] }))
-  assert.match(await t.refused('git push'), /R1's verdict went past a refusal.*--by/s)
+  assert.match(await t.refused('git push'), /R1's verdict went past a refusal/)
 })
 
 test('commands that only mention publishing pass', async () => {
@@ -80,14 +80,16 @@ test('the refusal gives the facts, the capitals where main or a deploy is at sta
   const t = run(build('Build'))
   const merge = await t.refused('gh pr merge 12 --squash')
   assert.match(merge, /^LCW: refused\. This session's run is in Build: 1 of 2 tasks done, no requirement reviewed\.\nYOU ARE NOT ALLOWED TO MERGE WORK TO MAIN OR DEPLOY BEFORE A REVIEW PHASE\./)
-  assert.match(merge, /lcw stage Review/)
+  assert.match(merge, /^Next: .*`lcw /m)
   assert.match(merge, /ssh, an API/)
   assert.ok(merge.includes(`# lcw-bypass: false positive: <why>. ${SENTENCE}`))
   for (const command of ['git push origin HEAD:main', 'gh release create v1', 'git push --all']) assert.match(await t.refused(command), /YOU ARE NOT ALLOWED/, command)
   const branch = await t.refused('git push origin topic')
   assert.doesNotMatch(branch, /YOU ARE NOT/)
   assert.match(branch, /before its Review has passed and it is in Ship\./)
-  assert.match(await run(build('Review')).refused('git push origin topic'), /lcw req <id> pass --by/)
+  const next = (text) => /^Next: .*`lcw .*$/m.exec(text)?.[0]
+  const review = next(await run(build('Review')).refused('git push origin topic'))
+  assert.ok(review && review !== next(branch), review)
 })
 
 test('one well-formed bypass lets one command through, writes the ledger and tells the session', async () => {
@@ -157,7 +159,8 @@ test('a sweep refuses what is not one of its own branches in its own repository'
 
 test('a sweep asks for the folder or branch to be written out where the line does not tell it', async () => {
   const t = sweep(wave(passed))
-  for (const command of ['cd "$TREE" && git push origin lcw/tidy-w1', 'cd - && git push origin lcw/tidy-w1', 'git -C "$TREE" push origin lcw/tidy-w1']) {
+  await t.passes('git push')
+  for (const command of ['cd "$W" && git push', 'cd - && git push', 'cd "$TREE" && git push origin lcw/tidy-w1','cd - && git push origin lcw/tidy-w1', 'git -C "$TREE" push origin lcw/tidy-w1']) {
     assert.match(await t.refused(command), /write the path out/, command)
   }
   assert.match(await t.refused('git push origin "$BRANCH"'), /write the branch out/)
@@ -185,6 +188,21 @@ test('a merge by hand is free only for a shipped wave\'s own pull request', asyn
   }
   await sweep(wave({ ...shipped, forced: ['merging'] })).refused('gh pr merge 7')
   await sweep(wave({ ...passed, pr: 7 })).refused('gh pr merge 7')
+})
+
+test('a release or a workflow waits for a shipped wave, and goes out from the default or the sweep\'s branch', async () => {
+  const releases = ['gh workflow run deploy.yml', 'gh workflow run deploy.yml --ref main', 'gh workflow run -r lcw/tidy deploy.yml', 'gh release create v1 --target lcw/tidy']
+  const shipped = { ...passed, status: 'shipped' }
+  const free = sweep(wave(shipped), wave({ n: 2, branch: 'lcw/tidy-w2' }))
+  for (const command of releases) await free.passes(command)
+  for (const command of ['gh workflow run x.yml --ref lcw/tidy-w1', 'gh release create v1 --target abc123', 'gh workflow run x.yml --ref "$REF"',
+    'gh workflow run x.yml -R acme/other']) await free.refused(command)
+  await free.refused('gh workflow run x.yml', { cwd: plainRepo })
+  for (const held of [sweep(wave(passed)), sweep(wave({ ...shipped, forced: ['merging'] })),
+    sweep(wave({ requirements: [], tasks }), wave({ ...shipped, n: 2, branch: 'gone' }))]) {
+    for (const command of releases) await held.refused(command)
+  }
+  await run(build('Review')).refused('gh workflow run deploy.yml --ref main')
 })
 
 test('a failure of its own lets the command through and says so, in the ledger too', async () => {
