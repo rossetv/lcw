@@ -1,0 +1,117 @@
+// What "passed" means for a Build and a wave, and what a refusal tells the session to do next.
+import { isOpenWave } from '../../lib/banner.mjs'
+import { git } from './store.mjs'
+
+const BUILD_STAGES = ['Brainstorm', 'Spec', 'Plan', 'Build', 'Review', 'Ship']
+
+export const openTasks = (of) => (of.tasks ?? []).filter((t) => t.status === 'todo' || t.status === 'running').map((t) => `${t.id} ${t.status}`)
+
+/** The requirements or fixes with no verdict or a failing one, as "F1 todo". */
+export const unsettled = (of) => (of.requirements ?? []).filter((r) => r.status === 'todo' || r.status === 'failing').map((r) => `${r.id} ${r.status}`)
+
+/** A run from before `begun` was recorded has begun once it is past Brainstorm or Charter. */
+export const begun = (state) => Boolean(state.begun) || !['Brainstorm', 'Charter'].includes(state.stage)
+
+export const isClosures = (item) => /^C\d+$/.test(item.id)
+
+/** Whether a Build or a wave, or anything in it, went past a refusal and has not been put right. */
+export const anyForced = (of) => Boolean(of.forced?.length || of.forcedDrops?.length || (of.requirements ?? []).some((r) => r.forced?.length))
+
+export function passedReview(wave) {
+  if (wave.status === 'shipped') return !anyForced(wave)
+  const reviewed = wave.stage === 'Ship' || (wave.stage === 'Review' && (wave.step === 'closures' || wave.step === 'final checks'))
+  return reviewed && !openTasks(wave).length && !unsettled(wave).length && !anyForced(wave)
+}
+
+/** Whether the run's publishing is checked at all. */
+export function held(state) {
+  if (state.status === 'finished' || state.status === 'stopped' || !begun(state)) return false
+  return state.shape === 'sweep' || state.stage !== 'Ship' || anyForced(state)
+}
+
+/** The commits up to `commit` that were made on the wave's own branch since its base, by the branch's log. */
+export function madeHere(repoRoot, wave, commit) {
+  if (!wave.base || !wave.branch) return []
+  const since = new Set(git(repoRoot, 'rev-list', `${wave.base}..${commit}`).split('\n').filter(Boolean))
+  if (!since.size) return []
+  return git(repoRoot, 'log', '-g', '--format=%H %gs', `refs/heads/${wave.branch}`, '--').split('\n')
+    .map((line) => line.split(' ')).filter(([sha, what]) => /^(commit|cherry-pick|revert)/.test(what) && since.has(sha))
+    .map(([sha]) => sha)
+}
+
+const succeeds = (repoRoot, ...args) => { try { git(repoRoot, ...args); return true } catch { return false } }
+
+/** The first wave that keeps the sweep's branch from being pushed, or null. */
+export function holdsUnpassed(state) {
+  const { repoRoot } = state
+  const landed = (sha) => succeeds(repoRoot, 'merge-base', '--is-ancestor', sha, `refs/heads/${state.branch}`)
+  return (state.sweep?.waves ?? []).find((wave) => {
+    if (passedReview(wave)) return false
+    if (wave.status === 'shipped') return true
+    // a queued wave has no branch, and one whose branch is gone has no log to tell by
+    if (!wave.branch || !succeeds(repoRoot, 'rev-parse', '--verify', '-q', `refs/heads/${wave.branch}`)) return false
+    return madeHere(repoRoot, wave, `refs/heads/${wave.branch}`).some(landed)
+  }) ?? null
+}
+
+/** What puts right whatever a Build or wave in Ship went past a refusal for. */
+function redo(of, flag) {
+  const steps = []
+  // a shipped wave cannot enter a stage again, only have its verdicts recorded again
+  const entered = of.status === 'shipped' && flag ? [] : of.forced ?? []
+  // a move into Ship that is not refused settles a bypassed entry into Review too
+  if (entered.length) {
+    const again = entered.includes('merging') ? `lcw wave step merging${flag}` : `lcw stage Ship${flag}`
+    steps.push(`go back with \`lcw stage Review${flag}\` and run \`${again}\` again`)
+  }
+  for (const r of of.requirements ?? []) {
+    if (r.forced?.includes('verdict')) steps.push(`record ${r.id}'s verdict again, \`lcw req ${r.id} pass|failing --by <its reviewer's agent id>${flag}\``)
+    if (r.forced?.includes('name')) steps.push(`rename ${r.id} again, \`lcw req ${r.id} rename "<name>" --words "..."${flag}\``)
+  }
+  for (const d of of.forcedDrops ?? []) steps.push(`drop ${d.id} again, \`lcw req ${d.id} drop --words "<the person's words>"${flag}\``)
+  return steps.join('; ')
+}
+
+/** The next honest command, in one line, for the Build or the wave given. */
+export function nextStep(state, wave) {
+  if (state.shape === 'sweep' && !wave) {
+    const open = (state.sweep?.waves ?? []).find((w) => isOpenWave(state, w) && w.stage)
+    return open ? nextStep(state, open) : 'publishing outside the sweep\'s branches waits for `lcw finish`, or is for another session'
+  }
+  const of = wave ?? state
+  const flag = wave ? ` --wave ${wave.n}` : ''
+  if (of.stage === 'Ship' || wave?.status === 'shipped') {
+    if (anyForced(of)) return redo(of, flag) || 'publishing outside the sweep\'s branches waits for `lcw finish`, or is for another session'
+    if (wave) return `run \`lcw wave step merging${flag}\``
+    return `record what has not passed, \`lcw req <id> pass --by <its reviewer's agent id>\`, or go back with \`lcw stage Review\``
+  }
+  if (of.stage === 'Review') {
+    const suites = wave ? `after its closures run the whole suites with \`lcw wave step "final checks"${flag}\`, record each verdict` : 'run the whole suites on this computer, record each verdict'
+    return `${suites} with \`lcw req <id> pass --by <its reviewer's agent id>${flag}\`, then \`lcw stage Ship${flag}\`; the branch is pushed there`
+  }
+  if (of.stage === 'Build') return `close the open tasks, then \`lcw stage Review${flag}\`; what is partly fixed goes in the ledger, its verdict comes in Review`
+  const next = wave ? 'Build' : BUILD_STAGES[BUILD_STAGES.indexOf(of.stage) + 1]
+  return `go on to the next stage, \`lcw stage ${next}${flag}\``
+}
+
+function progress(of, noun) {
+  const tasks = of.tasks ?? []
+  const done = tasks.length ? `${tasks.filter((t) => t.status === 'done').length} of ${tasks.length} tasks done` : 'no task on record'
+  const items = (of.requirements ?? []).filter((r) => r.status !== 'parked')
+  if (!items.length) return `${done}, no ${noun} on record`
+  const named = (status) => items.filter((r) => r.status === status).map((r) => r.id)
+  const passed = items.filter((r) => r.status === 'pass' || r.status === 'partial').length
+  const failing = named('failing')
+  const unjudged = named('todo')
+  if (unjudged.length === items.length) return `${done}, no ${noun} reviewed`
+  return [done, `${passed} of ${items.length} ${noun === 'fix' ? 'fixes' : 'requirements'} passed`,
+    ...(failing.length ? [`${failing.join(', ')} failing`] : []), ...(unjudged.length ? [`${unjudged.join(', ')} not judged`] : [])].join(', ')
+}
+
+/** One sentence saying where the run stands and how much is built and reviewed. */
+export function factsOf(state) {
+  if (state.shape !== 'sweep') return `This session's run is in ${state.stage}: ${progress(state, 'requirement')}.`
+  const waves = (state.sweep?.waves ?? []).filter((w) => isOpenWave(state, w) && w.stage)
+  const each = waves.map((w) => `wave ${w.n} in ${w.stage}, ${progress(w, 'fix')}`)
+  return `This session's run is a sweep in ${state.stage}${each.length ? `: ${each.join('; ')}` : ', with no wave open'}.`
+}
