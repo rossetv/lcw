@@ -1086,6 +1086,8 @@ test('set says which names are taken for one check each, and what GitHub means, 
   assert.match(await set('all checks must pass; GitHub; make check'), /one check each: "all checks must pass", "make check"\. GitHub means every check/)
   assert.equal(t.state().sweep.checks, 'all checks must pass; GitHub; make check', 'recorded as said')
   for (const names of ['GitHub', 'none', '']) assert.doesNotMatch(await set(names), /one check each/, names)
+  assert.match(await set('github; make check'), /GitHub is met where the pull request has no checks: name the checks that have to run/)
+  for (const names of ['make check', 'none', '']) assert.doesNotMatch(await set(names), /is met where/, names)
 })
 
 test('a wave shipped with no pull request on record is told the command that records one, which works', async () => {
