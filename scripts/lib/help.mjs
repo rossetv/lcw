@@ -96,7 +96,7 @@ const PARAGRAPHS = [
     ['*', 'A flag and its value may be one word, --wave=<n>.'],
   ],
   [
-    ['req', 'req <id> rename "<name>" and req <id> drop change a requirement when what is built changes; in a build, once its review has begun, each takes --words "<some of the person\'s words>", said since then, in which they ask for it;'],
+    ['req', 'req <id> rename "<name>" and req <id> drop change a requirement when what is built changes; in a build, once its review has begun, each takes --words "<some of the person\'s words>", said since then, in which they ask for it; from the first review on, a new name takes a verdict away: it is todo until its reviewer has judged it as reworded.'],
     ['req wave', 'in a sweep\'s running wave req <id> park takes a fix out of the wave for the person, and req <id> partial marks a fix that was built but leaves the charter\'s done line unmet: it is not counted as fixed. An id that is C and a number is for a wave\'s closures alone: judged like a fix, and in no count of fixes.'],
     ['req', 'req <id> drop --wave <n> drops a fix a shipped wave parked. A parked fix is taken up again by recording another status on it, or, once its wave has shipped, by req add <the same id> "<name>" --wave <later wave>; LCW says it was parked for the person.'],
   ],

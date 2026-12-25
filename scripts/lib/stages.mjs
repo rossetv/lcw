@@ -122,9 +122,14 @@ export function nextStep(state, wave) {
   }
   const of = wave ?? state
   const flag = wave ? ` --wave ${wave.n}` : ''
+  // a verdict needs its requirement on record first
+  const add = !of.requirements?.length && !of.dropped
+    ? `add each ${wave ? 'fix it holds' : 'requirement of the spec'}, \`lcw req add <id> "<name>"${flag}\``
+    : null
   if (of.stage === 'Ship' || wave?.status === 'shipped') {
     const steps = anyForced(of) ? redo(of, flag) : ''
     if (steps) return steps
+    if (add && !wave) return `${add}, then record its reviewer's verdict, \`lcw req <id> pass --by <its reviewer's agent id>\``
     const open = unsettled(of)
     if (open.length || !wave) {
       const record = `record what has not passed${open.length ? ` (${open.join(', ')})` : ''}, \`lcw req <id> pass --by <its reviewer's agent id>${flag}\``
@@ -137,7 +142,7 @@ export function nextStep(state, wave) {
   if (of.stage === 'Review') {
     const verdicts = `record each verdict with \`lcw req <id> pass --by <its reviewer's agent id>${flag}\``
     const first = wave ? `${verdicts}, after its closures run the whole suites with \`lcw wave step "final checks"${flag}\`` : `run the whole suites on this computer, ${verdicts}`
-    return `${first}, then \`lcw stage Ship${flag}\`; the branch is pushed there`
+    return `${add ? `${add}, then ` : ''}${first}, then \`lcw stage Ship${flag}\`; the branch is pushed there`
   }
   if (of.stage === 'Build') return `close the open tasks, then \`lcw stage Review${flag}\`; what is partly fixed goes in the ledger, its verdict comes in Review`
   const next = wave ? 'Build' : BUILD_STAGES[BUILD_STAGES.indexOf(of.stage) + 1]

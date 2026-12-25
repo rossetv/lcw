@@ -85,7 +85,7 @@ const SHOWN_WITHIN_MS = 15 * 60000
 const HEALTH_CELLS = 160
 const STAGES = ['Brainstorm', 'Spec', 'Plan', 'Build', 'Review', 'Ship']
 const SWEEP_STAGES = ['Charter', 'Hunt', 'Plan', 'Build', 'Review', 'Ship']
-const PROTECTED = ['id', 'version', 'tasks', 'asks', 'requirements', 'driver', 'approval', 'approved', 'roomSaidAt', 'shape', 'questions']
+const PROTECTED = ['id', 'version', 'tasks', 'asks', 'requirements', 'driver', 'approval', 'approved', 'roomSaidAt', 'shape', 'questions', 'forced', 'forcedDrops', 'firstReviewAt', 'begun', 'drivers']
 const PR_CHOICES = { stacked: 'stacked, one draft for each wave', merged: 'merged as it goes', end: 'one at the end' }
 const HUNT_COUNTS = ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop']
 
@@ -3306,12 +3306,25 @@ function listItem(cmd, field, statuses, make) {
     const name = words.join(' ')
     if (!name) fail('Usage: lcw req <id> rename "<name>"')
     const item = find(list, 'id', id)
+    const same = name === item.name
+    // made again, the same name still settles a rewording that went past a refusal
+    if (same && !item.forced?.includes('name')) return out(`${id} is named that already`)
     const word = onTheirWord(run.state, id, 'rename')
-    change(run, `req ${id} renamed: ${name}${word.note}`, () => {
+    const judged = wave ?? run.state
+    const reviewing = judged.stage === 'Review' || judged.stage === 'Ship'
+    // a verdict was on the old wording
+    const reopened = !same && (reviewing || judged.firstReviewAt !== undefined || judged.round > 0) && VERDICTS.includes(item.status) ? item.status : null
+    change(run, `req ${id} renamed: ${name}${word.note}${reopened ? '; todo again' : ''}`, () => {
       item.name = name
       markForced(item, 'name', word.forced)
+      if (!reopened) return
+      item.status = 'todo'
+      markForced(item, 'verdict', false)
     }, of)
-    return out(`${id} renamed${word.note}`)
+    const flag = wave ? ` --wave ${wave.n}` : ''
+    const record = `\`lcw req ${id} ${isSweep(run.state) ? 'pass|partial|failing' : 'pass|failing'} --by <its reviewer's agent id>${flag}\``
+    return out(`${id} renamed${word.note}`, ...(reopened ? [`${id} is todo again: its ${reopened} was on the old wording, and its reviewer judges it as reworded.`,
+      reviewing ? `Next: once its reviewer has judged the new wording, ${record}.` : `Next: go back to Review with \`lcw stage Review${flag}\`, and once its reviewer has judged the new wording there, ${record}.`] : []))
   }
   if (cmd === 'req' && status === 'park') {
     if (!isSweep(run.state)) fail(`req park is for a sweep; run ${run.state.id} is a build. Nothing was changed.`)

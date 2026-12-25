@@ -183,3 +183,62 @@ test('a run keeps the sessions that drove it, and a reviewer of one of them stil
   assert.deepEqual([t.state().driver, t.state().drivers], ['s2', ['s1']])
   assert.doesNotMatch(t.ledger(), /not checked/)
 })
+
+test('lcw set reaches none of what a refusal reads', async () => {
+  const t = await build('Review')
+  const before = fs.readFileSync(`${t.dir}/state.json`, 'utf8')
+  for (const pair of ['forced=[]', 'forced.0=', 'forcedDrops=[]', 'firstReviewAt=null', 'begun=false', 'drivers=[]']) {
+    const r = await t.cli('set', pair)
+    assert.equal(r.code, 1, `${pair}\n${r.out}`)
+  }
+  assert.equal(fs.readFileSync(`${t.dir}/state.json`, 'utf8'), before)
+})
+
+test('a requirement reworded after its verdict is todo again, and holds the run until judged', async () => {
+  const r = records()
+  const t = await build('Ship', r.config)
+  r.say('make it a blue thing', new Date(Date.now() + 1000).toISOString())
+  await t.ok('req', 'R1', 'rename', 'thing R1')
+  assert.equal(t.req('R1').status, 'pass')
+  const out = await t.ok('req', 'R1', 'rename', 'a blue thing', '--words', 'make it a blue thing')
+  assert.equal(t.req('R1').status, 'todo')
+  assert.match(out, /R1 is todo again.*judges it as reworded.*\nNext: .*`lcw req R1 pass\|failing --by/s)
+  assert.match(t.ledger(), /req R1 renamed: a blue thing;.*todo again/)
+  await t.refused(/R1 todo/, 'finish')
+
+  await t.ok('stage', 'Build')
+  assert.match(await t.ok('req', 'R2', 'rename', 'a red thing', '--words', 'make it a blue thing'), /Next: .*`lcw stage Review`/)
+  assert.equal(t.req('R2').status, 'todo')
+})
+
+test('before its first Review a rename leaves a status as it stands', async () => {
+  const t = await build('Build')
+  const s = t.state()
+  s.requirements[0].status = 'pass'
+  fs.writeFileSync(`${t.dir}/state.json`, JSON.stringify(s))
+  await t.ok('req', 'R1', 'rename', 'other words')
+  assert.equal(t.req('R1').status, 'pass')
+})
+
+test('with no requirement on record, a refusal in Review says to add each one before its verdict', async () => {
+  const t = await begin()
+  for (const s of ['Spec', 'Plan', 'Build', 'Review']) await t.cli('stage', s)
+  const r = await t.cli('stage', 'Ship')
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /\nNext: add each requirement of the spec, `lcw req add <id> "<name>"`.*`lcw req <id> pass --by/)
+})
+
+test('a wave\'s marks are past lcw set, and its fix reworded after a verdict waits for a new one', async () => {
+  const t = await shipping(1)
+  for (const pair of ['forced=[]', 'sweep.waves.0.forced=[]']) {
+    const r = await t.cli('set', pair, '--wave', '1')
+    assert.equal(r.code, 1, `${pair}\n${r.out}`)
+  }
+  await t.cli('req', 'add', 'F1', 'a fix')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
+  const r = await t.cli('req', 'F1', 'rename', 'another fix')
+  assert.equal(r.code, 0, r.out)
+  assert.equal(t.state().sweep.waves[0].requirements[0].status, 'todo')
+  assert.match(r.out, /Next: .*`lcw req F1 pass\|partial\|failing --by <its reviewer's agent id> --wave 1`/)
+  assert.equal((await t.cli('wave', 'step', 'merging')).code, 1)
+})
