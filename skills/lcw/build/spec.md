@@ -73,5 +73,5 @@ Once its reviews pass, record each requirement for Review and move on:
 lcw req add R1 "<short name>"
 lcw ledger "spec approved: blind review passed on round <n>, <what its comparison found and is settled>, feasibility <passed with <n> limits | not asked: <reason>>"
 lcw stage Plan
-lcw checkpoint "Plan: read the stage's files, have a probe check plan.md (planner <its agent id>: <still writing | reported>, what it decided and left open: <...>), settle it against any review limits and advisor answer, and record its tasks"
+lcw checkpoint "Plan: read the stage's files, settle plan.md (planner <its agent id>: <still writing | reported>, what it decided and left open: <...>) against any review limits and advisor answer, then have a probe check it, and record its tasks"
 ```
