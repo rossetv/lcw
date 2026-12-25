@@ -307,6 +307,26 @@ test('a landing ends when main moves, though work is left, and the next one is t
   assert.match(await told(), /about to land/)
 })
 
+test('a landing watches the main of the session\'s repository, wherever its shell is', async () => {
+  const m = machine()
+  const repo = makeRepo()
+  const other = makeRepo()
+  const moveMain = (dir, file) => {
+    fs.writeFileSync(`${dir}/${file}`, 'landed\n')
+    git(dir, 'add', file)
+    git(dir, 'commit', '-qm', file)
+  }
+  moveMain(other, 'of-its-own.txt') // or both mains would be at one commit
+  open(m, 'mine', repo, { edits: ['x.txt'] })
+  const away = as(m, 'mine', other)
+
+  await ok(away, 'line', '--landing')
+  moveMain(other, 'b.txt')
+  assert.match(await ok(away, 'line', 'still merging'), /about to land/)
+  moveMain(repo, 'c.txt')
+  assert.doesNotMatch(await ok(away, 'line', 'the next piece'), /about to land/)
+})
+
 test('about to land with nothing unlanded is written down as such, not refused', async () => {
   const m = machine()
   const repo = makeRepo()
