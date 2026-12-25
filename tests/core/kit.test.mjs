@@ -9,13 +9,18 @@ import { tmp } from './helpers.mjs'
 const TOOL = path.resolve(import.meta.dirname, '../../skills/visuals/picture.mjs')
 const browserless = findBrowser() ? false : 'this machine has no browser to draw with'
 
-/** The picture this script draws with the kit, and what the tool says of it. Run outside any repository, so in no style. */
-function draw(script) {
+/** The tool's run of a page that draws this script with the kit. Run outside any repository, so in no style. */
+function build(script) {
   const dir = tmp('kit')
   fs.writeFileSync(`${dir}/page.html`, `<!doctype html><meta charset="utf-8"><body><script src="kit.js"></script><script>{ title('A', 'b'); ${script}; finish(200, 'x') }</script></body>`)
-  const built = spawnSync(process.execPath, [TOOL, 'build', `${dir}/page.html`, `${dir}/a.svg`], { encoding: 'utf8', cwd: dir })
+  return { ...spawnSync(process.execPath, [TOOL, 'build', `${dir}/page.html`, `${dir}/a.svg`], { encoding: 'utf8', cwd: dir }), file: `${dir}/a.svg` }
+}
+
+/** The picture this script draws, and what the tool says of it. */
+function draw(script) {
+  const built = build(script)
   assert.equal(built.status, 0, built.stdout + built.stderr)
-  return { svg: fs.readFileSync(`${dir}/a.svg`, 'utf8'), said: built.stdout }
+  return { svg: fs.readFileSync(built.file, 'utf8'), said: built.stdout }
 }
 
 test('a picture in which nothing plays holds no animation, and no loop is told of it', { skip: browserless }, () => {
@@ -48,9 +53,47 @@ test('a style that sets how round a tile and the page are has both drawn so', { 
   assert.match(svg, /rx="3" class="page"/)
 })
 
-test('a story tells its times, so that what a page plays with it comes and goes with its caption', { skip: browserless }, () => {
-  const { svg } = draw(`const at = [24, 90, 200, 60]; node(at, { title: 'x' }); story('The first', 'blue', [at])
-    const { from, to } = story('The second', 'green', [at]); during(from, to, () => note(300, 120, 'beside it'))`)
-  const [caption, beside] = ['The second', 'beside it'].map((words) => new RegExp(`animation-name:(k\\d+)">\\n<text [^>]*>${words}<`).exec(svg)[1])
-  assert.equal(beside, caption)
+const BOX = "const at = [24, 90, 200, 60]; node(at, { title: 'x' })"
+/** What is left of a picture when all that plays is taken out of it. */
+const still = (svg) => svg.replace(/<g class="play"[^>]*>[\s\S]*?<\/g>\n?/g, '').replace(/<path [^>]*class="play[^>]*>\n?/g, '')
+
+test('no text is in anything that plays: the line under the title and every caption are there the whole time', { skip: browserless }, () => {
+  const { svg } = draw(`${BOX}; story('The usual case', 'blue', [at, [[24, 160], [224, 160]]]); story('It fails', 'red', [at])`)
+  assert.match(svg, /class="play"/)
+  for (const words of ['A', 'b', 'x', 'The usual case', 'It fails']) assert.ok(still(svg).includes(`>${words}</text>`), words)
+  assert.equal(still(svg).match(/<text/g).length, svg.match(/<text/g).length)
+})
+
+test('an older page that times a part by a story\'s seconds is still told that such parts are gone', { skip: browserless }, () => {
+  for (const [gone, script] of [['during', "const { from, to } = story('Short', 'blue', [at]); during(from, to, () => {})"], ['enter', "enter(story('Short', 'blue', [at]).from + 0.5, () => {})"]]) {
+    const { status, stdout } = build(`${BOX}; ${script}`)
+    assert.notEqual(status, 0)
+    assert.match(stdout, new RegExp(`${gone}\\(\\) is gone`))
+  }
+})
+
+test('the captions make their own room: the drawing moves down and the picture grows by as much, more for a second row', { skip: browserless }, () => {
+  const size = (captions) => {
+    const { svg } = draw(`${BOX}; ${captions.map((words) => `story('${words}', 'blue', [at])`).join(';')}`)
+    return { tall: +/viewBox="0 0 830 ([\d.]+)"/.exec(svg)[1], down: +(/translate\(0 ([\d.]+)\)/.exec(svg)?.[1] ?? 0) }
+  }
+  const long = 'A caption that takes up about half of the whole row'
+  const [none, one, two] = [[], ['Short'], [long, long, long]].map(size)
+  assert.deepEqual(none, { tall: 200, down: 0 })
+  assert.ok(one.down > 0 && two.down > one.down, `${one.down} and ${two.down}`)
+  for (const { tall, down } of [one, two]) assert.equal(tall, 200 + down)
+})
+
+test('what a style draws beside the title stays there when the captions move the drawing down', { skip: browserless }, () => {
+  const { svg } = draw(`on(masthead, () => put('<path id="logo"/>')); put('<path id="drawing"/>'); ${BOX}; story('Short', 'blue', [at])`)
+  const [logo, moved, drawing] = ['id="logo"', '<g transform="translate(0 28)">', 'id="drawing"'].map((what) => svg.indexOf(what))
+  assert.ok(logo > 0 && logo < moved && moved < drawing, `${logo}, ${moved} and ${drawing}`)
+})
+
+test('a story lights a bubble and a chip as it does a box, a ring one outside each', { skip: browserless }, () => {
+  const { svg } = draw("const said = bubble('left', 24, 90, 'Hello', { color: 'blue' }); const file = [24, 130, chip(24, 130, 'a.md'), 24]; story('A talk', 'blue', [said, file])")
+  const sizes = (cls) => [...svg.matchAll(new RegExp(`<rect x="([\\d.]+)" y="([\\d.]+)" width="([\\d.]+)" height="([\\d.]+)" rx="[\\d.]+" class="${cls}"`, 'g'))].map((found) => found.slice(1).map(Number))
+  const drawn = [...sizes('tint-blue'), ...sizes('tint-yellow')], rings = sizes('ring l-blue')
+  assert.equal(drawn.length, 2)
+  assert.deepEqual(rings.map(([x, y, w, h]) => [x + 1, y + 1, w - 2, h - 2].map((n) => +n.toFixed(1))), drawn)
 })

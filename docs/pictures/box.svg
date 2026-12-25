@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="830" height="964" viewBox="0 0 830 964" role="img" aria-label="The same question from a session in three windows, each lower than the last. The high one shows every answer with what it means, the lower one puts the question over a row of buttons, and the very low one fits the question and the same buttons into three rows. A press on the pink button, the one Claude recommends, answers at once."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="992" viewBox="0 0 830 992" role="img" aria-label="The same question from a session in three windows, each lower than the last. The high one shows every answer with what it means, the lower one puts the question over a row of buttons, and the very low one fits the question and the same buttons into three rows. A press on the pink button, the one Claude recommends, answers at once."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
 .f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
 .c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
 .tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
-.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:7.8s linear infinite}
-@keyframes k0{0%,12.82%{opacity:1;transform:none}16.03%{opacity:0;transform:none}16.67%,28.21%{opacity:0;transform:translateY(6px)}31.41%,100%{opacity:1;transform:none}}@keyframes k1{0%,12.82%{opacity:1;transform:none}16.03%{opacity:0;transform:none}16.67%,51.92%{opacity:0;transform:translateY(6px)}55.13%,100%{opacity:1;transform:none}}@keyframes k2{0%,12.82%{opacity:1;transform:none}16.03%{opacity:0;transform:none}16.67%,71.79%{opacity:0;transform:translateY(6px)}75%,100%{opacity:1;transform:none}}@keyframes k3{0%,16.67%{opacity:0}19.23%,29.49%{opacity:1}32.05%,100%{opacity:0}}@keyframes k4{0%,28.21%{opacity:0}30.77%,35.9%{opacity:1}38.46%,100%{opacity:0}}@keyframes k5{0%,43.59%{opacity:0}46.15%,53.85%{opacity:1}56.41%,100%{opacity:0}}@keyframes k6{0%,52.56%{opacity:0}55.13%,60.26%{opacity:1}62.82%,100%{opacity:0}}@keyframes k7{0%,67.95%{opacity:0}70.51%,75.64%{opacity:1}78.21%,100%{opacity:0}}@keyframes k8{0%,74.36%{opacity:0;stroke-dashoffset:40}74.62%{opacity:1;stroke-dashoffset:40}77.56%,81.41%{opacity:1;stroke-dashoffset:0}85.26%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k9{0%,74.36%{transform:translate(126px,758px);opacity:0}74.74%{transform:translate(126px,758px);opacity:1}77.56%{transform:translate(126px,798px);opacity:1}80.13%,100%{transform:translate(126px,798px);opacity:0}}@keyframes k10{0%,77.56%{opacity:0}80.13%,87.82%{opacity:1}90.38%,100%{opacity:0}}@keyframes k11{0%,67.95%{opacity:0}70.51%,79.49%{opacity:1}82.05%,100%{opacity:0}}@keyframes k12{0%,13.46%{opacity:1}16.03%,90.38%{opacity:0}93.59%,100%{opacity:1}}@keyframes k13{0%,16.67%{opacity:0}19.23%,39.74%{opacity:1}42.31%,100%{opacity:0}}@keyframes k14{0%,43.59%{opacity:0}46.15%,64.1%{opacity:1}66.67%,100%{opacity:0}}@keyframes k15{0%,67.95%{opacity:0}70.51%,87.82%{opacity:1}90.38%,100%{opacity:0}}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.play{opacity:0;animation:7.3s linear infinite}
+@keyframes k0{0%,6.85%{opacity:0}9.59%,21.92%{opacity:1}24.66%,100%{opacity:0}}@keyframes k1{0%,20.55%{opacity:0}23.29%,32.88%{opacity:1}35.62%,100%{opacity:0}}@keyframes k2{0%,36.99%{opacity:0}39.73%,49.32%{opacity:1}52.05%,100%{opacity:0}}@keyframes k3{0%,47.95%{opacity:0}50.68%,60.27%{opacity:1}63.01%,100%{opacity:0}}@keyframes k4{0%,64.38%{opacity:0}67.12%,75.34%{opacity:1}78.08%,100%{opacity:0}}@keyframes k5{0%,73.97%{opacity:0;stroke-dashoffset:40}74.25%{opacity:1;stroke-dashoffset:40}78.08%,82.19%{opacity:1;stroke-dashoffset:0}86.3%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k6{0%,73.97%{transform:translate(126px,758px);opacity:0}74.38%{transform:translate(126px,758px);opacity:1}78.08%{transform:translate(126px,798px);opacity:1}80.82%,100%{transform:translate(126px,798px);opacity:0}}@keyframes k7{0%,78.08%{opacity:0}80.82%,90.41%{opacity:1}93.15%,100%{opacity:0}}@keyframes k8{0%,6.85%{opacity:0}9.59%,32.88%{opacity:1}35.62%,100%{opacity:0}}@keyframes k9{0%,36.99%{opacity:0}39.73%,60.27%{opacity:1}63.01%,100%{opacity:0}}@keyframes k10{0%,64.38%{opacity:0}67.12%,90.41%{opacity:1}93.15%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.play{animation:none}}
 :root{--t-bg:#f6f3ec;--t-text:#23221f;--t-mid:#55524c;--t-dim:#6f6b63;--t-hairline:#d6cfc2;--t-Fable:#a8388c;--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-bg:#141312;--t-text:#e9e6df;--t-mid:#b3aea4;--t-dim:#8c8880;--t-hairline:#3a3732;--t-Fable:#ee9bd6;--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
 .ts-bg{fill:none;stroke:var(--t-bg)}.ts-text{fill:none;stroke:var(--t-text)}.ts-mid{fill:none;stroke:var(--t-mid)}.ts-dim{fill:none;stroke:var(--t-dim)}.ts-hairline{fill:none;stroke:var(--t-hairline)}.ts-Fable{fill:none;stroke:var(--t-Fable)}.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-bg{fill:var(--t-bg)}.t-text{fill:var(--t-text)}.t-mid{fill:var(--t-mid)}.t-dim{fill:var(--t-dim)}.t-hairline{fill:var(--t-hairline)}.t-Fable{fill:var(--t-Fable)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
 .line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
-<rect x=".5" y=".5" width="829" height="963" rx="14" class="page"/>
+<rect x=".5" y=".5" width="829" height="991" rx="14" class="page"/>
 <path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
 <path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
 <path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
@@ -16,6 +16,24 @@
 <path d="M778 49.3C778.94 49.3 779.7 50.06 779.7 51C779.7 51.94 778.94 52.7 778 52.7C777.06 52.7 776.3 51.94 776.3 51C776.3 50.06 777.06 49.3 778 49.3Z" class="t-ink"/>
 <path d="M794 49.3C794.94 49.3 795.7 50.06 795.7 51C795.7 51.94 794.94 52.7 794 52.7C793.06 52.7 792.3 51.94 792.3 51C792.3 50.06 793.06 49.3 794 49.3Z" class="t-ink"/>
 <path d="M783 50Q783 52.8 784.5 52.8Q786 52.8 786 50.8Q786 52.8 787.5 52.8Q789 52.8 789 50" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="40" textLength="316.4" class="f-title c-ink">A question, in the room there is</text>
+<text x="24" y="63" textLength="474.6" class="f-sub c-quiet">The lower the window, the shorter the box. Every form has every button.</text>
+<circle cx="29" cy="85.8" r="4" class="solid-blue"/>
+<g class="play" style="animation-name:k8">
+<circle cx="29" cy="85.8" r="7.5" class="ring l-blue"/>
+</g>
+<text x="43" y="90" textLength="273.1" class="f-label c-blue">You make the window lower: the box shortens.</text>
+<circle cx="347.1" cy="85.8" r="4" class="solid-blue"/>
+<g class="play" style="animation-name:k9">
+<circle cx="347.1" cy="85.8" r="7.5" class="ring l-blue"/>
+</g>
+<text x="361.1" y="90" textLength="190.8" class="f-label c-blue">Lower still: three rows hold it all.</text>
+<circle cx="583" cy="85.8" r="4" class="solid-green"/>
+<g class="play" style="animation-name:k10">
+<circle cx="583" cy="85.8" r="7.5" class="ring l-green"/>
+</g>
+<text x="597" y="90" textLength="115.8" class="f-label c-green">One press answers.</text>
+<g transform="translate(0 28)">
 <text x="24" y="100" textLength="91.9" class="f-bold c-ink">A high window</text>
 <text x="131.4" y="100" textLength="179.9" class="f-small c-quiet">each answer with what it means</text>
 <text x="780" y="100" text-anchor="end" textLength="141.8" class="f-small c-quiet">room for 13 rows or more</text>
@@ -68,9 +86,6 @@
 <path d="M766 352L766 370" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M42 379Q38 379 38 375L38 370M42 379L762 379M762 379Q766 379 766 375L766 370" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M786 163h6V379h-6" class="line"/>
-<rect x="24.5" y="452.5" width="755" height="145" rx="10" class="tint-grey dash"/>
-<rect x="24.5" y="648.5" width="755" height="109" rx="10" class="tint-grey dash"/>
-<g class="play" style="animation-name:k0">
 <text x="24" y="440" textLength="98.8" class="f-bold c-ink">A lower window</text>
 <text x="138.7" y="440" textLength="212.8" class="f-small c-quiet">the question, over its buttons in a row</text>
 <text x="780" y="440" text-anchor="end" textLength="119.9" class="f-small c-quiet">room for 5 to 12 rows</text>
@@ -101,8 +116,6 @@
 <path d="M766 548L766 566" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M42 575Q38 575 38 571L38 566M42 575L762 575M762 575Q766 575 766 571L766 566" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M786 503h6V575h-6" class="line"/>
-</g>
-<g class="play" style="animation-name:k1">
 <text x="24" y="636" textLength="117.1" class="f-bold c-ink">A very low window</text>
 <text x="158.1" y="636" textLength="215.6" class="f-small c-quiet">the question moves up into the border</text>
 <text x="780" y="636" text-anchor="end" textLength="115.2" class="f-small c-quiet">room for 3 or 4 rows</text>
@@ -128,9 +141,7 @@
 <path d="M766 708L766 726" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M42 735Q38 735 38 731L38 726M42 735L762 735M762 735Q766 735 766 731L766 726" class="ts-Fable" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M786 699h6V735h-6" class="line"/>
-</g>
-<rect x="24.5" y="798.5" width="235" height="141" rx="10" class="tint-grey dash"/>
-<g class="play" style="animation-name:k2">
+<path transform="translate(185 716)" d="M0 0V17L4 13.2L6.6 19L9.4 17.8L6.8 12.2H12Z" class="solid-blue s-white"/>
 <path d="M126 758L126 798" class="line"/>
 <path d="M122.4 793.2L126 798L129.6 793.2" class="line"/>
 <text x="138" y="782" textLength="65.5" class="f-small c-quiet">you press it</text>
@@ -141,7 +152,6 @@
 <text x="76" y="857" textLength="94.7" class="f-bold c-ink">“Soonest first”</text>
 <text x="76" y="873.5" textLength="130.4" class="f-small c-quiet">the session is told your</text>
 <text x="76" y="890" textLength="85.6" class="f-small c-quiet">answer at once</text>
-</g>
 <rect x="284" y="799.5" width="236" height="64" rx="10" class="shade"/>
 <rect x="284" y="798" width="236" height="64" rx="10" class="card"/>
 <rect x="296" y="815" width="30" height="30" rx="8.4" class="solid-pink"/>
@@ -167,50 +177,30 @@
 <text x="596" y="896" textLength="75.7" class="f-bold c-ink">Any session</text>
 <text x="596" y="912.5" textLength="130.6" class="f-small c-quiet">can ask, and carries on</text>
 <text x="596" y="929" textLength="153.2" class="f-small c-quiet">with what needs no answer</text>
-<text x="24" y="40" textLength="316.4" class="f-title c-ink">A question, in the room there is</text>
-<g class="play" style="animation-name:k12">
-<text x="24" y="63" textLength="474.6" class="f-sub c-quiet">The lower the window, the shorter the box. Every form has every button.</text>
-</g>
-<g class="play off" style="animation-name:k3">
+<g class="play" style="animation-name:k0">
 <rect x="23" y="111" width="758" height="292" rx="11" class="ring l-blue"/>
 </g>
-<g class="play off" style="animation-name:k4">
+<g class="play" style="animation-name:k1">
 <rect x="23" y="451" width="758" height="148" rx="11" class="ring l-pink"/>
 </g>
-<g class="play off" style="animation-name:k5">
+<g class="play" style="animation-name:k2">
 <rect x="23" y="451" width="758" height="148" rx="11" class="ring l-blue"/>
 </g>
-<g class="play off" style="animation-name:k6">
+<g class="play" style="animation-name:k3">
 <rect x="23" y="647" width="758" height="112" rx="11" class="ring l-pink"/>
 </g>
-<g class="play off" style="animation-name:k7">
-<rect x="23" y="647" width="758" height="112" rx="11" class="ring l-blue"/>
+<g class="play" style="animation-name:k4">
+<rect x="57" y="707" width="138" height="20" rx="4" class="ring l-blue"/>
 </g>
-<path d="M126 758L126 798" stroke-dasharray="40" class="play off hot l-green" style="animation-name:k8"/>
-<g class="play off" style="animation-name:k9"><circle r="9" class="solid-green halo"/><circle r="4.5" class="solid-green"/></g>
-<g class="play off" style="animation-name:k10">
+<path d="M126 758L126 798" stroke-dasharray="40" class="play hot l-green" style="animation-name:k5"/>
+<g class="play" style="animation-name:k6"><circle r="9" class="solid-green halo"/><circle r="4.5" class="solid-green"/></g>
+<g class="play" style="animation-name:k7">
 <rect x="23" y="797" width="238" height="144" rx="11" class="ring l-green"/>
-</g>
-<g class="play off" style="animation-name:k11">
-<rect x="56" y="706" width="140" height="22" rx="7" class="ring l-blue"/>
-<path transform="translate(180 716)" d="M0 0V17L4 13.2L6.6 19L9.4 17.8L6.8 12.2H12Z" class="solid-blue s-white"/>
-</g>
-<g class="play off" style="animation-name:k13">
-<text x="24" y="63" textLength="305.3" class="f-sub c-blue">You make the window lower: the box shortens.</text>
-</g>
-<g class="play off" style="animation-name:k14">
-<text x="24" y="63" textLength="211.9" class="f-sub c-blue">Lower still: three rows hold it all.</text>
-</g>
-<g class="play off" style="animation-name:k15">
-<text x="24" y="63" textLength="129.5" class="f-sub c-green">One press answers.</text>
 </g>
 <path d="M802 240.9V301.1" class="gap"/>
 <text transform="translate(806 271) rotate(-90)" text-anchor="middle" textLength="43.1" class="f-small c-quiet">13 rows</text>
-<g class="play" style="animation-name:k0">
 <path d="M802 512V566" class="gap"/>
 <text transform="translate(806 539) rotate(-90)" text-anchor="middle" textLength="37.4" class="f-small c-quiet">5 rows</text>
-</g>
-<g class="play" style="animation-name:k1">
 <path d="M802 690V744" class="gap"/>
 <text transform="translate(806 717) rotate(-90)" text-anchor="middle" textLength="37.5" class="f-small c-quiet">3 rows</text>
 </g>

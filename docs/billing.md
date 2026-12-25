@@ -37,7 +37,7 @@ LCW runs it about once a minute as you work, with its status rows or with a stat
 If `ANTHROPIC_BASE_URL` points at such a proxy, dollars are the wrong measure. Give LCW a quota reader, a small program of yours, instead.
 
 <p align="center">
-  <img src="pictures/quota.svg" width="830" alt="How LCW gets the real usage figure behind a proxy. About every five minutes it runs your reader, a small program of yours, which asks your provider and prints one line of JSON. At 42% used, below your mark of 75%, work goes on; at 78%, or with no good reading, new work waits until a new good reading is below the mark.">
+  <img src="pictures/quota.svg" width="830" alt="How LCW gets the real usage figure behind a proxy. About every five minutes it runs your reader, a small program of yours, which asks your provider and prints one line of JSON; a terminal shows three such lines, from different times. At 42% used, below your mark of 75%, work goes on; at 78%, or with no good reading, new work waits until a new good reading is below the mark.">
 </p>
 
 ### Write the reader

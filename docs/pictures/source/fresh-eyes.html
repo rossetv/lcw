@@ -48,6 +48,8 @@
     icon(x + 12, y + 8, 16, name, color)
     note(x + 38, y + 20.5, words, { font: 'bold', color: 'ink' })
   }
+  part(0, 'chat', 'blue', 'Everything you said')
+  part(1, 'list', 'orange', 'The list of its work')
 
   // The reader, and what it says.
   const READ = FILE + 100 + 28
@@ -59,6 +61,9 @@
   note(LEFT + 54, READ + 46.5, 'sees that file and nothing else, says what makes no sense, and is gone', { width: 270 })
   const speech = [halves[1], READ + 14, HALF - 14, 56]
   const tail = [[speech[0] - 76, READ + 42], [speech[0], READ + 42]]
+  arrow(tail)
+  rect(...speech, 'bubble', 'card')
+  note(speech[0] + 14, speech[1] + 24, '“They said to delete the test orders. Keeping a copy of each makes no sense.”', { width: speech[2] - 20, font: 'text', color: 'ink' })
 
   // The run has to answer.
   const ASK = READ + 84 + 28
@@ -80,6 +85,7 @@
   ending(0, 'green', 'check', 'It drops the rule')
   rect(X[0] + 14, ROWS[0] - 3, W - 28, 34, 'chip', 'card')
   note(X[0] + 24, ROWS[0] + 18.5, doing[1], { font: 'text', color: 'quiet' })
+  put(`<path d="M${X[0] + 22} ${ROWS[0] + 14}h${round(measure(doing[1], 'text')) + 4}" class="line"/>`)
   row(X[0] + 14, ROWS[1], 26, 'cross', 'grey', 'The copies stop', 'nobody had asked for them')
 
   ending(1, 'green', 'shield', 'It shows why not')
@@ -91,21 +97,12 @@
   row(X[2] + 14, ROWS[1], 26, 'person', 'blue', 'Comes up again?', 'you settle it: stop, or carry on')
   down(X[2] + 27, ROWS[0] + 26, ROWS[1])
 
-  // What comes in as the first story reaches it.
-  const from = clock, quick = 0.15
-  enter(from + 0.55, () => part(0, 'chat', 'blue', 'Everything you said'))
-  enter(from + 0.75, () => part(1, 'list', 'orange', 'The list of its work'))
-  enter(from + 1.15, () => {
-    arrow(tail)
-    rect(...speech, 'bubble', 'card')
-    note(speech[0] + 14, speech[1] + 24, '“They said to delete the test orders. Keeping a copy of each makes no sense.”', { width: speech[2] - 20, font: 'text', color: 'ink' })
-  })
-  enter(from + 2.05, () => put(`<path d="M${X[0] + 22} ${ROWS[0] + 14}h${round(measure(doing[1], 'text')) + 4}" class="line"/>`), 'none')
-
+  const quick = 0.15
+  corners.set(speech.join(), 'bubble')
   story('The run made up a rule. A newcomer notices.', 'purple', [
     { box: you, color: 'blue', time: 0.15 }, { box: run, color: 'orange', time: 0.2 },
     { path: into[0], color: 'blue', time: 0.2 }, { path: into[1], color: 'orange', time: 0.2 }, { box: file, color: 'yellow', time: 0.2 },
-    { path: opened, time: quick }, { box: reader, time: 0.4 },
+    { path: opened, time: quick }, { box: reader, time: 0.3 }, { path: tail, time: 0.2 }, { box: speech, time: 0.6 },
     { path: told, time: quick }, { box: answer, color: 'orange', time: 0.2 },
     { path: outs[0], color: 'green', time: quick }, { box: ends[0], color: 'green', time: 0.35 },
   ])

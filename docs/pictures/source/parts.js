@@ -8,7 +8,7 @@
 //                                                   story(). Without cols it is as wide as its widest row
 //   terminalSize(count, { cols, padding })          [width, height] of a window with that many rows
 //   terminalWindow([x, y, w, h], title, { padding })  the window alone; returns [x, y] where its first row goes
-//   terminalRows(x, y, rows, { cols })              rows alone, to bring some in later with enter(); returns the y under them
+//   terminalRows(x, y, rows, { cols })              rows alone, in a window drawn by terminalWindow(); returns the y under them
 //   pullRequest([x, y, w, h], { repo, title, state, sections })  a pull request's page. state: 'Draft' 'Open' 'Merged'.
 //                                                   A section is { name, text } or { name, height }; returns each one's
 //                                                   free box [x, y, w, h], to draw in
@@ -146,7 +146,7 @@ function mascot(x, y, width = 40, { face = '••' } = {}) {
   draw(FACE_LINED['ω'], 16)
   lowest = Math.max(lowest, y + 36 * s)
 }
-function cornerMascot() { mascot(WIDTH - 24 - 40, 24, 40) }
+function cornerMascot() { on(masthead, () => mascot(WIDTH - 24 - 40, 24, 40)) } // beside the title, which stays where it is when the captions move the drawing down
 
 // ---- a pull request
 function pill(x, y, words, { color = 'grey', icon: name } = {}) {

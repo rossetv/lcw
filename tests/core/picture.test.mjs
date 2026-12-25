@@ -245,20 +245,93 @@ test('the check finds the line that runs over the bottom of its box, and leaves 
   assert.match(r.stdout, /1 to fix:\n  "runs over" runs [\d.]+ px past the bottom of its box/)
 })
 
+/** What the check says of a picture drawn by hand with these parts, and these style rules. */
+function checkDrawn(parts, css = '') {
+  const file = `${tmp('seen')}/a.svg`
+  fs.writeFileSync(file, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" font-family="sans-serif" font-size="13"><style>${css}</style>${parts}</svg>`)
+  return spawnSync(process.execPath, [TOOL, 'check', file], { encoding: 'utf8' })
+}
+const refused = (r, lines) => {
+  assert.equal(r.status, 1, r.stdout + r.stderr)
+  assert.deepEqual(r.stdout.split('\n').filter((line) => /cannot be seen|fainter/.test(line)), lines.map((line) => `  ${line}`))
+  assert.match(r.stdout, /let the motion add a mark instead/)
+}
+const passed = (r) => {
+  assert.equal(r.status, 0, r.stdout + r.stderr)
+  assert.match(r.stdout, /Nothing to fix\./)
+}
+
+test('a text that fades out and in is refused, with the seconds it is gone for, though it is there at rest', { skip: browserless }, () => {
+  // Two that go together share a line, and the one that only dips for a fifth of a second is not missed.
+  refused(checkDrawn('<g class="a"><text x="40" y="40">first</text><text x="40" y="60">second</text></g><text class="b" x="40" y="90">third</text>',
+    '.a{animation:a 4s linear infinite}.b{animation:b 4s linear infinite}@keyframes a{0%,24%{opacity:1}26%,49%{opacity:0}51%,100%{opacity:1}}@keyframes b{0%,75%{opacity:1}77.5%{opacity:.5}80%,100%{opacity:1}}'),
+  ['"first" and "second" cannot be seen from 1 to 2.1 s', '"third" grows fainter from 3.1 to 3.2 s'])
+})
+
+const RING = '<rect class="ring" x="20" y="20" width="100" height="30" fill="none"/>'
+const RINGS = '.ring{animation:ring 2s linear infinite}@keyframes ring{50%{opacity:0}}'
+
+test('a text that is never seen at any moment, such as the words for dark mode in light, is no fault', { skip: browserless }, () => {
+  passed(checkDrawn(`<text class="light" x="40" y="60">by day</text><text class="dark" x="40" y="60">by night</text><g opacity="0.1"><text x="40" y="90" fill-opacity="0.2">unseen</text></g><text x="40" y="120"><tspan visibility="hidden">part</tspan> of it</text>${RING}`,
+    `.dark{display:none}@media (prefers-color-scheme:dark){.light{display:none}.dark{display:inline}}${RINGS}`))
+})
+
+test('a text that pops in from no size is refused for the time it has none', { skip: browserless }, () => {
+  refused(checkDrawn('<text class="a" x="40" y="40">pops</text>', '.a{transform-box:fill-box;animation:a 2s steps(1,end) infinite}@keyframes a{0%{transform:scale(0)}50%{transform:none}}'),
+    ['"pops" cannot be seen from 0 to 1 s'])
+})
+
+test('a text that slides in from off the picture is refused, and one that only shifts within it is not', { skip: browserless }, () => {
+  refused(checkDrawn('<text class="a" x="40" y="40">slides</text><text class="b" x="40" y="80">shifts</text>',
+    '.a{animation:a 2s steps(1,end) infinite}@keyframes a{0%{transform:translate(-900px,0)}50%{transform:none}}.b{animation:b 2s linear infinite}@keyframes b{50%{transform:translate(20px,0)}}'),
+  ['"slides" cannot be seen from 0 to 1 s'])
+})
+
+test('a blink in a very long loop is not stepped over, and a text that blinks many times is told on a short line', { skip: browserless }, () => {
+  refused(checkDrawn('<text class="a" x="40" y="40">once</text><text class="b" x="40" y="80">often</text>',
+    '.a{animation:a 1000s steps(1,end) infinite}@keyframes a{0%{opacity:1}5.025%{opacity:0}5.045%{opacity:1}}.b{animation:b 2s steps(1,end) infinite}@keyframes b{50%{opacity:0}}'),
+  ['"once" cannot be seen from 50.3 to 50.5 s', '"often" cannot be seen from 1 to 2 s and from 3 to 4 s and from 5 to 6 s and 47 more times'])
+})
+
+test('a quiet text that stays as faint as it is at rest is no fault', { skip: browserless }, () => {
+  passed(checkDrawn(`<text x="40" y="40" opacity="0.6">quiet</text>${RING}`, RINGS))
+})
+
+test('a text that dims and comes back is said to grow fainter', { skip: browserless }, () => {
+  refused(checkDrawn('<text class="a" x="40" y="40">dims</text><text class="a" x="40" y="70">too</text>', '.a{animation:a 2s linear infinite}@keyframes a{50%{opacity:.5}}'),
+    ['"dims" and "too" grow fainter from 0.1 to 2 s'])
+})
+
+test('a text that only the loop brings in is refused for the rest and for the loop', { skip: browserless }, () => {
+  refused(checkDrawn('<text class="a" x="40" y="40">late</text>', '.a{opacity:0;animation:a 2s steps(1,end) infinite}@keyframes a{50%{opacity:1}}'),
+    ['"late" cannot be seen at rest, nor from 0 to 1 s'])
+})
+
+test('a text hidden by a SMIL set or animate is refused, also when another\'s end starts it', { skip: browserless }, () => {
+  refused(checkDrawn(`<text x="40" y="40">set<set attributeName="visibility" to="hidden" begin="1s" end="2s"/></text>
+    <g><animate id="fade" attributeName="opacity" values="1;0;1" dur="2s" begin="1s"/><text x="40" y="70">animated</text></g>
+    <text x="40" y="100">chained<set attributeName="display" to="none" begin="fade.end+1s"/></text>`),
+  ['"set" cannot be seen from 1 to 2 s', '"animated" cannot be seen from 1.1 to 3 s', '"chained" cannot be seen from 4 s to the end of its loop'])
+})
+
+test('marks that come and go, and a text that only moves, are not faults', { skip: browserless }, () => {
+  passed(checkDrawn('<rect class="ring" x="20" y="20" width="100" height="30" fill="none"/><text class="move" x="40" y="40">moves</text><circle r="4"><set attributeName="display" to="none" begin="1s"/><animateMotion path="M0 0h50" dur="2s" repeatCount="indefinite"/></circle>',
+    '.ring{opacity:0;animation:ring 2s linear infinite}@keyframes ring{50%{opacity:1}}.move{animation:move 2s linear infinite}@keyframes move{50%{transform:translate(20px,0)}}'))
+})
+
+test('a picture built by the kit with two stories is not refused for its marks', { skip: browserless }, () => {
+  const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>
+    title('A', 'b'); const from = [24, 140, 200, 60], to = [400, 140, 200, 60]; node(from, { title: 'x' }); node(to, { title: 'y' }); arrow([[224, 170], [400, 170]])
+    story('It works', 'green', [from, [[224, 170], [400, 170]], to]); story('It fails', 'red', [to]); finish(240, 'x')</script></body>`)
+  assert.equal(r.status, 0, r.stderr)
+  passed(spawnSync(process.execPath, [TOOL, 'check', r.file], { encoding: 'utf8' }))
+})
+
 test('a mistake in a page drawn with the kit is told, and no picture is written', { skip: browserless }, () => {
   const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); node([24, 90, 200, 60], { icon: 'nope', title: 'x' })</script></body>`)
   assert.notEqual(r.status, 0)
   assert.match(r.stdout + r.stderr, /no icon "nope"/)
   assert.ok(!fs.existsSync(r.file))
-})
-
-test('a label set into a border comes in with its box, never before it', { skip: browserless }, () => {
-  const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); enter(3, () => node([24, 90, 200, 60], { mark: 'new', title: 'x' })); finish(180, 'x')</script></body>`)
-  assert.equal(r.status, 0, r.stderr)
-  const svg = fs.readFileSync(r.file, 'utf8')
-  const [box, label] = [/class="tint-blue marked"/, />new</].map((what) => [...svg.slice(0, svg.search(what)).matchAll(/<g class="play" style="([^"]+)"/g)].at(-1)[1])
-  assert.equal(label, box)
-  assert.equal(svg.match(/<g /g).length, svg.match(/<\/g>/g).length)
 })
 
 test('the loop of a picture is its longest animation, however the time is written', () => {
@@ -267,7 +340,7 @@ test('the loop of a picture is its longest animation, however the time is writte
 })
 
 test('a loop too long to sit through is said, and still builds', { skip: browserless }, () => {
-  const page = (late) => `<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); enter(${late}, () => node([24, 90, 200, 60], { title: 'x' })); finish(180, 'x')</script></body>`
+  const page = (time) => `<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); const at = [24, 90, 200, 60]; node(at, { title: 'x' }); story('It works', 'blue', [{ box: at, time: ${time} }]); finish(180, 'x')</script></body>`
   const [slow, brisk] = [draw(page(14)), draw(page(3))]
   assert.equal(slow.status, 0, slow.stderr)
   assert.match(slow.stdout, /too long to sit through/)
@@ -275,10 +348,13 @@ test('a loop too long to sit through is said, and still builds', { skip: browser
   assert.doesNotMatch(brisk.stdout, /too long/)
 })
 
-test('a story holds a long caption until it can be read', { skip: browserless }, () => {
-  const page = (caption) => `<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); const at = [24, 90, 200, 60]; node(at, { title: 'x' }); story('${caption}', 'blue', [at]); finish(180, 'x')</script></body>`
-  const [short, long] = ['Two words', 'Fourteen words in one caption take a good while longer to read than two'].map((c) => loopLength(fs.readFileSync(draw(page(c)).file, 'utf8')))
-  assert.ok(long > short + 2, `${short} and ${long}`)
+test('a page that brings a part in for a time is told what to do instead, and no picture is written', { skip: browserless }, () => {
+  for (const [name, call] of [['enter', 'enter(3, () => note(24, 120, "x"))'], ['during', 'during(2, 3, () => note(24, 120, "x"))']]) {
+    const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); ${call}; finish(180, 'x')</script></body>`)
+    assert.notEqual(r.status, 0)
+    assert.match(r.stdout + r.stderr, new RegExp(`${name}\\(\\) is gone, because everything a reader reads is in the picture the whole time.*let a story light its box.*give each its own`))
+    assert.ok(!fs.existsSync(r.file))
+  }
 })
 
 /** A repository whose picture style fills blue with this colour and has one shape beside it, or that has no style. */

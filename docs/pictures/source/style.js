@@ -104,7 +104,7 @@ Object.assign(FONTS, STYLE.fonts)
   }
   css = () => {
     // Only what the picture uses: t-<name> fills with one of LCW's own colours, ts-<name> draws a line with it.
-    const drawn = [...still, ...playing, ...labels].join(' ')
+    const drawn = [...masthead, ...still, ...playing, ...labels].join(' ')
     const own = Object.entries({ ...STYLE.terminal, ...STYLE.mascot }).filter(([k]) => new RegExp(`\\bts?-${k}\\b`).test(drawn))
     const values = (dark) => own.map(([k, v]) => `--t-${k}:${v[dark]}`).join(';')
     return plainCss()

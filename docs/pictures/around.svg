@@ -1,14 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="830" height="746" viewBox="0 0 830 746" role="img" aria-label="What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold new agents at your usage mark, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="774" viewBox="0 0 830 774" role="img" aria-label="What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold new agents at your usage mark, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
 .f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
 .c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
 .tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
-.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:7.8s linear infinite}
-@keyframes k0{0%,16.67%{opacity:0}19.23%,20.51%{opacity:1}23.08%,100%{opacity:0}}@keyframes k1{0%,19.23%{opacity:0;stroke-dashoffset:56}19.49%{opacity:1;stroke-dashoffset:56}21.79%,25.64%{opacity:1;stroke-dashoffset:0}29.49%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,19.23%{transform:translate(250px,344px);opacity:0}19.62%{transform:translate(250px,344px);opacity:1}21.79%{transform:translate(306px,344px);opacity:1}24.36%,100%{transform:translate(306px,344px);opacity:0}}@keyframes k3{0%,21.79%{opacity:0}24.36%,25.64%{opacity:1}28.21%,100%{opacity:0}}@keyframes k4{0%,24.36%{opacity:0;stroke-dashoffset:56}24.62%{opacity:1;stroke-dashoffset:56}26.92%,30.77%{opacity:1;stroke-dashoffset:0}34.62%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,24.36%{transform:translate(250px,158px);opacity:0}24.74%{transform:translate(250px,158px);opacity:1}26.92%{transform:translate(306px,158px);opacity:1}29.49%,100%{transform:translate(306px,158px);opacity:0}}@keyframes k6{0%,26.92%{opacity:0}29.49%,32.69%{opacity:1}35.26%,100%{opacity:0}}@keyframes k7{0%,31.41%{opacity:0;stroke-dashoffset:154.5}31.67%{opacity:1;stroke-dashoffset:154.5}37.18%,41.03%{opacity:1;stroke-dashoffset:0}44.87%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,31.41%{transform:translate(316px,456px);opacity:0}31.79%{transform:translate(316px,456px);opacity:1}32.81%{transform:translate(316px,485px);opacity:1}33.05%{transform:translate(313.8px,491.8px);opacity:1}33.31%{transform:translate(307px,494px);opacity:1}35.88%{transform:translate(233px,494px);opacity:1}36.13%{transform:translate(226.3px,496.3px);opacity:1}36.37%{transform:translate(224px,503px);opacity:1}37.18%{transform:translate(224px,526px);opacity:1}39.74%,100%{transform:translate(224px,526px);opacity:0}}@keyframes k9{0%,37.18%{opacity:0}39.74%,43.59%{opacity:1}46.15%,100%{opacity:0}}@keyframes k10{0%,42.31%{opacity:0;stroke-dashoffset:70}42.56%{opacity:1;stroke-dashoffset:70}46.15%,50%{opacity:1;stroke-dashoffset:0}53.85%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k11{0%,42.31%{transform:translate(415px,456px);opacity:0}42.69%{transform:translate(415px,456px);opacity:1}46.15%{transform:translate(415px,526px);opacity:1}48.72%,100%{transform:translate(415px,526px);opacity:0}}@keyframes k12{0%,46.15%{opacity:0}48.72%,53.21%{opacity:1}55.77%,100%{opacity:0}}@keyframes k13{0%,12.82%{opacity:1;transform:none}16.03%{opacity:0;transform:none}16.67%,67.95%{opacity:0;transform:translateY(6px)}71.15%,100%{opacity:1;transform:none}}@keyframes k14{0%,57.05%{opacity:0;stroke-dashoffset:70}57.31%{opacity:1;stroke-dashoffset:70}60.9%,64.74%{opacity:1;stroke-dashoffset:0}68.59%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k15{0%,57.05%{transform:translate(415px,526px);opacity:0}57.44%{transform:translate(415px,526px);opacity:1}60.9%{transform:translate(415px,456px);opacity:1}63.46%,100%{transform:translate(415px,456px);opacity:0}}@keyframes k16{0%,60.9%{opacity:0}63.46%,65.38%{opacity:1}67.95%,100%{opacity:0}}@keyframes k17{0%,64.1%{opacity:0;stroke-dashoffset:56}64.36%{opacity:1;stroke-dashoffset:56}67.31%,71.15%{opacity:1;stroke-dashoffset:0}75%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k18{0%,64.1%{transform:translate(250px,284px);opacity:0}64.49%{transform:translate(250px,284px);opacity:1}67.31%{transform:translate(306px,284px);opacity:1}69.87%,100%{transform:translate(306px,284px);opacity:0}}@keyframes k19{0%,67.31%{opacity:0}69.87%,75%{opacity:1}77.56%,100%{opacity:0}}@keyframes k20{0%,73.72%{opacity:0}76.28%,78.21%{opacity:1}80.77%,100%{opacity:0}}@keyframes k21{0%,76.92%{opacity:0;stroke-dashoffset:56}77.18%{opacity:1;stroke-dashoffset:56}80.13%,83.97%{opacity:1;stroke-dashoffset:0}87.82%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k22{0%,76.92%{transform:translate(250px,412px);opacity:0}77.31%{transform:translate(250px,412px);opacity:1}80.13%{transform:translate(306px,412px);opacity:1}82.69%,100%{transform:translate(306px,412px);opacity:0}}@keyframes k23{0%,80.13%{opacity:0}82.69%,87.82%{opacity:1}90.38%,100%{opacity:0}}@keyframes k24{0%,13.46%{opacity:1}16.03%,90.38%{opacity:0}93.59%,100%{opacity:1}}@keyframes k25{0%,16.67%{opacity:0}19.23%,53.21%{opacity:1}55.77%,100%{opacity:0}}@keyframes k26{0%,57.05%{opacity:0}59.62%,87.82%{opacity:1}90.38%,100%{opacity:0}}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.play{opacity:0;animation:6.8s linear infinite}
+@keyframes k0{0%,7.3%{opacity:0}10.22%,11.68%{opacity:1}14.6%,100%{opacity:0}}@keyframes k1{0%,10.22%{opacity:0;stroke-dashoffset:56}10.51%{opacity:1;stroke-dashoffset:56}13.14%,17.52%{opacity:1;stroke-dashoffset:0}21.9%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,10.22%{transform:translate(250px,344px);opacity:0}10.66%{transform:translate(250px,344px);opacity:1}13.14%{transform:translate(306px,344px);opacity:1}16.06%,100%{transform:translate(306px,344px);opacity:0}}@keyframes k3{0%,13.14%{opacity:0}16.06%,17.52%{opacity:1}20.44%,100%{opacity:0}}@keyframes k4{0%,16.06%{opacity:0;stroke-dashoffset:56}16.35%{opacity:1;stroke-dashoffset:56}18.98%,23.36%{opacity:1;stroke-dashoffset:0}27.74%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,16.06%{transform:translate(250px,158px);opacity:0}16.5%{transform:translate(250px,158px);opacity:1}18.98%{transform:translate(306px,158px);opacity:1}21.9%,100%{transform:translate(306px,158px);opacity:0}}@keyframes k6{0%,18.98%{opacity:0}21.9%,25.55%{opacity:1}28.47%,100%{opacity:0}}@keyframes k7{0%,24.09%{opacity:0;stroke-dashoffset:154.5}24.38%{opacity:1;stroke-dashoffset:154.5}30.66%,35.04%{opacity:1;stroke-dashoffset:0}39.42%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,24.09%{transform:translate(316px,456px);opacity:0}24.53%{transform:translate(316px,456px);opacity:1}25.68%{transform:translate(316px,485px);opacity:1}25.96%{transform:translate(313.8px,491.8px);opacity:1}26.25%{transform:translate(307px,494px);opacity:1}29.18%{transform:translate(233px,494px);opacity:1}29.46%{transform:translate(226.3px,496.3px);opacity:1}29.74%{transform:translate(224px,503px);opacity:1}30.66%{transform:translate(224px,526px);opacity:1}33.58%,100%{transform:translate(224px,526px);opacity:0}}@keyframes k9{0%,30.66%{opacity:0}33.58%,37.96%{opacity:1}40.88%,100%{opacity:0}}@keyframes k10{0%,36.5%{opacity:0;stroke-dashoffset:70}36.79%{opacity:1;stroke-dashoffset:70}40.88%,45.26%{opacity:1;stroke-dashoffset:0}49.64%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k11{0%,36.5%{transform:translate(415px,456px);opacity:0}36.93%{transform:translate(415px,456px);opacity:1}40.88%{transform:translate(415px,526px);opacity:1}43.8%,100%{transform:translate(415px,526px);opacity:0}}@keyframes k12{0%,40.88%{opacity:0}43.8%,48.91%{opacity:1}51.82%,100%{opacity:0}}@keyframes k13{0%,53.28%{opacity:0;stroke-dashoffset:70}53.58%{opacity:1;stroke-dashoffset:70}57.66%,62.04%{opacity:1;stroke-dashoffset:0}66.42%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k14{0%,53.28%{transform:translate(415px,526px);opacity:0}53.72%{transform:translate(415px,526px);opacity:1}57.66%{transform:translate(415px,456px);opacity:1}60.58%,100%{transform:translate(415px,456px);opacity:0}}@keyframes k15{0%,57.66%{opacity:0}60.58%,62.77%{opacity:1}65.69%,100%{opacity:0}}@keyframes k16{0%,61.31%{opacity:0;stroke-dashoffset:56}61.61%{opacity:1;stroke-dashoffset:56}64.96%,69.34%{opacity:1;stroke-dashoffset:0}73.72%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k17{0%,61.31%{transform:translate(250px,284px);opacity:0}61.75%{transform:translate(250px,284px);opacity:1}64.96%{transform:translate(306px,284px);opacity:1}67.88%,100%{transform:translate(306px,284px);opacity:0}}@keyframes k18{0%,64.96%{opacity:0}67.88%,67.88%{opacity:1}70.8%,100%{opacity:0}}@keyframes k19{0%,66.42%{opacity:0}69.34%,75.18%{opacity:1}78.1%,100%{opacity:0}}@keyframes k20{0%,73.72%{opacity:0}76.64%,78.83%{opacity:1}81.75%,100%{opacity:0}}@keyframes k21{0%,77.37%{opacity:0;stroke-dashoffset:56}77.66%{opacity:1;stroke-dashoffset:56}81.02%,85.4%{opacity:1;stroke-dashoffset:0}89.78%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k22{0%,77.37%{transform:translate(250px,412px);opacity:0}77.81%{transform:translate(250px,412px);opacity:1}81.02%{transform:translate(306px,412px);opacity:1}83.94%,100%{transform:translate(306px,412px);opacity:0}}@keyframes k23{0%,81.02%{opacity:0}83.94%,89.78%{opacity:1}92.7%,100%{opacity:0}}@keyframes k24{0%,7.3%{opacity:0}10.22%,48.91%{opacity:1}51.82%,100%{opacity:0}}@keyframes k25{0%,53.28%{opacity:0}56.2%,89.78%{opacity:1}92.7%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.play{animation:none}}
 :root{--t-bg:#f6f3ec;--t-dim:#6f6b63;--t-hairline:#d6cfc2;--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-bg:#141312;--t-dim:#8c8880;--t-hairline:#3a3732;--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
 .ts-bg{fill:none;stroke:var(--t-bg)}.ts-dim{fill:none;stroke:var(--t-dim)}.ts-hairline{fill:none;stroke:var(--t-hairline)}.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-bg{fill:var(--t-bg)}.t-dim{fill:var(--t-dim)}.t-hairline{fill:var(--t-hairline)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
 .line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
-<rect x=".5" y=".5" width="829" height="745" rx="14" class="page"/>
+<rect x=".5" y=".5" width="829" height="773" rx="14" class="page"/>
 <path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
 <path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
 <path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
@@ -16,6 +16,19 @@
 <path d="M778 49.3C778.94 49.3 779.7 50.06 779.7 51C779.7 51.94 778.94 52.7 778 52.7C777.06 52.7 776.3 51.94 776.3 51C776.3 50.06 777.06 49.3 778 49.3Z" class="t-ink"/>
 <path d="M794 49.3C794.94 49.3 795.7 50.06 795.7 51C795.7 51.94 794.94 52.7 794 52.7C793.06 52.7 792.3 51.94 792.3 51C792.3 50.06 793.06 49.3 794 49.3Z" class="t-ink"/>
 <path d="M783 50Q783 52.8 784.5 52.8Q786 52.8 786 50.8Q786 52.8 787.5 52.8Q789 52.8 789 50" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="40" textLength="307.6" class="f-title c-ink">What sits around your session</text>
+<text x="24" y="63" textLength="389.1" class="f-sub c-quiet">LCW adds parts to Claude Code, and touches three places.</text>
+<circle cx="29" cy="85.8" r="4" class="solid-blue"/>
+<g class="play" style="animation-name:k24">
+<circle cx="29" cy="85.8" r="7.5" class="ring l-blue"/>
+</g>
+<text x="43" y="90" textLength="267.9" class="f-label c-blue">You ask. The work and the records part ways.</text>
+<circle cx="341.9" cy="85.8" r="4" class="solid-teal"/>
+<g class="play" style="animation-name:k25">
+<circle cx="341.9" cy="85.8" r="7.5" class="ring l-teal"/>
+</g>
+<text x="355.9" y="90" textLength="248.1" class="f-label c-teal">What is recorded is drawn on your screen.</text>
+<g transform="translate(0 28)">
 <rect x="292" y="93.5" width="298" height="364" rx="10" class="shade"/>
 <rect x="292" y="92" width="298" height="364" rx="10" class="t-bg ts-hairline"/>
 <path d="M292 122H590" class="ts-hairline"/>
@@ -45,7 +58,7 @@
 <rect x="447" y="271" width="10" height="7" rx="3" class="solid-green"/>
 <rect x="460" y="271" width="10" height="7" rx="3" class="solid-green"/>
 <rect x="473" y="271" width="10" height="7" rx="3" class="solid-green"/>
-<rect x="486" y="271" width="10" height="7" rx="3" class="tint-grey"/>
+<rect x="486" y="271" width="10" height="7" rx="3" class="solid-green"/>
 <rect x="499" y="271" width="10" height="7" rx="3" class="tint-grey"/>
 <rect x="512" y="271" width="10" height="7" rx="3" class="tint-grey"/>
 <rect x="525" y="271" width="10" height="7" rx="3" class="tint-grey"/>
@@ -186,59 +199,49 @@
 <text x="664" y="637" textLength="104.7" class="f-small c-quiet">higher agent limits</text>
 <text x="574" y="662" textLength="79.5" class="f-file c-orange">permissions</text>
 <text x="664" y="662" textLength="104.7" class="f-small c-quiet">may write in ~/.lcw</text>
-<g class="play" style="animation-name:k13">
-<rect x="486" y="271" width="10" height="7" rx="3" class="solid-green"/>
-</g>
-<text x="24" y="40" textLength="307.6" class="f-title c-ink">What sits around your session</text>
-<g class="play" style="animation-name:k24">
-<text x="24" y="63" textLength="389.1" class="f-sub c-quiet">LCW adds parts to Claude Code, and touches three places.</text>
-</g>
-<g class="play off" style="animation-name:k0">
+<g class="play" style="animation-name:k0">
 <rect x="23" y="307" width="228" height="66" rx="11" class="ring l-blue"/>
 </g>
-<path d="M250 344L306 344" stroke-dasharray="56" class="play off hot l-blue" style="animation-name:k1"/>
-<g class="play off" style="animation-name:k2"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
-<g class="play off" style="animation-name:k3">
+<path d="M250 344L306 344" stroke-dasharray="56" class="play hot l-blue" style="animation-name:k1"/>
+<g class="play" style="animation-name:k2"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k3">
 <rect x="305" y="323" width="272" height="42" rx="11" class="ring l-blue"/>
 </g>
-<path d="M250 158L306 158" stroke-dasharray="56" class="play off hot l-teal" style="animation-name:k4"/>
-<g class="play off" style="animation-name:k5"><circle r="9" class="solid-teal halo"/><circle r="4.5" class="solid-teal"/></g>
-<g class="play off" style="animation-name:k6">
+<path d="M250 158L306 158" stroke-dasharray="56" class="play hot l-teal" style="animation-name:k4"/>
+<g class="play" style="animation-name:k5"><circle r="9" class="solid-teal halo"/><circle r="4.5" class="solid-teal"/></g>
+<g class="play" style="animation-name:k6">
 <rect x="305" y="131" width="272" height="54" rx="11" class="ring l-orange"/>
 </g>
-<path d="M316 456L316 485Q316 494 307 494L233 494Q224 494 224 503L224 526" stroke-dasharray="154.5" class="play off hot l-blue" style="animation-name:k7"/>
-<g class="play off" style="animation-name:k8"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
-<g class="play off" style="animation-name:k9">
+<path d="M316 456L316 485Q316 494 307 494L233 494Q224 494 224 503L224 526" stroke-dasharray="154.5" class="play hot l-blue" style="animation-name:k7"/>
+<g class="play" style="animation-name:k8"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k9">
 <rect x="23" y="525" width="248" height="198" rx="15" class="ring l-blue"/>
 </g>
-<path d="M415 456L415 526" stroke-dasharray="70" class="play off hot l-yellow" style="animation-name:k10"/>
-<g class="play off" style="animation-name:k11"><circle r="9" class="solid-yellow halo"/><circle r="4.5" class="solid-yellow"/></g>
-<g class="play off" style="animation-name:k12">
+<path d="M415 456L415 526" stroke-dasharray="70" class="play hot l-yellow" style="animation-name:k10"/>
+<g class="play" style="animation-name:k11"><circle r="9" class="solid-yellow halo"/><circle r="4.5" class="solid-yellow"/></g>
+<g class="play" style="animation-name:k12">
 <rect x="291" y="525" width="248" height="198" rx="15" class="ring l-yellow"/>
 </g>
-<path d="M415 526L415 456" stroke-dasharray="70" class="play off hot l-yellow" style="animation-name:k14"/>
-<g class="play off" style="animation-name:k15"><circle r="9" class="solid-yellow halo"/><circle r="4.5" class="solid-yellow"/></g>
-<g class="play off" style="animation-name:k16">
+<path d="M415 526L415 456" stroke-dasharray="70" class="play hot l-yellow" style="animation-name:k13"/>
+<g class="play" style="animation-name:k14"><circle r="9" class="solid-yellow halo"/><circle r="4.5" class="solid-yellow"/></g>
+<g class="play" style="animation-name:k15">
 <rect x="23" y="201" width="228" height="94" rx="11" class="ring l-teal"/>
 </g>
-<path d="M250 284L306 284" stroke-dasharray="56" class="play off hot l-teal" style="animation-name:k17"/>
-<g class="play off" style="animation-name:k18"><circle r="9" class="solid-teal halo"/><circle r="4.5" class="solid-teal"/></g>
-<g class="play off" style="animation-name:k19">
+<path d="M250 284L306 284" stroke-dasharray="56" class="play hot l-teal" style="animation-name:k16"/>
+<g class="play" style="animation-name:k17"><circle r="9" class="solid-teal halo"/><circle r="4.5" class="solid-teal"/></g>
+<g class="play" style="animation-name:k18">
+<rect x="485" y="270" width="12" height="9" rx="4" class="ring l-green"/>
+</g>
+<g class="play" style="animation-name:k19">
 <rect x="305" y="259" width="272" height="50" rx="11" class="ring l-teal"/>
 </g>
-<g class="play off" style="animation-name:k20">
+<g class="play" style="animation-name:k20">
 <rect x="23" y="385" width="228" height="72" rx="11" class="ring l-teal"/>
 </g>
-<path d="M250 412L306 412" stroke-dasharray="56" class="play off hot l-teal" style="animation-name:k21"/>
-<g class="play off" style="animation-name:k22"><circle r="9" class="solid-teal halo"/><circle r="4.5" class="solid-teal"/></g>
-<g class="play off" style="animation-name:k23">
+<path d="M250 412L306 412" stroke-dasharray="56" class="play hot l-teal" style="animation-name:k21"/>
+<g class="play" style="animation-name:k22"><circle r="9" class="solid-teal halo"/><circle r="4.5" class="solid-teal"/></g>
+<g class="play" style="animation-name:k23">
 <rect x="305" y="379" width="272" height="66" rx="11" class="ring l-teal"/>
-</g>
-<g class="play off" style="animation-name:k25">
-<text x="24" y="63" textLength="299.4" class="f-sub c-blue">You ask. The work and the records part ways.</text>
-</g>
-<g class="play off" style="animation-name:k26">
-<text x="24" y="63" textLength="277.4" class="f-sub c-teal">What is recorded is drawn on your screen.</text>
 </g>
 <rect x="644" y="81" width="150.2" height="22" rx="11" class="on-page"/>
 <text x="654" y="96.2" textLength="116.3" class="f-label c-grey">Your other sessions</text>
@@ -248,4 +251,5 @@
 <text x="318" y="530.2" textLength="35.4" class="f-label c-yellow">~/.lcw</text>
 <rect x="576" y="515" width="172.9" height="22" rx="11" class="on-page"/>
 <text x="586" y="530.2" textLength="136.5" class="f-label c-orange">Claude Code’s settings</text>
+</g>
 </svg>

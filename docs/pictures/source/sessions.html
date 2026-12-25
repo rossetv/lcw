@@ -88,44 +88,38 @@
   dot(FROM, M, 'grey')
   const AGAIN = B + 32, upAgain = [[395, AGAIN], [395, B + 3]]
 
-  // In turn: what LCW tells, what they say, what lands.
-  let told, toldAgain
-  enter(2.3, () => {
-    told = tells(TOLD, 'Bakery: Ines has changed cart.js too, and it is not on main yet. Nothing is stopped: look before you build on it, and message that session if the two clash.')
-    arrow(up)
-  })
-  enter(3.6, () => bubble('right', LEFT + ALL, THREE + 22, 'I change how cart.js sends an order. Do we clash?', { icon: 'claude', color: OTTO }))
-  enter(4.2, () => bubble('left', LEFT, THREE + 62, 'No, I only add the time to it. I land first.', { icon: 'claude', color: INES }))
-  enter(5.15, () => {
-    turn(lands, INES)
-    dot(LANDS, M, INES)
-    pill(LANDS + 14, A - 11, 'Landed', { color: 'green', icon: 'check' })
-  }, 'none')
-  enter(5.3, () => {
-    toldAgain = tells(AGAIN, 'Main has moved to 3f9c2ab, 4 new commits, and it changed cart.js too, which you have changed and not landed. A branch not yet landed takes main in before it does.')
-    arrow(upAgain)
-  })
-  enter(6.1, () => {
-    arrow(takes)
-    dot(TAKES, B, OTTO)
-    note(TAKES + 12, M + 27, 'takes main in')
-  }, 'none')
-  enter(6.5, () => {
-    put(`<path d="M${TAKES} ${B}H${ENDS - 9}" class="hot l-${OTTO}"/>`)
-    turn(ends, OTTO)
-    dot(600, B, OTTO)
-    dot(ENDS, M, OTTO)
-  }, 'none')
-  enter(6.85, () => pill(ENDS + 14, B - 11, 'Landed', { color: 'green', icon: 'check' }), 'none')
+  // What LCW tells, what they say, what lands.
+  const told = tells(TOLD, 'Bakery: Ines has changed cart.js too, and it is not on main yet. Nothing is stopped: look before you build on it, and message that session if the two clash.')
+  arrow(up)
+  const asks = bubble('right', LEFT + ALL, THREE + 22, 'I change how cart.js sends an order. Do we clash?', { icon: 'claude', color: OTTO })
+  const answers = bubble('left', LEFT, THREE + 62, 'No, I only add the time to it. I land first.', { icon: 'claude', color: INES })
+  turn(lands, INES)
+  dot(LANDS, M, INES)
+  const landed = (x, y) => {
+    const at = [x, y, pill(x, y, 'Landed', { color: 'green', icon: 'check' }), 22]
+    corners.set(at.join(), 'pill')
+    return at
+  }
+  const inesLanded = landed(LANDS + 14, A - 11)
+  const toldAgain = tells(AGAIN, 'Main has moved to 3f9c2ab, 4 new commits, and it changed cart.js too, which you have changed and not landed. A branch not yet landed takes main in before it does.')
+  arrow(upAgain)
+  arrow(takes)
+  dot(TAKES, B, OTTO)
+  note(TAKES + 12, M + 27, 'takes main in')
+  put(`<path d="M${TAKES} ${B}H${ENDS - 9}" class="hot l-${OTTO}"/>`)
+  turn(ends, OTTO)
+  dot(600, B, OTTO)
+  dot(ENDS, M, OTTO)
+  const ottoLanded = landed(ENDS + 14, B - 11)
 
   story('Both change one file. The later one is told.', 'orange', [
     { box: first, time: 0.3 }, { path: fromInes, time: 0.2 }, { box: file, color: INES, time: 0.15 },
     { box: later, color: OTTO, time: 0.3 }, { path: fromOtto, color: OTTO, time: 0.2 }, { box: told, color: 'yellow', time: 0.6 }, { path: up, color: 'yellow', time: 0.2 },
   ])
-  story('Two lines settle it.', 'teal', [])
+  story('Two lines settle it.', 'teal', [{ box: asks, color: OTTO, time: 0.7 }, { box: answers, color: INES, time: 0.7 }])
   story('Ines lands. Otto takes main in, then lands.', 'green', [
-    { path: [[FROM, A], ...lands.slice(1)], color: INES, time: 0.45 }, { box: toldAgain, color: 'yellow', time: 0.6 }, { path: upAgain, color: 'yellow', time: 0.15 },
-    { path: takes, color: 'grey', time: 0.25 }, { path: [[TAKES, B], ...ends.slice(1)], color: OTTO, time: 0.45 },
+    { path: [[FROM, A], ...lands.slice(1)], color: INES, time: 0.45 }, { box: inesLanded, time: 0.25 }, { box: toldAgain, color: 'yellow', time: 0.6 }, { path: upAgain, color: 'yellow', time: 0.15 },
+    { path: takes, color: 'grey', time: 0.25 }, { path: [[TAKES, B], ...ends.slice(1)], color: OTTO, time: 0.45 }, { box: ottoLanded, time: 0.4 },
   ])
   finish(FOUR + 264 + 24, 'Two Claude Code sessions, Bakery: Ines and Bakery: Otto, work in one project. Each says what it is on and which files it is about to change, and Otto, the later one, is told of Ines. Both change cart.js: LCW tells Otto that Ines has changed it too, nothing is stopped, and they settle it in two lines of talk. Ines lands first, Otto is told “Main has moved”, takes main in, and then lands too.')
 }
