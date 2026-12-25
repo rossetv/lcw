@@ -334,7 +334,7 @@ function finish(height, shows) {
 
 // Older pages call these two, which showed a part of the picture only for a time.
 for (const name of ['enter', 'during']) {
-  globalThis[name] = () => stop(`${name}() is gone: a reader had to wait for what it held back. Draw that without it, there the whole time, and let a story light its box or travel to it`)
+  globalThis[name] = () => stop(`${name}() is gone, because everything a reader reads is in the picture the whole time: nobody waits for a part to come in. Draw what it held as you draw the rest, outside ${name}(), and let a story light its box or travel its arrow. Where two states shared one place, give each its own, side by side or in a row`)
 }
 
 // A browser hides what went wrong inside a file it loaded, so each function tells it itself.

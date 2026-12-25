@@ -270,7 +270,7 @@ test('a page that brings a part in for a time is told what to do instead, and no
   for (const [name, call] of [['enter', 'enter(3, () => note(24, 120, "x"))'], ['during', 'during(2, 3, () => note(24, 120, "x"))']]) {
     const r = draw(`<!doctype html><body><script src="<this skill's folder>/kit.js"></script><script>title('A', 'b'); ${call}; finish(180, 'x')</script></body>`)
     assert.notEqual(r.status, 0)
-    assert.match(r.stdout + r.stderr, new RegExp(`${name}\\(\\) is gone.*let a story light its box or travel to it`))
+    assert.match(r.stdout + r.stderr, new RegExp(`${name}\\(\\) is gone, because everything a reader reads is in the picture the whole time.*let a story light its box.*give each its own`))
     assert.ok(!fs.existsSync(r.file))
   }
 })
