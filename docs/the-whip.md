@@ -1,20 +1,44 @@
 # The Whip
 
-<p align="center">
-  <img src="pictures/night.svg" width="830" alt="A night with the Whip. 23:10: LCW offers you a Whip; you start it and go to bed. 23:25: shared-lists has copied old lists with care for 5 hours, though you said nobody uses them. A fresh reader who knows only your words and the work asks why. The Whip passes it on, and the session drops the copying and builds the sharing. 02:40: checkout hears that the merge it waits on has landed, and is back at work. 08:05: bug-sweep says no twice. 08:15: the Whip calls you, and you settle it.">
-</p>
+The Whip is a Claude Code session you set to watch your other ones, with an LCW run or without.
 
-| To | Do this |
+<p align="center"><img src="pictures/whip.svg" width="830" alt="One night with the Whip, from 23:10 to 08:15, down one timeline. You start it and go to bed; it asks first whether each session’s work makes sense for you, so a session that had moved old orders for hours, though you wanted an empty list, drops that work. Later it tells a session that its merge has landed and follows a program’s memory to its cause, and in the morning, when a session says no twice, it calls you with both sides and you settle it."></p>
+
+## Start it
+
+Type this in a spare tab, and leave the tab open:
+
+```
+/whip
+```
+
+One Whip runs at a time, and a tab that is driving a run cannot be it. LCW may offer you one, and never starts it unasked.
+
+The tab renames itself "The Whip". When it is woken it can clear its conversation, keeping what you told it. Text you type there and do not send holds it back.
+
+## While you are away
+
+Sessions get its advice as messages. Each checks it, then acts or says why not. The Whip stops nobody, and never edits, merges or approves anything.
+
+Besides asking whether the work makes sense, the Whip looks for sessions going in circles, two on the same work, a strained computer, and private data on its way out ([what it guards, and how to add to it](your-computer.md#the-whip)).
+
+To be called on your phone, turn on Remote Control in its tab and allow push notifications in `/config`. At night the phone rings only for what cannot wait.
+
+Once a week the Whip removes, without asking, [memory notes](your-computer.md#the-whip) that are only rules on how sessions should work. It tells you which went. Ask, and it puts a note back for good.
+
+## Talk to it
+
+| You say | It does |
 |---|---|
-| Start it | Type `/whip` in a spare tab, and leave that tab open. LCW offers one when work runs long, and never starts it by itself |
-| Let it work all night | Tell it "run up to 100%", or it stops at 75% of your week |
-| Be called on your phone | Turn on Remote Control in its tab |
-| Tell every session something | Tell the Whip, and it passes your words on |
-| Catch up | Ask it "how are things?" |
-| Stop it | Say "stop whipping" |
+| "How are things?" | tells you whether each session's work makes sense |
+| "The laptop is busy tonight" | passes your words to the sessions they concern |
+| "Run up to 90%" | works on past its usual mark |
+| "Stop whipping" | stops, and tells you what happened |
 
-It watches every session on the computer, also one doing a small change. It notices when one has asked you something and got no answer for half an hour. It asks first whether the work makes sense for you. Waits and circles come second. When something looks odd, on the computer or in the work, it digs until it knows the cause, tells the sessions behind it, and keeps it open until then. A fresh reader costs about half a dollar a reading, at most 12 a day for each run, and none when nothing is new. It also warns when private data gets out, and tells two sessions on similar things about each other, so they can share the work.
+When you come back, it sums up what happened, what waits on you and what is filling your disk.
 
-Once a week it reads up to ten of the notes sessions keep in memory and removes those that are only rules on how sessions should work, since those belong in LCW or your own instructions. Facts stay, and so does any note it is unsure of. It tells you which went, and any wish in them that is written nowhere else. Each is copied first: ask, and it puts one back for good.
+## What it uses
 
-Otherwise it only advises: it stops nobody, and never edits, merges or approves anything.
+LCW looks every minute without calling a model. The fresh reader runs on Opus, at most 12 times a day for each session, and not when nothing is new.
+
+At its usage mark, 75% of your week unless you say otherwise ([dollars](billing.md) on an API key), it rests. LCW still calls you about what needs no judgment, such as a session that stopped on an error.

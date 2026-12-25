@@ -1,29 +1,31 @@
 # Inside LCW
 
-<p align="center">
-  <img src="pictures/around.svg" width="830" alt="What sits around your session. The mod draws the run's card and the pink box, the status line shows the model, context and usage, the hooks tell Claude the run at start and stop it at the mark, and the main session records everything in a run folder outside the repository. Your other sessions argue with it and agree who takes what, and the Whip, if you started one, asks if its work makes sense for you.">
-</p>
+<p align="center"><img src="pictures/agents.svg" width="830" alt="Who does what in LCW, from top to bottom. Your session, on the model you chose, knows what you asked for, sends fifteen agents and decides; an advisor on Fable gives it a second opinion at any time. Before your yes, probes and three design agents work; then a Build is written down, built and checked, each agent shown with its job and its usual model, and each group with the record it leaves, from brainstorm.md or charter.md to the ledger."></p>
 
-<p align="center">
-  <img src="pictures/stages.svg" width="830" alt="Who does what: each stage of a Build and a Sweep with its agents, their models and the records it keeps, ending at a draft pull request.">
-</p>
+The models in the picture are defaults: your session picks one at each launch. A task that fails twice goes to a fresh Opus agent. Fable only advises, and never writes code.
 
-**Your repository stays clean.** A run keeps its records in `~/.lcw`.
+## Why reviewers never see the reasons
 
-**Sessions see each other without reporting.** A session's line is read, when someone looks, from Claude Code's own session records and transcripts and from git. What a session writes on it, and the shared goals' chatter, stay in `~/.lcw` on this computer.
+Someone who knows why a thing was done stops asking whether it is right. So each of these starts fresh:
 
-**Nothing unreviewed reaches GitHub.** In a public repository whose checks run the tests, a Build opens its draft once its reviewers have nothing left to change, and GitHub runs them there. The final text and pictures follow. Outside a run too, a session has a reviewer read its diff before publishing it.
+| Agent | What it is kept from |
+|---|---|
+| `spec-writer`, `planner` | your conversation: they work from what was recorded, so a gap shows |
+| `spec-reviewer` | the record of your conversation, until it has explained the spec back |
+| `code-reviewer` | the spec and every decision |
+| `requirements-reviewer` | every decision made along the way: it holds the result against the spec, or a Sweep's charter |
+| `blind-designer` | the screen as it looks today, and your project's design rules |
 
-**A second pull request may follow a Build's first.** It fixes the rare cases the review found, so the first is ready sooner. You can merge the first without waiting.
+A reviewer therefore questions choices that were made on purpose. Your session weighs each point against what you asked: it changes the work, or keeps it and writes down why. Only a real problem fails a review, not wording or style, and it goes on for as many rounds as that takes.
 
-**The documents change with the work.** Every session, in a run or not, searches your pages and pictures for what its change made false, corrects them, and tells you which.
+## The fresh reader
 
-**You can call it good enough.** Once the main things work, a Build asks whether to ship now or keep going, and carries on until you answer. Ask "are we done yet?" to get the same choice.
+It checks whether your session has drifted from what you said.
 
-## Fresh eyes
+<p align="center"><img src="pictures/fresh-eyes.svg" width="830" alt="You said the test orders are made up and to delete them, but the run made up a rule: keep a copy of each. About every two hours of work a script puts everything you said and the list of the run’s work in one file, and a fresh reader who sees nothing else says that this makes no sense. The run then drops the rule, or shows why not with your own words or a fact it checked, or disagrees: a second fresh reader hears both sides, and if the point comes up again you settle it."></p>
 
-<p align="center">
-  <img src="pictures/fresh-eyes.svg" width="830" alt="A run works by a rule it made up: back up the test lists. After every 2 hours of work a script puts all you said and the list of open work in one file. A fresh reader, who sees only that file, finds that you said to delete those lists. The run drops the rule, or shows why not with your words or a checked fact. If it disagrees, a second fresh reader hears both sides, and when a later check says it again, you settle it.">
-</p>
+One starts sooner if you complain about the time or the sense of the work. There are at most twelve a day in a run, and none when nothing is new. The work carries on meanwhile.
 
-The work carries on meanwhile, and no reader runs when nothing is new. On a long run, the card also shows the reader's verdict, such as "Day 3: good work, two pieces left."
+The reader is a separate Claude (Opus) on your account, with no tools. It gets your own messages in this repository, including those to your other sessions, a list of the work, and what earlier readers said and were answered. Secrets LCW recognises are taken out first. What LCW keeps of this is in [LCW on your computer](your-computer.md#what-it-keeps).
+
+A point made twice that you have not settled appears in a box above your prompt. With [a Whip](the-whip.md) watching, the Whip calls you instead.

@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="904" viewBox="0 0 830 904" role="img" aria-label="Three agents draw screens, and your words decide which. Ask for something new and the designer adds it in the style you have; ask for something better and the design polisher improves what is there, both after looking at today’s page; ask for a complete redesign and the blind designer starts over without being shown it. You then see pictures and say yes, and the ui-worker builds exactly what was drawn; in a Sweep, your yes to the charter covers a fix that keeps the design."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:7.8s linear infinite}
+@keyframes k0{0%,16.65%{opacity:0}19.21%,21%{opacity:1}23.56%,100%{opacity:0}}@keyframes k1{0%,19.72%{opacity:0;stroke-dashoffset:28}19.97%{opacity:1;stroke-dashoffset:28}21%,24.84%{opacity:1;stroke-dashoffset:0}28.68%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,19.72%{transform:translate(147px,158px);opacity:0}20.1%{transform:translate(147px,158px);opacity:1}21%{transform:translate(147px,186px);opacity:1}23.56%,100%{transform:translate(147px,186px);opacity:0}}@keyframes k3{0%,21%{opacity:0}23.56%,25.35%{opacity:1}27.91%,100%{opacity:0}}@keyframes k4{0%,24.07%{opacity:0;stroke-dashoffset:28}24.33%{opacity:1;stroke-dashoffset:28}25.35%,29.19%{opacity:1;stroke-dashoffset:0}33.03%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,24.07%{transform:translate(147px,348px);opacity:0}24.46%{transform:translate(147px,348px);opacity:1}25.35%{transform:translate(147px,376px);opacity:1}27.91%,100%{transform:translate(147px,376px);opacity:0}}@keyframes k6{0%,25.35%{opacity:0}27.91%,29.71%{opacity:1}32.27%,100%{opacity:0}}@keyframes k7{0%,28.43%{opacity:0;stroke-dashoffset:28}28.68%{opacity:1;stroke-dashoffset:28}29.71%,33.55%{opacity:1;stroke-dashoffset:0}37.39%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,28.43%{transform:translate(147px,448px);opacity:0}28.81%{transform:translate(147px,448px);opacity:1}29.71%{transform:translate(147px,476px);opacity:1}32.27%,100%{transform:translate(147px,476px);opacity:0}}@keyframes k9{0%,29.71%{opacity:0}32.27%,34.83%{opacity:1}37.39%,100%{opacity:0}}@keyframes k10{0%,38.67%{opacity:0}41.23%,43.02%{opacity:1}45.58%,100%{opacity:0}}@keyframes k11{0%,41.74%{opacity:0;stroke-dashoffset:28}42%{opacity:1;stroke-dashoffset:28}43.02%,46.86%{opacity:1;stroke-dashoffset:0}50.7%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k12{0%,41.74%{transform:translate(415px,158px);opacity:0}42.13%{transform:translate(415px,158px);opacity:1}43.02%{transform:translate(415px,186px);opacity:1}45.58%,100%{transform:translate(415px,186px);opacity:0}}@keyframes k13{0%,43.02%{opacity:0}45.58%,47.38%{opacity:1}49.94%,100%{opacity:0}}@keyframes k14{0%,46.09%{opacity:0;stroke-dashoffset:28}46.35%{opacity:1;stroke-dashoffset:28}47.38%,51.22%{opacity:1;stroke-dashoffset:0}55.06%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k15{0%,46.09%{transform:translate(415px,348px);opacity:0}46.48%{transform:translate(415px,348px);opacity:1}47.38%{transform:translate(415px,376px);opacity:1}49.94%,100%{transform:translate(415px,376px);opacity:0}}@keyframes k16{0%,47.38%{opacity:0}49.94%,51.73%{opacity:1}54.29%,100%{opacity:0}}@keyframes k17{0%,50.45%{opacity:0;stroke-dashoffset:28}50.7%{opacity:1;stroke-dashoffset:28}51.73%,55.57%{opacity:1;stroke-dashoffset:0}59.41%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k18{0%,50.45%{transform:translate(415px,448px);opacity:0}50.83%{transform:translate(415px,448px);opacity:1}51.73%{transform:translate(415px,476px);opacity:1}54.29%,100%{transform:translate(415px,476px);opacity:0}}@keyframes k19{0%,51.73%{opacity:0}54.29%,56.85%{opacity:1}59.41%,100%{opacity:0}}@keyframes k20{0%,60.69%{opacity:0}63.25%,65.04%{opacity:1}67.61%,100%{opacity:0}}@keyframes k21{0%,63.76%{opacity:0;stroke-dashoffset:28}64.02%{opacity:1;stroke-dashoffset:28}65.04%,68.89%{opacity:1;stroke-dashoffset:0}72.73%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k22{0%,63.76%{transform:translate(683px,158px);opacity:0}64.15%{transform:translate(683px,158px);opacity:1}65.04%{transform:translate(683px,186px);opacity:1}67.61%,100%{transform:translate(683px,186px);opacity:0}}@keyframes k23{0%,65.04%{opacity:0}67.61%,69.4%{opacity:1}71.96%,100%{opacity:0}}@keyframes k24{0%,68.12%{opacity:0;stroke-dashoffset:28}68.37%{opacity:1;stroke-dashoffset:28}69.4%,73.24%{opacity:1;stroke-dashoffset:0}77.08%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k25{0%,68.12%{transform:translate(683px,348px);opacity:0}68.5%{transform:translate(683px,348px);opacity:1}69.4%{transform:translate(683px,376px);opacity:1}71.96%,100%{transform:translate(683px,376px);opacity:0}}@keyframes k26{0%,69.4%{opacity:0}71.96%,73.75%{opacity:1}76.31%,100%{opacity:0}}@keyframes k27{0%,72.47%{opacity:0;stroke-dashoffset:28}72.73%{opacity:1;stroke-dashoffset:28}73.75%,77.59%{opacity:1;stroke-dashoffset:0}81.43%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k28{0%,72.47%{transform:translate(683px,448px);opacity:0}72.86%{transform:translate(683px,448px);opacity:1}73.75%{transform:translate(683px,476px);opacity:1}76.31%,100%{transform:translate(683px,476px);opacity:0}}@keyframes k29{0%,73.75%{opacity:0}76.31%,78.87%{opacity:1}81.43%,100%{opacity:0}}@keyframes k30{0%,77.59%{opacity:0;stroke-dashoffset:40}77.85%{opacity:1;stroke-dashoffset:40}78.87%,82.71%{opacity:1;stroke-dashoffset:0}86.56%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k31{0%,77.59%{transform:translate(683px,700px);opacity:0}77.98%{transform:translate(683px,700px);opacity:1}78.87%{transform:translate(683px,740px);opacity:1}81.43%,100%{transform:translate(683px,740px);opacity:0}}@keyframes k32{0%,78.87%{opacity:0}81.43%,82.71%{opacity:1}85.28%,100%{opacity:0}}@keyframes k33{0%,81.43%{opacity:0}83.99%,85.28%{opacity:1}87.84%,100%{opacity:0}}@keyframes k34{0%,83.99%{opacity:0}86.56%,87.84%{opacity:1}90.4%,100%{opacity:0}}@keyframes k35{0%,13.44%{opacity:1}16.01%,90.4%{opacity:0}93.6%,100%{opacity:1}}@keyframes k36{0%,16.65%{opacity:0}19.21%,34.83%{opacity:1}37.39%,100%{opacity:0}}@keyframes k37{0%,38.67%{opacity:0}41.23%,56.85%{opacity:1}59.41%,100%{opacity:0}}@keyframes k38{0%,60.69%{opacity:0}63.25%,87.84%{opacity:1}90.4%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}
+:root{--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
+.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
+.line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
+<rect x=".5" y=".5" width="829" height="903" rx="14" class="page"/>
+<path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
+<path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
+<path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
+<path d="M794 31.3C794.94 31.3 795.7 32.06 795.7 33C795.7 33.94 794.94 34.7 794 34.7C793.06 34.7 792.3 33.94 792.3 33C792.3 32.06 793.06 31.3 794 31.3Z" class="t-spot"/>
+<path d="M778 49.3C778.94 49.3 779.7 50.06 779.7 51C779.7 51.94 778.94 52.7 778 52.7C777.06 52.7 776.3 51.94 776.3 51C776.3 50.06 777.06 49.3 778 49.3Z" class="t-ink"/>
+<path d="M794 49.3C794.94 49.3 795.7 50.06 795.7 51C795.7 51.94 794.94 52.7 794 52.7C793.06 52.7 792.3 51.94 792.3 51C792.3 50.06 793.06 49.3 794 49.3Z" class="t-ink"/>
+<path d="M783 50Q783 52.8 784.5 52.8Q786 52.8 786 50.8Q786 52.8 787.5 52.8Q789 52.8 789 50" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="93.5" width="246" height="66" rx="10" class="shade"/>
+<rect x="24" y="92" width="246" height="66" rx="10" class="tint-blue"/>
+<rect x="36" y="110" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 115.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="76" y="113" textLength="48.6" class="f-bold c-ink">You say</text>
+<text x="76" y="129.5" textLength="149.1" class="f-small c-quiet">“Add a delivery time to the</text>
+<text x="76" y="146" textLength="67.3" class="f-small c-quiet">order page”</text>
+<rect x="292" y="93.5" width="246" height="66" rx="10" class="shade"/>
+<rect x="292" y="92" width="246" height="66" rx="10" class="tint-blue"/>
+<rect x="304" y="110" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(309.4 115.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="344" y="113" textLength="48.6" class="f-bold c-ink">You say</text>
+<text x="344" y="129.5" textLength="125.3" class="f-small c-quiet">“The order page looks</text>
+<text x="344" y="146" textLength="124.2" class="f-small c-quiet">dated. Make it better”</text>
+<rect x="560" y="93.5" width="246" height="66" rx="10" class="shade"/>
+<rect x="560" y="92" width="246" height="66" rx="10" class="tint-blue"/>
+<rect x="572" y="110" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(577.4 115.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="612" y="113" textLength="48.6" class="f-bold c-ink">You say</text>
+<text x="612" y="129.5" textLength="113.1" class="f-small c-quiet">“Redesign the order</text>
+<text x="612" y="146" textLength="99.1" class="f-small c-quiet">page completely”</text>
+<path d="M147 158L147 186" class="line"/>
+<path d="M143.4 181.2L147 186L150.6 181.2" class="line"/>
+<path d="M415 158L415 186" class="line"/>
+<path d="M411.4 181.2L415 186L418.6 181.2" class="line"/>
+<path d="M683 158L683 186" class="line"/>
+<path d="M679.4 181.2L683 186L686.6 181.2" class="line"/>
+<rect x="24" y="186" width="514" height="162" rx="14" class="tint-grey"/>
+<rect x="560" y="186" width="246" height="162" rx="14" class="tint-grey"/>
+<rect x="36" y="199.5" width="222" height="138" rx="10" class="shade"/>
+<rect x="36" y="198" width="222" height="138" rx="10" class="card"/>
+<rect x="48" y="208" width="10" height="10" rx="3" class="solid-teal"/>
+<text x="64" y="217.5" textLength="40.9" class="f-label c-ink">Bakery</text>
+<path d="M36 227H258" class="line hair"/>
+<text x="48" y="249" textLength="45.4" class="f-small c-ink">Rye loaf</text>
+<text x="148" y="249" textLength="33" class="f-small c-quiet">€4.50</text>
+<rect x="212" y="236" width="34" height="18" rx="3" class="tint-grey"/>
+<text x="229" y="249.2" text-anchor="middle" textLength="5.6" class="f-small c-ink">1</text>
+<text x="48" y="272" textLength="21.9" class="f-small c-ink">Bun</text>
+<text x="148" y="272" textLength="31" class="f-small c-quiet">€1.00</text>
+<rect x="212" y="259" width="34" height="18" rx="3" class="tint-grey"/>
+<text x="229" y="272.2" text-anchor="middle" textLength="7.6" class="f-small c-ink">0</text>
+<text x="48" y="295" textLength="31.7" class="f-small c-ink">Bagel</text>
+<text x="148" y="295" textLength="31" class="f-small c-quiet">€1.50</text>
+<rect x="212" y="282" width="34" height="18" rx="3" class="tint-grey"/>
+<text x="229" y="295.2" text-anchor="middle" textLength="7.5" class="f-small c-ink">3</text>
+<text x="48" y="321" textLength="63.9" class="f-small c-ink">Total €9.00</text>
+<rect x="200" y="307" width="46" height="20" rx="3" class="solid-grey"/>
+<text x="223" y="321.2" text-anchor="middle" textLength="32.4" class="f-small c-white">Order</text>
+<text x="308" y="222" textLength="83.3" class="f-bold c-ink">Today’s page</text>
+<text x="308" y="240" textLength="156.1" class="f-small c-quiet">Both look before they draw:</text>
+<g transform="translate(308 257) scale(0.667)" class="icon s-purple"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="333" y="269.5" textLength="152.6" class="f-small c-ink">at your screens as they are</text>
+<g transform="translate(308 283) scale(0.667)" class="icon s-purple"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="333" y="295.5" textLength="132.6" class="f-small c-ink">at their code and styles</text>
+<g transform="translate(308 309) scale(0.667)" class="icon s-purple"><path d="M9.6 6.2H20M9.6 12H20M9.6 17.8H20M4 6.2l1.2 1.2L7.4 5M4 12l1.2 1.2 2.2-2.4M4 17.8L5.2 19l2.2-2.4"/></g>
+<text x="333" y="321.5" textLength="172.6" class="f-small c-ink">at DESIGN.md, if you have one</text>
+<text x="576" y="222" textLength="151.7" class="f-bold c-ink">Not shown today’s page</text>
+<text x="576" y="240" textLength="162.5" class="f-small c-quiet">Only what the page must do:</text>
+<g transform="translate(576 257) scale(0.667)" class="icon s-purple"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="601" y="269.5" textLength="169.1" class="f-small c-ink">show each bread and its price</text>
+<g transform="translate(576 283) scale(0.667)" class="icon s-purple"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="601" y="295.5" textLength="138.6" class="f-small c-ink">take how many you want</text>
+<g transform="translate(576 309) scale(0.667)" class="icon s-purple"><path d="M5.2 12.6l4.4 4.4 9.2-9.8"/></g>
+<text x="601" y="321.5" textLength="111.2" class="f-small c-ink">add it up, and order</text>
+<rect x="24" y="377.5" width="246" height="72" rx="10" class="shade"/>
+<rect x="24" y="376" width="246" height="72" rx="10" class="card"/>
+<rect x="36" y="397" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(41.4 402.4) scale(0.8)" class="icon s-white"><path d="M4 20l1-4.2L16.2 4.6l3.2 3.2L8.2 19zM14 6.8l3.2 3.2"/></g>
+<text x="76" y="400" textLength="82.7" class="f-bold c-ink">The designer</text>
+<text x="76" y="416.5" textLength="153.9" class="f-small c-quiet">something new, in the style</text>
+<text x="76" y="433" textLength="50.3" class="f-small c-quiet">you have</text>
+<rect x="292" y="377.5" width="246" height="72" rx="10" class="shade"/>
+<rect x="292" y="376" width="246" height="72" rx="10" class="card"/>
+<rect x="304" y="397" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(309.4 402.4) scale(0.8)" class="icon s-white"><path d="M3.6 8h16.8M3.6 16h16.8M7 5.4v5.2M15.4 13.4v5.2"/></g>
+<text x="344" y="400" textLength="124.3" class="f-bold c-ink">The design polisher</text>
+<text x="344" y="416.5" textLength="156.9" class="f-small c-quiet">what you have, made better</text>
+<text x="344" y="433" textLength="82.6" class="f-small c-quiet">to see and use</text>
+<rect x="560" y="377.5" width="246" height="72" rx="10" class="shade"/>
+<rect x="560" y="376" width="246" height="72" rx="10" class="card"/>
+<rect x="572" y="397" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(577.4 402.4) scale(0.8)" class="icon s-white"><rect x="3.6" y="3.6" width="7" height="7" rx="1.6"/><rect x="13.4" y="3.6" width="7" height="7" rx="1.6"/><rect x="3.6" y="13.4" width="7" height="7" rx="1.6"/><rect x="13.4" y="13.4" width="7" height="7" rx="1.6"/></g>
+<text x="612" y="400" textLength="117.5" class="f-bold c-ink">The blind designer</text>
+<text x="612" y="416.5" textLength="119.4" class="f-small c-quiet">starts over, bound by</text>
+<text x="612" y="433" textLength="128.8" class="f-small c-quiet">nothing of today’s look</text>
+<path d="M147 348L147 376" class="line"/>
+<path d="M143.4 371.2L147 376L150.6 371.2" class="line"/>
+<path d="M415 348L415 376" class="line"/>
+<path d="M411.4 371.2L415 376L418.6 371.2" class="line"/>
+<path d="M683 348L683 376" class="line"/>
+<path d="M679.4 371.2L683 376L686.6 371.2" class="line"/>
+<path d="M147 448L147 476" class="line"/>
+<path d="M143.4 471.2L147 476L150.6 471.2" class="line"/>
+<path d="M415 448L415 476" class="line"/>
+<path d="M411.4 471.2L415 476L418.6 471.2" class="line"/>
+<path d="M683 448L683 476" class="line"/>
+<path d="M679.4 471.2L683 476L686.6 471.2" class="line"/>
+<rect x="24" y="476" width="246" height="224" rx="14" class="tint-grey"/>
+<rect x="36" y="489.5" width="222" height="174" rx="10" class="shade"/>
+<rect x="36" y="488" width="222" height="174" rx="10" class="card"/>
+<rect x="48" y="498" width="10" height="10" rx="3" class="solid-teal"/>
+<text x="64" y="507.5" textLength="40.9" class="f-label c-ink">Bakery</text>
+<path d="M36 517H258" class="line hair"/>
+<text x="48" y="539" textLength="45.4" class="f-small c-ink">Rye loaf</text>
+<text x="148" y="539" textLength="33" class="f-small c-quiet">€4.50</text>
+<rect x="212" y="526" width="34" height="18" rx="3" class="tint-grey"/>
+<text x="229" y="539.2" text-anchor="middle" textLength="5.6" class="f-small c-ink">1</text>
+<text x="48" y="562" textLength="21.9" class="f-small c-ink">Bun</text>
+<text x="148" y="562" textLength="31" class="f-small c-quiet">€1.00</text>
+<rect x="212" y="549" width="34" height="18" rx="3" class="tint-grey"/>
+<text x="229" y="562.2" text-anchor="middle" textLength="7.6" class="f-small c-ink">0</text>
+<text x="48" y="585" textLength="31.7" class="f-small c-ink">Bagel</text>
+<text x="148" y="585" textLength="31" class="f-small c-quiet">€1.50</text>
+<rect x="212" y="572" width="34" height="18" rx="3" class="tint-grey"/>
+<text x="229" y="585.2" text-anchor="middle" textLength="7.5" class="f-small c-ink">3</text>
+<rect x="42" y="595" width="210" height="30" rx="6" class="tint-purple"/>
+<text x="48" y="614" textLength="53.6" class="f-small c-ink">Deliver at</text>
+<rect x="162" y="601" width="40" height="18" rx="3" class="card"/>
+<text x="182" y="614.2" text-anchor="middle" textLength="26.3" class="f-small c-ink">8:00</text>
+<rect x="206" y="601" width="40" height="18" rx="3" class="solid-teal"/>
+<text x="226" y="614.2" text-anchor="middle" textLength="26.3" class="f-small c-white">9:00</text>
+<text x="48" y="647" textLength="63.9" class="f-small c-ink">Total €9.00</text>
+<rect x="200" y="633" width="46" height="20" rx="3" class="solid-grey"/>
+<text x="223" y="647.2" text-anchor="middle" textLength="32.4" class="f-small c-white">Order</text>
+<text x="147" y="685" text-anchor="middle" textLength="191.2" class="f-small c-quiet">One part added, the rest as it was</text>
+<rect x="292" y="476" width="246" height="224" rx="14" class="tint-grey"/>
+<rect x="304" y="489.5" width="222" height="174" rx="10" class="shade"/>
+<rect x="304" y="488" width="222" height="174" rx="10" class="card"/>
+<rect x="316" y="498" width="10" height="10" rx="3" class="solid-teal"/>
+<text x="332" y="507.5" textLength="40.9" class="f-label c-ink">Bakery</text>
+<path d="M304 517H526" class="line hair"/>
+<g transform="translate(331 539) scale(0.9)"><path d="M-13 8V-1Q-13 -8 -6 -8H6Q13 -8 13 -1V8Z" class="solid-yellow"/><path d="M-6 -4L-3 2M0 -4L3 2M6 -4L9 2" class="icon s-white"/></g>
+<text x="352" y="536" textLength="47.5" class="f-label c-ink">Rye loaf</text>
+<text x="352" y="550" textLength="33" class="f-small c-quiet">€4.50</text>
+<rect x="448" y="530" width="18" height="18" rx="6" class="tint-teal"/>
+<path transform="translate(457 539)" d="M-3 0H3" class="icon s-teal"/>
+<rect x="496" y="530" width="18" height="18" rx="6" class="tint-teal"/>
+<path transform="translate(505 539)" d="M-3 0H3M0 -3V3" class="icon s-teal"/>
+<text x="481" y="543.2" text-anchor="middle" textLength="5.9" class="f-label c-ink">1</text>
+<g transform="translate(331 572) scale(0.9)"><path d="M-11 6Q-12 -8 0 -8Q12 -8 11 6Q0 9 -11 6Z" class="solid-yellow"/><path d="M-4 -3Q0 -5 4 -3" class="icon s-white"/></g>
+<text x="352" y="569" textLength="22.9" class="f-label c-ink">Bun</text>
+<text x="352" y="583" textLength="31" class="f-small c-quiet">€1.00</text>
+<rect x="448" y="563" width="18" height="18" rx="6" class="tint-teal"/>
+<path transform="translate(457 572)" d="M-3 0H3" class="icon s-teal"/>
+<rect x="496" y="563" width="18" height="18" rx="6" class="tint-teal"/>
+<path transform="translate(505 572)" d="M-3 0H3M0 -3V3" class="icon s-teal"/>
+<text x="481" y="576.2" text-anchor="middle" textLength="8" class="f-label c-ink">0</text>
+<g transform="translate(331 605) scale(0.9)"><path d="M-10 0A10 10 0 1 1 10 0A10 10 0 1 1 -10 0ZM-3.5 0A3.5 3.5 0 1 0 3.5 0A3.5 3.5 0 1 0 -3.5 0Z" class="solid-yellow"/><path d="M-5 -5L-4.5 -4.5M1 -7L1.5 -6.5M6 -3L6.5 -2.5" class="icon s-white"/></g>
+<text x="352" y="602" textLength="33.2" class="f-label c-ink">Bagel</text>
+<text x="352" y="616" textLength="31" class="f-small c-quiet">€1.50</text>
+<rect x="448" y="596" width="18" height="18" rx="6" class="tint-teal"/>
+<path transform="translate(457 605)" d="M-3 0H3" class="icon s-teal"/>
+<rect x="496" y="596" width="18" height="18" rx="6" class="tint-teal"/>
+<path transform="translate(505 605)" d="M-3 0H3M0 -3V3" class="icon s-teal"/>
+<text x="481" y="609.2" text-anchor="middle" textLength="7.9" class="f-label c-ink">3</text>
+<rect x="316" y="626" width="198" height="26" rx="6" class="solid-teal"/>
+<text x="328" y="643.2" textLength="34" class="f-label c-white">Order</text>
+<text x="502" y="643.2" text-anchor="end" textLength="35" class="f-label c-white">€9.00</text>
+<text x="415" y="685" text-anchor="middle" textLength="174.5" class="f-small c-quiet">Better, and it still does all it did</text>
+<rect x="560" y="476" width="246" height="224" rx="14" class="tint-grey"/>
+<rect x="572" y="489.5" width="222" height="174" rx="10" class="shade"/>
+<rect x="572" y="488" width="222" height="174" rx="10" class="tint-pink"/>
+<text x="683" y="513" text-anchor="middle" textLength="89.4" class="f-head c-pink">Fill your tray</text>
+<rect x="582" y="530" width="64" height="82" rx="10" class="card"/>
+<g transform="translate(614 556) scale(1.25)"><path d="M-13 8V-1Q-13 -8 -6 -8H6Q13 -8 13 -1V8Z" class="solid-yellow"/><path d="M-6 -4L-3 2M0 -4L3 2M6 -4L9 2" class="icon s-white"/></g>
+<text x="614" y="586" text-anchor="middle" textLength="45.4" class="f-small c-ink">Rye loaf</text>
+<text x="614" y="602" text-anchor="middle" textLength="33" class="f-small c-quiet">€4.50</text>
+<rect x="621" y="522" width="26" height="20" rx="10" class="solid-pink"/>
+<text x="634" y="536.2" text-anchor="middle" textLength="5.9" class="f-label c-white">1</text>
+<rect x="651" y="530" width="64" height="82" rx="10" class="card"/>
+<g transform="translate(683 556) scale(1.25)"><path d="M-11 6Q-12 -8 0 -8Q12 -8 11 6Q0 9 -11 6Z" class="solid-yellow"/><path d="M-4 -3Q0 -5 4 -3" class="icon s-white"/></g>
+<text x="683" y="586" text-anchor="middle" textLength="21.9" class="f-small c-ink">Bun</text>
+<text x="683" y="602" text-anchor="middle" textLength="31" class="f-small c-quiet">€1.00</text>
+<rect x="720" y="530" width="64" height="82" rx="10" class="card"/>
+<g transform="translate(752 556) scale(1.25)"><path d="M-10 0A10 10 0 1 1 10 0A10 10 0 1 1 -10 0ZM-3.5 0A3.5 3.5 0 1 0 3.5 0A3.5 3.5 0 1 0 -3.5 0Z" class="solid-yellow"/><path d="M-5 -5L-4.5 -4.5M1 -7L1.5 -6.5M6 -3L6.5 -2.5" class="icon s-white"/></g>
+<text x="752" y="586" text-anchor="middle" textLength="31.7" class="f-small c-ink">Bagel</text>
+<text x="752" y="602" text-anchor="middle" textLength="31" class="f-small c-quiet">€1.50</text>
+<rect x="759" y="522" width="26" height="20" rx="10" class="solid-pink"/>
+<text x="772" y="536.2" text-anchor="middle" textLength="7.9" class="f-label c-white">3</text>
+<rect x="608" y="624" width="150" height="28" rx="14" class="solid-pink"/>
+<text x="683" y="642.4" text-anchor="middle" textLength="92.2" class="f-label c-white">Order for €9.00</text>
+<text x="683" y="685" text-anchor="middle" textLength="150.6" class="f-small c-quiet">A completely different way</text>
+<path d="M147 700L147 740" class="line"/>
+<path d="M143.4 735.2L147 740L150.6 735.2" class="line"/>
+<path d="M415 700L415 740" class="line"/>
+<path d="M411.4 735.2L415 740L418.6 735.2" class="line"/>
+<path d="M683 700L683 740" class="line"/>
+<path d="M679.4 735.2L683 740L686.6 735.2" class="line"/>
+<rect x="24" y="740" width="782" height="140" rx="14" class="tint-grey"/>
+<rect x="36" y="767.5" width="222" height="72" rx="10" class="shade"/>
+<rect x="36" y="766" width="222" height="72" rx="10" class="tint-blue"/>
+<rect x="48" y="787" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(53.4 792.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="88" y="798.3" textLength="104.6" class="f-bold c-ink">You see pictures</text>
+<text x="88" y="814.8" textLength="129.4" class="f-small c-quiet">before anything is built</text>
+<rect x="304" y="767.5" width="222" height="72" rx="10" class="shade"/>
+<rect x="304" y="766" width="222" height="72" rx="10" class="tint-blue"/>
+<rect x="316" y="787" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(321.4 792.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="356" y="790" textLength="73.9" class="f-bold c-ink">You say yes</text>
+<text x="356" y="806.5" textLength="140.7" class="f-small c-quiet">or what to change, and it</text>
+<text x="356" y="823" textLength="81.1" class="f-small c-quiet">is drawn again</text>
+<rect x="572" y="767.5" width="222" height="72" rx="10" class="shade"/>
+<rect x="572" y="766" width="222" height="72" rx="10" class="card"/>
+<rect x="584" y="787" width="30" height="30" rx="8.4" class="solid-purple"/>
+<g transform="translate(589.4 792.4) scale(0.8)" class="icon s-white"><rect x="6.8" y="2.8" width="10.4" height="18.4" rx="2.4"/><path d="M10.8 18h2.4"/></g>
+<text x="624" y="798.3" textLength="130.2" class="f-bold c-ink">The ui-worker builds</text>
+<text x="624" y="814.8" textLength="134.3" class="f-small c-quiet">exactly what was drawn</text>
+<path d="M258 802L304 802" class="line"/>
+<path d="M299.2 798.4L304 802L299.2 805.6" class="line"/>
+<path d="M526 802L572 802" class="line"/>
+<path d="M567.2 798.4L572 802L567.2 805.6" class="line"/>
+<g transform="translate(38 851) scale(0.667)" class="icon s-purple"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4l5 5"/></g>
+<text x="62" y="863.5" textLength="438.1" class="f-small c-quiet">In a Sweep, your yes to the charter already covers a fix that keeps the design.</text>
+<text x="24" y="40" textLength="251.7" class="f-title c-ink">Who draws your screens</text>
+<g class="play" style="animation-name:k35">
+<text x="24" y="63" textLength="527.1" class="f-sub c-quiet">Your words decide which of three agents it is. You see pictures before any code.</text>
+</g>
+<g class="play off" style="animation-name:k0">
+<rect x="23" y="91" width="248" height="68" rx="11" class="ring l-blue"/>
+</g>
+<path d="M147 158L147 186" stroke-dasharray="28" class="play off hot l-blue" style="animation-name:k1"/>
+<g class="play off" style="animation-name:k2"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k3">
+<rect x="23" y="185" width="516" height="164" rx="15" class="ring l-purple"/>
+</g>
+<path d="M147 348L147 376" stroke-dasharray="28" class="play off hot l-purple" style="animation-name:k4"/>
+<g class="play off" style="animation-name:k5"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k6">
+<rect x="23" y="375" width="248" height="74" rx="11" class="ring l-purple"/>
+</g>
+<path d="M147 448L147 476" stroke-dasharray="28" class="play off hot l-purple" style="animation-name:k7"/>
+<g class="play off" style="animation-name:k8"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k9">
+<rect x="23" y="475" width="248" height="226" rx="15" class="ring l-purple"/>
+</g>
+<g class="play off" style="animation-name:k10">
+<rect x="291" y="91" width="248" height="68" rx="11" class="ring l-blue"/>
+</g>
+<path d="M415 158L415 186" stroke-dasharray="28" class="play off hot l-blue" style="animation-name:k11"/>
+<g class="play off" style="animation-name:k12"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k13">
+<rect x="23" y="185" width="516" height="164" rx="15" class="ring l-purple"/>
+</g>
+<path d="M415 348L415 376" stroke-dasharray="28" class="play off hot l-purple" style="animation-name:k14"/>
+<g class="play off" style="animation-name:k15"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k16">
+<rect x="291" y="375" width="248" height="74" rx="11" class="ring l-purple"/>
+</g>
+<path d="M415 448L415 476" stroke-dasharray="28" class="play off hot l-purple" style="animation-name:k17"/>
+<g class="play off" style="animation-name:k18"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k19">
+<rect x="291" y="475" width="248" height="226" rx="15" class="ring l-purple"/>
+</g>
+<g class="play off" style="animation-name:k20">
+<rect x="559" y="91" width="248" height="68" rx="11" class="ring l-blue"/>
+</g>
+<path d="M683 158L683 186" stroke-dasharray="28" class="play off hot l-blue" style="animation-name:k21"/>
+<g class="play off" style="animation-name:k22"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k23">
+<rect x="559" y="185" width="248" height="164" rx="15" class="ring l-purple"/>
+</g>
+<path d="M683 348L683 376" stroke-dasharray="28" class="play off hot l-purple" style="animation-name:k24"/>
+<g class="play off" style="animation-name:k25"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k26">
+<rect x="559" y="375" width="248" height="74" rx="11" class="ring l-purple"/>
+</g>
+<path d="M683 448L683 476" stroke-dasharray="28" class="play off hot l-purple" style="animation-name:k27"/>
+<g class="play off" style="animation-name:k28"><circle r="9" class="solid-purple halo"/><circle r="4.5" class="solid-purple"/></g>
+<g class="play off" style="animation-name:k29">
+<rect x="559" y="475" width="248" height="226" rx="15" class="ring l-purple"/>
+</g>
+<path d="M683 700L683 740" stroke-dasharray="40" class="play off hot l-blue" style="animation-name:k30"/>
+<g class="play off" style="animation-name:k31"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play off" style="animation-name:k32">
+<rect x="35" y="765" width="224" height="74" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k33">
+<rect x="303" y="765" width="224" height="74" rx="11" class="ring l-blue"/>
+</g>
+<g class="play off" style="animation-name:k34">
+<rect x="571" y="765" width="224" height="74" rx="11" class="ring l-purple"/>
+</g>
+<g class="play off" style="animation-name:k36">
+<text x="24" y="63" textLength="196.1" class="f-sub c-blue">Something new: the designer.</text>
+</g>
+<g class="play off" style="animation-name:k37">
+<text x="24" y="63" textLength="217.8" class="f-sub c-blue">Made better: the design polisher.</text>
+</g>
+<g class="play off" style="animation-name:k38">
+<text x="24" y="63" textLength="266.2" class="f-sub c-blue">A complete redesign: the blind designer.</text>
+</g>
+<rect x="40" y="729" width="53.2" height="22" rx="11" class="on-page"/>
+<text x="50" y="744.2" textLength="29.7" class="f-label c-grey">Then</text>
+</svg>

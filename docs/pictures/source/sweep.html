@@ -1,0 +1,174 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('A Sweep, up close', '“Find and fix the bugs in the checkout.” It hunts until none are left.')
+  cornerMascot()
+
+  // The way out has three columns, and the charter's three choices stand over them in the same order.
+  const LEFT = 24, WIDE = 756, RIGHT = LEFT + WIDE, LANE = 802
+  const W = 240, X = [24, 282, 540], MID = X[1] + W / 2
+  const IN = 230, C = [39, 287, 535], REST_OF = C[2] + IN - C[1]
+  const down = (x, from, to, more) => { const path = [[x, from], [x, to]]; arrow(path, more); return path }
+  const middle = ([x, , w]) => x + w / 2
+  const under = ([, y, , h]) => y + h
+
+  // ---- the charter
+  const charter = [LEFT, 98, WIDE, 180]
+  panel(charter, 'Charter, agreed with you', { color: 'orange', tint: 'orange' })
+  ;[
+    { icon: 'list', title: 'Goals', text: 'what to look for, and what “done” means' },
+    { icon: 'lock', title: 'Must not touch', text: 'for example, how payments are taken' },
+    { icon: 'clock', title: 'When it stops', text: 'usually, when a hunt finds nothing to fix' },
+  ].forEach((line, i) => node([C[i], 120, IN, 74], { color: 'orange', ...line }))
+  note(C[0], 217, 'How its pull requests arrive', { font: 'bold', color: 'ink' })
+  note(C[0] + 190, 217, 'you choose one')
+  const choices = ['A draft for each wave', 'LCW merges as it goes', 'One draft at the end'].map((words, i) => {
+    const at = [C[i], 228, IN, 36]
+    box(at, 'card')
+    put(`<circle cx="${at[0] + 20}" cy="${at[1] + 18}" r="6" class="line"/>`)
+    note(at[0] + 36, at[1] + 22.5, words, { font: 'bold', color: 'ink' })
+    return at
+  })
+
+  // ---- your yes, and what one choice adds
+  const yes = [X[0], 306, W, 66], baseline = [X[1], 306, RIGHT - X[1], 66]
+  node(yes, { icon: 'person', color: 'blue', title: 'You say “Go”', text: 'the one yes a Sweep needs', tint: true })
+  node(baseline, { icon: 'terminal', color: 'grey', dash: true, title: 'The baseline: your checks run once, before any fix', text: 'Only if LCW merges as it goes and you want checks run on your computer. It shows what was already failing.' })
+  const HUNT = 408
+  const toYes = down(middle(yes), under(charter), yes[1])
+  const toHunt = down(middle(yes), under(yes), HUNT)
+  down(MID, under(choices[1]), baseline[1], { dash: true })
+  down(MID, under(baseline), HUNT, { dash: true })
+
+  // ---- the hunt
+  const hunt = [LEFT, HUNT, WIDE, 252]
+  panel(hunt, 'Hunt', { color: 'purple', tint: 'purple' })
+  const probes = [C[0], HUNT + 24, IN, 116], recipe = [C[1], HUNT + 24, REST_OF, 116]
+  box(probes, 'card')
+  note(probes[0] + 14, probes[1] + 23, 'Agents search, area by area', { font: 'bold', color: 'ink' })
+  ;['the cart', 'the order form', 'the delivery times'].forEach((area, i) => {
+    tile(probes[0] + 14, probes[1] + 34 + i * 26, 20, 'search', 'purple')
+    note(probes[0] + 44, probes[1] + 48.5 + i * 26, area)
+  })
+  box(recipe, 'card')
+  note(recipe[0] + 14, recipe[1] + 23, 'A problem counts only with a recipe', { font: 'bold', color: 'ink' })
+  ;[
+    ['Where it is', 'the total, in cart.js'], ['What shows it', 'two coupons in one order'],
+    ['What goes wrong', 'only the first is taken off'], ['Who it hurts', 'the customer, who pays too much'],
+  ].forEach(([what, words], i) => {
+    const x = recipe[0] + 14 + (i % 2) * 232, y = recipe[1] + 46 + (i > 1) * 40
+    note(x, y, what)
+    note(x, y + 16.5, words, { color: 'ink' })
+  })
+  const found = [[C[0] + IN, recipe[1] + 58], [C[1], recipe[1] + 58]]
+  arrow(found)
+  const SORT = under(recipe) + 30, BUS = under(recipe) + 14
+  const [fix, park, drop] = [
+    { icon: 'hammer', color: 'purple', title: 'Fix', text: 'it goes into a wave' },
+    { icon: 'person', color: 'blue', title: 'Park', text: 'yours to decide; it holds nothing up' },
+    { icon: 'cross', color: 'grey', title: 'Drop', text: 'not a problem after all; the reason is kept' },
+  ].map((sort, i) => { const at = [C[i], SORT, IN, 66]; node(at, sort); return at })
+  const from = recipe[0] + recipe[2] / 2
+  const sorted = [fix, park, drop].map((at) => [[from, under(recipe)], [from, BUS], [middle(at), BUS], [middle(at), SORT]])
+  sorted.forEach((path) => arrow(path))
+
+  // ---- the waves: the four steps once, and under them how far each wave is
+  const WAVES = under(hunt) + 38, STEP = REST_OF / 4
+  const waves = [LEFT, WAVES, WIDE, 233]
+  panel(waves, 'Waves, side by side', { color: 'purple', tint: 'purple' })
+  const stage = (i) => C[1] + STEP * (i + 0.5)
+  note(C[0] + 14, WAVES + 42, 'Each wave goes through')
+  ;['Plan', 'Build', 'Review', 'Ship'].forEach((step, i) => {
+    note(stage(i), WAVES + 42.5, step, { font: 'head', color: 'ink', anchor: 'middle' })
+    if (i) arrow([[stage(i) - STEP / 2 - 12, WAVES + 37.5], [stage(i) - STEP / 2 + 12, WAVES + 37.5]])
+  })
+  const lanes = [
+    { name: 'Wave 1', text: 'a full wave: 12 fixes', many: 3, at: 3 },
+    { name: 'Wave 2', text: 'another, started beside it', many: 3, at: 1 },
+    { name: 'Wave 3, a light one', text: '3 small fixes, one reviewer', many: 1, at: 2 },
+  ].map(({ name, text, many, at }, k) => {
+    const lane = [C[0], WAVES + 58 + k * 56, C[2] + IN - C[0], 48], y = lane[1] + 24
+    box(lane, 'card')
+    note(lane[0] + 14, y - 4, name, { font: 'bold', color: 'ink' })
+    note(lane[0] + 14, y + 13, text)
+    const span = (i) => ((i === 1 || i === 2) && many > 1 ? 76 : 24)
+    ;['list', 'hammer', 'eye', 'send'].forEach((shape, i) => {
+      const color = i <= at ? 'purple' : 'grey', n = span(i) > 24 ? many : 1
+      if (i) put(`<path d="M${stage(i - 1) + span(i - 1) / 2 + 5} ${y}H${stage(i) - span(i) / 2 - 5}" class="line${i <= at ? '' : ' dash'}"/>`)
+      for (let j = 0; j < n; j++) {
+        const x = stage(i) - span(i) / 2 + j * 26
+        if (i <= at) tile(x, y - 12, 24, shape, color)
+        else { rect(x, y - 12, 24, 24, 'chip', 'tint-grey'); icon(x + 4.5, y - 7.5, 15, shape, 'quiet') }
+      }
+    })
+    return { lane, path: [[stage(0) - 12, y + 18], [stage(at) + span(at) / 2, y + 18]] }
+  })
+  // It leaves on the right, clear of the label below.
+  const ASIDE = W - 22
+  const toWaves = down(X[0] + ASIDE, under(fix), WAVES)
+  const back = [[RIGHT, WAVES + 119], [LANE, WAVES + 119], [LANE, HUNT + 82], [RIGHT, HUNT + 82]]
+  arrow(back)
+  sideLabel(LANE, (WAVES + HUNT) / 2 + 100, 'until a round finds nothing to fix')
+
+  // ---- the ways out, each under the choice that leads to it
+  const OUT = under(waves) + 46, HIGH = 254
+  const ends = ['A draft for each wave', 'LCW merges as it goes', 'One draft at the end'].map((name, i) => {
+    const at = [X[i], OUT, W, HIGH]
+    down(X[i] + ASIDE, under(waves), OUT)
+    panel(at, name, { color: 'green', tint: 'green' })
+    return at
+  })
+  const request = (x, y, w, name, state, h = 36) => {
+    box([x, y, w, h], 'card')
+    note(x + 12, y + 22.5, name, { font: 'bold', color: 'ink' })
+    const long = measure(state, 'label') * 1.12 + 36
+    pill(x + w - long - 7, y + 7, state, { color: state === 'Merged' ? 'purple' : 'grey', icon: 'merge' })
+  }
+  const IY = OUT + 26, room = W - 28
+  ;['Wave 3', 'Wave 2', 'Wave 1'].forEach((name, i) => request(X[0] + 14 + (2 - i) * 14, IY + i * 40, room - 28, name, 'Draft'))
+  note(X[0] + 14, IY + 138, 'Each stands on the one before.', { color: 'ink' })
+  note(X[0] + 14, IY + 160, 'You review and merge them in order, Wave 1 first.', { width: room })
+
+  ;[['Wave 1', 'Merged'], ['Wave 2', 'Draft'], ['Wave 3', 'Merged']].forEach(([name, state], i) => {
+    const x = X[1] + 14, y = IY + i * 40
+    request(x, y, room, name, state)
+    if (state === 'Merged') for (const k of [0, 1]) icon(x + 70 + k * 13, y + 10, 16, 'check', 'green')
+    else icon(x + 76, y + 10, 16, 'cross', 'red')
+  })
+  for (const k of [0, 1]) icon(X[1] + 12 + k * 9, IY + 148, 15, 'check', 'green')
+  note(X[1] + 14, IY + 138, 'Only what meets your criteria.', { color: 'ink' })
+  note(X[1] + 44, IY + 160, 'A check you name on GitHub counts once two looks agree.', { width: room - 26 })
+  icon(X[1] + 16, IY + 185, 15, 'cross', 'red')
+  note(X[1] + 44, IY + 197, 'A wave that misses one stays open for you.', { width: room - 26 })
+
+  const whole = [X[2] + 14, IY, room, 116]
+  request(...whole.slice(0, 3), 'Checkout bugs', 'Draft', whole[3])
+  put(`<path d="M${whole[0]} ${IY + 37}H${whole[0] + room}" class="line hair"/>`)
+  ;['Wave 1', 'Wave 2', 'Wave 3'].forEach((name, i) => {
+    icon(whole[0] + 12, IY + 45 + i * 22, 15, 'check', 'green')
+    note(whole[0] + 34, IY + 57 + i * 22, name)
+  })
+  note(X[2] + 14, IY + 138, 'Nothing is pushed until then.', { color: 'ink' })
+  note(X[2] + 14, IY + 160, 'You review and merge it.', { width: room })
+
+  // ---- what plays
+  const quick = (time, ...parts) => parts.map((part) => (Array.isArray(part[0]) ? { path: part, time } : { box: part, time }))
+  story('A problem is found, sorted, and fixed in a wave.', 'purple', [
+    { path: toYes, color: 'blue', time: 0.12 }, { box: yes, color: 'blue', time: 0.25 }, { path: toHunt, color: 'blue', time: 0.12 },
+    ...quick(0.25, probes), ...quick(0.12, found), ...quick(0.4, recipe), ...quick(0.3, sorted[0]), ...quick(0.25, fix), ...quick(0.12, toWaves),
+  ])
+  // The waves move at the same time, each as far as it stands.
+  const start = clock - 0.35
+  lanes.forEach(({ path }, k) => travel(path, 'purple', start + k * 0.12, start + 0.75 + k * 0.12))
+  clock = start + 0.9
+  story('It hunts again, then ends the way you chose.', 'green', [
+    { path: back, color: 'purple', time: 0.5 }, { box: hunt, color: 'purple', time: 0.3 },
+    ...ends.flatMap((end, i) => [{ box: choices[i], color: 'orange', time: 0.15 }, { box: end, time: 0.45 }]),
+  ])
+  finish(OUT + HIGH + 24, 'A Sweep, from top to bottom. You agree a charter: the goals, what it must not touch, when it stops and how its pull requests arrive, and say “Go” once; if LCW is to merge on checks run on your computer, they run once before any fix. Agents then hunt for problems, each one with a recipe is sorted to Fix, Park or Drop, and the fixes go through plan, build, review and ship in waves side by side, until a round finds nothing to fix. The work arrives as a draft for each wave, as pull requests LCW merges when they meet your criteria, or as one draft at the end.')
+}
+</script></body>
