@@ -32,7 +32,7 @@ Pressed while still in Build: let the running tasks finish, drop those not start
 
 ## When a round leaves nothing to change
 
-This counts your own check and any walk; Ship now gets here once all it waits for is in. Start these together:
+This counts your own check and any walk; Ship now gets here once all it waits for is in. Load `lcw:pull-request`, then start these together:
 
 **The suites on GitHub**, where plan.md names working test jobs. Where a push to the branch, or its pull request, would publish or deploy a preview, the suites run here and the pull request opens at Ship. Otherwise a reviewer here runs only what GitHub leaves out, and once it has passed you push, which nothing was before.
 
@@ -43,7 +43,7 @@ This counts your own check and any walk; Ship now gets here once all it waits fo
 
 The review passes when those jobs or your own reviewer have answered. After a later commit that changes code, the suites run again.
 
-**The pull request's pictures.** Load `lcw:pull-request`, write their brief and launch `lcw:visuals-worker`. Drawn earlier, they would show work that then changed; later, Ship would wait. `lcw ledger "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. If a later fix changes what one shows, tell the same worker once that fix has passed, and write the first line again.
+**The pull request's pictures.** Write their brief and launch `lcw:visuals-worker`. Drawn earlier, they would show work that then changed; later, Ship would wait. `lcw ledger "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. If a later fix changes what one shows, tell the same worker once that fix has passed, and write the first line again.
 
 **The documents**, as `stages/review.md` says, over `git diff <base>..HEAD`. `lcw ledger "docs: being put right by <its agent id>"`, then `"docs: checked"` or `"docs: none needed"`. A page a reviewer finds false before then is no fix of the round: `lcw ledger "for the docs: <page, what is wrong>"`, and give the worker each such line. A later fix that changes what a page says goes to the same worker, with the first line written again. Ship pushes its commit, since a push now would start GitHub's jobs over.
 

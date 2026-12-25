@@ -1219,7 +1219,11 @@ const commands = {
       if (s.sweep) s.sweep.latest = null
       if (flags.pr) s.pr = prOf(flags.pr, s.repoRoot)
     })
-    out('stopped', ...(dropped ? [dropped] : []), readLine(['when/stopped.md']))
+    // that pull request is opened before the stop, and a stopped run takes no record of it
+    const owed = run.state.sweep?.prs === 'end' && !flags.pr
+      ? [`If a wave landed, ${TEXT}sweep/end.md says what is still owed for it ("When the person stops"). lcw stop --pr can no longer record the pull request, so give the person its address.`]
+      : []
+    out('stopped', ...(dropped ? [dropped] : []), ...owed, readLine(['when/stopped.md']))
     if (flags.pr) tellPeers(run, 'landed')
   },
 
