@@ -54,7 +54,7 @@ Four sections, with these headings, in this order. Never another order, nothing 
 
 Where another run's work matters to this one, its pull request open or not, one of How's lines says which should land first and why, in terms of the code, never by a session's name.
 
-After them, a closing section, **Check**, only when something earns it. It holds a decision made during the run that is risky, or that the human might regret once they find it, each with its reason. It also holds a part of what was agreed that was not built as agreed: a parked task, or a build that differs from an approved example, with why. And it names what is still open that they would meet, a line each, and in one line what the run would add if they want it.
+After them, a closing section, **Check**, only when something earns it. It holds a decision made during the run that is risky, or that the human might regret once they find it, each with its reason. It also holds a part of what was agreed that was not built as agreed: a parked task, or a build that differs from an approved example, with why. And it names what is still open that they would meet, a line each.
 
 Nothing else goes in. A sensible choice the human would most likely have made too stays in the run's records, however much thought it took, and so does a choice that errs on the safe side, such as a figure that can read low but never high: that is a sound trade-off, not a risk. So does what was never run for real, a sound trade-off explained, how a figure behaves at an edge, the wording of messages, flags and argument handling, layout fallbacks, rare edge cases, a platform or version it was not run on, tests already broken before the run, nits, and how the agents worked. Write each line as a plain sentence, the way a colleague would mention it in review: what it is and why, in as few words as that takes. No bold labels such as "Decided for you:" or "Not tried for real:", and nothing that makes the change sound as if no person had a hand in it. No `<details>` blocks, and no line pointing to the ledger. When nothing qualifies, which is the usual case, leave the section out.
 
@@ -88,7 +88,7 @@ What the pull request covers follows the charter's choice:
 - **Merged as it goes:** one for each wave, holding that wave's fixes only.
 - **One at the end:** one for every wave that shipped.
 
-In a Build, the line about the follow-up (the lcw skill's stages/ship.md) stands under the table. Where each wave has its own pull request, only the first carries Scope: the same table on every one of them is noise. A light wave's (a few small fixes) has no pictures and no areas: a sentence and its lines are enough.
+In a Build, the line about the follow-up (the lcw skill's build/ship.md) stands under the table. Where each wave has its own pull request, only the first carries Scope: the same table on every one of them is noise. A light wave's (a few small fixes) has no pictures and no areas: a sentence and its lines are enough.
 
 ## The pictures
 
