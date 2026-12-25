@@ -218,7 +218,9 @@ async function chained() {
   const two = await t.wave('b.txt')
   await t.on(2, 'stage', 'Review')
   const later = commit(one.wt, 'later.txt', 'one, later\n')
-  await t.on(1, 'wave', 'step', 'closures') // wave 2 holds its commits, so its review has to have passed
+  // wave 2 holds its commits, so its review has to have passed
+  await passed(t, 1)
+  await t.on(1, 'wave', 'step', 'closures')
   t.edit((s) => { delete s.sweep.prs })
   return { t, one, two, later }
 }
@@ -248,6 +250,7 @@ test('a sweep open before the update: an empty wave on top of another still ship
   await t.wave(null)
   commit(one.wt, 'later.txt', 'one, later\n')
   await t.on(2, 'wave', 'take')
+  await passed(t, 1)
   await t.on(1, 'wave', 'step', 'closures')
   t.edit((s) => { s.sweep.prs = 'end' })
   const tip = t.head()

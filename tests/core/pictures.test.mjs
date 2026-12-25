@@ -56,6 +56,18 @@ test('every wave\'s pictures stay reachable, each pushed from its own wave\'s wo
   assert.match((await t.cli('pictures', k.file)).out, /--wave <n>/, 'with several waves open, it says how to name one')
 })
 
+test('a wave at its merging step with a failing fix publishes no pictures, and is told which fix', async () => {
+  const t = await hunting('tidy')
+  const k = pictureKit(t)
+  await t.cli('wave', 'add', '1')
+  await t.start()
+  t.edit((s) => { Object.assign(s.sweep.waves[0], { stage: 'Ship', step: 'merging', requirements: [{ id: 'F1', title: 'the 404', status: 'failing' }] }) })
+  const r = await t.cli('pictures', k.file)
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /refused to push pictures: .*F1 failing/)
+  assert.deepEqual(k.pushed(), [])
+})
+
 test('pictures of a sweep with no wave open are pushed from the last wave\'s worktree, which holds the sweep\'s work', async () => {
   const t = await shipping(1, 'tidy')
   const k = pictureKit(t)

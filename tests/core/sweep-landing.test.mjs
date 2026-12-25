@@ -1,0 +1,242 @@
+// What a wave may land: nothing it dropped but still holds, and nothing of another wave that no review has passed.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { git, begin, REVIEWER } from './helpers.mjs'
+import { hunting, commit, passed, BYPASS_FLAG } from './sweep-kit.mjs'
+
+const WAYS = ['stacked', 'merged', 'end']
+const DOORS = [['wave', 'step', 'merging'], ['wave', 'shipped']]
+
+/** A sweep of one way with its waves queued, one fix each, and the main branch as fetched. */
+async function sweepOf(prs, count = 1) {
+  const t = await hunting()
+  await t.cli('set', `sweep.prs=${prs}`)
+  await t.cli('wave', 'add', ...Array(count).fill('1'))
+  git(t.repo, 'update-ref', 'refs/remotes/origin/main', 'main')
+  t.ok = async (...a) => { const r = await t.cli(...a); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`); return r.out }
+  t.on = (n, ...a) => t.ok(...a, '--wave', String(n))
+  t.refused = async (n, said, ...a) => {
+    const before = fs.readFileSync(`${t.dir}/state.json`, 'utf8')
+    const r = await t.cli(...a, '--wave', String(n))
+    assert.equal(r.code, 1, `wave ${n}: ${a.join(' ')}\n${r.out}`)
+    for (const part of said) assert.match(r.out, part, a.join(' '))
+    assert.equal(fs.readFileSync(`${t.dir}/state.json`, 'utf8'), before, a.join(' '))
+  }
+  /** Starts the next wave, commits the files in it and gives its worktree. */
+  t.wave = async (...files) => {
+    assert.equal((await t.start()).code, 0)
+    for (const file of files) commit(t.wt, file, `${file}\n`)
+    return t.wt
+  }
+  t.review = async (n) => {
+    await t.on(n, 'stage', 'Review')
+    await passed(t, n)
+  }
+  t.w = (n) => t.state().sweep.waves[n - 1]
+  t.head = () => git(t.repo, 'rev-parse', 'lcw/tidy')
+  return t
+}
+
+/** A commit on main, fetched, and merged into the wave in the folder. */
+function takeMain(t, wt) {
+  commit(t.repo, 'elsewhere.txt', 'on main\n')
+  git(t.repo, 'update-ref', 'refs/remotes/origin/main', 'main')
+  git(wt, 'merge', '-q', '--no-ff', '--no-edit', 'origin/main')
+}
+
+for (const prs of WAYS) test(`a dropped fix still in its wave holds it back, and a wave that changes nothing of its own closes from any stage (${prs})`, async () => {
+  const t = await sweepOf(prs, 4)
+
+  const one = await t.wave('dropped.txt')
+  await t.on(1, 'stage', 'Build')
+  await t.on(1, 'req', 'add', 'F1', 'the 404')
+  await t.on(1, 'req', 'F1', 'drop')
+  for (const door of DOORS) await t.refused(1, [/every fix of it is parked or dropped, and it still changes dropped\.txt/, /git revert/, /lcw req add C1/], ...door)
+  git(one, 'revert', '--no-edit', 'HEAD')
+  await t.on(1, 'wave', 'step', 'merging')
+  assert.match(await t.on(1, 'wave', 'shipped'), /shipped empty: it changes nothing of its own/)
+
+  const two = await t.wave('reverted.txt')
+  git(two, 'revert', '--no-edit', 'HEAD')
+  assert.match(await t.on(2, 'wave', 'shipped'), /changes nothing of its own/, 'from Plan')
+
+  takeMain(t, await t.wave())
+  assert.match(await t.on(3, 'wave', 'shipped'), /changes nothing of its own/, 'having only merged the default branch in')
+
+  await t.wave()
+  await t.on(4, 'stage', 'Build')
+  await t.on(4, 'req', 'add', 'F4', 'the 409')
+  await t.on(4, 'req', 'F4', 'park')
+  assert.match(await t.on(4, 'wave', 'shipped'), /shipped empty: it has no commits of its own/)
+  // merged as it goes the sweep's branch follows the default branch, and else it stays: no wave's commit either way
+  git(t.repo, 'merge-base', '--is-ancestor', t.head(), 'refs/remotes/origin/main')
+})
+
+for (const prs of ['stacked', 'end']) test(`a wave whose pull request GitHub merged is not taken for empty by its content (${prs})`, async () => {
+  const t = await sweepOf(prs)
+  await t.wave('fix.txt')
+  await t.on(1, 'stage', 'Build')
+  git(t.repo, 'update-ref', 'refs/remotes/origin/main', 'lcw/tidy-wave-1')
+  await t.refused(1, [/a wave ships from Ship, and it is in Build/], 'wave', 'shipped')
+})
+
+for (const prs of WAYS) test(`a wave holding another's commits lands only once that one's review has passed (${prs})`, async () => {
+  const t = await sweepOf(prs, 2)
+  await t.wave('one.txt')
+  // a wave started beside one not yet in Review holds nothing of it
+  await t.on(1, 'stage', 'Review')
+  const two = await t.wave()
+  // cut from wave 1 where stacked, merged in by hand where the waves are independent
+  if (prs !== 'stacked') git(two, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-1')
+  commit(two, 'two.txt', 'two\n')
+  await t.review(2)
+  await t.on(2, 'stage', 'Ship')
+  const held = [/holds commits of wave 1, whose Review has not passed/, /Next: get wave 1 through its Review first: /]
+  const refused = async () => { for (const door of DOORS) await t.refused(2, held, ...door) }
+  await refused()
+  await t.review(1)
+  await refused()
+  await t.on(1, 'wave', 'step', 'closures')
+  await t.on(1, 'stage', 'Build')
+  await refused()
+  await t.on(1, 'stage', 'Review')
+  await t.on(1, 'wave', 'step', 'final checks')
+  await t.on(2, 'wave', 'step', 'merging')
+  await t.on(2, 'wave', 'shipped')
+})
+
+for (const prs of ['stacked', 'merged']) test(`a later wave merged into an earlier one by hand is not landed with it, nor closed as empty (${prs})`, async () => {
+  const t = await sweepOf(prs, 2)
+  const one = await t.wave('one.txt')
+  await t.wave('two.txt')
+  git(one, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-2')
+  await t.review(1)
+  await t.on(1, 'stage', 'Ship')
+  await t.refused(1, [/holds commits of wave 2, whose Review has not passed/], 'wave', 'step', 'merging')
+  await t.on(2, 'stage', 'Build')
+  await t.on(2, 'req', 'add', 'F2', 'the 409')
+  await t.on(2, 'req', 'F2', 'drop')
+  await t.refused(2, [/a wave ships from Ship/], 'wave', 'shipped')
+})
+
+// a later wave is never what an earlier one stands on, or one holding it would leave it nothing of its own
+test('a later wave merged into an earlier one by hand counts as the earlier one\'s own work', async () => {
+  const t = await sweepOf('merged', 2)
+  const one = await t.wave()
+  await t.wave('two.txt')
+  await t.review(2)
+  git(one, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-2')
+  await t.on(1, 'req', 'add', 'F1', 'the 404')
+  await t.on(1, 'req', 'F1', 'drop')
+  await t.refused(1, [/it still changes two\.txt/], 'wave', 'shipped')
+})
+
+test('a wave does not carry another that was merged into the sweep\'s branch by hand before its review', async () => {
+  const t = await sweepOf('end', 2)
+  await t.wave('one.txt')
+  git(t.repo, 'update-ref', 'refs/heads/lcw/tidy', 'lcw/tidy-wave-1')
+  await t.wave('two.txt')
+  await t.review(2)
+  await t.on(2, 'stage', 'Ship')
+  await t.refused(2, [/holds commits of wave 1, whose Review has not passed/], 'wave', 'step', 'merging')
+})
+
+test('a wave whose fix went past a refusal for its verdict is not carried by another', async () => {
+  const t = await sweepOf('stacked', 2)
+  await t.wave('one.txt')
+  await t.on(1, 'req', 'add', 'F1', 'the 404')
+  await t.on(1, 'req', 'F1', 'pass', '--by', REVIEWER, ...BYPASS_FLAG)
+  await t.on(1, 'stage', 'Review')
+  await t.on(1, 'wave', 'step', 'closures')
+  await t.wave('two.txt')
+  await t.review(2)
+  await t.on(2, 'stage', 'Ship')
+  await t.refused(2, [/holds commits of wave 1/], 'wave', 'step', 'merging')
+})
+
+test('a wave whose work landed with a later one closes from Review, though an earlier wave has since taken that work in', async () => {
+  const t = await sweepOf('stacked', 3)
+  for (const n of [1, 2, 3]) {
+    await t.wave(`${n}.txt`)
+    await t.review(n)
+    await t.on(n, 'wave', 'step', 'closures')
+  }
+  await t.on(3, 'stage', 'Ship')
+  await t.on(3, 'wave', 'shipped')
+  await t.on(1, 'wave', 'take')
+  assert.match(await t.on(2, 'wave', 'shipped'), /its work landed with wave 3/)
+})
+
+test('closures left beside dropped fixes land only once a reviewer passed them as an item', async () => {
+  const t = await sweepOf('end')
+  await t.wave('pages.txt')
+  await t.on(1, 'stage', 'Build')
+  await t.on(1, 'req', 'add', 'F1', 'the 404')
+  await t.on(1, 'req', 'F1', 'drop')
+  const merging = ['wave', 'step', 'merging']
+  await t.on(1, 'stage', 'Review')
+  await t.on(1, 'req', 'add', 'C1', 'the closures')
+  await t.refused(1, [/C1 todo/, /it still changes pages\.txt/], ...merging)
+  await t.on(1, 'req', 'C1', 'failing', '--by', REVIEWER)
+  await t.refused(1, [/C1 failing/, /it still changes pages\.txt/], ...merging)
+  await t.on(1, 'req', 'C1', 'pass', ...BYPASS_FLAG)
+  await t.refused(1, [/it still changes pages\.txt/], ...merging)
+  await t.on(1, 'req', 'C1', 'pass', '--by', REVIEWER)
+  await t.on(1, ...merging)
+  await t.on(1, 'wave', 'shipped')
+  assert.equal(t.head(), git(t.repo, 'rev-parse', 'lcw/tidy-wave-1'))
+})
+
+test('a closures item is in no count of fixes, passed, listed or dropped', async () => {
+  const t = await sweepOf('end')
+  await t.wave('fix.txt')
+  await t.on(1, 'req', 'add', 'F1', 'the 404')
+  await t.on(1, 'req', 'add', 'C1', 'the closures')
+  await t.on(1, 'req', 'add', 'C2', 'more closures')
+  await t.on(1, 'req', 'add', 'C3', 'and more')
+  assert.match(await t.ok('wave'), /^ {2}1 \[running\] 1 fixes /m)
+  await t.on(1, 'req', 'C3', 'drop')
+  await t.on(1, 'stage', 'Review')
+  for (const id of ['F1', 'C1']) await t.on(1, 'req', id, 'pass', '--by', REVIEWER)
+  await t.on(1, 'req', 'C2', 'partial', '--by', REVIEWER)
+  await t.on(1, 'stage', 'Ship')
+  assert.match(await t.on(1, 'wave', 'shipped'), /; 1 fixed, 0 dropped/)
+  const { fixed, partial, dropped } = t.state().sweep
+  assert.deepEqual([fixed, partial, dropped, t.w(1).dropped], [1, 0, 0, 0])
+})
+
+test('a sweep already under way goes on to finish with no bypass, its verdicts given in Build with no reviewer named', async () => {
+  const t = await sweepOf('end', 2)
+  await t.wave('one.txt')
+  await t.wave('two.txt')
+  t.edit((s) => {
+    delete s.drivers
+    for (const w of s.sweep.waves) Object.assign(w, { stage: 'Build', requirements: [{ id: `F${w.n}`, title: 'fix', status: w.n === 1 ? 'pass' : 'partial' }] })
+    // the second had reached its merging step
+    Object.assign(s.sweep.waves[1], { stage: 'Ship', step: 'merging' })
+  })
+  await t.on(1, 'stage', 'Review')
+  await t.on(1, 'wave', 'step', 'final checks')
+  await t.on(1, 'stage', 'Ship')
+  await t.on(1, 'wave', 'step', 'merging')
+  await t.on(1, 'wave', 'shipped')
+  await t.on(2, 'wave', 'take')
+  await t.on(2, 'wave', 'shipped')
+  await t.ok('finish')
+  assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /BYPASS/)
+})
+
+test('a refused verdict, drop or rename names the command itself as the next step', async () => {
+  const t = await sweepOf('end')
+  await t.wave()
+  await t.on(1, 'req', 'add', 'F1', 'the 404')
+  await t.on(1, 'stage', 'Review')
+  await t.refused(1, [/\nNext: `lcw req F1 pass --by <its reviewer's agent id> --wave 1`\./], 'req', 'F1', 'pass')
+
+  const build = await begin()
+  await build.cli('req', 'add', 'R1', 'a thing')
+  await build.cli('stage', 'Review', ...BYPASS_FLAG)
+  assert.match((await build.cli('req', 'R1', 'drop')).out, /\nNext: `lcw req R1 drop --words "<their words>"`/)
+  assert.match((await build.cli('req', 'R1', 'rename', 'less')).out, /\nNext: `lcw req R1 rename "<name>" --words "<their words>"`/)
+})

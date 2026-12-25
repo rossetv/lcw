@@ -508,11 +508,20 @@ async function shownBy(t, n) {
 
 const OF_WAVE_1 = ['a1.txt', 'a2.txt', 'a3.txt', 'd.txt']
 
-test('a wave lands ahead of an earlier one, says what goes along, and every open wave\'s review range still shows its own work and no other', async () => {
+test('a wave lands ahead of an earlier one once that one\'s review passed, says what goes along, and every open wave\'s review range still shows its own work and no other', async () => {
   const t = await chain()
+  await t.ok(2, 'stage', 'Review')
+  await passed(t, 2)
+  await t.ok(2, 'stage', 'Ship')
+  await t.ok(2, 'wave', 'step', 'final checks')
+  const refused = await t.at(2, 'wave', 'step', 'merging')
+  assert.equal(refused.code, 1, refused.out)
+  assert.match(refused.out, /holds commits of wave 1, whose Review has not passed[\s\S]*\nNext: get wave 1 through its Review first: /)
+  await passed(t, 1)
+  await t.ok(1, 'wave', 'step', 'closures')
   const r = await t.land(2)
-  assert.match(r.out, /Wave 1 has not passed its review \(it is in Review\); 3 of its commits land with wave 2\. It has later commits, which do not go along\./)
-  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /went ahead: Wave 1 has not passed/)
+  assert.match(r.out, /Wave 1 has passed its review; 3 of its commits land with wave 2\. It has later commits, which do not go along\./)
+  assert.match(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /went ahead: Wave 1 has passed/)
   assert.deepEqual(await t.shown(1), OF_WAVE_1)
   assert.deepEqual(await t.shown(3), ['c.txt'])
   assert.match((await t.cli('status')).out, new RegExp(`^latest work: ${t.wt3}$`, 'm'), 'an open wave newer than the landed one')
@@ -585,6 +594,7 @@ for (const prs of ['stacked', 'end']) {
 test('a wave whose work all landed with a later one goes to merging from Review with no word of a take-in', async () => {
   const t = await chain('stacked')
   git(t.wt1, 'reset', '-q', '--hard', 'HEAD~1')
+  await passed(t, 1)
   await t.ok(1, 'wave', 'step', 'closures')
   await t.land(2)
   const r = await t.at(1, 'wave', 'step', 'merging')
@@ -593,7 +603,7 @@ test('a wave whose work all landed with a later one goes to merging from Review 
   assert.doesNotMatch(r.out, /taken in|wave take/)
 })
 
-test('what is said of an earlier wave\'s review is true with no review round, and with final checks recorded while it is reviewed', async () => {
+test('an earlier wave in Ship with nothing judged is not taken for reviewed, and one at its final checks with a verdict is', async () => {
   const unreviewed = await hunting()
   await unreviewed.cli('wave', 'add', '1', '1')
   await unreviewed.start()
@@ -604,15 +614,20 @@ test('what is said of an earlier wave\'s review is true with no review round, an
   commit(unreviewed.wt, 'c.txt', 'two\n')
   await unreviewed.cli('stage', 'Ship', '--wave', '2', ...BYPASS_FLAG)
   await unreviewed.cli('wave', 'step', 'final checks', '--wave', '2')
-  assert.match((await unreviewed.cli('wave', 'step', 'merging', '--wave', '2', ...BYPASS_FLAG)).out, /commits? of wave 1, which has had no review round \(it is in Ship\)/)
+  assert.match((await unreviewed.cli('wave', 'step', 'merging', '--wave', '2', ...BYPASS_FLAG)).out, /commits? of wave 1, which has not passed its review \(it is in Ship\)/)
 
   const t = await overlapping()
-  await t.at(1, 'wave', 'step', 'closures')
-  await t.at(1, 'wave', 'step', 'final checks')
   commit(t.wt2, 'e.txt', 'wave 2 fix\n')
-  await t.at(2, 'stage', 'Ship', ...BYPASS_FLAG)
+  await t.at(2, 'stage', 'Review')
+  await passed(t, 2)
+  await t.at(2, 'stage', 'Ship')
+  await t.at(1, 'wave', 'step', 'final checks')
   await t.at(2, 'wave', 'step', 'final checks')
-  assert.match((await t.at(2, 'wave', 'step', 'merging', ...BYPASS_FLAG)).out, /commits? of wave 1, which is at its final checks \(it is in Review\)/)
+  assert.match((await t.at(2, 'wave', 'step', 'merging')).out, /holds commits of wave 1, whose Review has not passed/)
+  await passed(t, 1)
+  const merging = await t.at(2, 'wave', 'step', 'merging')
+  assert.equal(merging.code, 0, merging.out)
+  assert.match(merging.out, /commits? of wave 1, which has passed its review: pushing its branch publishes/)
 })
 
 test('a take-in merge that is all a wave has left to land is named and recorded with the wave that lands it', async () => {
@@ -629,7 +644,10 @@ test('a take-in merge that is all a wave has left to land is named and recorded 
   const resolved = commit(wt2, 'shared.txt', 'both, settled by hand\n')
   await t.ok('stage', 'Review', '--wave', '3')
   await passed(t, 3)
-  for (const n of ['1', '2']) await t.ok('wave', 'step', 'closures', '--wave', n)
+  for (const n of [1, 2]) {
+    await passed(t, n)
+    await t.ok('wave', 'step', 'closures', '--wave', String(n))
+  }
   await t.ok('stage', 'Ship', '--wave', '3')
   await t.ok('wave', 'step', 'final checks', '--wave', '3')
   await t.ok('wave', 'step', 'merging', '--wave', '3')
@@ -653,11 +671,12 @@ test('a wave going to merging says which unlanded commits of an earlier wave pus
   await passed(t, 2)
   await t.ok(2, 'stage', 'Ship')
   await t.ok(2, 'wave', 'step', 'final checks')
-  const said = /Wave 2 carries 3 commits of wave 1, which has not passed its review \(it is in Review\): pushing its branch publishes them.*Hold the push until wave 1's review has passed, then take in its fixes: lcw wave take --wave 2/
+  await passed(t, 1)
+  await t.ok(1, 'wave', 'step', 'closures')
+  const said = /Wave 2 carries 3 commits of wave 1, which has passed its review: pushing its branch publishes them.*Hold the push: wave 1 has later commits this one lacks\. Take them in first: lcw wave take --wave 2/
   assert.match((await t.ok(2, 'wave', 'step', 'merging')).out, said)
   assert.match((await t.ok(2, 'wave', 'step', 'merging')).out, said, 'a repeat says it too')
   assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /carries/)
-  await passed(t, 1)
   await t.ok(1, 'stage', 'Ship')
   await t.ok(1, 'wave', 'step', 'final checks')
   assert.doesNotMatch((await t.ok(1, 'wave', 'step', 'merging')).out, /carries/, 'wave 1 holds no other wave\'s work')
@@ -745,8 +764,10 @@ test('a wave built beside one still being built takes in what a later wave lande
 
 test('a hunt\'s worktree holds what a wave landed ahead of an open one', async () => {
   const t = await chain()
-  await t.ok(1, 'wave', 'step', 'closures')
-  await t.ok(2, 'wave', 'step', 'closures')
+  for (const n of [1, 2]) {
+    await passed(t, n)
+    await t.ok(n, 'wave', 'step', 'closures')
+  }
   await t.land(3)
   await t.land(2)
   t.edit((s) => { s.sweep.sorted = true })
@@ -830,7 +851,10 @@ for (const prs of ['stacked', 'end']) {
     commit(t.wt, 'c.txt', 'three\n')
     commit(wt1, 'w1-later.txt', 'one, later\n')
     assert.equal((await t.cli('wave', 'take', '--wave', '2')).code, 0)
-    for (const n of ['1', '2']) assert.equal((await t.cli('wave', 'step', 'closures', '--wave', n)).code, 0)
+    for (const n of [1, 2]) {
+      await passed(t, n)
+      assert.equal((await t.cli('wave', 'step', 'closures', '--wave', String(n))).code, 0)
+    }
     assert.equal((await t.cli('stage', 'Review', '--wave', '3')).code, 0)
     await passed(t, 3)
     for (const a of [['stage', 'Ship'], ['wave', 'step', 'final checks'], ['wave', 'step', 'merging'], ['wave', 'shipped']]) assert.equal((await t.cli(...a, '--wave', '3')).code, 0, a.join(' '))
@@ -925,7 +949,10 @@ test('a wave holding an unlanded wave\'s commits and landed work apart from them
   assert.deepEqual(await shownBy(t, 4), ['four.txt'])
   await start('Review')
   commit(wts[4], 'five.txt', 'five\n')
-  for (const n of [2, 4]) await ok(n, 'wave', 'step', 'closures')
+  for (const n of [2, 4]) {
+    await passed(t, n)
+    await ok(n, 'wave', 'step', 'closures')
+  }
   await land(5)
   assert.deepEqual([await shownBy(t, 2), await shownBy(t, 4)], [['two.txt'], ['four.txt']], 'what wave 5 carried stays shown')
 })

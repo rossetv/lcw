@@ -61,16 +61,17 @@ test('a wave sent back from Ship clears its own final checks, and a later wave k
   assert.equal(r.code, 0, r.out)
 })
 
-test('a later wave going to merging on checks already on record says an earlier one has gone back from Ship since', async () => {
+for (const [back, held] of [['Build', true], ['Review', false]]) test(`a later wave going to merging on checks already on record ${held ? 'is refused once an earlier one it holds has gone back to Build' : 'is told that an earlier one it holds is being closed in Review again'}`, async () => {
   const t = await bothShipping()
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
   await t.at(2, 'wave', 'take')
   await t.at(2, 'wave', 'step', 'final checks')
-  await t.at(1, 'stage', 'Build')
+  await t.at(1, 'stage', back)
+  if (!held) await t.at(1, 'wave', 'step', 'closures')
   const r = await t.at(2, 'wave', 'step', 'merging')
-  assert.equal(r.code, 0, r.out)
-  assert.match(r.out, /^went ahead: Wave 1 is in Build now, so its later fixes are not in what was checked of wave 2\./m)
+  assert.equal(r.code, held ? 1 : 0, r.out)
+  assert.match(r.out, held ? /holds commits of wave 1, whose Review has not passed/ : /^went ahead: Wave 1 is in Review now, so its later fixes are not in what was checked of wave 2\./m)
 })
 
 test('a wave moved to the stage it is already in keeps its step and checked head, and writes no ledger line', async () => {
