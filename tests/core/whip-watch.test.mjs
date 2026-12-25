@@ -456,3 +456,80 @@ test('with no run, the look says who is at work and what the session did, not ta
   assert.match(out, /Since the last look: 2 files changed, 1 commit made, 0 published\./)
   assert.doesNotMatch(out, /tasks? done|landed/)
 })
+
+const closed = (text, t = NOON, more = {}) => ({ type: 'assistant', timestamp: at(t), message: { stop_reason: 'end_turn', content: [{ type: 'text', text }] }, ...more })
+/** What a session with no run, whose conversation is these rows, gives when it is judged `after` minutes past noon. */
+function plain(rows, after, more = { status: 'idle' }) {
+  const w = world()
+  w.s.run = null
+  w.say(...rows)
+  w.read()
+  const look = (minutes) => judge(w.was, { ...w.s, ...more }, NOON + minutes * MIN)
+  return { ...w, look, ...look(after) }
+}
+
+test('with no run, a question that ends a turn and stays unanswered wakes the Whip once', () => {
+  const w = plain([typed('fix the till', NOON - MIN), closed('The till is fixed.\n\nShall I also publish it?')], 29)
+  assert.deepEqual(w.trips, [])
+  const { trips, calls } = w.look(31)
+  assert.deepEqual(trips.map((t) => t.kind), ['asked'])
+  assert.match(trips[0].text, /for 31m: "Shall I also publish it\?"/)
+  assert.deepEqual(calls, [], 'whether the person is needed is for the Whip to judge')
+  assert.deepEqual(w.look(50).trips, [])
+  w.say(typed('yes', NOON + 55 * MIN), closed('Published. The old till too?', NOON + 60 * MIN))
+  w.read()
+  assert.deepEqual(w.look(61).trips, [])
+  assert.match(w.look(95).trips[0].text, /The old till too\?/)
+})
+
+test('with no run, what is no open question of the session wakes nobody', () => {
+  const ask = closed('Shall I publish it?')
+  for (const [why, rows, more] of [
+    ['answered', [ask, typed('no', NOON + MIN)]],
+    ['a later turn ended with none', [ask, closed('Published.', NOON + MIN)]],
+    ['not where the message ends', [closed('Why did it fail? The lock was held.')]],
+    ['a question it quotes', [closed('Ask the next session: "did it come up?"')]],
+    ['text between two steps', [{ ...ask, message: { ...ask.message, stop_reason: 'tool_use' } }]],
+    ['an agent\'s own', [{ ...ask, isSidechain: true }]],
+    ['at work again', [ask], { status: 'busy' }],
+    ['at a box, which has a call of its own', [ask], { status: 'waiting' }],
+  ]) assert.deepEqual(plain(rows, 40, more).trips, [], why)
+  assert.deepEqual(plain([ask], 25 * 60).trips, [], 'left for a day')
+})
+
+test('with no run, a session that says it waits on the person calls them, until they write to it', () => {
+  const own = `${process.env.LCW_HOME}/lines/own/s1234567-abc.json`
+  json(own, { on: 'the till', waits: 'which "till" to keep', forPerson: true, at: NOON })
+  const w = plain([typed('fix the till', NOON - MIN), closed('Which till do I keep?')], 29)
+  assert.deepEqual(w.calls, [])
+  const { calls, trips } = w.look(31)
+  assert.match(calls[0].text, /waited 31m on your answer: "which 'till' to keep"/)
+  assert.deepEqual(trips, [], 'the same question is not told twice')
+  assert.equal(w.look(40).calls[0].key, calls[0].key)
+  json(own, { waits: 'a colleague', forPerson: false, at: NOON })
+  assert.deepEqual(w.look(31).calls, [])
+  json(own, { waits: '', forPerson: true, at: NOON })
+  assert.match(w.look(31).calls[0].text, /on your answer\.$/)
+  json(own, { files: ['till.js'], waits: '', forPerson: true, at: NOON + 32 * MIN })
+  assert.match(w.look(33).calls[0].text, /waited 33m/, 'writing the line again does not make the wait younger')
+  w.s.status = 'waiting'
+  assert.deepEqual(judge(w.was, w.s, NOON + 33 * MIN).calls, [], 'an open box has a call of its own')
+  w.s.waitingFor = 'dialog open'
+  assert.equal(judge(w.was, w.s, NOON + 33 * MIN).calls.length, 1, 'a menu they opened themselves has none')
+  w.say(typed('the left one', NOON + 34 * MIN))
+  w.read()
+  json(own, { files: ['till.js', 'drawer.js'], waits: '', forPerson: true, at: NOON + 35 * MIN })
+  assert.deepEqual(w.look(70).calls, [], 'nor does it bring back a wait that was answered')
+  json(own, { waits: 'the colour', forPerson: true, at: NOON + 71 * MIN })
+  assert.deepEqual(w.look(72).calls, [])
+  assert.match(w.look(102).calls[0].text, /waited 31m on your answer: "the colour"/)
+  fs.rmSync(own)
+})
+
+test('with no run, a question said again by a later turn does not wake the Whip again', () => {
+  const w = plain([closed('Shall I publish it?')], 31)
+  assert.equal(w.trips.length, 1)
+  w.say(closed('Shall I publish it?', NOON + 40 * MIN))
+  w.read()
+  assert.deepEqual([...w.look(41).trips, ...w.look(75).trips], [])
+})
