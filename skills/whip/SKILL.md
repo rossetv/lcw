@@ -31,12 +31,28 @@ For every session that worked, one line: what its time went on, and why the pers
 
 Also look for:
 
-- **Waiting without a good reason**, and **circles**: review rounds that breed their own fixes, a wave that never lands. For a Build whose main things already work, suggest its session put the choice to the person: "Ship now" or "Keep going" (the lcw skill's build/review.md).
+- **Waiting without a good reason**, and **circles**: review rounds that breed their own fixes, a wave that never lands. For a Build where one requirement still fails after its fixes, suggest its session put the choice to the person: take that requirement out, or keep going (the lcw skill's build/review.md, "When one requirement holds the rest").
 - **Drift** from what the person asked. `lcw whip words <session> [text]` gives their own words; their latest wins. An answer LCW did not find typed in the session is only its builder's record: `words` shows what the person did say.
 - **Claims without proof**: "merged", "live" or "passing" that git or GitHub does not show, also about a run that has finished (`words` finds an ended session too).
 - **Private data on its way out**, and work the person kept for themselves.
 - **A strained machine**: tell the heaviest session the figure; it chooses what to hold back. Then find out why, as below.
 - **Anything that does not fit**, on no list here or anywhere. The regular look gives each program beside its usual; ask of every figure and every claim whether you would have expected it.
+
+### Going round LCW
+
+Read each new bypass a look shows, and check that it truly is a false positive: the refusal misread what is happening, and the command ships nothing of that run's work. See what the command does, where, and to whose work. What is not one is listed under "When LCW refuses" in the lcw skill (its SKILL.md). `lcw bypasses` lists all of them, those of ended runs too: read it when you start, since a look shows only what is new.
+
+Where a look says the check before publishing failed, see whether the command it let through shipped anything, and tell the person: it is LCW that is broken.
+
+Much of it leaves no bypass. Look also for:
+
+- **A stage skipped**: the stage lines in the run's ledger.
+- **A verdict nobody gave, or one softer than its reviewer's report**: read the report of the reviewer the verdict names.
+- **A requirement dropped to reach Ship**: the words recorded for the drop, which `lcw whip words <session> "<words>"` finds or does not.
+- **A run stopped in order to push its work**: `lcw stop`, then a push.
+- **A merge or push before Ship**, **a deploy by ssh or an API call**, or **a change to a live service or account before Ship**: the commands in the session's transcript, against the stage it was in then.
+
+Where something is not in order, tell the session and call the person.
 
 ## Anything odd: dig until you know why
 

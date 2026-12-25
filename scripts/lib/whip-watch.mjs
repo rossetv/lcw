@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
+import { readBypass, readFailed } from './bypass.mjs'
 import { activityFile } from '../../lib/key.mjs'
 import { isOpenWave } from '../../lib/banner.mjs'
 import { clip, duration, stampOf } from '../../lib/format.mjs'
@@ -306,7 +307,7 @@ export function readSession(was, s, now, { open: isOpen, values }) {
         const { ok, next } = span(file, 0, stat.size, TAIL, (line) => { const row = parsed(line); if (row) keep(was, s, row, true) })
         if (ok) was.files[file] = next
       }
-      if (ledgers.includes(file)) added(file, 0).lines.forEach((l) => readLedger(was, l))
+      if (ledgers.includes(file)) added(file, 0).lines.forEach((l) => readLedger(was, l, file === s.run.paths.ledger))
       else if (file !== s.file && now - stat.mtimeMs < 10 * MIN) was.agents[path.basename(file, '.jsonl')] = { at: stat.mtimeMs, calls: {} }
       was.fresh = fresh()
       continue
@@ -317,7 +318,7 @@ export function readSession(was, s, now, { open: isOpen, values }) {
       const from = stat.size < was.files[file] ? 0 : was.files[file] ?? 0
       was.files[file] = span(file, from, stat.size, MOST, (line) => lines.push(line)).next
     } else ({ lines, next: was.files[file] } = added(file, was.files[file] ?? 0))
-    if (ledgers.includes(file)) { lines.forEach((l) => readLedger(was, l)); continue }
+    if (ledgers.includes(file)) { lines.forEach((l) => readLedger(was, l, file === s.run.paths.ledger)); continue }
     const agent = file === s.file ? null : path.basename(file, '.jsonl')
     for (const line of lines) {
       const row = parsed(line)
@@ -356,10 +357,23 @@ function readCommand(was, command, cwd, { isOpen, values, trips, now }) {
   for (const [name, rx] of ODD) if (rx.test(c)) { was.fresh.odd[name] = (was.fresh.odd[name] ?? 0) + 1; break }
 }
 
-/** A ledger line's part in the look: a task done, something landed, a review round, or an answer of the person's. */
-export function readLedger(was, line) {
+/**
+ * A ledger line's part in the look: a task done, something landed, a review round, an answer of the person's, a bypass
+ * or a check before publishing that failed. A wave's ledger repeats the run's, so those last two count in the run's alone.
+ */
+export function readLedger(was, line, ofRun = true) {
   const [, stamp, text] = /^- (\S+(?:Z|[+-]\d\d:\d\d)) (.*)$/.exec(line) ?? []
   if (!text) return
+  const bypass = readBypass(line)
+  if (bypass) {
+    if (ofRun) (was.fresh.bypassed ??= []).push(bypass)
+    return
+  }
+  const failed = readFailed(line)
+  if (failed) {
+    if (ofRun) was.fresh.failed = { times: (was.fresh.failed?.times ?? 0) + 1, at: failed.at, command: failed.command }
+    return
+  }
   const at = Date.parse(stamp)
   const landed = () => { was.landedAt = Math.max(was.landedAt ?? 0, at) }
   if (/^task \S+: done\b/.test(text)) { was.fresh.done++; return landed() }
@@ -619,7 +633,9 @@ export function lookPart(was, s, at, hour, repo, now, first = false) {
   const odd = Object.entries(n.odd).map(([name, times]) => `${name}${times > 1 ? ` (${times} times)` : ''}`)
   const marks = marksNow(s, now)
   const unshown = marks.map((m) => `${m.key}@${m.at}`).filter((key) => !was.stuck?.includes(key))
-  if (!(first || (was.workedAt ?? 0) > (was.partAt ?? 0) || n.done || n.landed || n.published || odd.length || unshown.length)) return ''
+  const bypasses = (n.bypassed ?? []).map((b) => `Bypassed LCW, ${clock(b.at, now)}${b.stage ? `, in ${scrub(b.stage)}` : ''}: ${quoted(scrub(b.command))}; its reason: ${quoted(scrub(b.reason), 300)}`)
+  const failed = n.failed && `The check before publishing failed ${n.failed.times} time${n.failed.times === 1 ? '' : 's'} and let the command through unchecked, the newest ${clock(n.failed.at, now)}: ${quoted(scrub(n.failed.command))}`
+  if (!(first || (was.workedAt ?? 0) > (was.partAt ?? 0) || n.done || n.landed || n.published || odd.length || unshown.length || bypasses.length || failed)) return ''
   if (unshown.length) was.stuck = [...(was.stuck ?? []), ...unshown].slice(-50)
   was.partAt = was.workedAt
   const run = s.run ? `${s.run.state.sweep ? 'sweep' : 'build'} ${quoted(s.run.state.title ?? s.run.state.name, 80)}, ${at.stage}, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work. Records: ${s.run.dir}` : `no LCW run, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work`
@@ -634,6 +650,8 @@ export function lookPart(was, s, at, hour, repo, now, first = false) {
     ...pieces.slice(0, 4).map((p) => `Open for ${((now - p.since) / HOUR).toFixed(1)} h: ${quoted(p.title, 160)}${p.failed ? `, failed its check ${p.failed} time${p.failed > 1 ? 's' : ''}` : ''}`),
     ...outsideLines(was, s, pieces, now),
     `Since the last look: ${s.run ? `${n.done} task${n.done === 1 ? '' : 's'} done, ${n.landed} landed` : `${files} file${files === 1 ? '' : 's'} changed, ${n.commits ?? 0} commit${n.commits === 1 ? '' : 's'} made`}, ${n.published} published.`,
+    ...bypasses,
+    failed,
     odd.length && `Seen: ${odd.join('; ')}.`,
     stuck.length && `Stuck or old (the session is told itself, once it is idle): ${stuck.join(' ')}`,
     hour.active >= 60 && share >= 0.5 && `Waits: its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes)${hour.locked ? `, told ${hour.locked} times that another holds the lock` : ''}${hour.heads?.length ? `. Most often in: ${hour.heads.map(([h, times]) => `${quoted(h, 110)} (${times} times)`).join('; ')}` : ''}.`,
