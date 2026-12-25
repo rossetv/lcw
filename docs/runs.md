@@ -8,7 +8,7 @@ Claude says what it would change, where, why and what else it touches, and wheth
 
 ## A Build
 
-For example, "Let customers pick a delivery time". You talk it through, approve once, and Claude carries on by itself to a draft pull request for you to review and merge. Where checks on GitHub run your tests, that draft can open early, reading "Reviewed; its tests are running." until its final text and pictures replace it.
+For example, "Let customers pick a delivery time". You talk it through, approve once, and Claude carries on by itself to a draft pull request for you to review and merge. In a public repository where checks on GitHub run your tests, that draft can open early, its text starting "Reviewed; its tests are running." until its final text and pictures replace it.
 
 <p align="center"><img src="pictures/build.svg" width="830" alt="A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. Once the main things work you can ship now or keep going, and it ends in a draft pull request, sometimes with a second draft for the rare cases, to merge after the first."></p>
 
