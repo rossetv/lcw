@@ -77,11 +77,24 @@ function save(file, goal) {
   try { writeAtomic(textOf(file), asText(goal), 0o600) } catch {}
 }
 
-/** Renames an ended goal's file and its text, so that a new goal of the same title writes over neither. */
+/**
+ * The files kept beside a goal's record under its name, each `<name>.<kind>.<ending>`: its chatter as text, its
+ * members' direct messages, and whatever is added later. Found by the name, so that none is forgotten when it moves.
+ */
+function beside(slug) {
+  let files = []
+  try { files = fs.readdirSync(folder()) } catch {}
+  return files.filter((f) => f.startsWith(`${slug}.`) && /^\.[^\d.][^.]*\.[^.]+$/.test(f.slice(slug.length)) && !f.endsWith('.tmp'))
+}
+
+/** Whether a goal has a file beside it other than its chatter's text, which every goal has: one that wrote nothing is not worth keeping. */
+const wrote = (slug) => beside(slug).some((f) => `${folder()}/${f}` !== chatterFile(slug))
+
+/** Renames an ended goal's record and every file beside it, so that a new goal of the same title writes into none of them. */
 function setAside(file, slug, now) {
-  const to = `${folder()}/${slug}.${now}.log`
-  fs.renameSync(file, to)
-  if (fs.existsSync(textOf(file))) fs.renameSync(textOf(file), textOf(to))
+  const to = `${folder()}/${slug}.${now}`
+  for (const f of beside(slug)) fs.renameSync(`${folder()}/${f}`, `${to}${f.slice(slug.length)}`)
+  if (fs.existsSync(file)) fs.renameSync(file, `${to}.log`)
 }
 
 const alive = (goal, live) => goal.members.some((m) => live(m.who.id))
@@ -119,7 +132,9 @@ function removeOld(live, now) {
     if (f.endsWith('.tmp')) removeFile(file)
     else if (goal && !alive(goal, live)) {
       // renamed, so that it is not read again at every look for the open goals
-      if (goal.chatter.length) setAside(file, f.slice(0, -'.json'.length), now)
+      const slug = f.slice(0, -'.json'.length)
+      // one that only wrote direct messages keeps its record too, which says whose they are
+      if (goal.chatter.length || wrote(slug)) setAside(file, slug, now)
       else {
         removeFile(file)
         removeFile(textOf(file))
@@ -145,7 +160,7 @@ export function openGoal(title, who, { live, now = Date.now() }) {
       : { slug: nameOf(line), title: line, openedAt: iso(now), speaker: null, last: 0, members: [], announcements: [], chatter: [] }
     enter(goal, who, now)
     // the log of an ended goal of this title is set aside, not written over
-    if (!open && (old ? old.chatter.length : fs.existsSync(file))) setAside(file, goal.slug, now)
+    if (!open && (old?.chatter.length || (!old && fs.existsSync(file)) || wrote(goal.slug))) setAside(file, goal.slug, now)
     save(file, goal)
     return goal
   })
@@ -201,7 +216,7 @@ export function speak(name, who, { now = Date.now() } = {}) {
 /** The goals with at least one member that is an open session; `live` says whether an identity is one. */
 export const goals = ({ live }) => all().filter((goal) => alive(goal, live))
 
-/** The goal of this name with no member still an open session, from its file or its latest log; null when there is none. */
+/** The goal of this name with no member still an open session, from its file or its latest log; null when there is none. One set aside says where, in `asideAs`: its other files begin with that. */
 export function endedGoal(name, { live }) {
   let slug
   try { slug = nameOf(name) } catch { return null }
@@ -213,7 +228,7 @@ export function endedGoal(name, { live }) {
   const logs = files.filter((f) => f.startsWith(`${slug}.`) && /^\.\d+\.log$/.test(f.slice(slug.length))).sort((a, b) => at(b) - at(a))
   for (const f of logs) {
     const old = load(`${folder()}/${f}`)
-    if (old) return { ...old, chatterFile: textOf(`${folder()}/${f}`) }
+    if (old) return { ...old, chatterFile: textOf(`${folder()}/${f}`), asideAs: `${folder()}/${f.slice(0, -'.log'.length)}` }
   }
   return null
 }

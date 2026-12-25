@@ -311,10 +311,12 @@ export async function goal({ words, flags, sessionId, cwd, now, fail }) {
     if (!over) await shown(seen.who, found)
     const { rows, older } = flags.all ? newest(found, Infinity, Infinity, found.chatter) : newest(found, SHOW_MOST)
     const file = written(found.chatterFile ?? chatterFile(found.slug))
+    // an ended team that was set aside has its own file, not the one a new team of its title writes
+    const messages = found.asideAs ? `${found.asideAs}.messages.txt` : messagesFile(found.slug)
     return [
       `Goal "${clean(found.title)}" (${found.slug}): ${over ? 'it has ended, no member is still open' : `${facts.members.join(', ')}; ${speakerText(facts.speaker)}`}.`,
       ...(file ? [`Chatter between its members, whole, to read: ${file}`] : []),
-      `Direct messages between its members, whole, for audit: ${fs.existsSync(messagesFile(found.slug)) ? messagesFile(found.slug) : 'none yet'}`,
+      `Direct messages between its members, whole, for audit: ${fs.existsSync(messages) ? messages : over ? 'none' : 'none yet'}`,
       rows.length ? `Chatter. Now ${stamp(now)}.` : 'Chatter: none',
       ...(older ? [`  ${many(older, 'older line')}: lcw goal show ${found.slug} --all`] : []),
       ...rows,
