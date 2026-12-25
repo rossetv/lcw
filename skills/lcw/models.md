@@ -2,7 +2,7 @@
 
 **You decide; Sonnet builds.** You choose the model and the effort for every agent at the moment you launch it, and you name both each time: a launch that names only the model gets the effort in the agent's own file. The Agent tool takes `model` (fable, opus, sonnet or haiku) and `effort` (low, medium, high, xhigh or max; "higher" and "lower" are refused).
 
-Sonnet at medium effort is the default and needs no reason. In past runs, for commits of 151 to 400 lines, a Sonnet worker cost $0.59 where an Opus one cost $3.34, with no clear difference in how often a review sent the work back. Sonnet does well when a task is well defined and well scoped: the brief says what to build, where, and how to tell it is done. Opus does better when a task is open-ended or not yet well defined: a design, a cause nobody has found, an approach nobody has chosen.
+Sonnet at medium effort is the default and needs no reason. Try a settled piece whole with one Sonnet agent before splitting it: in one comparison it did as well as Opus on work split in three. That is one test, not a rule. Sonnet does well when a task is well defined and well scoped: the brief says what to build, where, and how to tell it is done. Opus does better when a task is open-ended or not yet well defined: a design, a cause nobody has found, an approach nobody has chosen.
 
 So a task that looks hard is first a brief to improve. Settle the approach yourself, with a probe for the facts, put it in the brief, and give Sonnet the settled task. A risky task or a screen is no exception once its approach or its look is settled.
 

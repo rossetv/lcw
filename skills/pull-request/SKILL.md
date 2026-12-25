@@ -80,9 +80,11 @@ The pull request holds no record of the run's work: no list or table of each thi
 
 A sweep's pull request covers fixes, not one change, so its What is the list of what it fixes, and that list is the one exception to the rule above. Under What, one sentence on what this pull request's fixes are about, then its picture where it has one, then a `### <area>` heading for each area, and under it one line for each fix: what was wrong, as the person it hurt meets it, and what it does now. No line says how it is proven and none names a test. One sentence under How says it for all of them, such as "Every fix to behaviour has its own test, seen failing before the fix", with the count of any proven another way, such as a change of looks seen before and after. In a public repository a security fix's line names the fix, never how to use the hole. The list does not count toward the 150 words, but GitHub refuses a pull request's text over 65,536 characters: if the list would pass it, shorten each line to what was fixed. Why says what the sweep was for, from the charter. How has its diagram only where a fix changes how the parts fit together, and What has no picture unless a fix changes what a person sees.
 
+Where work landed with no final checks (`lcw status` says which waves), the pull request says "no final checks": in a line under How where it holds one wave, and on the line of each such fix where it holds several. Nothing in it calls that work checked.
+
 What the pull request covers follows the charter's choice:
 
-- **Stacked:** one for each wave, holding that wave's fixes only. Its first line, the one thing above What, says which pull request is to be merged first (the one it is based on, where there is one), that it is merged with a merge commit, and its branch deleted once merged so the next one retargets to the default branch.
+- **Stacked:** one for each wave, holding every fix it lands. Its first line, the one thing above What, says which pull request is to be merged first (the one it is based on, where there is one), that it is merged with a merge commit, and its branch deleted once merged so the next one retargets to the default branch.
 - **Merged as it goes:** one for each wave, holding that wave's fixes only.
 - **One at the end:** one for every wave that shipped.
 

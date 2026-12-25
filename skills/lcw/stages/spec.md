@@ -24,23 +24,25 @@ When a review passes: `lcw set blindReview.passed=true blindReview.now=null`.
 
 ## Feasibility review
 
-Launch a fresh feasibility-reviewer agent; it must not be the one that wrote the spec. Give it the path of spec.md and of the repository, and the facts the brainstorm's probes established, copied from brainstorm.md with their sources, as evidence it may take as given so it does not prove them again. Ask for a verdict on every requirement. `lcw set feasibility.status=running health="checking it can be built"`.
+Worth asking for when something rests on a thing nobody has tried, a measured limit, or two promises that pull against each other. Otherwise `lcw set feasibility.status=not-asked` and go to Approved.
 
-While it runs, draft the plan: read stages/plan.md and write plan.md from the spec and map.md. Where you would consult the advisor on a foundation (SKILL.md, The advisor), give it the draft now, so its answer and the review's come in together, and write it down: `lcw ledger "plan drafted; advisor <its agent id> asked about <what>"`, and `lcw ledger "advisor answered: <what you took from it>"` when it does. Record no task and make no worktree yet: a "cannot", or a limit that changes a task, corrects the draft first, and an advisor still reading it is told.
+To ask, launch a fresh feasibility-reviewer agent, not the one that wrote the spec. Give it the path of spec.md and of the repository, and the facts the brainstorm's probes established, copied from brainstorm.md with their sources, as evidence it may take as given. Ask for a verdict on every requirement. `lcw set feasibility.status=running health="checking it can be built"`.
+
+While it runs, draft the plan: read stages/plan.md and write plan.md from the spec and map.md. Where you would consult the advisor on a foundation (SKILL.md, The advisor), give it the draft now, so both answers come in together, and write it down: `lcw ledger "plan drafted; advisor <its agent id> asked about <what>"`, and `lcw ledger "advisor answered: <what you took from it>"` when it does. Record no task and make no worktree yet: a "cannot", or a limit that changes a task, corrects the draft first, and an advisor still reading it is told.
 
 Each requirement gets one of four verdicts:
 
 - **can**: nothing to do.
 - **can with a limit**, or **could not test**: write it into the spec's known limits, in plain words.
-- **cannot**: if the spec asks for more than the intent does, the spec said it badly; fix it and review again. If the intent itself cannot be built, only the human can change it: `lcw set feasibility.status=cannot` and go back to stages/brainstorm.md, "When the brainstorm reopens".
+- **cannot**: if the spec asks for more than the intent does, the spec said it badly; fix it and review again. If the intent cannot be built, only the human can change it: `lcw set feasibility.status=cannot` and go back to stages/brainstorm.md, "When the brainstorm reopens".
 
-Judge its reasons as you judged the blind review: a reason counts only if it is real. A limit written in does not need another blind review, unless it changes what is being built.
+Count a reason only if it is real. A written-in limit needs no new blind review unless it changes what is built.
 
-When it passes: `lcw set feasibility.status=passed feasibility.limits=<n>`. The status bar has no place for this, so tell the human in the conversation: it passed, with one line per limit.
+When it passes: `lcw set feasibility.status=passed feasibility.limits=<n>`. The status bar cannot show this, so tell the human it passed, one line per limit.
 
 ## Approved
 
-Both checks passed, so the spec is approved; the human does not sign it off. Record the requirements for Review, one per requirement:
+With the blind review passed, and the feasibility review if asked for, the spec is approved without the human's sign-off. Record each requirement for Review:
 
 ```
 lcw req add R1 "<short name>"
@@ -49,9 +51,9 @@ lcw req add R1 "<short name>"
 Then:
 
 ```
-lcw ledger "spec approved: blind review passed on round <n>, feasibility passed with <n> limits"
+lcw ledger "spec approved: blind review passed on round <n>, feasibility <passed with <n> limits | not asked: <reason>>"
 lcw stage Plan
-lcw checkpoint "Plan: read stages/plan.md, settle the draft in plan.md against the review's limits and the advisor's answer, if one was asked, and record its tasks"
+lcw checkpoint "Plan: read stages/plan.md, settle plan.md against any review limits and advisor answer, and record its tasks"
 ```
 
 and do as it says (SKILL.md, Compaction).

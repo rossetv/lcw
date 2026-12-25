@@ -497,12 +497,12 @@ test('the command is set and turned off from a subscription session, whatever it
   assert.equal(fs.existsSync(settingFile(home)), false)
 })
 
-test('a lone -h or --help after spend-command prints the help and sets nothing', async () => {
+test('a lone -h or --help after spend-command prints its help and sets nothing', async () => {
   const { home, o } = setup()
   for (const words of [['-h'], ['--help'], ['--help', '--session', 'x']]) {
     const r = await at(['spend-command', ...words], o)
     assert.equal(r.code, 0)
-    assert.match(r.out, /^lcw commands:/)
+    assert.match(r.out, /^lcw spend-command:/)
   }
   assert.equal(fs.existsSync(settingFile(home)), false)
 })

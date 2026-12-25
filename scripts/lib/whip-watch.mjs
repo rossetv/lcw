@@ -374,12 +374,6 @@ export function judgeSession(was, s, at, procs, now, resting = false) {
   for (const a of s.run?.state.asks ?? []) {
     if (a.options?.length) was.offered = Object.fromEntries(Object.entries({ ...was.offered, [squash(a.text)]: a.options.map((o) => `${o.label} ${o.meaning}`).join(' ') }).slice(-6))
   }
-  for (const m of resting ? [] : marksNow(s, now)) {
-    const key = `${m.key}@${m.at}`
-    if (was.stuck?.includes(key)) continue
-    was.stuck = [...(was.stuck ?? []), key].slice(-50)
-    trips.push({ kind: 'stuck', text: `LCW marks it as stuck or old: ${quoted(m.text, 300)}` })
-  }
   const again = !resting && twiceSaid(s)
   if (again && !again.ids.some((id) => was.twice?.includes(id))) {
     was.twice = [...(was.twice ?? []), again.first].slice(-50)
@@ -541,18 +535,21 @@ function personLines(was, s, now) {
 
 /**
  * One session's part of the regular look, or '' when it has not worked since the last one: the person's words are then
- * kept for the next, since what matters is what the session makes of them. first: the look a start ends with, which
- * shows every session.
+ * kept for the next, since what matters is what the session makes of them; a mark not shown yet brings it in too.
+ * first: the look a start ends with, which shows every session.
  */
 export function lookPart(was, s, at, hour, repo, now, first = false) {
   const n = was.fresh ?? fresh()
   const odd = Object.entries(n.odd).map(([name, times]) => `${name}${times > 1 ? ` (${times} times)` : ''}`)
-  if (!(first || (was.workedAt ?? 0) > (was.partAt ?? 0) || n.done || n.landed || n.published || odd.length)) return ''
+  const marks = marksNow(s, now)
+  const unshown = marks.map((m) => `${m.key}@${m.at}`).filter((key) => !was.stuck?.includes(key))
+  if (!(first || (was.workedAt ?? 0) > (was.partAt ?? 0) || n.done || n.landed || n.published || odd.length || unshown.length)) return ''
+  if (unshown.length) was.stuck = [...(was.stuck ?? []), ...unshown].slice(-50)
   was.partAt = was.workedAt
   const run = s.run ? `${s.run.state.sweep ? 'sweep' : 'build'} ${quoted(s.run.state.title ?? s.run.state.name, 80)}, ${at.stage}, ${at.agents} agent${at.agents === 1 ? '' : 's'} at work. Records: ${s.run.dir}` : 'no LCW run'
   let pieces = []
   try { pieces = s.run ? openPieces(s.run, now) : [] } catch {}
-  const stuck = marksNow(s, now).map((m) => quoted(m.text, 300))
+  const stuck = marks.map((m) => quoted(m.text, 300))
   const share = hour.active ? hour.waiting / hour.active : 0
   return [
     `## ${quoted(s.name, 60)} (${s.id.slice(0, 8)}), ${repo.root && (s.run || checkout(repo.root)) ? `${path.basename(repo.root)}, ${repo.face}` : 'no repository'}: ${run}`,
@@ -561,7 +558,7 @@ export function lookPart(was, s, at, hour, repo, now, first = false) {
     ...outsideLines(was, s, pieces, now),
     `Since the last look: ${n.done} task${n.done === 1 ? '' : 's'} done, ${n.landed} landed, ${n.published} published.`,
     odd.length && `Seen: ${odd.join('; ')}.`,
-    stuck.length && `Stuck or old: ${stuck.join(' ')}`,
+    stuck.length && `Stuck or old (the session is told itself, once it is idle): ${stuck.join(' ')}`,
     hour.active >= 60 && share >= 0.5 && `Waits: its agents spent ${Math.round(share * 100)}% of the last hour waiting (${Math.round(hour.waiting)} of ${Math.round(hour.active)} agent-minutes)${hour.locked ? `, told ${hour.locked} times that another holds the lock` : ''}${hour.heads?.length ? `. Most often in: ${hour.heads.map(([h, times]) => `${quoted(h, 110)} (${times} times)`).join('; ')}` : ''}.`,
   ].filter(Boolean).join('\n')
 }
