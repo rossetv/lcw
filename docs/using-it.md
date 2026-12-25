@@ -23,8 +23,6 @@
 
 A session with no run is told when its conversation passes 200,000 tokens, and again each further 200,000: it should write down where the work stands and start fresh.
 
-Once a week, an idle session reads up to ten of your memory notes, from any project, and removes those that are rules on how sessions should work. Facts stay, and so does any note it is unsure of. It tells you which went, where the copies are, and any wish in them that neither LCW nor your own instructions hold yet. To have one back, ask any session to copy it from that folder: the check never takes it again.
-
 A session that writes a memory note is reminded to keep facts about your setup there, not rules on how sessions should work: tell those to LCW, or write them in your own instructions.
 
 ## Your product's look

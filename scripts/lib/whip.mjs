@@ -17,18 +17,21 @@ import { findRun } from './runs.mjs'
 import { home, mainCheckout, readJson, readText, writeAtomic, writeJson } from './store.mjs'
 import { scrub } from './outside-file.mjs'
 import { READ_EVERY_MS, judgeUsual, readPrograms, tempItems, usualLine } from './usual.mjs'
+import { isNote, keep, list as notesToRead, strike } from './memory-notes.mjs'
 import { claudeSaid, eachLine, eachSaid, matcher, personSaid } from './transcript.mjs'
 import { COMMIT_MS, aboutRuns, alike, bothEnds, heaviest, judgeSession, lookPart, midTurn, others, quoted, readCommits, readSession, repoOf, standing } from './whip-watch.mjs'
 
 const MIN = 60_000
 const HOUR = 60 * MIN
 const DAY = 24 * HOUR
+const WEEK = 7 * DAY
 const LOOK_EVERY_MS = 45 * MIN
 const FOLLOW_MS = 20 * MIN
 const TALKING_MS = 10 * MIN
 const FOUND = 5 // notes kept on an odd thing: the newest say where it stands
 const RESTED_MS = 2 * HOUR
 const KEPT = 200
+const NOTES_READ = 10
 // how long the memory keeps what the person answered to a call
 const ANSWERED_MS = 3 * DAY
 // characters the memory gives: of one message, and of all the person told the Whip together
@@ -63,7 +66,7 @@ function change(fn) {
   try {
     const whip = read()
     const result = fn(whip)
-    for (const list of ['nudges', 'calls', 'wakes', 'odd']) if (whip[list]) whip[list] = whip[list].slice(-KEPT)
+    for (const list of ['nudges', 'calls', 'wakes', 'odd', 'struck']) if (whip[list]) whip[list] = whip[list].slice(-KEPT)
     writeJson(whipFile(home()), whip)
     return result
   } finally { fs.rmSync(lock, { recursive: true, force: true }) }
@@ -204,6 +207,11 @@ export function look({ sessionId, now, first = false }) {
   if (strained && found && !resting) words.push(`Heaviest: ${heaviest(sessions, procs, live).join('; ')}.`)
   if (machine.trips.some((t) => t.kind === 'disk')) words.push('Left behind on the disk:', ...leftoverLines(readJson(leftoversFile())?.places))
 
+  // said once a day until the Whip takes it up, and only beside other work: it is worth no wake of its own, and no strained machine
+  if (regular && !first && parts.length && !strained && now - (read().notesAt ?? 0) >= WEEK && now - (seen.notesToldAt ?? 0) >= DAY && notesToRead(home()).length) {
+    seen.notesToldAt = now
+    words.push('The weekly look at the memory notes is due, once the sessions are seen to: lcw whip notes.')
+  }
   const pairs = found && !resting ? alike(sessions, seen.alike ?? [], now) : []
   if (pairs.length) seen.alike = [...(seen.alike ?? []), ...pairs.map((p) => p.key)].slice(-KEPT)
   words.push(...pairs.map((p) => `${p.text}.`))
@@ -706,6 +714,29 @@ function answeredCalls(whip, sessions, now) {
 const causes = (whip, since) => (whip.odd ?? []).filter((o) => o.cause && o.settledAt >= since)
   .map((o) => `- ${o.n}, ${when(o.settledAt)}: ${quoted(o.text, 200)}: ${quoted(o.cause, 700)}`)
 
+/** The memory notes to judge, with how to judge them; and what the Whip decided on them. */
+function notes({ sessionId, now, args: [verb, ...rest], input }) {
+  mustBe(sessionId)
+  if (!verb) {
+    const found = notesToRead(home()).slice(0, NOTES_READ)
+    change((whip) => { whip.notesAt = now })
+    if (!found.length) return 'No memory note is left to read.'
+    return `${readText(`${root}/skills/whip/notes.md`).trim()}\n\nThe notes, each to be read whole:\n${found.map((file) => `- ${file}`).join('\n')}`
+  }
+  const files = [...new Set(rest.map((f) => path.resolve(f)))]
+  const text = String(input ?? '').trim()
+  if (!['strike', 'keep'].includes(verb) || !files.length || (verb === 'strike' && !text)) refuse('Usage: lcw whip notes | lcw whip notes keep <file>... | lcw whip notes strike <file>... <<\'EOF\'\n<what the person reads: each note by its title, and what each wished that neither LCW nor their own instructions say>\nEOF')
+  const bad = files.find((f) => !isNote(f))
+  if (bad) refuse(`Not a memory note: ${bad}. Nothing was changed.`)
+  if (verb === 'keep') return keep(home(), files).join('\n')
+  const said = strike(home(), files)
+  change((whip) => { (whip.struck ??= []).push({ at: now, text, files: said.filter((l) => l.startsWith('struck ')) }) })
+  return said.join('\n')
+}
+
+/** The notes removed since then, each with where its copy is. */
+const struckLines = (whip, since) => (whip.struck ?? []).filter((s) => s.at >= since).flatMap((s) => [`- ${when(s.at)}: ${s.text}`, ...s.files.map((f) => `  - ${f}`)])
+
 /** What the mod resets the Whip's context to: its rules, what the person told it here, its exchanges and what is open. */
 function memory({ sessionId, now }) {
   mustBe(sessionId)
@@ -727,6 +758,7 @@ function memory({ sessionId, now }) {
     `# Causes found in the last three days\n\n${causes(whip, now - ANSWERED_MS).join('\n') || 'none'}`,
     `# Calls open with the person\n\n${openCalls(whip).map((c) => `- ${c.n}: ${when(c.at)}${c.name ? `, ${quoted(c.name, 60)}` : ''}: ${short(c.text)}`).join('\n') || 'none'}`,
     `# Calls the person answered\n\n${answeredCalls(whip, sessions, now).join('\n') || 'none'}`,
+    `# Memory notes removed in the last week\n\n${struckLines(whip, now - WEEK).join('\n') || 'none'}`,
     `# Readings of sessions with no run\n\n${lone.join('\n') || 'none'}`,
   ].join('\n\n')
 }
@@ -757,6 +789,8 @@ function brief({ sessionId, now, args = [] }) {
   if (odd.length) lines.push('Odd things still being looked into:', ...odd.map((o) => `- ${o.n}, since ${when(o.at)}: ${o.text}`))
   const known = causes(whip, from)
   if (known.length) lines.push('Causes found:', ...known)
+  const struck = struckLines(whip, from)
+  if (struck.length) lines.push('Memory notes removed, as rules on how sessions should work. Any can be put back:', ...struck)
   const lessons = [...new Set([...nudges, ...(whip.odd ?? []).filter((o) => o.settledAt >= from)].map((n) => n.lesson).filter(Boolean))]
   if (lessons.length) lines.push('What LCW itself should do better:', ...lessons.map((l) => `- ${l}`))
   const left = readJson(leftoversFile())?.places
@@ -826,8 +860,8 @@ function named({ sessionId }) {
   return change((whip) => { delete whip.naming; return 'named' })
 }
 
-const COMMANDS = { named, start, stop, look, nudge, mark, settle, odd, cause, call, answer, words, memory, brief, measure, clear, woke, pushed }
-export const WHIP_COMMANDS = 'start stop brief words nudge settle odd cause call clear'
+const COMMANDS = { named, start, stop, look, nudge, mark, settle, odd, cause, call, answer, words, memory, brief, measure, clear, notes, woke, pushed }
+export const WHIP_COMMANDS = 'start stop brief words nudge settle odd cause call clear notes'
 
 /** Runs one `lcw whip` command: { code, out }. input is what its here-document held. */
 export function whip(command, { sessionId, args = [], input = '', now = Date.now(), cwd = process.cwd() }) {

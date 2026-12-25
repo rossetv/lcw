@@ -117,14 +117,14 @@ test('writing a memory note gets a word from the shell alone', () => {
   assert.equal(t.stubRan(), null)
 })
 
-test('the word on a memory note takes back only what was just added, in every shell, and leaves older notes to the weekly check', () => {
+test('the word on a memory note takes back only what was just added, in every shell, and leaves older notes to the Whip', () => {
   const t = setup()
   const input = written(`${t.home}/.claude/projects/p/memory/a.md`)
   const said = ['/bin/sh', '/bin/bash', '/bin/dash', '/bin/zsh'].filter((shell) => fs.existsSync(shell))
     .map((shell) => told(spawnSync(shell, ['-c', editCommand], { env: t.env, input, encoding: 'utf8' })))
   assert.equal(new Set(said).size, 1, said.join('\n'))
   assert.match(said[0], /what you have just added is a rule about how sessions should work, take that out again and tell the user it belongs in LCW or/)
-  assert.match(said[0], /leave an older note alone[^.]*weekly check/)
+  assert.match(said[0], /leave an older note alone[^.]*the Whip/)
   assert.doesNotMatch(said[0], /with its line in the index/)
 })
 

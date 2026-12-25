@@ -197,31 +197,3 @@ test('the script paths in the prompt are quoted, so a folder with a space still 
   const out = weekly('update', m, notGit(), T0, `${dir}/scripts/weekly.mjs`)
   assert.ok(out.includes(`Scripts: '${dir}/scripts'.`), out)
 })
-
-const ruleNote = (m) => {
-  fs.mkdirSync(`${m.claude}/projects/p/memory`, { recursive: true })
-  fs.writeFileSync(`${m.claude}/projects/p/memory/a.md`, 'Always ring twice.\n')
-}
-
-test('notes that read as a rule are asked about once a week for the whole machine, in any folder', () => {
-  const m = machine(null)
-  ruleNote(m)
-  const out = due(m, notGit())
-  assert.match(out, /lcw:weekly skill and run its memory check/)
-  assert.ok(out.endsWith(`Scripts: '${path.dirname(SCRIPT)}'.`), out)
-  assert.equal(readJson(`${m.lcw}/checks.json`).memory, T0)
-  assert.equal(due(m, makeRepo(), T0 + 3 * DAY), '')
-  assert.match(due(m, makeRepo(), T0 + 8 * DAY), /memory check/)
-})
-
-test('the cleanup check goes first, and the notes are asked about when it has nothing to ask', () => {
-  const m = machine(null)
-  ruleNote(m)
-  const repo = repoWithCandidate()
-  assert.match(due(m, repo), /cleanup check/)
-  assert.match(due(m, repo, T0 + 1), /memory check/)
-  const never = machine(null)
-  ruleNote(never)
-  fs.writeFileSync(`${never.lcw}/notices.json`, JSON.stringify({ [`cleanup:${repoKey(repo)}`]: 'never' }))
-  assert.match(due(never, repo), /memory check/)
-})
