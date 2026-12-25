@@ -138,8 +138,9 @@ export const spendFailingFact = (reading) => (reading ? { fails: reading.fails, 
 
 /**
  * The status line in the person's own user settings, as the boxes read it: mine when it is a command LCW's setup
- * wrote, null when there is none. Another command there, one that replaced LCW's or one the person had before LCW, is
- * what Put LCW's back changes; a project's status line is not, so it is never read here.
+ * wrote, null when there is none. Another command there may have replaced LCW's or been the person's all along: the
+ * box tells them apart by setup's record in the notices (STATUSLINE_MOVED). Put LCW's back changes this setting and
+ * not a project's, so a project's is never read here.
  */
 export function statusLineFact(setting, lcwHome) {
   const command = typeof setting?.command === 'string' ? setting.command.trim() : ''

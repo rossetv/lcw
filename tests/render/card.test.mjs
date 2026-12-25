@@ -752,6 +752,7 @@ test('the placeholder zeros a spec and a plan start with are not drawn as figure
   assert.match(drawn('Spec', { spec: { requirements: 4, scenarios: 9 } }), /4 requirements.*9 scenarios/);
   assert.doesNotMatch(drawn('Plan', { plan: { tasks: 0, atOnce: 0, models: {} } }), /0 tasks/);
   assert.match(drawn('Plan', { plan: { tasks: 12, atOnce: 4, models: {} } }), /12 tasks.*up to 4 at once/);
+  assert.match(drawn('Plan', { plan: { tasks: 1, atOnce: 1, models: {} } }), /1 task · up to 1 at once/);
   const wave = tasks => ({ stage: 'Plan', shape: 'sweep', sweep: { waves: [{ n: 1, status: 'running', stage: 'Plan', plan: { tasks, atOnce: 0 } }] } });
   assert.doesNotMatch(drawn('Plan', wave(0)), /0 tasks/);
   assert.match(drawn('Plan', wave(7)), /7 tasks/);
