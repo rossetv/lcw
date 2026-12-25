@@ -46,7 +46,7 @@
 <g transform="translate(55.4 250.4) scale(0.8)" class="icon s-white"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4l5 5"/></g>
 <text x="90" y="248" textLength="37" class="f-bold c-ink">probe</text>
 <text x="90" y="264.5" textLength="183.7" class="f-small c-quiet">finds one fact, with its source; in</text>
-<text x="90" y="281" textLength="161.4" class="f-small c-quiet">a Sweep, hunts for problems</text>
+<text x="90" y="281" textLength="153.2" class="f-small c-quiet">a Sweep, sizes up the work</text>
 <rect x="187.3" y="232" width="51.8" height="20" rx="11" class="tint-grey"/>
 <text x="213.2" y="246.2" text-anchor="middle" textLength="33.8" class="f-label t-Haiku">Haiku</text>
 <rect x="243.2" y="232" width="60.8" height="20" rx="11" class="tint-grey"/>
