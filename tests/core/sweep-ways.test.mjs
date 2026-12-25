@@ -2,18 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { git, cli, tmp, REVIEWER } from './helpers.mjs'
-import { hunting, commit, fakeGh } from './sweep-kit.mjs'
+import { hunting, commit, fakeGh, passed } from './sweep-kit.mjs'
 import { buildView, renderCard } from '../../lib/card.mjs'
 import { toPlain } from '../../lib/paint.mjs'
 
 const STACKED_FILE = /skills\/lcw\/sweep\/stacked\.md/
-
-/** Records every fix of wave n as passed, one added where it has none: what a wave in Review needs before it ships. */
-async function passed(t, n) {
-  const ids = () => t.state().sweep.waves[n - 1].requirements.map((r) => r.id)
-  if (!ids().length) await t.on(n, 'req', 'add', `F${n}`, 'fix')
-  for (const id of ids()) await t.on(n, 'req', id, 'pass', '--by', REVIEWER)
-}
 
 /** A sweep of one choice with its waves queued; prs null: the choice was never recorded. */
 async function sweeping(prs, ...waves) {

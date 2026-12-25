@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmp, makeRepo, git, cli, readJson, REVIEWER } from './helpers.mjs'
-import { sweep, hunting, shipping, commit, fakeGh, overlapping, shippedWaves } from './sweep-kit.mjs'
+import { sweep, hunting, shipping, commit, fakeGh, overlapping, shippedWaves, passed, BYPASS_FLAG } from './sweep-kit.mjs'
 
 /** A fix on record for the running wave, or wave n, passed by its review, so that the wave's work may land. */
 async function passedFix(t, n) {
@@ -59,20 +59,24 @@ test('abandoning a sweep clears where its latest work was', async () => {
   assert.equal(t.state().sweep.latest, null)
 })
 
-test('wave shipped outside Ship goes ahead and says so, and a shipped wave with its checks passed says nothing', async () => {
+test('wave shipped outside Ship is refused, and a wave that went through Ship is counted', async () => {
   const t = await hunting()
   await t.cli('wave', 'add', '1', '1')
   await t.start()
   commit(t.wt, 'b.txt', 'fix\n')
   await t.cli('stage', 'Review')
+  await passed(t, 1, 'K1')
   assert.equal((await t.cli('wave', 'step', 'final checks')).code, 0)
-  const r = await t.cli('wave', 'shipped')
-  assert.equal(r.code, 0, r.out)
-  assert.match(r.out, /went ahead: A wave ships in Ship; wave 1 is in Review\./)
+  const early = await t.cli('wave', 'shipped')
+  assert.equal(early.code, 1)
+  assert.match(early.out, /a wave ships from Ship, and it is in Review/)
+  await t.cli('stage', 'Ship')
+  await t.ship()
   assert.equal(git(t.repo, 'rev-parse', 'lcw/tidy'), git(t.repo, 'rev-parse', 'lcw/tidy-wave-1'))
   await t.start()
   commit(t.wt, 'c.txt', 'fix\n')
   await t.cli('stage', 'Review')
+  await passed(t, 2)
   await t.cli('stage', 'Ship')
   const ledger = fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
   assert.equal((await t.ship()).code, 0)
@@ -793,17 +797,19 @@ test('a fix parked in a shipped wave is taken up in a later one, which records i
   assert.deepEqual([t.state().sweep.fixed, t.state().sweep.parked, t.state().sweep.dropped], [1, 0, 0])
 })
 
-test('a wave lands with a task still marked running, and the task can be closed afterwards without touching another wave\'s', async () => {
+test('a wave is refused shipping while a task runs, a bypass lands it, and the task can be closed afterwards without touching another wave\'s', async () => {
   const t = await shipping(1)
   const wt1 = t.wt
   commit(wt1, 'b.txt', 'fix\n')
   for (const id of ['T1', 'T2']) await t.cli('task', 'add', id, 'fix it')
   await t.cli('task', 'T1', 'running')
   await t.cli('task', 'T2', 'running')
-  const r = await t.ship()
+  const refused = await t.cli('wave', 'shipped')
+  assert.equal(refused.code, 1)
+  assert.match(refused.out, /tasks still open: T1 running, T2 running/)
+  const r = await t.cli('wave', 'shipped', ...BYPASS_FLAG)
   assert.equal(r.code, 0, r.out)
-  assert.match(r.out, /went ahead: Wave 1's tasks T1, T2 are still marked running; what their agents commit later is not included/)
-  assert.match(fs.readFileSync(`${t.dir}/waves/1/ledger.md`, 'utf8'), /went ahead: Wave 1's tasks T1, T2/)
+  assert.match(fs.readFileSync(`${t.dir}/waves/1/ledger.md`, 'utf8'), /BYPASS.*tasks still open: T1 running, T2 running/)
   await t.cli('wave', 'add', '1')
   await t.start()
   await t.cli('task', 'add', 'T1', 'other work')
@@ -821,10 +827,12 @@ test('the worktree of a shipped wave stays while one of its tasks is marked runn
   commit(wt1, 'b.txt', 'fix\n')
   await t.cli('task', 'add', 'T1', 'fix it')
   await t.cli('task', 'T1', 'running')
-  await t.ship()
+  assert.equal((await t.cli('wave', 'shipped', ...BYPASS_FLAG)).code, 0)
   await t.cli('wave', 'add', '1')
   await t.start()
   commit(t.wt, 'c.txt', 'fix\n')
+  await t.cli('stage', 'Review')
+  await passed(t, 2)
   await t.cli('stage', 'Ship')
   const r = await t.ship()
   assert.equal(r.code, 0, r.out)

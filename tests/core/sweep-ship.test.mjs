@@ -2,27 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmp, makeRepo, git, cli, begin, REVIEWER } from './helpers.mjs'
-import { sweep, hunting, shipping, commit, overlapping } from './sweep-kit.mjs'
-
-/** Records every fix of wave n as passed, one added where it has none: what a wave in Review needs before it ships. */
-async function passed(t, n) {
-  const ids = () => t.state().sweep.waves[n - 1].requirements.map((r) => r.id)
-  const ok = async (...a) => { const r = await t.cli(...a, '--wave', String(n)); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`) }
-  if (!ids().length) await ok('req', 'add', `F${n}`, 'fix')
-  for (const id of ids()) await ok('req', id, 'pass', '--by', REVIEWER)
-}
-
-/** As overlapping(), with both waves reviewed and in Ship, and a closure committed on wave 1. */
-async function bothShipping() {
-  const t = await overlapping()
-  await t.at(2, 'stage', 'Review')
-  for (const n of [1, 2]) {
-    await passed(t, n)
-    await t.at(n, 'stage', 'Ship')
-  }
-  commit(t.wt1, 'd.txt', 'closure\n')
-  return t
-}
+import { sweep, hunting, shipping, commit, overlapping, passed, bothShipping } from './sweep-kit.mjs'
 
 test('status prints every open wave with its stage, round, worktree, review range and own lists', async () => {
   const t = await overlapping()

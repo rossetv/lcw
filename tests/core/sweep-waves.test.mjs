@@ -2,27 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { tmp, git, cli, REVIEWER } from './helpers.mjs'
-import { hunting, shipping, commit, overlapping, three } from './sweep-kit.mjs'
-
-/** Records every fix of wave n as passed, one added where it has none: what a wave in Review needs before it ships. */
-async function passed(t, n) {
-  const ids = () => t.state().sweep.waves[n - 1].requirements.map((r) => r.id)
-  const ok = async (...a) => { const r = await t.cli(...a, '--wave', String(n)); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`) }
-  if (!ids().length) await ok('req', 'add', `F${n}`, 'fix')
-  for (const id of ids()) await ok('req', id, 'pass', '--by', REVIEWER)
-}
-
-/** As overlapping(), with both waves reviewed and in Ship, and a closure committed on wave 1. */
-async function bothShipping() {
-  const t = await overlapping()
-  await t.at(2, 'stage', 'Review')
-  for (const n of [1, 2]) {
-    await passed(t, n)
-    await t.at(n, 'stage', 'Ship')
-  }
-  commit(t.wt1, 'd.txt', 'closure\n')
-  return t
-}
+import { hunting, shipping, commit, overlapping, three, passed, bothShipping, BYPASS_FLAG } from './sweep-kit.mjs'
 
 test('a wave started once the wave before it is built is cut from that wave\'s branch in its own worktree, and is told the files it changed', async () => {
   const t = await hunting()
@@ -619,20 +599,20 @@ test('what is said of an earlier wave\'s review is true with no review round, an
   await unreviewed.start()
   commit(unreviewed.wt, 'b.txt', 'one\n')
   await unreviewed.cli('stage', 'Build')
-  await unreviewed.cli('stage', 'Ship')
+  await unreviewed.cli('stage', 'Ship', ...BYPASS_FLAG)
   await unreviewed.start()
   commit(unreviewed.wt, 'c.txt', 'two\n')
-  await unreviewed.cli('stage', 'Ship', '--wave', '2')
+  await unreviewed.cli('stage', 'Ship', '--wave', '2', ...BYPASS_FLAG)
   await unreviewed.cli('wave', 'step', 'final checks', '--wave', '2')
-  assert.match((await unreviewed.cli('wave', 'step', 'merging', '--wave', '2')).out, /commits? of wave 1, which has had no review round \(it is in Ship\)/)
+  assert.match((await unreviewed.cli('wave', 'step', 'merging', '--wave', '2', ...BYPASS_FLAG)).out, /commits? of wave 1, which has had no review round \(it is in Ship\)/)
 
   const t = await overlapping()
   await t.at(1, 'wave', 'step', 'closures')
   await t.at(1, 'wave', 'step', 'final checks')
   commit(t.wt2, 'e.txt', 'wave 2 fix\n')
-  await t.at(2, 'stage', 'Ship')
+  await t.at(2, 'stage', 'Ship', ...BYPASS_FLAG)
   await t.at(2, 'wave', 'step', 'final checks')
-  assert.match((await t.at(2, 'wave', 'step', 'merging')).out, /commits? of wave 1, which is at its final checks \(it is in Review\)/)
+  assert.match((await t.at(2, 'wave', 'step', 'merging', ...BYPASS_FLAG)).out, /commits? of wave 1, which is at its final checks \(it is in Review\)/)
 })
 
 test('a take-in merge that is all a wave has left to land is named and recorded with the wave that lands it', async () => {
@@ -670,12 +650,14 @@ test('a take-in merge that is all a wave has left to land is named and recorded 
 
 test('a wave going to merging says which unlanded commits of an earlier wave pushing its branch publishes', async () => {
   const t = await chain('stacked')
+  await passed(t, 2)
   await t.ok(2, 'stage', 'Ship')
   await t.ok(2, 'wave', 'step', 'final checks')
   const said = /Wave 2 carries 3 commits of wave 1, which has not passed its review \(it is in Review\): pushing its branch publishes them.*Hold the push until wave 1's review has passed, then take in its fixes: lcw wave take --wave 2/
   assert.match((await t.ok(2, 'wave', 'step', 'merging')).out, said)
   assert.match((await t.ok(2, 'wave', 'step', 'merging')).out, said, 'a repeat says it too')
   assert.doesNotMatch(fs.readFileSync(`${t.dir}/ledger.md`, 'utf8'), /carries/)
+  await passed(t, 1)
   await t.ok(1, 'stage', 'Ship')
   await t.ok(1, 'wave', 'step', 'final checks')
   assert.doesNotMatch((await t.ok(1, 'wave', 'step', 'merging')).out, /carries/, 'wave 1 holds no other wave\'s work')
@@ -1064,19 +1046,6 @@ test('a stacked sweep refuses a bare number past the front wave, and starts no o
   assert.equal(r.code, 1, r.out)
   assert.match(r.out, /they start in order.*Nothing was changed\./)
   assert.deepEqual(t.state().sweep.waves.map((x) => x.status), ['queued', 'queued'])
-})
-
-test('merging from Build names the tasks still marked running, since the push comes before wave shipped', async () => {
-  const t = await hunting()
-  await t.cli('wave', 'add', '1')
-  await t.start()
-  await t.cli('stage', 'Build')
-  await t.cli('task', 'add', 'T1', 'x')
-  await t.cli('task', 'T1', 'running')
-  commit(t.wt, 'b.txt', 'one\n')
-  const r = await t.cli('wave', 'step', 'merging')
-  assert.equal(r.code, 0, r.out)
-  assert.match(r.out, /Wave 1's task T1 is still marked running/)
 })
 
 test('a bare wave number names the wave to act on, and no other wave is touched', async () => {

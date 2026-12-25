@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import { tmp, makeRepo, git, cli, begin, readJson, fakeClaude, GATE_HOOK } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
-import { hunting, commit, fakeGh, shippedWaves } from './sweep-kit.mjs'
+import { hunting, commit, fakeGh, shippedWaves, passed } from './sweep-kit.mjs'
 import { sessionFile } from '../../lib/key.mjs'
 
 // a config folder with no session records, so no real session is named
@@ -93,6 +93,8 @@ test('a wave lists the other runs as it starts, is planned, ships and gets its p
   assert.match((await t.start()).out, PLANNING)
   assert.match((await t.cli('stage', 'Plan')).out, PLANNING)
   commit(t.wt, 'b.txt', 'one\n')
+  await t.cli('stage', 'Review')
+  await passed(t, 1)
   await t.cli('stage', 'Ship')
   const shipped = await t.cli('wave', 'shipped')
   assert.equal(shipped.code, 0, shipped.out)
@@ -119,6 +121,8 @@ test('a wave shipped with its pull request lists the other runs', async () => {
   await t.cli('wave', 'add', '1')
   await t.start()
   commit(t.wt, 'b.txt', 'one\n')
+  await t.cli('stage', 'Review')
+  await passed(t, 1)
   await t.cli('stage', 'Ship')
   assert.match((await t.ship('--pr', '12')).out, LANDED)
 })

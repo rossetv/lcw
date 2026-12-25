@@ -63,6 +63,14 @@ test('Review opens only once every task is closed', async () => {
   assert.equal((await u.cli('stage', 'Review')).code, 0)
 })
 
+test('a move back out of Ship says the verdicts stand, and resets none', async () => {
+  const t = await build('Ship', { reqs: { R1: 'pass' } })
+  const said = /The verdicts stand: `lcw req <id> todo` for each requirement this work changes\./
+  assert.match((await t.cli('stage', 'Build')).out, said)
+  assert.doesNotMatch((await t.cli('stage', 'Review')).out, said, 'not out of Ship')
+  assert.equal(t.state().requirements[0].status, 'pass')
+})
+
 test('Ship names all it lacks in one refusal', async () => {
   const t = await build('Review', { reqs: { R1: 'todo', R2: 'failing' } })
   await refusedThenBypassed(t, ['stage', 'Ship'], /requirements not passed: R1 todo, R2 failing/)

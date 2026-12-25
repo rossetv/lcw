@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { tmp, makeRepo, git, cli, readJson } from './helpers.mjs'
+import { tmp, makeRepo, git, cli, readJson, REVIEWER } from './helpers.mjs'
+import { SENTENCE } from '../../scripts/lib/bypass.mjs'
+
+/** A well-formed --bypass. */
+export const BYPASS_FLAG = ['--bypass', `false positive: the test wants this way through. ${SENTENCE}`]
 
 /** A repo with a GitHub origin, a home and a started sweep. */
 export async function sweep(name = 'tidy') {
@@ -39,11 +43,20 @@ export async function hunting(name) {
   return t
 }
 
-/** A sweep in Ship with wave 1 (of the given size) running and its worktree. */
+/** Every fix of wave n passed by a reviewer, one added first where it has none; the wave must be in Review or Ship. */
+export async function passed(t, n, id = `F${n}`) {
+  const ids = () => t.state().sweep.waves[n - 1].requirements.map((r) => r.id)
+  const ok = async (...a) => { const r = await t.cli(...a, '--wave', String(n)); assert.equal(r.code, 0, `${a.join(' ')}\n${r.out}`) }
+  if (!ids().length) await ok('req', 'add', id, 'fix')
+  for (const x of ids()) await ok('req', x, 'pass', '--by', REVIEWER)
+}
+
+/** A sweep in Ship with wave 1 (of the given size) running and its worktree; it has no commit, so a test that gives it work records a fix too. */
 export async function shipping(fixes = 3, name) {
   const t = await hunting(name)
   await t.cli('wave', 'add', String(fixes))
   await t.start()
+  await t.cli('stage', 'Review')
   await t.cli('stage', 'Ship')
   return t
 }
@@ -117,12 +130,14 @@ export async function overlapping(prs) {
   return { ...t, wt1, wt2: t.wt, at, w: (n) => t.state().sweep.waves[n - 1] }
 }
 
-/** await overlapping(), with both waves in Ship and wave 1's final checks passed: it is merging. */
+/** await overlapping(), with each wave's fix passed and both in Ship, and wave 1 given a closure wave 2 lacks. */
 export async function bothShipping() {
   const t = await overlapping()
   await t.at(2, 'stage', 'Review')
-  await t.at(1, 'stage', 'Ship')
-  await t.at(2, 'stage', 'Ship')
+  for (const n of [1, 2]) {
+    await passed(t, n)
+    await t.at(n, 'stage', 'Ship')
+  }
   commit(t.wt1, 'd.txt', 'closure\n')
   return t
 }
@@ -174,8 +189,10 @@ export async function holdingWithClosure(closure = ['d.txt', 'closure\n']) {
   const t = await overlapping()
   commit(t.wt2, 'e.txt', 'wave 2 fix\n')
   await t.at(2, 'stage', 'Review')
-  await t.at(1, 'stage', 'Ship')
-  await t.at(2, 'stage', 'Ship')
+  for (const n of [1, 2]) {
+    await passed(t, n)
+    await t.at(n, 'stage', 'Ship')
+  }
   commit(t.wt1, ...closure)
   return t
 }
