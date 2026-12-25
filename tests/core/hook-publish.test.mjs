@@ -287,7 +287,7 @@ test('a shipped wave that has since taken in another\'s unreviewed commits is no
 test('a wave at its merging step is pushed only where something of it was judged', async () => {
   for (const requirements of [[], [{ id: 'F1', status: 'parked' }]]) {
     const t = sweep(wave({ ...passed, requirements }))
-    for (const command of ['git push origin lcw/tidy-w1', 'gh pr create --head lcw/tidy-w1']) await t.refused(command)
+    for (const command of ['git push origin lcw/tidy-w1', 'gh pr create --head lcw/tidy-w1']) assert.match(await t.refused(command), /^Next: .*`lcw stage Review --wave 1`/m, command)
   }
   await sweep(wave({ ...passed, requirements: [{ id: 'C1', status: 'pass' }] })).passes('git push origin lcw/tidy-w1')
 })

@@ -171,6 +171,12 @@ function stillHeld(state) {
 const WHAT = { push: 'the push', pr: 'the pull request', merge: 'the merge', release: 'the publish' }
 const SPELL = { path: 'The command does not tell which folder it acts in: write the path out.', branch: 'The command does not tell which branch it acts on: write the branch out.' }
 
+/** The way on for a refused wave; the usual next step of a merging one is the very push refused where nothing of it was judged. */
+function wayOn(state, wave) {
+  if (wave?.step !== 'merging' || wave.stage !== 'Ship' || notRight(wave) || passedReview(wave)) return nextStep(state, wave)
+  return `no fix of wave ${wave.n} has passed a Review: put each fix on record, \`lcw req add <id> "<name>" --wave ${wave.n}\`, and go back with \`lcw stage Review --wave ${wave.n}\` for their verdicts`
+}
+
 /** The words of a refusal of the acts `judge` gave. */
 export function refusal(state, refused, { agent = false } = {}) {
   const [first] = refused
@@ -192,7 +198,7 @@ export function refusal(state, refused, { agent = false } = {}) {
     ...[...new Set(refused.map((r) => r.cannot).filter(Boolean))].map((what) => SPELL[what]),
     carrying
       ? `Next: get wave ${carrying.held.n} through its Review first: ${nextStep(state, carrying.held)}. One that changes nothing of its own is closed with \`lcw wave shipped --wave ${carrying.held.n}\` instead.`
-      : other ? `Next: ${nextStep(state, other.wave)}.` : 'Next: run what comes before first, then the rest as a command of its own.',
+      : other ? `Next: ${wayOn(state, other.wave)}.` : 'Next: run what comes before first, then the rest as a command of its own.',
     'Another route (a script, ssh, an API) is the same breach. The person\'s leave to merge, urgency, a small or ready piece, or a piece with its own reviewers is no reason: tell the person.',
     ...(agent
       ? ['An agent cannot bypass this: report it to your orchestrator.']
