@@ -100,12 +100,12 @@ What and How each have one. A reader should get the change from the two pictures
 Three things hold for both, and the `lcw:visuals` skill says how to do each:
 
 - **They mark what is new.** The human must not be left judging what was already there. What this change adds is filled blue and labelled "new", what it alters is outlined blue and labelled "changed", and what already existed is grey with no label.
-- **They play.** Wherever something moves or happens over time, the picture is animated: the How picture plays its flow as a few named stories (the usual case, the case this change is about, the failure), and the What picture plays what the person would watch happen. A loop is brisk: nobody should have to sit and wait for a picture.
+- **They play.** Wherever something moves or happens over time, motion walks through what is drawn: in the How picture its flow, as a few named stories (the usual case, the case this change is about, the failure), and in the What picture what the person would watch happen, each state in a place of its own. Everything is there the whole time, and nothing comes in or goes. A loop is brisk: nobody should have to sit and wait for a picture.
 - **Nothing is out of place.** No text touches or crosses its box, no two labels overlap, no arrow starts in the air. Looking does not catch these: the check does.
 
 You do not draw them: `lcw:visuals-worker` does, from your brief. Write one brief for the two pictures. For each, say exactly what it must show, with the real names, values and wording of this change. For What, name the file in `artifacts/` of the picture the human approved in the brainstorm, to start from, and the captures in `artifacts/compare/` where there are any. For How, list the parts, say of each whether it is new, changed or was already there, say what moves between them, and name the stories its animation tells. Check every fact in the brief against the spec before you send it: it draws what the brief says, and nothing later compares the picture with the spec. Put the list below in the brief too, since it has the visuals skill loaded and not this one. Launch one for both (Opus, medium).
 
-The worker saves each picture as one SVG file in the run folder's `artifacts/`, with PNGs of it beside it, light and dark, and for an animated one stopped at a moment inside each story:
+The worker saves each picture as one SVG file in the run folder's `artifacts/`, with PNGs of it beside it, light and dark, and for an animated one stopped at a moment inside each story, with nothing missing in any of them:
 
 - at most 830 wide, with no text under 12px at that width;
 - its own background, and the repository's look, which the tool applies, or GitHub's greys and one blue where it has none, in a light and a dark palette inside the file (`prefers-color-scheme`), and the system's fonts, because GitHub shows it as an image that takes neither the page's colours nor its fonts;
