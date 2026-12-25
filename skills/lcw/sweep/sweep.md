@@ -19,13 +19,13 @@ The sweep gathers its waves on a branch of its own, `lcw/<name>`. How the work g
 
 ## Waves overlap
 
-Several waves are open at once, each at its own stage, with no limit on how many. At every agent's report, see whether a queued wave can start (`sweep/plan.md`) or a new hunt round can (`sweep/hunt.md`): the person should never have to ask for it. When one thing waits, do the others: no timed watch while work could run. On a busy machine a new wave still starts; only its testing agents are held.
+Several waves are open at once, each at its own stage, with no limit on how many. At every agent's report, and whenever a wave is built or its review has passed, see whether a queued wave can start (`sweep/plan.md`) or a new hunt round can (`sweep/hunt.md`): work that could run and does not is time lost, and the person should never have to ask for it. When one thing waits, do the others: no timed watch while work could run. On a busy machine a new wave still starts; only its testing agents are held.
 
 Shared files are no reason to wait. Prefer fixes whose files no open wave is changing, since a conflict costs time; where waiting costs more, start all the same and settle the conflict when it comes.
 
-Each wave has its own worktree, plan and ledger. `lcw wave start` prints the worktree and `lcw status` shows it; in the shared stage files, the run's worktree means the wave's. Every brief names the worktree of the wave it serves, and `--wave <n>` in its `lcw` commands: the card takes an agent's wave from these, and agents whose brief named another worktree were once shown under the wrong wave, or none. No agent writes in the main checkout.
+Each wave has its own worktree, plan and ledger, and in the shared stage files "the run's worktree" and "plan.md" mean the wave's. `lcw wave start` prints the worktree and `lcw status` shows it. Every brief names the worktree of the wave it serves, and `--wave <n>` in its `lcw` commands: the card takes an agent's wave from these, and agents whose brief named another worktree were once shown under the wrong wave, or none. No agent writes in the main checkout.
 
-Your own commands about one wave take `--wave <n>` too. `lcw ledger` and `lcw ask` without it are the whole sweep's. A wave with an ask waits for the answer, and the others carry on.
+Your own commands about one wave take `--wave <n>` too, those in the shared files included: its pull request is written from its own ledger. `lcw ledger` and `lcw ask` without it are the whole sweep's. A wave with an ask waits for the answer, and the others carry on.
 
 ## When the person asks for something new
 
@@ -38,6 +38,8 @@ A prompt that starts "Your call on Q82:" is their answer to such a question: `lc
 ## Records
 
 You write charter.md, findings.md, parked.md (for the person to read) and each wave's `waves/<n>/plan.md`; `lcw` writes the ledgers, the sweep's and each wave's.
+
+**A new finding**, which a build or a review may bring: write it into findings.md under an id of its own, not yet sorted. The next round of Hunt sorts it, or you do now where a light wave suits it.
 
 `lcw status` shows the way to the default branch, the round, the totals, every wave, and each open wave's stage, worktree, review range and lists. With charter.md and the open waves' ledgers, that is all you need to carry on. A checkpoint names each open wave, where it stands and its running agents' ids: "wave 1: final checks running, agent <id>; wave 2: Review round 1, reviewers <ids>". The words on the card are about the whole sweep, with no wave's number.
 

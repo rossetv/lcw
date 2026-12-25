@@ -1,6 +1,6 @@
 # A sweep with one pull request at the end
 
-Read it when the charter chooses this way, or there is no GitHub remote, and again after a compaction. The waves gather on `lcw/<name>`, on this machine, and the person gets one draft pull request from there. Until the sweep ends nothing is pushed.
+Also the way where there is no GitHub remote. The waves gather on `lcw/<name>`, on this machine, and the person gets one draft pull request from there. Until the sweep ends nothing is pushed.
 
 **Landing.** `lcw wave take --wave <n>` just before the final checks, so that they see what has landed; waves that one run covers together leave it until they land. That run merges them onto `lcw/<name>`. `lcw wave shipped --wave <n>` moves `lcw/<name>` forward to the wave. Waves land one after another, each taking in first what landed before it; where LCW says one lacks some, take it in and run it again.
 
@@ -16,3 +16,5 @@ lcw finish --pr <url>
 ```
 
 With no way to push, `lcw finish --branch lcw/<name>`. If it prints 0, `lcw finish`, and the report says that no wave changed anything.
+
+**When the person stops the sweep for good**, the same pull request is opened for what has landed, and `lcw stop --pr <url>` takes the place of `lcw finish`. If the branch holds work that has not passed its review, or lacks fixes a review has made since, push nothing: tell them that the branch is on this machine, what in it is not reviewed, and that you can review and open it if they want.

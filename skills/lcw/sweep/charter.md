@@ -2,8 +2,6 @@
 
 Agree the rules of the sweep with the person: once they approve, the charter is all that tells you what is allowed.
 
-`lcw set health="agreeing the charter with you"`, and while you ask something, `health="asking you: <the question in a few words>"`.
-
 ## Before the first question
 
 **What can the repository do?** Say what you found in one line, and write it in charter.md:
@@ -27,7 +25,7 @@ What they report lets you:
 - **say what a boundary costs**: "this line keeps out about 20 items; several only need an added optional field. Allow additive changes to the public API?";
 - **ask the owner's questions now**: a product, policy or money call that decides whether an item can be fixed. Put them as one numbered list, each with the choices and your pick, and write the replies under "Answers", which Hunt sorts by. What they leave open is parked.
 
-As facts come in, ask whether this is still a sweep. It is a Build when one change with one intent is behind it all, such as one missing piece that causes every bug. It is a small change when you can name everything that will change and it needs no plan. If they picked the shape, say why you think it is wrong and let them decide. If you did, tell them what it is and why, and `lcw stop` this run. Then `lcw start <name> --title "<one line>"` and carry over what is settled; or say the small change in a short paragraph and wait for their yes.
+As facts come in, ask whether this is still a sweep. It is a Build when one change is behind it all, such as one missing piece that causes every bug, or it may have shrunk to a small change. If they picked the shape, the switch is theirs to make. If you did, tell them what it is and why, and `lcw stop` this run. Then `lcw start <name> --title "<one line>"` and carry over what is settled; or say the small change in a short paragraph and wait for their yes.
 
 ## The ten lines
 
@@ -58,28 +56,7 @@ Where people must review before anything is merged, as at work, recommend stacke
 
 The first two need merge commits: `gh repo view <owner>/<name> --json mergeCommitAllowed --jq .mergeCommitAllowed` prints `true`. On `false`, they turn merge commits on in the repository's settings or pick one at the end. Anything else means you could not tell: say so.
 
-Record the choice, `lcw set sweep.prs=stacked` (or `merged`, or `end`), and read its file.
-
-### If they pick merged as it goes
-
-Write their criteria in their own words, and settle with them:
-
-- **Which checks count.** Record each by name: `lcw set sweep.checks="Core tests; make check"`, or `GitHub` for all of a pull request's checks, or `none` only where their criteria name none. `lcw merge` stops until each has passed. If they say all checks and pull requests here get none, record those they name for this machine, or `none`, and tell them. Checks that only fail within seconds have failed: ask which count instead, and leave `GitHub` until they answer.
-- **Drafts.** The sweep's pull requests stay drafts until it merges them, so where the repository skips its checks on drafts, a criterion that names them is never met.
-- **Batches.** Where the criteria wait for the default branch's checks after a merge, recommend merging every ready wave back to back and waiting once, for the last: a batch of five saves four full CI runs. One run of the whole suites on them together comes first, and each wave's own final checks are light.
-- **GitHub's checks as a wave's whole-suite run.** Where they really run and the criteria name them, offer this, and recommend it in a public repository, where they are free. This machine then runs only the quick checks (lint, types), the tests of what changed and any suite GitHub leaves out. A batch still has its one run here, since nothing else tests its waves together.
-- **A check of this machine that already fails** on the default branch, before any fix: does the sweep fix it in a wave, merge anyway and say so, or wait for them?
-- **A shared service** that a check needs rebuilt from the code under test, such as a dev stack: may the baseline rebuild it from a throwaway copy, as Review does? Otherwise that check is first tried in Review.
-
-Offer batches and GitHub's checks also where the charter is carried over from an earlier sweep, which may never have been offered them.
-
-**The baseline.** As soon as the criteria name checks of this machine and the shared service is settled, launch a requirements-reviewer (Sonnet, medium) to run them once on the default branch: a sweep once learned that its default branch was failing only when its first wave could not merge. Its brief gives the commit, the checks and their commands, and this job:
-
-- run them as the repository says, in a throwaway worktree (`git worktree add --detach <a scratch folder> <commit>`), and remove it afterwards;
-- rebuild a shared service from that worktree first where the person allowed it, since a check against a service that runs other code proves nothing; where they did not, leave it alone and report the check as not run;
-- report for each check whether it passed and how long it took, and for each failing test whether the fault looks like the code's or this machine's.
-
-Write the report under "Baseline" in charter.md. The playback does not wait for it; the sorting in Hunt does.
+Record the choice, `lcw set sweep.prs=stacked` (or `merged`, or `end`), and read its file now, before the playback: merged as it goes has more to settle with them.
 
 ## Record as you go
 

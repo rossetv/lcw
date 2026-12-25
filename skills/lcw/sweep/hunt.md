@@ -1,6 +1,6 @@
 # Hunt
 
-Each round starts here: probes look for problems in the areas the charter names, you sort what they find, and the fixes go into waves. Rounds follow one another until nothing is left to fix.
+Each round starts here: probes look for problems in the areas the charter names, you sort what they find, and the fixes go into waves.
 
 `lcw set health="hunting, area by area"`; in a later round, "Hunting again for what is left. <what goes live next>".
 
@@ -33,19 +33,17 @@ A report without a recipe is not yet a finding: ask the probe for what is missin
 
 ## Sorting
 
-When every part has reported, and in round 1 the baseline too where the charter launched one, sort each finding against the charter and write the sort and its reason beside it. Sort with them what earlier waves wrote into findings.md, and each answered question not yet used (`lcw question`; `sweep/plan.md` says how). What was parked or dropped before is not sorted again, unless you take a parked one up (`sweep/build.md`).
+When every part has reported, and any baseline the charter launched, sort each finding against the charter and write the sort and its reason beside it. Sort with them each new finding that waves wrote into findings.md, and each answered question not yet used (`lcw question`; `sweep/plan.md` says how). What was parked or dropped before is not sorted again, unless you take a parked one up (`sweep/build.md`).
 
 - **Fix**: it goes into a wave.
 - **Park**: a decision only the person can make and the charter does not settle, what the charter's park line names, or a fix that would need a no-go zone or a change the charter does not allow.
 - **Drop**: no longer true, or no problem under the charter.
 
-Judge whether a finding is worth fixing by what the person would notice: hours once went on careful work they did not want. When unsure whether anyone wants it, ask blind (`when/outside.md`).
+Judge whether a finding is worth fixing by what the person would notice. When unsure whether anyone wants it, ask blind (`when/outside.md`).
 
 The same mistake in several places is one finding, with every place in its recipe. Ids run on across rounds (F1, F2), and a fix keeps its id in its wave.
 
-A check that the baseline found failing goes as the charter says: to Fix, with its recipe from the baseline's report, so that it lands in the first wave; or `lcw ask` now, and only the merges wait for the answer.
-
-**A security hole** in a public repository: its proof (a test, or steps that show how to use it) is not committed or pushed, since that cannot be taken back. Where the charter lets such fixes be published, sort it to Fix, marked "no proof in the repository", and keep the proof in findings.md. Otherwise park the finding whole, with its proof in parked.md. In a private repository it is sorted like any other.
+**A security hole** in a public repository: its proof (a test, or steps that show how to use it) is not committed or pushed. Where the charter lets such fixes be published, sort it to Fix, marked "no proof in the repository", and keep the proof in findings.md. Otherwise park the finding whole, with its proof in parked.md. In a private repository it is sorted like any other.
 
 ## Recording and showing the sort
 
@@ -61,7 +59,7 @@ lcw hunt --fix 151 --park 14 --drop 21
 lcw question add Q82 --text "Row 82: registering another account's passkey answers 409. Keep the friendly 409, or answer a generic 422?" --why "A 409 tells the caller the key is registered somewhere else." --a "Answer 422: a fix of about 20 minutes in the next wave" --b "Keep the 409: no time, the row is closed as decided" --recommend b
 ```
 
-Write it for someone who reads it cold. Each option says what happens and what it costs in time, and the crude way is one of them where there is one; say why yours is your pick. Add `--fix <id>` where the item is a fix a wave parked. The box adds "Leave it parked" and "Other…", where they type their own answer. A press is saved without waking you, and nothing waits for it.
+Write it for someone who reads it cold. Add `--fix <id>` where the item is a fix a wave parked. The box adds "Leave it parked" and "Other…", where they type their own answer. A press is saved without waking you, and nothing waits for it.
 
 **The sorted list.** Show it in the conversation after each hunt, short: what goes to Fix, area by area, what is parked or dropped and why, and where parked.md is. Do not wait for an answer.
 
@@ -71,7 +69,7 @@ Write it for someone who reads it cold. Each option says what happens and what i
 
 **How many fixes a wave holds is yours to decide**, from one up to about the charter's figure, which is a guide and no quota. A larger wave shares its final checks, pull request and CI run between more fixes; a smaller one lands sooner and holds up less. One fix goes alone where it is risky, urgent or the only one whose files are free. `lcw wave size <fixes> --wave <n>` changes a queued wave, and 0 takes it off the queue; keep findings.md to match.
 
-Within a wave, group the fixes by areas that touch different files, so that they are built side by side; the wave is then reviewed once, as a whole. Queue the waves so that neighbours touch different files, those with free files first (`sweep/plan.md`). Write each wave in findings.md, its number, fixes and areas, and queue them in order, one count for each. Earlier waves may still be open or queued:
+Within a wave, group the fixes by areas that touch different files, so that they are built side by side; the wave is then reviewed once, as a whole. Queue the waves so that neighbours touch different files, those with free files first. Write each wave in findings.md, its number, fixes and areas, and queue them in order, one count for each. Earlier waves may still be open or queued:
 
 ```
 lcw wave add 25 25 24 26
@@ -97,7 +95,7 @@ A finding that a wave writes into findings.md after the sorting is sorted before
 
 ## Ending the sweep
 
-The sweep ends as the charter's stop line says, by default when a hunt finds nothing to fix and no wave is left to build. A stop line that counts fixes counts what `lcw status` shows as `fixed`: a partly fixed item is not one, so the sweep goes on to find another. It ends short of the count only when a round finds nothing more, and you say why. At an earlier end that the charter names, or when the person stops the sweep, no queued wave starts.
+The sweep ends as the charter's stop line says, by default when a hunt finds nothing to fix and no wave is left to build. A stop line that counts fixes counts what `lcw status` shows as `fixed`. **A partly fixed item is not counted as a fix**, so the sweep goes on to find another. It ends short of the count only when a round finds nothing more, and you say why. At an earlier end that the charter names, or when the person stops the sweep, no queued wave starts.
 
 1. Take every open wave through its Ship. One held because its push waits for the person's answer is recorded with no pull request, `lcw wave shipped --wave <n>`, and stays unpushed.
 2. Settle the pull requests as the file for your way says: `sweep/merged.md`, `sweep/stacked.md` or `sweep/end.md`. Just before its `lcw finish`, run `lcw status` and `lcw question` and keep what they print, since the session is no longer bound to the run afterwards.

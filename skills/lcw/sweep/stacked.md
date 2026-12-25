@@ -1,6 +1,6 @@
 # A stacked sweep
 
-Read it when the charter chooses stacked pull requests, before the first wave starts, and again after a compaction. The other files describe waves that are independent; they hold here too, except where this one says otherwise.
+The other files describe waves that are independent; they hold here too, except where this one says otherwise.
 
 Each wave is cut from the wave before it and builds on its work, so the waves have an order, their numbers. Each one that lands moves `lcw/<name>` forward on this machine and opens a draft pull request on top of the one before. The sweep merges none of them: people review them and merge them in order.
 
@@ -18,7 +18,7 @@ lcw wave start
 lcw wave add <its fixes, as a count>
 ```
 
-It comes back under a new number and without the reason it waits, so put findings.md right and record the reason again (`lcw set waits="<why>" --wave <n>`).
+It comes back under a new number and without the reason it waits, so put findings.md right and record the reason again.
 
 When a later hunt round's `latest work` line says it holds only the newest wave's tip, tell the probes which wave's later work it lacks.
 
@@ -35,8 +35,6 @@ It is advice: LCW goes ahead without it and says which wave is not taken in. Onl
 
 Oldest first is best, so that each wave brings along what is under it. Out of order, LCW says what the wave still lacks and which commands bring it. Beside a wave still being built it brings in only what has landed.
 
-A conflict, and the reviewer who reads its resolution, go as `sweep/review.md` says.
-
 ## Reviewing and final checks
 
 A later wave can land part of this one's work before its review is over. `lcw status` then prints one more range for each part that landed: give every reviewer all of them, the one who runs the final checks too.
@@ -49,13 +47,19 @@ One run of the final checks can cover several waves that are ready together: a r
 
 **Otherwise land it.** An earlier wave's commits so far land with it, and `lcw wave step merging` and `lcw wave shipped` name that wave, how many commits and whether it has passed its review. That wave's review range still shows all its own work, and it lands the rest later. With nothing left, close it once its fixes' verdicts are recorded, `lcw wave step merging --wave <n>` and then `lcw wave shipped --wave <n>`, with no push or pull request: LCW records that its work landed with the later wave.
 
-**The base** of the pull request is the branch of the last landed wave that has one, where that one is still unmerged (`gh pr view <number> --json state`), else the default branch.
+**The pull request.** Write the text from charter.md, the wave's fixes in findings.md and its ledger, and push the wave's own branch, never `lcw/<name>`:
+
+```
+git -C <the wave's worktree> push -u origin lcw/<name>-wave-<n>
+gh pr create --draft --head lcw/<name>-wave-<n> --base <base> --title "<title>" --body-file <file>
+lcw wave shipped --wave <n> --pr <number>
+```
+
+The base is the branch of the last landed wave that has one, where that one is still unmerged (`gh pr view <number> --json state`), else the default branch. Before opening it, `git rev-parse lcw/<name>-wave-<n>` equals `git rev-parse origin/lcw/<name>-wave-<n>`. If the push or the pull request needs what only the person can give, such as write access, the wave holds at merging: `lcw ask --wave <n> "<question>"`. A later wave that carries its commits is not pushed either until they answer, since that would publish them.
 
 **Its list of fixes** covers all it lands: where a wave carries an earlier wave's work, its pull request lists those fixes too and says which came from that batch, as "from the earlier batch on <what it was about>", with no wave number.
 
 **A wave with no commits** is known by its count only once every earlier wave has shipped: before that, the count holds their commits too.
-
-**Where a push waits on the person's answer,** a later wave that carries commits of the held one is not pushed either until they answer: the push would publish them.
 
 ## People merge them
 
