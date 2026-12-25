@@ -1,0 +1,126 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('Two sessions, one project', 'Each knows what the other is on. You carry no messages between them.')
+  cornerMascot()
+
+  // Ines on the left, Otto on the right, and what they share between them.
+  const LEFT = 40, W = 290, RIGHT = 790 - W, MID = 415, ALL = 750
+  const INES = 'orange', OTTO = 'teal'
+  const band = (y, h, num, label) => panel([24, y, 782, h], label, { num })
+  const dot = (x, y, color) => put(`<circle cx="${x}" cy="${y}" r="5" class="solid-${color}"/>`)
+
+  // What LCW tells a session, in the words it uses.
+  const TELLS = 82
+  const tells = (y, words) => {
+    const at = [LEFT, y, ALL, TELLS]
+    box(at, 'card')
+    mascot(LEFT + 16, y + 23, 40)
+    note(LEFT + 72, y + 26, 'LCW tells Otto', { font: 'bold', color: 'ink' })
+    note(LEFT + 72, y + 46, words, { font: 'text', width: ALL - 84 })
+    return at
+  }
+
+  // 1: the line each session has, which the other is told.
+  const ONE = 104
+  band(ONE, 156, 1, 'Each says what it is on')
+  const says = (x, name, color, on, files) => {
+    const at = [x, ONE + 24, W, 116]
+    box(at, 'card')
+    tile(x + 12, ONE + 36, 30, 'terminal', color)
+    note(x + 52, ONE + 48, name, { font: 'bold', color: 'ink' })
+    note(x + 52, ONE + 64.5, on)
+    note(x + 52, ONE + 90, 'about to change')
+    files.reduce((from, file) => from + chip(from, ONE + 101, file) + 8, x + 52)
+    return at
+  }
+  const ines = says(LEFT, 'Bakery: Ines', INES, 'letting customers pick a delivery time', ['slots.js', 'cart.js'])
+  const otto = says(RIGHT, 'Bakery: Otto', OTTO, 'trying a faster queue for orders', ['queue.js'])
+  arrow([[LEFT + W, ONE + 82], [RIGHT, ONE + 82]], { both: true })
+  note(MID, ONE + 73, 'each is told of the other', { anchor: 'middle' })
+
+  // 2: one file, two sessions.
+  const TWO = ONE + 156 + 28, ROW = TWO + 24, MIDDLE = ROW + 29
+  band(TWO, 206, 2, 'Both change cart.js: the later one is told')
+  const first = [LEFT, ROW, W, 58], later = [RIGHT, ROW, W, 58]
+  node(first, { icon: 'pen', color: INES, title: 'Ines changes it first', text: 'that change is not on main yet' })
+  node(later, { icon: 'pen', color: OTTO, title: 'Otto changes it too', text: 'the faster queue needs it after all' })
+  const file = [MID - 51, ROW + 11, 102, 36]
+  box(file, 'tint-yellow')
+  icon(file[0] + 11, file[1] + 9, 18, 'page', 'yellow')
+  note(file[0] + 34, file[1] + 22.5, 'cart.js', { font: 'file', color: 'yellow' })
+  const fromInes = [[LEFT + W, MIDDLE], [file[0], MIDDLE]], fromOtto = [[RIGHT, MIDDLE], [file[0] + file[2], MIDDLE]]
+  arrow(fromInes)
+  arrow(fromOtto)
+  const TOLD = ROW + 58 + 26, up = [[RIGHT + W / 2, TOLD], [RIGHT + W / 2, ROW + 58]]
+
+  // 3: their talk.
+  const THREE = TWO + 206 + 28
+  band(THREE, 112, 3, 'They settle it between them')
+
+  // 4: three lines of work, left to right.
+  const FOUR = THREE + 112 + 28, A = FOUR + 42, M = A + 46, B = M + 46
+  const FROM = 124, LANDS = 270, TAKES = 520, ENDS = 684
+  band(FOUR, 264, 4, 'Ines lands first, then Otto')
+  const lane = (y, name, look, color) => {
+    tile(LEFT, y - 12, 24, look, color)
+    note(LEFT + 33, y + 4.5, name, { font: 'bold', color: 'ink' })
+  }
+  lane(A, 'Ines', 'terminal', INES)
+  lane(M, 'main', 'merge', 'grey')
+  lane(B, 'Otto', 'terminal', OTTO)
+  const main = [[FROM, M], [LEFT + ALL, M]]
+  arrow(main)
+  put(`<path d="M${FROM} ${A}H${LANDS - 9}" class="hot l-${INES}"/><path d="M${FROM} ${B}H${TAKES}" class="hot l-${OTTO}"/>`)
+  const lands = [[LANDS - 9, A], [LANDS, A], [LANDS, M - 6]], takes = [[TAKES, M], [TAKES, B - 6]], ends = [[ENDS - 9, B], [ENDS, B], [ENDS, M + 6]]
+  for (const x of [150, 188, 226]) dot(x, A, INES)
+  for (const x of [150, 188, 226]) dot(x, B, OTTO)
+  dot(FROM, M, 'grey')
+  const AGAIN = B + 32, upAgain = [[395, AGAIN], [395, B + 3]]
+
+  // In turn: what LCW tells, what they say, what lands.
+  let told, toldAgain
+  enter(2.3, () => {
+    told = tells(TOLD, 'Bakery: Ines has changed cart.js too, and it is not on main yet. Nothing is stopped: look before you build on it, and message that session if the two clash.')
+    arrow(up)
+  })
+  enter(3.6, () => bubble('right', LEFT + ALL, THREE + 22, 'I change how cart.js sends an order. Do we clash?', { icon: 'terminal', color: OTTO }))
+  enter(4.2, () => bubble('left', LEFT, THREE + 62, 'No, I only add the time to it. I land first.', { icon: 'terminal', color: INES }))
+  enter(5.15, () => {
+    arrow(lands)
+    dot(LANDS, M, INES)
+    pill(LANDS + 14, A - 11, 'Landed', { color: 'green', icon: 'check' })
+  }, 'none')
+  enter(5.3, () => {
+    toldAgain = tells(AGAIN, 'Main has moved to 3f9c2ab, 4 new commits, and it changed cart.js too, which you have changed and not landed. A branch not yet landed takes main in before it does.')
+    arrow(upAgain)
+  })
+  enter(6.1, () => {
+    arrow(takes)
+    dot(TAKES, B, OTTO)
+    note(TAKES + 12, M + 27, 'takes main in')
+  }, 'none')
+  enter(6.5, () => {
+    put(`<path d="M${TAKES} ${B}H${ENDS - 9}" class="hot l-${OTTO}"/>`)
+    arrow(ends)
+    dot(600, B, OTTO)
+    dot(ENDS, M, OTTO)
+  }, 'none')
+  enter(6.85, () => pill(ENDS + 14, B - 11, 'Landed', { color: 'green', icon: 'check' }), 'none')
+
+  story('Both change one file. The later one is told.', 'orange', [
+    { box: first, time: 0.3 }, { path: fromInes, time: 0.2 }, { box: file, color: INES, time: 0.15 },
+    { box: later, color: OTTO, time: 0.3 }, { path: fromOtto, color: OTTO, time: 0.2 }, { box: told, color: 'yellow', time: 0.6 }, { path: up, color: 'yellow', time: 0.2 },
+  ])
+  story('Two lines settle it.', 'teal', [])
+  story('Ines lands. Otto takes main in, then lands.', 'green', [
+    { path: [[FROM, A], ...lands.slice(1)], color: INES, time: 0.45 }, { box: toldAgain, color: 'yellow', time: 0.6 }, { path: upAgain, color: 'yellow', time: 0.15 },
+    { path: takes, color: 'grey', time: 0.25 }, { path: [[TAKES, B], ...ends.slice(1)], color: OTTO, time: 0.45 },
+  ])
+  finish(FOUR + 264 + 24, 'Two Claude Code sessions, Bakery: Ines and Bakery: Otto, work in one project. Each says what it is on and which files it is about to change, and each is told of the other. Both change cart.js: LCW tells Otto, the later one, that Ines has changed it too, nothing is stopped, and they settle it in two lines of talk. Ines lands first, Otto is told “Main has moved”, takes main in, and then lands too.')
+}
+</script></body>
