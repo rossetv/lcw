@@ -52,7 +52,7 @@ When every task is done, parked or dropped, record the commit it ends at the sam
 - the milestone's check command and linter from plan.md, and how to make a throwaway worktree ready;
 - the fixes to earlier milestones in that range, which the ledger names, each with its problem: most faults a check finds in a fix were put in by the fix;
 - a test a worker did not see fail, only where it guards money, access or data that cannot simply be got again: breaking code to test other tests found nothing late;
-- the path of left.md in the run folder.
+- the path of left.md in the run folder, where it marks a defect that was there before the change "there before the change"; a security hole goes only in its report.
 
 Judge each problem it raises; it has not seen the decisions. What a person meets in ordinary use, what harms money, access, privacy or saved data, and what will not last is fixed now, all such fixes at once, each a task of its own: `lcw task add <id> "<fix>" --model <model> --effort <effort>`, with an id no other task has, then a worker launched on that model and effort (Sonnet, medium, unless the approach is still open), briefed as above and to put the mistake right wherever it sits: its task owns the files where the same mistake may be too. In a Build, a defect that was there before the change is not fixed: put it in your report, for the person to decide. The rest waits in left.md.
 
