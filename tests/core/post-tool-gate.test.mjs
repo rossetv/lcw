@@ -154,6 +154,40 @@ test('a note written in company gets one answer that holds both, and the check r
   assert.match(told(sh({ ...t.env, STUB_OUT: '' }, input, editCommand)), /memory note/)
 })
 
+const edited = (file_path) => JSON.stringify({ hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path, old_string: 'a', new_string: 'b' } })
+
+test('writing or editing a PRODUCT.md, at the root or below, gets the same word in every shell', () => {
+  const t = setup()
+  const shells = ['/bin/sh', '/bin/bash', '/bin/dash', '/bin/zsh'].filter((shell) => fs.existsSync(shell))
+  const said = [written('/repo/PRODUCT.md'), edited('/repo/chat/voice/PRODUCT.md')].flatMap((input) =>
+    shells.map((shell) => told(spawnSync(shell, ['-c', editCommand], { env: t.env, input, encoding: 'utf8' }))))
+  assert.equal(new Set(said).size, 1, said.join('\n'))
+  assert.match(said[0], /only the user's yes changes a PRODUCT\.md/)
+  assert.match(said[0], /If not, put it back as it was and ask/)
+  assert.match(said[0], /does not say they approved it, put it back and report/)
+  assert.match(said[0], /add it only on their yes/)
+  assert.match(said[0], /new file, it holds only what they said or approved/)
+  assert.equal(t.stubRan(), null)
+})
+
+test('a file that only looks like or names a PRODUCT.md gets nothing', () => {
+  const t = setup()
+  for (const input of [
+    written('/repo/MYPRODUCT.md'),
+    written('/repo/PRODUCT.md.bak'),
+    written('/repo/README.md', 'see /repo/PRODUCT.md'),
+    written('/repo/src/a.js', '"file_path":"/repo/PRODUCT.md"'),
+  ]) silentSkip(sh(t.env, input, editCommand))
+})
+
+test('a PRODUCT.md edited in company gets one answer that holds both', () => {
+  const t = marked('company/me')
+  const news = JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: 'news' } })
+  const out = told(sh({ ...t.env, STUB_OUT: `${news}\n` }, edited('/repo/PRODUCT.md'), editCommand))
+  assert.match(out, /PRODUCT\.md/)
+  assert.ok(out.endsWith('\nnews'), out)
+})
+
 const pwsh = spawnSync('pwsh', ['-NoProfile', '-Command', 'exit 0']).error ? null : 'pwsh'
 
 test('PowerShell runs the stub once, prints only its output and exits 0', { skip: !pwsh && 'pwsh not installed' }, () => {

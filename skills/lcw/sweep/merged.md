@@ -42,7 +42,7 @@ Before the second, `git rev-parse lcw/<name>-wave-<n>` equals `git rev-parse ori
 
 ## Merging
 
-After each wave ships, go through every shipped wave not yet merged, from the first. For each that meets the criteria, `lcw merge <n>`; the others stay open for the next pass.
+After each wave ships, go through every shipped wave not yet merged, from the first. First see that every change to a `PRODUCT.md` in it is one they approved (`when/product.md`); one that is not is not merged, whatever the other criteria say. For each that meets the criteria, `lcw merge <n>`; the others stay open for the next pass.
 
 **Let `lcw merge` wait for GitHub's checks.** Where the criteria name them, run `lcw merge <n> --wait <minutes>` in the background (`run_in_background`) and carry on with the other waves: it merges once they have passed, and you are told when it ends. Choose the minutes from how long the checks usually take, ten or more where the pull request may have none. Its start and end are in the ledger. After a compaction, one still listed as a background task needs no second. After a restart run it again, and after a pause too, which ends it with nothing merged.
 

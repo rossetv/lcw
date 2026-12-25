@@ -35,7 +35,7 @@ A run works in your open session, so leave that open. At 75% of your week's usag
 
 ## More
 
-- [A small change, a Build and a Sweep](docs/runs.md), from start to end
+- [A small change, a Build and a Sweep](docs/runs.md), from start to end, and the optional `PRODUCT.md`
 - [Using LCW](docs/using-it.md): your screen, what you can say, when something is off
 - [Several sessions](docs/several-sessions.md): side by side, and in teams
 - [The Whip](docs/the-whip.md): the session that watches the others

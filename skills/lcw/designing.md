@@ -17,7 +17,7 @@ The brief holds:
 - the files of the screen, or for a new one what it is for and the screens beside it, and how to see them running: the address, or the command that starts the product from the worktree;
 - the state and the size they spoke of, where they did;
 - what they said must stay as it is, never a limit of your own on how far the polisher goes, nor a push to go far (a sweep's limit is below), and any earlier call about the screen that still stands;
-- the path of the repository's DESIGN.md, where it has one: both are bound by it;
+- the path of each `DESIGN.md` that covers the screen, from its folder up to the root: both are bound by them;
 - the folder its work goes in: one in the run's `artifacts/`;
 - for `lcw:designer`, whether the direction is already settled, as in a sweep: then it hands over `to-build.md` with its drawing.
 

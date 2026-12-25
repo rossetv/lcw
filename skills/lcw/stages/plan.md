@@ -9,6 +9,7 @@ Whoever writes the plan finds these out first, with probes sent all at once for 
 - the code the change touches and where its seams are;
 - how it is built and tested: for each suite its command, the command that runs a part of it (by file, name or pattern), and how long the whole takes where a past CI run, an earlier run's ledger or the repository says. Nobody runs a long suite to time it;
 - how the repository writes its commits;
+- what each `PRODUCT.md` that covers the files to be changed rules out, where there is one (`when/product.md`);
 - the checks it asks for before a pull request (lint, types, formatting, a list in a contributing guide, CLAUDE.md or a gates file), and the git hooks that run checks.
 
 ## How plan.md is written

@@ -36,7 +36,7 @@ A report without a recipe is not yet a finding: ask the probe for what is missin
 When every part has reported, and any baseline the charter launched, sort each finding against the charter and write the sort and its reason beside it. Sort with them each new finding that waves wrote into findings.md, and each answered question not yet used (`lcw question`; `sweep/plan.md` says how). What was parked or dropped before is not sorted again, unless you take a parked one up (`sweep/build.md`).
 
 - **Fix**: it goes into a wave.
-- **Park**: a decision only the person can make and the charter does not settle, what the charter's park line names, or a fix that would need a no-go zone or a change the charter does not allow.
+- **Park**: a decision only the person can make and the charter does not settle, what the charter's park line names, a fix that would need a no-go zone or a change the charter does not allow, or a fix that goes against a `PRODUCT.md` that covers it, asked as a question with the line as it is and as it would become (`when/product.md`).
 - **Drop**: no longer true, or no problem under the charter.
 
 Judge whether a finding is worth fixing by what the person would notice. When unsure whether anyone wants it, ask blind (`when/outside.md`).

@@ -15,6 +15,8 @@ Agree the rules of the sweep with the person: once they approve, the charter is 
 
 Tell the person in a line or two what you took from it. Play an earlier decision back as a reading they can strike ("last time you kept the public API out of bounds; I am taking that to hold here") instead of asking again. What they say now wins; where it goes against an earlier decision, ask which stands. Take over their words, not a rulebook an earlier session built on them. Write what you took under "From earlier runs", with each run's id.
 
+**What must the product never do?** Where a `PRODUCT.md` covers the work, or the person states a lasting "never" about the product, read `when/product.md`.
+
 ## Sizing up the work
 
 While you talk, probes read the work: Haiku, medium, to count it (how many items, in which sections or areas, with each area's files), and Sonnet, medium, one for each large section or area, to say what kinds of change it would take, each with a rough count and examples: plain fixes, a public interface or schema, a part the person may want kept out, a new feature, a decision only they can make. They sort and fix nothing: the hunt starts only once the charter is approved, so that it knows what to look for.
@@ -35,7 +37,7 @@ Every line differs from one sweep to the next, so settle each with them, in this
 |---|---|
 | goals | what the sweep is for, the areas it covers, each with its files, and what "done" means |
 | non-goals | what it does not attempt, such as new features or a rework |
-| anti-goals | what must not happen, such as a public interface changing or a test getting weaker |
+| anti-goals | what must not happen, such as a public interface changing or a test getting weaker, and the lines of a `PRODUCT.md` the work comes near |
 | no-go zones | the parts of the repository it does not touch |
 | changes | the kinds of change allowed and not, such as a new dependency, a schema change or a deleted file; in a public repository, whether a fix for a security hole may be published |
 | proof | what a finding needs before it counts: a recipe (where it is, what shows it, what goes wrong, who it hurts), and more if they ask; where the goals are about what a person sees, which running product the hunt uses (the repository's stand-in with sample data, or the live site), in which browsers and at which sizes |

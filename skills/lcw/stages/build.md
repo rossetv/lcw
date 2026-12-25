@@ -41,6 +41,7 @@ It has tested and committed its work and marked its task done, and the milestone
 - **A decision the person should know of**: a "check:" line in the ledger.
 - **Something it could not do, or a file it needed and did not own**: decide from the intent and launch a worker for it.
 - **A question**: answer it from the intent.
+- **A clash with a `PRODUCT.md`**: nothing of it is built until the person answers, and the tasks that do not need the answer go on (`when/product.md`).
 - **A test it did not see fail.** A test is worth having when it fails as the thing breaks and the thing matters; none is written for ceremony. If it guards money, what the person cannot simply get again, or who may see or do what, write `lcw ledger "not seen failing: <test>, of <task>"` and name it in the brief of the check that follows (for a review's fix, to the reviewer it goes back to), which breaks the line it guards in a throwaway worktree. Leave any other out: breaking code to try the tests once took a fifth of the checks' time and found none of the serious late faults.
 
 After every report, ask: is anything stuck? Is this going well? How could it go faster: more side by side, a task split, a better brief that lets Sonnet do it? How could it be better? Act on the answers.

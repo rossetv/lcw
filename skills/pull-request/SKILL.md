@@ -56,6 +56,8 @@ Where another run's work matters to this one, its pull request open or not, one 
 
 After them, a closing section, **Check**, only when something earns it. It holds a decision made during the run that is risky, or that the human might regret once they find it, each with its reason. It also holds a part of what was agreed that was not built as agreed: a parked task, or a build that differs from an approved example, with why. And it names what is still open that they would meet, a line each.
 
+Where the change writes, changes, moves or deletes a `PRODUCT.md`, Check always shows it, a small change's too: each line before and after, or the new file's lines, under the file's path, since it changes what the product may do.
+
 Nothing else goes in. A sensible choice the human would most likely have made too stays in the run's records, however much thought it took, and so does a choice that errs on the safe side, such as a figure that can read low but never high: that is a sound trade-off, not a risk. So does what was never run for real, a sound trade-off explained, how a figure behaves at an edge, the wording of messages, flags and argument handling, layout fallbacks, rare edge cases, a platform or version it was not run on, tests already broken before the run, nits, and how the agents worked. Write each line as a plain sentence, the way a colleague would mention it in review: what it is and why, in as few words as that takes. No bold labels such as "Decided for you:" or "Not tried for real:", and nothing that makes the change sound as if no person had a hand in it. No `<details>` blocks, and no line pointing to the ledger. When nothing qualifies, which is the usual case, leave the section out.
 
 ## Scope
@@ -159,7 +161,7 @@ Checked by <the tests and the review, in one line>.
 
 ## Check
 
-- <a risky decision, or one the human might regret, and its reason, in a plain sentence; the section only when there is one>
+- <a risky decision, or one the human might regret, and its reason, in a plain sentence; the section only when there is one. A written, changed, moved or deleted PRODUCT.md is always one: its lines before and after>
 ```
 
 ## Before you open it
