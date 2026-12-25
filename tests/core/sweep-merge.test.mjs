@@ -1073,7 +1073,7 @@ test('every plain way of saying every check is taken as GitHub, so a check that 
     const t = await shippedWaves()
     const r = await t.cli('set', `sweep.checks=${said}`)
     assert.equal(t.state().sweep.checks, 'GitHub', said)
-    assert.match(r.out, /taken as GitHub/, said)
+    assert.match(r.out, /taken as GitHub.*met where it has none: name the checks that have to run/, said)
   }
   const t = await namedWave('Core tests; all checks', ['Core tests', 'all checks'])
   assert.equal(t.state().sweep.checks, 'Core tests; GitHub')

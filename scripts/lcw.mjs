@@ -829,7 +829,7 @@ const commands = {
       const every = key === 'sweep.checks' ? checkNames(value).filter((x) => EVERY_CHECK.test(x)) : []
       if (every.length) {
         value = checkNames(checkNames(value).map((x) => (EVERY_CHECK.test(x) ? 'GitHub' : x)).join(';')).join('; ')
-        taken.push(`"${every.join('", "')}" is taken as GitHub, which means every check the pull request has there`)
+        taken.push(`"${every.join('", "')}" is taken as GitHub, which means every check the pull request has there, and is met where it has none: name the checks that have to run`)
       }
       const single = key === 'sweep.checks' ? oneByOne(checkNames(value)) : []
       if (single.length) taken.push(`recorded as the name of one check each: "${single.join('", "')}". GitHub means every check the pull request has there`)
