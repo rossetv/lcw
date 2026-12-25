@@ -291,7 +291,8 @@ test('an older LCW that writes a team flat beside its open folder does not split
   assert.deepEqual(listed(), ['g_2020-01-15_17-30-00'])
   assert.deepEqual(team.members.map((m) => m.who.id), [ana.id, bo.id])
   const lines = () => every('g').map((l) => [l.n, l.text, !!l.struck])
-  const all = [[1, 'wrong', true], [1, 'from the older one', false], [2, 'kept', false], [2, 'struck there', true]]
+  // its own lines take the next free numbers, so that none shares one, and a strike goes with its line
+  const all = [[1, 'wrong', true], [2, 'kept', false], [3, 'from the older one', false], [4, 'struck there', true]]
   assert.deepEqual(lines(), all)
   fs.writeFileSync(flatFile('g'), asWritten)
   goals(at)
@@ -312,13 +313,6 @@ test('a flat team of a name whose folder has ended is a team of its own, and wai
   assert.deepEqual(goals({ live: (id) => id === bo.id }).map((g) => texts(g.chatter)), [['anew']])
   assert.deepEqual(foldersOf('g'), ['g_2020-01-15_17-30-00', 'g_2020-01-15_17-30-01'])
   assert.deepEqual(texts(everyLine(endedGoal('g', { live: () => false }))), ['anew'])
-})
-
-test('two different lines under one number both stay', () => {
-  openGoal('g', ana, at)
-  const n = say('g', ana, 'mine', later)
-  releasedSave('g', releasedTeam('g', [bo], [lineAt(n, 'theirs', { by: bo })], { openedAt: new Date(NOON).toISOString() }))
-  assert.deepEqual(texts(goals(at)[0].chatter).sort(), ['mine', 'theirs'])
 })
 
 test('two processes writing at once lose no line', async () => {

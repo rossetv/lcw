@@ -217,7 +217,8 @@ function move(from, to) {
 
 /**
  * Brings one flat team into a folder: that of the goal it is (the same opening time, or an open one of its name), else
- * its own. The flat record goes last, so that a run stopped anywhere finds the same folder and goes on.
+ * its own. The flat record goes last, so that a run stopped anywhere finds the same folder and goes on. Into an open
+ * one opened at another time, its lines take new numbers: members' read marks and `strike` go by them.
  */
 function takeIn(team, live) {
   const { slug, aside, files } = team
@@ -230,16 +231,20 @@ function takeIn(team, live) {
   if (aside) writeAtomic(`${dir}/past`, '')
   if (old) {
     const was = load(dir)
+    const renumbers = joins && now.openedAt !== old.openedAt
     const goal = was ? {
       ...was,
       speaker: was.speaker ?? old.speaker,
       members: [...was.members, ...old.members.filter((m) => !was.members.some((w) => w.who.id === m.who.id))],
-      last: Math.max(was.last, old.last ?? 0),
+      last: renumbers ? was.last : Math.max(was.last, old.last ?? 0),
     } : { ...old, slug, dir }
-    const have = new Map(readLines(dir).map((l) => [keyOf(l), l]))
+    // a line given a new number is known again without it
+    const same = renumbers ? (l) => JSON.stringify([l.at, l.by?.id, l.text]) : keyOf
+    const have = new Map(readLines(dir).map((l) => [same(l), l]))
     addLines(dir, old.chatter.flatMap(({ struck, ...line }) => {
-      const there = have.get(keyOf(line))
-      return [...(there ? [] : [line]), ...(struck && !there?.struck ? [strikeOf(line, struck)] : [])]
+      const there = have.get(same(line))
+      const added = there ? [] : [renumbers ? { ...line, n: ++goal.last } : line]
+      return [...added, ...(struck && !there?.struck ? [strikeOf(there ?? added[0], struck)] : [])]
     }))
     save(goal)
     // how long ago it was last written decides when an ended one is past
