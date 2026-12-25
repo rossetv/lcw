@@ -435,7 +435,8 @@ test('a session is told of a DESIGN.md only where its own checkout has one', asy
   assert.equal(await told(repo), false)
   fs.writeFileSync(`${repo}/DESIGN.md`, 'Blue.\n')
   assert.equal(await told(repo), true)
-  assert.equal(await told(`${repo}/web`), true, 'also from a folder inside it')
+  fs.mkdirSync(`${repo}/src`)
+  assert.equal(await told(`${repo}/src`), true, 'also from a folder inside it that has none')
 })
 
 test('session-start hook binds by place and does not take over from the main checkout', async () => {

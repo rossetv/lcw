@@ -8,7 +8,7 @@ Whoever has seen a thing as it is, an earlier drawing of it or the calls made ab
    - the sentence "Make visuals look better.", since Opus keeps a drawing simple unless it is asked for more: for a first look only, as it makes a drawing slower and dearer, never for a correction or a further state;
    - the function file;
    - the product's shared look, to reuse for real from its latest code: its colours, type and motion, its shared parts such as buttons, inputs and cards, which behave as they do everywhere else, and screens that are not this one;
-   - the path of the repository's DESIGN.md, where it has one: a new look for one screen still follows it, and only a new look for the whole product sets it aside, which then corrects the file once the human has said yes;
+   - the path of the repository's DESIGN.md, where it has one: a new look for one screen still follows it. For a new look of the whole product leave it out and name it among what the designer must not open; once the human has approved the new look, correct the file to match, with their yes;
    - how the whole product should feel, from earlier runs;
    - by path, what it must not open: the thing's own files and tests, its rules inside shared files, its page in the running product, and every earlier mock or prototype of it.
 

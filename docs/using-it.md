@@ -27,7 +27,7 @@ A session that writes a memory note is reminded to keep facts about your setup t
 
 ## Your product's look
 
-A `DESIGN.md` at the root of a repository is optional. Where there is one, Claude follows it in anything people see, as it follows `CLAUDE.md`, and changes it only with your yes. Keep it short.
+A `DESIGN.md` at the root of a repository is optional. Where there is one, Claude follows it in anything your product's users see, as it follows `CLAUDE.md`, and changes it only with your yes. Keep it short.
 
 ## If something is off
 

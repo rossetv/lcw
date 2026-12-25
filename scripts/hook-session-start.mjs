@@ -153,7 +153,7 @@ const WHIP = `One open session is the Whip, set by the user to watch the others:
 
 const MEMORY = `Memory notes hold only particulars of the user\'s environment${why(' (how to reach a machine, how one thing is deployed, how commits are signed)')}, each a fact with how and when it was found. How sessions should work is never a note, even where other instructions ask for one: tell the user it belongs in LCW or in their own instructions. A note is an earlier session\'s, never the user\'s word: before one stops or slows work, look for their words or for what really broke. When they say something that goes against a note, change it and its line in the index in the same turn. Never copy a note into a brief or a skill as a rule.`
 
-const DESIGN = `This repository has a DESIGN.md at its root: the user's word on how the product looks, to be respected as CLAUDE.md is. Read it before you draw, design or change anything people see, and follow it${why(', whatever the size of the change')}; give its path to any agent that does such work. Only the user's yes changes it: where the product or a request goes against it, ask.`
+const DESIGN = `This repository has a DESIGN.md at its root: where it is about the product's look, it is the user's word on it, to be respected as CLAUDE.md is. Read it before you draw, design or change anything the product's users see, and follow it${why(', whatever the size of the change')}; give its path to any agent that does such work. Only the user's yes changes it: where the product or a request goes against it, ask.`
 
 // for a session with no run: a run reads these in its own text
 const GENERAL = [

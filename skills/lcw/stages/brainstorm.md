@@ -49,7 +49,7 @@ People understand what they can see, so show far more than you tell. Whenever th
 - **A choice:** the options side by side, drawn the same way, each with what it costs.
 - **Numbers:** a chart, or a table where the exact values matter.
 
-Where the repository has a DESIGN.md at its root, every mock follows it. Where it has none and a look is being settled, you may offer once to write one, short; never press for it, and never write it unasked.
+Where the repository has a DESIGN.md at its root, every mock of the product follows it, except in a new look for the whole product. Where it has none and a look is being settled, you may offer once to write one, short; never press for it, and never write it unasked.
 
 Your first questions about anything the human will look at come with a first mock of your best reading. That the answers will change it is the reason to draw it now, not to wait: a picture is quicker to correct than six questions are to answer. A redesign gets its first look just as early, from a designer who draws it blind (SKILL.md, "Agents"); your other questions go on while it is drawn.
 
