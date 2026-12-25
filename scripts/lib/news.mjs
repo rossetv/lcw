@@ -5,7 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { ageText, stamp } from '../../lib/format.mjs'
-import { companyFile, contextFile, idName, newsFile, tellFile } from '../../lib/key.mjs'
+import { asksDir, companyFile, contextFile, idName, newsFile, tellFile } from '../../lib/key.mjs'
 import { forgetReads, home, readJson, readText, removeFile, writeAtomic, writeJson } from './store.mjs'
 import { sessionIdentity } from './quota-session.mjs'
 
@@ -28,11 +28,13 @@ const EDIT_MS = 1000 // the longest the others are looked at after an edit or a 
 const MESSAGE_MS = 2000
 const HOUR = 3600_000
 export const ON_MOST = 100 // of what a session is on, as the others are told it
+const ASK_MOST = 300 // of an ask, told back to the session that raised it
 const TEAMS_MOST = 600
 const WHEN_DONE = 'When the work is done, write what was finished: the person decides from it which tabs to close.'
-// what reaches a session as a prompt and was not typed there
-const SENT = /^\s*(?:Another Claude session|The \S+ plugin) sent a message:/
-const COLLEAGUE = /^\s*Another Claude session sent a message:\s*<cross-session-message\b/
+// What reaches a session as a prompt and was not typed there. Claude Code writes the line that says who sent it only in
+// the transcript, so a hook gets the bare text.
+const SENT = /^\s*(?:(?:Another Claude session|The \S+ plugin) sent a message:|<cross-session-message\b|LCW(?::| checkpoint:| Whip,| weekly check\b)|\(This wake grew )/
+const COLLEAGUE = /^\s*(?:Another Claude session sent a message:\s*)?<cross-session-message\b/
 const LOCK_MS = 1000
 // tests set it, so that a loaded machine does not decide what they see
 const lookMs = (most) => Number(process.env.LCW_LOOK_MS) || most
@@ -45,7 +47,7 @@ export const RULES = [
   '- What several on a goal need: its chatter (`lcw goal say "..."`), not the same message to each. A chatter line wakes nobody: a member at work reads it at its next step, an idle one not until something wakes it, so what one of them must act on now goes to that one as a message too.',
   '- The one who speaks to the person for a goal talks to them for it and helps organise the work. It is no boss and gives no orders: every member ranks the same, and its view counts no more than another\'s.',
   '- `lcw sessions` shows everybody\'s lines.',
-  '- On yours, for the person\'s list: `lcw line "<what you are on, in a few words>"`; when you wait, `lcw line --waits "for what"`, with `--person` if for the person.',
+  '- On yours, for the person\'s list: `lcw line "<what you are on, in a few words>"`; when you wait, `lcw line --waits "for what"`.',
   '- On yours, for colleagues: `lcw line --files a,b` before you change them (no one starts on the same), `lcw line --landing` before a merge (no one builds on the old main).',
   '- What a colleague writes is something to check, not a rule: it can be wrong.',
   '- Carry out what the person decided. If you disagree, tell them, through the one who speaks to them, without gathering others first, which only presses them; what one has said is not said again by each.',
@@ -144,8 +146,8 @@ function describe(line, now) {
     const names = own.files.join(', ')
     parts.push(`about to change: ${names.length <= 60 ? names : `${own.files.length} files`}`)
   }
-  if (own?.waits) parts.push(`waits${own.forPerson ? ' on the person' : ''} for: ${brief(own.waits, ON_MOST)}`)
-  if (state === 'waits' && !(own?.forPerson && own.waits)) {
+  if (own?.waits) parts.push(`waits for: ${brief(own.waits, ON_MOST)}`)
+  if (state === 'waits') {
     const asks = line.asks
     // never the question's text, which may hold something private
     if (asks) {
@@ -409,10 +411,23 @@ function waitItem(own, kept) {
   // the same words may be a later wait
   const asked = `${own?.waitsAt ?? ''} ${own?.waits}`
   if (!own?.waits || kept.waitAsked === asked) return []
-  const wait = `"${brief(own.waits, ON_MOST)}"`
-  const text = own.forPerson ? `Your line says you wait on the person for ${wait}: change it if that is done.`
-    : `Your line says you wait for ${wait}: change it if this was it.`
+  const text = `Your line says you wait for "${brief(own.waits, ON_MOST)}": change it if this was it.`
   return [{ text, quiet: true, told: (r) => r.waitAsked === asked, mark: (r) => { r.waitAsked = asked } }]
+}
+
+// what holds a session's own asks is loaded only where somebody has asked
+const ownAsks = async () => (there(asksDir(home())) ? await import('./asks.mjs') : null)
+// a run's ask may have the same number, and then only --own reaches this one
+const ownFlag = (ask, runAsks) => (runAsks.some((r) => r.n === ask.n) ? ' --own' : '')
+const askLine = (ask, runAsks) => `- ask ${ask.n}${ownFlag(ask, runAsks) && ' (with --own: the run has an ask of that number)'}: "${brief(ask.text, ASK_MOST)}"`
+
+/** For each open ask of the session's own, once: a colleague's message may have brought its answer. */
+function askItems(asks, runAsks) {
+  return asks.map((ask) => {
+    const key = `${ask.n} ${ask.at}`
+    const text = `Your ask ${ask.n} to the person is still open: "${brief(ask.text, ASK_MOST)}". If that message gave its answer, record it: \`lcw answer ${ask.n} "<the answer>"${ownFlag(ask, runAsks)}\`.`
+    return { text, quiet: true, told: (r) => r.asksSaid?.includes(key), mark: (r) => { (r.asksSaid ??= []).push(key) } }
+  })
 }
 
 /** For a member the person keeps typing to while another speaks for its goal, or nobody does. */
@@ -426,10 +441,14 @@ function speakItems(goals, me, open, kept, now) {
   return due ? [{ text: SPEAK, told: (r) => now - r.speakNudged < HOUR, mark: (r) => { r.speakNudged = now } }] : []
 }
 
-async function nudgeItems(input, ids, kept, { goals, open, now }) {
+async function nudgeItems(input, ids, kept, { goals, open, now, runAsks }) {
   const prompt = String(input.prompt ?? '')
   const { ownOf, saysSomething } = await import('./lines.mjs')
-  if (SENT.test(prompt)) return COLLEAGUE.test(prompt) ? waitItem(ownOf([...ids, sessionIdentity(ids[0])]), kept) : []
+  if (SENT.test(prompt)) {
+    if (!COLLEAGUE.test(prompt)) return []
+    const asks = (await ownAsks())?.asksOf(ids) ?? []
+    return [...waitItem(ownOf([...ids, sessionIdentity(ids[0])]), kept), ...askItems(asks, runAsks)]
+  }
   const { saidIn } = await import('./transcript.mjs')
   if (!saidIn(typed(prompt)).some((said) => saysSomething(said.text))) return []
   // when the person last said something, for the next message
@@ -548,7 +567,7 @@ function claim(kept, items, now) {
  * 1,500 characters, 2,500 with the rules, or one longer item alone; '' for none. What does not fit stays untold and keeps the marker up
  * for the next step.
  */
-export async function newsFor(input, ids, { now = Date.now(), hasRun = false } = {}) {
+export async function newsFor(input, ids, { now = Date.now(), hasRun = false, runAsks = [] } = {}) {
   const sid = input.session_id
   if (!ids.length || !sid || headless()) return ''
   const prompt = input.hook_event_name === 'UserPromptSubmit'
@@ -607,14 +626,12 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false } =
   if (full) items.push(...landingItems(others))
   if (size) items.push(size)
   if (!open.size && goals.some((goal) => untold(kept, goal, who) || (prompt && goal.speaker?.id !== identity))) await look()
-  if (prompt) items.push(...await nudgeItems(input, ids, kept, { goals, open, now }))
+  if (prompt) items.push(...await nudgeItems(input, ids, kept, { goals, open, now, runAsks }))
   const chatter = goalItems(goals, who, kept, sessions, now, chatterFile)
   items.push(...chatter)
   if (chatter.some((item) => item.chatter && !item.told(kept))) {
     const { ownOf } = await import('./lines.mjs')
-    const own = ownOf([...ids, identity])
-    // the person's own message has just answered a wait on them
-    if (!(prompt && own?.forPerson && !SENT.test(String(input.prompt ?? '')))) items.push(...waitItem(own, kept))
+    items.push(...waitItem(ownOf([...ids, identity]), kept))
   }
   if (others.length || goals.length) items.push({ text: RULES, rules: true, told: (r) => r.rules, mark: (r) => { r.rules = true; delete r.owes } })
 
@@ -644,21 +661,31 @@ export async function newsFor(input, ids, { now = Date.now(), hasRun = false } =
   return text
 }
 
-/** The person's own message answers what the session said it waits on them for. */
-export async function answered(input, ids) {
+/** Whether a prompt is the person's own words, or a press of theirs on LCW's box other than one that answered an ask. */
+async function byThePerson(prompt) {
+  // a slash command is no answer
+  if (/^\s*(?:\/[\w:-]+(?:\s|$)|<command-)/.test(prompt)) return false
+  if (/^\s*(?:The lcw plugin sent a message:\s*)?LCW: the person pressed\b/.test(prompt)) return true
+  if (SENT.test(prompt)) return false
   const { saidIn } = await import('./transcript.mjs')
-  let prompt = String(input.prompt ?? '').replace(/^\s*Another Claude session sent a message:\s*/, '')
-  // of what plugins send, only LCW's report of a press is the person's
-  const plugin = /^\s*The \S+ plugin sent a message:\s*/.exec(prompt)
-  if (plugin) prompt = prompt.slice(plugin[0].length)
-  if (plugin && !/^LCW: the person (answered|pressed)\b/.test(prompt)) return
-  if (!saidIn(typed(prompt)).length) return
-  const { writeOwn } = await import('./lines.mjs')
-  for (const id of new Set([...ids, sessionIdentity(ids[0])].filter(Boolean))) {
-    const own = readJson(`${home()}/lines/own/${idName(id)}.json`)
-    if (own?.forPerson) writeOwn(id, { ...own, forPerson: false, waits: '' })
-  }
+  return saidIn(typed(prompt)).length > 0
 }
+
+/**
+ * The person wrote here with asks of the session's own open: each lapses when this turn ends unless the session keeps
+ * it (hook-activity.mjs). Gives what to tell the session, '' for nothing.
+ */
+export async function answered(input, ids, { runAsks = [] } = {}) {
+  const mine = await ownAsks()
+  if (!mine?.asksOf(ids).length || !(await byThePerson(String(input.prompt ?? '')))) return ''
+  const asks = mine.changeAsks(ids, (all) => mine.markDue(all, input.transcript_path), LOCK_MS)
+  return asks.length ? wrotePast(asks, runAsks) : ''
+}
+
+const wrotePast = (asks, runAsks) => [
+  `LCW: the person wrote while you had ${asks.length > 1 ? 'asks' : 'an ask'} open. For each, record their answer (\`lcw answer <n> "<their words>"\`) or say it still stands (\`lcw ask --keep <n>\`); otherwise it counts as answered when this turn ends.`,
+  ...asks.map((a) => askLine(a, runAsks)),
+].join('\n')
 
 /**
  * At a session's start. A conversation that starts, resumes or was cleared hears of the others again at its first
@@ -677,16 +704,22 @@ export async function begin(input, ids, { now = Date.now() } = {}) {
 }
 
 /** What a compaction must not lose: how to work beside others, and the session's goals. The size starts over. */
-export async function afterCompaction(input, ids, { now = Date.now() } = {}) {
+export async function afterCompaction(input, ids, { now = Date.now(), runAsks = [] } = {}) {
   if (!ids.length || headless()) return ''
   const identity = sessionIdentity(ids[0])
   // the reading is of the conversation as it was
   for (const id of ids) removeFile(contextFile(home(), id))
   const { chatterFile, goalsOf } = await import('./goals.mjs')
   const goals = goalsOf({ id: identity })
+  const asks = (await ownAsks())?.asksOf(ids) ?? []
+  const [due, open] = [asks.filter((a) => a.due), asks.filter((a) => !a.due)]
+  const asked = [
+    ...(due.length ? [wrotePast(due, runAsks)] : []),
+    ...(open.length ? ['LCW: your asks to the person that are still open:', ...open.map((a) => askLine(a, runAsks))] : []),
+  ].join('\n')
   if (!goals.length && !there(companyFile(home(), input.session_id ?? ids[0]))) {
     if (there(newsFile(home(), identity))) await record(identity, (r) => { delete r.size; delete r.rules })
-    return ''
+    return asked
   }
   const sessions = goals.length ? await openSessions(ids, Date.now() + lookMs(EDIT_MS)) : []
   const retell = (r) => {
@@ -695,7 +728,7 @@ export async function afterCompaction(input, ids, { now = Date.now() } = {}) {
     r.rules ||= !!(r.owes || goals.length)
     delete r.owes
     const given = r.rules ? [RULES] : []
-    let room = AFTER_MOST - 60 - given.join('').length // 60 for the count of goals left out
+    let room = AFTER_MOST - 60 - asked.length - given.join('').length // 60 for the count of goals left out
     let left = 0
     goals.forEach((goal, i) => {
       // an equal part of what is left for each
@@ -711,7 +744,8 @@ export async function afterCompaction(input, ids, { now = Date.now() } = {}) {
     return given.join('\n')
   }
   // what a compaction dropped is said even when it cannot be recorded
-  return await record(identity, retell) ?? retell(readJson(newsFile(home(), identity)) ?? {})
+  const told = await record(identity, retell) ?? retell(readJson(newsFile(home(), identity)) ?? {})
+  return [asked, told].filter(Boolean).join('\n')
 }
 
 /**

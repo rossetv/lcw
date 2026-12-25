@@ -67,7 +67,7 @@ export const writeJson = (file, value) => writeAtomic(file, JSON.stringify(value
  * each session start would cost more with every run.
  */
 export function sweepTemp(lcwHome, now = Date.now()) {
-  for (const dir of [lcwHome, ...['bin', 'cache', 'sessions', 'spend', 'activity', 'places', 'told', 'news'].map((d) => `${lcwHome}/${d}`)]) {
+  for (const dir of [lcwHome, ...['bin', 'cache', 'sessions', 'spend', 'activity', 'places', 'told', 'news', 'asks'].map((d) => `${lcwHome}/${d}`)]) {
     let names = []
     try { names = fs.readdirSync(dir) } catch { continue }
     for (const name of names) {

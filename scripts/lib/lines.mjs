@@ -4,8 +4,9 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { activityFile, idName, runPaths, sessionFile } from '../../lib/key.mjs'
+import { activityFile, asksFile, idName, runPaths, sessionFile } from '../../lib/key.mjs'
 import { openWaves, workOf } from '../../lib/banner.mjs'
+import { asksOf, waitsOn } from './asks.mjs'
 import { projectName } from './names.mjs'
 import { scrub } from './outside-file.mjs'
 import { saysNothing } from './peers.mjs'
@@ -52,11 +53,11 @@ const KEPT = 'read-5'
 const posFile = (id) => `${home()}/lines/${KEPT}/${idName(id)}.json`
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
-/** What a session says of itself: { on, onAt, files, filesAt, waits, waitsAt, forPerson, landing, landingAt, at }. Nothing to say removes it. */
+/** What a session says of itself: { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt, at }. Nothing to say removes it. */
 export function writeOwn(id, own) {
   if (!own) return removeFile(ownFile(id))
-  const { on = '', files = [], waits = '', waitsAt, forPerson = false, landing = false, at = Date.now(), onAt = at, filesAt = at, landingAt = at } = own
-  writeJson(ownFile(id), { on, onAt, files, filesAt, waits, waitsAt, forPerson, landing, landingAt: landing ? landingAt : undefined, at })
+  const { on = '', files = [], waits = '', waitsAt, landing = false, at = Date.now(), onAt = at, filesAt = at, landingAt = at } = own
+  writeJson(ownFile(id), { on, onAt, files, filesAt, waits, waitsAt, landing, landingAt: landing ? landingAt : undefined, at })
 }
 
 /** The newest of what was written under any of these ids of one session. */
@@ -314,7 +315,6 @@ function keep(kept, line, main, last) {
     if ((line.includes('"type":"assistant"') || line.includes('"type":"user"')) && !localRow(line)) last.row = line
     for (const said of saidOn(line)) {
       kept.asked = false
-      kept.personAt = Math.max(kept.personAt ?? 0, said.at)
       // an answer or a press says what was chosen, not what the session is on
       if (!said.question && !said.pressed && saysSomething(said.text)) {
         kept.words = oneLine(said.text)
@@ -1007,8 +1007,6 @@ export function repositoryOf(id) {
   return record?.sessionId === id && typeof record.cwd === 'string' ? placeOf(record.cwd).repo : null
 }
 
-const holdsWork = (run) => (run?.state.asks ?? []).find((a) => !a.nowait)
-
 /** What is known of one session without its transcript. */
 function session(pid, { ids, runDirs }, record) {
   const current = typeof record?.sessionId === 'string' && /^[\w-]+$/.test(record.sessionId) ? record.sessionId : null
@@ -1069,15 +1067,15 @@ function stillPlanned(s, files, since, deadline, now) {
 /** Whether every record that could say a session holds something can be read. */
 function readable(s) {
   if (s.unread || !s.record?.status || !s.transcript || s.kept.partial) return false
-  if (s.ids.some((id) => fs.existsSync(ownFile(id)) && !readJson(ownFile(id)))) return false
+  if (s.ids.some((id) => [ownFile(id), asksFile(home(), id)].some((file) => fs.existsSync(file) && !readJson(file)))) return false
   return [...s.runDirs].every((dir) => { const { state } = runPaths(dir); return !fs.existsSync(state) || !!readJson(state) })
 }
 
 /** true when closing the session loses nothing, false when it holds something, null where that cannot be told. */
-function closable(s, line, untold, context) {
+function closable(s, line, untold, context, asks) {
   if (!line.files || line.agents === null || line.shells === null || !readable(s)) return null
   const free = line.state === 'idle' && context.now - line.since >= LATELY_MS && !line.agents && !line.shells && !line.asks
-    && !line.asked && !line.wakes && !line.own?.forPerson && !line.own?.waits && !line.own?.files?.length && !line.files.list.length && !line.pr && !s.run
+    && !line.asked && !line.wakes && !asks.length && !line.own?.waits && !line.own?.files?.length && !line.files.list.length && !line.pr && !s.run
   return free && (untold || mayHold(s, line, context)) ? null : free
 }
 
@@ -1125,11 +1123,12 @@ function lineOf(s, context) {
     const nothingLeft = line.files && !line.files.list.length
     // kept, or the next file it changes would bring back a landing that is over; a part-read transcript proves nothing
     if (nothingLeft && own.landing && !s.kept.partial) writeOwn(id, { ...own, landing: false })
+    // an older version may still write that the line waits on the person, which no longer counts
+    const { forPerson, ...said } = own
     line.own = {
-      ...own,
+      ...said,
       onAt: own.onAt ?? own.at,
       files: stillPlanned(s, own.files ?? [], own.filesAt ?? own.at, deadline, now),
-      forPerson: !!own.forPerson && !(s.kept.personAt > own.at),
       landing: !!own.landing && now - own.at < LANDING_MS && !nothingLeft,
     }
   })
@@ -1143,14 +1142,17 @@ function lineOf(s, context) {
   const busy = record.status ? !['idle', 'waiting', 'shell'].includes(record.status) : activity?.state === 'working'
   const changed = Number(record.statusUpdatedAt) || activity?.at || 0
   line.at = busy ? now : Math.max(s.kept.turnAt ?? 0, boxed ? changed : 0) || activity?.at || startedAt
-  let ask
-  part(() => { ask = holdsWork(s.run) })
+  // of the id it has now alone: what was asked before a /clear is out of its box and its reach
+  let asks = []
+  part(() => { asks = asksOf([s.id]) })
+  let wait = null
+  part(() => { wait = waitsOn({ prompt: boxed, run: s.run?.state.asks, own: asks }) })
   if (boxed) line.asks = box
-  if (!line.asks && ask) line.asks = { kind: 'question', text: oneLine(ask.text), tool: null }
+  if (!line.asks && wait?.ask) line.asks = { kind: 'question', text: oneLine(wait.ask.text), tool: null }
 
-  if (boxed || ask || line.own?.forPerson) {
+  if (wait) {
     line.state = 'waits'
-    line.since = (boxed && changed) || (ask && Number(ask.at)) || line.own?.waitsAt || line.own?.at || line.at
+    line.since = (boxed && changed) || Number(wait.ask?.at) || line.at
   } else {
     line.state = busy || line.agents > 0 ? 'work' : 'idle'
     // Claude Code's record also moves on a reload, so it does not say when an idle session stopped
@@ -1162,20 +1164,20 @@ function lineOf(s, context) {
   const { wake, crons } = s.kept
   // a wakeup, and a schedule, ends with the process that set it
   line.wakes = (!!wake && wake.due > now && wake.at >= startedAt) || Object.values(crons).some((c) => c.at >= startedAt) || (whole ? false : null)
-  part(() => { line.close = closable(s, line, untold, context) })
+  part(() => { line.close = closable(s, line, untold, context, asks) })
   // a quick look leaves close unknown only because it did not look
   line.unsure = line.close === null && everything
   return Object.defineProperty(line, SOURCE, { value: { ...context, s } })
 }
 
-/** Saved positions of sessions that have ended are of no more use, nor, after a day, is what they wrote of themselves. */
+/** Saved positions of sessions that have ended are of no more use, nor, after a day, is what they wrote of themselves. An ask waits a month for its session to be opened again. */
 function forget(sessions, listed, now) {
   const alive = new Set([...[...sessions.values()].flatMap(({ ids }) => ids), ...listed.map((s) => s.id)].map(idName))
-  for (const [folder, age] of [['pos', 0], [KEPT, 0], ['own', DAY]]) {
+  for (const [folder, age] of [['lines/pos', 0], [`lines/${KEPT}`, 0], ['lines/own', DAY], ['asks', 30 * DAY]]) {
     let names = []
-    try { names = fs.readdirSync(`${home()}/lines/${folder}`) } catch {}
+    try { names = fs.readdirSync(`${home()}/${folder}`) } catch {}
     for (const name of names) {
-      const file = `${home()}/lines/${folder}/${name}`
+      const file = `${home()}/${folder}/${name}`
       if (name.endsWith('.json') && !alive.has(name.slice(0, -'.json'.length)) && (!age || now - mtime(file) >= age)) removeFile(file)
     }
   }

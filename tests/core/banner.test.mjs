@@ -530,6 +530,44 @@ test('Later on one answer box leaves the other: each is put off by itself', () =
   assert.equal(bannerFor({ ...facts, run: { ...facts.run, asks: [LOOK, newer] }, dismissed: new Set(['answer:' + offered.key]) })?.forYou, true)
 })
 
+// A session's own asks, raised with no run.
+const own = (asks, name = 'LCW: Ada') => ({ id: 'conv-1', name, asks })
+const MINE = { n: 1, text: 'Which colour?', at: LOOK.at, options: [{ key: 'a', label: 'Blue', meaning: 'like the logo' }, { key: 'b', label: 'Red', meaning: 'as before' }] }
+const BARE = { n: 1, text: 'Which colour?', at: LOOK.at }
+
+test("a session's own ask raises the answer box, under its name without a leading LCW, and speaks of the session", () => {
+  const choices = bannerFor({ session: own([MINE]) })
+  assert.deepEqual([choices.kind, choices.own, choices.title], ['answer', true, 'Which colour?'])
+  assert.match(bannerRows(choices, 92)[0].map((s) => s.t).join(''), /◆ LCW · Ada needs your answer/)
+  assert.equal(choices.choices.at(-1).meaning, 'back when the session next stops; the list keeps its flag')
+  assert.equal(choices.note, 'A press answers at once; the session is told.')
+  assert.equal(bannerFor({ session: own([BARE]) }).title, 'Ada needs your answer.')
+  assert.equal(bannerFor({ session: own([BARE], '') }).title, 'This session needs your answer.')
+  assert.match(bannerRows(bannerFor({ session: own([MINE], '') }), 92)[0].map((s) => s.t).join(''), /◆ LCW · needs your answer/)
+  const look = bannerFor({ session: own([{ ...BARE, nowait: true }]) })
+  assert.deepEqual([look.forYou, look.title], [true, 'Ada has something for you.'])
+  assert.match(look.lines.join(' '), /the session carries on/)
+})
+
+test("a session's own asks stand after the run's and ahead of what else the box says, the no-wait one where a run's stands", () => {
+  const run = { ...S.J.run, asks: [...S.J.run.asks, LOOK] }
+  const facts = { ...S.J, run, session: own([BARE, { n: 2, text: 'A look?', at: LOOK.at, nowait: true }]), usage: { atMark: true }, billing: 'payg' }
+  const shown = []
+  for (const dismissed = new Set(); shown.length < 5;) {
+    const b = bannerFor({ ...facts, dismissed })
+    shown.push(b.kind === 'answer' ? [b.own ? 'own' : 'run', b.forYou ? 'for you' : 'holds'].join(' ') : b.kind)
+    dismissed.add(b.kind + ':' + b.key).add(b.kind)
+  }
+  assert.deepEqual(shown, ['run holds', 'own holds', 'run for you', 'own for you', 'cap'])
+})
+
+test("Later on a session's ask hides it until another is asked, and hides no run's", () => {
+  const later = new Set(['answer:' + bannerFor({ session: own([BARE]) }).key])
+  assert.equal(bannerFor({ session: own([BARE]), dismissed: later }), null)
+  assert.equal(bannerFor({ ...S.J, session: own([BARE]), dismissed: later }).kind, 'answer')
+  assert.equal(bannerFor({ session: own([BARE, { n: 2, text: 'And?', at: BARE.at + 1 }]), dismissed: later }).own, true)
+})
+
 const buttonsOf = (rows) => rows.flat().filter((s) => s.id)
 const sharp = (rows, cols, what) => { for (const r of rows) assert.equal(cells(r), cols, what); }
 

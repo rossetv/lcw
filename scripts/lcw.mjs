@@ -8,6 +8,7 @@ import { format } from 'node:util'
 import { runsDir, repoKey, runPaths, placeFile, slug, sessionFile, spendFile, contextFile } from '../lib/key.mjs'
 import { compactChoice, tokensText, KEEP_UNDER } from '../lib/checkpoint.mjs'
 import { home, readJson, writeJson, writeAtomic, git, mainCheckout, saveState, appendLedger as appendRunLedger, loadState } from './lib/store.mjs'
+import { asksOf, changeAsks } from './lib/asks.mjs'
 import { findRun, bindSession, unbindSession, listRuns, open, runOf, lastShown, machineRunCount } from './lib/runs.mjs'
 import { around } from './lib/transcript.mjs'
 import { sessionFolders, hiddenEdit } from './lib/cleanup.mjs'
@@ -56,13 +57,13 @@ const now = () => (Number.isFinite(Number(process.env.LCW_NOW)) && process.env.L
 
 // flags each command takes (all take a value); --session and --bypass are accepted everywhere
 const COMMAND_FLAGS = {
-  start: ['title', 'shape'], status: ['wave'], answer: ['wave'], milestone: ['wave'], task: ['model', 'effort', 'wave'], req: ['wave'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend'],
+  start: ['title', 'shape'], status: ['wave'], answer: ['wave'], milestone: ['wave'], task: ['model', 'effort', 'wave'], req: ['wave'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend', 'keep'],
   approval: ['meaning', 'recommend', 'from', 'for'], finish: ['pr', 'branch'], stop: ['pr'], worktree: ['in'],
   hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in', 'at', 'passed'], pictures: ['wave'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend', 'fix'], merge: ['wait', 'pr', 'wave'],
   outside: ['shown', 'why'], scope: ['folders', 'with'],
 }
 // flags that take no value
-const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'], tidy: ['check', 'all'], outside: ['wait', 'pressed'], answer: ['pressed'], question: ['pressed'] }
+const SWITCHES = { where: ['json'], awake: ['check'], checkpoint: ['compact'], ask: ['no-wait'], tidy: ['check', 'all'], outside: ['wait', 'pressed'], answer: ['pressed', 'own'], question: ['pressed'] }
 const MUTATING = ['stage', 'set', 'task', 'req', 'ask', 'answer', 'question', 'approval', 'mark', 'pause', 'resume', 'stop', 'finish', 'worktree', 'take', 'abandon', 'hunt', 'wave', 'merge', 'scope']
 // commands that name their run by its id, rather than acting on the run this session drives
 const BY_ID = ['take', 'abandon']
@@ -154,6 +155,8 @@ function parse(argv) {
 let held = null // the run, locked and freshly read, for commands that change state
 const NO_RUN = 'No LCW run for this session. Use "lcw start <name> --title ..." or "lcw runs".'
 const need = () => held || findRun({ sessionId, cwd }) || fail(NO_RUN)
+const mySession = () => sessionId ?? fail('this needs a session: run it inside Claude Code, or name one with --session <id>')
+const NO_WAVE = 'This session has no open run, so --waiting and --wave mean nothing here. Nothing was changed.'
 const out = (...lines) => print(lines.join('\n'))
 // The other open sessions' runs in this repository, at a moment their news can be acted on: 'start', 'plan' or 'landed'
 const tellPeers = (run, moment) => {
@@ -618,6 +621,48 @@ function inOtherRepo(root) {
 const topLevel = () => { try { return git(cwd, 'rev-parse', '--show-toplevel') } catch { return fail('lcw pictures runs inside a git repository. Nothing was pushed.') } }
 const currentBranch = () => git(topLevel(), 'branch', '--show-current') || 'a-small-change'
 
+const nextAsk = (asks) => Math.max(0, ...asks.map((a) => a.n)) + 1
+
+function ownAsk(text, nowait, choice) {
+  mySession()
+  if (flags.waiting !== undefined || flags.wave !== undefined) fail(NO_WAVE)
+  let n
+  changeAsks([sessionId], (asks) => {
+    n = nextAsk(asks)
+    return [...asks, { n, text, at: now(), ...(nowait ? { nowait: true } : {}), ...choice }]
+  })
+  out(nowait ? `ask ${n}: nothing waits on it` : `ask ${n}`)
+}
+
+/** Says that an ask of the session's own still stands, after the person wrote here. */
+function keepAsk(text) {
+  if (text || ['waiting', 'wave', 'no-wait', ...QUESTION_KEYS, 'recommend'].some((k) => flags[k] !== undefined)) fail('--keep goes alone: lcw ask --keep <n>. Nothing was changed.')
+  const n = wholeNumber(flags.keep, '--keep')
+  mySession()
+  let found = false
+  if (asksOf([sessionId]).length) changeAsks([sessionId], (asks) => asks.map((a) => {
+    if (a.n !== n) return a
+    found = true
+    const { due, ...kept } = a
+    return kept
+  }))
+  if (!found) fail(`No open ask ${n} of this session's own; a run's ask stands until it is answered.`)
+  out(`ask ${n} stands`)
+}
+
+function ownAnswer(n) {
+  if (!held) {
+    mySession()
+    if (flags.wave !== undefined) fail(NO_WAVE)
+  }
+  if (!asksOf([sessionId]).some((a) => a.n === n)) fail(`No open ask ${rest[0]}`)
+  if (rest[1] === undefined) fail('Usage: lcw answer <n> "<answer>"')
+  // the box says --pressed; an ask of the session's own has no ledger to mark it in
+  void flags.pressed
+  const left = changeAsks([sessionId], (asks) => asks.filter((a) => a.n !== n))
+  out(`answered ${n}; ${left.length} open`)
+}
+
 const commands = {
   start() {
     const [name] = rest
@@ -892,19 +937,22 @@ const commands = {
   },
 
   ask() {
-    const run = need()
     const text = rest.join(' ')
-    const usage = 'Usage: lcw ask "<question>" [--waiting N | --no-wait] [--wave N] [--a "<label>: <what it means>" --b "<label>: <what it means>" [--c ...] --recommend <a|b|c>]'
+    const usage = 'Usage: lcw ask "<question>" [--waiting N | --no-wait] [--wave N] [--a "<label>: <what it means>" --b "<label>: <what it means>" [--c ...] --recommend <a|b|c>]\n       lcw ask --keep <n>'
+    if (flags.keep !== undefined) return keepAsk(text)
     if (!text) fail(usage)
     // nothing waits on the answer: the box puts it to the person, and no wave and no task is held for it
     const nowait = flags['no-wait'] === true
     if (nowait && Number(flags.waiting) > 0) fail('--no-wait says nothing waits on the answer, so it takes no --waiting. Nothing was changed.')
     const choice = [...QUESTION_KEYS, 'recommend'].some((k) => flags[k] !== undefined) ? { options: optionsOf(usage, 'lcw ask with options'), recommend: flags.recommend } : {}
+    // with no run, the ask is the session's own
+    if (!held) return ownAsk(text, nowait, choice)
+    const run = held
     const wave = flags.wave === undefined ? ownWave(run.state) : waveOf(run.state)
     let n
     change(run, `${nowait ? 'ask, nothing waits' : 'ask'}: ${text}`, (s) => {
       // an ask keeps its number until it is answered, so the numbers the human sees never shift under them
-      n = Math.max(0, ...s.asks.map((a) => a.n)) + 1
+      n = nextAsk([...s.asks, ...asksOf([sessionId])])
       s.asks.push({ n, text, at: now(), waiting: Number(flags.waiting) || 0, ...(wave ? { wave: wave.n } : {}), ...(nowait ? { nowait: true } : {}), ...choice })
       if (wave && !nowait) wave.waiting = true
     }, wave)
@@ -912,9 +960,11 @@ const commands = {
   },
 
   answer() {
-    const run = need()
     const n = Number(rest[0])
-    const ask = run.state.asks.find((a) => a.n === n) || fail(`No open ask ${rest[0]}`)
+    // --own is for LCW's box: a run's ask may have the same number
+    const ask = !flags.own && held?.state.asks.find((a) => a.n === n)
+    if (!ask) return ownAnswer(n)
+    const run = held
     if (rest[1] === undefined) fail('Usage: lcw answer <n> "<answer>"')
     const wave = run.state.sweep?.waves.find((w) => w.n === ask.wave) ?? null
     // --pressed is LCW's box's own: an outside reader takes any other record for the builder's, not the person's words
