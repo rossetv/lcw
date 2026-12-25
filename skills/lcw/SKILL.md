@@ -38,7 +38,7 @@ Each call you make reads the whole session again. So run one step's commands in 
 
 ## Colleagues: other sessions
 
-The session's start says how you and the other sessions talk to each other. This is what a run adds.
+The session's start says how you and the other sessions talk to each other; here is the rest.
 
 Look who is at work when you plan, when something lands, when you find a problem in code another may be in and when you meet a process you did not start. Worth a message: a finding in what they work on (never one this run fixes), a piece you both need, work you landed that they build on, a process they left running or hung, or a doubt about what either of you is doing. A label of your run ("F4", "area 12") is something else in theirs, so say "the import's date bug".
 
