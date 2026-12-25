@@ -101,6 +101,6 @@ Tell Claude: "Use `node ~/quota-reader.mjs` as LCW's quota reader for `https://p
 
 - Give the address exactly as `ANTHROPIC_BASE_URL` has it. The reader applies to that address alone, and one with a user name, a `?` or a `#` in it is refused.
 - Keep your key out of the command: the reader takes it from your environment or a file of its own.
-- It is saved only after one good reading within 30 seconds.
+- LCW saves the reader only after one good reading within 30 seconds.
 
 Ask Claude what the quota reader says, or to turn it off.
