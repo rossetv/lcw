@@ -84,7 +84,7 @@ function note(run, s, text) {
 }
 
 /** A session's transcript, for one with no run: its size stands in for the ledger's, and it names the folder worked in. */
-function transcriptOf(sessionId) {
+export function transcriptOf(sessionId) {
   const projects = `${process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`}/projects`
   let dirs = []
   try { dirs = fs.readdirSync(projects) } catch {}

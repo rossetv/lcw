@@ -11,6 +11,7 @@ import { home, readJson, writeJson, writeAtomic, git, mainCheckout, saveState, a
 import { asksOf, changeAsks } from './lib/asks.mjs'
 import { findRun, bindSession, unbindSession, listRuns, open, runOf, lastShown, machineRunCount, finishedRun } from './lib/runs.mjs'
 import { around } from './lib/transcript.mjs'
+import { keepSize } from './lib/context.mjs'
 import { sessionFolders, hiddenEdit } from './lib/cleanup.mjs'
 import { loadNote } from './lib/share.mjs'
 import { driverNote } from './lib/launch-note.mjs'
@@ -521,7 +522,7 @@ function unusedAnswers(s) {
   return left.length ? ['answered and not used yet, for a wave\'s plan to take in (sweep/plan.md, step 4):', ...left.map(questionLine)] : []
 }
 
-/** The context the status line last saw for this session, { tokens, window }, or null when there is no fresh reading. */
+/** The context last recorded for this session, { tokens, window }, or null when there is no fresh reading. */
 function contextOf(id) {
   const c = id ? readJson(contextFile(home(), id)) : null
   return c && Number(c.tokens) > 0 && now() - Number(c.at) < 10 * 60000 ? c : null
@@ -1011,8 +1012,11 @@ const commands = {
 
   checkpoint() {
     const run = need()
-    const step = rest.join(' ')
+    // one line: the ledger holds the step on one, and `status` shows it from there
+    const step = rest.join(' ').replace(/\s+/g, ' ').trim()
     const usage = 'Usage: lcw checkpoint "<next step>" | checkpoint --compact ["<next step>"] | checkpoint --keep "<why>" ["<next step>"]'
+    // the hooks' reading may be turns old, and a compaction removes it
+    if (sessionId) try { keepSize({ transcript_path: outside.transcriptOf(sessionId)?.file }, [sessionId], now()) } catch {}
     const ctx = contextOf(sessionId)
     const size = ctx ? `context ${tokensText(ctx.tokens)}` : 'context size unknown'
     const compact = (s) => {
@@ -1036,7 +1040,7 @@ const commands = {
     if (choice === 'compact') return compact(next)
     if (choice === 'keep') return out(`${size}, under ${tokensText(KEEP_UNDER)}: nothing compacts. Carry on with the next step now, and end your turn only to wait for agents' reports.`)
     out(`${size}: yours to decide.`,
-      '  lcw checkpoint --compact          compacts when this turn ends, then you are prompted with the next step',
+      '  lcw checkpoint --compact          compacts when this turn ends, then you are prompted to carry on from `lcw status`',
       '  lcw checkpoint --keep "<why>"     carries on with this context; end your turn only to wait for agents',
       `Every turn re-reads the whole context, so keeping it costs more on each one; a compaction keeps only what the records hold. Choose what serves the next step.`)
   },

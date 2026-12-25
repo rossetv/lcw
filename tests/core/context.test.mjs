@@ -40,10 +40,11 @@ test('only the end of a long transcript is needed', () => {
   assert.equal(keep([answer(90_000), filler, filler, filler, answer(240_000), filler]).tokens, 240_000)
 })
 
-test('a fresh record is left alone and a stale one is replaced', () => {
+test('a fresh record with a window is kept; a stale one and one with no window are read again', () => {
   const stored = { tokens: 5000, window: 1_000_000, at: NOW - 9 * 60000 }
   assert.deepEqual(keep([answer(240_000)], { stored }), stored)
   assert.deepEqual(keep([answer(240_000)], { stored: { ...stored, at: NOW - 11 * 60000 } }), { tokens: 240_000, at: NOW })
+  assert.deepEqual(keep([answer(240_000)], { stored: { tokens: 5000, at: NOW - 60000 } }), { tokens: 240_000, at: NOW })
 })
 
 test("a side chain's answer is not the conversation's size", () => {

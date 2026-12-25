@@ -1,4 +1,4 @@
-// The conversation's size read from its transcript, for a session whose status line is not LCW's: the record is the one
+// The conversation's size read from its transcript, where LCW's status line has not just saved it: the record is the one
 // that status line saves, without the window, which a transcript does not hold.
 import { contextFile } from '../../lib/key.mjs'
 import { home, readJson, writeJson } from './store.mjs'
@@ -7,11 +7,11 @@ import { added } from './transcript.mjs'
 const TAIL_BYTES = 256 * 1024
 const FRESH_MS = 10 * 60000 // as long as lcw checkpoint trusts a record
 
-/** Records what the main conversation's last request held, unless a record of one of its ids is still fresh. */
+/** Records what the main conversation's last request held, unless one of its ids has a fresh record with its window. */
 export function keepSize(input, ids, now = Date.now()) {
   try {
     if (input.agent_id || !input.transcript_path) return
-    const fresh = (id) => { const at = readJson(contextFile(home(), id))?.at; return now - at >= 0 && now - at < FRESH_MS }
+    const fresh = (id) => { const c = readJson(contextFile(home(), id)); return c?.window > 0 && now - c.at >= 0 && now - c.at < FRESH_MS }
     if (ids.some(fresh)) return
     const { lines } = added(input.transcript_path, 0, TAIL_BYTES)
     for (let i = lines.length - 1; i >= 0; i--) {
