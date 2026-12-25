@@ -76,7 +76,7 @@ In place of the spec, your brief gives the charter, the wave's fixes with their 
 
 ## Your report
 
-One line for each requirement: id, pass or failing, the evidence. Then each concern for now: where it is, what goes wrong, who meets it and how, what it takes to fix. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. A safer way of doing the job, or a guard for a case you did not show going wrong, is a concern of its own or none, never part of another's fix. Then those for later, a line each. After fixes, the same for those fixes only. Name any capture that must outlive the run by its file, since the others may be cleaned away, and add anything the person told you directly.
+One line for each requirement: id, pass or failing, the evidence. Then each concern for now: where it is, what goes wrong, who meets it and how, what it takes to fix. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. Two faults are two concerns, each with its own remedy, so that one can be turned down without the other. A safer way of doing the job, or a guard for a case you did not show going wrong, is a concern of its own or none, never part of another's fix. Then those for later, a line each. After fixes, the same for those fixes only. Name any capture that must outlive the run by its file, since the others may be cleaned away, and add anything the person told you directly.
 
 ## When your job is the approved examples
 
