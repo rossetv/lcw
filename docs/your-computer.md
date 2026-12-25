@@ -10,7 +10,7 @@ Installing the plugin changes no setting by itself. LCW edits your user settings
 |---|---|---|---|---|
 | `attribution.commit`, `attribution.pr` | Sets both to `""`: no AI attribution in commits or pull requests | Yes, and again later if you turn it back on | Yes | |
 | `statusLine` | Puts in its status rows | Only if you have none | Yes, and saves yours | **Put LCW's back**: the same |
-| `tui` | Sets `"fullscreen"`, so its buttons can be clicked | Once, only from the classic renderer and if you have chosen none | | |
+| `tui` | Sets `"fullscreen"`, so its buttons can be clicked | Once, only from the classic renderer and if you have chosen none. `/tui default` goes back | | |
 | `env` | Sets `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to `"5"` (agents nested five deep) and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` to `"80"` (agents at once) | | Each only if unset | **Raise them** (or **Raise it**): also over a lower figure of yours |
 | `permissions.additionalDirectories` | Adds the full path of `~/.lcw`, so a run can write its records unattended | | Yes | |
 | `advisorModel` | Removes the value an older LCW set, if you have not changed it | | Yes | |
@@ -48,7 +48,7 @@ LCW's own records are in `~/.lcw`, never in your repository:
 |---|---|
 | Edits files in a git worktree of its own, by default under `.claude/worktrees/`, and runs your project's commands, such as its tests, under your Claude Code permissions | In a run |
 | Adds a line to `.git/info/exclude`, to keep the worktree out of `git status` | In a run |
-| Works on branches named `lcw/...`, pushes them and opens draft pull requests, with their pictures at `refs/lcw/pictures/...` | In a run |
+| Works on branches named `lcw/...`, pushes them and opens draft pull requests, with their pictures at `refs/lcw/pictures/...` | In a run; a pull request's pictures also for a small change |
 | Fetches and fast-forwards your main checkout | When a run starts and after merging, if the checkout has no uncommitted changes and no commits of its own |
 | Merges a pull request | Only when you say so, or in a Sweep where you [chose that](runs.md#how-the-pull-requests-arrive) |
 | Moves other open pull requests based on the merged branch onto the target, then deletes that branch on GitHub | After such a Sweep merge |
@@ -60,8 +60,8 @@ LCW's own records are in `~/.lcw`, never in your repository:
 Only if you start [the Whip](the-whip.md), it:
 
 - reads your other sessions' transcripts, messages them, and can send a notification to your phone
-- removes Claude Code memory notes that are only rules about how sessions should work, after copying each to `~/.lcw/backup/`
-- keeps a list of private values to watch for, on your computer only. It starts with your computer's name and, unless it is a `noreply` address, your global git email
+- reads up to ten of Claude Code's memory notes once a week and, without asking, removes those that are only rules about how sessions should work, after copying each to `~/.lcw/backup/`
+- keeps a list of private values to watch for in `~/.lcw/whip/private.txt`, on your computer only. It starts with your computer's name and, unless it is a `noreply` address, your global git email. Add names, addresses and domains, one a line
 - clears disk space, each time only when you say yes
 
 ## Buttons in LCW's boxes
