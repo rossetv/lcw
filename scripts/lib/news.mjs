@@ -514,8 +514,14 @@ function goalItems(goals, who, kept, sessions, now, { chatterFile, everyLine }) 
     }))
     const had = new Set(read)
     // the record holds the newest lines: where one before them may be unread, all are read
-    const behind = goal.count > standing(goal).length && Array.from({ length: (goal.chatter[0]?.n ?? goal.last + 1) - 1 }, (_, i) => i + 1).some((n) => !had.has(n))
+    const unheld = Array.from({ length: goal.last }, (_, i) => i + 1).filter((n) => !had.has(n))
+    // the record holds the newest lines: where one before them may be unread, all are read
+    const behind = goal.count > standing(goal).length && unheld.some((n) => n < (goal.chatter[0]?.n ?? goal.last + 1))
     const unread = (behind ? everyLine(goal).filter((l) => !l.struck) : standing(goal)).filter((l) => l.by.id !== who.id && !had.has(l.n))
+    // its own, a struck one or none at all: held as read at once, so that none has every line read when it leaves the record
+    const due = new Set(unread.map((l) => l.n))
+    const nothing = unheld.filter((n) => !due.has(n))
+    const settled = nothing.length ? [{ text: '', quiet: true, told: () => false, mark: (r) => { note(r, goal, nothing.map((n) => ({ n }))) } }] : []
     const older = unread.slice(0, -CATCH_UP_LINES)
     const counted = older.length ? [{
       text: `[${cut(goal.title, 40)}] The newest ${CATCH_UP_LINES} lines follow, and older ones may no longer hold. ${older.length} older ones: lcw goal show ${goal.slug}`,
@@ -523,7 +529,7 @@ function goalItems(goals, who, kept, sessions, now, { chatterFile, everyLine }) 
       told: (r) => older.every((l) => r.read?.[key]?.includes(l.n)),
       mark: (r) => { note(r, goal, older) },
     }] : []
-    return [...joined, ...counted, ...unread.slice(-CATCH_UP_LINES).map((l) => ({
+    return [...joined, ...settled, ...counted, ...unread.slice(-CATCH_UP_LINES).map((l) => ({
       text: chatterLine(goal, l),
       chatter: true,
       told: (r) => r.read?.[key]?.includes(l.n),
