@@ -112,6 +112,30 @@ test('start works in a folder that is not a git repository', async () => {
   assert.match(r.out, /^folder: .+demo$/m)
 })
 
+test('a run started in a session on Sonnet or Haiku starts, with one note; on Opus or Fable, or with no transcript, none', async () => {
+  const config = tmp('claude')
+  fs.mkdirSync(`${config}/projects/-some-folder`, { recursive: true })
+  const answered = (session, model) => fs.writeFileSync(`${config}/projects/-some-folder/${session}.jsonl`, [
+    { type: 'user', message: { content: 'the sonnet question' } },
+    { type: 'assistant', message: { model, content: [] } },
+    { type: 'assistant', message: { model: '<synthetic>', content: [] } },
+  ].map((row) => JSON.stringify(row)).join('\n') + '\n')
+  const start = async (session) => (await cli(['start', 'demo', '--title', 'Demo'], { home: tmp('home'), cwd: makeRepo(), session, env: { CLAUDE_CONFIG_DIR: config } }))
+  for (const [session, model, name] of [['s1', 'claude-sonnet-5-6', 'Sonnet'], ['s2', 'claude-haiku-5-5', 'Haiku']]) {
+    answered(session, model)
+    const r = await start(session)
+    assert.equal(r.code, 0, r.out)
+    assert.match(r.out, /^folder: .+demo$/m)
+    assert.equal(r.out.split('\n').filter((l) => l.includes(`this session is on ${name}`) && /Opus or Fable.*\/model/.test(l)).length, 1, r.out)
+  }
+  for (const [session, model] of [['s3', 'claude-opus-5-6'], ['s4', 'claude-fable-5-2'], ['s5', null]]) {
+    if (model) answered(session, model)
+    const r = await start(session)
+    assert.equal(r.code, 0, r.out)
+    assert.doesNotMatch(r.out, /this session is on/)
+  }
+})
+
 test('start without a title, or without a name, is refused and creates nothing', async () => {
   const home = tmp('home')
   const o = { home, cwd: makeRepo(), session: 's1' }
