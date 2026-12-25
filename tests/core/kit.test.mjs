@@ -47,3 +47,10 @@ test('a style that sets how round a tile and the page are has both drawn so', { 
   assert.equal(+tile[2], tile[1] / 2)
   assert.match(svg, /rx="3" class="page"/)
 })
+
+test('a story tells its times, so that what a page plays with it comes and goes with its caption', { skip: browserless }, () => {
+  const { svg } = draw(`const at = [24, 90, 200, 60]; node(at, { title: 'x' }); story('The first', 'blue', [at])
+    const { from, to } = story('The second', 'green', [at]); during(from, to, () => note(300, 120, 'beside it'))`)
+  const [caption, beside] = ['The second', 'beside it'].map((words) => new RegExp(`animation-name:(k\\d+)">\\n<text [^>]*>${words}<`).exec(svg)[1])
+  assert.equal(beside, caption)
+})

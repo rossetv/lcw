@@ -12,7 +12,8 @@
 //   story('What happens: its caption', color, [box, path, ...])    plays the steps in turn: a box lights up, a path is
 //                                                   drawn end to end. A step may be { box | path, color, time };
 //                                                   leave time out, and keep the caption to about eight words: a longer one
-//                                                   holds its story back until it is read
+//                                                   holds its story back until it is read. Returns { from, to }, the
+//                                                   seconds it plays between, for enter() and during() in step with it
 //   enter(second, () => { ... })                    what the function draws comes in at that second
 //   during(from, to, () => { ... })                 what it draws is seen only between the two
 //   finish(height, 'what the picture shows, for a reader who cannot see it')
@@ -284,7 +285,9 @@ function story(caption, color, steps) {
   }
   clock = Math.max(clock + 0.3, from + 0.4 + 0.2 * caption.split(' ').length) // never gone before it is read
   told.push([from, clock, caption, color])
+  const times = { from, to: clock }
   clock += 0.1
+  return times
 }
 function title(words, sub) {
   if (!words || !sub) stop('title takes two texts: the title, and the line under it')
