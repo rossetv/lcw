@@ -147,37 +147,38 @@
 <circle cx="56" cy="1081" r="4" class="t-hairline"/>
 <circle cx="70" cy="1081" r="4" class="t-hairline"/>
 <text x="415" y="1085.2" text-anchor="middle" textLength="72.7" class="f-label t-dim">Bakery: Ines</text>
-<rect x="191" y="1108" width="24" height="18" class="t-resourceUsed"/>
-<rect x="215" y="1108" width="8" height="18" class="t-contextTrack"/>
-<rect x="215" y="1108" width="8" height="18" class="t-resourceUsed" opacity="0.8"/>
-<rect x="223" y="1108" width="48" height="18" class="t-contextTrack"/>
-<text x="47" y="1121.4" textLength="72" class="f-termbold t-Fable">Fable 5.2</text>
-<text x="127" y="1121.4" textLength="8" class="f-term t-dim">·</text>
-<text x="143" y="1121.4" textLength="32" class="f-term t-mid">high</text>
-<text x="279" y="1121.4" textLength="24" class="f-term t-text">38%</text>
-<text x="311" y="1121.4" textLength="40" class="f-term t-dim">of 1M</text>
-<path d="M367.2 1113.6L369.4 1116.4L371 1112.4L372.6 1116.4L374.8 1113.6L374 1121L368 1121Z" class="t-caution"/>
-<text x="383" y="1121.4" textLength="112" class="f-term t-Fable">Delivery times</text>
-<text x="519" y="1121.4" textLength="48" class="f-term t-text">bakery</text>
-<text x="575" y="1121.4" textLength="8" class="f-term t-dim">·</text>
-<text x="591" y="1121.4" textLength="136" class="f-term t-mid">lcw/delivery-time</text>
-<path d="M739 1108L739 1126" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="751" y="1121.4" textLength="8" class="f-term t-ok">+</text>
-<text x="759" y="1121.4" textLength="24" class="f-term t-text">214</text>
-<text x="47" y="1139.4" textLength="24" class="f-termbold t-text">41%</text>
-<path d="M81.1 1131.4L86.7 1131.4L85 1138.6L79.4 1138.6ZM89.1 1131.4L94.7 1131.4L93 1138.6L87.4 1138.6ZM97.1 1131.4L102.7 1131.4L101 1138.6L95.4 1138.6ZM105.1 1131.4L110.7 1131.4L109 1138.6L103.4 1138.6ZM113.1 1131.4L118.7 1131.4L117 1138.6L111.4 1138.6ZM121.1 1131.4L126.7 1131.4L125 1138.6L119.4 1138.6ZM129.1 1131.4L134.7 1131.4L133 1138.6L127.4 1138.6ZM137.1 1131.4L142.7 1131.4L141 1138.6L135.4 1138.6ZM145.1 1131.4L150.7 1131.4L149 1138.6L143.4 1138.6ZM153.1 1131.4L158.7 1131.4L157 1138.6L151.4 1138.6ZM161.1 1131.4L166.7 1131.4L165 1138.6L159.4 1138.6ZM169.1 1131.4L174.7 1131.4L173 1138.6L167.4 1138.6Z" class="t-resourceUsed"/>
-<path d="M177.1 1131.4L182.7 1131.4L181 1138.6L175.4 1138.6Z" class="t-dim"/>
-<path d="M177.1 1131.4L182.7 1131.4L181 1138.6L175.4 1138.6Z" class="t-resourceUsed" opacity="0.3"/>
-<path d="M185.4 1131.9L190.1 1131.9L188.7 1138.1L184 1138.1ZM193.4 1131.9L198.1 1131.9L196.7 1138.1L192 1138.1ZM201.4 1131.9L206.1 1131.9L204.7 1138.1L200 1138.1ZM209.4 1131.9L214.1 1131.9L212.7 1138.1L208 1138.1ZM217.4 1131.9L222.1 1131.9L220.7 1138.1L216 1138.1ZM225.4 1131.9L230.1 1131.9L228.7 1138.1L224 1138.1ZM233.4 1131.9L238.1 1131.9L236.7 1138.1L232 1138.1ZM241.4 1131.9L246.1 1131.9L244.7 1138.1L240 1138.1ZM249.4 1131.9L254.1 1131.9L252.7 1138.1L248 1138.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="255" y="1139.4" textLength="8" class="f-term t-text">|</text>
-<path d="M265.4 1131.9L270.1 1131.9L268.7 1138.1L264 1138.1ZM273.4 1131.9L278.1 1131.9L276.7 1138.1L272 1138.1ZM281.4 1131.9L286.1 1131.9L284.7 1138.1L280 1138.1ZM289.4 1131.9L294.1 1131.9L292.7 1138.1L288 1138.1ZM297.4 1131.9L302.1 1131.9L300.7 1138.1L296 1138.1ZM305.4 1131.9L310.1 1131.9L308.7 1138.1L304 1138.1ZM313.4 1131.9L318.1 1131.9L316.7 1138.1L312 1138.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="327" y="1139.4" textLength="24" class="f-term t-mid">75%</text>
-<text x="535" y="1139.4" textLength="96" class="f-term t-dim">resets in 3d</text>
-<text x="639" y="1139.4" textLength="8" class="f-term t-dim">·</text>
-<text x="655" y="1139.4" textLength="72" class="f-term t-ok">11% spare</text>
-<path d="M739 1126L739 1144" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="759" y="1139.4" textLength="8" class="f-term t-needsYou">−</text>
-<text x="767" y="1139.4" textLength="16" class="f-term t-text">37</text>
+<path d="M51 1108L83 1108L83 1117L87 1117L87 1126L47 1126L47 1117L51 1117Z" class="t-cap"/>
+<path d="M55 1126L79 1126L79 1144L55 1144Z" class="t-stem"/>
+<path d="M59 1115.3C59.94 1115.3 60.7 1116.06 60.7 1117C60.7 1117.94 59.94 1118.7 59 1118.7C58.06 1118.7 57.3 1117.94 57.3 1117C57.3 1116.06 58.06 1115.3 59 1115.3Z" class="t-spot"/>
+<path d="M75 1115.3C75.94 1115.3 76.7 1116.06 76.7 1117C76.7 1117.94 75.94 1118.7 75 1118.7C74.06 1118.7 73.3 1117.94 73.3 1117C73.3 1116.06 74.06 1115.3 75 1115.3Z" class="t-spot"/>
+<path d="M59 1133.3C59.94 1133.3 60.7 1134.06 60.7 1135C60.7 1135.94 59.94 1136.7 59 1136.7C58.06 1136.7 57.3 1135.94 57.3 1135C57.3 1134.06 58.06 1133.3 59 1133.3Z" class="t-ink"/>
+<path d="M75 1133.3C75.94 1133.3 76.7 1134.06 76.7 1135C76.7 1135.94 75.94 1136.7 75 1136.7C74.06 1136.7 73.3 1135.94 73.3 1135C73.3 1134.06 74.06 1133.3 75 1133.3Z" class="t-ink"/>
+<path d="M64 1134Q64 1136.8 65.5 1136.8Q67 1136.8 67 1134.8Q67 1136.8 68.5 1136.8Q70 1136.8 70 1134" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="247" y="1108" width="24" height="18" class="t-resourceUsed"/>
+<rect x="271" y="1108" width="8" height="18" class="t-contextTrack"/>
+<rect x="271" y="1108" width="8" height="18" class="t-resourceUsed" opacity="0.8"/>
+<rect x="279" y="1108" width="48" height="18" class="t-contextTrack"/>
+<text x="103" y="1121.4" textLength="72" class="f-termbold t-Fable">Fable 5.2</text>
+<text x="183" y="1121.4" textLength="8" class="f-term t-dim">·</text>
+<text x="199" y="1121.4" textLength="32" class="f-term t-mid">high</text>
+<text x="335" y="1121.4" textLength="24" class="f-term t-text">38%</text>
+<text x="367" y="1121.4" textLength="40" class="f-term t-dim">of 1M</text>
+<path d="M423.2 1113.6L425.4 1116.4L427 1112.4L428.6 1116.4L430.8 1113.6L430 1121L424 1121Z" class="t-caution"/>
+<text x="439" y="1121.4" textLength="112" class="f-term t-Fable">Delivery times</text>
+<text x="575" y="1121.4" textLength="48" class="f-term t-text">bakery</text>
+<text x="631" y="1121.4" textLength="8" class="f-term t-dim">·</text>
+<text x="647" y="1121.4" textLength="136" class="f-term t-mid">lcw/delivery-time</text>
+<text x="103" y="1139.4" textLength="24" class="f-termbold t-text">41%</text>
+<path d="M137.1 1131.4L142.7 1131.4L141 1138.6L135.4 1138.6ZM145.1 1131.4L150.7 1131.4L149 1138.6L143.4 1138.6ZM153.1 1131.4L158.7 1131.4L157 1138.6L151.4 1138.6ZM161.1 1131.4L166.7 1131.4L165 1138.6L159.4 1138.6ZM169.1 1131.4L174.7 1131.4L173 1138.6L167.4 1138.6ZM177.1 1131.4L182.7 1131.4L181 1138.6L175.4 1138.6ZM185.1 1131.4L190.7 1131.4L189 1138.6L183.4 1138.6ZM193.1 1131.4L198.7 1131.4L197 1138.6L191.4 1138.6ZM201.1 1131.4L206.7 1131.4L205 1138.6L199.4 1138.6ZM209.1 1131.4L214.7 1131.4L213 1138.6L207.4 1138.6ZM217.1 1131.4L222.7 1131.4L221 1138.6L215.4 1138.6ZM225.1 1131.4L230.7 1131.4L229 1138.6L223.4 1138.6Z" class="t-resourceUsed"/>
+<path d="M233.1 1131.4L238.7 1131.4L237 1138.6L231.4 1138.6Z" class="t-dim"/>
+<path d="M233.1 1131.4L238.7 1131.4L237 1138.6L231.4 1138.6Z" class="t-resourceUsed" opacity="0.3"/>
+<path d="M241.4 1131.9L246.1 1131.9L244.7 1138.1L240 1138.1ZM249.4 1131.9L254.1 1131.9L252.7 1138.1L248 1138.1ZM257.4 1131.9L262.1 1131.9L260.7 1138.1L256 1138.1ZM265.4 1131.9L270.1 1131.9L268.7 1138.1L264 1138.1ZM273.4 1131.9L278.1 1131.9L276.7 1138.1L272 1138.1ZM281.4 1131.9L286.1 1131.9L284.7 1138.1L280 1138.1ZM289.4 1131.9L294.1 1131.9L292.7 1138.1L288 1138.1ZM297.4 1131.9L302.1 1131.9L300.7 1138.1L296 1138.1ZM305.4 1131.9L310.1 1131.9L308.7 1138.1L304 1138.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="311" y="1139.4" textLength="8" class="f-term t-text">|</text>
+<path d="M321.4 1131.9L326.1 1131.9L324.7 1138.1L320 1138.1ZM329.4 1131.9L334.1 1131.9L332.7 1138.1L328 1138.1ZM337.4 1131.9L342.1 1131.9L340.7 1138.1L336 1138.1ZM345.4 1131.9L350.1 1131.9L348.7 1138.1L344 1138.1ZM353.4 1131.9L358.1 1131.9L356.7 1138.1L352 1138.1ZM361.4 1131.9L366.1 1131.9L364.7 1138.1L360 1138.1ZM369.4 1131.9L374.1 1131.9L372.7 1138.1L368 1138.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="383" y="1139.4" textLength="24" class="f-term t-mid">75%</text>
+<text x="591" y="1139.4" textLength="96" class="f-term t-dim">resets in 3d</text>
+<text x="695" y="1139.4" textLength="8" class="f-term t-dim">·</text>
+<text x="711" y="1139.4" textLength="72" class="f-term t-ok">11% spare</text>
 <rect x="24" y="1169.5" width="782" height="90" rx="10" class="shade"/>
 <rect x="24" y="1168" width="782" height="90" rx="10" class="t-bg ts-hairline"/>
 <path d="M24 1198H806" class="ts-hairline"/>
@@ -185,38 +186,39 @@
 <circle cx="56" cy="1183" r="4" class="t-hairline"/>
 <circle cx="70" cy="1183" r="4" class="t-hairline"/>
 <text x="415" y="1187.2" text-anchor="middle" textLength="89.3" class="f-label t-dim">Courier: Maeve</text>
-<rect x="191" y="1210" width="24" height="18" class="t-resourceUsed"/>
-<rect x="215" y="1210" width="8" height="18" class="t-contextTrack"/>
-<rect x="215" y="1210" width="8" height="18" class="t-resourceUsed" opacity="0.84"/>
-<rect x="223" y="1210" width="96" height="18" class="t-contextTrack"/>
-<text x="47" y="1223.4" textLength="72" class="f-termbold t-Fable">Fable 5.2</text>
-<text x="127" y="1223.4" textLength="8" class="f-term t-dim">·</text>
-<text x="143" y="1223.4" textLength="32" class="f-term t-mid">high</text>
-<text x="327" y="1223.4" textLength="24" class="f-term t-text">24%</text>
-<text x="359" y="1223.4" textLength="40" class="f-term t-dim">of 1M</text>
-<text x="415" y="1223.4" textLength="112" class="f-term t-Fable">Delivery times</text>
-<text x="551" y="1223.4" textLength="56" class="f-term t-text">courier</text>
-<text x="615" y="1223.4" textLength="8" class="f-term t-dim">·</text>
-<text x="631" y="1223.4" textLength="96" class="f-term t-mid">driver-times</text>
-<path d="M739 1210L739 1228" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="751" y="1223.4" textLength="8" class="f-term t-ok">+</text>
-<text x="759" y="1223.4" textLength="24" class="f-term t-text">214</text>
-<text x="47" y="1241.4" textLength="24" class="f-termbold t-text">41%</text>
-<path d="M81.1 1233.4L86.7 1233.4L85 1240.6L79.4 1240.6ZM89.1 1233.4L94.7 1233.4L93 1240.6L87.4 1240.6ZM97.1 1233.4L102.7 1233.4L101 1240.6L95.4 1240.6ZM105.1 1233.4L110.7 1233.4L109 1240.6L103.4 1240.6ZM113.1 1233.4L118.7 1233.4L117 1240.6L111.4 1240.6ZM121.1 1233.4L126.7 1233.4L125 1240.6L119.4 1240.6ZM129.1 1233.4L134.7 1233.4L133 1240.6L127.4 1240.6ZM137.1 1233.4L142.7 1233.4L141 1240.6L135.4 1240.6ZM145.1 1233.4L150.7 1233.4L149 1240.6L143.4 1240.6ZM153.1 1233.4L158.7 1233.4L157 1240.6L151.4 1240.6ZM161.1 1233.4L166.7 1233.4L165 1240.6L159.4 1240.6ZM169.1 1233.4L174.7 1233.4L173 1240.6L167.4 1240.6ZM177.1 1233.4L182.7 1233.4L181 1240.6L175.4 1240.6ZM185.1 1233.4L190.7 1233.4L189 1240.6L183.4 1240.6Z" class="t-resourceUsed"/>
-<path d="M193.1 1233.4L198.7 1233.4L197 1240.6L191.4 1240.6Z" class="t-dim"/>
-<path d="M193.1 1233.4L198.7 1233.4L197 1240.6L191.4 1240.6Z" class="t-resourceUsed" opacity="0.76"/>
-<path d="M201.4 1233.9L206.1 1233.9L204.7 1240.1L200 1240.1ZM209.4 1233.9L214.1 1233.9L212.7 1240.1L208 1240.1ZM217.4 1233.9L222.1 1233.9L220.7 1240.1L216 1240.1ZM225.4 1233.9L230.1 1233.9L228.7 1240.1L224 1240.1ZM233.4 1233.9L238.1 1233.9L236.7 1240.1L232 1240.1ZM241.4 1233.9L246.1 1233.9L244.7 1240.1L240 1240.1ZM249.4 1233.9L254.1 1233.9L252.7 1240.1L248 1240.1ZM257.4 1233.9L262.1 1233.9L260.7 1240.1L256 1240.1ZM265.4 1233.9L270.1 1233.9L268.7 1240.1L264 1240.1ZM273.4 1233.9L278.1 1233.9L276.7 1240.1L272 1240.1ZM281.4 1233.9L286.1 1233.9L284.7 1240.1L280 1240.1ZM289.4 1233.9L294.1 1233.9L292.7 1240.1L288 1240.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="295" y="1241.4" textLength="8" class="f-term t-text">|</text>
-<path d="M305.4 1233.9L310.1 1233.9L308.7 1240.1L304 1240.1ZM313.4 1233.9L318.1 1233.9L316.7 1240.1L312 1240.1ZM321.4 1233.9L326.1 1233.9L324.7 1240.1L320 1240.1ZM329.4 1233.9L334.1 1233.9L332.7 1240.1L328 1240.1ZM337.4 1233.9L342.1 1233.9L340.7 1240.1L336 1240.1ZM345.4 1233.9L350.1 1233.9L348.7 1240.1L344 1240.1ZM353.4 1233.9L358.1 1233.9L356.7 1240.1L352 1240.1ZM361.4 1233.9L366.1 1233.9L364.7 1240.1L360 1240.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="375" y="1241.4" textLength="24" class="f-term t-mid">75%</text>
-<text x="535" y="1241.4" textLength="96" class="f-term t-dim">resets in 3d</text>
-<text x="639" y="1241.4" textLength="8" class="f-term t-dim">·</text>
-<text x="655" y="1241.4" textLength="72" class="f-term t-ok">11% spare</text>
-<path d="M739 1228L739 1246" class="ts-hairline" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="759" y="1241.4" textLength="8" class="f-term t-needsYou">−</text>
-<text x="767" y="1241.4" textLength="16" class="f-term t-text">37</text>
-<rect x="361" y="1107" width="140" height="20" rx="6" class="icon s-yellow"/>
-<rect x="409" y="1209" width="124" height="20" rx="6" class="icon s-yellow"/>
+<path d="M51 1210L83 1210L83 1219L87 1219L87 1228L47 1228L47 1219L51 1219Z" class="t-cap"/>
+<path d="M55 1228L79 1228L79 1246L55 1246Z" class="t-stem"/>
+<path d="M59 1217.3C59.94 1217.3 60.7 1218.06 60.7 1219C60.7 1219.94 59.94 1220.7 59 1220.7C58.06 1220.7 57.3 1219.94 57.3 1219C57.3 1218.06 58.06 1217.3 59 1217.3Z" class="t-spot"/>
+<path d="M75 1217.3C75.94 1217.3 76.7 1218.06 76.7 1219C76.7 1219.94 75.94 1220.7 75 1220.7C74.06 1220.7 73.3 1219.94 73.3 1219C73.3 1218.06 74.06 1217.3 75 1217.3Z" class="t-spot"/>
+<path d="M59 1235.3C59.94 1235.3 60.7 1236.06 60.7 1237C60.7 1237.94 59.94 1238.7 59 1238.7C58.06 1238.7 57.3 1237.94 57.3 1237C57.3 1236.06 58.06 1235.3 59 1235.3Z" class="t-ink"/>
+<path d="M75 1235.3C75.94 1235.3 76.7 1236.06 76.7 1237C76.7 1237.94 75.94 1238.7 75 1238.7C74.06 1238.7 73.3 1237.94 73.3 1237C73.3 1236.06 74.06 1235.3 75 1235.3Z" class="t-ink"/>
+<path d="M64 1236Q64 1238.8 65.5 1238.8Q67 1238.8 67 1236.8Q67 1238.8 68.5 1238.8Q70 1238.8 70 1236" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="247" y="1210" width="24" height="18" class="t-resourceUsed"/>
+<rect x="271" y="1210" width="8" height="18" class="t-contextTrack"/>
+<rect x="271" y="1210" width="8" height="18" class="t-resourceUsed" opacity="0.84"/>
+<rect x="279" y="1210" width="96" height="18" class="t-contextTrack"/>
+<text x="103" y="1223.4" textLength="72" class="f-termbold t-Fable">Fable 5.2</text>
+<text x="183" y="1223.4" textLength="8" class="f-term t-dim">·</text>
+<text x="199" y="1223.4" textLength="32" class="f-term t-mid">high</text>
+<text x="383" y="1223.4" textLength="24" class="f-term t-text">24%</text>
+<text x="415" y="1223.4" textLength="40" class="f-term t-dim">of 1M</text>
+<text x="471" y="1223.4" textLength="112" class="f-term t-Fable">Delivery times</text>
+<text x="607" y="1223.4" textLength="56" class="f-term t-text">courier</text>
+<text x="671" y="1223.4" textLength="8" class="f-term t-dim">·</text>
+<text x="687" y="1223.4" textLength="96" class="f-term t-mid">driver-times</text>
+<text x="103" y="1241.4" textLength="24" class="f-termbold t-text">41%</text>
+<path d="M137.1 1233.4L142.7 1233.4L141 1240.6L135.4 1240.6ZM145.1 1233.4L150.7 1233.4L149 1240.6L143.4 1240.6ZM153.1 1233.4L158.7 1233.4L157 1240.6L151.4 1240.6ZM161.1 1233.4L166.7 1233.4L165 1240.6L159.4 1240.6ZM169.1 1233.4L174.7 1233.4L173 1240.6L167.4 1240.6ZM177.1 1233.4L182.7 1233.4L181 1240.6L175.4 1240.6ZM185.1 1233.4L190.7 1233.4L189 1240.6L183.4 1240.6ZM193.1 1233.4L198.7 1233.4L197 1240.6L191.4 1240.6ZM201.1 1233.4L206.7 1233.4L205 1240.6L199.4 1240.6ZM209.1 1233.4L214.7 1233.4L213 1240.6L207.4 1240.6ZM217.1 1233.4L222.7 1233.4L221 1240.6L215.4 1240.6ZM225.1 1233.4L230.7 1233.4L229 1240.6L223.4 1240.6ZM233.1 1233.4L238.7 1233.4L237 1240.6L231.4 1240.6ZM241.1 1233.4L246.7 1233.4L245 1240.6L239.4 1240.6Z" class="t-resourceUsed"/>
+<path d="M249.1 1233.4L254.7 1233.4L253 1240.6L247.4 1240.6Z" class="t-dim"/>
+<path d="M249.1 1233.4L254.7 1233.4L253 1240.6L247.4 1240.6Z" class="t-resourceUsed" opacity="0.76"/>
+<path d="M257.4 1233.9L262.1 1233.9L260.7 1240.1L256 1240.1ZM265.4 1233.9L270.1 1233.9L268.7 1240.1L264 1240.1ZM273.4 1233.9L278.1 1233.9L276.7 1240.1L272 1240.1ZM281.4 1233.9L286.1 1233.9L284.7 1240.1L280 1240.1ZM289.4 1233.9L294.1 1233.9L292.7 1240.1L288 1240.1ZM297.4 1233.9L302.1 1233.9L300.7 1240.1L296 1240.1ZM305.4 1233.9L310.1 1233.9L308.7 1240.1L304 1240.1ZM313.4 1233.9L318.1 1233.9L316.7 1240.1L312 1240.1ZM321.4 1233.9L326.1 1233.9L324.7 1240.1L320 1240.1ZM329.4 1233.9L334.1 1233.9L332.7 1240.1L328 1240.1ZM337.4 1233.9L342.1 1233.9L340.7 1240.1L336 1240.1ZM345.4 1233.9L350.1 1233.9L348.7 1240.1L344 1240.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="351" y="1241.4" textLength="8" class="f-term t-text">|</text>
+<path d="M361.4 1233.9L366.1 1233.9L364.7 1240.1L360 1240.1ZM369.4 1233.9L374.1 1233.9L372.7 1240.1L368 1240.1ZM377.4 1233.9L382.1 1233.9L380.7 1240.1L376 1240.1ZM385.4 1233.9L390.1 1233.9L388.7 1240.1L384 1240.1ZM393.4 1233.9L398.1 1233.9L396.7 1240.1L392 1240.1ZM401.4 1233.9L406.1 1233.9L404.7 1240.1L400 1240.1ZM409.4 1233.9L414.1 1233.9L412.7 1240.1L408 1240.1ZM417.4 1233.9L422.1 1233.9L420.7 1240.1L416 1240.1Z" class="ts-dim" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="431" y="1241.4" textLength="24" class="f-term t-mid">75%</text>
+<text x="591" y="1241.4" textLength="96" class="f-term t-dim">resets in 3d</text>
+<text x="695" y="1241.4" textLength="8" class="f-term t-dim">·</text>
+<text x="711" y="1241.4" textLength="72" class="f-term t-ok">11% spare</text>
+<rect x="417" y="1107" width="140" height="20" rx="6" class="icon s-yellow"/>
+<rect x="465" y="1209" width="124" height="20" rx="6" class="icon s-yellow"/>
 <rect x="24" y="1279.5" width="782" height="44" rx="10" class="shade"/>
 <rect x="24" y="1278" width="782" height="44" rx="10" class="card"/>
 <g transform="translate(38 1291) scale(0.75)" class="icon s-yellow"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
@@ -282,7 +284,7 @@
 <rect x="31" y="771" width="514" height="78" rx="7" class="ring l-blue"/>
 </g>
 <g class="play off" style="animation-name:k20">
-<rect x="360" y="1106" width="142" height="22" rx="7" class="ring l-blue"/>
+<rect x="416" y="1106" width="142" height="22" rx="7" class="ring l-blue"/>
 </g>
 <g class="play off" style="animation-name:k21">
 <g transform="translate(369 167) scale(0.75)" class="icon s-orange"><path d="M6 16.6V11a6 6 0 0 1 12 0v5.6l1.6 1.6H4.4zM10 20.6h4"/></g>
