@@ -16,7 +16,7 @@ You write it yourself. Load the `lcw:pull-request` skill and follow it: What, Wh
 
 **Only a decision that is very dodgy, or that the person might regret, goes in the pull request**, in Check. A list of sensible choices would hide it, so the rest stay in the ledger. Give them no batch of screenshots to look through before a merge either: they try the change live.
 
-A worker draws the pictures, launched before Ship. Until the ledger says "pictures: ready", wait for its report; launch one now only where the ledger names none, or the one it names is gone.
+A worker draws the pictures. Until the ledger says "pictures: ready", wait for its report; launch one now only where the ledger names none, or the one it names is gone.
 
 **Do not wait for, read or act on GitHub's checks on what you hand over**: they are the person's part of checking it. Two exceptions: a sweep whose merge criteria name them, and the test jobs a Build's plan.md names.
 
