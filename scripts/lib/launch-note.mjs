@@ -1,9 +1,12 @@
 import fs from 'node:fs'
 
+// A session opened before these agents were renamed may still name them by their old names.
+const RENAMED = { 'blind-reviewer': 'spec-reviewer', 'milestone-reviewer': 'code-reviewer', reviewer: 'requirements-reviewer' }
+
 // What an agent file sets when a launch does not: its model and effort.
 function defaults(type) {
   try {
-    const head = fs.readFileSync(new URL(`../../agents/${type}.md`, import.meta.url), 'utf8').split('\n---')[0]
+    const head = fs.readFileSync(new URL(`../../agents/${RENAMED[type] ?? type}.md`, import.meta.url), 'utf8').split('\n---')[0]
     const field = (key) => new RegExp(`^${key}: *(\\S+)`, 'm').exec(head)?.[1]
     return { model: field('model'), effort: field('effort') }
   } catch { return {} }
