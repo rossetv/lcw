@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="879" viewBox="0 0 830 879" role="img" aria-label="Words each kind of session reads, before and now: a session with no run 1,458 to 1,325; a Build 34,880 to 17,547; a sweep merged as it goes 37,732 to 21,576, stacked 39,081 to 21,132, one pull request at the end 37,732 to 20,234; the agents' own files 17,867 to 13,056; everything 64,451 to 45,442. Then the lines LCW prints that name the file to read, and the new names of three reviewers."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:8.5s linear infinite}
+@keyframes k0{0%,11.7%{width:8.4px}14.62%,16.96%{width:9.3px}23.98%,100%{width:8.4px}}@keyframes k1{0%,11.7%{opacity:1}14.04%,23.98%{opacity:0}25.73%,100%{opacity:1}}@keyframes k2{0%,11.7%{width:111.6px}14.62%,39.77%{width:221.9px}46.78%,100%{width:111.6px}}@keyframes k3{0%,11.7%{opacity:1}14.04%,46.78%{opacity:0}48.54%,100%{opacity:1}}@keyframes k4{0%,11.7%{width:137.3px}14.62%,44.21%{width:240px}51.23%,100%{width:137.3px}}@keyframes k5{0%,11.7%{opacity:1}14.04%,51.23%{opacity:0}52.98%,100%{opacity:1}}@keyframes k6{0%,11.7%{width:134.4px}14.62%,48.65%{width:248.6px}55.67%,100%{width:134.4px}}@keyframes k7{0%,11.7%{opacity:1}14.04%,55.67%{opacity:0}57.43%,100%{opacity:1}}@keyframes k8{0%,11.7%{width:128.7px}14.62%,53.1%{width:240px}60.12%,100%{width:128.7px}}@keyframes k9{0%,11.7%{opacity:1}14.04%,60.12%{opacity:0}61.87%,100%{opacity:1}}@keyframes k10{0%,11.7%{width:83.1px}14.62%,68.42%{width:113.7px}75.44%,100%{width:83.1px}}@keyframes k11{0%,11.7%{opacity:1}14.04%,75.44%{opacity:0}77.19%,100%{opacity:1}}@keyframes k12{0%,11.7%{width:289.1px}14.62%,72.87%{width:410px}79.88%,100%{width:289.1px}}@keyframes k13{0%,11.7%{opacity:1}14.04%,79.88%{opacity:0}81.64%,100%{opacity:1}}@keyframes k14{0%,12.28%{opacity:1}14.62%,88.89%{opacity:0}91.81%,100%{opacity:1}}@keyframes k15{0%,15.2%{opacity:0}17.54%,35.09%{opacity:1}37.43%,100%{opacity:0}}@keyframes k16{0%,38.01%{opacity:0}40.35%,63.74%{opacity:1}66.08%,100%{opacity:0}}@keyframes k17{0%,66.67%{opacity:0}69.01%,86.55%{opacity:1}88.89%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="878" rx="14" class="page"/>
+<rect x="268" y="91" width="22" height="11" rx="3" class="solid-grey faint"/>
+<text x="297" y="101" textLength="36.6" class="f-small c-quiet">before</text>
+<rect x="356" y="91" width="22" height="11" rx="3" class="card marked"/>
+<text x="385" y="101" textLength="23.2" class="f-small c-blue">now</text>
+<text x="806" y="101" text-anchor="end" textLength="86.7" class="f-small c-quiet">now, as a share</text>
+<path d="M24 116H806" class="rule"/>
+<text x="24" y="144" textLength="207.3" class="f-bold c-ink">A session with no run, at its start</text>
+<rect x="268" y="124" width="9.3" height="12" rx="3" class="solid-grey faint"/>
+<text x="286.3" y="134.3" textLength="31.3" class="f-small c-quiet">1,458</text>
+<rect x="268" y="139" width="8.4" height="12" rx="3" class="card marked play" style="animation-name:k0"/>
+<g class="play" style="animation-name:k1">
+<text x="285.4" y="149.6" textLength="34.8" class="f-bold c-blue">1,325</text>
+<text x="806" y="144" text-anchor="end" textLength="32.2" class="f-head c-blue">91%</text>
+</g>
+<text x="24" y="166" textLength="492" class="f-small c-quiet">and it now carries the general rules, which a session with no run never had in one place</text>
+<path d="M24 179H806" class="rule"/>
+<text x="24" y="207" textLength="136.8" class="f-bold c-ink">A Build, start to finish</text>
+<rect x="268" y="187" width="221.9" height="12" rx="3" class="solid-grey faint"/>
+<text x="498.9" y="197.3" textLength="40.9" class="f-small c-quiet">34,880</text>
+<rect x="268" y="202" width="111.6" height="12" rx="3" class="card marked play" style="animation-name:k2"/>
+<g class="play" style="animation-name:k3">
+<text x="388.6" y="212.6" textLength="41" class="f-bold c-blue">17,547</text>
+<text x="806" y="207" text-anchor="end" textLength="34.5" class="f-head c-blue">50%</text>
+</g>
+<path d="M24 222H806" class="rule"/>
+<text x="24" y="250" textLength="173.1" class="f-bold c-ink">A sweep, merged as it goes</text>
+<rect x="268" y="230" width="240" height="12" rx="3" class="solid-grey faint"/>
+<text x="517" y="240.3" textLength="37.6" class="f-small c-quiet">37,732</text>
+<rect x="268" y="245" width="137.3" height="12" rx="3" class="card marked play" style="animation-name:k4"/>
+<g class="play" style="animation-name:k5">
+<text x="414.3" y="255.6" textLength="42.4" class="f-bold c-blue">21,576</text>
+<text x="806" y="250" text-anchor="end" textLength="33.4" class="f-head c-blue">57%</text>
+</g>
+<path d="M24 265H806" class="rule"/>
+<text x="24" y="293" textLength="110.6" class="f-bold c-ink">A sweep, stacked</text>
+<rect x="268" y="273" width="248.6" height="12" rx="3" class="solid-grey faint"/>
+<text x="525.6" y="283.3" textLength="38.6" class="f-small c-quiet">39,081</text>
+<rect x="268" y="288" width="134.4" height="12" rx="3" class="card marked play" style="animation-name:k6"/>
+<g class="play" style="animation-name:k7">
+<text x="411.4" y="298.6" textLength="40.7" class="f-bold c-blue">21,132</text>
+<text x="806" y="293" text-anchor="end" textLength="34.6" class="f-head c-blue">54%</text>
+</g>
+<path d="M24 308H806" class="rule"/>
+<text x="24" y="336" textLength="229.5" class="f-bold c-ink">A sweep, one pull request at the end</text>
+<rect x="268" y="316" width="240" height="12" rx="3" class="solid-grey faint"/>
+<text x="517" y="326.3" textLength="37.6" class="f-small c-quiet">37,732</text>
+<rect x="268" y="331" width="128.7" height="12" rx="3" class="card marked play" style="animation-name:k8"/>
+<g class="play" style="animation-name:k9">
+<text x="405.7" y="341.6" textLength="45.4" class="f-bold c-blue">20,234</text>
+<text x="806" y="336" text-anchor="end" textLength="34.6" class="f-head c-blue">54%</text>
+</g>
+<path d="M24 351H806" class="rule"/>
+<text x="24" y="379" textLength="196.5" class="f-bold c-ink">The agents' own files, together</text>
+<rect x="268" y="359" width="113.7" height="12" rx="3" class="solid-grey faint"/>
+<text x="390.7" y="369.3" textLength="36.4" class="f-small c-quiet">17,867</text>
+<rect x="268" y="374" width="83.1" height="12" rx="3" class="card marked play" style="animation-name:k10"/>
+<g class="play" style="animation-name:k11">
+<text x="360.1" y="384.6" textLength="43.5" class="f-bold c-blue">13,056</text>
+<text x="806" y="379" text-anchor="end" textLength="33.3" class="f-head c-blue">73%</text>
+</g>
+<path d="M24 394H806" class="rule"/>
+<text x="24" y="422" textLength="211.9" class="f-bold c-ink">Everything, read by nobody in full</text>
+<rect x="268" y="402" width="410" height="12" rx="3" class="solid-grey faint"/>
+<text x="687" y="412.3" textLength="38.9" class="f-small c-quiet">64,451</text>
+<rect x="268" y="417" width="289.1" height="12" rx="3" class="card marked play" style="animation-name:k12"/>
+<g class="play" style="animation-name:k13">
+<text x="566.1" y="427.6" textLength="45.9" class="f-bold c-blue">45,442</text>
+<text x="806" y="422" text-anchor="end" textLength="31.1" class="f-head c-blue">71%</text>
+</g>
+<path d="M24 437H806" class="rule"/>
+<text x="24" y="458" textLength="587.6" class="f-small c-quiet">The aim was half: a Build is there, the sweeps come close, the agents' own files and the whole fall short.</text>
+<rect x="24" y="495" width="782" height="232" rx="14" class="tint-grey"/>
+<text x="42" y="527" textLength="115.6" class="f-file c-ink">$ lcw stage Plan</text>
+<text x="42" y="545" textLength="72.2" class="f-file c-quiet">stage Plan</text>
+<rect x="36" y="552" width="758" height="26" rx="6" class="tint-blue marked"/>
+<text x="46" y="569" textLength="541.8" class="f-file c-blue">Read: &lt;plugin>/skills/lcw/stages/plan.md, &lt;plugin>/skills/lcw/build/plan.md</text>
+<text x="784" y="569" text-anchor="end" textLength="24.2" class="f-label c-blue">new</text>
+<text x="42" y="603" textLength="79.5" class="f-file c-ink">$ lcw pause</text>
+<text x="42" y="621" textLength="101.1" class="f-file c-quiet">paused (human)</text>
+<rect x="36" y="628" width="758" height="26" rx="6" class="tint-blue marked"/>
+<text x="46" y="645" textLength="296.2" class="f-file c-blue">Read: &lt;plugin>/skills/lcw/when/stopped.md</text>
+<text x="784" y="645" text-anchor="end" textLength="24.2" class="f-label c-blue">new</text>
+<text x="42" y="679" textLength="400.6" class="f-small c-quiet">An agent stalls, and LCW's message to the session now names the file:</text>
+<rect x="36" y="688" width="758" height="26" rx="6" class="card marked"/>
+<text x="46" y="705" textLength="643" class="f-file c-blue">... Act now as &lt;plugin>/skills/lcw/when/stalled.md says: ask it once what it is doing ...</text>
+<text x="784" y="705" text-anchor="end" textLength="51" class="f-label c-blue">changed</text>
+<text x="24" y="761" textLength="380.6" class="f-head c-ink">Three reviewers are now named for what they review</text>
+<rect x="24" y="784.5" width="252" height="74" rx="10" class="shade"/>
+<rect x="24" y="783" width="252" height="74" rx="10" class="card marked"/>
+<text x="38" y="806" textLength="115.6" class="f-file c-quiet">blind-reviewer →</text>
+<text x="38" y="825" textLength="101.7" class="f-code c-blue">spec-reviewer</text>
+<text x="38" y="843" textLength="111.3" class="f-small c-quiet">reads the spec cold</text>
+<rect x="289" y="784.5" width="252" height="74" rx="10" class="shade"/>
+<rect x="289" y="783" width="252" height="74" rx="10" class="card marked"/>
+<text x="303" y="806" textLength="144.5" class="f-file c-quiet">milestone-reviewer →</text>
+<text x="303" y="825" textLength="101.7" class="f-code c-blue">code-reviewer</text>
+<text x="303" y="843" textLength="140.9" class="f-small c-quiet">reads a milestone's code</text>
+<rect x="554" y="784.5" width="252" height="74" rx="10" class="shade"/>
+<rect x="554" y="783" width="252" height="74" rx="10" class="card marked"/>
+<text x="568" y="806" textLength="72.2" class="f-file c-quiet">reviewer →</text>
+<text x="568" y="825" textLength="164.4" class="f-code c-blue">requirements-reviewer</text>
+<text x="568" y="843" textLength="179.8" class="f-small c-quiet">holds the work against the spec</text>
+<style>.faint{opacity:.55}.rule{fill:none;stroke:var(--edge);stroke-width:1}</style>
+<text x="24" y="40" textLength="387.1" class="f-title c-ink">A run reads about half the words it did</text>
+<g class="play" style="animation-name:k14">
+<text x="24" y="63" textLength="513.6" class="f-sub c-quiet">Words of instructions each kind of session reads, before this change and now.</text>
+</g>
+<g class="play off" style="animation-name:k15">
+<text x="24" y="63" textLength="326.1" class="f-sub c-blue">No run: a little less, and the general rules are in it.</text>
+</g>
+<g class="play off" style="animation-name:k16">
+<text x="24" y="63" textLength="327.7" class="f-sub c-blue">A run: a Build reads half, each sweep a little more.</text>
+</g>
+<g class="play off" style="animation-name:k17">
+<text x="24" y="63" textLength="326.8" class="f-sub c-blue">The agents' files and the whole: less, but not half.</text>
+</g>
+<rect x="418" y="86" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="428" y="101.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="40" y="484" width="280.3" height="22" rx="11" class="on-page"/>
+<text x="50" y="499.2" textLength="232.4" class="f-label c-grey">What LCW prints when a part is needed</text>
+<rect x="184.9" y="772" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="194.9" y="787.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="449.9" y="772" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="459.9" y="787.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="714.9" y="772" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="724.9" y="787.2" textLength="51" class="f-label c-blue">changed</text>
+</svg>
