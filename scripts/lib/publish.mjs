@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { readCommands, actsIn } from './shell-words.mjs'
-import { factsOf, holdsUnpassed, nextStep, notRight, unsettled } from './stages.mjs'
+import { factsOf, holdsUnpassed, nextStep, notRight, passedReview, unsettled } from './stages.mjs'
 import { howTo } from './bypass.mjs'
 
 /** git's answer, or null where git ran and said no. Not found or too slow throws: that is a failure of the check. */
@@ -78,10 +78,9 @@ function reachesDefault(act) {
 
 const waves = (state) => state.sweep?.waves ?? []
 // a wave shipped empty has nothing of its own to publish, and its branch may hold another's unreviewed commits
-const waveFree = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && !wave.empty && !notRight(wave)
-// a wave may have taken in another's commits since the door to its merging step let it through
-const carried = (state, wave) => (wave.status === 'shipped' ? null : holdsUnpassed(state, wave.branch))
-const branchFree = (state, name) => waves(state).some((w) => w.branch === name && waveFree(w) && !carried(state, w))
+const waveFree = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && !wave.empty && passedReview(wave)
+// a wave may have taken in another's commits since the door to its merging step let it through, or since it shipped
+const branchFree = (state, name) => waves(state).some((w) => w.branch === name && waveFree(w) && !holdsUnpassed(state, w.branch))
   || (name === state.branch && !holdsUnpassed(state))
 
 /** A release or a workflow goes out from the default branch or the sweep's, once a wave has shipped. */
@@ -98,7 +97,7 @@ function sweepRefuses(act, state) {
   const no = (names = [], cannot) => {
     const named = waves(state).filter((w) => names.includes(w.branch))
     for (const wave of named.filter(waveFree)) {
-      const held = carried(state, wave)
+      const held = holdsUnpassed(state, wave.branch)
       if (held) return { cannot, wave, held }
     }
     return { cannot, wave: named[0] }

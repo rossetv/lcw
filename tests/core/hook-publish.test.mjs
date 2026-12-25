@@ -252,9 +252,9 @@ function twoBranches() {
     git(repo, 'add', `w${n}.txt`)
     git(repo, 'commit', '-q', '-m', `fix ${n}`)
   }
-  /** Wave 2 at its merging step, with wave 1 as given. */
-  const hook = (one) => run({ shape: 'sweep', stage: 'Ship', begun: true, branch: 'lcw/tidy', sweep: { prs: 'merged', into: 'main', waves: [
-    wave({ base: from, ...one }), wave({ n: 2, branch: 'lcw/tidy-w2', base: from, ...passed }),
+  /** Wave 2 at its merging step unless told otherwise, with wave 1 as given. */
+  const hook = (one, two) => run({ shape: 'sweep', stage: 'Ship', begun: true, branch: 'lcw/tidy', sweep: { prs: 'merged', into: 'main', waves: [
+    wave({ base: from, ...one }), wave({ n: 2, branch: 'lcw/tidy-w2', base: from, ...passed, ...two }),
   ] } }, repo)
   return { repo, hook }
 }
@@ -273,6 +273,23 @@ test('a wave at its merging step that has since taken in another\'s unreviewed c
   for (const command of OWN) await hook(passed).passes(command)
   // what landed with another wave is on record, whatever became of the wave that made it
   await hook({ landed: [{ to: git(repo, 'rev-parse', 'lcw/tidy-w1') }] }).passes('git push')
+})
+
+test('a shipped wave that has since taken in another\'s unreviewed commits is not pushed again until that one passes', async () => {
+  const { repo, hook } = twoBranches()
+  const shipped = { status: 'shipped', pr: 7 }
+  await hook({}, shipped).passes('git push')
+  git(repo, 'merge', '-q', '--no-edit', 'lcw/tidy-w1')
+  for (const command of OWN) assert.match(await hook({}, shipped).refused(command), /Wave 2 holds commits of wave 1/, command)
+  for (const command of OWN) await hook(passed, shipped).passes(command)
+})
+
+test('a wave at its merging step is pushed only where something of it was judged', async () => {
+  for (const requirements of [[], [{ id: 'F1', status: 'parked' }]]) {
+    const t = sweep(wave({ ...passed, requirements }))
+    for (const command of ['git push origin lcw/tidy-w1', 'gh pr create --head lcw/tidy-w1']) await t.refused(command)
+  }
+  await sweep(wave({ ...passed, requirements: [{ id: 'C1', status: 'pass' }] })).passes('git push origin lcw/tidy-w1')
 })
 
 test('a wave at its merging step still pushes what the target branch already holds of an unreviewed wave', async () => {
