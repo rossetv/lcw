@@ -32,8 +32,8 @@ const build = {
   createdAt: ago(102), stageSince: ago(38), health: 'on track · last commit 2m ago', tasks: tasks(9, 3, 2),
 }
 const builders = [
-  agent('a1', 'worker', 'Store the chosen delivery time', 'Sonnet 5.5', 'medium', 96_000, 9, { spark: [6, 9, 14, 11, 12, 8, 13, 10] }),
-  agent('a2', 'ui-worker', 'Draw the delivery time picker', 'Opus 5.5', 'medium', 141_000, 14, { spark: [12, 8, 15, 9, 13, 14, 7, 11] }),
+  agent('a1', 'worker', 'Store the chosen delivery time', 'Sonnet 5.6', 'medium', 96_000, 9, { spark: [6, 9, 14, 11, 12, 8, 13, 10] }),
+  agent('a2', 'ui-worker', 'Draw the delivery time picker', 'Opus 5.6', 'medium', 141_000, 14, { spark: [12, 8, 15, 9, 13, 14, 7, 11] }),
   agent('a3', 'probe', 'How full may a time slot get?', 'Haiku 5.5', 'medium', 18_000, 2, { spark: [4, 9, 12] }),
 ]
 
@@ -59,10 +59,10 @@ const sweep = {
   },
 }
 const sweepers = [
-  agent('s1', 'code-reviewer', 'Review wave 1: cart totals', 'Sonnet 5.5', 'high', 88_000, 7, { wave: 1, spark: [9, 12, 8, 14, 10, 11] }),
-  agent('s2', 'worker', 'Fix: an empty cart can be paid', 'Sonnet 5.5', 'medium', 71_000, 8, { wave: 2, spark: [7, 13, 11, 9, 14, 12] }),
-  agent('s3', 'worker', 'Fix: a full slot is still offered', 'Sonnet 5.5', 'medium', 54_000, 5, { wave: 2, spark: [5, 10, 8, 12] }),
-  agent('s4', 'worker', 'Fix: typos on the checkout page', 'Haiku 5.5', 'low', 12_000, 3, { wave: 3, spark: [3, 9] }),
+  agent('s1', 'code-reviewer', 'Review wave 1: cart totals', 'Sonnet 5.6', 'high', 88_000, 7, { wave: 1, spark: [9, 12, 8, 14, 10, 11] }),
+  agent('s2', 'worker', 'Fix: an empty cart can be paid', 'Sonnet 5.6', 'medium', 71_000, 8, { wave: 2, spark: [7, 13, 11, 9, 14, 12] }),
+  agent('s3', 'worker', 'Fix: a full slot is still offered', 'Sonnet 5.6', 'medium', 54_000, 5, { wave: 2, spark: [5, 10, 8, 12] }),
+  agent('s4', 'worker', 'Fix: typos on the checkout page', 'Sonnet 5.6', 'low', 12_000, 3, { wave: 3, spark: [3, 9] }),
 ]
 
 const approval = bannerFor({
@@ -86,7 +86,7 @@ const question = bannerFor({
 const boxRoom = bannerRows(question, COLS).length
 
 const status = (more) => renderStatusRows({
-  model: 'Opus 5.5', effort: 'high', contextPercent: 38, contextWindow: '1M', repo: 'bakery', branch: 'main',
+  model: 'Fable 5.2', effort: 'high', contextPercent: 38, contextWindow: '1M', repo: 'bakery', branch: 'main',
   weekUsedPercent: 41, weekElapsedPercent: 46, markPercent: 75, diff: { added: 214, removed: 37 }, ...more,
 }, { width: COLS, now: NOW })
 const team = 'Delivery times'
