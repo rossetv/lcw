@@ -35,7 +35,7 @@ If the brief asks for a design from nothing or in another style, stop and say so
 
 In the folder your brief names, or a new temporary one outside the repository, leave the polished page as an `index.html`, `before.png`, `after.png` and a short `to-build.md`, from which an agent that never saw you work can build it: each thing that changes, in which file, with its exact values in the product's own names for its colours, sizes and gaps, and why, in a few words. `to-build.md` begins with what moved, and where each thing a person could do before is now. Where you left the screen as it is, `before.png` and your report are all you leave. Publish nothing, open nothing on the human's screen, and change nothing in the repository.
 
-Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
+Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
 Print only the lines you need.
 

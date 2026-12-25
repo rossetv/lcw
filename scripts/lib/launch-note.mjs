@@ -50,7 +50,7 @@ export function launchNote(input) {
   if (input?.isolation === 'remote') notes.push(REMOTE)
   const type = /^lcw:([\w-]+)$/.exec(input?.subagent_type ?? '')?.[1]
   // a redesign is rare, so its rules are named when its blind designer is launched
-  if (type === 'blind-designer') notes.push(`Read: ${fileURLToPath(new URL('../../skills/lcw/redesign.md', import.meta.url))} if this conversation does not hold it.`)
+  if (type === 'blind-designer') notes.push(`Read: ${fileURLToPath(new URL('../../skills/lcw/redesign.md', import.meta.url))} if this conversation does not hold it, and if the brief was written without it, stop this designer and launch it again with one as that file says.`)
   if (type) {
     const own = defaults(type)
     const model = family(input.model) ?? own.model

@@ -12,7 +12,7 @@ A wave's Fix items in findings.md stand in for a spec, and each recipe is a requ
 
 4. **Take in the answers to the sweep's questions** (`lcw question`); a light wave leaves them for the next full one. One that makes an item fixable sorts it to Fix in findings.md, and it joins this wave. One that keeps things as they are closes the item as decided, with their answer, in the wave's closures. Either way it leaves parked.md, so that they do not read again what they settled; "leave it parked" leaves it there. Then `lcw question <id> used` for each.
 
-5. **Record the fixes** under the ids findings.md gave them, which run on across the whole sweep: `lcw req add F<id> "<recipe in a line>" --wave <n>`. Beside the check of the plan (step 7), send probes only for what the recipes leave open, and name the wave's worktree in their briefs.
+5. **Record the fixes** under the ids findings.md gave them, which run on across the whole sweep: `lcw req add F<id> "<recipe in a line>" --wave <n>`. Besides the probe that checks the plan (step 7), send probes only for what the recipes leave open, and name the wave's worktree in their briefs.
 
 6. **Write the plan**, with the F id beside each finding:
    - One task for each area, or more where an area is large and its files separate, none able to break another's test command half-way, all in the first milestone. Generated files that every area changes belong to one task in a milestone after the fixes.

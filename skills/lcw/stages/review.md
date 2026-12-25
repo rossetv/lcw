@@ -28,7 +28,7 @@ Reviewers raise everything they find, and some of it challenges decisions they w
 - something that grows without limit or breaks within months. Accept one only for a reason you would defend to the person;
 - a requirement that fails for one of these reasons, or something the person said, in their own words, must never happen.
 
-**What is fixed straight after.** The rest is real and is not dropped, but it does not hold the review: a rare case, a missing test of anything but money, access or what cannot simply be got again, wording, finer polish. No reason needs writing for it. Where a reviewer's "rare" does not convince you, move the concern up, and where its "now" does not, move it down: a report whose every concern was taken for now is a sign that nobody weighed them.
+**What waits.** The rest is real and is not dropped, but it does not hold the review: a rare case, a missing test of anything but money, access or what cannot simply be got again, wording, finer polish. No reason needs writing for it. Where a reviewer's "rare" does not convince you, move the concern up, and where its "now" does not, move it down: a report whose every concern was taken for now is a sign that nobody weighed them.
 
 **When it is good enough.** The review ends when you have made the call on every concern of a round, none needs a change now, and your own check finds nothing that does. Then stop: another round would find something to say and make nothing better for the person.
 

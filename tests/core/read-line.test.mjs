@@ -64,3 +64,11 @@ test('a wave\'s start says to read the choice\'s file if it has not been, and af
   const first = await t.start()
   assert.ok(first.out.includes(`${TEXT}sweep/end.md: read it if you have not, and again after a compaction`), first.out)
 })
+
+test('stopping a sweep with one pull request at the end says where that pull request is still owed', async () => {
+  const t = await hunting()
+  await t.cli('set', 'sweep.prs=end')
+  const r = await t.cli('stop')
+  assert.ok(r.out.includes(`${TEXT}sweep/end.md`), r.out)
+  assert.match(r.out, /stop --pr can no longer record/)
+})
