@@ -1,0 +1,116 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('Someone who knows only your words', 'As a run goes on, a newcomer reads what you said and what it is doing.')
+  cornerMascot()
+
+  const LEFT = 24, ALL = 782, HALF = 380, MIDDLE = LEFT + ALL / 2
+  const halves = [LEFT, LEFT + ALL - HALF]
+  const down = (x, from, to, more) => { const path = [[x, from], [x, to]]; arrow(path, more); return path }
+  const row = (x, y, size, name, color, head, text) => {
+    tile(x, y, size, name, color)
+    note(x + size + 10, y + size / 2 - 3, head, { font: 'bold', color: 'ink' })
+    note(x + size + 10, y + size / 2 + 13.5, text)
+  }
+
+  // What you said, beside what the run is doing.
+  const TOP = 92, TALL = 146
+  const [you, run] = halves.map((x) => [x, TOP, HALF, TALL])
+  box(you, 'tint-blue')
+  row(you[0] + 14, TOP + 12, 30, 'person', 'blue', 'You', 'what you said, in your own words')
+  box(run, 'tint-orange')
+  row(run[0] + 14, TOP + 12, 30, 'claude', 'orange', 'The run', 'what it is working on')
+  const lines = [TOP + 56, TOP + 98]
+  const said = ['“Let customers pick a delivery time”', '“The test orders are made up, delete them”']
+  const doing = ['Show the free delivery times', 'Keep a copy of every test order']
+  lines.forEach((y, i) => {
+    rect(you[0] + 14, y, HALF - 28, 34, 'bubble', 'card')
+    note(you[0] + 28, y + 21.5, said[i], { font: 'text', color: 'ink' })
+    rect(run[0] + 14, y, HALF - 28, 34, 'chip', 'card')
+    note(run[0] + 28, y + 21.5, doing[i], { font: 'text', color: 'ink' })
+  })
+  pill(run[0] + HALF - 14 - 8 - 112, lines[1] + 6, 'its own rule', { color: 'orange', icon: 'pen' })
+
+  // Both go into one file.
+  const FILE = TOP + TALL + 42
+  const file = [LEFT, FILE, ALL, 100]
+  const into = [you, run].map(([x], i) => down(x + HALF / 2, TOP + TALL, FILE, { label: ['with the dates', 'without its reasons'][i] }))
+  box(file, 'tint-yellow')
+  row(LEFT + 14, FILE + 12, 30, 'page', 'yellow', 'One file', 'a script puts it together, about every two hours of work')
+  const parts = halves.map((x, i) => [x + (i ? 0 : 14), FILE + 54, HALF - 14, 32])
+  const part = (i, name, color, words) => {
+    const [x, y, w, h] = parts[i]
+    rect(x, y, w, h, 'chip', 'card')
+    icon(x + 12, y + 8, 16, name, color)
+    note(x + 38, y + 20.5, words, { font: 'bold', color: 'ink' })
+  }
+
+  // The reader, and what it says.
+  const READ = FILE + 100 + 28
+  const reader = [LEFT, READ, ALL, 84]
+  const opened = down(MIDDLE, FILE + 100, READ)
+  box(reader, 'tint-purple')
+  tile(LEFT + 14, READ + 27, 30, 'eye', 'purple')
+  note(LEFT + 54, READ + 30, 'A fresh reader', { font: 'bold', color: 'ink' })
+  note(LEFT + 54, READ + 46.5, 'sees that file and nothing else, says what makes no sense, and is gone', { width: 270 })
+  const speech = [halves[1], READ + 14, HALF - 14, 56]
+  const tail = [[speech[0] - 76, READ + 42], [speech[0], READ + 42]]
+
+  // The run has to answer.
+  const ASK = READ + 84 + 28
+  const answer = [LEFT, ASK, ALL, 58]
+  const told = down(MIDDLE, READ + 84, ASK)
+  box(answer, 'tint-orange')
+  row(LEFT + 14, ASK + 14, 30, 'claude', 'orange', 'What does the run say to that?', 'It acts on the point, or answers it. A reason of its own is no answer: that is what is in question.')
+
+  // The three ways it ends, on one line.
+  const W = 246, END = ASK + 58 + 34, HIGH = 170, ROWS = [END + 62, END + 118]
+  const X = [LEFT, LEFT + 268, LEFT + 536]
+  const ends = X.map((x) => [x, END, W, HIGH])
+  const outs = X.map((x) => down(x + W / 2, ASK + 58, END))
+  const ending = (i, color, name, head) => {
+    box(ends[i], `tint-${color}`)
+    tile(X[i] + 14, END + 14, 30, name, color)
+    note(X[i] + 54, END + 34, head, { font: 'head', color: 'ink' })
+  }
+  ending(0, 'green', 'check', 'It drops the rule')
+  rect(X[0] + 14, ROWS[0] - 3, W - 28, 34, 'chip', 'card')
+  note(X[0] + 24, ROWS[0] + 18.5, doing[1], { font: 'text', color: 'quiet' })
+  row(X[0] + 14, ROWS[1], 26, 'cross', 'grey', 'The copies stop', 'nobody had asked for them')
+
+  ending(1, 'green', 'shield', 'It shows why not')
+  row(X[1] + 14, ROWS[0], 26, 'chat', 'blue', 'With your own words', 'and the day you said them')
+  row(X[1] + 14, ROWS[1], 26, 'search', 'grey', 'Or a fact it checked', 'and what shows it')
+
+  ending(2, 'blue', 'question', 'It disagrees')
+  row(X[2] + 14, ROWS[0], 26, 'eye', 'purple', 'A second fresh reader', 'hears both sides')
+  row(X[2] + 14, ROWS[1], 26, 'person', 'blue', 'Comes up again?', 'you settle it: stop, or carry on')
+  down(X[2] + 27, ROWS[0] + 26, ROWS[1])
+
+  // What comes in as the first story reaches it.
+  const from = clock, quick = 0.15
+  enter(from + 0.55, () => part(0, 'chat', 'blue', 'Everything you said'))
+  enter(from + 0.75, () => part(1, 'list', 'orange', 'The list of open work'))
+  enter(from + 1.15, () => {
+    arrow(tail)
+    rect(...speech, 'bubble', 'card')
+    note(speech[0] + 14, speech[1] + 24, '“They said to delete the test orders. Keeping a copy of each makes no sense.”', { width: speech[2] - 20, font: 'text', color: 'ink' })
+  })
+  enter(from + 2.05, () => put(`<path d="M${X[0] + 22} ${ROWS[0] + 14}h${round(measure(doing[1], 'text')) + 4}" class="line"/>`), 'none')
+
+  story('The run made up a rule. A newcomer notices.', 'purple', [
+    { box: you, color: 'blue', time: 0.15 }, { box: run, color: 'orange', time: 0.2 },
+    { path: into[0], color: 'blue', time: 0.2 }, { path: into[1], color: 'orange', time: 0.2 }, { box: file, color: 'yellow', time: 0.2 },
+    { path: opened, time: quick }, { box: reader, time: 0.4 },
+    { path: told, time: quick }, { box: answer, color: 'orange', time: 0.2 },
+    { path: outs[0], color: 'green', time: quick }, { box: ends[0], color: 'green', time: 0.35 },
+  ])
+  story('Or it shows why not.', 'green', [{ box: answer, color: 'orange', time: 0.2 }, { path: outs[1], time: quick }, { box: ends[1], time: 0.5 }])
+  story('A second reader hears both sides.', 'blue', [{ box: answer, color: 'orange', time: 0.2 }, { path: outs[2], time: quick }, { box: ends[2], time: 0.6 }])
+  finish(END + HIGH + 24, 'You said the test orders are made up and to delete them, but the run made up a rule: keep a copy of each. About every two hours of work a script puts everything you said and the list of open work in one file, and a fresh reader who sees nothing else says that this makes no sense. The run then drops the rule, or shows why not with your own words or a fact it checked, or disagrees: a second fresh reader hears both sides, and if the point comes up again you settle it.')
+}
+</script></body>
