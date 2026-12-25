@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// node picture.mjs build <page.html> <file.svg>            run a page that lays a picture out, and save the SVG it leaves in #picture
+// node picture.mjs build <page.html> <file.svg>            run a page that lays a picture out, in its repository's style if there is one, and save the SVG it leaves in #picture
 // node picture.mjs check <file.svg>...                      measure every text against its box, the picture's edge and the other texts
 // node picture.mjs render <file.svg> <folder> [seconds...]  draw it light and dark; with seconds, its animation stopped at each
 // Needs a Chromium-family browser. LCW_BROWSER names one that is installed somewhere else.
@@ -137,17 +137,91 @@ function unreadable(browser, file) {
   return error ? unescape(error[1]).trim() : null
 }
 
+// The one look of a repository's pictures, and the shapes they share, which are drawn in that look.
+const STYLE = 'docs/pictures/source/style.js', PARTS = 'docs/pictures/source/parts.js'
+
+/**
+ * The files that hold the look of a repository's pictures, the style and then the shapes if it has any, or none. The
+ * repository is the one the page's folder is in, else the one this runs in: a pull request's page lives in a temporary folder.
+ */
+export function styleFiles(folder, cwd = process.cwd()) {
+  const topOf = (dir) => spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8' }).stdout?.trimEnd()
+  const top = topOf(folder) || topOf(cwd)
+  if (!top || !fs.existsSync(path.join(top, STYLE))) return []
+  return [STYLE, PARTS].map((name) => path.join(top, name)).filter((file) => fs.existsSync(file))
+}
+
+/**
+ * The page with what it leaves out, to be run from any folder, and whether that is a style. Null when it can run as written.
+ * - The kit: a page kept in a repository asks for plain kit.js, since where the kit is differs on every machine. With no
+ *   such file beside it, it gets the one beside this script.
+ * - These files, right after the kit, unless it loads a style.js itself and so chose its own set.
+ */
+export function completed(html, folder, files) {
+  const loaded = [...html.matchAll(/<script\b[^>]*?\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))[^>]*>[\s\S]*?<\/script\s*>/gi)]
+    .map((tag) => ({ src: (tag[1] ?? tag[2] ?? tag[3]).replace(/[?#].*/, ''), from: tag.index, to: tag.index + tag[0].length }))
+  const loading = (name) => loaded.find(({ src }) => src.split('/').at(-1) === name)
+  const kit = loading('kit.js')
+  if (!kit) return null
+  const kitless = kit.src === 'kit.js' && !fs.existsSync(path.join(folder, 'kit.js'))
+  const style = loading('style.js') ? [] : files.filter((file) => !loading(path.basename(file)))
+  if (!kitless && !style.length) return null
+  const load = (url) => `<script src="${url}"></script>`
+  // After the doctype, since a page without one first is laid out by other rules, and with no line break, so that an error names the right line.
+  const start = /^\s*(<!doctype[^>]*>)?/i.exec(html)[0].length
+  const base = `<base href="${pathToFileURL(path.resolve(folder)).href}/">`
+  return {
+    html: html.slice(0, start) + base + html.slice(start, kit.from)
+      + (kitless ? load(new URL('kit.js', import.meta.url).href) : html.slice(kit.from, kit.to))
+      + style.map((file) => load(pathToFileURL(file).href)).join('') + html.slice(kit.to),
+    styled: style.length > 0,
+  }
+}
+
+// What may look like a colour and is none: an image written into the page, and an id, which can read like one (#add).
+const NO_COLOR = /(["'`])data:[\w.+-]+\/[\s\S]*?\1|\bdata:[\w.+-]+\/[^\s"'`)>]*|\bhref\s*=\s*["']?#[\w-]+|\burl\(\s*["']?#[^)]*\)|\bquerySelector(?:All)?\([^)]*\)/gi
+const HEX = '#(?:[\\da-f]{8}|[\\da-f]{6}|[\\da-f]{3,4})(?![\\w-])'
+// A hex counts in the value of something that takes a colour, or alone between quotes. There, three or four digits
+// without a letter do not: '#123' is more likely a pull request. The first (?=#) is for speed: it looks back only from a #.
+const COLOR = new RegExp([
+  `(?=#)(?<=(?:color|background|fill|stroke|border|outline|shadow|--)[\\w-]*\\s*[:=]\\s*["'\`]?[^;:=<>{}"'\`]*)${HEX}`,
+  `(?<=["'\`])(?!#\\d{3,4}["'\`])${HEX}(?=["'\`])`,
+  '\\b(?:rgb|hsl)a?\\([^)]*\\)',
+].join('|'), 'gi')
+// The kit's own { font: 'small' } is no setting: the short form counts only with a size in it.
+const FONT = /(?<![\w-])font-(?:family|size)\s*[:=]\s*(?:"[^"<>]*"|'[^'<>]*'|(?:\$\{[^}]*\}|[^;"'`{}<>\\\n])+)|(?<![\w-])font\s*:\s*[^;"'`{}<>\\\n]*?\d(?:px|r?em|pt|%)[^;"'`{}<>\\\n]*/gi
+
+/** The colours and the font settings that a page writes itself, each once. */
+export function ownLook(html) {
+  const text = html.replace(NO_COLOR, '')
+  const each = (what) => (text.match(what) || []).map((found) => found.replace(/\s*([:=,(])\s*/g, '$1').trim())
+  return { colors: [...new Set(each(COLOR).map((color) => color.toLowerCase()))], fonts: [...new Set(each(FONT))] }
+}
+
+function sayOwnLook(html) {
+  const { colors, fonts } = ownLook(html), all = [...colors, ...fonts]
+  if (!all.length) return
+  const counts = [[colors.length, 'colour'], [fonts.length, 'font setting']].filter(([n]) => n).map(([n, what]) => `${n} ${what}${n > 1 ? 's' : ''}`)
+  console.log(`  This page sets ${counts.join(' and ')} of its own (${all.slice(0, 4).join(', ')}${all.length > 4 ? ', ...' : ''}). The pictures of one repository share one look: use the kit's classes and colours, and name what is missing in your report. A mock of a screen keeps the product's own.`)
+}
+
 function build(browser, page, file) {
-  const dom = dump(browser, pathToFileURL(path.resolve(page)).href)
+  const source = fs.readFileSync(page, 'utf8'), folder = path.dirname(path.resolve(page))
+  const copy = completed(source, folder, styleFiles(folder))
+  const run = (html) => dump(browser, pathToFileURL(path.resolve(html)).href)
+  const dom = copy ? inTemp('page.html', copy.html, run) : run(page)
   const wrong = dom.match(/<pre id="picture-error">([\s\S]*?)<\/pre>/)
-  if (wrong) throw new Error(`${page}: ${unescape(wrong[1]).trim()}. Nothing was written.`)
+  // The browser does not say which file failed, and the page's author may not know that a style was loaded.
+  if (wrong) throw new Error(`${page}: ${unescape(wrong[1]).trim()}. ${copy?.styled ? `It was run with this repository's style, ${STYLE}. ` : ''}Nothing was written.`)
   const left = dom.match(/<(textarea|pre)[^>]*\bid="picture"[^>]*>([\s\S]*?)<\/\1>/)
   if (!left || !left[2].trim()) throw new Error(`${page} left no SVG in an element with the id "picture". Nothing was written.`)
   fs.writeFileSync(file, `${unescape(left[2]).trim()}\n`)
   const why = unreadable(browser, file)
   if (why) throw new Error(`${file} was written, and is not a valid SVG file: ${why}`)
   console.log(file)
+  if (copy?.styled) console.log(`  Drawn in this repository's style: ${STYLE}.`)
   sayLoop(fs.readFileSync(file, 'utf8'))
+  sayOwnLook(source)
 }
 
 function measure(browser, svg, wider) {
