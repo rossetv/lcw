@@ -71,6 +71,7 @@ try {
     }
     const texts = stopTexts({ event, lcwCall, hasRun: !!run, cli, money, quota, heldQuota, mark, usage, now, driverHeld, driverMoney, driverMark: run ? driverMark(run.state) : null })
     const runAsks = run?.state.asks
+    try { (await import('./lib/context.mjs')).keepSize(input, ids, now) } catch {}
     // last, so that what marks an ask to lapse is not lost before it is said
     if (event === 'UserPromptSubmit') try { const told = await news.answered(input, ids, { runAsks }); if (told) texts.push(told) } catch {}
     try { const told = await news.newsFor(input, ids, { now, hasRun: !!run, runAsks }); if (told) texts.push(told) } catch {}
