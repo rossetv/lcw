@@ -1,0 +1,119 @@
+<!doctype html><meta charset="utf-8"><body>
+<script src="../../../skills/visuals/kit.js"></script>
+<script src="style.js"></script>
+<script src="parts.js"></script>
+<script src="captures.js"></script>
+<script>
+// In braces, so that a name chosen here never meets one of the kit's.
+{
+  title('A night with the Whip', 'You sleep. It watches your other sessions, and advises them.')
+  cornerMascot()
+
+  // The hours run down the left; three columns beside them: what is seen, what is done, what comes of it.
+  const RAIL = 84, LEFT = 108, RIGHT = 806, GAP = 32, W = (RIGHT - LEFT - 2 * GAP) / 3
+  const X = [0, 1, 2].map((i) => LEFT + i * (W + GAP))
+  const across = (i, y) => { const path = [[X[i] + W, y], [X[i + 1], y]]; arrow(path); return path }
+
+  const START = 92, SENSE = 196, STUCK = 472, ODD = 576, CARD = 716, NO = 918, CALL = 1034, END = 1164
+  const ROW = 80
+
+  // The night, from dark to morning. Its shades are the style's own.
+  put(`<defs><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--purple-solid)"/><stop offset=".4" style="stop-color:var(--blue-solid)"/><stop offset=".68" style="stop-color:var(--orange-solid)"/><stop offset="1" style="stop-color:var(--yellow-solid)"/></linearGradient></defs>`)
+  put(`<path d="M${RAIL - 3} ${START + ROW / 2}h6V${CALL + 65}h-6Z" style="fill:url(#night)"/>`)
+  const hour = (y, time, color) => {
+    put(`<circle cx="${RAIL}" cy="${y}" r="7" class="card"/><circle cx="${RAIL}" cy="${y}" r="4" class="solid-${color}"/>`)
+    note(RAIL - 16, y + 4.5, time, { font: 'bold', color: 'ink', anchor: 'end' })
+    return y
+  }
+
+  // 23:10
+  const you = [X[0], START, W, ROW], whip = [X[1], START, 2 * W + GAP, ROW]
+  node(you, { icon: 'person', color: 'blue', title: 'You type /whip', text: 'and go to bed', tint: true })
+  node(whip, { icon: 'eye', color: 'orange', title: 'The Whip watches every open session', text: 'It wakes for what cannot wait, else every 45 minutes.', tint: true })
+  const set = across(0, START + ROW / 2)
+
+  // 23:25, its first question
+  const sense = [LEFT, SENSE, RIGHT - LEFT, 252]
+  box(sense, 'tint-orange')
+  tile(LEFT + 14, SENSE + 14, 34, 'question', 'orange')
+  note(LEFT + 60, SENSE + 28, 'Does this work make sense for you?', { font: 'head', color: 'ink' })
+  note(LEFT + 60, SENSE + 46, 'Its first question, about every session. Everything else comes after.')
+  const IN = 14, w = (RIGHT - LEFT - 2 * IN - 2 * GAP) / 3, C = [0, 1, 2].map((i) => LEFT + IN + i * (w + GAP))
+  const UP = SENSE + 64, LOW = UP + ROW + 14
+  const words = [C[0], UP, w, ROW], work = [C[0], LOW, w, ROW], reader = [C[1], UP, w, 2 * ROW + 14]
+  const passed = [C[2], UP, w, ROW], dropped = [C[2], LOW, w, ROW]
+  node(words, { icon: 'person', color: 'blue', title: 'You had said', text: '“Start with an empty list”' })
+  node(work, { icon: 'terminal', color: 'grey', title: 'Bakery: Ines', text: 'has moved old orders with care, for hours' })
+  node(reader, { icon: 'search', color: 'purple', title: 'A fresh reader', text: 'sees only your words and the list of work, and asks: “Why move old orders at all?”' })
+  node(passed, { icon: 'send', color: 'orange', title: 'The Whip', text: 'passes that on, word for word' })
+  node(dropped, { icon: 'check', color: 'green', title: 'Ines agrees', text: 'and drops that work' })
+  const mid = (b) => b[1] + b[3] / 2
+  const link = (i, y) => { const path = [[C[i] + w, y], [C[i + 1], y]]; arrow(path); return path }
+  const said = link(0, mid(words)), did = link(0, mid(work)), asks = link(1, mid(passed))
+  const drops = [[C[2] + w / 2, UP + ROW], [C[2] + w / 2, LOW]]
+  arrow(drops)
+
+  // One line of the night: what is seen, what the Whip does, what comes of it.
+  const line3 = (y, parts) => {
+    const boxes = parts.map((part, i) => { const at = [X[i], y, W, ROW]; node(at, part); return at })
+    return { boxes, links: [across(0, y + ROW / 2), across(1, y + ROW / 2)] }
+  }
+  const stuck = line3(STUCK, [
+    { icon: 'clock', color: 'grey', title: 'Bakery: Otto', text: 'waits for a merge to land' },
+    { icon: 'merge', color: 'orange', title: 'The Whip', text: 'sees on GitHub that it landed, and says so' },
+    { icon: 'check', color: 'green', title: 'Otto goes on', text: 'after checking it' },
+  ])
+  const odd = line3(ODD, [
+    { icon: 'gauge', color: 'yellow', title: 'Something odd', text: 'a program holds 9 GB; its usual is 1 GB' },
+    { icon: 'search', color: 'orange', title: 'The Whip digs', text: 'until it knows why: two sessions’ tests feed it' },
+    { icon: 'chat', color: 'green', title: 'Both are told', text: 'their share of it, and what helps' },
+  ])
+
+  // Its card, as it stands before the morning.
+  note(LEFT, CARD - 17, 'Its card, in its own tab: every open session', { font: 'bold', color: 'ink' })
+  const card = terminal([24, CARD], CAPTURES['whip-card'], { title: 'The Whip', padding: 23 })
+
+  // The morning
+  const no = line3(NO, [
+    { icon: 'terminal', color: 'grey', title: 'Courier: Maeve', text: 'in review round 4; its main parts work' },
+    { icon: 'send', color: 'orange', title: 'The Whip', text: 'suggests asking you whether to ship now' },
+    { icon: 'cross', color: 'grey', title: 'Maeve says no, twice', text: 'It may: this is advice.' },
+  ])
+  const call = [X[0], CALL, 2 * W + GAP, 130], settle = [X[2], CALL, W, 130]
+  box(call, 'tint-orange')
+  tile(call[0] + 12, CALL + 12, 30, 'bell', 'orange')
+  note(call[0] + 52, CALL + 25, 'The Whip calls you, with both sides', { font: 'bold', color: 'ink' })
+  note(call[0] + 52, CALL + 41, 'a box in its tab, and a ring')
+  const half = (call[2] - 36) / 2
+  const sides = [['The Whip', '“It works. Ship it now?”', 'orange'], ['Maeve', '“One more round, to be sure.”', 'grey']].map(([who, says, color], i) => {
+    const at = [call[0] + 12 + i * (half + 12), CALL + 56, half, 60]
+    box(at, 'card')
+    note(at[0] + 12, at[1] + 23, who, { font: 'label', color })
+    note(at[0] + 12, at[1] + 43, says, { color: 'ink' })
+    return at
+  })
+  node(settle, { icon: 'person', color: 'blue', title: 'You settle it', text: '“Ship it now.”', tint: true })
+  const answer = across(1, CALL + 65)
+  const down = [[X[2] + W / 2, NO + ROW], [X[2] + W / 2, NO + ROW + 18], [X[0] + W + GAP / 2, NO + ROW + 18], [X[0] + W + GAP / 2, CALL]]
+  arrow(down)
+
+  const at = [hour(START + ROW / 2, '23:10', 'purple'), hour(SENSE + 31, '23:25', 'purple'), hour(STUCK + ROW / 2, '02:40', 'blue'),
+    hour(ODD + ROW / 2, '04:10', 'blue'), hour(CARD - 21, '07:30', 'orange'), hour(NO + ROW / 2, '08:05', 'yellow'), hour(CALL + 65, '08:15', 'yellow')]
+  const pass = (from, to, time) => ({ path: [[RAIL, at[from]], [RAIL, at[to]]], time })
+  const quick = (time, ...parts) => parts.map((part) => (Array.isArray(part[0]) ? { path: part, time } : { box: part, time }))
+
+  story('Does this work make sense for you?', 'orange', [
+    ...quick(0.08, you, set), pass(0, 1, 0.1), { box: words, color: 'blue', time: 0.15 }, { box: work, time: 0.15 }, ...quick(0.1, did),
+    { box: reader, color: 'purple', time: 0.3 }, ...quick(0.1, asks), { box: passed, time: 0.15 }, ...quick(0.1, drops), { box: dropped, color: 'green', time: 0.2 },
+  ])
+  story('Small hours: a wait, and something odd.', 'blue', [stuck, odd].flatMap(({ boxes, links }, i) => [
+    pass(i + 1, i + 2, 0.15), ...quick(0.1, boxes[0], links[0]), { box: boxes[1], color: 'orange', time: 0.13 }, ...quick(0.1, links[1]), { box: boxes[2], color: 'green', time: 0.17 }]))
+  // The hours pass behind the card, so the dot does too.
+  story('Morning: they disagree, so you decide.', 'orange', [
+    { path: [[RAIL, at[3]], [RAIL, CARD]], time: 0.12 }, { box: card, time: 0.15 }, { path: [[RAIL, card[1] + card[3]], [RAIL, at[5]]], time: 0.1 },
+    ...quick(0.1, no.boxes[0], no.links[0], no.boxes[1], no.links[1]), { box: no.boxes[2], color: 'grey', time: 0.2 },
+    { path: down, time: 0.2 }, { box: call, time: 0.25 }, ...quick(0.1, answer), { box: settle, color: 'blue', time: 0.2 },
+  ])
+  finish(END + 24, 'One night with the Whip, from 23:10 to 08:15, down one timeline. You start it and go to bed; it asks first whether each session’s work makes sense for you, so a session that had moved old orders for hours, though you wanted an empty list, drops that work. Later it tells a session that its merge has landed and follows a program’s memory to its cause, and in the morning, when a session says no twice, it calls you with both sides and you settle it.')
+}
+</script></body>
