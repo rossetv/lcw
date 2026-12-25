@@ -3,7 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 import type { LcwCompletion } from '../types'
 
 import {
-  activityFile, afterFile, capFile, cleanupFile, noticesFile, proxyQuotaNoticeFile, quotaFile, runPaths, runsDir, sessionFile, sessionNames, spendCommandFile, spendDir, spendFile, spendReadingFile, updateFile, usageFile,
+  activityFile, afterFile, asksFile, capFile, cleanupFile, noticesFile, proxyQuotaNoticeFile, quotaFile, runPaths, runsDir, sessionFile, sessionNames, spendCommandFile, spendDir, spendFile, spendReadingFile, updateFile, usageFile,
 } from '../lib/key.mjs'
 import { bannerFor, bannerRows, limitsShort } from '../lib/banner.mjs'
 import type { Banner, BannerFacts } from '../lib/banner.mjs'
@@ -30,7 +30,7 @@ import {
 import type { CardAgent, Carry, Idle, Nudged, Row, Sat, Seen, SessionsSeen, Span, Told, Totals } from './lcw-mod.mjs'
 import {
   AWAKE_EVERY_MS, RUNS_EVERY_MS, awakeApplies, awakeCheckWanted, claudeCommand, dismissKeys, markSpell, openWhipCommand, pressPlan, ringKey, proxyQuotaEndpoint, proxyQuotaHost, runFact, said, sameBox, spendFailingFact,
-  statusLineFact, unfinishedCandidates, unfinishedFact, usageFact, weeklyDue, weeklyIdle,
+  ownAsks, statusLineFact, unfinishedCandidates, unfinishedFact, usageFact, weeklyDue, weeklyIdle,
 } from './boxes.mjs'
 import type { Plan, RunSeen } from './boxes.mjs'
 
@@ -928,6 +928,24 @@ async function measureSpend($: EngineInterface, e: { cost?: { usd: number } }, r
 
 const lcwCli = ($: EngineInterface) => `${$.plugin.root}/scripts/lcw.mjs`
 
+// The asks this session raised with no run, under the id and the identity it keeps across ids, with the name it goes
+// by, from Claude Code's own record of it; null with none open.
+async function sessionFact($: EngineInterface): Promise<BannerFacts['session']> {
+  const home = await lcwHome($)
+  // where no session has ever asked, the listing of LCW's home says so and nothing else is looked at
+  const entries = await folder($, home)
+  if (entries && !entries.has('asks')) return null
+  const id = await $.session.id()
+  const row = await readJson($, sessionFile(home, id))
+  const identity: string = await lentAnchor($, id, row) ? row.sessionCanonicalId : id
+  const asks = ownAsks(await Promise.all([...new Set([identity, id])].map((name) => readJson($, asksFile(home, name)))))
+  if (!asks.length) return null
+  const config = (await $.env.get('CLAUDE_CONFIG_DIR')) || `${await $.env.get('HOME')}/.claude`
+  const record = await readJson($, `${config}/sessions/${await claudePid($)}.json`)
+  const name = record?.sessionId === id && typeof record.name === 'string' ? record.name.replace(/\s+/g, ' ').trim() : ''
+  return { id: identity, name, asks }
+}
+
 // Every fact the boxes are chosen from. The cheap files are looked at here, every 2 s with a run and every 5 s without;
 // the run is refresh's, and the repository's runs and the sleep check are slowFacts', at their own pace.
 async function gather($: EngineInterface, now: number): Promise<BannerFacts> {
@@ -970,6 +988,7 @@ async function gather($: EngineInterface, now: number): Promise<BannerFacts> {
     now, mac: S.mac, billing: quotaBilling(run?.session ?? session, quota), capSet: Number(cap?.usd) > 0,
     spendCommandSet: !!command?.command, notices, proxyQuota, dismissed: S.banner.dismissed, repoKey: S.repoKey ?? undefined,
     run: runF,
+    session: await sessionFact($),
     calls: S.whip ? openCalls(S.whip) : undefined,
     saidTwice: twice && !(await whipWatching($, now)) ? twice : null,
     offer: S.outside ? S.offer : null,
@@ -2128,6 +2147,13 @@ export const register: Register = (on) => {
       S.turnRunning = false
       S.turnEndedAt = await $.clock.now().catch(() => S.turnEndedAt)
       S.completionReadyAt = !e.isAborted && e.reason === 'answer' ? S.turnEndedAt : 0
+      // Later on the session's own asks holds only until it next stops; the ring is not sounded again
+      const later = [...S.banner.dismissed].filter((k) => k.startsWith('answer:own:'))
+      if (later.length) {
+        for (const k of later) S.banner.dismissed.delete(k)
+        keepDismissed($)
+        void readBanner($).catch(() => {})
+      }
     }
     // A main turn that did not end in error has carried the session on; one that did is judged by its activity record.
     if (!e.agentId && e.reason !== 'error' && S.carry) setCarry($, null)
@@ -2260,6 +2286,12 @@ export const register: Register = (on) => {
       // Over a run's card the box is as wide as the card, which takes the whole width.
       const watching = !run && S.whip && !e.props.hasSurvey ? whipRows(S.whipNext?.card, S.whip, cols, await $.clock.now(), room, S.whipHeld) : []
       let drawn = shown && !e.props.hasSurvey ? bannerRows(shown, cols, !!run || watching.length > 0, false, S.clicks) : []
+      // With no run there is no card to make room for, but the window may still be too low for the full box: it takes its tight or short form.
+      if (!run && drawn.length > room) {
+        const wide = watching.length > 0
+        if (shown?.kind === 'approve') drawn = bannerRows(shown, cols, wide, true, S.clicks)
+        else if (shown?.kind === 'question' || (shown?.kind === 'answer' && !!shown.choices)) drawn = bannerRows({ ...shown, choices: undefined, lines: [] }, cols, wide, false, S.clicks)
+      }
       let banner = drawn
       if ((!run && !banner.length && !watching.length) || e.props.hasSurvey) {
         S.holdsCard = !!run
@@ -2283,7 +2315,7 @@ export const register: Register = (on) => {
         // The mark box offers the raises and the answer box shows asks (an ask with options alone), so the card does not say them again,
         // unless the box waits for room.
         const draw = (maxRows: number, boxed: boolean) => {
-          const opts = { width: cols, maxRows, theme: S.theme, frame: true, tick, beat, beatFrom, hideMarkHint: boxed && shown?.kind === 'mark', asksInBox: boxed && shown?.kind === 'answer' && !shown.forYou ? (shown.askN === undefined ? view.asks.map((a: any) => a.n) : [shown.askN]) : undefined }
+          const opts = { width: cols, maxRows, theme: S.theme, frame: true, tick, beat, beatFrom, hideMarkHint: boxed && shown?.kind === 'mark', asksInBox: boxed && shown?.kind === 'answer' && !shown.forYou && !shown.own ? (shown.askN === undefined ? view.asks.map((a: any) => a.n) : [shown.askN]) : undefined }
           return renderCard(view, opts)
         }
         const boxed = drawn.length > 0 && (shown?.kind === 'mark' || shown?.kind === 'answer')
@@ -2293,12 +2325,12 @@ export const register: Register = (on) => {
         // A question, and an ask with options, has a short form too: the question and its buttons in a row, without what each one means.
         const choosing = shown?.kind === 'question' || (shown?.kind === 'answer' && !!shown.choices)
         if (choosing && drawn.length && room - drawn.length - 1 < Math.min(CARD_ROOM, card.length)) banner = drawn = bannerRows({ ...shown, choices: undefined, lines: [] }, cols, true, false, S.clicks)
-        // Where both do not fit, the approval or the question box (or an ask's options, or an ask that holds nothing) stays
+        // Where both do not fit, the approval or the question box (or an ask's options, an ask that holds nothing, or the session's own) stays
         // and the card takes what is left, or goes: only the box asks it. Any other box waits and the card keeps the rows it needs (up to
         // CARD_ROOM), since the card carries what that box says.
         const left = room - drawn.length - 1
         if (drawn.length && left < Math.min(CARD_ROOM, card.length)) {
-          if (shown?.kind === 'approve' || choosing || shown?.forYou) {
+          if (shown?.kind === 'approve' || choosing || shown?.forYou || shown?.own) {
             card = draw(left, boxed)
             if (card.length > left) card = []
           } else {

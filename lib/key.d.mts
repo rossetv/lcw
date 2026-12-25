@@ -4,6 +4,8 @@ export function repoKey(mainCheckoutPath: string): string
 export function sessionFile(lcwHome: string, sessionId: string): string
 export function placeFile(lcwHome: string, absPath: string): string
 export function spendFile(lcwHome: string, sessionId: string): string
+export function asksDir(lcwHome: string): string
+export function asksFile(lcwHome: string, sessionId: string): string
 export function spendDir(lcwHome: string): string
 export function capFile(lcwHome: string): string
 export function spendCommandFile(lcwHome: string): string

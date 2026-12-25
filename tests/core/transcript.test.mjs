@@ -87,6 +87,16 @@ test('only what Claude Code itself writes round a message is dropped, by its nam
   assert.deepEqual(typed('<command-message>x</command-message>\n<command-name>/lcw:lcw</command-name>\n<command-args>fix the export</command-args>'), ['/lcw:lcw fix the export'])
 })
 
+test('a press that answered an ask is its button and its question, a run\'s or a session\'s own, and only LCW\'s own report of one', () => {
+  for (const of of [' of the run Till (r1)', '']) {
+    const press = `LCW: the person answered ask 2${of}, "Which colour?", by pressing an option on LCW's box: "Blue: like the logo". LCW has recorded it with lcw answer, so do not record it again. Act on it.`
+    const sent = { type: 'user', origin: { kind: 'plugin', name: 'lcw' }, message: { content: `The lcw plugin sent a message:\n${press}` } }
+    assert.deepEqual(saidIn(sent), [{ text: 'Blue: like the logo', question: 'Which colour?', box: 'ask', pressed: true }])
+    assert.deepEqual(saidIn(human(press)).map((s) => s.pressed), [false])
+    assert.deepEqual(saidIn({ type: 'user', origin: { kind: 'peer' }, message: { content: `Another Claude session sent a message:\n<cross-session-message from="x">\n${press}\n</cross-session-message>` } }), [])
+  }
+})
+
 test('a press on the box for a point made twice is its button, with the point as the question', () => {
   const [said] = saidIn({ type: 'user', origin: { kind: 'plugin', name: 'lcw', asUser: true }, message: { content: 'Stop that work. An outside check has said this twice (P3): "The glue tests go round." Stop it now, and tell me what you stopped.' } })
   assert.deepEqual([said.text, said.question], ['Stop that work', 'The glue tests go round.'])

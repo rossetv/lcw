@@ -35,13 +35,13 @@ const WHOLE = [
   '1 waits on you · 2 working · 1 idle · 3 you can close',
   '',
   spread('Team  Fitting the shop to the new tills', '6 members'),
-  'Ada speaks to you',
+  '♛ Ada speaks to you',
   '',
   spread('  ⚑ Pia  this tab', 'waits on you   4 min'),
   '    “make the checkout quicker”',
   '    asks: which card comes first?',
   '',
-  spread('  ● Ada', 'working   2 min'),
+  spread('  ● Ada ♛', 'working   2 min'),
   '    a page on how a refund goes, for you to read',
   '',
   spread('  ● Wen', 'working   9 min'),
@@ -173,12 +173,54 @@ test('one to close that wrote nothing says so, without its words', () => {
 test('a permission says what it wants to use, and a question it wrote down stands as what it asks', () => {
   const rows = draw({ lines: [
     line('a', 'Ada', 'waits', 1, { asks: { kind: 'permission', tool: 'Bash', text: 'npm publish' } }),
-    line('b', 'Bo', 'waits', 1, { own: { waits: 'the key', forPerson: true, at: NOW } }),
-    line('d', 'Di', 'waits', 1, { own: { waits: 'the lock', forPerson: true, at: NOW }, asks: { kind: 'question', text: 'which door?' } }),
+    line('d', 'Di', 'waits', 1, { own: { waits: 'the lock', at: NOW }, asks: { kind: 'question', text: 'which door?' } }),
     line('c', 'Cy', 'waits', 1),
   ], goals: [] })
-  for (const r of ['    wants to use Bash: npm publish', '    waits for you: the key', '    asks: which door?', '    waits for your answer']) assert.equal(rows.includes(r), true, r)
+  for (const r of ['    wants to use Bash: npm publish', '    asks: which door?', '    waits for your answer']) assert.equal(rows.includes(r), true, r)
   assert.equal(rows.some((r) => r.includes('the lock')), false)
+})
+
+test('what a session waits for is never read as its waiting on you', () => {
+  const rows = draw({ lines: [line('a', 'Ada', 'work', 1, { own: { waits: 'the key', forPerson: true, at: NOW } })], goals: [] })
+  assert.equal(rows.includes('    waits for the key'), true)
+  assert.doesNotMatch(rows.join('\n'), /waits for you|wait on you|waits on you|⚑/)
+})
+
+test('the speaker has a crown in the one-row form, the names alone and among those to close', () => {
+  const lines = [line('a', 'Ada', 'work', 2), line('b', 'Bo', 'waits', 1), done('c', 'Cy', 'the receipts'), done('d', 'Dee', 'the labels')]
+  const goals = [team('tills', ['a'], 'Ada', [], lines), team('labels', ['b'], 'Bo', [], lines), team('receipts', ['c', 'd'], 'Cy', [], lines)]
+  const at = (max, cols = COLS) => draw({ lines, goals, me: 'a', cols, max }).join('\n')
+  const whole = at(Infinity)
+  assert.match(whole, /⚑ Bo ♛ /)
+  assert.match(whole, /  Cy ♛  +the receipts/)
+  // the words after the names still start in one column
+  const column = (name, word) => whole.split('\n').find((r) => r.startsWith(`  ${name}`) && r.includes(word)).indexOf(word)
+  assert.equal(column('Cy', 'the receipts'), column('Dee', 'the labels'))
+  const oneRow = at(14)
+  assert.match(oneRow, /● Ada ♛  this tab/)
+  assert.match(oneRow, /⚑ Bo ♛ /)
+  assert.match(oneRow, /  Cy ♛ /)
+  const names = at(9)
+  assert.match(names, /^Team Tills: Ada ♛$/m)
+  assert.match(names, /⚑ Bo ♛ /)
+  assert.match(names, /You can close these: Cy ♛, Dee$/m)
+  assert.doesNotMatch(names, /Dee ♛/)
+})
+
+test('a session on two teams has the crown only if it speaks for the one it is listed under', () => {
+  const second = team('faster imports', ['ada', 'mika'], 'Shop: Ada')
+  assert.equal(draw({ goals: [{ ...TEAM, speaker: 'Shop: Wen' }, second] }).some((r) => r.startsWith('  ● Ada ♛')), false)
+  assert.equal(draw({ goals: [TEAM, { ...second, speaker: null }] }).some((r) => r.startsWith('  ● Ada ♛')), true)
+})
+
+test('in a row too tight for both, the name stays and the crown goes', () => {
+  const name = 'Ada who keeps the till'
+  const lines = [line('a', name, 'work', 1)]
+  const row = (cols) => draw({ lines, goals: [team('tills', ['a'], name, [], lines)], me: 'b', cols }).find((r) => r.startsWith('  ●'))
+  const least = [...Array(40).keys()].map((i) => i + 30).find((cols) => row(cols).includes(name))
+  // one column short of the crown's two, nothing stands in for it
+  for (const cols of [least, least + 1]) assert.doesNotMatch(row(cols), /[♛…]/)
+  assert.equal(row(least + 2).includes(`${name} ♛`), true)
 })
 
 test('a session with agents at work says how many, and a narrow pane drops that before "this tab"', () => {
@@ -197,7 +239,7 @@ test('alone it says no other session is open', () => {
 test('a team drops only a prefix all its members share', () => {
   const lines = [line('a', 'Shop: Ada', 'work', 1), line('b', 'Blog: Bo', 'work', 1)]
   const rows = draw({ lines, goals: [team('login', ['a', 'b'], 'Shop: Ada', [], lines)] })
-  assert.equal(rows.includes('Shop: Ada speaks to you'), true)
+  assert.equal(rows.includes('♛ Shop: Ada speaks to you'), true)
   assert.equal(rows.some((r) => r.startsWith('  ● Blog: Bo ')), true)
 })
 

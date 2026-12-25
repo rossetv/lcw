@@ -257,6 +257,28 @@ describe('when Node starts', { concurrency: true }, () => {
     await drawn(s, inputOf(s), S + 2)
   })
 
+  test('a join, a new speaker and a leave show at the next tick', async () => {
+    const s = scratch()
+    const put = (speaker, members) => {
+      fs.mkdirSync(`${s.home}/goals`, { recursive: true })
+      // by a rename, as LCW writes a goal
+      fs.writeFileSync(`${s.home}/goals/tills.tmp`, JSON.stringify({ title: 'new tills', speaker: { id: speaker }, members: members.map((id) => ({ who: { id }, joinedAt: '2026-03-01T09:00:00Z' })), chatter: [] }))
+      fs.renameSync(`${s.home}/goals/tills.tmp`, `${s.home}/goals/tills.json`)
+    }
+    await settle(s, inputOf(s))
+    await tick(s, inputOf(s), S); await tick(s, inputOf(s), S + 1)
+    assert.equal(starts(s), 1)
+    put('x', ['s1'])
+    assert.match(plain(await drawn(s, inputOf(s), S + 2)), /New tills/)
+    await settle(s, inputOf(s), S + 2)
+    await tick(s, inputOf(s), S + 3)
+    assert.equal(starts(s), 0, 'with nothing changed the frame is played')
+    put('s1', ['s1'])
+    assert.match(plain(await drawn(s, inputOf(s), S + 4)), /♛ New tills/)
+    put('s1', [])
+    assert.doesNotMatch(plain(await drawn(s, inputOf(s), S + 5)), /tills/)
+  })
+
   test('a new spend record of another session starts Node on pay-per-token billing', async () => {
     const s = scratch()
     const payg = inputOf(s, { rate_limits: undefined, cost: { total_cost_usd: 2 } })

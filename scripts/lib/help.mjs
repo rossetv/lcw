@@ -120,7 +120,7 @@ const PARAGRAPHS = [
     ['set', 'set --wave;'],
     ['stage', 'stage --wave;'],
     ['ledger', 'ledger --wave;'],
-    ['ask', 'ask --waiting --no-wait --wave --a --b --c --recommend;'],
+    ['ask', 'ask --waiting --no-wait --wave --a --b --c --recommend --keep;'],
     ['approval', 'approval --meaning --recommend --from --for;'],
     ['finish', 'finish --pr --branch;'],
     ['stop', 'stop --pr;'],
@@ -146,6 +146,7 @@ const PARAGRAPHS = [
   ],
   [
     ['ask answer', 'ask "<question>" [--waiting N] [--wave N] puts a question to the person in LCW\'s box, answered by number in plain words; ask "<what you want from them>" --no-wait does the same for something nothing waits on (a look at a mock, a try on their own device): no wave or task is held, and the card marks it until answer <n>; with --a "<label>: <meaning>" --b ... [--c ...] --recommend <a|b|c> its options are buttons too, the recommended one drawn in pink, and a press records the answer as answer <n> "<label>: <meaning>" does.'],
+    ['ask answer', 'With no run open, ask puts the question in the same box as this session\'s own, without --waiting or --wave, and answer <n> "<their words>" closes it; with a run open, an n the run has no ask of closes the session\'s own, and where both have that number, answer --own does. When the person writes in this tab with such an ask open, it counts as answered at that turn\'s end unless ask --keep <n> says it still stands. The sessions list shows the session as waiting on the person while one without --no-wait is open.'],
   ],
   [
     ['question', 'question add <id> --text --why [--fix <id>] --a "<label>: <meaning>" --b ... [--c ...] --recommend <a|b|c> puts a short question to the person in LCW\'s box, in a sweep, the recommended option drawn in pink, and --fix <id> names the parked fix it is about, so that fix leaves the parked count only once; question <id> pick <a|b|c|park> is what a press records, question <id> answer "<words>" records an answer they typed, question <id> used marks one acted on, and question alone lists them.'],
@@ -187,7 +188,7 @@ const PARAGRAPHS = [
   ],
   [
     ['sessions', 'sessions [--json] shows a line for every open session on this computer, waiting on the person, at work or idle, with yours marked, and the open goals; of a session in another repository it gives the number of changed files, not their paths, and of a box it waits at only the tool\'s name. sessions --pane [--quick] is LCW\'s own, for the list the person opens, and prints it as data.'],
-    ['line', 'line ["<what I am on>"] [--files a,b] [--waits "<for what>"] [--person] [--landing] [--clear] writes this session\'s own words on its line, changing only what is given: --files names files it is about to change, which the others in the repository are shown and told of when they edit one, --person says it waits on the person, --landing that it is about to land on the main branch, which the others in the repository are told, and --clear takes all of it off; line alone prints this session\'s line.'],
+    ['line', 'line ["<what I am on>"] [--files a,b] [--waits "<for what>"] [--person] [--landing] [--clear] writes this session\'s own words on its line, changing only what is given: --files names files it is about to change, which the others in the repository are shown and told of when they edit one, --person marks nothing (only an open lcw ask, or Claude Code\'s own question, shows a session as waiting on the person), --landing that it is about to land on the main branch, which the others in the repository are told, and --clear takes all of it off; line alone prints this session\'s line.'],
     ['goal', 'goal open "<title>" opens a goal for sessions to share, and prints the name others join it by; a name that an open goal you are not on already has opens nothing, and says whose it is. goal join <name> prints who speaks to the person, each member\'s line and the newest lines of its chatter, and tells the members that you joined; goal leave [<name>] leaves it. goal say [<name>] "<line>" adds a line to the chatter, which is kept whole; goal strike <n> marks one that turned out wrong or has ended as struck, so that no session is told it again, though show --all and the text file of the chatter keep it, marked; goal speak makes this session the one who speaks to the person, and says so in the chatter; goal show [<name>] prints the newest 20 lines, with --all every one, and where the log of the direct messages between its members is. Every member may do all of this; a line wakes nobody. In several goals, --goal <name> says which.'],
   ],
   [
