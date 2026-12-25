@@ -35,7 +35,7 @@ LCW uses such boxes itself, for example when an update is ready or a run stopped
 
 A long run can compact its conversation, and carries on from its records.
 
-With LCW's status rows, a session with no run is told at about 200,000 tokens, and at each further 200,000, to write down where the work stands and start fresh, or hand the next piece to a fresher session. Nothing is compacted for it.
+A session with no run is told at about 200,000 tokens, and at each further 200,000, to write down where the work stands and start fresh, or hand the next piece to a fresher session. Nothing is compacted for it.
 
 ## If something is off
 

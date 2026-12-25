@@ -19,7 +19,7 @@ In Claude Code:
 
 Then start a new session.
 
-You need macOS or Linux, an up-to-date Claude Code (2.1.353 or later for every feature), Node 18.17 or later, git, and the GitHub CLI (`gh`), signed in, for pull requests.
+You need macOS or Linux, Claude Code 2.1.326 or later (2.1.353 for every feature), Node 18.17 or later, git, and the GitHub CLI (`gh`), signed in, for pull requests. A Claude Code older than 2.1.326 refuses the install and says to run `claude update`.
 
 LCW changes some of Claude Code's settings: [what, when and how to undo it](docs/your-computer.md). A status line you already have stays until you say "set up LCW".
 

@@ -17,7 +17,7 @@ Installing the plugin changes no setting by itself. LCW edits your user settings
 
 By itself, LCW also leaves `statusLine` and `tui` alone where the project's own `.claude` settings set them. **Raise them** is offered in a session whose limits are lower than LCW's. The two limits are the variables `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` (set to `"5"`) and `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` (set to `"80"`).
 
-Before it writes over the file, LCW copies it whole to `~/.lcw/backup/`. Anything secret in your settings is in the copies too, and LCW does not delete them.
+Before it writes over the file, LCW copies it whole to `~/.lcw/backup/`. It keeps the five newest copies and removes older ones when it makes a new one. Anything secret in your settings is in the copies too.
 
 ## What it keeps
 
