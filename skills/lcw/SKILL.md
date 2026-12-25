@@ -101,13 +101,7 @@ LCW's agents are spec-writer, planner, spec-reviewer, feasibility-reviewer, orch
 
 Every brief of an agent that writes says whether the repository is public and that nothing of the person's own goes in unless the work needs it. Every brief asks for no more than the task needs, and for a report of anything the person told the agent: they can open any agent and talk to it, and what they say there counts.
 
-**Who draws.** A diagram, a chart or a transcript for the brainstorm is yours to draw, since you are the one talking with the person. A picture for a document or for the pull request is drawn by a worker from your brief. How a screen should look is a design agent's to draw, in a run of either shape, and what the person asked for says which of the three:
-
-- **`lcw:designer`: something new in the style there is.** A new page, a feature on a screen, "update this button", a screen laid out differently in the same style. Bound by DESIGN.md and by the screens there are. Read `designing.md` first.
-- **`lcw:design-polisher`: what exists, made better.** "Polish this page", "make this look better". Nothing new, nothing redesigned. Read `designing.md` too.
-- **`lcw:blind-designer`: a completely different way.** They want a screen or a flow designed again from nothing, or want to leave the style there is. It has not seen the design there is, and is bound by nothing. Read `redesign.md` first.
-
-Where their words could mean more than one, ask, and recommend the one that changes least. A change that is already said exactly, such as a colour, a wording or a gap, needs none of them: a worker makes it.
+**Who draws.** A diagram, a chart or a transcript for the brainstorm is yours to draw, since you are the one talking with the person. A picture for a document or for the pull request is drawn by a worker from your brief. How a screen should look is a design agent's to draw, in a run of either shape, chosen as `rules.md` says: read `designing.md` before you launch `lcw:designer` or `lcw:design-polisher`, and `redesign.md` before `lcw:blind-designer`. Where their words could mean more than one, ask, and recommend the one that changes least. A change that is already said exactly, such as a colour, a wording or a gap, needs none of them: a worker makes it.
 
 **Reports.** In Code Mode a launch returns at once, even when awaited (`async_launched`, with the agent's id), and the report comes later, as a notification that starts a turn. So launch the agents that go together in one script, keep their ids, end your turn, and act on each report as it arrives.
 
