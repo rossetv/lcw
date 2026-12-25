@@ -6,7 +6,7 @@ The intent is in charter.md and in the wave's findings in findings.md.
 
 - Each of its fixes, with its F id and its recipe.
 - The charter's no-go zones, its anti-goals and the kinds of change it allows, and the paths of charter.md and findings.md.
-- Which fixes are security fixes, and whether the charter lets such fixes be published. One in a public repository, or one findings.md marks "no proof in the repository", commits no test or other proof of the hole: the proof stays in the sweep's records.
+- Which fixes are security fixes, whether the repository is public, and whether the charter lets such fixes be published.
 
 The worker's own file tells it to start a fix to behaviour from a failing test, and what to do with a fix it cannot show, can make only in part, or may not make.
 
