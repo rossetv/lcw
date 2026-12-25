@@ -63,7 +63,7 @@ It says what is missing and the command for it. Beyond that:
 - **Merged into another branch:** the work has not landed. It stays open, and the person needs to know.
 - **Merged by hand:** `lcw merge <n>` records it (`--pr <number>` where LCW holds none).
 
-**A conflict after the wave has shipped.** A worker (Sonnet, medium) takes the wave's worktree, or a throwaway one on its branch, merges the freshly fetched default branch, settles it from what each side is for, runs the tests of what it touched and commits, pushing nothing. `lcw ledger --wave <n> "conflict settled at <commit>, not pushed: read by <reviewer id>, worker <id>"`: a requirements-reviewer (Sonnet, medium) reads the merge, and again after any correction. Then the worker pushes and removes a throwaway worktree, which would block the branch's clean-up. Record this machine's checks again, and `lcw merge <n>`.
+**A conflict after the wave has shipped.** A worker (Sonnet, medium) takes the wave's worktree, or a throwaway one on its branch, merges the freshly fetched default branch, settles it from what each side is for, runs the tests of what it touched and commits, pushing nothing. `lcw ledger --wave <n> "conflict settled at <commit>, not pushed: read by <reviewer id>, worker <id>"`: a requirements-reviewer (Sonnet, medium) reads the merge, and again after any correction. Its brief says to read it with `git show --remerge-diff <merge>`. Then the worker pushes and removes a throwaway worktree, which would block the branch's clean-up. Record this machine's checks again, and `lcw merge <n>`.
 
 ## The sweep's last pass
 
