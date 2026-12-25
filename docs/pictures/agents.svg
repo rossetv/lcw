@@ -2,9 +2,7 @@
 .f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
 .c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
 .tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
-.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.off{opacity:0}.play{animation:0.5s linear infinite}
-
-@media (prefers-reduced-motion:reduce){.play{animation:none}}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}
 :root{--t-Fable:#a8388c;--t-Opus:#6a48c0;--t-Sonnet:#2f5fb8;--t-Haiku:#0f6f82;--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-Fable:#ee9bd6;--t-Opus:#b6a0f2;--t-Sonnet:#8db4f5;--t-Haiku:#7fd3e0;--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
 .ts-Fable{fill:none;stroke:var(--t-Fable)}.ts-Opus{fill:none;stroke:var(--t-Opus)}.ts-Sonnet{fill:none;stroke:var(--t-Sonnet)}.ts-Haiku{fill:none;stroke:var(--t-Haiku)}.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-Fable{fill:var(--t-Fable)}.t-Opus{fill:var(--t-Opus)}.t-Sonnet{fill:var(--t-Sonnet)}.t-Haiku{fill:var(--t-Haiku)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
 .line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
@@ -79,12 +77,12 @@
 <text x="566.7" y="330.2" text-anchor="middle" textLength="31" class="f-label t-Opus">Opus</text>
 <rect x="640" y="200" width="166" height="194" rx="14" class="tint-grey"/>
 <rect x="652" y="254" width="141.2" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(659 258.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="678" y="270.2" textLength="93.9" class="f-file c-yellow">brainstorm.md</text>
+<g transform="translate(666.1 258.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="732.1" y="270.2" text-anchor="middle" textLength="93.9" class="f-file c-yellow">brainstorm.md</text>
 <text x="653" y="292" textLength="51.6" class="f-small c-quiet">in a Build</text>
 <rect x="652" y="306" width="116.9" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(659 310.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="678" y="322.2" textLength="72.2" class="f-file c-yellow">charter.md</text>
+<g transform="translate(664.8 310.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="720" y="322.2" text-anchor="middle" textLength="72.2" class="f-file c-yellow">charter.md</text>
 <text x="653" y="344" textLength="61.1" class="f-small c-quiet">in a Sweep</text>
 <path d="M614 297L640 297" class="line"/>
 <path d="M635.2 293.4L640 297L635.2 300.6" class="line"/>
@@ -135,19 +133,19 @@
 <text x="566.7" y="640.2" text-anchor="middle" textLength="31" class="f-label t-Opus">Opus</text>
 <rect x="640" y="510" width="166" height="194" rx="14" class="tint-grey"/>
 <rect x="652" y="524.5" width="92.6" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(659 529) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="678" y="540.7" textLength="50.6" class="f-file c-yellow">spec.md</text>
+<g transform="translate(663.5 529) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="707.8" y="540.7" text-anchor="middle" textLength="50.6" class="f-file c-yellow">spec.md</text>
 <text x="653" y="562.5" textLength="51.6" class="f-small c-quiet">in a Build</text>
 <rect x="652" y="576.5" width="125" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(659 581) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="678" y="592.7" textLength="79.5" class="f-file c-yellow">findings.md</text>
+<g transform="translate(665.3 581) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="724" y="592.7" text-anchor="middle" textLength="79.5" class="f-file c-yellow">findings.md</text>
 <rect x="652" y="603.5" width="108.8" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(659 608) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="678" y="619.7" textLength="65" class="f-file c-yellow">parked.md</text>
+<g transform="translate(664.4 608) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="715.9" y="619.7" text-anchor="middle" textLength="65" class="f-file c-yellow">parked.md</text>
 <text x="653" y="641.5" textLength="136.9" class="f-small c-quiet">in a Sweep, from probes</text>
 <rect x="652" y="655.5" width="92.6" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(659 660) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="678" y="671.7" textLength="50.6" class="f-file c-yellow">plan.md</text>
+<g transform="translate(663.5 660) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="707.8" y="671.7" text-anchor="middle" textLength="50.6" class="f-file c-yellow">plan.md</text>
 <text x="752.6" y="671.7" textLength="39.2" class="f-small c-quiet">in both</text>
 <text x="653" y="693.5" textLength="132.7" class="f-small c-quiet">Sweep: by your session</text>
 <path d="M614 607L640 607" class="line"/>
@@ -215,8 +213,8 @@
 <text x="566.7" y="1100.2" text-anchor="middle" textLength="31" class="f-label t-Opus">Opus</text>
 <rect x="640" y="1054" width="166" height="110" rx="14" class="tint-grey"/>
 <rect x="652" y="1075" width="108.8" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(659 1079.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="678" y="1091.2" textLength="65" class="f-file c-yellow">ledger.md</text>
+<g transform="translate(664.4 1079.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="715.9" y="1091.2" text-anchor="middle" textLength="65" class="f-file c-yellow">ledger.md</text>
 <text x="653" y="1113" textLength="118.7" class="f-small c-quiet">what was done, what</text>
 <text x="653" y="1130" textLength="124" class="f-small c-quiet">was decided and why,</text>
 <text x="653" y="1147" textLength="86.3" class="f-small c-quiet">and what is left</text>

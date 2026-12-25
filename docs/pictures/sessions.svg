@@ -25,11 +25,11 @@
 <text x="92" y="162.5" textLength="211.4" class="f-small c-quiet">letting customers pick a delivery time</text>
 <text x="92" y="188" textLength="92.1" class="f-small c-quiet">about to change</text>
 <rect x="92" y="199" width="100.7" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(99 203.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="118" y="215.2" textLength="57.8" class="f-file c-yellow">slots.js</text>
+<g transform="translate(104 203.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="151.8" y="215.2" text-anchor="middle" textLength="57.8" class="f-file c-yellow">slots.js</text>
 <rect x="200.7" y="199" width="92.6" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(207.7 203.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="226.7" y="215.2" textLength="50.6" class="f-file c-yellow">cart.js</text>
+<g transform="translate(212.2 203.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="256.5" y="215.2" text-anchor="middle" textLength="50.6" class="f-file c-yellow">cart.js</text>
 <rect x="500" y="123.5" width="290" height="116" rx="10" class="shade"/>
 <rect x="500" y="122" width="290" height="116" rx="10" class="card"/>
 <rect x="512" y="134" width="30" height="30" rx="8.4" class="solid-teal"/>
@@ -38,8 +38,8 @@
 <text x="552" y="162.5" textLength="176.2" class="f-small c-quiet">trying a faster queue for orders</text>
 <text x="552" y="188" textLength="92.1" class="f-small c-quiet">about to change</text>
 <rect x="552" y="199" width="100.7" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(559 203.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="578" y="215.2" textLength="57.8" class="f-file c-yellow">queue.js</text>
+<g transform="translate(564 203.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="611.9" y="215.2" text-anchor="middle" textLength="57.8" class="f-file c-yellow">queue.js</text>
 <path d="M330 180L500 180" class="line"/>
 <path d="M495.2 176.4L500 180L495.2 183.6" class="line"/>
 <text x="415" y="154.5" text-anchor="middle" textLength="106.7" class="f-small c-quiet">Otto, the later one,</text>

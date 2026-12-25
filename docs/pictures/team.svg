@@ -222,12 +222,12 @@
 <g transform="translate(38 1295) scale(0.75)" class="icon s-yellow"><path d="M3.4 6h6l2 2.4h9.2v10.8H3.4z"/></g>
 <text x="64" y="1308.5" textLength="140" class="f-bold c-ink">The team’s own folder</text>
 <rect x="220" y="1292" width="125" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(227 1296.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="246" y="1308.2" textLength="79.5" class="f-file c-yellow">chatter.txt</text>
+<g transform="translate(233.3 1296.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="292" y="1308.2" text-anchor="middle" textLength="79.5" class="f-file c-yellow">chatter.txt</text>
 <text x="353" y="1308.5" textLength="134.5" class="f-small c-quiet">every line of the chatter</text>
 <rect x="501" y="1292" width="133.1" height="24" rx="6" class="tint-yellow"/>
-<g transform="translate(508 1296.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
-<text x="527" y="1308.2" textLength="86.7" class="f-file c-yellow">messages.txt</text>
+<g transform="translate(514.7 1296.5) scale(0.625)" class="icon s-yellow"><path d="M6 3.4h8l4.4 4.4v12.8H6zM13.8 3.6V8h4.4M9 12.4h6.2M9 16h4.2"/></g>
+<text x="577" y="1308.2" text-anchor="middle" textLength="86.7" class="f-file c-yellow">messages.txt</text>
 <text x="642.1" y="1308.5" textLength="130.7" class="f-small c-quiet">direct messages, in full</text>
 <g class="play" style="animation-name:k0">
 <text x="338" y="469" textLength="105.9" class="f-small c-quiet">Bakery: Ines, 14:01</text>
