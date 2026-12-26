@@ -102,14 +102,20 @@ const cut = (text) => {
   return chars.length > 200 ? `${chars.slice(0, 197).join('')}...` : text
 }
 
-/** The list as text: the time, run and command, and the reason under the command. Local time. */
-export function printBypasses(list) {
+const SHOWN = 50
+
+/** The newest of the list as text: the time, run and command, and the reason under the command. Local time. */
+export function printBypasses(list, now = Date.now()) {
   if (!list.length) return 'no bypasses on this machine'
-  return list.map(({ at, run, stage, command, reason }) => {
+  const year = new Date(now).getFullYear()
+  const lines = list.slice(0, SHOWN).map(({ at, run, stage, command, reason }) => {
     const d = new Date(at)
-    const when = `${d.getDate()} ${MONTHS[d.getMonth()]} ${two(d.getHours())}:${two(d.getMinutes())}  `
+    const day = `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() === year ? '' : ` ${d.getFullYear()}`}`
+    const when = `${day} ${two(d.getHours())}:${two(d.getMinutes())}  `
     // cleaned before the cut, which could leave half a token unrecognised
     const clean = (text) => cut(scrub(text))
     return `${when}${scrub(run)}${stage ? `, in ${scrub(stage)}` : ''}   ${clean(command)}\n${' '.repeat(when.length)}${clean(reason)}`
-  }).join('\n')
+  })
+  if (list.length > SHOWN) lines.push(`and ${list.length - SHOWN} older`)
+  return lines.join('\n')
 }
