@@ -357,30 +357,13 @@ test('a failure of its own lets the command through and says so, in the ledger t
   await bad.passes('git push', { session: 'other' })
 })
 
-test('a push to a folder on this disk is no act, by its path or by a remote set to one', async () => {
+test('a push to a folder on this disk is refused like any other, since a hook there may send it on', async () => {
   const bare = tmp('bare')
   git(bare, 'init', '-q', '--bare')
   const repo = makeRepo()
   git(repo, 'remote', 'add', 'origin', bare)
-  git(repo, 'remote', 'add', 'hub', 'https://github.com/acme/widgets.git')
   const t = run(build('Build'), repo)
-  for (const command of [`git push ${bare} main`, `git -C ${repo} push origin main`, 'git push', `git add a.txt && git push ${bare} HEAD:main`]) await t.passes(command)
-  for (const command of ['git push hub main', 'git push /nowhere/at/all main', 'git push https://github.com/acme/widgets.git main',
-    'git push git@github.com:acme/widgets.git main', 'git push "$R" main', `git push file://${bare} main`, `git push ${bare} main && git push hub main`,
-    'git remote set-url origin https://github.com/acme/widgets.git && git push', `git -c remote.origin.pushurl=https://github.com/acme/widgets.git push`,
-    'GIT_DIR=/x/.git git push origin main', 'pushd /elsewhere && git push origin main', 'git switch topic && git push',
-    'gh repo create acme/new --source=. --push']) await t.refused(command)
-  git(repo, 'config', 'url.https://github.com/acme/.insteadOf', bare)
-  for (const command of [`git push ${bare} main`, 'git push origin main']) await t.refused(command)
-  git(repo, 'config', '--unset', 'url.https://github.com/acme/.insteadOf')
-  git(repo, 'config', 'remote.origin.pushurl', 'https://github.com/acme/widgets.git')
-  await t.refused('git push')
-})
-
-test('a push that moves a sweep\'s branch here leaves what follows it on the line to be run alone', async () => {
-  const t = sweep(wave(passed))
-  await t.passes('git push . lcw/tidy-w1:lcw/tidy')
-  assert.match(await t.refused('git push . lcw/tidy-w1:lcw/tidy && git push origin lcw/tidy'), /because this line runs `git push`/)
+  for (const command of ['git push origin main', `git push ${bare} main`]) await t.refused(command)
 })
 
 test('a refused push of the sweep\'s branch names the wave that holds it, not the first one running', async () => {

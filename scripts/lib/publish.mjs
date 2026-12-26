@@ -51,41 +51,6 @@ function folder(dir, cwd) {
   return path.resolve(cwd, dir.replace(/^~/, process.env.HOME))
 }
 
-/** The remote a push with none named goes to. */
-function remoteName(dir, branch) {
-  const config = (key) => ask(dir, 'config', '--get', key)
-  return config(`branch.${branch}.pushRemote`) ?? config('remote.pushDefault') ?? config(`branch.${branch}.remote`) ?? 'origin'
-}
-
-// what on a line can change where a later push of it goes, or is not read from the command itself
-const REPOINTS = /\bGIT_\w+=|\b(?:HOME|XDG_CONFIG_HOME)=|--git-dir|--config-env|--recurse-submodules|(?:^|\s)(?:-c|remote|config|pushd|popd|gh)\s/
-
-/** Whether a push goes to a folder on this disk, which publishes nothing; no where that cannot be told. */
-function staysHere(act, command) {
-  // with no remote named, a switch of branch earlier on the line changes where it goes
-  if (act.act !== 'push' || !act.folder || (act.after && !act.remote) || REPOINTS.test(command)) return false
-  try {
-    const dir = act.folder
-    const remote = act.remote ?? remoteName(dir, currentBranch(dir))
-    if (/[$`]/.test(remote) || ask(dir, 'config', '--get-regexp', '^(push\\.recursesubmodules|submodule\\.recurse)$') !== null) return false
-    let urls = ask(dir, 'remote', 'get-url', '--push', '--all', remote)?.split('\n')
-    if (!urls) {
-      // a path or URL written out, which git may still rewrite
-      const rewrites = ask(dir, 'config', '--get-regexp', '^url\\..*insteadof$')?.split('\n') ?? []
-      if (rewrites.some((line) => remote.startsWith(line.slice(line.lastIndexOf(' ') + 1)))) return false
-      urls = [remote]
-    }
-    const top = ask(dir, 'rev-parse', '--show-toplevel') ?? dir
-    return urls.every((url) => {
-      // a colon before the first slash is a URL or a host
-      const at = /^[^/]*:/.test(url) ? null : folder(url, top)
-      return at !== null && Boolean(fs.statSync(at, { throwIfNoEntry: false })?.isDirectory())
-    })
-  } catch {
-    return false
-  }
-}
-
 /** The branches a push names, from and to, or null where they cannot be told. */
 function pushed(act) {
   const { folder: dir, refs, tags, all } = act
@@ -100,7 +65,7 @@ function pushed(act) {
   const branch = dir && currentBranch(dir)
   if (!branch) return null
   const config = (key) => ask(dir, 'config', '--get', key)
-  const remote = act.remote ?? remoteName(dir, branch)
+  const remote = act.remote ?? config(`branch.${branch}.pushRemote`) ?? config('remote.pushDefault') ?? config(`branch.${branch}.remote`) ?? 'origin'
   if (config(`remote.${remote}.push`) !== null || config(`remote.${remote}.mirror`) === 'true') return null
   const how = config('push.default') ?? 'simple'
   if (how === 'matching' || how === 'nothing') return null
@@ -194,11 +159,8 @@ function sweepRefuses(act, state) {
 
 /** The acts of the command this held run may not do now. */
 export function judge({ command, cwd, state }) {
-  let moved = false
   return actsIn(readCommands(command).commands).flatMap((one) => {
-    const act = { ...one, folder: folder(one.dir, cwd), ...(moved && { after: one.after ?? 'git push' }) }
-    // a push into a repository here still moves its branches, which what follows on the line would then publish
-    if (staysHere(act, command)) { moved = true; return [] }
+    const act = { ...one, folder: folder(one.dir, cwd) }
     const why = state.shape === 'sweep' ? sweepRefuses(act, state) : {}
     if (!why) return []
     const capitals = act.act === 'merge' || act.act === 'release' || (act.act === 'push' && reachesDefault(act))
