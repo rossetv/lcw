@@ -103,11 +103,15 @@ function scan(text, start, out, startDir, nested) {
     endWord()
     redirected = false
     const run = stripped(words)
+    // DOCKER_HOST set before this command, or exported for the ones that follow
+    const set = (list) => list.some((word) => /^DOCKER_HOST=./.test(word))
+    if (run[0] === 'export' && set(run)) out.dockerHost = true
+    const dockerHost = out.dockerHost || set(words.slice(0, words.length - run.length))
     words = []
     const script = run.length && readsInput(run) ? { dir } : false
     for (const heredoc of heredocs) heredoc.script ??= script
     if (!run.length) return
-    out.commands.push({ words: run, dir })
+    out.commands.push(dockerHost ? { words: run, dir, dockerHost } : { words: run, dir })
     if (run[0] === 'cd') {
       const to = run.slice(1).find((word) => word === '-' || !word.startsWith('-'))
       dir = !to || to === '-' || /[$`]/.test(to) ? undefined : moved(dir, to)
@@ -373,8 +377,11 @@ const IMAGE_GROUPS = ['image', 'compose', 'buildx', 'builder', 'manifest']
 const LOCAL_IMAGE = /^(docker:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?\//
 
 /** A container image sent to its registry, by a push or a build that pushes, which is a release as a package is. */
-function imageAct(words, from) {
+function imageAct(words, from, dockerHost) {
   const line = parsed(words.slice(1), IMAGE_WITH_VALUE)
+  // only before the command: `build -c` sets the CPU shares
+  const before = parsed(words.slice(1, words.indexOf(line.rest[0])), IMAGE_WITH_VALUE)
+  const elsewhere = dockerHost || before.has('-H', '--host', '-c', '--context', '--connection', '--url')
   const verbs = [...line.rest]
   while (IMAGE_GROUPS.includes(verbs[0])) verbs.shift()
   if (line.has('-h', '--help') || (line.has('--dry-run') && line.of('--dry-run') !== 'false')) return null
@@ -387,7 +394,7 @@ function imageAct(words, from) {
     images = words.flatMap((word, i) => (word === '-t' || word === '--tag' ? words.slice(i + 1, i + 2)
       : /^(-t|--tag=)./.test(word) ? [word.replace(/^(-t=?|--tag=)/, '')] : []))
   } else return null
-  if (images.length && images.every((image) => LOCAL_IMAGE.test(image))) return null
+  if (!elsewhere && images.length && images.every((image) => LOCAL_IMAGE.test(image))) return null
   return { act: 'release', dir: from, ref: null, packaged: true }
 }
 
@@ -418,11 +425,11 @@ function moves(words) {
 /** What the commands publish, in their order, each with the command before it that `moves` names, as `after`. */
 export function actsIn(commands) {
   let after = null
-  return commands.flatMap(({ words, dir }) => {
+  return commands.flatMap(({ words, dir, dockerHost }) => {
     const program = posixName(words[0])
     const act = program === 'git' ? gitAct(words, dir) : program === 'gh' ? ghAct(words, dir)
       : Object.hasOwn(PACKAGE_WITH_VALUE, program) ? packageAct(program, words, dir)
-      : ['docker', 'docker-compose', 'podman'].includes(program) ? imageAct(words, dir) : null
+      : ['docker', 'docker-compose', 'podman'].includes(program) ? imageAct(words, dir, dockerHost) : null
     const found = act ? [after ? { ...act, after } : act] : []
     after ??= moves(words)
     return found
