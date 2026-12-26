@@ -433,14 +433,19 @@ function joined(s, a, b) {
  * review range that lands, which stay fixed however the branches move afterwards.
  */
 function carriedBy(s, w, tip) {
+  // what w made, or what is published already, another wave holds only by having merged it in: none of it is that wave's
+  const mine = new Set(madeHere(s.repoRoot, w, tip))
+  const target = targetRef(s)
+  const published = target && hasCommit(s, target) ? [`^${target}`] : []
   // independent waves have no order, so one holds another's work only where it was merged in by hand, whichever their numbers
   return openWaves(s).filter((x) => x !== w && x.status === 'running' && (independent(s) || x.n < w.n)).map((x) => {
     const to = git(s.repoRoot, 'merge-base', tip, `refs/heads/${x.branch}`)
     const start = rangeFrom(s, x, to)
     const from = git(s.repoRoot, 'rev-parse', start.rev)
-    const count = (...more) => Number(git(s.repoRoot, 'rev-list', '--count', ...more, `${from}..${to}`))
+    const revs = (...more) => git(s.repoRoot, 'rev-list', ...more, `${from}..${to}`, ...published).split('\n').filter(Boolean)
     // where take-in merges are all there is, they count: one may hold a resolution that lands nowhere else
-    return { x, from, to, two: start.dots === '..', count: count('--no-merges') || count() }
+    const plain = revs('--no-merges')
+    return { x, from, to, two: start.dots === '..', count: (plain.length ? plain : revs()).filter((sha) => !mine.has(sha)).length }
   }).filter((p) => p.count)
 }
 

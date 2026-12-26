@@ -118,8 +118,10 @@ for (const prs of ['merged', 'end']) test(`a wave another has merged in by hand 
   await t.review(1)
   await t.on(1, 'stage', 'Ship')
   assert.equal(holdsUnpassed(t.state(), 'lcw/tidy-wave-1'), null, 'nor is its push held')
-  await t.on(1, 'wave', 'step', 'merging')
-  await t.on(1, 'wave', 'shipped')
+  // nothing of wave 2's goes along, only what wave 1 made and main's own
+  const foreign = /of wave 2|of its commits|Wave 2's final checks/
+  assert.doesNotMatch(await t.on(1, 'wave', 'step', 'merging'), foreign)
+  assert.doesNotMatch(await t.on(1, 'wave', 'shipped'), foreign)
 })
 
 // what reached a wave by fast-forward is in no branch's log as made there
