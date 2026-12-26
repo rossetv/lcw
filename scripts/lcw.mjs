@@ -2846,11 +2846,10 @@ function landsNothing(s, w) {
   const tip = tipOf(s, w)
   const made = madeHere(s.repoRoot, w, tip)
   const landedOn = [`refs/heads/${s.branch}`, targetRef(s)].filter((ref) => ref && hasCommit(s, ref))
-  const past = landedOn.map((ref) => `^${ref}`)
-  const unlanded = made.length ? new Set(git(s.repoRoot, 'rev-list', `${w.base}..${tip}`, ...past).split('\n')) : new Set()
+  const unlanded = made.length ? new Set(git(s.repoRoot, 'rev-list', `${w.base}..${tip}`, ...landedOn.map((ref) => `^${ref}`)).split('\n')) : new Set()
   // work an earlier wave has taken into its own branch before it landed is still this wave's, though the count leaves it out
   const taken = (sha) => unlanded.has(sha) && earlierOpen(s, w).some((b) => isAncestor(s, sha, `refs/heads/${b}`))
-  if (made.some(taken) || takenUnlogged(s, w, tip, past)) return false
+  if (made.some(taken)) return false
   if (ownCount(s, w, tip) === 0) return true
   // without the branch's log, work that has landed cannot be told from work taken out again
   if (!w.base) return false
@@ -2859,25 +2858,6 @@ function landsNothing(s, w) {
 }
 
 const earlierOpen = (s, w) => openWaves(s).filter((x) => x.n < w.n && x.status === 'running').map((x) => x.branch)
-
-/**
- * Whether an earlier wave holds a commit of w's, not landed, that no wave's log has as made there: one that came by
- * fast-forward from elsewhere, and nothing tells it is not w's.
- */
-function takenUnlogged(s, w, tip, past) {
-  const earlier = earlierOpen(s, w).filter((b) => branchExists(s.repoRoot, b))
-  if (!w.base || !earlier.length) return false
-  const revs = (...more) => git(s.repoRoot, 'rev-list', '--no-merges', `${w.base}..${tip}`, ...past, ...more).split('\n').filter(Boolean)
-  const alone = new Set(revs(...earlier.map((b) => `^refs/heads/${b}`)))
-  let left = revs().filter((sha) => !alone.has(sha))
-  for (const x of s.sweep.waves) {
-    if (!left.length) return false
-    if (!x.base || !x.branch || !branchExists(s.repoRoot, x.branch)) continue
-    const made = new Set(madeHere(s.repoRoot, x, tip))
-    left = left.filter((sha) => !made.has(sha))
-  }
-  return left.length > 0
-}
 
 /** A wave with every fix dropped or parked and nothing of its own, which has nothing to land however long it stays open. */
 const willLandNothing = (s, w) => (w.dropped ?? 0) + fixesOf(w).filter((r) => r.status === 'parked').length >= fixesIn(w) && landsNothing(s, w)
