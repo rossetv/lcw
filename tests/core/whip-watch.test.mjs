@@ -297,6 +297,23 @@ test('a run\'s ledger gives what landed and what the person answered, not its de
   assert.deepEqual(was.answers.at(-1), { at: NOON, question: 'Where?', text: 'here', pressed: true })
 })
 
+test('an answer quoted in the ledger sets no round and lands nothing', () => {
+  const was = { fresh: { done: 0, landed: 0 } }
+  for (const text of ['answered: Q: After round 7, is PR #4 live? A: PR #4 is merged', 'answered (pressed): Q: Round? A: round 8', 'question 3 answered: PR #5 is live since round 9']) readLedger(was, `- ${at(NOON)} ${text}`)
+  assert.equal(was.round, undefined)
+  assert.deepEqual(was.fresh, { done: 0, landed: 0 })
+  assert.equal(was.answers.length, 2)
+})
+
+test('a line that a wave keeps in its own ledger too is counted once', () => {
+  const w = world()
+  const lines = `- ${at(NOON)} task T1: done\n- ${at(NOON)} wave 1 shipped: lcw/x-wave-1\n`
+  fs.mkdirSync(`${w.dir}/waves/1`, { recursive: true })
+  for (const file of [w.run.paths.ledger, `${w.dir}/waves/1/ledger.md`]) fs.appendFileSync(file, lines)
+  w.read()
+  assert.match(w.part(), /1 task done, 1 landed/)
+})
+
 const open = (id, root, title, changed = {}, scope) => ({ id, name: title, root, changed, wroteAt: NOON, run: { dir: '/r', state: { title, scope } } })
 
 test('sessions on similar things are told once a pair, and again only when they also share files', () => {
