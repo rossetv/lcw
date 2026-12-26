@@ -1135,3 +1135,16 @@ test('with no checks ever named, a pass on what the head was before is no pass',
   assert.match(r.out, /b\.js changed since.*charter.*lcw set sweep\.checks=".*Nothing was merged\./s)
   assert.deepEqual(merges(gh), [])
 })
+
+test('merge leaves a wave the hook holds unmerged, and records one GitHub has merged', async () => {
+  const t = await shippedWaves()
+  t.edit((s) => { s.sweep.waves[0].requirements = [{ id: 'F1', name: 'a fix', status: 'todo' }] })
+  const gh = fakeGh()
+  const r = await cli(['merge', '1'], { ...t.o, env: gh.env })
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /F1 todo[\s\S]*\nNext: /)
+  assert.ok(!wrote(gh), gh.calls().join('\n'))
+  const merged = await cli(['merge', '1'], { ...t.o, env: fakeGh({ GH_STATE: 'MERGED' }).env })
+  assert.equal(merged.code, 0, merged.out)
+  assert.equal(t.state().sweep.waves[0].merged, true)
+})

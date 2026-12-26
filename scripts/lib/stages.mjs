@@ -82,7 +82,7 @@ export function holdsUnpassed(state, branch = state.branch) {
   return (state.sweep?.waves ?? []).find((wave) => {
     if (passedReview(wave)) return false
     // what a shipped wave left unreviewed is on the sweep's branch
-    if (wave.status === 'shipped') return own
+    if (wave.status === 'shipped' && own) return true
     // a queued wave has no branch, and one whose branch is gone has no log to tell by
     if ((!own && wave.branch === branch) || !wave.branch || !there(wave.branch) || !(found ??= there(branch))) return false
     if (own) return madeHere(repoRoot, wave, `refs/heads/${wave.branch}`).some(landed)

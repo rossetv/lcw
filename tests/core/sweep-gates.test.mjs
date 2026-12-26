@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { REVIEWER, git, begin } from './helpers.mjs'
-import { hunting, commit, passed, BYPASS_FLAG } from './sweep-kit.mjs'
+import { hunting, commit, passed, overlapping, BYPASS_FLAG } from './sweep-kit.mjs'
+import { holdsUnpassed } from '../../scripts/lib/stages.mjs'
 
 const DOORS = [['stage', 'Ship'], ['wave', 'step', 'merging'], ['wave', 'shipped']]
 
@@ -215,4 +216,56 @@ test('only a wave is told that what is partly fixed waits for Review', async () 
   assert.doesNotMatch((await t.cli('stage', 'Ship')).out, /partly fixed/)
   const w = await waveIn('Build')
   assert.match((await w.cli('stage', 'Ship')).out, /partly fixed/)
+})
+
+test('a shipped wave takes the verdict it lacks, so a verdict bypassed and then given properly frees it', async () => {
+  const t = await waveIn('Review')
+  await t.ok('req', 'add', 'F1', 'the 404')
+  await t.ok('req', 'F1', 'pass', '--by', REVIEWER)
+  await t.ok('wave', 'step', 'final checks')
+  await t.ok('wave', 'step', 'merging')
+  await t.ok('wave', 'shipped')
+  for (const left of ['todo', 'failing']) {
+    t.edit((s) => { s.sweep.waves[0].requirements[0].status = left })
+    await t.ok('req', 'F1', 'pass', '--by', REVIEWER, '--wave', '1')
+    assert.equal(t.wave().requirements[0].status, 'pass')
+  }
+  t.edit((s) => { s.sweep.waves[0].requirements[0].forced = ['verdict'] })
+  await t.ok('req', 'F1', 'failing', '--by', REVIEWER, '--wave', '1')
+  await t.ok('req', 'F1', 'pass', '--by', REVIEWER, '--wave', '1')
+  assert.equal(t.wave().requirements[0].forced, undefined)
+  assert.equal(holdsUnpassed(t.state()), null)
+})
+
+test('a wave shipped with no refusal keeps no mark of a way in since put right', async () => {
+  const t = await waveIn('Build')
+  await t.ok('req', 'add', 'F1', 'the 404')
+  await t.ok('wave', 'step', 'merging', ...BYPASS_FLAG)
+  await passed(t, 1)
+  await t.ok('wave', 'shipped')
+  assert.deepEqual(t.wave().forced, [])
+})
+
+test('a held shipped wave keeps back a later wave that holds its commits, at the doors and at its push', async () => {
+  const t = await overlapping()
+  await t.at(1, 'req', 'add', 'F1', 'a fix')
+  await t.at(1, 'req', 'F1', 'pass', ...BYPASS_FLAG)
+  await t.at(1, 'wave', 'step', 'final checks')
+  await t.at(1, 'wave', 'step', 'merging')
+  assert.equal((await t.at(1, 'wave', 'shipped')).code, 0)
+  commit(t.wt2, 'e.txt', 'two\n')
+  await t.at(2, 'stage', 'Review')
+  await passed(t, 2)
+  assert.equal(holdsUnpassed(t.state(), t.w(2).branch)?.n, 1)
+  const r = await t.at(2, 'wave', 'step', 'merging')
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /commits of wave 1.*\nNext: .*lcw req F1 pass/s)
+  assert.equal((await t.at(1, 'req', 'F1', 'pass', '--by', REVIEWER)).code, 0)
+  assert.equal(holdsUnpassed(t.state(), t.w(2).branch), null)
+  assert.equal((await t.at(2, 'wave', 'step', 'merging')).code, 0)
+})
+
+test('a wave with no fix is told to record closures, not that it needs none', async () => {
+  const t = await waveIn('Plan')
+  assert.match(await t.ok('stage', 'Build'), /closures.*lcw req add C1 "<the closures>" --wave 1/)
 })

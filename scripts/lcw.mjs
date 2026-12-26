@@ -2002,6 +2002,7 @@ const commands = {
       // the next wave's pull request is opened on this wave's branch, and GitHub retargets it only when that branch is deleted
       if (view.baseRefName !== main) fail(`#${pr} is based on ${view.baseRefName}, not the sweep's target branch ${main}; retarget it to ${main} first (gh pr edit ${pr} -R ${repo} --base ${main}). Nothing was merged or recorded.`)
       if (view.headRefName && view.headRefName !== wave.branch) fail(`#${pr} is the pull request of branch ${view.headRefName}, not of wave ${n}'s ${wave.branch}. Record the wave's own: lcw wave pr ${n} <number>. Nothing was merged.`)
+      if (notRight(wave)) block(`Wave ${n}'s pull request #${pr} is not merged: the hook holds the wave, for ${holding(wave)}. Nothing was merged or recorded.`, run.state, { wave })
       const unpushed = commitsBeyond(run.state, wave, view.headRefOid)
       if (unpushed?.length) fail(unpushedSaid(run.state, wave, pr, view.headRefOid, unpushed))
       if (!unpushed) goAhead(notCompared(wave, pr, view.headRefOid))
@@ -2551,7 +2552,7 @@ function waveStage(run, wave, stage) {
   const passedOn = stage === 'Ship' && checked ? [`wave ${wave.n}'s final checks passed at ${checked}`] : []
   const stands = wave.stage === 'Ship' ? [verdictsStand(wave)] : []
   const noFix = stage === 'Build' && wave.stage === 'Plan' && !(wave.requirements ?? []).length && !wave.dropped
-    ? `note: wave ${wave.n} has no fix recorded. Record each fix it builds (lcw req add F<id> "<recipe in a line>" --wave ${wave.n}), or the sweep counts it as 0 fixed and its review has nothing to give a verdict on. A wave that only writes closures needs none.`
+    ? `note: wave ${wave.n} has no fix recorded. Record each fix it builds (lcw req add F<id> "<recipe in a line>" --wave ${wave.n}), or the sweep counts it as 0 fixed and its review has nothing to give a verdict on. A wave that only writes closures records them as an item for a reviewer to judge: lcw req add C1 "<the closures>" --wave ${wave.n}.`
     : null
   change(run, `wave ${wave.n} stage: ${stage}${early ? `; ${early}` : ''}`, apply, wave)
   out(`wave ${wave.n} stage ${stage}`, ...passedOn, ...(early ? [early] : []), ...(noFix ? [noFix] : []), ...stands, ...(stage === 'Ship' ? stillHeld(run.state, wave) : []))
@@ -2666,13 +2667,15 @@ function carriedUnreviewed(s, w) {
     const beyond = new Set(git(s.repoRoot, 'rev-list', tip, `^${x.base}`, ...published, ...(x.landed ?? []).map((l) => `^${l.to}`)).split('\n'))
     return madeHere(s.repoRoot, x, tip).some((sha) => beyond.has(sha))
   }
-  return openWaves(s).filter((x) => x !== w && x.status === 'running' && !passedReview(x) && (ranged.includes(x) || logged(x)))
+  return s.sweep.waves.filter((x) => x !== w && x.status !== 'queued' && !passedReview(x) && (ranged.includes(x) || logged(x)))
 }
 
 /** What gets a carried wave out of the way. One that changes nothing is owed no review, and has none to pass. */
-const carriedNext = (s, x) => (landsNothing(s, x)
-  ? `close wave ${x.n} first, which changes nothing of its own: \`lcw wave shipped --wave ${x.n}\``
-  : `get wave ${x.n} through its Review first: ${nextStep(s, x)}`)
+const carriedNext = (s, x) => (x.status === 'shipped'
+  ? `put wave ${x.n} right first: ${nextStep(s, x)}`
+  : landsNothing(s, x)
+    ? `close wave ${x.n} first, which changes nothing of its own: \`lcw wave shipped --wave ${x.n}\``
+    : `get wave ${x.n} through its Review first: ${nextStep(s, x)}`)
 
 /**
  * As recordEntry, for a wave, called before its stage changes. way: the stage it moves to, or merging or shipped;
@@ -2687,7 +2690,8 @@ function recordWaveEntry(wave, way, past) {
   const others = (wave.forced ?? []).filter((x) => !names.includes(x))
   if (past) wave.forced = [...others, ...names]
   // as for a Build, a clean entry into Ship settles a bypassed entry into Review too
-  else if (wave.forced) wave.forced = names.includes('Ship') ? [] : others
+  // shipping asks all the other two doors do, so passing it unrefused puts right whatever got past them
+  else if (wave.forced) wave.forced = way === 'shipped' || names.includes('Ship') ? [] : others
 }
 
 /** Said on a move back out of Ship: work added now would otherwise enter it again on the earlier verdicts. */
@@ -3287,8 +3291,9 @@ function listItem(cmd, field, statuses, make) {
   const wave = (closing && flags.wave === undefined && shippedHere(run.state)) || waveOf(run.state, { shipped: true })
   const list = wave ? (wave[field] ??= []) : run.state[field]
   const of = wave ?? undefined
-  // a shipped wave's verdict that went past a refusal is recorded again, which is all that changes there
-  const again = cmd === 'req' && VERDICTS.includes(rest[1]) && list.find((x) => x.id === rest[0])?.forced?.includes('verdict')
+  // a shipped wave still takes the verdict that holds it: none, a failing one, or one that went past a refusal
+  const judging = cmd === 'req' && VERDICTS.includes(rest[1]) ? list.find((x) => x.id === rest[0]) : null
+  const again = judging && (judging.forced?.includes('verdict') || judging.status === 'todo' || judging.status === 'failing')
   if (wave && wave.status !== 'running' && !closing && !again && !(cmd === 'req' && rest[1] === 'drop')) {
     const parked = cmd === 'req' && list.find((x) => x.id === rest[0] && x.status === 'parked' && !x.takenBy)
     fail(`Wave ${wave.n} has shipped, so its ${cmd === 'task' ? 'tasks can only be marked done or dropped' : 'requirements stay as they are'}.${parked ? ` ${parked.id} is parked there: lcw req add ${parked.id} "<name>" --wave <a later wave> takes it up.` : ''} Nothing was changed.`)
