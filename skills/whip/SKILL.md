@@ -40,7 +40,7 @@ Also look for:
 
 ### Going round LCW
 
-Read each new bypass a look shows, and check that it truly is a false positive: the refusal misread what is happening, and the command ships nothing of that run's work. See what the command does, where, and to whose work. What is not one is listed under "When LCW refuses" in the lcw skill (its SKILL.md). `lcw bypasses` lists all of them, those of ended runs too: read it when you start, since a look shows only what is new.
+Read each new bypass a look shows, and check that it truly is a false positive: the refusal misread what is happening, and the command ships nothing of that run's work. See what the command does, where, and to whose work. What is not one is listed under "When LCW refuses" in the lcw skill (its SKILL.md). `lcw bypasses` lists the newest 50, those of ended runs too: read it when you start, since a look shows only what is new.
 
 Where a look says the check before publishing failed, see whether the command it let through shipped anything, and tell the person: it is LCW that is broken.
 
