@@ -125,8 +125,8 @@ for (const prs of ['merged', 'end']) test(`a wave another has merged in by hand 
 })
 
 // what reached a wave by fast-forward is in no branch's log as made there
-test('a wave holding what an unreviewed one took from a side branch is not landed', async () => {
-  const t = await sweepOf('merged', 2)
+for (const prs of WAYS) test(`a wave holding what an unreviewed one took from a side branch is not landed, nor that one closed as empty (${prs})`, async () => {
+  const t = await sweepOf(prs, 2)
   const one = await t.wave('one.txt')
   const two = await t.wave()
   git(two, 'switch', '-q', '-c', 'side')
@@ -136,7 +136,9 @@ test('a wave holding what an unreviewed one took from a side branch is not lande
   git(one, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-2')
   await t.review(1)
   await t.on(1, 'stage', 'Ship')
-  await t.refused(1, [/holds commits of wave 2, whose Review has not passed/], 'wave', 'step', 'merging')
+  // stacked, a wave does not look at later ones for what their logs do not tell
+  if (prs !== 'stacked') await t.refused(1, [/holds commits of wave 2, whose Review has not passed/, /Next: get wave 2 through its Review first: /], 'wave', 'step', 'merging')
+  await t.refused(2, [/a wave ships from Ship, and it is in Plan/], 'wave', 'shipped')
 })
 
 for (const prs of WAYS) test(`a later wave merged into an earlier one by hand is not landed with it, nor closed as empty (${prs})`, async () => {
