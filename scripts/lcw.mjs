@@ -3382,11 +3382,7 @@ function listItem(cmd, field, statuses, make) {
     const parkedIn = cmd === 'req' && wave ? run.state.sweep.waves.find((w) => w !== wave && w.requirements?.some((r) => r.id === id && r.status === 'parked' && !r.takenBy)) : null
     if (parkedIn) goAhead(`${id} was parked for the person in wave ${parkedIn.n}; wave ${wave.n} takes it up, and it no longer counts as parked.`)
     change(run, `${cmd} ${id} added: ${label}`, (s) => {
-      const item = make(id, label)
-      // one added by mistake since the review began can be dropped again until it has a verdict, unless it brings back a drop past a refusal
-      const reviewing = s.firstReviewAt !== undefined || s.stage === 'Review' || s.stage === 'Ship'
-      if (cmd === 'req' && !wave && reviewing && !s.forcedDrops?.some((d) => d.id === id)) item.unjudged = true
-      list.push(item)
+      list.push(make(id, label))
       if (cmd === 'req' && s.forcedDrops) s.forcedDrops = s.forcedDrops.filter((d) => d.id !== id)
       if (!parkedIn) return
       unpark(s, id)
@@ -3453,7 +3449,7 @@ function listItem(cmd, field, statuses, make) {
     // a running wave counts its dropped fixes when it ships; a shipped wave has counted its own already
     const running = wave?.status === 'running'
     if (wave && !running && item.status !== 'parked') fail(`${id} is ${item.status} in wave ${wave.n}, which has shipped; a shipped wave drops only its parked fixes. Nothing was changed.`)
-    const word = item.unjudged ? { note: '', forced: false } : onTheirWord(run.state, id, 'drop')
+    const word = onTheirWord(run.state, id, 'drop')
     change(run, `req ${id} dropped: ${item.name}${word.note}`, (s) => {
       if (word.forced) s.forcedDrops = [...(s.forcedDrops ?? []), { id, name: item.name }]
       if (item.status === 'parked') {
@@ -3485,7 +3481,6 @@ function listItem(cmd, field, statuses, make) {
       s.sweep[total] = (s.sweep[total] ?? 0) + by
     }
     item.status = status
-    if (cmd === 'req' && status !== 'todo') delete item.unjudged
     if (verdict) markForced(item, 'verdict', verdict.forced)
     if (cmd === 'task' && status === 'running') delete (wave ?? s).waits
   }, of)
