@@ -42,7 +42,7 @@
 
   // What stands on the left, and where it reaches into the window.
   const hooks = [LEFT, TOP, SIDE, 96], mod = [LEFT, TOP + 110, SIDE, 92], you = [LEFT, TOP + 216, SIDE, 64], status = [LEFT, TOP + 294, SIDE, 70]
-  node(hooks, { icon: 'switches', color: 'teal', title: 'The hooks', text: 'tell Claude about its run; hold new agents at your usage mark' })
+  node(hooks, { icon: 'switches', color: 'teal', title: 'The hooks', text: 'tell Claude its run; hold agents at your mark, and unreviewed pushes' })
   node(mod, { icon: 'blocks', color: 'teal', title: 'The mod', text: 'draws the box and the card above your prompt' })
   node(you, { icon: 'person', color: 'blue', title: 'You', text: 'say what you want, and press the buttons', tint: true })
   node(status, { icon: 'gauge', color: 'teal', title: 'The status line', text: 'draws the two rows under your prompt' })
@@ -112,6 +112,6 @@
     { path: back, color: 'yellow', time: 0.3 }, ...quick(0.25, mod, drawCard), { box: recorded, color: 'green', time: 0.1 }, { box: card, time: 0.5 },
     ...quick(0.25, status, drawRows), { box: rows, time: 0.5 },
   ])
-  finish(PLACES + TALL + 24, 'What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold new agents at your usage mark, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back.')
+  finish(PLACES + TALL + 24, 'What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold back new agents at your usage mark and unreviewed pushes, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back.')
 }
 </script></body>
