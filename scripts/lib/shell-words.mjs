@@ -13,6 +13,8 @@ const WRAPPERS = {
   xargs: ['-a', '--arg-file', '-d', '--delimiter', '-E', '-I', '-J', '-L', '-n', '--max-args', '-P', '--max-procs', '-R',
     '-S', '-s', '--max-chars'],
   caffeinate: ['-t', '-w'],
+  gtimeout: ['-s', '--signal', '-k', '--kill-after'],
+  xcrun: ['--sdk', '-sdk', '--toolchain', '-toolchain'],
 }
 
 const SHELLS = ['bash', 'sh', 'zsh']
@@ -28,7 +30,7 @@ function stripped(words) {
     } else if (Object.hasOwn(WRAPPERS, posixName(word))) {
       const withValue = WRAPPERS[posixName(word)]
       for (i++; words[i]?.startsWith('-'); i++) if (withValue.includes(words[i])) i++
-      if (posixName(word) === 'timeout') i++
+      if (posixName(word).endsWith('timeout')) i++
     } else break
   }
   return words.slice(i)
@@ -259,8 +261,20 @@ function gitVerb(words, from) {
   return { verb: words[i], args: words.slice(i + 1), dir }
 }
 
+const SUBTREE_WITH_VALUE = ['-P', '--prefix', '-b', '--branch', '-m', '--message', '--annotate', '--onto']
+
+/** `git subtree push` sends what is split from the current branch to the branch it names. */
+function subtreeAct(args, dir) {
+  const line = parsed(args, SUBTREE_WITH_VALUE)
+  const [command, remote, spec = ''] = line.rest
+  if (command !== 'push' || line.has('-h', '--help')) return null
+  const to = spec.slice(spec.indexOf(':') + 1).replace(/^\+?(refs\/heads\/)?/, '')
+  return { act: 'push', dir, remote, refs: to ? [{ from: 'HEAD', to }] : [], all: false, tags: false, delete: false }
+}
+
 function gitAct(words, from) {
   const { verb, args, dir } = gitVerb(words, from)
+  if (verb === 'subtree') return subtreeAct(args, dir)
   if (verb !== 'push') return null
   const push = parsed(args, PUSH_WITH_VALUE)
   if (push.has('-n', '--dry-run', '-h', '--help')) return null

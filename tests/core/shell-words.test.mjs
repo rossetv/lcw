@@ -71,6 +71,13 @@ const CASES = [
   ['echo x | xargs -n 1 -I {} git push origin x', 'push remote=origin x>x'],
   ['caffeinate -i -t 60 git push', 'push'],
   ['echo push | xargs grep git'],
+  ['gtimeout -k 5 60 git push', 'push'],
+  ['xcrun --sdk macosx git push', 'push'],
+  ['xcrun --find git'],
+  ['git subtree push --prefix=dist origin gh-pages', 'push remote=origin HEAD>gh-pages'],
+  ['git subtree -P dist push origin abc:refs/heads/x', 'push remote=origin HEAD>x'],
+  ['git subtree split -P dist -b push'],
+  ['git subtree push -h'],
   // a heredoc a shell reads its commands from
   ['bash <<EOF\ngit push\nEOF', 'push'],
   ['cd /w && sudo sh -eu <<-\'END\' > log\n\tgit push\n\tEND\ngh pr create', 'push dir=/w', 'pr dir=/w'],
