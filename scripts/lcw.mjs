@@ -3473,6 +3473,13 @@ function listItem(cmd, field, statuses, make) {
   // work has started for the wave, so what it was waiting for is over
   change(run, `${cmd} ${id}: ${status}${verdict?.by ?? ''}`, (s) => {
     if (takenUp) unpark(s, id)
+    // a shipped wave was counted as it shipped, so a verdict given since moves those totals too
+    if (cmd === 'req' && wave?.status === 'shipped' && !isClosures(item)) for (const [total, verdictOf] of [['fixed', 'pass'], ['partial', 'partial']]) {
+      const by = (status === verdictOf) - (item.status === verdictOf)
+      if (!by) continue
+      wave[total] = (wave[total] ?? 0) + by
+      s.sweep[total] = (s.sweep[total] ?? 0) + by
+    }
     item.status = status
     if (verdict) markForced(item, 'verdict', verdict.forced)
     if (cmd === 'task' && status === 'running') delete (wave ?? s).waits

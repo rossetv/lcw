@@ -283,6 +283,20 @@ test('a wave shipped past a refusal is settled by coming through the door again 
   assert.equal(holdsUnpassed(t.state()), null)
 })
 
+test('a verdict given once a wave has shipped counts in the totals, and one taken back does not', async () => {
+  const t = await waveIn('Review')
+  for (const id of ['F1', 'F2']) await t.ok('req', 'add', id, 'a fix')
+  await t.ok('wave', 'shipped', ...BYPASS_FLAG)
+  const counts = () => [t.wave().fixed, t.wave().partial ?? 0, t.state().sweep.fixed, t.state().sweep.partial]
+  const given = (...a) => t.ok('req', ...a, '--by', REVIEWER, '--wave', '1')
+  await given('F1', 'pass')
+  await given('F2', 'partial')
+  assert.deepEqual(counts(), [1, 1, 1, 1])
+  t.edit((s) => { s.sweep.waves[0].requirements[0].forced = ['verdict'] })
+  await given('F1', 'failing')
+  assert.deepEqual(counts(), [0, 1, 0, 1])
+})
+
 test('a wave shipped past a refusal from before Ship, or with nothing judged, has no door back', async () => {
   for (const fixes of [['F1'], []]) {
     const t = await waveIn(fixes.length ? 'Build' : 'Review')
