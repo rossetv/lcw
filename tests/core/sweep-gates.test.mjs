@@ -267,22 +267,6 @@ test('a wave shipped with no refusal keeps no mark of a way in since put right',
   assert.deepEqual(t.wave().forced, [])
 })
 
-test('a wave shipped past a refusal is settled by coming through the door again once nothing refuses it', async () => {
-  const t = await waveIn('Review')
-  await t.ok('req', 'add', 'F1', 'the 404')
-  await t.ok('task', 'add', 'T1', 'left over')
-  await t.ok('stage', 'Ship', ...BYPASS_FLAG)
-  await t.ok('wave', 'shipped', ...BYPASS_FLAG)
-  await t.refused([/fixes not passed: F1 todo/, /lcw req <id> pass .*; settle how it shipped with `lcw wave shipped --wave 1`/], 'wave', 'shipped', '--wave', '1')
-  await t.ok('req', 'F1', 'pass', '--by', REVIEWER, '--wave', '1')
-  await t.refused([/tasks still open: T1 todo/, /close T1 todo/], 'wave', 'shipped', '--wave', '1')
-  await t.ok('task', 'T1', 'done', '--wave', '1')
-  assert.notEqual(holdsUnpassed(t.state()), null)
-  await t.ok('wave', 'shipped', '--wave', '1')
-  assert.deepEqual(t.wave().forced, [])
-  assert.equal(holdsUnpassed(t.state()), null)
-})
-
 test('a verdict given once a wave has shipped counts in the totals, and one taken back does not', async () => {
   const t = await waveIn('Review')
   for (const id of ['F1', 'F2']) await t.ok('req', 'add', id, 'a fix')
@@ -295,17 +279,6 @@ test('a verdict given once a wave has shipped counts in the totals, and one take
   t.edit((s) => { s.sweep.waves[0].requirements[0].forced = ['verdict'] })
   await given('F1', 'failing')
   assert.deepEqual(counts(), [0, 1, 0, 1])
-})
-
-test('a wave shipped past a refusal from before Ship, or with nothing judged, has no door back', async () => {
-  for (const fixes of [['F1'], []]) {
-    const t = await waveIn(fixes.length ? 'Build' : 'Review')
-    for (const id of fixes) await t.ok('req', 'add', id, 'the 404')
-    await t.ok('wave', 'shipped', ...BYPASS_FLAG)
-    for (const id of fixes) await t.ok('req', id, 'pass', '--by', REVIEWER, '--wave', '1')
-    assert.match((await t.cli('wave', 'shipped', '--wave', '1')).out, /Wave 1 has shipped\. Nothing was changed\./)
-    assert.match(nextStep(t.state(), t.wave()), /^tell the person: wave 1 shipped past a refusal/)
-  }
 })
 
 test('a held shipped wave keeps back a later wave that holds its commits, at the doors and at its push', async () => {

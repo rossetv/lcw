@@ -120,9 +120,6 @@ export function holdsUnpassed(state, branch = state.branch) {
   }) ?? null
 }
 
-/** Whether a wave shipped past a refusal may still come through that door again, `lcw wave shipped`, to settle it. */
-export const settleable = (of) => of.status === 'shipped' && of.stage === 'Ship' && Boolean(of.forced?.length) && (of.requirements ?? []).some((r) => r.status !== 'parked')
-
 /** What puts right whatever a Build or wave in Ship went past a refusal for. */
 function redo(of, flag) {
   const steps = []
@@ -138,13 +135,6 @@ function redo(of, flag) {
     if (r.forced?.includes('name')) steps.push(`rename ${r.id} again, \`lcw req ${r.id} rename "<name>" --words "..."${flag}\``)
   }
   for (const d of of.forcedDrops ?? []) steps.push(`drop ${d.id} again, \`lcw req ${d.id} drop --words "<the person's words>"${flag}\``)
-  if (flag && settleable(of)) {
-    const open = openTasks(of)
-    if (open.length) steps.push(`close ${open.join(', ')}`)
-    const waiting = unsettled(of)
-    if (waiting.length) steps.push(`record what has not passed (${waiting.join(', ')}), \`lcw req <id> pass --by <its reviewer's agent id>${flag}\``)
-    steps.push(`settle how it shipped with \`lcw wave shipped${flag}\``)
-  }
   return steps.join('; ')
 }
 
@@ -170,7 +160,6 @@ export function nextStep(state, wave) {
       const record = `record what has not passed${open.length ? ` (${open.join(', ')})` : ''}, \`lcw req <id> pass --by <its reviewer's agent id>${flag}\``
       return wave?.status === 'shipped' ? record : `${record}, or go back with \`lcw stage Review${flag}\``
     }
-    if (wave?.status === 'shipped' && anyForced(wave)) return `tell the person: wave ${wave.n} shipped past a refusal and nothing recorded now puts that right, so how its commits go out is theirs to decide; \`lcw stop\` ends the sweep`
     if (anyForced(of) || wave?.status === 'shipped') return OUTSIDE
     if (wave && skippedReview(wave) && wave.requirements?.length) return `go back with \`lcw stage Review${flag}\`, then \`lcw stage Ship${flag}\``
     if (wave?.step === 'merging') return `push its branch and open its pull request, then \`lcw wave shipped${flag}\``
