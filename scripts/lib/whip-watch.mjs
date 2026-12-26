@@ -403,7 +403,8 @@ export function sinceLook(since, now) {
       const [, stamp, how] = ENDED.exec(line) ?? []
       // a finish by bypass moves the run to Ship, and the bypass written with it names the stage it was in
       const end = how && { at: Date.parse(stamp), how: how === 'finished' ? how : 'stopped', stage: waves.length ? null : readBypass(lines[i + 1] ?? '')?.stage ?? state.stage, waves }
-      return fresh(end) ? [end] : []
+      // a session's own note may start with the same words, so the run's state has to say it too
+      return fresh(end) && end.how === state.status ? [end] : []
     })
     return { dir, state, ends, bypassed: lines.map(readBypass).filter(fresh), failed: lines.map(readFailed).filter(fresh) }
   }).filter((r) => r.ends.length || r.bypassed.length || r.failed.length)
