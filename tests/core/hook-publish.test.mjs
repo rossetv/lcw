@@ -385,6 +385,10 @@ test('the hook\'s command refuses and lets a plain command through under PowerSh
   wiring(shell(t, 'ls', { exe: pwsh, args }), 0)
 })
 
+test('the shell file lets a build that sends its image to a registry reach the check', () => {
+  wiring(shell(run(build('Build')), 'docker buildx build -o type=registry .'), 2)
+})
+
 test('the shell file starts Node only for a command that may publish, and says so when it cannot run', () => {
   const t = run(build('Build'))
   const plugin = tmp('plugin')
