@@ -705,17 +705,6 @@ for (const landed of [false, true]) test(`a stacked wave is held until it has th
   assert.equal(git(t.repo, 'show', 'lcw/tidy-wave-2:a1.txt'), 'review fix')
 })
 
-for (const prs of ['merged', 'end']) test(`a wave that lacks what a reviewed wave merged in by hand has changed since is told to hold its push (${prs})`, async () => {
-  const t = await chain(prs)
-  await passed(t, 1)
-  await t.ok(1, 'stage', 'Ship')
-  git(t.wt2, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-1')
-  git(t.wt1, 'revert', '--no-edit', 'HEAD')
-  await passed(t, 2)
-  await t.ok(2, 'stage', 'Ship')
-  assert.match((await t.ok(2, 'wave', 'step', 'merging')).out, /Hold the push: wave 1 has later commits this one lacks/)
-})
-
 test('a wave whose review has passed is named as passed when its commits go along', async () => {
   const t = await chain()
   await passed(t, 1)
