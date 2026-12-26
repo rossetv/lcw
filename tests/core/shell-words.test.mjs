@@ -64,6 +64,13 @@ const CASES = [
   ['for ((i = 1 << n; i; i--)); do :; done\ngit push', 'push'],
   ['let x=1<<n\ngit push', 'push'],
   ['((cat <<EOF\ngit push\nEOF\n) ; ls)'],
+  // run by a program that runs the rest of its line
+  ['nice -n 5 git push', 'push'],
+  ['nice -10 git push', 'push'],
+  ['stdbuf -oL -e L git push', 'push'],
+  ['echo x | xargs -n 1 -I {} git push origin x', 'push remote=origin x>x'],
+  ['caffeinate -i -t 60 git push', 'push'],
+  ['echo push | xargs grep git'],
   // a heredoc a shell reads its commands from
   ['bash <<EOF\ngit push\nEOF', 'push'],
   ['cd /w && sudo sh -eu <<-\'END\' > log\n\tgit push\n\tEND\ngh pr create', 'push dir=/w', 'pr dir=/w'],

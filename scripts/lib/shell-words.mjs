@@ -8,6 +8,11 @@ const WRAPPERS = {
   env: ['-u', '--unset', '-C', '--chdir'],
   sudo: ['-u', '-g', '-h', '-p', '-C', '-D', '-r', '-t', '-U'],
   timeout: ['-s', '--signal', '-k', '--kill-after'],
+  nice: ['-n', '--adjustment'],
+  stdbuf: ['-i', '--input', '-o', '--output', '-e', '--error'],
+  xargs: ['-a', '--arg-file', '-d', '--delimiter', '-E', '-I', '-J', '-L', '-n', '--max-args', '-P', '--max-procs', '-R',
+    '-S', '-s', '--max-chars'],
+  caffeinate: ['-t', '-w'],
 }
 
 const SHELLS = ['bash', 'sh', 'zsh']
