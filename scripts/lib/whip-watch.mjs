@@ -36,7 +36,7 @@ const MOST = 8 * 1024 * 1024 // of what it has added since the last look, the pa
 
 export { bothEnds }
 
-const claudeDir =() => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
+const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
 /** Another session's words, on one line, quoted and cut so that they cannot read as LCW's own or as an instruction's end. */
 export const quoted = (text, most = 200) => {
@@ -371,9 +371,11 @@ export function readLedger(was, line, ofRun = true) {
   const at = Date.parse(stamp)
   const landed = () => { was.landedAt = Math.max(was.landedAt ?? 0, at) }
   if (/^task \S+: done\b/.test(text)) { was.fresh.done++; return landed() }
-  const round = /\bround (\d+)\b/.exec(text)
+  // the person's words quoted after a drop or a rename say nothing of the run
+  const own = text.split("; on the person's words, ")[0]
+  const round = /\bround (\d+)\b/.exec(own)
   if (round) was.round = Number(round[1])
-  if (/^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(text)) { was.fresh.landed++; landed() }
+  if (/^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(own)) { was.fresh.landed++; landed() }
   const asked = /^ask(?:, nothing waits)?: ([\s\S]*)/.exec(text)
   if (asked) was.asked = Object.fromEntries(Object.entries({ ...was.asked, [squash(scrub(asked[1]))]: at }).slice(-20))
   const answered = /^answered( \(pressed\))?: (Q: ([\s\S]*))/.exec(text)

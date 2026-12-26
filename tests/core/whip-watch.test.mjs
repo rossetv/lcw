@@ -298,6 +298,13 @@ test('a run\'s ledger gives what landed and what the person answered, not its de
   assert.deepEqual(was.answers.at(-1), { at: NOON, question: 'Where?', text: 'here', pressed: true })
 })
 
+test('the person\'s words quoted on a drop or rename line set no round and land nothing', () => {
+  const was = { fresh: { done: 0, landed: 0 } }
+  for (const verb of ['dropped', 'renamed: a -> b']) readLedger(was, `- ${at(NOON)} req R1 ${verb}; on the person's words, ${at(NOON)}: "after round 7, PR #4 is live"`)
+  assert.equal(was.round, undefined)
+  assert.equal(was.fresh.landed, 0)
+})
+
 const ledgerLine = (t, text) => `- ${at(t)} ${text}\n`
 const wrote = (command) => bypassLine({ stage: 'Build', command, reason: "false positive: another repository's typo fix", past: 'This run is in Build.' })
 
