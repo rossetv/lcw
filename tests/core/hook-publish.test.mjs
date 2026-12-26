@@ -422,6 +422,17 @@ test('a refused push of the sweep\'s branch names the wave that holds it, not th
   assert.match(said, /^Next: .*--wave 2/m)
 })
 
+test('a sweep refuses a push to a URL that is not origin\'s', async () => {
+  const t = sweep(wave(passed))
+  for (const url of ['https://github.com/acme/widgets.git', 'git@github.com:Acme/widgets', 'ssh://git@github.com/acme/widgets.git/']) {
+    await t.passes(`git push ${url} lcw/tidy-w1`)
+  }
+  for (const url of ['https://github.com/acme/other.git', 'git@github.com:acme/other', 'https://example.com/github.com/acme/widgets', '"$REMOTE"']) {
+    await t.refused(`git push ${url} lcw/tidy-w1`)
+  }
+  await t.refused('git push --repo=https://github.com/acme/other.git')
+})
+
 /** The command of hooks.json under a shell, against a plugin root of our own where given. */
 function shell(t, command, { plugin = root, env = {}, exe = '/bin/sh', args } = {}) {
   const input = JSON.stringify({ session_id: 's1', cwd: plainRepo, tool_input: { command } })

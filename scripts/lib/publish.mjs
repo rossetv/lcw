@@ -31,6 +31,17 @@ const github = (dir) => {
 }
 const namesOrigin = (repo, state) => repo.replace(/^(https?:\/\/)?github\.com\//i, '').toLowerCase() === github(state.repoRoot)
 
+const URL_ON_GITHUB = /^(?:(?:https?|ssh|git):\/\/(?:[^@/]*@)?github\.com(?::\d+)?\/|(?:[^@/]+@)?github\.com:)([^/]+\/[^/]+?)(?:\.git)?\/?$/i
+const repoAt = (url) => URL_ON_GITHUB.exec(url)?.[1].toLowerCase()
+
+/** Whether a push's remote is written as a URL, or a variable, that is not known to be origin's. */
+function notOrigins(remote, state) {
+  if (!remote || !/[:$`]/.test(remote)) return false
+  const own = [ask(state.repoRoot, 'config', '--get', 'remote.origin.url'),
+    ...ask(state.repoRoot, 'remote', 'get-url', '--push', '--all', 'origin')?.split('\n') ?? []]
+  return !own.includes(remote) && !(repoAt(remote) && own.some((url) => url && repoAt(url) === repoAt(remote)))
+}
+
 const currentBranch = (dir) => ask(dir, 'symbolic-ref', '-q', '--short', 'HEAD')
 
 /** The folder an act runs in, or null where the text does not tell which it is. */
@@ -143,7 +154,7 @@ function sweepRefuses(act, state) {
   if (act.after && !(act.act === 'merge' && act.ref) && (act.act !== 'release' || act.packaged)) return { after: act.after }
   if (act.act === 'push') {
     if (!act.folder) return no([], 'path')
-    if (!sameRepo(act.folder, state)) return no()
+    if (!sameRepo(act.folder, state) || notOrigins(act.remote, state)) return no()
     const names = pushed(act)
     if (names === null) return no([], 'branch')
     // a plain push names its branch twice, and each look at it costs git calls
