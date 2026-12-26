@@ -414,6 +414,14 @@ test('only a session that is not the driver\'s, while the driver is open, goes u
   }
 })
 
+test('a refused push of the sweep\'s branch names the wave that holds it, not the first one running', async () => {
+  const { repo, hook } = twoBranches()
+  git(repo, 'branch', '-f', 'lcw/tidy', 'lcw/tidy-w2')
+  // wave 1 comes first and holds nothing of the branch; wave 2's commit is on it
+  const said = await hook(passed, { stage: 'Build', step: null, tasks, requirements: [{ id: 'F1', status: 'todo' }] }).refused('git push origin lcw/tidy')
+  assert.match(said, /^Next: .*--wave 2/m)
+})
+
 /** The command of hooks.json under a shell, against a plugin root of our own where given. */
 function shell(t, command, { plugin = root, env = {}, exe = '/bin/sh', args } = {}) {
   const input = JSON.stringify({ session_id: 's1', cwd: plainRepo, tool_input: { command } })

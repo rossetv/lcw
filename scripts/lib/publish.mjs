@@ -135,7 +135,9 @@ function sweepRefuses(act, state) {
       const held = holdsUnpassed(state, wave.branch)
       if (held) return { cannot, wave, held }
     }
-    return { cannot, wave: named[0] }
+    // the sweep's own branch is no wave's, so what holds it is looked up; one closed empty has no next step of its own
+    const holds = names.includes(state.branch) ? holdsUnpassed(state) : null
+    return { cannot, wave: named.find((w) => !waveFree(w)) ?? (holds?.empty ? null : holds) ?? named[0] }
   }
   // the repository is read as it stands before the line runs; a merge that names its pull request does not depend on it
   if (act.after && !(act.act === 'merge' && act.ref) && (act.act !== 'release' || act.packaged)) return { after: act.after }
