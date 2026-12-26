@@ -85,7 +85,7 @@ const SHOWN_WITHIN_MS = 15 * 60000
 const HEALTH_CELLS = 160
 const STAGES = ['Brainstorm', 'Spec', 'Plan', 'Build', 'Review', 'Ship']
 const SWEEP_STAGES = ['Charter', 'Hunt', 'Plan', 'Build', 'Review', 'Ship']
-const PROTECTED = ['id', 'version', 'tasks', 'asks', 'requirements', 'driver', 'approval', 'approved', 'roomSaidAt', 'shape', 'questions', 'forced', 'forcedDrops', 'firstReviewAt', 'begun', 'drivers']
+const PROTECTED = ['id', 'version', 'tasks', 'asks', 'requirements', 'driver', 'approval', 'approved', 'roomSaidAt', 'shape', 'questions', 'forced', 'forcedDrops', 'firstReviewAt', 'begun', 'drivers', 'repoRoot', 'branch', 'stageSince', 'worktree', 'bypasses']
 const PR_CHOICES = { stacked: 'stacked, one draft for each wave', merged: 'merged as it goes', end: 'one at the end' }
 const HUNT_COUNTS = ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop']
 

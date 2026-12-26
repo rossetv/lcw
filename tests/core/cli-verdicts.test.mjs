@@ -210,7 +210,7 @@ test('a run keeps the sessions that drove it, and a reviewer of one of them stil
 test('lcw set reaches none of what a refusal reads', async () => {
   const t = await build('Review')
   const before = fs.readFileSync(`${t.dir}/state.json`, 'utf8')
-  for (const pair of ['forced=[]', 'forced.0=', 'forcedDrops=[]', 'firstReviewAt=null', 'begun=false', 'drivers=[]']) {
+  for (const pair of ['forced=[]', 'forced.0=', 'forcedDrops=[]', 'firstReviewAt=null', 'begun=false', 'drivers=[]', 'repoRoot=/elsewhere', 'branch=main', 'stageSince=0', 'worktree=/elsewhere', 'bypasses=0']) {
     const r = await t.cli('set', pair)
     assert.equal(r.code, 1, `${pair}\n${r.out}`)
   }
