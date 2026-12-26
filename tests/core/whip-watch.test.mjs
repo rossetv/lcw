@@ -316,6 +316,17 @@ test('each new bypass is shown once, quoted and scrubbed, and alone brings the s
   assert.ok(!out.includes(token))
 })
 
+test('a long command that was bypassed or let through is shown with the push at its end', () => {
+  const w = world()
+  const command = `${'npm test && '.repeat(40)}git push origin last`
+  fs.appendFileSync(w.run.paths.ledger, ledgerLine(NOON, wrote(command)))
+  fs.appendFileSync(w.run.paths.ledger, ledgerLine(NOON, failedLine({ stage: 'Build', why: 'no state', command })))
+  w.read()
+  const out = w.part()
+  assert.match(out, /Bypassed LCW[^\n]*: "npm test[^"]*git push origin last"/)
+  assert.match(out, /check before publishing failed[^\n]*: "npm test[^"]*git push origin last"/)
+})
+
 test('a check before publishing that failed is counted, with the newest command it let through', () => {
   const w = world()
   for (const command of ['git push origin one', 'git push origin two']) fs.appendFileSync(w.run.paths.ledger, ledgerLine(NOON, failedLine({ stage: 'Build', why: 'no state', command })))
