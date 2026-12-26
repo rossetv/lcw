@@ -433,6 +433,23 @@ test('a sweep refuses a push to a URL that is not origin\'s', async () => {
   await t.refused('git push --repo=https://github.com/acme/other.git')
 })
 
+test('a bypass at the hook is counted on the run, and lets through where the run\'s lock is held', async () => {
+  const t = run(build('Build'))
+  const count = () => JSON.parse(fs.readFileSync(t.paths.state, 'utf8')).bypasses
+  for (const times of [1, 2]) {
+    assert.equal((await t.say(marked('git push'))).code, 0)
+    assert.equal(count(), times)
+  }
+  assert.equal(fs.existsSync(`${t.paths.dir}/lock`), false)
+  fs.mkdirSync(`${t.paths.dir}/lock`)
+  const r = await t.say(marked('git push'), { env: { LCW_LOCK_WAIT_MS: '30' } })
+  assert.equal(r.code, 0)
+  assert.match(r.told, /Tell the person now/)
+  assert.equal(count(), 2)
+  assert.equal(t.ledger().split('\n').map(readBypass).filter(Boolean).length, 3)
+  assert.equal(fs.existsSync(`${t.paths.dir}/lock`), true)
+})
+
 /** The command of hooks.json under a shell, against a plugin root of our own where given. */
 function shell(t, command, { plugin = root, env = {}, exe = '/bin/sh', args } = {}) {
   const input = JSON.stringify({ session_id: 's1', cwd: plainRepo, tool_input: { command } })

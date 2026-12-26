@@ -2,7 +2,7 @@
 // own lets the command through and says so.
 import fs from 'node:fs'
 import { sessionFile, runPaths } from '../lib/key.mjs'
-import { appendLedger, home, readJson } from './lib/store.mjs'
+import { appendLedger, home, loadState, readJson, saveState, writeJson } from './lib/store.mjs'
 import { sessionIds } from './lib/gate.mjs'
 import { claudeAlive } from './lib/awake.mjs'
 import { held, factsOf } from './lib/stages.mjs'
@@ -29,6 +29,31 @@ function anothers({ driver }, ids) {
   const mine = [process.env.CLAUDE_PID, ...ids.map(pidOf)].map(Number).filter(Boolean)
   const theirs = Number(pidOf(driver))
   return mine.length > 0 && !mine.includes(theirs) && claudeAlive(theirs)
+}
+
+/**
+ * One more bypass on the run's own count, for the card, under the lock lcw takes to change the state. Where that cannot
+ * be had, the count is left: the ledger has the bypass all the same.
+ */
+function countBypass(paths) {
+  const lock = `${paths.dir}/lock`
+  const until = Date.now() + (Number(process.env.LCW_LOCK_WAIT_MS) || 2000)
+  try {
+    for (;;) {
+      try { fs.mkdirSync(lock); break } catch (e) {
+        if (e.code !== 'EEXIST' || Date.now() >= until) return
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)
+      }
+    }
+    try {
+      writeJson(`${lock}/holder.json`, { pid: process.pid, token: `${process.pid}-hook`, at: Date.now() })
+      const state = loadState(paths)
+      state.bypasses = (Number(state.bypasses) || 0) + 1
+      saveState(paths, state)
+    } finally {
+      fs.rmSync(lock, { recursive: true, force: true })
+    }
+  } catch {}
 }
 
 function check(raw) {
@@ -67,6 +92,7 @@ function check(raw) {
       past: factsOf(state),
     })
     appendLedger(paths, line)
+    countBypass(paths)
     return { tell: `LCW: this command goes past a refusal by your bypass. Tell the person now, not at the end. In the ledger: ${line}` }
   } catch (error) {
     if (!paths) return {}
