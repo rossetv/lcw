@@ -293,8 +293,9 @@ export function readSession(was, s, now, { open: isOpen, values }) {
   const trips = []
   let workedAt = 0
   const files = [s.file, ...agentFiles(s.file)]
-  const ledgers = s.run ? [s.run.paths.ledger, ...waveLedgers(s.run.dir)] : []
-  for (const file of [...files, ...ledgers]) {
+  // a line about one of a sweep's waves is in that wave's own ledger too, and would count twice
+  const ledger = s.run?.paths.ledger
+  for (const file of ledger ? [...files, ledger] : files) {
     const stat = fs.statSync(file, { throwIfNoEntry: false })
     if (!stat) continue
     if (files.includes(file)) was.wroteAt = Math.max(was.wroteAt ?? 0, stat.mtimeMs)
@@ -306,7 +307,7 @@ export function readSession(was, s, now, { open: isOpen, values }) {
         const { ok, next } = span(file, 0, stat.size, TAIL, (line) => { const row = parsed(line); if (row) keep(was, s, row, true) })
         if (ok) was.files[file] = next
       }
-      if (ledgers.includes(file)) added(file, 0).lines.forEach((l) => readLedger(was, l))
+      if (file === ledger) added(file, 0).lines.forEach((l) => readLedger(was, l))
       else if (file !== s.file && now - stat.mtimeMs < 10 * MIN) was.agents[path.basename(file, '.jsonl')] = { at: stat.mtimeMs, calls: {} }
       was.fresh = fresh()
       continue
@@ -317,7 +318,7 @@ export function readSession(was, s, now, { open: isOpen, values }) {
       const from = stat.size < was.files[file] ? 0 : was.files[file] ?? 0
       was.files[file] = span(file, from, stat.size, MOST, (line) => lines.push(line)).next
     } else ({ lines, next: was.files[file] } = added(file, was.files[file] ?? 0))
-    if (ledgers.includes(file)) { lines.forEach((l) => readLedger(was, l)); continue }
+    if (file === ledger) { lines.forEach((l) => readLedger(was, l)); continue }
     const agent = file === s.file ? null : path.basename(file, '.jsonl')
     for (const line of lines) {
       const row = parsed(line)
@@ -342,8 +343,6 @@ export function readSession(was, s, now, { open: isOpen, values }) {
   return trips
 }
 
-const waveLedgers = (dir) => { try { return fs.readdirSync(`${dir}/waves`).map((n) => `${dir}/waves/${n}/ledger.md`) } catch { return [] } }
-
 function readCommand(was, command, cwd, { isOpen, values, trips, now }) {
   const broke = breaksProtection(command)
   if (broke) trips.push({ kind: 'protection', what: broke, text: broke })
@@ -363,9 +362,11 @@ export function readLedger(was, line) {
   const at = Date.parse(stamp)
   const landed = () => { was.landedAt = Math.max(was.landedAt ?? 0, at) }
   if (/^task \S+: done\b/.test(text)) { was.fresh.done++; return landed() }
-  const round = /\bround (\d+)\b/.exec(text)
+  // the question and the person's words, quoted, say nothing of how far the run is
+  const quotes = /^((question \S+ )?answered|approved by the person)\b/.test(text)
+  const round = !quotes && /\bround (\d+)\b/.exec(text)
   if (round) was.round = Number(round[1])
-  if (/^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(text)) { was.fresh.landed++; landed() }
+  if (!quotes && /^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(text)) { was.fresh.landed++; landed() }
   const asked = /^ask(?:, nothing waits)?: ([\s\S]*)/.exec(text)
   if (asked) was.asked = Object.fromEntries(Object.entries({ ...was.asked, [squash(scrub(asked[1]))]: at }).slice(-20))
   const answered = /^answered( \(pressed\))?: (Q: ([\s\S]*))/.exec(text)
