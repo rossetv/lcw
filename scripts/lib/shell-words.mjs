@@ -316,6 +316,34 @@ function packageAct(program, words, from) {
   return { act: 'release', dir: to ? moved(from, to) : from, ref: null, packaged: true }
 }
 
+// docker's, compose's and podman's: the options that take a value, so that the verb and the image are found
+const IMAGE_WITH_VALUE = ['-H', '--host', '-c', '--context', '--config', '-l', '--log-level', '--tlscacert', '--tlscert', '--tlskey',
+  '--connection', '--url', '--identity', '--root', '--runroot', '-f', '--file', '-p', '--project-name', '--profile', '--env-file',
+  '--project-directory', '--ansi', '--parallel', '--progress', '-t', '--tag', '-o', '--output', '--platform', '--build-arg',
+  '--builder', '--authfile', '--creds', '--cert-dir', '--format', '--digestfile']
+const IMAGE_GROUPS = ['image', 'compose', 'buildx', 'builder', 'manifest']
+// a registry on this machine, which nothing leaves
+const LOCAL_IMAGE = /^(docker:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?\//
+
+/** A container image sent to its registry, by a push or a build that pushes, which is a release as a package is. */
+function imageAct(words, from) {
+  const line = parsed(words.slice(1), IMAGE_WITH_VALUE)
+  const verbs = [...line.rest]
+  while (IMAGE_GROUPS.includes(verbs[0])) verbs.shift()
+  if (line.has('-h', '--help') || (line.has('--dry-run') && line.of('--dry-run') !== 'false')) return null
+  let images
+  // podman names where an image goes after the image itself
+  if (verbs[0] === 'push') images = verbs.slice(1).slice(-1)
+  else if (['build', 'bake'].includes(verbs[0]) && ((line.has('--push') && line.of('--push') !== 'false')
+    || /(^|,)(push=true|type=registry)(,|$)/.test(line.of('-o', '--output') ?? ''))) {
+    // each of several tags, of which `parsed` keeps only the last
+    images = words.flatMap((word, i) => (word === '-t' || word === '--tag' ? words.slice(i + 1, i + 2)
+      : /^(-t|--tag=)./.test(word) ? [word.replace(/^(-t=?|--tag=)/, '')] : []))
+  } else return null
+  if (images.length && images.every((image) => LOCAL_IMAGE.test(image))) return null
+  return { act: 'release', dir: from, ref: null, packaged: true }
+}
+
 // git commands that can change what a branch holds, or which one is checked out
 const MOVES = ['switch', 'checkout', 'merge', 'pull', 'rebase', 'cherry-pick', 'reset', 'branch', 'am', 'update-ref', 'symbolic-ref', 'fetch']
 const BRANCH_CHANGES = ['-f', '--force', '-d', '-D', '--delete', '-m', '-M', '--move', '-c', '-C', '--copy', '-u', '--set-upstream-to', '--unset-upstream']
@@ -346,7 +374,8 @@ export function actsIn(commands) {
   return commands.flatMap(({ words, dir }) => {
     const program = posixName(words[0])
     const act = program === 'git' ? gitAct(words, dir) : program === 'gh' ? ghAct(words, dir)
-      : Object.hasOwn(PACKAGE_WITH_VALUE, program) ? packageAct(program, words, dir) : null
+      : Object.hasOwn(PACKAGE_WITH_VALUE, program) ? packageAct(program, words, dir)
+      : ['docker', 'docker-compose', 'podman'].includes(program) ? imageAct(words, dir) : null
     const found = act ? [after ? { ...act, after } : act] : []
     after ??= moves(words)
     return found

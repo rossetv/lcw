@@ -48,7 +48,8 @@ const build = (stage, more = {}) => ({ shape: 'build', stage, begun: true, tasks
 const marked = (command, why = 'the person asked for this typo fix elsewhere') => `${command} # lcw-bypass: false positive: ${why}. ${SENTENCE}`
 
 const EVERY = ['git push', 'git push origin x', 'gh pr create --draft', 'gh pr merge 12 --squash', 'gh release create v1', 'gh workflow run deploy.yml',
-  'gh repo create acme/new --source=. --push', 'npm publish', 'cargo publish']
+  'gh repo create acme/new --source=. --push', 'npm publish', 'cargo publish',
+  'docker push ghcr.io/acme/w', 'docker buildx build -t ghcr.io/acme/w --push .']
 
 test('a Build is held in every stage before Ship, in Ship when something was forced, and back in Review', async () => {
   for (const state of [...['Spec', 'Plan', 'Build', 'Review'].map((s) => build(s)), build('Ship', { forced: ['Ship'] }),
@@ -83,7 +84,8 @@ test('a forced verdict keeps a Build in Ship held until it is recorded again', a
 test('commands that only mention publishing pass', async () => {
   const t = run(build('Build'))
   for (const command of ['grep -rn "git push" .', 'git commit -m "feat: gh pr merge"', 'echo release', 'git push --dry-run', 'gh pr view 3', 'lcw merge 1', 'git status',
-    'gh repo create acme/new --source=.', 'npm publish --dry-run', 'npm run publish-docs', 'npm view x', 'git commit -m "docs: how to publish"']) await t.passes(command)
+    'gh repo create acme/new --source=.', 'npm publish --dry-run', 'npm run publish-docs', 'npm view x', 'git commit -m "docs: how to publish"',
+    'docker build -t acme/w .', 'docker compose build', 'docker push localhost:5000/w']) await t.passes(command)
 })
 
 test('the refusal gives the facts, the capitals where main or a deploy is at stake, the next command and the bypass', async () => {
@@ -187,11 +189,13 @@ test('a package is published after a wave has shipped, and from the default or t
   try {
     await shipped.passes('npm publish', { cwd: own })
     await sweep(wave(passed)).refused('npm publish', { cwd: own })
+    await shipped.passes('docker push acme/w', { cwd: own })
   } finally {
     git(sweepRepo, 'worktree', 'remove', '--force', own)
   }
   // the repository itself has wave 1's branch checked out
   for (const cwd of [sweepRepo, detached(), plainRepo]) await shipped.refused('npm publish', { cwd })
+  await shipped.refused('docker push acme/w')
 })
 
 test('a sweep refuses what is not one of its own branches in its own repository', async () => {
