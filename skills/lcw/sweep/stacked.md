@@ -37,7 +37,7 @@ Oldest first is best, so that each wave brings along what is under it. Out of or
 
 ## Reviewing and final checks
 
-Once this one's Review has passed, a later wave can land part of its work first. `lcw status` then prints one more range for each part that landed: give every reviewer all of them, the one who runs the final checks too.
+Once this one's Review has passed, a later wave can land part of its work first. `lcw status` then prints one more range for each part that landed: give every reviewer all of them, the one who runs the final checks too. A fix to a shipped wave reaches the later ones when people merge: do not make it again there.
 
 One run of the final checks can cover several waves that are ready together: a run on the last of them, if it holds the others, with nothing merged for it. Record its commit for each, in wave order.
 
