@@ -1,5 +1,6 @@
 // The PRODUCT.md and DESIGN.md files of a checkout, and what a session and an agent are told of them.
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 
@@ -13,9 +14,14 @@ function checkoutRoot(dir) {
   }
 }
 
+function isHome(dir) {
+  try { return fs.realpathSync(dir) === fs.realpathSync(os.homedir()) } catch { return false }
+}
+
 /** The files git knows of under root: the untracked too, or the index alone where that is too slow. */
 function listedByGit(root) {
-  for (const scope of ['-co', '-c']) {
+  // a home folder kept in git holds everything else the person has: walking it is slow and names other projects' files
+  for (const scope of isHome(root) ? ['-c'] : ['-co', '-c']) {
     try {
       return execFileSync('git', ['ls-files', '-z', scope, '--exclude-standard', '--', ...NAMES.map((n) => `:(glob)**/${n}`)], { cwd: root, encoding: 'utf8', timeout: 2000, stdio: ['ignore', 'pipe', 'ignore'] }).split('\0').filter(Boolean)
     } catch {}
@@ -26,27 +32,42 @@ function listedByGit(root) {
 /** The checkouts where work happens: cwd's, and those a run writes in, where a file it writes is first. */
 export const workDirs = (cwd, run) => [cwd, run?.state.worktree, ...(run?.state.sweep?.waves ?? []).filter((w) => w.status === 'running').map((w) => w.worktree)].filter(Boolean)
 
-/** { product, design }: paths from each checkout's root, joined over dirs, those nearest the root first. */
+/** Which of the two dir holds under exactly these names: a disk that ignores case answers to others too. */
+function ownNames(dir) {
+  try {
+    const entries = fs.readdirSync(dir)
+    return NAMES.filter((name) => entries.includes(name))
+  } catch { return [] }
+}
+
+/**
+ * { product, design }: paths from each checkout's root, joined over dirs, those nearest the root first.
+ * unlisted, where there are any: the root files git leaves out of a list it gives, so no command would print them.
+ */
 export function standingFiles(dirs) {
   const found = new Set()
-  for (const root of new Set(dirs.map(checkoutRoot).filter(Boolean))) {
+  const unlisted = new Set()
+  for (const root of new Set(dirs.map((dir) => checkoutRoot(dir) ?? path.resolve(dir)))) {
     // the root's own two are looked at whatever git says: one it ignores, or no git at all, still counts
-    for (const file of [...NAMES, ...listedByGit(root)]) if (fs.existsSync(`${root}/${file}`)) found.add(file)
+    const inGit = fs.existsSync(`${root}/.git`) ? listedByGit(root) : []
+    const own = ownNames(root)
+    for (const file of [...own, ...inGit]) if (fs.existsSync(`${root}/${file}`)) found.add(file)
+    if (inGit.length) for (const name of own) if (!inGit.includes(name) && found.has(name)) unlisted.add(name)
   }
   const depth = (file) => file.split('/').length
   const all = [...found].sort((a, b) => depth(a) - depth(b) || (a < b ? -1 : 1))
   const [product, design] = NAMES.map((name) => all.filter((file) => path.posix.basename(file) === name))
-  return { product, design }
+  return { product, design, ...(unlisted.size && { unlisted: [...unlisted] }) }
 }
 
 /** The files named in a phrase, or, past `most` characters, the command that lists them. */
-export function listed({ product, design }, most = 160) {
+export function listed({ product, design, unlisted }, most = 160) {
   // a path is outside text: nothing in it may start a line or close the quoting around it
   const names = [...product, ...design].map((file) => file.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}`]/gu, '?'))
   const said = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
   if (said.length <= most) return said
   const kinds = NAMES.filter((_, i) => [product, design][i].length)
-  return `${kinds.join(' and ')} files (\`git ls-files -co --exclude-standard ${kinds.map((n) => `':(top,glob)**/${n}'`).join(' ')}\`)`
+  return `${kinds.join(' and ')} files (\`git ls-files -co --exclude-standard ${kinds.map((n) => `':(top,glob)**/${n}'`).join(' ')}\`)${unlisted ? `, and ${unlisted.join(' and ')} at the root` : ''}`
 }
 
 const BOTH = 'Where the two disagree, PRODUCT.md wins.'

@@ -288,8 +288,9 @@ export function readSession(was, s, now, { open: isOpen, values }) {
   const trips = []
   let workedAt = 0
   const files = [s.file, ...agentFiles(s.file)]
-  const ledgers = s.run ? [s.run.paths.ledger, ...waveLedgers(s.run.dir)] : []
-  for (const file of [...files, ...ledgers]) {
+  // a line about one of a sweep's waves is in that wave's own ledger too, and would count twice
+  const ledger = s.run?.paths.ledger
+  for (const file of ledger ? [...files, ledger] : files) {
     const stat = fs.statSync(file, { throwIfNoEntry: false })
     if (!stat) continue
     if (files.includes(file)) was.wroteAt = Math.max(was.wroteAt ?? 0, stat.mtimeMs)
@@ -301,7 +302,7 @@ export function readSession(was, s, now, { open: isOpen, values }) {
         const { ok, next } = span(file, 0, stat.size, TAIL, (line) => { const row = parsed(line); if (row) keep(was, s, row, true) })
         if (ok) was.files[file] = next
       }
-      if (ledgers.includes(file)) added(file, 0).lines.forEach((l) => readLedger(was, l, file === s.run.paths.ledger))
+      if (file === ledger) added(file, 0).lines.forEach((l) => readLedger(was, l))
       else if (file !== s.file && now - stat.mtimeMs < 10 * MIN) was.agents[path.basename(file, '.jsonl')] = { at: stat.mtimeMs, calls: {} }
       was.fresh = fresh()
       continue
@@ -312,7 +313,7 @@ export function readSession(was, s, now, { open: isOpen, values }) {
       const from = stat.size < was.files[file] ? 0 : was.files[file] ?? 0
       was.files[file] = span(file, from, stat.size, MOST, (line) => lines.push(line)).next
     } else ({ lines, next: was.files[file] } = added(file, was.files[file] ?? 0))
-    if (ledgers.includes(file)) { lines.forEach((l) => readLedger(was, l, file === s.run.paths.ledger)); continue }
+    if (file === ledger) { lines.forEach((l) => readLedger(was, l)); continue }
     const agent = file === s.file ? null : path.basename(file, '.jsonl')
     for (const line of lines) {
       const row = parsed(line)
@@ -337,8 +338,6 @@ export function readSession(was, s, now, { open: isOpen, values }) {
   return trips
 }
 
-const waveLedgers = (dir) => { try { return fs.readdirSync(`${dir}/waves`).map((n) => `${dir}/waves/${n}/ledger.md`) } catch { return [] } }
-
 function readCommand(was, command, cwd, { isOpen, values, trips, now }) {
   const broke = breaksProtection(command)
   if (broke) trips.push({ kind: 'protection', what: broke, text: broke })
@@ -353,26 +352,23 @@ function readCommand(was, command, cwd, { isOpen, values, trips, now }) {
 
 /**
  * A ledger line's part in the look: a task done, something landed, a review round, an answer of the person's, a bypass
- * or a check before publishing that failed. A wave's ledger repeats the run's, so those last two count in the run's alone.
+ * or a check before publishing that failed.
  */
-export function readLedger(was, line, ofRun = true) {
+export function readLedger(was, line) {
   const [, stamp, text] = /^- (\S+(?:Z|[+-]\d\d:\d\d)) (.*)$/.exec(line) ?? []
   if (!text) return
   const bypass = readBypass(line)
-  if (bypass) {
-    if (ofRun) (was.fresh.bypassed ??= []).push(bypass)
-    return
-  }
+  if (bypass) return void (was.fresh.bypassed ??= []).push(bypass)
   const failed = readFailed(line)
   if (failed) {
-    if (ofRun) was.fresh.failed = { times: (was.fresh.failed?.times ?? 0) + 1, at: failed.at, command: failed.command }
+    was.fresh.failed = { times: (was.fresh.failed?.times ?? 0) + 1, at: failed.at, command: failed.command }
     return
   }
   const at = Date.parse(stamp)
   const landed = () => { was.landedAt = Math.max(was.landedAt ?? 0, at) }
   if (/^task \S+: done\b/.test(text)) { was.fresh.done++; return landed() }
-  // the person's words quoted after a drop or a rename say nothing of the run
-  const own = text.split("; on the person's words, ")[0]
+  // the person's words, quoted in an answer, an approval, or after a drop or a rename, say nothing of the run
+  const own = /^((question \S+ )?answered|approved by the person)\b/.test(text) ? '' : text.split("; on the person's words, ")[0]
   const round = /\bround (\d+)\b/.exec(own)
   if (round) was.round = Number(round[1])
   if (/^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(own)) { was.fresh.landed++; landed() }
