@@ -137,9 +137,13 @@ test('abandon keeps a worktree an open Claude Code session sits in', async () =>
   } finally { fs.rmSync(session) }
 })
 
+// finishing needs a Build in Ship, which these tests are not about
+const inShip = (dir) => fs.writeFileSync(`${dir}/state.json`, JSON.stringify({ ...JSON.parse(fs.readFileSync(`${dir}/state.json`, 'utf8')), stage: 'Ship' }))
+
 test('take and abandon refuse a finished or a stopped run, and a run of another repository', async () => {
   for (const end of ['finish', 'stop']) {
     const t = await abandoned()
+    inShip(t.dir)
     await t.cli(end)
     leftAlone(t.dir)
     for (const cmd of ['take', 'abandon']) {

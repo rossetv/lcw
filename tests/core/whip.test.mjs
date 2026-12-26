@@ -12,6 +12,7 @@ process.env.LCW_MACHINE = JSON.stringify({ load: 2, cores: 10, idle: 0.8, memory
 delete process.env.CLAUDE_PID
 const { whip } = await import('../../scripts/lib/whip.mjs')
 const { nextFile, phoneText, whipFile } = await import('../../lib/whip.mjs')
+const { bypassLine, failedLine } = await import('../../scripts/lib/bypass.mjs')
 
 const NOON = new Date(2026, 11, 1, 12).getTime()
 const MIN = 60_000
@@ -940,4 +941,53 @@ test('the Whip strikes notes with what the person reads, which its brief and its
   assert.doesNotMatch(run('memory', { now: NOON + 2 * MIN }).out, /Removed:/)
   assert.equal(strike([rule], 'Removed again.').code, 0)
   assert.match(later(30), /Removed again/, 'older than a week, and shown in no brief yet')
+})
+
+const ledger = (id, when, text) => add(`${runDir(id)}/ledger.md`, `- ${at(when)} ${text}`)
+const ended = (id, how, more = {}) => write(`${runDir(id)}/state.json`, { ...readJson(`${runDir(id)}/state.json`), status: how, ...more })
+const BYPASSED = bypassLine({ stage: 'Build', command: 'lcw finish', reason: 'false positive: nothing of it ships', past: 'finish' })
+const close = (id) => fs.rmSync(`${home}/sessions/${id}.json`)
+const push = (id, when) => add(log(id), { type: 'assistant', timestamp: at(when), message: { content: [{ type: 'tool_use', id: `b${when}`, name: 'Bash', input: { command: 'git push origin lcw/x' } }] } })
+/** The wake of the look at this minute alone. */
+const lookWake = (minute) => { write(nextFile(home), { ...readJson(nextFile(home)), wake: null }); lookAt(minute); return wake() }
+const times = (text, rx) => text.match(rx)?.length ?? 0
+
+test('a finish by bypass between two looks is in the next one with its bypass, once', () => {
+  world()
+  ledger(SHOP, NOON + 10 * MIN, 'finished')
+  ledger(SHOP, NOON + 10 * MIN, BYPASSED)
+  ended(SHOP, 'finished', { stage: 'Ship' })
+  const first = lookWake(46)
+  assert.match(first, /## "Shop importer"[^#]*Its build "The shop importer" finished, 12:10, in Build\.\nBypassed LCW, 12:10, in Build: "lcw finish"/)
+  assert.equal(times(first, /Bypassed LCW/g), 1)
+  assert.doesNotMatch(lookWake(91), /Bypassed LCW|finished, 12:10/)
+})
+
+test('a run stopped before a push is told beside what its session published, a sweep with its waves\' stages', () => {
+  world({ notes: { shape: 'sweep', stage: 'Hunt', sweep: { waves: [{ n: 2, status: 'running', stage: 'Build' }] } } })
+  for (const id of [SHOP, NOTES]) { ledger(id, NOON + 10 * MIN, 'stopped'); ended(id, 'stopped') }
+  push(SHOP, NOON + 11 * MIN)
+  const text = lookWake(46)
+  assert.match(text, /## "Shop importer"[^#]*1 published\.\nIts build "The shop importer" was stopped, 12:10, in Build\./)
+  assert.match(text, /Its sweep "The notes app" was stopped, 12:10, with wave 2 in Build still open\./)
+})
+
+test('a bypass of a run that ended and whose session has closed is shown, once', () => {
+  world()
+  ledger(SHOP, NOON + 10 * MIN, BYPASSED)
+  ledger(SHOP, NOON + 10 * MIN, 'stopped')
+  ledger(SHOP, NOON + 10 * MIN, failedLine({ stage: 'Build', why: 'it broke', command: 'git push' }))
+  ended(SHOP, 'stopped')
+  close(SHOP)
+  const first = lookWake(46)
+  assert.match(first, /## build "The shop importer", [^\n]*no open session drives it[^\n]*\nIts build[^\n]*stopped[^\n]*\nBypassed LCW[^\n]*\nThe check before publishing failed 1 time /)
+  assert.doesNotMatch(lookWake(91), /Bypassed LCW|The shop importer/)
+})
+
+test('a live run\'s bypass is shown once, whether the minute\'s look or the regular one read it first', () => {
+  world()
+  ledger(SHOP, NOON + 10 * MIN, BYPASSED)
+  lookAt(11)
+  assert.equal(times(lookWake(46), /Bypassed LCW/g), 1)
+  assert.doesNotMatch(lookWake(91), /Bypassed LCW/)
 })

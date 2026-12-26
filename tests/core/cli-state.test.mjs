@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { cli, begin } from './helpers.mjs'
+import { cli, begin, inReview, REVIEWER } from './helpers.mjs'
 
 test('set milestone shows in the state, and a new stage clears it', async () => {
   const t = await begin()
-  await t.cli('stage', 'Build')
+  await t.cli('stage', 'Spec')
   assert.equal((await t.cli('set', 'milestone=2 of 3')).code, 0)
   assert.equal(t.state().milestone, '2 of 3')
-  await t.cli('stage', 'Review')
+  await t.cli('stage', 'Plan')
   assert.equal(t.state().milestone, null)
 })
 
@@ -54,7 +54,8 @@ test('tasks and requirements', async () => {
   await t.cli('task', 'add', 'T1', 'Build it', '--model', 'sonnet', '--effort', 'medium')
   await t.cli('task', 'T1', 'running')
   await t.cli('req', 'add', 'R1', 'rows')
-  await t.cli('req', 'R1', 'pass')
+  inReview(t.dir)
+  await t.cli('req', 'R1', 'pass', '--by', REVIEWER)
   const s = t.state()
   assert.deepEqual(s.tasks[0], { id: 'T1', title: 'Build it', status: 'running', model: 'sonnet', effort: 'medium' })
   assert.equal(s.requirements[0].status, 'pass')
@@ -79,12 +80,16 @@ test('words passed as separate arguments are kept whole', async () => {
   assert.match(ledger, /Q: which one\? A: the first/)
 })
 
+// finishing needs a Build in Ship, which these tests are not about
+const inShip = (dir) => fs.writeFileSync(`${dir}/state.json`, JSON.stringify({ ...JSON.parse(fs.readFileSync(`${dir}/state.json`, 'utf8')), stage: 'Ship' }))
+
 test('leaving the brainstorm settles its checklist, and finishing clears the health line', async () => {
   const t = await begin()
   await t.cli('set', 'intent.settled=["why"]', 'intent.now=approval', 'intent.next=["edge cases"]', 'intent.questionsOpen=1')
   await t.cli('stage', 'Spec')
   assert.deepEqual(t.state().intent, { settled: ['why', 'approval'], now: '', next: [], questionsOpen: 0 })
   await t.cli('set', 'health=opening the draft pull request')
+  inShip(t.dir)
   await t.cli('finish', '--pr', 'https://github.com/o/r/pull/1')
   assert.equal(t.state().health, '')
 })
@@ -141,11 +146,12 @@ test('a requirement can be renamed and dropped', async () => {
 
 test('pause, resume, stop, finish', async () => {
   const t = await begin()
-  await t.cli('stage', 'Build')
+  await t.cli('stage', 'Spec')
   await t.cli('pause', 'mark')
   assert.deepEqual([t.state().status, t.state().pausedReason], ['paused', 'mark'])
   await t.cli('resume')
   assert.deepEqual([t.state().status, t.state().pausedReason], ['running', null])
+  inShip(t.dir)
   await t.cli('finish', '--pr', 'https://github.com/o/r/pull/482')
   const s = t.state()
   assert.equal(s.status, 'finished')
@@ -153,6 +159,7 @@ test('pause, resume, stop, finish', async () => {
   assert.deepEqual(s.pr, { number: 482, url: 'https://github.com/o/r/pull/482' })
   assert.ok(s.finishedAt)
   const u = await begin('two')
+  inShip(u.dir)
   await u.cli('finish', '--branch', 'lcw/two')
   assert.deepEqual(u.state().pr, { branch: 'lcw/two' })
   const v = await begin('three')

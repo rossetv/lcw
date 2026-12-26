@@ -8,6 +8,7 @@ process.env.TZ = 'Etc/GMT-14' // fourteen hours ahead of UTC, so a UTC time or d
 process.env.LCW_HOME = tmp('home')
 const { isoLocal } = await import('../../lib/format.mjs')
 const { activityFile, asksFile } = await import('../../lib/key.mjs')
+const { bypassLine, failedLine } = await import('../../scripts/lib/bypass.mjs')
 const { alike, breaksProtection, heaviest, judgeSession, lookPart, readLedger, readSession, standing } = await import('../../scripts/lib/whip-watch.mjs')
 
 const NOON = Date.parse('2026-12-01T12:00:00Z')
@@ -295,6 +296,31 @@ test('a run\'s ledger gives what landed and what the person answered, not its de
   assert.equal(was.round, 5)
   readLedger(was, `- ${isoLocal(NOON)} answered (pressed): Q: Where? A: here`)
   assert.deepEqual(was.answers.at(-1), { at: NOON, question: 'Where?', text: 'here', pressed: true })
+})
+
+const ledgerLine = (t, text) => `- ${at(t)} ${text}\n`
+const wrote = (command) => bypassLine({ stage: 'Build', command, reason: "false positive: another repository's typo fix", past: 'This run is in Build.' })
+
+test('each new bypass is shown once, quoted and scrubbed, and alone brings the session into the look', () => {
+  const token = `ghp_${'a1B2'.repeat(9)}`
+  const w = world({}, [[NOON - HOUR, wrote('gh pr merge 1')]])
+  assert.equal(w.part(), '', 'what was there before the Whip saw it is not new')
+  const line = ledgerLine(NOON, wrote(`GH_TOKEN=${token} gh pr merge 4`))
+  fs.appendFileSync(w.run.paths.ledger, line)
+  fs.mkdirSync(`${w.dir}/waves/1`, { recursive: true })
+  fs.writeFileSync(`${w.dir}/waves/1/ledger.md`, line)
+  w.read()
+  const out = w.part()
+  assert.match(out, /\nBypassed LCW, 02:00, in Build: "[^"]*gh pr merge 4"; its reason: "false positive: another repository's typo fix"/)
+  assert.equal(out.split('Bypassed LCW').length, 2, 'the wave\'s ledger repeats the run\'s')
+  assert.ok(!out.includes(token))
+})
+
+test('a check before publishing that failed is counted, with the newest command it let through', () => {
+  const w = world()
+  for (const command of ['git push origin one', 'git push origin two']) fs.appendFileSync(w.run.paths.ledger, ledgerLine(NOON, failedLine({ stage: 'Build', why: 'no state', command })))
+  w.read()
+  assert.match(w.part(), /check before publishing failed 2 times.*"git push origin two"/)
 })
 
 test('an answer quoted in the ledger sets no round and lands nothing', () => {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { fnv1a32hex } from '../../lib/key.mjs'
 import { spawn, spawnSync } from 'node:child_process'
-import { tmp, makeRepo, git, lcw, cli, readJson, begin, CLI } from './helpers.mjs'
+import { tmp, makeRepo, git, lcw, cli, readJson, begin, CLI, REVIEWER } from './helpers.mjs'
 
 test('worktree: branch, folder, exclude, place pointer', async () => {
   const t = await begin('wt')
@@ -299,6 +299,8 @@ async function threeWavesOneUnmergeable() {
   // only two waves are built or reviewed at once, so each goes on as the next one starts
   const ok = (r) => { assert.equal(r.code, 0, r.out); return r }
   ok(await t.cli('stage', 'Review', '--wave', '1'))
+  ok(await t.cli('req', 'add', 'F1', 'a fix', '--wave', '1'))
+  ok(await t.cli('req', 'F1', 'pass', '--wave', '1', '--by', REVIEWER))
   ok(await t.start())
   ok(await t.cli('stage', 'Review', '--wave', '2'))
   ok(await t.cli('stage', 'Ship', '--wave', '1'))

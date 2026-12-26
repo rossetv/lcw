@@ -232,9 +232,9 @@ test('stuck prints a mark for what is still not merged, once, and merge still me
 test('a Build says what it waits for, and it goes with a stage change, a task started or an empty value', async () => {
   const t = await begin()
   const ledger = () => fs.readFileSync(`${t.dir}/ledger.md`, 'utf8')
-  await passes(t.cli, 'stage', 'Build')
+  await passes(t.cli, 'stage', 'Spec')
   await passes(t.cli, 'task', 'add', 'T1', 'Paint the kites')
-  for (const clear of [['set', 'waits='], ['stage', 'Review'], ['task', 'T1', 'running']]) {
+  for (const clear of [['set', 'waits='], ['stage', 'Plan'], ['task', 'T1', 'running']]) {
     await passes(t.cli, 'set', 'waits=the paint  to dry')
     assert.equal(t.state().waits, 'the paint to dry')
     assert.match((await t.cli('status')).out, /^waits: the paint to dry$/m)

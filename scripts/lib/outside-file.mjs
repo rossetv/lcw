@@ -367,7 +367,8 @@ function buildPieces(ledger) {
       // a task set running again after this counts its hours from then
       if (['done', 'dropped', 'parked'].includes(m[2])) started.delete(m[1])
       doneAt.set(m[1], at)
-    } else if ((m = /^req (\S+) (?:added|renamed): (.*)/.exec(text))) reqs.set(m[1], m[2].slice(0, 140))
+    } else if ((m = /^req (\S+) added: (.*)/.exec(text))) reqs.set(m[1], m[2].slice(0, 140))
+    else if ((m = /^req (\S+) renamed: (.*)/.exec(text))) reqs.set(m[1], m[2].replace(/; on the person's words, \d{4}-\d\d-\d\dT[\d:.]+Z: .*$/, '').slice(0, 140))
     else if ((m = /^req (\S+) dropped:/.exec(text))) for (const map of [reqs, fails, failing]) map.delete(m[1])
     else if ((m = /^req (\S+?): failing/.exec(text))) {
       fails.set(m[1], (fails.get(m[1]) ?? 0) + 1)

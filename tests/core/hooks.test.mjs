@@ -1119,7 +1119,7 @@ const IN_THE_FILE = [
   /answer you recommend and why/, /choice the user's intent answers[^\n]*tell them after, since \w/, /hard to undo goes to them first/, /fetched again, delete without asking/,
   /plain words are enough/, /ask plainly if they began your turn[^\n]*`lcw ask/, /senior partner who answers for the result/, /Look for the holes first/, /assumptions apart from the user's words/, /polish that shows them more is welcome/,
   /simplest thing that is correct/, /Report any defect[^\n]*Leave taste/, /Say done only of what was run and seen/, /did not write[^\n]*read the diff[^\n]*cannot be taken back/,
-  /all slow down: run only those your change can break[^\n]*whole suites to GitHub's checks/, /No cloud agents unless the user asks:[^\n]*when one ends[^\n]*code does not come back/,
+  /all slow down: run only those your change can break[^\n]*whole suites to GitHub's working checks outside a run/, /No cloud agents unless the user asks:[^\n]*when one ends[^\n]*code does not come back/,
   /spare cost[^\n]*more capable model decides[^\n]*cheaper one builds[^\n]*few lines you change yourself[^\n]*Fable/, /processes, worktrees,? (and )?temporary files: \w/,
   /no stand-in will do/, /A change is small when[^\n]*If it grows, load lcw:lcw/, /Never volunteer personal information/,
 ]

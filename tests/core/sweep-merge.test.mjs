@@ -2,8 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { spawn } from 'node:child_process'
-import { tmp, makeRepo, git, cli, CLI } from './helpers.mjs'
+import { tmp, makeRepo, git, cli, CLI, REVIEWER } from './helpers.mjs'
 import { sweep, shipping, commit, fakeGh, shippedWaves, checks, waiting } from './sweep-kit.mjs'
+
+/** A wave in Ship with a fix on record, passed by its review, so that what is committed to it may land. */
+async function shippingFix() {
+  const t = await shipping(1)
+  await t.cli('req', 'add', 'F9', 'a fix')
+  await t.cli('req', 'F9', 'pass', '--by', REVIEWER)
+  return t
+}
 
 test('merge readies a draft, merges it with a merge commit on the GitHub remote, and records it', async () => {
   const t = await shippedWaves()
@@ -622,7 +630,7 @@ test('GitHub checks passed while lcw merge waited meet the condition', async () 
 })
 
 test('final checks recorded after a wave was marked shipped meet the condition', async () => {
-  const t = await shipping(1)
+  const t = await shippingFix()
   await t.cli('set', 'sweep.prs=merged')
   const head = commit(t.wt, 'b.txt', 'fix\n')
   await t.cli('wave', 'shipped', '--pr', '12')
@@ -685,7 +693,7 @@ test('a pass recorded on this machine meets a name, but not beside a GitHub chec
 })
 
 test('after any later change, the advice on running the checks again is what lcw merge will hold the wave to', async () => {
-  const t = await shipping(1)
+  const t = await shippingFix()
   await t.cli('set', 'sweep.prs=merged')
   const checked = commit(t.wt, 'a.js', 'one\n')
   commit(t.wt, 'backlog.md', 'a row closed\n')
@@ -780,7 +788,7 @@ exec '${gh.env.PATH.split(':')[0]}/gh' "$@"
 
 /** Wave 1 shipped with pull request 12, merged as it goes, with make check recorded as passed on its head as it shipped. */
 async function passedAndShipped() {
-  const t = await shipping(1)
+  const t = await shippingFix()
   await t.cli('set', 'sweep.prs=merged', 'sweep.checks=make check')
   const checked = commit(t.wt, 'a.js', 'one\n')
   await t.cli('wave', 'step', 'final checks')
@@ -955,7 +963,7 @@ test('merge --wait takes a pass recorded while it waits', async () => {
 })
 
 test('--passed records the charter\'s checks on the final checks\' commit, and new final checks drop them', async () => {
-  const t = await shipping(1)
+  const t = await shippingFix()
   await t.cli('set', 'sweep.prs=merged', 'sweep.checks=GitHub; make check; lint')
   commit(t.wt, 'b.txt', 'fix\n')
   const wave = () => t.state().sweep.waves[0]
@@ -982,7 +990,7 @@ test('--passed records the charter\'s checks on the final checks\' commit, and n
 })
 
 test('merging is recorded without a pass that has no commit or no name in the charter, or whose code has moved on, and says how to record it', async () => {
-  const t = await shipping(1)
+  const t = await shippingFix()
   await t.cli('set', 'sweep.prs=merged', 'sweep.checks=lint')
   const merging = async (said) => {
     const r = await t.cli('wave', 'step', 'merging', '--passed', 'lint')
@@ -1009,7 +1017,7 @@ test('merging is recorded without a pass that has no commit or no name in the ch
 })
 
 test('a wave that has shipped takes --passed too, with or without its final checks on record', async () => {
-  const t = await shipping(1)
+  const t = await shippingFix()
   await t.cli('set', 'sweep.prs=merged', 'sweep.checks=make check; lint')
   commit(t.wt, 'b.txt', 'fix\n')
   await t.cli('wave', 'shipped', '--pr', '12')
@@ -1046,7 +1054,7 @@ test('a pull request of another branch than the wave\'s is not merged, and none 
 })
 
 test('with one pull request at the end, a wave with no final checks is told nothing else tests it before then', async () => {
-  const t = await shipping(1)
+  const t = await shippingFix()
   await t.cli('set', 'sweep.prs=end')
   commit(t.wt, 'b.txt', 'fix\n')
   const r = await t.cli('wave', 'step', 'merging')
@@ -1116,7 +1124,7 @@ test('a wave shipped with no pull request on record is told the command that rec
 })
 
 test('with no checks ever named, a pass on what the head was before is no pass', async () => {
-  const t = await shipping(1)
+  const t = await shippingFix()
   await t.cli('set', 'sweep.prs=merged')
   commit(t.wt, 'b.txt', 'fix\n')
   await t.ship('--pr', '12')
@@ -1126,4 +1134,17 @@ test('with no checks ever named, a pass on what the head was before is no pass',
   assert.equal(t.state().sweep.waves[0].merged, false)
   assert.match(r.out, /b\.js changed since.*charter.*lcw set sweep\.checks=".*Nothing was merged\./s)
   assert.deepEqual(merges(gh), [])
+})
+
+test('merge leaves a wave the hook holds unmerged, and records one GitHub has merged', async () => {
+  const t = await shippedWaves()
+  t.edit((s) => { s.sweep.waves[0].requirements = [{ id: 'F1', name: 'a fix', status: 'todo' }] })
+  const gh = fakeGh()
+  const r = await cli(['merge', '1'], { ...t.o, env: gh.env })
+  assert.equal(r.code, 1, r.out)
+  assert.match(r.out, /F1 todo[\s\S]*\nNext: /)
+  assert.ok(!wrote(gh), gh.calls().join('\n'))
+  const merged = await cli(['merge', '1'], { ...t.o, env: fakeGh({ GH_STATE: 'MERGED' }).env })
+  assert.equal(merged.code, 0, merged.out)
+  assert.equal(t.state().sweep.waves[0].merged, true)
 })

@@ -22,7 +22,7 @@ How you work:
 - Report any defect you come across. Leave taste, such as a rename, unless asked.
 - Say done only of what was run and seen, and call a guess a guess. Be brief.
 - Outside a run, to spare cost, the more capable model decides and a cheaper one builds; a few lines you change yourself, unless you run on Fable.
-- Tests that fight for this computer's cores all slow down: run only those your change can break, and leave whole suites to GitHub's checks where those work.
+- Tests sharing this computer's cores all slow down: run only those your change can break, and leave whole suites to GitHub's working checks outside a run.
 - No cloud agents unless the user asks: nothing says when one ends, and its code does not come back.
 - Clean up your processes, worktrees and temporary files: they load the machine.
 

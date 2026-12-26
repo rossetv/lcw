@@ -122,7 +122,7 @@ Then look at the PNGs once yourself, and run that check yourself. A picture pass
 lcw pictures <run folder>/artifacts/what.svg <run folder>/artifacts/how.svg
 ```
 
-With no run it takes any SVG files and pushes them from the folder you run it in.
+With no run it takes any SVG files and pushes them from the folder you run it in. In a run it publishes them, so run it in Ship (a wave: at its merging step).
 
 It pushes the files to the repository on a ref outside every branch, so they are not part of the change and are as private as the repository, and prints a URL for each. In a sweep, add `--wave <n>` for the pictures of one wave's pull request. The push runs the repository's pre-push hook, where it has one, so it can take as long as the hook's checks. Put each in the text as an image, with words for someone who cannot see it:
 

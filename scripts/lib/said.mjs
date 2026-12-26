@@ -59,20 +59,24 @@ export const letters = (text) => String(text).toLowerCase().replace(/[^\p{L}\p{N
 export const tooShort = (quote) => !quote.split(/\.{3,}|…/).some((part) => letters(part).length >= FEW)
 export const isOnly = (quote) => (w) => letters(w.text) === letters(quote)
 
+export const underThreeWords = (quote) => String(quote).replace(/['’‘`]/g, '').split(/[^\p{L}\p{N}]+/u).filter(Boolean).length < 3
+
 /**
  * The newest message of a session in which the person themselves wrote or pressed `quote`, scrubbed: undefined when
  * none does, null when the transcript could not be read to the end. Where only part of a button's reply holds it,
- * { whole } is the text that would find it.
+ * { whole } is the text that would find it. With `theirWord`, the quote is their leave for something: it matches
+ * whole words only, and under three of them only a press on LCW's box.
  */
-export function messageHolding(file, quote) {
-  const said = wordsIn(file, { most: Infinity })
+export function messageHolding(file, quote, { since = 0, theirWord = false } = {}) {
+  const said = wordsIn(file, { since, most: Infinity })
   if (!said) return null
   if (!letters(quote)) return undefined
-  const within = tooShort(quote) ? isOnly(quote) : matcher(quote, { search: true })
+  const within = theirWord ? matcher(quote) : tooShort(quote) ? isOnly(quote) : matcher(quote, { search: true })
+  const boxOnly = theirWord && underThreeWords(quote)
   // the question of a box is Claude's, so it proves nothing of what they said; nor do a paste, or LCW's own report of
   // a press. A button's reply is a text LCW wrote, so only the whole of it is what they pressed
-  const theirs = said.filter((w) => !(w.pressed && w.text.startsWith('LCW: the person ')))
-  const typed = (w) => ({ text: scrub(typedOnly(w.text)) })
+  const theirs = said.filter((w) => !(w.pressed && w.text.startsWith('LCW: the person ')) && (!boxOnly || w.box))
+  const typed = (w) => ({ text: scrub(typedOnly(w.text)), pressed: w.pressed })
   const found = theirs.findLast((w) => (w.box === 'reply' ? isOnly(quote) : within)(typed(w)))
   if (found) return scrubbed([found])[0]
   const reply = theirs.findLast((w) => w.box === 'reply' && within(typed(w)))

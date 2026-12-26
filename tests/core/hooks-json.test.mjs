@@ -10,6 +10,13 @@ test('a prompt starts one LCW process', () => {
   assert.deepEqual(hooks.UserPromptSubmit.flatMap((group) => group.hooks.map((h) => h.command)), ['node "${CLAUDE_PLUGIN_ROOT}/scripts/hook-limit.mjs"'])
 })
 
+test('before a shell command the publishing check runs, and ends long before Claude Code would give up on it', () => {
+  const [group, ...others] = hooks.PreToolUse.filter((g) => g.matcher === 'Bash|Monitor')
+  assert.equal(others.length, 0)
+  assert.match(group.hooks[0].command, /hook-publish\.sh/)
+  assert.equal(group.hooks[0].timeout, 60)
+})
+
 test('before a tool call the agent gate and the question hook stay', () => {
   assert.deepEqual(scripts('PreToolUse', 'Agent|Task'), ['hook-agent-gate.mjs'])
   assert.deepEqual(scripts('PreToolUse', 'AskUserQuestion'), ['hook-activity.mjs'])

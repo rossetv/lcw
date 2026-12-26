@@ -91,6 +91,16 @@
     ],
     "PreToolUse": [
       {
+        "matcher": "Bash|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo `# <#` >/dev/null; [ \"$OS\" = Windows_NT ] && exec node \"$CLAUDE_PLUGIN_ROOT/scripts/hook-publish.mjs\"; exec sh \"$CLAUDE_PLUGIN_ROOT/scripts/hook-publish.sh\"\n#> > $null\nnode \"${CLAUDE_PLUGIN_ROOT}/scripts/hook-publish.mjs\"",
+            "timeout": 60
+          }
+        ]
+      },
+      {
         "matcher": "Agent|Task",
         "hooks": [
           {

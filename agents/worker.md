@@ -19,6 +19,8 @@ You work in the run's worktree, whose path your brief gives. Your working direct
 
 Edit only the files your brief names. A change another file needs, and a defect you come across in one, go in your report.
 
+Where LCW refuses a command, never use the bypass it offers: report the refusal.
+
 Other workers' uncommitted edits sit beside yours. `git stash`, `reset`, `checkout`, `restore`, `rebase` and `merge` take theirs with yours, so run none of them, not even to put it straight back, unless your brief gives you the exact command. To see the code as it was, use `git show HEAD:<file>` or `git diff`.
 
 ## Building
@@ -52,7 +54,7 @@ This holds for any task that fixes a problem someone found.
 
 ## Committing
 
-When your tests pass, commit your own files and nothing else: `git add <your files>`, then `git commit -m "<message>" -- <your files>`, as two plain commands with each path written out. Zsh does not split a variable, so one that holds several paths, or the `lcw` command line, fails. If git says the index is locked, wait a few seconds and try again. Commits stay signed as the repository has them. Run no other git command that changes the repository (`git add -A` takes others' files), except one your brief gives you. Push nothing until you are told that a reviewer passed it: only reviewed work leaves this machine.
+When your tests pass, commit your own files and nothing else: `git add <your files>`, then `git commit -m "<message>" -- <your files>`, as two plain commands with each path written out. Zsh does not split a variable, so one that holds several paths, or the `lcw` command line, fails. If git says the index is locked, wait a few seconds and try again. Commits stay signed as the repository has them. Run no other git command that changes the repository (`git add -A` takes others' files), except one your brief gives you. Push nothing until the agent that launched you tells you to, which it does only in Ship, for work a reviewer passed.
 
 What you commit, code, tests and message alike:
 

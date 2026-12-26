@@ -8,11 +8,13 @@ What a wave adds to `stages/review.md`. A wave is reviewed once, as a whole, whi
 - The wave's review ranges, each exactly as `lcw status` prints it. A review reads only what this wave changed, never what another wave's review has read already.
 - The fixes findings.md marks "no proof in the repository", named as having no test by design.
 
-A fix with nothing to test needs none. One to what a person sees is also used in the product, in the states, sizes and browsers its recipe names, and its reviewer says which it used live and which not, for the sweep's last report: `lcw ledger --wave <n> "not tried live: F.."`, or `"none"`. A fix the ledger shows as partly fixed is checked for what it built, and recorded `lcw req <F id> partial --wave <n>` when that passes.
+A fix with nothing to test needs none. One to what a person sees is also used in the product, in the states, sizes and browsers its recipe names, and its reviewer says which it used live and which not, for the sweep's last report: `lcw ledger --wave <n> "not tried live: F.."`, or `"none"`. A fix the ledger shows as partly fixed is checked for what it built.
+
+Verdicts are recorded as `stages/review.md` says, `lcw req <F id> pass|failing|partial --by <its reviewer's agent id> --wave <n>`. `partial` is the reviewer's verdict that what was built passes, and what is left of that fix is a new finding. A fix the reviewer fails is `failing`.
 
 One reviewer of round 1 also reads the whole of the ranges against charter.md, and for anything personal beyond what the work needs, or in a public repository at all. Your own check judges the wave against charter.md and its findings.
 
-The whole suites, and any check tied to a shared service, run in the wave's final checks (`sweep/ship.md`).
+The whole suites, and any check tied to a shared service, run in the wave's final checks, the review's last step (below).
 
 ## What holds the wave
 
@@ -20,7 +22,9 @@ A sweep has a next wave, so finished fixes do not wait until nobody has anything
 
 **Round 1** is judged by the bar in `stages/review.md`. What waits is a new finding: `lcw ledger --wave <n> "new finding F<id>: <the concern>"`.
 
-**From round 2**, change the wave only for what would make shipping it do harm: something it made worse than before, or easier to reach; a test or check that passed at its base and fails now; a security hole; a line of the charter crossed; work that goes against a `PRODUCT.md`, or a change to one that the person did not approve, which is never recorded as partial nor made a new finding (`when/product.md`). All else is a new finding, a further polish of a fix that works included. A fix still failing with no such harm in it is recorded `lcw req <F id> partial --wave <n>`, and what is left of it is a new finding. The wave ships with what passed. Nothing is lost, since the sweep ends only when a hunt finds nothing to fix. Where the charter says a kind of concern is fixed in its own wave, that wins.
+**From round 2**, change the wave only for what would make shipping it do harm: something it made worse than before, or easier to reach; a test or check that passed at its base and fails now; a security hole; a line of the charter crossed; work that goes against a `PRODUCT.md`, or a change to one that the person did not approve, which is never recorded as partial nor made a new finding (`when/product.md`). All else is a new finding, a further polish of a fix that works included. A fix still failing is not yours to record as `partial`, harm or none: have it fixed, or park or drop it. The wave ships with what passed. Nothing is lost, since the sweep ends only when a hunt finds nothing to fix. Where the charter says a kind of concern is fixed in its own wave, that wins.
+
+**A fix that was built is parked or dropped** only once its commits are taken out (`git revert`, never a reset or a rebase once a later wave holds them) and a reviewer has read that.
 
 **What the wave did not change**, in any round, is a new finding too. Fix it here only when it bears on what the wave ships: the wave made it worse or easier to reach, one of its fixes does not work for the person while it stands, or the wave would ship something broken. When you cannot tell, fix it here.
 
@@ -38,7 +42,7 @@ Otherwise one fresh requirements-reviewer (Sonnet, high) does the jobs of the mi
 - the whole change against charter.md, with nothing personal in it;
 - each backlog row closed only for a fix that passes, and no page or picture left showing what a fix changed.
 
-A small correction goes to a worker and back to this reviewer. A wave that needs more is a full one from there. When nothing is left to change, `lcw ledger --wave <n> "review passed on round <r>"`, then Ship, with no closures step.
+A small correction goes to a worker and back to this reviewer. A wave that needs more is a full one from there. When nothing is left to change, `lcw ledger --wave <n> "review passed on round <r>"`, then the final checks, with no closures step.
 
 ## Taking in what has landed
 
@@ -51,13 +55,33 @@ On a conflict, a worker (Sonnet, medium) resolves and commits the merge in the w
 Closures written earlier had to be written again after each fix, so a full wave's are written once, now.
 
 1. `lcw ledger --wave <n> "review passed on round <r>"` and `lcw wave step closures --wave <n>`.
-2. One worker (Sonnet, medium) in the wave's worktree writes them: the rows its passed fixes closed, what is left on a row only partly fixed, the rows its findings showed already fixed, and the items the person's answers closed as decided. In a commit of its own it also puts right the pages and pictures the fixes made false, as `stages/review.md` says. It names any page in another repository they made false: tell the person, to be corrected on their yes once the fix is live.
+2. One worker (Sonnet, medium) in the wave's worktree writes them: the rows its passed fixes closed, what is left on a row only partly fixed, the rows its findings showed already fixed, and the items the person's answers closed as decided. In a commit of its own it also puts right the pages and pictures the fixes made false, as `stages/review.md` says. It names any page in another repository they made false: tell the person. On their yes it is corrected once the fix is live, by another session, or by this one after `lcw finish`, since until then the hook refuses this session's push there. The sweep's last report names each still to do.
 3. One requirements-reviewer (Sonnet, medium) gets charter.md, findings.md, the fixes with their verdicts and those commits. It checks each closure against that evidence, and the pages against the code. What is wrong goes back to a worker, and to it again.
 
-A wave that built nothing comes here at once; one with nothing to close, whose fixes make no page false, skips this. Then:
+**A wave that only records closures**, having built nothing or had every fix parked or dropped, has them on record as an item, `lcw req add C1 "<the closures>" --wave <n>` (`C` and a number is for closures alone, never a fix). The reviewer of step 3 judges it like a fix, and you record its verdict the same way. Give it every review range of the wave, not only the closures' commits: it fails the item if the wave holds more than closures and pages. Once the item passes, such a wave can land, since that reviewer has read all it changes.
+
+A wave that built nothing comes here at once; one with nothing to close, whose fixes make no page false, skips this. Then `lcw ledger --wave <n> "closures checked"`, and the final checks.
+
+## Final checks, the review's last step
+
+They are the wave's one run of the whole suites, on this machine, before anything of it is pushed.
+
+1. Take in what has landed, where your way's file says so. A conflict goes as "Taking in what has landed" says, its resolution read before step 2.
+2. `lcw wave step "final checks" --wave <n>` records and prints the commit they run on.
+3. A requirements-reviewer (Sonnet, medium) runs the suites, the repository's own checks and those tied to a shared service at that commit, as `stages/review.md` says. Give it every review range. A suite this machine cannot run goes as `sweep/ship.md` says.
+4. In the same go launch `lcw:visuals-worker` for the pull request's pictures, where it will have any and the ledger names none: `lcw ledger --wave <n> "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. They stay on this machine until the merging step. If a later fix changes what one shows, tell that worker once the fix has passed, and write the first line again.
+5. When they pass:
 
 ```
-lcw ledger --wave <n> "closures checked"
 lcw stage Ship --wave <n>
 lcw checkpoint "Ship: read stages/ship.md and sweep/ship.md and ship wave <n>; <each other open wave and its next step>"
+lcw wave step merging --wave <n>
 ```
+
+LCW names the files changed since. If the suites in fact ran on a later head and passed there, record that with step 2 again, and why in the ledger.
+
+**Several waves ready together** take one run, while all are in Review. The reviewer merges them in a throwaway worktree, from the base your way's file names, runs the checks there once and reports that commit; record it for each, `lcw wave step "final checks" --wave <n> --at <that commit>`, and each then enters Ship. A wave that conflicts with the others stays out, and takes them in once they have landed. Land all it covered: no test ran on only some of them.
+
+**When they fail**, `lcw ledger --wave <n> "final checks failed: <what>"`, `lcw wave step none --wave <n>`, and fix tasks as `stages/review.md` says, once a reviewer has found the cause where it is not plain. The wave is in Review already, so there is no stage to change. After the fixes' review, a worker corrects any closure or page they made wrong, the closures' reviewer reads them again, and the final checks run again.
+
+**A wave with no final checks on record** can land: LCW says so, and you judge it, since what lands may go live. Its pull request and the sweep's last report then say "no final checks", and nothing you write calls it checked.

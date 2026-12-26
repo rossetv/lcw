@@ -89,6 +89,16 @@ export function lastShown(paths) {
   return Math.max(drawn, mtime(paths.state), mtime(paths.ledger))
 }
 
+const entries = (dir) => { try { return fs.readdirSync(dir) } catch { return [] } }
+
+/** The folders of every repository's runs whose ledger was written since then: the file's own time spares reading the rest. */
+export function writtenSince(since) {
+  const repos = `${home()}/repos`
+  return entries(repos).flatMap((key) => entries(`${repos}/${key}/runs`).map((id) => `${repos}/${key}/runs/${id}`))
+    // a file's time can lag the clock by a little
+    .filter((dir) => mtime(runPaths(dir).ledger) >= since - 1000)
+}
+
 /** How many runs this machine has had, in every repository. */
 export function machineRunCount() {
   const repos = `${home()}/repos`

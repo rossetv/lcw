@@ -10,7 +10,7 @@ The person gave you an open goal, and a sweep goes on until nothing is left to f
 | Hunt | every finding is sorted into Fix, Park or Drop and the fixes are queued as waves; or nothing is left to fix, and the sweep ends as the charter's stop line says |
 | Plan | the wave has its worktree, its plan and its recorded tasks |
 | Build | every task of the wave is done, parked or dropped |
-| Review | a round leaves nothing you decide to change, and the wave's closures are checked |
+| Review | a round leaves nothing you decide to change, the wave's closures are checked and its final checks have passed |
 | Ship | the wave has shipped (`lcw wave shipped`) |
 
 The last four hold for each wave. Read the files of every stage an open wave is in.
@@ -45,6 +45,10 @@ You write charter.md, findings.md, parked.md (for the person to read) and each w
 
 A sweep lives in this open session for all its waves; nothing carries it on in the background. A stop line in the charter holds also where it comes before the usage mark.
 
-## The one refusal
+## What `lcw` refuses
 
-`lcw` refuses to take a wave into Ship while one of its fixes has no verdict, since nothing unreviewed is published. Have it judged. `--bypass "<why>"` takes the wave into Ship and no further: `lcw wave shipped` waits for every verdict.
+Each wave goes Build, Review, then Ship. Its three doors into Ship are `lcw stage Ship`, `lcw wave step merging` and `lcw wave shipped`, the last from Ship alone. Each is refused from before Review (but for a wave with nothing to land, `sweep/ship.md`), and while the wave has an open task, a fix unjudged or failing, or work to land and no fix on record. The merging step and `shipped` are refused too where it holds commits of an earlier wave that has not passed its Review, or where all its fixes are parked or dropped and it still changes something (`sweep/review.md`, "Closures"). A move into Review is refused while a task is open, and a verdict before Review. `lcw finish` is refused while an open wave holds work whose Review has not passed.
+
+A hook holds publishing: a wave's branch until its merging step; until the sweep finishes, merges, pushes to the default branch, and any push or pull request outside the sweep's own branches; and until a wave has shipped, a release or a GitHub workflow started by hand, which then goes from the default branch or the sweep's own, never a wave's. A package publish (npm, pnpm, yarn, cargo) or an image push counts as a release. A push or pull request in the same line after a command that changes branches or merges is refused: run the push as a command of its own. `lcw merge` passes, and so does a merge by hand of a shipped wave's own pull request.
+
+Where a refusal looks wrong, SKILL.md, "When LCW refuses", has the way past.

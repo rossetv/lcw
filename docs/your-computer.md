@@ -1,6 +1,6 @@
 # LCW on your computer
 
-<p align="center"><img src="pictures/around.svg" width="830" alt="What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold new agents at your usage mark, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back."></p>
+<p align="center"><img src="pictures/around.svg" width="830" alt="What LCW adds around a session in Claude Code, and what it touches. The hooks tell Claude the run and hold back new agents at your usage mark and unreviewed pushes, the mod draws the box and the card above your prompt, and the status line draws two rows under it; your other sessions, and the Whip if you start it, stand beside. Three places are kept apart: your repository gets the work, on a branch in a worktree, ~/.lcw keeps the records, teams and backups, and a few of Claude Code’s settings are changed, which “uninstall LCW” puts back."></p>
 
 ## Claude Code's settings
 
@@ -47,6 +47,7 @@ LCW's own records are in `~/.lcw`, never in your repository:
 | What | When |
 |---|---|
 | Edits files in a git worktree of its own, by default under `.claude/worktrees/`, and runs your project's commands, such as its tests, under your Claude Code permissions | In a run |
+| Has a hook read each shell command of the session and its agents, and refuse a push, pull request, merge or release (a package or image publish and a workflow started by hand included), in any repository, before the run's review has passed. A Sweep lets only its reviewed work through until it ends. The hook cannot see what a script or an ssh command does. `lcw bypasses`, which you can ask Claude to run, lists each bypass of a refusal | In a run |
 | Adds a line to `.git/info/exclude`, to keep the worktree out of `git status` | In a run |
 | Works on branches named `lcw/...`, pushes them and opens draft pull requests, with their pictures at `refs/lcw/pictures/...` | In a run; a pull request's pictures also for a small change |
 | Fetches and fast-forwards your main checkout | When a run starts and after merging, if the checkout has no uncommitted changes and no commits of its own |

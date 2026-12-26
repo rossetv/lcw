@@ -65,7 +65,7 @@ const SWEEP = {
     "╭─ ◆ LCW Sweep · backlog-sweep ──────────────────────────────────────────────────────────────────────────────────── 2m ─╮",
     "● writing wave 2’s pull request                                                                    ≈ 12% of your week",
     "  waves   ✓ Plan  ✓ Build  ✓ Review  › Ship    ▰▰▱▱▱▱  1 to merge · 4 queued         round 1 · 54 fixed · 14 parked …",
-    "▾ wave 2  ▰▰▰▰▰▰  ▰▰▰▰▰▰▰  ▰▰▰▰▰▰▰▰  ▰▰▰▰▰▰    final checks next                                                   2m",
+    "▾ wave 2  ▰▰▰▰▰▰  ▰▰▰▰▰▰▰  ▰▰▰▰▰▰▰▰  ▰▰▰▰▰▰    about to land                                                       2m",
   ],
   "11-ship-when-your-charter-lets-claude-merge": [
     "╭─ ◆ LCW Sweep · backlog-sweep ──────────────────────────────────────────────────────────────────────────────────── 6m ─╮",
@@ -90,7 +90,7 @@ const SWEEP = {
     "answer in plain words below",
     "● wave 3 waits on your answer; wave 4 is being planned                                             ≈ 12% of your week",
     "  waves   ✓ Plan  ✓ Build  ✓ Review  › Ship    ▰▰▰▱▱▱  2 to merge · 3 queued         round 1 · 81 fixed · 14 parked …",
-    "▾ wave 3  ▰▰▰▰▰▰  ▰▰▰▰▰▰▰  ▰▰▰▰▰▰▰▰  ▰▰▰▰▰▰    final checks next                                                   4m",
+    "▾ wave 3  ▰▰▰▰▰▰  ▰▰▰▰▰▰▰  ▰▰▰▰▰▰▰▰  ▰▰▰▰▰▰    about to land                                                       4m",
   ],
   "14-needs-you-two-questions": [
     "╭─ ◆ LCW Sweep · backlog-sweep ─────────────────────────────────────────────────────────────────────────────────── 38m ─╮",
@@ -872,9 +872,14 @@ test('a wave closing its review says closures, with its track still in Review', 
   assert.match(lane, / {2}▰{8} {2}▱{6} {4}closures +34m$/);
 });
 
-test('a wave at Ship says it is waiting to merge once its checks passed, and that its final checks are next before they start', () => {
+test('a wave at Ship says it is about to land, and once at merging that it is waiting to merge', () => {
   assert.match(laneOf(laneRows(withWave1({ stage: 'Ship', step: 'merging' })), 1), /▰{6} {4}waiting to merge +34m$/);
-  assert.match(laneOf(laneRows(withWave1({ stage: 'Ship', step: null })), 1), /▰{6} {4}final checks next +34m$/);
+  assert.match(laneOf(laneRows(withWave1({ stage: 'Ship', step: null })), 1), /▰{6} {4}about to land +34m$/);
+});
+
+test('a wave running its final checks in Review says so, with its track still in Review', () => {
+  const lane = laneOf(laneRows(withWave1({ step: 'final checks' })), 1);
+  assert.match(lane, / {2}▰{8} {2}▱{6} {4}final checks +34m$/);
 });
 
 test('a wave with every task done and still in Build says its review is next', () => {

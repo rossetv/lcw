@@ -8,13 +8,13 @@ Claude says what it would change, and changes nothing until you say yes, unless 
 
 ## A Build
 
-<p align="center"><img src="pictures/build.svg" width="830" alt="A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. Once the main things work you can ship now or keep going, and it ends in a draft pull request, sometimes with a second draft for the rare cases, to merge after the first."></p>
+<p align="center"><img src="pictures/build.svg" width="830" alt="A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. If one thing you asked for still fails you choose, keep going or take it out; your test suites run on your computer, and only then is anything pushed: it ends in a draft pull request, sometimes with a second draft for the rare cases, to merge after the first."></p>
 
 After your "Go", Claude comes back to you if something cannot be built as agreed, or needs something only you can give, such as a credential. Ideas that go beyond what you agreed are offered to you, not built.
 
 A defect from before your change is fixed only if you say so, or if it keeps what you asked for from working. The pull request names it, unless it is a security hole in a public repository: that you are told in the conversation.
 
-In a public repository whose checks on GitHub run your tests, the draft can open early. Its text then starts "Reviewed; its tests are running." until the final text and pictures replace it.
+Nothing of a run is pushed, merged or deployed before its review has passed, and your tests run on your computer first. So "merge it when it is ready" means at the end; give something urgent to another session, as a small change of its own.
 
 If you merge the first of two drafts with a squash, and not with a merge commit, ask Claude to move the second over.
 

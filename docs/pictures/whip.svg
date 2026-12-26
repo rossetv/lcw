@@ -190,15 +190,15 @@
 <rect x="120" y="931" width="30" height="30" rx="8.4" class="solid-grey"/>
 <g transform="translate(125.4 936.4) scale(0.8)" class="icon s-white"><path d="M12 3.2v5M12 15.8v5M3.2 12h5M15.8 12h5M5.8 5.8l3.5 3.5M14.7 14.7l3.5 3.5M18.2 5.8l-3.5 3.5M9.3 14.7l-3.5 3.5"/></g>
 <text x="160" y="934" textLength="95.7" class="f-bold c-ink">Courier: Maeve</text>
-<text x="160" y="950.5" textLength="117.8" class="f-small c-quiet">in review round 4; its</text>
-<text x="160" y="967" textLength="90.2" class="f-small c-quiet">main parts work</text>
+<text x="160" y="950.5" textLength="125.3" class="f-small c-quiet">in review round 4; one</text>
+<text x="160" y="967" textLength="72.4" class="f-small c-quiet">part still fails</text>
 <rect x="351.3" y="907.5" width="211.3" height="80" rx="10" class="shade"/>
 <rect x="351.3" y="906" width="211.3" height="80" rx="10" class="card"/>
 <rect x="363.3" y="931" width="30" height="30" rx="8.4" class="solid-orange"/>
 <g transform="translate(368.7 936.4) scale(0.8)" class="icon s-white"><path d="M20.6 3.4L3.4 10.2l6.8 3.6 3.6 6.8zM10.2 13.8l4.4-4.4"/></g>
 <text x="403.3" y="934" textLength="59.8" class="f-bold c-ink">The Whip</text>
 <text x="403.3" y="950.5" textLength="115.3" class="f-small c-quiet">suggests asking you</text>
-<text x="403.3" y="967" textLength="114.3" class="f-small c-quiet">whether to ship now</text>
+<text x="403.3" y="967" textLength="120.8" class="f-small c-quiet">whether to take it out</text>
 <rect x="594.7" y="907.5" width="211.3" height="80" rx="10" class="shade"/>
 <rect x="594.7" y="906" width="211.3" height="80" rx="10" class="card"/>
 <rect x="606.7" y="931" width="30" height="30" rx="8.4" class="solid-grey"/>
@@ -218,17 +218,17 @@
 <rect x="120" y="1079.5" width="209.3" height="60" rx="10" class="shade"/>
 <rect x="120" y="1078" width="209.3" height="60" rx="10" class="card"/>
 <text x="132" y="1101" textLength="55.8" class="f-label c-orange">The Whip</text>
-<text x="132" y="1121" textLength="130.6" class="f-small c-ink">“It works. Ship it now?”</text>
+<text x="132" y="1121" textLength="117.2" class="f-small c-ink">“Take that part out?”</text>
 <rect x="341.3" y="1079.5" width="209.3" height="60" rx="10" class="shade"/>
 <rect x="341.3" y="1078" width="209.3" height="60" rx="10" class="card"/>
 <text x="353.3" y="1101" textLength="38.3" class="f-label c-grey">Maeve</text>
-<text x="353.3" y="1121" textLength="167.8" class="f-small c-ink">“One more round, to be sure.”</text>
+<text x="353.3" y="1121" textLength="150" class="f-small c-ink">“One more round, to fix it.”</text>
 <rect x="594.7" y="1023.5" width="211.3" height="130" rx="10" class="shade"/>
 <rect x="594.7" y="1022" width="211.3" height="130" rx="10" class="tint-blue"/>
 <rect x="606.7" y="1072" width="30" height="30" rx="8.4" class="solid-blue"/>
 <g transform="translate(612.1 1077.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
 <text x="646.7" y="1083.3" textLength="74.8" class="f-bold c-ink">You settle it</text>
-<text x="646.7" y="1099.8" textLength="74.3" class="f-small c-quiet">“Ship it now.”</text>
+<text x="646.7" y="1099.8" textLength="71.6" class="f-small c-quiet">“Take it out.”</text>
 <path d="M562.6666666666667 1087L594.6666666666667 1087" class="line"/>
 <path d="M589.8666666666668 1083.4L594.6666666666667 1087L589.8666666666668 1090.6" class="line"/>
 <path d="M700.3333333333334 986L700.3333333333334 995Q700.3333333333334 1004 691.3333333333334 1004L344.33333333333337 1004Q335.33333333333337 1004 335.33333333333337 1013L335.33333333333337 1022" class="line"/>

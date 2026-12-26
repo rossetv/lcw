@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { tmp, makeRepo } from './helpers.mjs'
+import { tmp, makeRepo, started, lcw, inReview, REVIEWER } from './helpers.mjs'
 import { repoKey, runPaths } from '../../lib/key.mjs'
+import { failedTwice } from '../../lib/outside.mjs'
 import { buildFile, findWords, latestWords, openPieces, scrub } from '../../scripts/lib/outside-file.mjs'
 import { appendLedger } from '../../scripts/lib/store.mjs'
 import { saidIn } from '../../scripts/lib/transcript.mjs'
@@ -590,6 +591,23 @@ test('a ledger begun with UTC stamps is read on through the local ones written n
   const [piece] = openPieces(run, Date.now())
   assert.equal(piece?.title, 'sew')
   assert.ok(piece.since >= before && piece.since <= Date.now(), String(piece.since - before))
+})
+
+test('the lines lcw writes for a verdict and a rename in review are read as the requirement, without the reviewer or the person\'s words', () => {
+  const r = started()
+  r.cli('req', 'add', 'F1', 'Bigger kites')
+  inReview(r.dir)
+  r.cli('req', 'F1', 'failing', '--by', REVIEWER)
+  r.cli('req', 'F1', 'failing', '--by', REVIEWER)
+  const config = tmp('claude')
+  fs.mkdirSync(`${config}/projects/x`, { recursive: true })
+  fs.writeFileSync(`${config}/projects/x/s1.jsonl`, `${JSON.stringify({ type: 'user', timestamp: new Date().toISOString(), origin: { kind: 'human' }, message: { content: 'call it the long tail kite instead' } })}\n`)
+  const renamed = lcw(['req', 'F1', 'rename', 'Long tail kites', '--words', 'the long tail kite'], { ...r.o, env: { CLAUDE_CONFIG_DIR: config } })
+  assert.match(renamed.out, /on the person's words/)
+
+  const paths = runPaths(r.dir)
+  assert.equal(failedTwice(fs.readFileSync(paths.ledger, 'utf8')), 'F1')
+  assert.deepEqual(openPieces({ paths, state: r.state() }, Date.now()).map((p) => [p.title, p.failed]), [['Long tail kites', 2]])
 })
 
 test('the files of a session\'s commits are listed, though the shell changed them', () => {

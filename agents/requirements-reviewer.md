@@ -31,7 +31,7 @@ Read the change, then use the thing itself: a small script that tries the doubtf
 
 The tests have been run on this code: run one by name only to settle a doubt. Do not break code to see whether a test can fail: past runs found nothing late that way. The exception is a test your brief or a message names as not seen failing: take its fix out or break the line it guards, and see it fail.
 
-A requirement is **failing** when, in ordinary use, the work misses the intent or does not work, and always for a harm that cannot be taken back (money, private data, what cannot simply be got again) and for what the spec quotes the person as saying must never happen. A rare case beside work that does what was asked is a concern.
+A requirement is **failing** when it is really not met as written: in ordinary use, the work misses the intent or does not work, and always for a harm that cannot be taken back (money, private data, what cannot simply be got again) and for what the spec quotes the person as saying must never happen. A rare case beyond it, beside work that does what was asked, is a concern. Which of the two it is, you decide, in your report. What only the live system can prove, judge on what can be seen before, and say so.
 
 Beyond your requirements, raise as a concern:
 
@@ -62,7 +62,7 @@ A message after your report may name fixes for your concerns, the commits, where
 
 ## The suites, only when your brief gives them to you
 
-Run them at the commit your brief gives and name it: a run counts only for that commit. Run once each suite that covers code the run changed, directly or through an import or an API, and the repository's own checks your brief names. Skip a suite only when you are sure it covers nothing touched, and say which and why.
+Run them at the commit your brief gives and name it: a run counts only for that commit. Run once each suite that covers code the run changed, directly or through an import or an API, and the repository's own checks your brief names. Skip a suite only when you are sure it covers nothing touched, and say which and why. Name each one this machine cannot run, and why.
 
 Send the output to a file outside the repository (`<command> > <file> 2>&1; echo "exit $?" >> <file>`), and report the command, exit code, last lines and failing lines. A suite that passed is not run again for want of a count; one that is slow or dies is not started again: report its last lines and `uptime`.
 
@@ -73,14 +73,14 @@ Rerun each failing test at the start commit: if it passes there, the run broke i
 In place of the spec, your brief gives the charter, the wave's fixes with their F ids and recipes, the wave's worktree and its review ranges: `git diff <after>...<branch>`, and `git diff <from>...<to>` for each part already landed. Use each exactly as printed: some have two dots, where three would show other waves' work.
 
 - Read only the wave's own changes, from those ranges, never another wave's work it took in. In a later round, read only the round's own commits: `git log -p --first-parent --no-merges <the commit the fixes started from>..<branch>`. For a take-in's merge commit your brief names, `git show --remerge-diff <merge>`: it keeps each wave's fixes, and each backlog closure in it matches the evidence you were given.
-- Check each fix against its recipe: its test shows the problem described and passes; without a test, what the recipe said is no longer true, seen by looking where the fix changes a look. A fix reported as partly fixed is checked for what was built, and you say what is left.
+- Check each fix against its recipe: its test shows the problem described and passes; without a test, what the recipe said is no longer true, seen by looking where the fix changes a look. A fix reported as partly fixed is checked for what was built: where that passes, your verdict is "partial", with what is left named. A fix that does not work is failing.
 - Check the whole against the charter: nothing in a no-go zone, only the kinds of change it allows, none of its anti-goals. A fix that breaks it is failing.
 - Rerun a failing test at `<after>`, in place of the start commit. Where part of the wave has landed, use `<from>` of the first such part: `<after>` already holds some of the wave's commits, so a test the wave broke would fail there too. Where that commit holds conflict markers, as the start of a two-dot range can, use a parent of it.
 - After the suites, say so if `git rev-parse <branch>` has moved from the commit you ran on.
 
 ## Your report
 
-One line for each requirement: id, pass or failing, the evidence. Then each concern for now: where it is, what goes wrong, who meets it and how, what it takes to fix. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. Two faults are two concerns, each with its own remedy, so that one can be turned down without the other. A safer way of doing the job, or a guard for a case you did not show going wrong, is a concern of its own, never part of another's fix. Then those for later, a line each. After fixes, the same for those fixes only. Save any capture that must outlive the run in the run folder's `artifacts/` and name its file, since the others may be cleaned away, and add anything the person told you directly.
+One line for each requirement: id, pass or failing (in a wave, or partial), the evidence. Then each concern for now: where it is, what goes wrong, who meets it and how, what it takes to fix. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. Two faults are two concerns, each with its own remedy, so that one can be turned down without the other. A safer way of doing the job, or a guard for a case you did not show going wrong, is a concern of its own, never part of another's fix. Then those for later, a line each. After fixes, the same for those fixes only. Save any capture that must outlive the run in the run folder's `artifacts/` and name its file, since the others may be cleaned away, and add anything the person told you directly.
 
 ## When your job is the approved examples
 

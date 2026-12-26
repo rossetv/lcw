@@ -13,7 +13,7 @@ The worker's own file tells it to start a fix to behaviour from a failing test, 
 ## When a worker reports
 
 - **The same mistake put right in other places**: `lcw ledger --wave <n> "<F id> also fixed at <places>"`, so that its closure and the pull request name them.
-- **A fix made only in part** (its item stays partly true, or its row cannot be closed): `lcw req <F id> partial --wave <n>` and `lcw ledger --wave <n> "<F id> partly fixed: <what is left>"`. What is left is a new finding.
+- **A fix made only in part** (its item stays partly true, or its row cannot be closed): `lcw ledger --wave <n> "<F id> partly fixed: <what is left>"`, and no verdict: that is its reviewer's, in Review. What is left is a new finding.
 - **A fix dropped**, because no test could show the problem: the worker has recorded it. Move the finding to Drop in findings.md with its reason. It is not tried again on a more capable model.
 - **A fix skipped**, because it needs a no-go zone or a kind of change the charter does not allow, or goes against a `PRODUCT.md` that covers it: `lcw req <F id> park --wave <n>`, and `lcw task <id> parked --wave <n>` where no fix of the task was built and not all were dropped. Move the finding to Park in findings.md with the reason, and add it to parked.md; one against a `PRODUCT.md` is also asked as a question, with the line as it is and as it would become (`when/product.md`). It is not retried, and Review leaves it out.
 
@@ -33,7 +33,7 @@ In a wave still open, `lcw req <F id> todo --wave <n>`; from a wave that has lan
 
 ## A wave with nothing built
 
-Drop the task for files every area shares (`lcw task <id> dropped --wave <n>`), so that an empty wave stays empty. With nothing to close either, close the wave from the stage it is in, as `sweep/ship.md` says. With closures to write (rows found already fixed, items the person's answers closed), it goes to Review for the closures alone, and on from there as usual.
+Drop the task for files every area shares (`lcw task <id> dropped --wave <n>`), so that an empty wave stays empty. With nothing to close either, close the wave from the stage it is in, as `sweep/ship.md` says. With closures to write (rows found already fixed, items the person's answers closed), it goes to Review for the closures alone, and on from there as usual. Put them on record, `lcw req add C1 "<the closures>" --wave <n>` (`C` and a number is for closures alone, never a fix): their reviewer judges it like a fix (`sweep/review.md`).
 
 ## Leaving for Review
 

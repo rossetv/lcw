@@ -5,6 +5,7 @@ import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { describe } from 'node:test'
 import { tmp, makeRepo, git, cli, CLI } from './helpers.mjs'
+import { SENTENCE } from '../../scripts/lib/bypass.mjs'
 
 // Each family's calls run twice in the same folders, once through the real program and once in-process through
 // cli(), and must print the same, exit the same and leave the same files. The families run side by side, each in
@@ -70,8 +71,8 @@ const families = [
     (w) => editState(w, (s) => { s.sweep.waves = [1, 2].map((n) => ({ n, fixes: 1, status: 'shipped', branch: `lcw/tidy-wave-${n}`, pr: 11 + n, merged: false, dropped: 0, fixed: 1 })) }),
     ['merge', '1'], ['merge', '1'], ['merge', '2', '--wait', '0']]],
   // a refusal passed with --bypass in a call that changes nothing must not be written to the ledger by a later call
-  ['a bypass is not carried into later calls', [sweep, ['worktree'], ['wave', 'add', '1'], ['wave', 'start'], ['wave', 'step', 'merging', '--bypass', 'by hand'],
-    ['wave', 'step', 'merging', '--bypass', 'by hand'], ['wave', 'step', 'none']]],
+  ['a bypass is not carried into later calls', [sweep, ['worktree'], ['wave', 'add', '1'], ['wave', 'start'], ['wave', 'step', 'merging', '--bypass', `false positive: merged by hand already. ${SENTENCE}`],
+    ['wave', 'step', 'merging', '--bypass', `false positive: merged by hand already. ${SENTENCE}`], ['wave', 'step', 'none']]],
   // a wait noted by one call must not be taken for the next call's: it ends on a paused run, having never begun
   ['a wait is not carried into later calls', [sweep, ['set', 'sweep.prs=merged'],
     (w) => editState(w, (s) => { s.sweep.waves = [{ n: 1, fixes: 1, status: 'shipped', branch: 'lcw/tidy-wave-1', pr: 12, merged: false, dropped: 0, fixed: 1 }] }),

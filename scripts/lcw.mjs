@@ -34,19 +34,30 @@ import { scopeChange, scopeEnd, scopeLines, sharedFolders, areaSaid, sessionName
 import { nameSession } from './lib/names.mjs'
 import { look } from './lib/stuck.mjs'
 import { COMMANDS, helpFor } from './lib/help.mjs'
+import { reasonIn, howTo, bypassLine, readBypass, readFailed, everyBypass, printBypasses } from './lib/bypass.mjs'
+import { openTasks, unsettled, anyForced, notRight, isClosures, passedReview, madeHere, bringIn, bringInStep, nextStep, held as heldBack } from './lib/stages.mjs'
+import { reviewerOf, saidSince } from './lib/verdicts.mjs'
 import { others } from './lib/whip-watch.mjs'
 
 class Fail extends Error {}
 const fail = (msg) => { throw new Fail(msg) }
-// the process refusals --bypass went past in this call, each with its own reason, which change() writes to the ledger
+// the refusals a bypass went past in this call, which change() writes to the ledger
 let passed = []
-// how many of this call's --bypass reasons a refusal has used
-let met = 0
-/** A refusal of LCW's process, not of what cannot work: with --bypass "<why>" it is recorded and the command goes on. Each --bypass goes past one refusal. */
-const block = (msg) => {
-  if (flags.bypass === undefined) fail(`${msg} If this rule is wrong here (not standard LCW): add --bypass "<why>".`)
-  if (met >= flags.bypass.length) fail(`${msg} This command's --bypass has gone past ${met > 1 ? `${met} refusals` : 'one refusal'} already, and each refusal needs its own reason: add another --bypass "<why>" for this one.`)
-  passed.push({ refusal: msg.replace(/ Nothing was changed\.$/, ''), why: flags.bypass[met++] })
+// whether this call's --bypass went past a refusal
+let bypassed = false
+// this call's command line without its --bypass, as the ledger keeps it
+let commandLine = ''
+const asTyped = (argv) => ['lcw', ...argv.filter((a, i) => !/^--bypass(=|\s|$)/.test(a) && argv[i - 1] !== '--bypass')]
+  .map((w) => (/^[\w@%+=:,./<>-]+$/.test(w) ? w : shellWord(w))).join(' ')
+/**
+ * A refusal of LCW's process, not of what cannot work: with a well-formed --bypass it is recorded and the command goes on.
+ * next names the way on where the refusal knows it better than the stage does.
+ */
+const block = (msg, state, { wave, next = `Next: ${nextStep(state, wave)}.` } = {}) => {
+  const reason = flags.bypass === undefined ? null : reasonIn(flags.bypass)
+  if (!reason) fail([msg, next, 'If this looks wrong, tell the person.', ...howTo('lcw')].join('\n'))
+  bypassed = true
+  passed.push({ stage: wave ? `wave ${wave.n}, ${wave.stage}` : state.stage, reason, past: msg.split(/(?<=\.)\s/)[0] })
 }
 // what this call goes past that LCW advises against: no refusal and no reason, only said and written by change()
 let ahead = []
@@ -58,7 +69,7 @@ const now = () => (Number.isFinite(Number(process.env.LCW_NOW)) && process.env.L
 
 // flags each command takes (all take a value); --session and --bypass are accepted everywhere
 const COMMAND_FLAGS = {
-  start: ['title', 'shape'], status: ['wave'], answer: ['wave'], milestone: ['wave'], task: ['model', 'effort', 'wave'], req: ['wave'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend', 'keep'],
+  start: ['title', 'shape'], status: ['wave'], answer: ['wave'], milestone: ['wave'], task: ['model', 'effort', 'wave'], req: ['wave', 'by', 'words'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend', 'keep'],
   approval: ['meaning', 'recommend', 'from', 'for'], finish: ['pr', 'branch'], stop: ['pr'], worktree: ['in'],
   hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in', 'at', 'passed'], pictures: ['wave'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend', 'fix'], merge: ['wait', 'pr', 'wave'],
   outside: ['shown', 'why'], scope: ['folders', 'with'],
@@ -74,7 +85,7 @@ const SHOWN_WITHIN_MS = 15 * 60000
 const HEALTH_CELLS = 160
 const STAGES = ['Brainstorm', 'Spec', 'Plan', 'Build', 'Review', 'Ship']
 const SWEEP_STAGES = ['Charter', 'Hunt', 'Plan', 'Build', 'Review', 'Ship']
-const PROTECTED = ['id', 'version', 'tasks', 'asks', 'requirements', 'driver', 'approval', 'approved', 'roomSaidAt', 'shape', 'questions']
+const PROTECTED = ['id', 'version', 'tasks', 'asks', 'requirements', 'driver', 'approval', 'approved', 'roomSaidAt', 'shape', 'questions', 'forced', 'forcedDrops', 'firstReviewAt', 'begun', 'drivers']
 const PR_CHOICES = { stacked: 'stacked, one draft for each wave', merged: 'merged as it goes', end: 'one at the end' }
 const HUNT_COUNTS = ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop']
 
@@ -125,9 +136,7 @@ function parse(argv) {
       const next = /^--([a-z]+(?:-[a-z]+)*)(?:=|$)/.exec(argv[i + 1] ?? '')?.[1]
       if (joined === undefined && (i + 1 >= argv.length || (next && (next === 'session' || next === 'bypass' || allowed.includes(next) || switches.includes(next))))) refuse(`${a} needs a value`)
       const value = joined === undefined ? argv[++i] : joined.trim()
-      // one reason for each refusal the command may meet, in the order it meets them
-      if (name === 'bypass') (flags.bypass ??= []).push(value)
-      else flags[name] = value
+      flags[name] = value
     } else {
       const own = [...allowed.map((n) => `--${n} <value>`), ...switches.map((n) => `--${n}`), '--session <id>']
       // a line of text that starts with "-" lands here too
@@ -137,10 +146,6 @@ function parse(argv) {
   }
   ;[command, ...rest] = quotaWords ? ['quota-command', ...quotaWords] : spendWords ? ['spend-command', ...spendWords] : args
   if (command === 'help') help(rest[0])
-  if (flags.bypass !== undefined) {
-    flags.bypass = flags.bypass.map((why) => String(why).replace(/\s+/g, ' ').trim())
-    if (flags.bypass.some((why) => !why)) refuse(`--bypass needs the reason this run leaves standard LCW, as --bypass "<why>", for the person to review. ${SEE_HELP}`)
-  }
   if (argv[0] !== command && argv.length) refuse(`The command must come first, as in "lcw status --session <id>". ${SEE_HELP}`)
   if (command === 'milestone' && rest.length) [command, rest] = ['set', [`milestone=${rest.join(' ')}`]]
   // lcw merge <n> and lcw wave pr <n> <pr> name their wave as a word, so --wave <n> there says the same
@@ -210,7 +215,7 @@ const weekLine = (usage) => (usage?.sevenDay ? `week: ${usage.sevenDay.percentUs
 /**
  * Change the state, save it atomically, note it in the ledger. A run that starts running notes since when; one that
  * stops being 'running' (pauses, goes back to the person, finishes or stops) lets the computer sleep again.
- * Each process refusal --bypass went past gets a BYPASS line beside the note, for the person to review, and each thing
+ * Each refusal a bypass went past gets a BYPASS line beside the note, for the person to review, and each thing
  * gone ahead past a "went ahead" line.
  */
 function change(run, note, fn, wave) {
@@ -225,10 +230,10 @@ function change(run, note, fn, wave) {
   save(run.paths, s)
   const about = wave === undefined ? ledgerWave(s) : wave
   appendLedger(run.paths, note, about)
-  for (const { refusal, why } of passed.splice(0)) {
-    const line = `BYPASS, not standard LCW: ${why}; went past: ${refusal}`
+  for (const went of passed.splice(0)) {
+    const line = bypassLine({ ...went, command: commandLine })
     appendLedger(run.paths, line, about)
-    out(`${line} (list it to the person at the end)`)
+    out(line, 'Tell the person of this bypass now, in your next words to them.')
   }
   for (const msg of ahead.splice(0)) {
     const line = `went ahead: ${msg}`
@@ -313,7 +318,8 @@ function unbuiltTail(open) {
   for (const x of [...open].reverse()) { if (x.status === 'running' && !isBuilt(x)) tail.unshift(x); else break }
   return tail
 }
-// each step of a wave and the stage it belongs to: 'merging' says it is landing, its final checks passed unless wave.unchecked says otherwise
+// each step of a wave and the stage it belongs to: 'final checks', its whole suites, ends its Review and is repeated in Ship where it took in landed code;
+// 'merging' says it is landing, the checks passed unless wave.unchecked says otherwise
 const STEPS = { closures: ['Review'], 'final checks': ['Review', 'Ship'], merging: ['Ship'], none: true }
 /** Every choice but stacked, and one never recorded, which acts as one at the end: no wave is built on another, so they land in no fixed order. */
 const independent = (s) => s.sweep?.prs !== 'stacked'
@@ -438,11 +444,7 @@ function carriedBy(s, w, tip) {
   }).filter((p) => p.count)
 }
 
-const reviewSaid = (x) => {
-  if (x.stage === 'Ship' || x.step === 'closures') return x.round ? 'has passed its review' : `has had no review round (it is in ${x.stage})`
-  // the final checks step takes the closures step's place, so whether the review passed is no longer on record
-  return x.step ? `is at its final checks (it is in ${x.stage})` : `has not passed its review (it is in ${x.stage})`
-}
+const reviewSaid = (x) => (passedReview(x) ? 'has passed its review' : `has not passed its review (it is in ${x.stage})`)
 
 const mustRun = (w) => (w.status === 'running' ? w : fail(`Wave ${w.n} has shipped. Nothing was changed.`))
 
@@ -621,6 +623,29 @@ function pushPictures(root, from, name) {
   git(from, 'push', '-q', 'origin', `${commit}:refs/lcw/pictures/${name}-${commit.slice(0, 12)}`)
   return { names, urls: names.map((n) => `https://github.com/${repo}/raw/${commit}/${encodeURIComponent(n)}`) }
 }
+/** lcw pictures pushes from inside lcw, where no hook sees it, so it asks here what the hook would. */
+function mayPushPictures(run, wave) {
+  const s = run.state
+  if (!heldBack(s)) return
+  if (isSweep(s)) {
+    if (!wave || ((wave.status === 'shipped' || wave.step === 'merging') && !notRight(wave))) return
+    block(`LCW: refused to push pictures: wave ${wave.n}'s branch is not pushed before its Review has passed and it is at its merging step, and it is in ${wave.stage}${notRight(wave) ? `, with ${holding(wave)}` : ''}.`, s, { wave })
+  } else {
+    block(`LCW: refused to push pictures: nothing of a run is pushed before its Review has passed and it is in Ship, and it is in ${s.stage}${notRight(s) ? `, with ${holding(s)}` : ''}.`, s)
+  }
+  if (!passed.length) return
+  // pictures is no command of change(), which writes these for the others
+  withLock(run.dir, () => {
+    const state = loadState(run.paths)
+    state.bypasses = (Number(state.bypasses) || 0) + passed.length
+    save(run.paths, state)
+  })
+  for (const went of passed.splice(0)) {
+    const line = bypassLine({ ...went, command: commandLine })
+    appendLedger(run.paths, line, wave)
+    out(line, 'Tell the person of this bypass now, in your next words to them.')
+  }
+}
 /** Whether cwd is in a git repository other than the one at root. */
 function inOtherRepo(root) {
   try { git(cwd, 'rev-parse', '--show-toplevel') } catch { return false }
@@ -720,7 +745,7 @@ const commands = {
     const state = {
       version: 1, id, name: runName, title: flags.title, repoRoot: mainCheckout(cwd), worktree: null, branch: null,
       createdAt: at, updatedAt: at, finishedAt: null, stage: sweep ? 'Charter' : 'Brainstorm', stageSince: at, status: 'with-you',
-      pausedReason: null, health: sweep ? 'agreeing the charter with you' : 'working out what you want', markPercent: sessionMark(sessionId), driver: sessionId, weekAtStart: week ?? null,
+      pausedReason: null, health: sweep ? 'agreeing the charter with you' : 'working out what you want', markPercent: sessionMark(sessionId), driver: sessionId, drivers: [], weekAtStart: week ?? null,
       shareBefore: 0, usdBefore: 0, usdAtStart: cumOf(sessionId) ?? 0, weekResetsAt: sevenDay?.resetsAt ?? null, weekUsed: week ?? null,
       ...(sweep ? {
         shape: 'sweep',
@@ -761,7 +786,8 @@ const commands = {
     if (named !== undefined) return showWave(run, waveOf(s, { shipped: true, queued: true, named }))
     const lines = fs.readFileSync(p.ledger, 'utf8').split('\n').filter(Boolean)
     const ledger = lines.slice(-15)
-    const bypasses = lines.filter((l) => /^- \S+ BYPASS, not standard LCW: /.test(l)).length
+    const bypasses = lines.filter(readBypass).length
+    const unchecked = lines.filter(readFailed).length
     const money = readMoney({ sessionId: s.driver ?? sessionId, now: now() })
     const quota = readSessionQuota(s.driver ?? sessionId, now(), driverMark(s))
     const name = sessionNames()(s)
@@ -771,6 +797,7 @@ const commands = {
       `mark: ${money ? moneyMark(money) : `${driverMark(s)}%`}${s.worktree ? `  worktree: ${s.worktree}  branch: ${s.branch}` : ''}${s.base ? `  base: ${s.base}` : ''}`,
       ...(quota ? [quotaLine(quota), ...(quota.hold ? ['new work held'] : [])] : []),
       ...(bypasses ? [`bypasses: ${bypasses}`] : []),
+      ...(unchecked ? [`the check before publishing failed and let a command through: ${unchecked} time${unchecked > 1 ? 's' : ''}`] : []),
       ...(name ? [`session: ${name}`] : []),
       ...(s.pr ? [`pull request: ${prSaid(s.pr)}`] : []),
       ...(s.waits ? [`waits: ${s.waits}`] : []),
@@ -803,6 +830,15 @@ const commands = {
     } else if (flags.wave !== undefined) fail(`--wave is for a wave's stages, ${WAVE_STAGES.join(', ')}. Nothing was changed.`)
     closing = readLine(stageFiles(run.state, stage))
     if (run.state.sweep && run.state.stage === 'Charter' && stage === 'Charter' && !run.state.approved) return out('stage Charter')
+    const build = !isSweep(run.state)
+    // a repeat of Review or Ship is no move, so it cannot settle how the stage was first entered
+    if (build && stage === run.state.stage && (stage === 'Review' || stage === 'Ship')) {
+      const back = STAGES[STAGES.indexOf(stage) - 1]
+      return out(`stage ${stage}`, ...((run.state.forced ?? []).includes(stage) ? [`It was entered by a bypass, so the hook still holds this run: go back with \`lcw stage ${back}\`, then \`lcw stage ${stage}\` again.`] : []))
+    }
+    const stands = build && run.state.stage === 'Ship' && stage !== 'Ship' ? [verdictsStand()] : []
+    const lacks = build ? moveLacks(run.state, stage) : []
+    if (lacks.length) block(`The run cannot move from ${run.state.stage} to ${stage}: ${lacks.join('; ')}. Nothing was changed.`, run.state)
     if (stage === 'Hunt') {
       // a repeat changes nothing, except after an early round that was sorted and found nothing to fix: once every
       // open wave holds in Ship, the round that follows it starts
@@ -865,9 +901,11 @@ const commands = {
         s.intent = { ...s.intent, settled: [...(s.intent.settled ?? []), ...now], now: '', next: [], questionsOpen: 0 }
       }
       if (stage === 'Charter' && s.sweep) s.sweep.approvedAt = null // the charter is put to the person again before Hunt
+      if (build) recordEntry(s, stage, lacks.length > 0)
       enterStage(s, stage)
     })
-    out(`stage ${stage}`, ...(latest ? [latest.note] : []), ...(early ? [early] : []), ...(taken ? [taken] : []))
+    out(`stage ${stage}`, ...(latest ? [latest.note] : []), ...(early ? [early] : []), ...(taken ? [taken] : []), ...stands,
+      ...(build && stage === 'Ship' && notRight(run.state) ? [`The hook still holds this run, for ${holding(run.state)}: ${nextStep(run.state)}.`] : []))
     if (stage === 'Plan') tellPeers(run, 'plan')
   },
 
@@ -1209,6 +1247,10 @@ const commands = {
     out(`External quota command set: ${result.result.weekly.percentUsed}% used${result.result.blocked ? '; provider blocked' : ''}.`)
   },
 
+  bypasses() {
+    out(printBypasses(everyBypass()))
+  },
+
   usage() {
     const run = findRun({ sessionId, cwd })
     const at = now()
@@ -1305,6 +1347,19 @@ const commands = {
 
   finish() {
     const run = need()
+    const unreviewed = isSweep(run.state) ? unreviewedOpen(run.state) : []
+    if (unreviewed.length) {
+      const each = unreviewed.map((w) => `wave ${w.n} holds work whose Review has not passed (it is in ${w.stage}${unsettled(w).length ? `: ${unsettled(w).join(', ')}` : ''})`)
+      const ways = unreviewed.map((w) => `take wave ${w.n} through its Review and land it (${nextStep(run.state, w)}), or take its work out (drop its fixes, git revert their commits in its worktree) and close it with \`lcw wave shipped --wave ${w.n}\``)
+      block(`The run cannot finish: ${each.join('; ')}. A finished run is held by nothing. Nothing was changed.`, run.state,
+        { next: `Next: ${ways.join('; ')}; or, where the person ends the sweep early, \`lcw stop\`.` })
+    }
+    const lacks = isSweep(run.state) ? [] : finishLacks(run.state)
+    if (lacks.length) {
+      const close = run.state.stage === 'Ship' && !unsettled(run.state).length
+      block(`The run cannot finish: ${lacks.join('; ')}. Nothing was changed.`, run.state,
+        close ? { next: 'Next: close each open task with `lcw task <id> done|dropped`, then `lcw finish`.' } : {})
+    }
     const written = readJson(`${run.dir}/totals.json`)
     const share = readSessionQuota(run.state.driver, now(), driverMark(run.state)) ? null : weekShare(run.state, readUsage()?.sevenDay)
     const spent = readMoney({ sessionId: run.state.driver ?? sessionId, now: now(), state: run.state })?.runUsd
@@ -1323,7 +1378,7 @@ const commands = {
       if (flags.pr) s.pr = prOf(flags.pr, s.repoRoot)
       else if (flags.branch) s.pr = { branch: flags.branch }
     })
-    out(`finished ${run.state.id}`, ...(dropped ? [dropped] : []), ...leftOpen(run.state))
+    out(`finished ${run.state.id}`, ...(dropped ? [dropped] : []), ...(isSweep(run.state) ? leftOpen(run.state) : []))
     if ((flags.pr || flags.branch) && !samePr(had, run.state.pr)) tellPeers(run, 'landed')
   },
 
@@ -1381,6 +1436,7 @@ const commands = {
     const landed = () => s.sweep.waves.filter((w) => w.status === 'shipped').reverse().sort((a, b) => last(b) - last(a)).map((w) => w.worktree)
     const own = whole ? landed() : [wave ? wave.worktree : s.worktree]
     const from = own.find((wt) => wt && fs.existsSync(wt)) ?? root
+    mayPushPictures(run, wave)
     const { names, urls } = pushPictures(root, from, s.name)
     appendLedger(run.paths, `pictures pushed for the pull request: ${names.join(', ')}`, wave)
     const unnamed = isSweep(s) && !wave && !whole
@@ -1609,7 +1665,9 @@ const commands = {
       if (to < 1) fail('A review round is 1 or more. Nothing was changed.')
       // a number at or under the round it is at puts a mistaken raise right, and starts no round
       const raised = to > (wave.round ?? 0)
-      const move = raised && wave.stage !== 'Review' ? stageMove(run, wave, 'Review') : null
+      const moving = raised && wave.stage !== 'Review'
+      const move = moving ? stageMove(run, wave, 'Review', intoReview(s, wave)) : null
+      const stands = moving && wave.stage === 'Ship' ? [verdictsStand(wave)] : []
       if (wave.stage !== 'Review') goAhead(`Wave ${wave.n} was in ${wave.stage} and a review round is raised in Review${move ? ', so it is in Review now' : ''}.`)
       if (raised) adviseRange(s, wave)
       change(run, `wave ${wave.n}: review round ${to}${move?.early ? `; ${move.early}` : ''}`, (st) => {
@@ -1617,7 +1675,7 @@ const commands = {
         wave.round = to
         delete wave.waits
       }, wave)
-      return out(...(move ? [`wave ${wave.n} stage Review`] : []), `wave ${wave.n}: round ${wave.round}`, ...(move?.early ? [move.early] : []))
+      return out(...(move ? [`wave ${wave.n} stage Review`] : []), `wave ${wave.n}: round ${wave.round}`, ...(move?.early ? [move.early] : []), ...stands)
     }
     if (sub === 'step') {
       const step = words.join(' ')
@@ -1634,12 +1692,16 @@ const commands = {
       const again = wave.checked && !wave.merged && step === 'final checks'
       if (wave.status === 'shipped' && (again || (wave.unchecked && (step === 'final checks' || step === 'merging')))) return checksAfterShipping(run, wave, step, passing, leftOut)
       mustRun(wave)
-      // a wave goes to merging from any stage, and enters Ship as it does, by Ship's own rules
+      // merging enters Ship, by Ship's own rules
       const entering = step === 'merging' && wave.stage !== 'Ship'
       // nothing of its own to check or to land, such as a wave whose work a later one landed
       const nothing = step === 'merging' && landsNothing(s, wave)
-      if (entering) mustBeReadyToShip(s, wave, nothing, true)
-      else if (STEPS[step] !== true && !STEPS[step].includes(wave.stage)) goAhead(`The step ${step} is in ${STEPS[step].join(' or ')}; wave ${wave.n} is in ${wave.stage}.`)
+      const lost = step === 'merging' && wave.step === 'merging' && unrecorded(s, wave)
+      // at merging already with nothing new is no way through
+      const repeat = step === 'merging' && wave.step === 'merging' && !lost
+      if (entering && !nothing) adviseRange(s, wave, wave.checked, true)
+      const past = step === 'merging' && !repeat && throughDoor(s, wave, 'merging')
+      if (!entering && STEPS[step] !== true && !STEPS[step].includes(wave.stage)) goAhead(`The step ${step} is in ${STEPS[step].join(' or ')}; wave ${wave.n} is in ${wave.stage}.`)
       // covered: the wave's own commit the checks ran on, which the checked commit may hold among others
       let checked = null, covered = null, unchecked = null
       const earlier = merges(s) ? [] : openWaves(s).filter((x) => x.n < wave.n && x.status === 'running')
@@ -1648,9 +1710,7 @@ const commands = {
       // stacked, only reviewed work is pushed: not another wave's before its review has passed, nor as it stood before its review's fixes
       const has = (branch) => isAncestor(s, `refs/heads/${branch}`, tipOf(s, wave))
       const takeIn = `lcw wave take --wave ${wave.n}, then the final checks again if code changed`
-      const holdFor = (x) => (s.sweep.prs !== 'stacked' ? ''
-        : reviewSaid(x) !== 'has passed its review' ? ` Hold the push until wave ${x.n}'s review has passed, then take in its fixes: ${takeIn}.`
-          : has(x.branch) ? '' : ` Hold the push: wave ${x.n} has later commits this one lacks. Take them in first: ${takeIn}.`)
+      const holdFor = (x) => (s.sweep.prs !== 'stacked' || !passedReview(x) || has(x.branch) ? '' : ` Hold the push: wave ${x.n} has later commits this one lacks. Take them in first: ${takeIn}.`)
       const lacks = () => (nothing || s.sweep.prs !== 'stacked' || has(s.branch) ? [] : [`Hold the push: ${s.branch} holds landed commits this wave lacks. Take them in first: ${takeIn}.`])
       const published = () => (nothing ? [] : carriedBy(s, wave, tipOf(s, wave))).filter((p, i, parts) => !onPassed(parts)).map(({ x, count }) => `Wave ${wave.n} carries ${count} commit${count > 1 ? 's' : ''} of wave ${x.n}, which ${reviewSaid(x)}: ${atEnd(s) ? '' : `pushing its branch publishes ${count > 1 ? 'them' : 'it'}, and `}landing wave ${wave.n} lands ${count > 1 ? 'them' : 'it'}.${holdFor(x)}`).concat(lacks())
       const inOrder = (what, at) => {
@@ -1658,7 +1718,7 @@ const commands = {
         for (const { x } of carriedBy(s, wave, tipOf(s, wave))) {
           // one run recorded for both waves covered the two of them
           if (at && x.checked === at && !sinceChecks(s, x)) continue
-          const late = x.step === 'merging' && !x.unchecked ? sinceChecks(s, x) : `Wave ${x.n}'s final checks have not passed yet (it is in ${x.stage}${x.step ? `, ${x.step}` : ''}); wave ${wave.n}'s ${what} ahead of them, and wave ${wave.n} is built on work that has not passed.`
+          const late = passedFinal(x) || (x.step === 'merging' && !x.unchecked) ? sinceChecks(s, x) : `Wave ${x.n}'s final checks have not passed yet (it is in ${x.stage}${x.step ? `, ${x.step}` : ''}); wave ${wave.n}'s ${what} ahead of them, and wave ${wave.n} is built on work that has not passed.`
           if (late) goAhead(late)
         }
       }
@@ -1680,14 +1740,13 @@ const commands = {
         goAheadPastRunning(wave, notIncluded('in what is checked'))
       }
       if (step === 'merging') {
-        const lost = wave.step === 'merging' && unrecorded(s, wave)
-        if (wave.step === 'merging' && !lost) {
+        if (repeat) {
           const late = sinceChecks(s, wave)
           if (passing) change(run, `wave ${wave.n}: passed on this machine at ${wave.checked}: ${passing.join('; ')}`, () => keepPassed(wave, passing), wave)
-          return out(`wave ${wave.n} is at merging already${wave.checked ? `, at ${wave.checked}` : ''}`, ...(leftOut ? [leftOut] : []), ...(wave.unchecked ? [noChecks(s, wave.n, wave.unchecked)] : []), ...(late ? [late] : []), ...published())
+          return out(`wave ${wave.n} is at merging already${wave.checked ? `, at ${wave.checked}` : ''}`, ...(leftOut ? [leftOut] : []), ...(wave.unchecked ? [noChecks(s, wave.n, wave.unchecked)] : []), ...(late ? [late] : []), ...published(), ...stillHeld(s, wave))
         }
         // the commit final checks recorded stays on record while the wave's closures are checked, which comes after them when they started in Review
-        if ((wave.step === 'final checks' || wave.step === 'closures') && wave.checked && (nothing || ranOnItsWork(s, wave, wave.checked))) {
+        if (wave.checked && (nothing || ranOnItsWork(s, wave, wave.checked))) {
           ({ checked, covered = null } = wave)
           sentBack()
         }
@@ -1711,20 +1770,14 @@ const commands = {
         const late = !nothingLeft(s, wave) && sinceChecks(s, { ...wave, checked, covered })
         if (late) goAhead(late)
         if (unchecked) goAhead(noChecks(s, wave.n, unchecked))
-        if (!nothing) goAheadUnreviewed(wave)
-        // the push comes before wave shipped, which is otherwise the first to say it
-        if (wave.stage === 'Plan' || wave.stage === 'Build') goAheadPastRunning(wave, notIncluded('in what is pushed'))
-        // entering Ship has said these already
-        if (!entering) {
-          const open = unsettled(wave)
-          if (open.length) goAhead(`Wave ${wave.n} has no verdict on ${open.join(', ')}; it is not marked shipped until each has one.`)
-          if (!nothing) adviseRange(s, wave, checked, true)
-        }
+        // entering Ship has said this already
+        if (!entering && !nothing) adviseRange(s, wave, checked, true)
       }
       if (entering) appendLedger(run.paths, `wave ${wave.n} stage: Ship`, wave)
       // the ledger's merging line always names a head, also where no checks ran on one
       const at = checked ?? (step === 'merging' ? tipOf(s, wave) : null)
       change(run, `wave ${wave.n} step: ${step}${at ? ` at ${at}` : ''}${passing ? `; passed on this machine: ${passing.join('; ')}` : ''}`, (st) => {
+        if (step === 'merging') recordWaveEntry(wave, 'merging', past)
         if (entering) {
           Object.assign(wave, { stage: 'Ship', stageSince: now(), milestone: null })
           followWave(st, 'Ship')
@@ -1741,7 +1794,7 @@ const commands = {
         else delete wave.mergingAt
         delete wave.waits
       }, wave)
-      return out(...(entering ? [`wave ${wave.n} stage Ship`] : []), `wave ${wave.n} step ${step}${checked ? ` at ${checked}` : ''}`, ...(missing ? [missing] : []), ...(step === 'merging' ? published() : []))
+      return out(...(entering ? [`wave ${wave.n} stage Ship`] : []), `wave ${wave.n} step ${step}${checked ? ` at ${checked}` : ''}`, ...(missing ? [missing] : []), ...(step === 'merging' ? [...published(), ...stillHeld(s, wave)] : []))
     }
     if (sub === 'take') {
       const wave = mustRun(waveOf(s) || fail('No wave is open. Nothing was changed.'))
@@ -1806,10 +1859,7 @@ const commands = {
     }
     if (sub === 'shipped') {
       const wave = mustRun(waveOf(s) || fail('No wave is running. Nothing was changed.'))
-      goAheadPastRunning(wave, notIncluded('included'))
-      // a verdict changed after the wave entered Ship would ship uncounted
-      const open = unsettled(wave)
-      if (open.length) fail(`Wave ${wave.n} cannot ship with ${open.join(', ')}: nothing unreviewed goes to GitHub. Send it back to its review, lcw stage Review --wave ${wave.n}, or record each fix as it stands, lcw req <id> pass|partial|park|drop --wave ${wave.n}. Nothing was changed.`)
+      const past = throughDoor(s, wave, 'shipped')
       if (flags.pr !== undefined && s.sweep.prs === 'end') fail('The charter chose one pull request at the end, so a wave has no pull request of its own. Nothing was changed.')
       const pr = flags.pr === undefined ? null : prOf(flags.pr).number || fail(`--pr takes the pull request's number, not ${flags.pr}. Nothing was changed.`)
       const root = s.repoRoot
@@ -1819,19 +1869,19 @@ const commands = {
       // the later wave that landed the last of its work, where nothing is left: such a wave is not one with no commits
       const landedWith = !merges(s) && nothing ? wave.landed?.at(-1).with : undefined
       const empty = nothing && !landedWith
-      if (nothing && pr) fail(`${landedWith ? `Wave ${wave.n} has nothing left to land, since its work landed with wave ${landedWith}` : `${wave.branch} has no commits of its own`}, so there is no pull request to record. Nothing was changed.`)
+      // nothing by content, where there are commits that a revert or a merge of the default branch left
+      const none = empty && ownCount(s, wave, tip) > 0 ? 'changes nothing of its own' : 'has no commits of its own'
+      if (nothing && pr) fail(`${landedWith ? `Wave ${wave.n} has nothing left to land, since its work landed with wave ${landedWith}` : `${wave.branch} ${none}`}, so there is no pull request to record. Nothing was changed.`)
       if (!merges(s) && !nothing) try { git(root, 'merge-base', '--is-ancestor', s.branch, tip) } catch { fail(`${s.branch} has commits ${wave.branch} does not${atEnd(s) ? ` (the latest of ${lackedBy(s, wave)})` : ''}, so it cannot fast-forward to the wave: lcw wave take --wave ${wave.n} takes them in. Nothing was changed.`) }
       let unchecked = null
       if (!nothing) {
-        if (wave.stage !== 'Ship') goAhead(`A wave ships in Ship; wave ${wave.n} is in ${wave.stage}.`)
         const recorded = wave.checked && ranOnItsWork(s, wave, wave.checked)
-        unchecked = !recorded ? 'none' : wave.step === 'merging' ? wave.unchecked ?? null : 'unfinished'
+        unchecked = !recorded ? 'none' : passedFinal(wave) ? null : wave.unchecked ?? 'unfinished'
         if (unchecked) goAhead(noChecks(s, wave.n, unchecked))
         const late = recorded && sinceChecks(s, wave)
         if (late) goAhead(late)
         const together = recorded && ranTogether(s, wave, wave.checked, tip)
         if (together) goAhead(together)
-        goAheadUnreviewed(wave)
       }
       const carried = merges(s) || nothing ? [] : carriedBy(s, wave, tip)
       for (const { x, from, to, count } of carried) {
@@ -1846,8 +1896,8 @@ const commands = {
         if (oldOnBranch) git(s.worktree, 'merge', '--ff-only', '-q', tip)
         else git(root, 'branch', '-f', s.branch, tip)
       } catch (e) { fail(`git could not move ${s.branch} to ${tip}: ${firstLine(e)}. Nothing was changed.`) }
-      const fixed = wave.requirements.filter((r) => r.status === 'pass').length
-      const partial = wave.requirements.filter((r) => r.status === 'partial').length
+      const fixed = fixesOf(wave).filter((r) => r.status === 'pass').length
+      const partial = fixesOf(wave).filter((r) => r.status === 'partial').length
       // the worktree of the wave that landed last holds the sweep's latest work; another shipped one's goes once nothing in it would be lost
       const latest = nothing ? w.lastLanded : wave.n
       const cleared = w.waves.filter((x) => x.n !== latest && (x.status === 'shipped' || x === wave) && x.worktree).map((x) => {
@@ -1858,12 +1908,13 @@ const commands = {
         if (gone) fs.rmSync(placeFile(home(), x.worktree), { force: true })
         return { x, said, gone }
       })
-      const note = `wave ${wave.n} shipped${empty ? ' empty, with no commits of its own' : ''}: ${merges(s) ? `${wave.branch} at ${tip}` : `${s.branch} now at ${nothing ? git(root, 'rev-parse', `refs/heads/${s.branch}`) : tip}`}; ${fixed} fixed, ${partial ? `${partial} partly fixed, ` : ''}${wave.dropped} dropped${landedWith ? `; its work landed with wave ${landedWith}` : ''}${pr ? `; PR #${pr}` : ''}${cleared.map((c) => `; ${c.said}`).join('')}`
+      const note = `wave ${wave.n} shipped${empty ? ` empty: it ${none}` : ''}: ${merges(s) ? `${wave.branch} at ${tip}` : `${s.branch} now at ${nothing ? git(root, 'rev-parse', `refs/heads/${s.branch}`) : tip}`}; ${fixed} fixed, ${partial ? `${partial} partly fixed, ` : ''}${wave.dropped} dropped${landedWith ? `; its work landed with wave ${landedWith}` : ''}${pr ? `; PR #${pr}` : ''}${cleared.map((c) => `; ${c.said}`).join('')}`
       // a commit made for a range is on no branch, so a ref keeps it while the range is on record
       for (const p of carried.filter((c) => c.two)) git(root, 'update-ref', `refs/lcw/${s.name}/range-${p.from}`, p.from)
       change(run, note, (st) => {
         for (const c of cleared) if (c.gone) c.x.worktree = null
         for (const { x, from, to, two } of carried) (x.landed ??= []).push({ from, to, with: wave.n, ...(two ? { two } : {}) })
+        recordWaveEntry(wave, 'shipped', past)
         Object.assign(wave, { status: 'shipped', pr, fixed, ...(partial ? { partial } : {}), ...(empty ? { empty: true } : {}), ...(landedWith ? { landedWith } : {}) })
         if (!nothing) st.sweep.lastLanded = wave.n
         if (unchecked) wave.unchecked = unchecked
@@ -1877,7 +1928,7 @@ const commands = {
       const lack = atEnd(s) && !nothing ? openWaves(s).filter((x) => x.status === 'running' && !contains(s, wave.branch, x.branch) && !willLandNothing(s, x)).map((x) => `wave ${x.n}`) : []
       const lacking = lack.length ? [`${lack.join(' and ').replace(/^w/, 'W')} now ${lack.length > 1 ? 'lack' : 'lacks'} what wave ${wave.n} landed: each takes it in before it lands, lcw wave take --wave <n>.`] : []
       // merged as it goes, a wave lands when its pull request merges, and lcw merge says this then
-      out(note, ...lacking, ...(merges(s) ? [] : [queuedLine(s, wave.n)]))
+      out(note, ...lacking, ...(merges(s) ? [] : [queuedLine(s, wave.n)]), ...stillHeld(s, wave))
       if (pr) tellPeers(run, 'landed') // with no pull request only a local branch has moved
       return
     }
@@ -1951,6 +2002,7 @@ const commands = {
       // the next wave's pull request is opened on this wave's branch, and GitHub retargets it only when that branch is deleted
       if (view.baseRefName !== main) fail(`#${pr} is based on ${view.baseRefName}, not the sweep's target branch ${main}; retarget it to ${main} first (gh pr edit ${pr} -R ${repo} --base ${main}). Nothing was merged or recorded.`)
       if (view.headRefName && view.headRefName !== wave.branch) fail(`#${pr} is the pull request of branch ${view.headRefName}, not of wave ${n}'s ${wave.branch}. Record the wave's own: lcw wave pr ${n} <number>. Nothing was merged.`)
+      if (notRight(wave)) block(`Wave ${n}'s pull request #${pr} is not merged: the hook holds the wave, for ${holding(wave)}. Nothing was merged or recorded.`, run.state, { wave })
       const unpushed = commitsBeyond(run.state, wave, view.headRefOid)
       if (unpushed?.length) fail(unpushedSaid(run.state, wave, pr, view.headRefOid, unpushed))
       if (!unpushed) goAhead(notCompared(wave, pr, view.headRefOid))
@@ -2068,8 +2120,8 @@ function recordLanded(run, w, wave) {
     if (open.length) goAhead(`Wave ${n} landed with no verdict on ${open.join(', ')}.`)
   }
   if (unchecked) goAhead(noChecks(run.state, n, unchecked, 'recorded'))
-  const fixed = (wave.requirements ?? []).filter((r) => r.status === 'pass').length
-  const partial = (wave.requirements ?? []).filter((r) => r.status === 'partial').length
+  const fixed = fixesOf(wave).filter((r) => r.status === 'pass').length
+  const partial = fixesOf(wave).filter((r) => r.status === 'partial').length
   change(run, `wave ${n} merged on GitHub: PR #${pr} recorded as landed at ${head}${beyond}`, (st) => {
     if (wave.status !== 'shipped') {
       Object.assign(wave, { status: 'shipped', fixed, ...(partial ? { partial } : {}) })
@@ -2432,8 +2484,47 @@ function changedFiles(s, waves) {
   return [files.length ? 'files the open waves have changed:' : 'files the open waves have changed: none', ...files]
 }
 
+/** What a Build's move to a later stage lacks; a move back lacks nothing. */
+function moveLacks(s, stage) {
+  const from = STAGES.indexOf(s.stage)
+  const to = STAGES.indexOf(stage)
+  if (to <= from) return []
+  const lacks = to > from + 1 ? [`a Build goes one stage at a time, and ${STAGES[from + 1]} is next`] : []
+  if (stage !== 'Review' && stage !== 'Ship') return lacks
+  const open = openTasks(s)
+  if (open.length) lacks.push(`tasks still open: ${open.join(', ')}`)
+  if (stage !== 'Ship') return lacks
+  const failed = unsettled(s)
+  if (failed.length) lacks.push(`requirements not passed: ${failed.join(', ')}`)
+  if (!s.requirements.length) lacks.push('no requirement is on record, so nothing was judged')
+  return lacks
+}
+
+function finishLacks(s) {
+  const open = openTasks(s)
+  const failed = unsettled(s)
+  return [
+    ...(s.stage === 'Ship' ? [] : [`it is in ${s.stage}, and a Build finishes only from Ship`]),
+    ...(open.length ? [`tasks still open: ${open.join(', ')}`] : []),
+    ...(failed.length ? [`requirements not passed: ${failed.join(', ')}`] : []),
+  ]
+}
+
+/** What a Build's move leaves on record: a stage entered by a bypass, until it is entered without one, and when it first got to Review. */
+function recordEntry(s, stage, bypass) {
+  // a run from before this was recorded may stand in Review or Ship already
+  const reviewed = s.stage === 'Review' || s.stage === 'Ship'
+  if (reviewed || STAGES.indexOf(stage) >= STAGES.indexOf('Review')) s.firstReviewAt ??= reviewed ? s.stageSince : now()
+  if (stage !== 'Review' && stage !== 'Ship') return
+  const others = (s.forced ?? []).filter((x) => x !== stage)
+  if (bypass) s.forced = [...others, stage]
+  // a move into Ship that is not refused settles a bypassed entry into Review too
+  else if (s.forced) s.forced = stage === 'Ship' ? [] : others
+}
+
 /** What entering a stage does to the run itself. */
 function enterStage(s, stage) {
+  if (!withYou(stage) || !withYou(s.stage)) s.begun = true
   s.stage = stage
   s.stageSince = now()
   s.approval = null // asked for the playback of this Brainstorm only
@@ -2448,38 +2539,48 @@ function enterStage(s, stage) {
 
 /** lcw stage for one of a sweep's open waves: its own stage, and the run's stage follows the newest open wave. */
 function waveStage(run, wave, stage) {
-  if (wave.stage === stage) return out(`wave ${wave.n} stage ${stage}`) // already there: a repeat must not clear its step or checked head
-  if (stage === 'Review') adviseRange(run.state, wave)
-  // from any stage: a wave sent back to Build for its review's fixes, or emptied before its review, enters Ship here too
-  if (stage === 'Ship') mustBeReadyToShip(run.state, wave)
-  const { early, apply } = stageMove(run, wave, stage)
+  // already there: a repeat must not clear its step or checked head, and is no way to settle how the stage was entered
+  if (wave.stage === stage) {
+    const again = stage === 'Ship' ? stillHeld(run.state, wave)
+      : stage === 'Review' && wave.forced?.includes('Review') ? [`It was entered by a bypass, so the hook still holds this wave: go back with \`lcw stage Build --wave ${wave.n}\`, then \`lcw stage Review --wave ${wave.n}\` again.`] : []
+    return out(`wave ${wave.n} stage ${stage}`, ...again)
+  }
+  if (stage === 'Review' || stage === 'Ship') adviseRange(run.state, wave)
+  const past = stage === 'Review' ? intoReview(run.state, wave) : stage === 'Ship' && throughDoor(run.state, wave, 'Ship')
+  const { early, apply, checked } = stageMove(run, wave, stage, past)
+  if (stage === 'Ship' && !checked && !landsNothing(run.state, wave)) goAhead(`No final checks are on record for wave ${wave.n}. The whole suites run in Review, before anything is pushed: lcw stage Review --wave ${wave.n}, then lcw wave step "final checks" --wave ${wave.n}.`)
+  const passedOn = stage === 'Ship' && checked ? [`wave ${wave.n}'s final checks passed at ${checked}`] : []
+  const stands = wave.stage === 'Ship' ? [verdictsStand(wave)] : []
   const noFix = stage === 'Build' && wave.stage === 'Plan' && !(wave.requirements ?? []).length && !wave.dropped
-    ? `note: wave ${wave.n} has no fix recorded. Record each fix it builds (lcw req add F<id> "<recipe in a line>" --wave ${wave.n}), or the sweep counts it as 0 fixed and its review has nothing to give a verdict on. A wave that only writes closures needs none.`
+    ? `note: wave ${wave.n} has no fix recorded. Record each fix it builds (lcw req add F<id> "<recipe in a line>" --wave ${wave.n}), or the sweep counts it as 0 fixed and its review has nothing to give a verdict on. A wave that only writes closures records them as an item for a reviewer to judge: lcw req add C1 "<the closures>" --wave ${wave.n}.`
     : null
   change(run, `wave ${wave.n} stage: ${stage}${early ? `; ${early}` : ''}`, apply, wave)
-  out(`wave ${wave.n} stage ${stage}`, ...(early ? [early] : []), ...(noFix ? [noFix] : []))
+  out(`wave ${wave.n} stage ${stage}`, ...passedOn, ...(early ? [early] : []), ...(noFix ? [noFix] : []), ...stands, ...(stage === 'Ship' ? stillHeld(run.state, wave) : []))
 }
 
 /** Moving an open wave to another stage: apply() makes the move, and early says what it does to a hunt round that is running. */
-function stageMove(run, wave, stage) {
+function stageMove(run, wave, stage, past = false) {
   // the round running now may read code this wave's review will change again, as a round started with it short of Ship would
   const sw = run.state.sweep
   const early = run.state.stage === 'Hunt' && wave.stage === 'Ship' && BUSY.includes(stage) && !(sw.early ?? []).includes(wave.n) && wave.queuedAtRound !== sw.round
     ? `round ${sw.round} is now an early one: wave ${wave.n} left Ship during it, so if it finds nothing to fix the sweep does not end on it: one more round follows once every open wave holds in Ship`
     : null
+  // recorded checks count as the wave moves on, since the head they ran on is the one merging compares; a move back ends them.
+  // Entering Ship says they passed, so no step is left running there
+  const onward = WAVE_STAGES.indexOf(stage) > WAVE_STAGES.indexOf(wave.stage)
+  const counts = onward && wave.checked && (wave.step === 'final checks' || wave.step === 'closures') && (stage !== 'Ship' || ranOnItsWork(run.state, wave, wave.checked))
+  const kept = counts ? { step: stage === 'Ship' ? null : 'final checks', checked: wave.checked, covered: wave.covered } : { step: null, checked: null, covered: null }
   const apply = (s) => {
+    recordWaveEntry(wave, stage, past)
     if (early) (s.sweep.early ??= []).push(wave.n)
     if (stage === 'Review' && !wave.round) wave.round = 1 // a later round is raised by lcw wave round
-    // recorded checks count as the wave moves on, since the head they ran on is the one merging compares; a move back ends them
-    const onward = WAVE_STAGES.indexOf(stage) > WAVE_STAGES.indexOf(wave.stage)
-    const kept = onward && wave.checked && (wave.step === 'final checks' || wave.step === 'closures') ? { step: 'final checks', checked: wave.checked, covered: wave.covered } : { step: null, checked: null, covered: null }
     Object.assign(wave, { stage, stageSince: now(), milestone: null, ...kept })
     delete wave.unchecked
     if (!kept.checked) delete wave.passed
     delete wave.waits
     followWave(s, stage)
   }
-  return { early, apply }
+  return { early, apply, checked: kept.checked }
 }
 
 /** The run's stage follows the wave that moved, except during a hunt round, which keeps Hunt. */
@@ -2490,15 +2591,136 @@ function followWave(s, stage) {
   mirror(s)
 }
 
-/** What entering Ship asks of a wave: each of its fixes has its verdict. A wave not taken in is only said. */
-function mustBeReadyToShip(s, wave, nothing = false, landing = false) {
-  if (!nothing) adviseRange(s, wave, wave.checked, landing)
-  const open = unsettled(wave)
-  if (open.length) block(`Wave ${wave.n} cannot enter Ship with ${open.join(', ')}: nothing unreviewed goes to GitHub. Record each fix as its review found it, lcw req <id> pass|partial --wave ${wave.n}, or take it out with lcw req <id> park|drop --wave ${wave.n}. Nothing was changed.`)
+/** A wave goes forward into Review only with its tasks closed; from Ship it goes back freely. Says whether a bypass went past. */
+function intoReview(s, wave) {
+  const open = wave.stage === 'Plan' || wave.stage === 'Build' ? openTasks(wave) : []
+  if (open.length) block(`Wave ${wave.n} cannot enter Review with tasks still open: ${open.join(', ')}. Nothing was changed.`, s, { wave, next: `Next: close them, then \`lcw stage Review --wave ${wave.n}\`.` })
+  return open.length > 0
 }
 
-/** The wave's fixes with no verdict, as "F1 todo": also one set back for a later round and never judged again, which would ship uncounted. */
-const unsettled = (w) => (w.requirements ?? []).filter((r) => r.status === 'todo' || r.status === 'failing').map((r) => `${r.id} ${r.status}`)
+/**
+ * The three ways on to landing, stage Ship, the merging step and wave shipped, ask the same, all in one refusal.
+ * A wave with nothing to land is owed no review, so it goes from any stage. Says whether a bypass went past.
+ */
+function throughDoor(s, wave, door) {
+  // a git that cannot say is not taken for nothing to land
+  let answer
+  const lands = () => (answer ??= (() => { try { return !landsNothing(s, wave) } catch { return true } })())
+  const outside = door === 'shipped' ? wave.stage !== 'Ship' : wave.stage === 'Plan' || wave.stage === 'Build'
+  const recorded = (wave.requirements ?? []).some((r) => r.status !== 'parked')
+  const owed = (outside || !recorded) && lands()
+  const open = openTasks(wave)
+  const failed = unsettled(wave)
+  // stage Ship publishes nothing yet, so only the two doors that land ask what would go along
+  const left = door === 'Ship' ? [] : leftBehind(s, wave)
+  // marking a wave with nothing to land shipped lands nothing, while merging is where its branch is pushed
+  const carried = door === 'Ship' || (door === 'shipped' && !lands()) ? [] : carriedUnreviewed(s, wave)
+  // said instead where every fix was taken out and its work is still there
+  const unjudged = !recorded && owed && !left.length
+  const lacks = [
+    ...(outside && owed ? [door === 'shipped' ? `a wave ships from Ship, and it is in ${wave.stage}` : `it is in ${wave.stage}, so it has not had its review`] : []),
+    ...(open.length ? [`tasks still open: ${open.join(', ')}`] : []),
+    ...(failed.length ? [`fixes not passed: ${failed.join(', ')}`] : []),
+    ...(unjudged ? ['no fix is on record, so nothing was judged'] : []),
+    ...(left.length ? [`every fix of it is parked or dropped, and it still changes ${left.slice(0, 5).join(', ')}${left.length > 5 ? ` and ${left.length - 5} more` : ''}`] : []),
+    ...[false, true].flatMap((gone) => {
+      const of = carried.filter((x) => emptied(x) === gone).map((x) => `wave ${x.n}`).join(' and ')
+      return of ? [`it holds commits of ${of}${gone ? ' without what took them out again' : ', whose Review has not passed'}`] : []
+    }),
+  ]
+  if (!lacks.length) return false
+  const fix = failed.length ? ` Record each fix as its review found it, lcw req <id> pass|partial --by <its reviewer's agent id> --wave ${wave.n}, or take it out with lcw req <id> park|drop --wave ${wave.n}.` : ''
+  const closures = unjudged ? ` A wave that only writes closures records them for a reviewer to judge: lcw req add C1 "<the closures>" --wave ${wave.n}.` : ''
+  const taken = left.length ? ` A built fix is parked or dropped only once its commits are taken out (git revert) and that is read. Closures left over go on record as an item, lcw req add C1 "<the closures>" --wave ${wave.n}, for a reviewer to judge.` : ''
+  const way = door === 'shipped' ? 'be marked shipped' : door === 'merging' ? 'go to merging' : 'enter Ship'
+  const next = carried.length ? `Next: ${lands() ? carriedNext(s, wave, carried[0]) :`it has nothing to land, so close it with \`lcw wave shipped --wave ${wave.n}\`: nothing of it is pushed`}.`
+    : left.length ? `Next: take those fixes' commits out in its worktree; closures that are left go on record for a reviewer, \`lcw stage Review --wave ${wave.n}\` then \`lcw req add C1 "<the closures>" --wave ${wave.n}\`.`
+      : wave.stage === 'Ship' ? `Next: put that right, or go back with \`lcw stage Review --wave ${wave.n}\`.` : undefined
+  block(`Wave ${wave.n} cannot ${way}: ${lacks.join('; ')}; nothing unreviewed goes to GitHub.${fix}${closures}${taken} Nothing was changed.`, s, { wave, next })
+  return true
+}
+
+/** A sweep's open waves with work of their own whose Review has not passed; one git cannot tell of counts, as at the doors. */
+const unreviewedOpen = (s) => (s.sweep.waves ?? []).filter((w) => {
+  if (w.status !== 'running' || passedReview(w)) return false
+  try { return !landsNothing(s, w) } catch { return true }
+})
+
+/** The files a wave still changes although every fix it had is parked or dropped, with no passed closures to answer for them. */
+function leftBehind(s, w) {
+  const fixes = fixesOf(w)
+  if ((!fixes.length && !w.dropped) || fixes.some((r) => r.status !== 'parked')) return []
+  // the closures' reviewer read all the wave changes, and fails them for anything but closures and pages
+  if ((w.requirements ?? []).some((r) => isClosures(r) && (r.status === 'pass' || r.status === 'partial') && !r.forced?.length)) return []
+  return ownFiles(s, w)
+}
+
+/**
+ * The open waves whose commits w holds before their Review has passed: told by their review ranges, and by their branches'
+ * own logs for what a range leaves out, a later wave merged in or one merged into the sweep's branch by hand. What the
+ * target branch holds is published already, and what landed with a wave is on record.
+ */
+function carriedUnreviewed(s, w) {
+  const tip = tipOf(s, w)
+  const target = targetRef(s)
+  const published = target && hasCommit(s, target) ? [`^${target}`] : []
+  // two waves also share what w made and the other merged in; a clean merge holds nothing, and logged() reads a resolved one
+  const mine = new Set(madeHere(s.repoRoot, w, tip))
+  const ranged = carriedBy(s, w, tip).filter((p) => git(s.repoRoot, 'rev-list', '--no-merges', `${p.from}..${p.to}`, ...published).split('\n').some((sha) => sha && !mine.has(sha))).map((p) => p.x)
+  const logged = (x) => {
+    if (!x.base || !branchExists(s.repoRoot, x.branch)) return false
+    const beyond = new Set(git(s.repoRoot, 'rev-list', tip, `^${x.base}`, ...published, ...(x.landed ?? []).map((l) => `^${l.to}`)).split('\n'))
+    return madeHere(s.repoRoot, x, tip).some((sha) => beyond.has(sha))
+  }
+  return s.sweep.waves.filter((x) => x !== w && x.status !== 'queued' && (emptied(x)
+    // one closed empty has nothing left to judge, only to be held whole
+    ? logged(x) && bringIn(s, x, w.branch) !== null
+    : !passedReview(x) && (ranged.includes(x) || logged(x))))
+}
+
+const emptied = (x) => x.status === 'shipped' && Boolean(x.empty)
+
+/** What gets a carried wave out of the way. One that changes nothing is owed no review, and has none to pass. */
+function carriedNext(s, w, x) {
+  const command = bringIn(s, x, w.branch)
+  const takeIn = command && bringInStep(x, w, command)
+  if (emptied(x)) return takeIn
+  if (x.status === 'shipped') {
+    // a shipped wave takes verdicts and nothing else
+    return unsettled(x).length || x.requirements?.some((r) => r.forced?.includes('verdict'))
+      ? `put wave ${x.n} right first: ${nextStep(s, x)}`
+      : `tell the person: wave ${x.n} shipped past a refusal and nothing recorded now puts that right, so how its commits go out is theirs to decide; \`lcw stop\` ends the sweep`
+  }
+  if (!landsNothing(s, x)) return `get wave ${x.n} through its Review first: ${nextStep(s, x)}`
+  const close = `close wave ${x.n}, which changes nothing of its own: \`lcw wave shipped --wave ${x.n}\``
+  return takeIn ? `${takeIn}; then ${close}` : close
+}
+
+/**
+ * As recordEntry, for a wave, called before its stage changes. way: the stage it moves to, or merging or shipped;
+ * past: whether that went past a refusal.
+ */
+function recordWaveEntry(wave, way, past) {
+  // a wave from before this was recorded may have been reviewed already, at a time nothing tells: its reviewers all count
+  if (wave.stage === 'Review' || wave.stage === 'Ship' || wave.round) wave.firstReviewAt ??= 0
+  else if (way === 'Review' || past) wave.firstReviewAt ??= now()
+  const names = way === 'merging' ? [...(wave.stage === 'Ship' ? [] : ['Ship']), 'merging'] : way === 'shipped' ? ['merging'] : way === 'Review' || way === 'Ship' ? [way] : []
+  if (!names.length) return
+  const others = (wave.forced ?? []).filter((x) => !names.includes(x))
+  if (past) wave.forced = [...others, ...names]
+  // as for a Build, a clean entry into Ship settles a bypassed entry into Review too
+  // shipping asks all the other two doors do, so passing it unrefused puts right whatever got past them
+  else if (wave.forced) wave.forced = way === 'shipped' || names.includes('Ship') ? [] : others
+}
+
+/** Said on a move back out of Ship: work added now would otherwise enter it again on the earlier verdicts. */
+const verdictsStand = (wave) => (wave ? `The verdicts stand: \`lcw req <id> todo --wave ${wave.n}\` for each fix this work changes.` : 'The verdicts stand: `lcw req <id> todo` for each requirement this work changes.')
+
+/** What a wave the hook still holds is told, with the way to clear it. */
+const stillHeld = (s, wave) => (notRight(wave) ? [`The hook still holds wave ${wave.n}, for ${holding(wave)}: ${nextStep(s, wave)}.`] : [])
+
+/** What of a Build or a wave keeps the hook holding it. */
+const holding = (of) => [...(anyForced(of) ? ['what went past a refusal'] : []), ...unsettled(of)].join(', ')
 
 /** What finish says of the requirements still todo or failing, in the run's list and in each wave's. */
 function leftOpen(s) {
@@ -2589,17 +2811,45 @@ function ownCount(s, w, commit) {
  * by hand: the branch's log knows which ones were made on it, so a wave is not taken for empty because its work has landed.
  */
 function landedUnrecorded(s, w, commit) {
-  if (w.landed?.length || !w.base) return 0
-  const since = new Set(git(s.repoRoot, 'rev-list', `${w.base}..${commit}`).split('\n').filter(Boolean))
-  if (!since.size) return 0
-  const made = git(s.repoRoot, 'log', '-g', '--format=%H %gs', `refs/heads/${w.branch}`, '--').split('\n')
-    .map((line) => line.split(' ')).filter(([sha, what]) => /^(commit|cherry-pick|revert)/.test(what) && since.has(sha))
-  return made.filter(([sha]) => isAncestor(s, sha, `refs/heads/${s.branch}`)).length
+  return w.landed?.length ? 0 : madeHere(s.repoRoot, w, commit).filter((sha) => isAncestor(s, sha, `refs/heads/${s.branch}`)).length
 }
 
-const landsNothing = (s, w) => ownCount(s, w, tipOf(s, w)) === 0
-/** A wave with every fix dropped or parked and no commit of its own, which has nothing to land however long it stays open. */
-const willLandNothing = (s, w) => (w.dropped ?? 0) + (w.requirements ?? []).filter((r) => r.status === 'parked').length >= fixesIn(w) && landsNothing(s, w)
+/**
+ * The files a wave changes of its own, by content, so that commits a revert took out leave nothing: what differs between
+ * its tip and what it stands on, which is where it parts from each branch beneath it, never that branch's tip. A later wave
+ * is not beneath, since one holding this wave would leave it nothing: so a later wave merged into this one by hand counts
+ * as this one's work, though it is not.
+ */
+function ownFiles(s, w) {
+  const tip = tipOf(s, w)
+  const later = s.sweep.waves.filter((x) => x.n > w.n).map((x) => x.branch)
+  const beneath = [w.after, s.branch, ...earlierOpen(s, w)].filter((b) => b && !later.includes(b)).map((b) => `refs/heads/${b}`)
+  const refs = [...beneath, targetRef(s)].filter((ref) => ref && hasCommit(s, ref))
+  const parts = [...new Set(refs.flatMap((ref) => git(s.repoRoot, 'merge-base', '--all', ref, tip).split('\n')))]
+  const stands = git(s.repoRoot, 'merge-base', '--independent', ...parts).split('\n').reduce((a, b) => joined(s, a, b))
+  return git(s.repoRoot, 'diff', '--name-only', '--no-renames', stands, tip).split('\n').filter(Boolean)
+}
+
+/** Whether a wave has nothing to land: no commit of its own, or, by content, no change of its own. */
+function landsNothing(s, w) {
+  const tip = tipOf(s, w)
+  const made = madeHere(s.repoRoot, w, tip)
+  const landedOn = [`refs/heads/${s.branch}`, targetRef(s)].filter((ref) => ref && hasCommit(s, ref))
+  const unlanded = made.length ? new Set(git(s.repoRoot, 'rev-list', `${w.base}..${tip}`, ...landedOn.map((ref) => `^${ref}`)).split('\n')) : new Set()
+  // work an earlier wave has taken into its own branch before it landed is still this wave's, though the count leaves it out
+  const taken = (sha) => unlanded.has(sha) && earlierOpen(s, w).some((b) => isAncestor(s, sha, `refs/heads/${b}`))
+  if (made.some(taken)) return false
+  if (ownCount(s, w, tip) === 0) return true
+  // without the branch's log, work that has landed cannot be told from work taken out again
+  if (!w.base) return false
+  // landed work leaves no difference either, and is not nothing
+  return made.every((sha) => unlanded.has(sha)) && !ownFiles(s, w).length
+}
+
+const earlierOpen = (s, w) => openWaves(s).filter((x) => x.n < w.n && x.status === 'running').map((x) => x.branch)
+
+/** A wave with every fix dropped or parked and nothing of its own, which has nothing to land however long it stays open. */
+const willLandNothing = (s, w) => (w.dropped ?? 0) + fixesOf(w).filter((r) => r.status === 'parked').length >= fixesIn(w) && landsNothing(s, w)
 
 /** Whether a wave that was empty when it got to merging holds work now, which no checks on its record ran on. */
 const unrecorded = (s, w) => tipOf(s, w) !== w.mergingAt && !landsNothing(s, w) && !(w.checked && ranOnItsWork(s, w, w.checked))
@@ -2627,7 +2877,7 @@ function ranTogether(s, wave, checked, landing) {
   return `Wave ${wave.n}'s final checks ran with ${others.join(' and ')} merged in, which ${many ? 'have' : 'has'} not landed: ${then}.`
 }
 
-const passedFinal = (w) => w.step === 'merging' && Boolean(w.checked) && !w.unchecked
+const passedFinal = (w) => (w.step === 'merging' || (w.stage === 'Ship' && !w.step)) && Boolean(w.checked) && !w.unchecked
 
 /** What each command on the way to landing says of a wave with no passed final checks on record. unchecked: 'none' or 'unfinished'. */
 function noChecks(s, n, unchecked, landed) {
@@ -2636,10 +2886,6 @@ function noChecks(s, n, unchecked, landed) {
     : landed ? 'It has landed and may be live: if no test has run on this code, run them now.' : 'What lands may go live, so if no test has run on this code, run them first.'
   // LCW's own merge has just held the charter's conditions, so only a merge found on GitHub is reminded of them
   return `${found}. ${then}${landed !== 'merged' && s.sweep.prs === 'merged' && !namesNone(checkNames(s.sweep.checks)) ? ' Checks your charter makes a condition of merging still bind you.' : ''}`
-}
-
-function goAheadUnreviewed(w) {
-  if (!w.round) goAhead(`Wave ${w.n} has had no review round, and nothing unreviewed goes to GitHub: have its work read first, lcw stage Review --wave ${w.n}.`)
 }
 
 /** lcw wave step for a wave marked shipped with no passed checks: they can still be recorded, and its status and stage stay. */
@@ -2742,8 +2988,11 @@ function ranOn(s, w, at) {
   return commit
 }
 
+/** A wave's items that are fixes: its closures are judged like them and counted as none. */
+const fixesOf = (w) => (w.requirements ?? []).filter((r) => !isClosures(r))
+
 /** The fixes a wave holds: the count it was queued with, or more once findings joined it on the way. */
-const fixesIn = (x) => Math.max(x.fixes ?? 0, (x.requirements?.length ?? 0) + (x.dropped ?? 0))
+const fixesIn = (x) => Math.max(x.fixes ?? 0, fixesOf(x).length + (x.dropped ?? 0))
 
 const fixesHeld = (sw) => sw.waves.reduce((n, x) => n + fixesIn(x), 0)
 
@@ -2951,7 +3200,7 @@ function checkClaim(run) {
 }
 
 const WHOLE_SUITE = /\b(full|whole|entire)\s+(test\s+)?suites?\b|\ball\s+(the\s+)?(tests|suites)\b/i
-const WHOLE_SUITE_NOTE = 'note: the whole suites run once, on the head the review settles on (in a sweep, in the wave\'s final checks); a milestone check runs the tests of the packages it touched (stages/plan.md). Keep this task only if nothing smaller can check it.'
+const WHOLE_SUITE_NOTE = 'note: the whole suites run once, on the head the review settles on (in a sweep, in the wave\'s final checks, the last step of its Review); a milestone check runs the tests of the packages it touched (stages/plan.md). Keep this task only if nothing smaller can check it.'
 
 // a parked fix leaves the parked count once, whether its question is used or it is taken up or dropped first
 function unpark(s, id) {
@@ -3009,6 +3258,47 @@ function showItems(run, cmd, field, id) {
   out(...(lines.length ? lines : [`no ${field}`]))
 }
 
+const VERDICTS = ['pass', 'failing', 'partial']
+
+/** Puts or takes off the mark that something of this item went past a refusal. */
+function markForced(item, what, on) {
+  const rest = (item.forced ?? []).filter((x) => x !== what)
+  if (on) item.forced = [...rest, what]
+  else if (rest.length) item.forced = rest
+  else delete item.forced
+}
+
+/** A verdict is a reviewer's, given from Review on. What the ledger's line adds, and whether a bypass went past. */
+function asReviewed(s, wave, id, status) {
+  const of = wave ?? s
+  const early = of.status !== 'shipped' && of.stage !== 'Review' && of.stage !== 'Ship'
+  const who = flags.by === undefined ? null : reviewerOf(s, flags.by, { sessionId, since: of.firstReviewAt })
+  const lacks = [
+    ...(early ? [`a verdict is given from Review on, and ${wave ? `wave ${wave.n}` : isSweep(s) ? 'the sweep' : 'the build'} is in ${of.stage}`] : []),
+    ...(!who ? ['no reviewer is named, with --by <its reviewer\'s agent id>'] : who.ok ? [] : [who.why]),
+  ]
+  // too early, the way on is the stage's; else it is the reviewer this command lacks
+  const next = early ? undefined : `Next: \`lcw req ${id} ${status} --by <its reviewer's agent id>${wave ? ` --wave ${wave.n}` : ''}\`.`
+  if (lacks.length) block(`LCW: refused to record ${id} as ${status}: ${lacks.join('; ')}.`, s, { wave, next })
+  return { by: who?.ok ? ` by ${flags.by}${who.unchecked ? ', reviewer not checked' : ''}` : '', forced: lacks.length > 0 }
+}
+
+/** Since a Build's first Review, a requirement is dropped or reworded only on the person's own words. */
+function onTheirWord(s, id, verb) {
+  const since = s.firstReviewAt ?? (s.stage === 'Review' || s.stage === 'Ship' ? s.stageSince : undefined)
+  // in a wave a drop or a rewording is never refused
+  if (isSweep(s) || since === undefined) return { note: '', forced: false }
+  const found = flags.words ? saidSince(s, flags.words, since, sessionId) : { ok: false, why: '--words quotes none of them' }
+  if (!found.ok) {
+    block(`LCW: refused to ${verb} ${id}: since its review began, a requirement is dropped or reworded only on the person's own words, and ${found.why}.`, s,
+      { next: `Next: \`lcw req ${id} ${verb}${verb === 'rename' ? ' "<name>"' : ''} --words "<their words>"\`, once they have said it.` })
+    return { note: '', forced: true }
+  }
+  // the person and the Whip judge whether these words ask for this
+  const text = found.said.text.replace(/\s+/g, ' ').trim()
+  return { note: `; on the person's words, ${new Date(found.said.at).toISOString()}: "${text.length > 300 ? `${text.slice(0, 300)}...` : text}"`, forced: false }
+}
+
 function listItem(cmd, field, statuses, make) {
   const run = need()
   rest = listWords(cmd, rest)
@@ -3020,7 +3310,10 @@ function listItem(cmd, field, statuses, make) {
   const wave = (closing && flags.wave === undefined && shippedHere(run.state)) || waveOf(run.state, { shipped: true })
   const list = wave ? (wave[field] ??= []) : run.state[field]
   const of = wave ?? undefined
-  if (wave && wave.status !== 'running' && !closing && !(cmd === 'req' && rest[1] === 'drop')) {
+  // a shipped wave still takes the verdict that holds it: none, a failing one, or one that went past a refusal
+  const judging = cmd === 'req' && VERDICTS.includes(rest[1]) ? list.find((x) => x.id === rest[0]) : null
+  const again = judging && (judging.forced?.includes('verdict') || judging.status === 'todo' || judging.status === 'failing')
+  if (wave && wave.status !== 'running' && !closing && !again && !(cmd === 'req' && rest[1] === 'drop')) {
     const parked = cmd === 'req' && list.find((x) => x.id === rest[0] && x.status === 'parked' && !x.takenBy)
     fail(`Wave ${wave.n} has shipped, so its ${cmd === 'task' ? 'tasks can only be marked done or dropped' : 'requirements stay as they are'}.${parked ? ` ${parked.id} is parked there: lcw req add ${parked.id} "<name>" --wave <a later wave> takes it up.` : ''} Nothing was changed.`)
   }
@@ -3034,6 +3327,7 @@ function listItem(cmd, field, statuses, make) {
     if (parkedIn) goAhead(`${id} was parked for the person in wave ${parkedIn.n}; wave ${wave.n} takes it up, and it no longer counts as parked.`)
     change(run, `${cmd} ${id} added: ${label}`, (s) => {
       list.push(make(id, label))
+      if (cmd === 'req' && s.forcedDrops) s.forcedDrops = s.forcedDrops.filter((d) => d.id !== id)
       if (!parkedIn) return
       unpark(s, id)
       const old = parkedIn.requirements.find((r) => r.id === id)
@@ -3049,8 +3343,25 @@ function listItem(cmd, field, statuses, make) {
     const name = words.join(' ')
     if (!name) fail('Usage: lcw req <id> rename "<name>"')
     const item = find(list, 'id', id)
-    change(run, `req ${id} renamed: ${name}`, () => { item.name = name }, of)
-    return out(`${id} renamed`)
+    const same = name === item.name
+    // made again, the same name still settles a rewording that went past a refusal
+    if (same && !item.forced?.includes('name')) return out(`${id} is named that already`)
+    const word = onTheirWord(run.state, id, 'rename')
+    const judged = wave ?? run.state
+    const reviewing = judged.stage === 'Review' || judged.stage === 'Ship'
+    // a verdict was on the old wording
+    const reopened = !same && (reviewing || judged.firstReviewAt !== undefined || judged.round > 0) && VERDICTS.includes(item.status) ? item.status : null
+    change(run, `req ${id} renamed: ${name}${word.note}${reopened ? '; todo again' : ''}`, () => {
+      item.name = name
+      markForced(item, 'name', word.forced)
+      if (!reopened) return
+      item.status = 'todo'
+      markForced(item, 'verdict', false)
+    }, of)
+    const flag = wave ? ` --wave ${wave.n}` : ''
+    const record = `\`lcw req ${id} ${isSweep(run.state) ? 'pass|partial|failing' : 'pass|failing'} --by <its reviewer's agent id>${flag}\``
+    return out(`${id} renamed${word.note}`, ...(reopened ? [`${id} is todo again: its ${reopened} was on the old wording, and its reviewer judges it as reworded.`,
+      reviewing ? `Next: once its reviewer has judged the new wording, ${record}.` : `Next: go back to Review with \`lcw stage Review${flag}\`, and once its reviewer has judged the new wording there, ${record}.`] : []))
   }
   if (cmd === 'req' && status === 'park') {
     if (!isSweep(run.state)) fail(`req park is for a sweep; run ${run.state.id} is a build. Nothing was changed.`)
@@ -3060,6 +3371,7 @@ function listItem(cmd, field, statuses, make) {
     if (item.status === 'parked' && !run.state.sweep.unparked?.includes(id)) return out(`${id} is parked already`)
     change(run, `req ${id} parked in wave ${wave.n}: ${item.name}`, (s) => {
       item.status = 'parked'
+      markForced(item, 'verdict', false)
       s.sweep.parked++
       s.sweep.unparked = s.sweep.unparked?.filter((x) => x !== id)
     }, of)
@@ -3068,21 +3380,32 @@ function listItem(cmd, field, statuses, make) {
   if (cmd === 'req' && status === 'drop') {
     const shippedIn = flags.wave === undefined && !list.some((x) => x.id === id) ? (run.state.sweep?.waves ?? []).find((x) => x.status === 'shipped' && (x.requirements ?? []).some((r) => r.id === id)) : null
     if (shippedIn) fail(`${id} is a fix of wave ${shippedIn.n}, which has shipped: lcw req ${id} drop --wave ${shippedIn.n}. Nothing was changed.`)
+    // one dropped past a refusal is off the list already, and is dropped again to settle it
+    const gone = !wave && !list.some((x) => x.id === id) ? run.state.forcedDrops?.find((d) => d.id === id) : null
+    if (gone) {
+      const word = onTheirWord(run.state, id, 'drop')
+      change(run, `req ${id} dropped: ${gone.name}${word.note}`, (s) => {
+        if (!word.forced) s.forcedDrops = s.forcedDrops.filter((d) => d.id !== id)
+      }, of)
+      return out(`${id} dropped${word.note}`)
+    }
     const item = find(list, 'id', id)
     // a running wave counts its dropped fixes when it ships; a shipped wave has counted its own already
     const running = wave?.status === 'running'
     if (wave && !running && item.status !== 'parked') fail(`${id} is ${item.status} in wave ${wave.n}, which has shipped; a shipped wave drops only its parked fixes. Nothing was changed.`)
-    change(run, `req ${id} dropped: ${item.name}`, (s) => {
+    const word = onTheirWord(run.state, id, 'drop')
+    change(run, `req ${id} dropped: ${item.name}${word.note}`, (s) => {
+      if (word.forced) s.forcedDrops = [...(s.forcedDrops ?? []), { id, name: item.name }]
       if (item.status === 'parked') {
         // one a later wave took up may be parked again there, under the same id
         if (!item.takenBy) unpark(s, id)
         // one a later wave took up is that wave's now, not dropped
-        if (!running && !item.takenBy) s.sweep.dropped++
+        if (!running && !item.takenBy && !isClosures(item)) s.sweep.dropped++
       }
       list.splice(list.indexOf(item), 1)
-      if (running) wave.dropped++
+      if (running && !isClosures(item)) wave.dropped++
     }, of)
-    return out(`${id} dropped`)
+    return out(`${id} dropped${word.note}`)
   }
   if (!statuses.includes(status)) fail(`Usage: lcw ${cmd} <id> <${statuses.join('|')}>, or lcw ${cmd} add <id> "<title>" to add one. Nothing was changed.`)
   const leftIn = cmd === 'req' && flags.wave === undefined && !list.some((x) => x.id === id) ? (run.state.sweep?.waves ?? []).find((w) => w.status === 'shipped' && w.requirements?.some((r) => r.id === id && r.status === 'parked' && !r.takenBy)) : null
@@ -3090,10 +3413,12 @@ function listItem(cmd, field, statuses, make) {
   const item = find(list, 'id', id)
   const takenUp = cmd === 'req' && item.status === 'parked' && status !== 'parked'
   if (takenUp) goAhead(`${id} was parked for the person; it is taken up again, and no longer counts as parked.`)
+  const verdict = cmd === 'req' && VERDICTS.includes(status) ? asReviewed(run.state, wave, id, status) : null
   // work has started for the wave, so what it was waiting for is over
-  change(run, `${cmd} ${id}: ${status}`, (s) => {
+  change(run, `${cmd} ${id}: ${status}${verdict?.by ?? ''}`, (s) => {
     if (takenUp) unpark(s, id)
     item.status = status
+    if (verdict) markForced(item, 'verdict', verdict.forced)
     if (cmd === 'task' && status === 'running') delete (wave ?? s).waits
   }, of)
   out(`${id} ${status}`)
@@ -3151,6 +3476,8 @@ function adopt(run) {
   // what the run has spent so far stays with it; the new session counts from where its own meter stands
   s.usdBefore = runSpend(s, (known ? cumOf(s.driver) : null) ?? s.usdAtStart ?? 0)
   s.usdAtStart = cumOf(sessionId) ?? 0
+  // a run from before drivers were kept cannot say who drove it, so the field stays absent there
+  if (s.drivers && known && !s.drivers.includes(s.driver)) s.drivers.push(s.driver)
   s.driver = sessionId
   const mark = sessionMark(sessionId)
   if (known && mark !== s.markPercent) {
@@ -3369,7 +3696,7 @@ Object.assign(commands, {
 
 // how many words a command that records takes after its name, where it does not take them all
 const TAKES = {
-  start: 1, stage: 1, pause: 1, resume: 0, stop: 0, finish: 0, worktree: 0, take: 1, abandon: 1, hunt: 0, merge: 1, awake: 0, tidy: 1, task: 2, req: 2,
+  start: 1, stage: 1, pause: 1, resume: 0, stop: 0, finish: 0, worktree: 0, take: 1, abandon: 1, hunt: 0, merge: 1, awake: 0, bypasses: 0, tidy: 1, task: 2, req: 2,
   'wave start': 1, 'wave files': 1, 'wave take': 1, 'wave shipped': 1, 'wave round': 2, 'wave defer': 2, 'question add': 2, 'question pick': 3, 'question used': 2, 'outside check': 1,
 }
 
@@ -3399,9 +3726,10 @@ async function exec(argv, dir) {
   flags = {}
   args = []
   passed = []
+  bypassed = false
+  commandLine = asTyped(argv)
   ahead = []
   closing = null
-  met = 0
   held = null
   lockHeld = null
   passedHead = null
@@ -3428,7 +3756,7 @@ async function exec(argv, dir) {
     const looks = command === 'wave' ? showsWave(rest) : (command === 'task' || command === 'req') && showsItems(command, listWords(command, rest))
     let run = byId ? namedRun() : MUTATING.includes(command) && !looks ? findRun({ sessionId, cwd }) : null
     // a verdict still reaches the run this session has just finished, whose week figures and driver stay as they ended
-    const late = !run && command === 'req' && ['pass', 'failing', 'partial'].includes(listWords(command, rest)[1])
+    const late = !run && command === 'req' && VERDICTS.includes(listWords(command, rest)[1])
     if (late) run = finishedRun(sessionId)
     if (command === 'merge' && flags.wait !== undefined) await waitForChecks()
     if (run) withLock(run.dir, () => {
@@ -3443,7 +3771,7 @@ async function exec(argv, dir) {
     else await commands[command]()
     if (closing) out(closing)
     // a reason that nothing asked for is a habit forming: say so, so that the flag is kept for a refusal that names it
-    if (flags.bypass !== undefined && met < flags.bypass.length) out(met ? `--bypass: ${met} of its ${flags.bypass.length} reasons went past a refusal; the rest were not needed` : '--bypass was not needed: this command met no refusal. Leave it off until a refusal names it.')
+    if (flags.bypass !== undefined && !bypassed) out('--bypass was not needed: this command met no refusal. Leave it off until a refusal names it.')
     const ignored = [...typed.filter((k) => !read.has(k)).map((k) => `--${k}`), ...(extraWords().length ? [`"${extraWords().join(' ')}"`] : [])]
     if (ignored.length) out(`ignored, with nothing done with it: ${ignored.join(', ')}`)
     // A reminder above the line, on the commands the orchestrator runs; workers' lcw calls never see it.

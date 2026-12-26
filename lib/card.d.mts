@@ -25,7 +25,7 @@ export interface AgentNode {
 /** One open wave as its lane draws it: running, or shipped and waiting on its merge while the charter merges as it goes (then at Ship, step 'merging'). */
 export interface OpenWave {
   n: number; stage: string;
-  /** What the wave does past its stages: 'closures' (in Review), 'final checks' or 'merging' (in Ship), else ''. */
+  /** What the wave does past its stages: 'closures' or 'final checks' (in Review; the checks are a repeat in Ship), 'merging' (in Ship), else ''. */
   step: string;
   /** True while the wave waits on the person's answer. */
   waiting: boolean; round: number;

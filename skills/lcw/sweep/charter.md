@@ -68,7 +68,7 @@ Update charter.md after each line, since a compaction can come at any time: the 
 
 Write in charter.md how long you expect the sweep to take, and `lcw set hours=<n>`. With other runs open in the repository, say which area this one takes (`lcw scope`).
 
-When all ten lines are settled and every probe that could change them has reported, play the whole charter back in one message. Open with the question in bold: is this the charter they want? Then the ten lines, one each, and how big the work looks. Say that this is the one approval the sweep needs: from here you hunt, sort and fix on your own, and come back only if something they agreed cannot be done; parked items wait in parked.md and hold up nothing. End with the question again and the three replies:
+When all ten lines are settled and every probe that could change them has reported, play the whole charter back in one message. Open with the question in bold: is this the charter they want? Then the ten lines, one each, and how big the work looks. A reading or line that mentions merging or deploying, here or from earlier runs, says when: at Ship, after that wave's Review. Say that this is the one approval the sweep needs: from here you hunt, sort and fix on your own, and come back only if something they agreed cannot be done; parked items wait in parked.md and hold up nothing. End with the question again and the three replies:
 
 1. **Go**: start the hunt.
 2. **Yes, but**: with the change they want.

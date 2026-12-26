@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { tmp, makeRepo, git, cli, begin } from './helpers.mjs'
-import { sweep, hunting, shipping, commit, overlapping, bothShipping } from './sweep-kit.mjs'
+import { tmp, makeRepo, git, cli, begin, REVIEWER } from './helpers.mjs'
+import { sweep, hunting, shipping, commit, overlapping, passed, bothShipping } from './sweep-kit.mjs'
 
 test('status prints every open wave with its stage, round, worktree, review range and own lists', async () => {
   const t = await overlapping()
@@ -34,7 +34,7 @@ test('a sweep with one wave open at a time runs end to end with no --wave', asyn
     commit(t.wt, file, 'fix\n')
     await ok('stage', 'Review')
     await ok('req', 'add', 'F1', 'fix it')
-    await ok('req', 'F1', 'pass')
+    await ok('req', 'F1', 'pass', '--by', REVIEWER)
     await ok('wave', 'step', 'closures')
     await ok('stage', 'Ship')
     await ok('wave', 'step', 'final checks')
@@ -61,16 +61,17 @@ test('a wave sent back from Ship clears its own final checks, and a later wave k
   assert.equal(r.code, 0, r.out)
 })
 
-test('a later wave going to merging on checks already on record says an earlier one has gone back from Ship since', async () => {
+for (const [back, held] of [['Build', true], ['Review', false]]) test(`a later wave going to merging on checks already on record ${held ? 'is refused once an earlier one it holds has gone back to Build' : 'is told that an earlier one it holds is being closed in Review again'}`, async () => {
   const t = await bothShipping()
   await t.at(1, 'wave', 'step', 'final checks')
   await t.at(1, 'wave', 'step', 'merging')
   await t.at(2, 'wave', 'take')
   await t.at(2, 'wave', 'step', 'final checks')
-  await t.at(1, 'stage', 'Build')
+  await t.at(1, 'stage', back)
+  if (!held) await t.at(1, 'wave', 'step', 'closures')
   const r = await t.at(2, 'wave', 'step', 'merging')
-  assert.equal(r.code, 0, r.out)
-  assert.match(r.out, /^went ahead: Wave 1 is in Build now, so its later fixes are not in what was checked of wave 2\./m)
+  assert.equal(r.code, held ? 1 : 0, r.out)
+  assert.match(r.out, held ? /holds commits of wave 1, whose Review has not passed/ : /^went ahead: Wave 1 is in Review now, so its later fixes are not in what was checked of wave 2\./m)
 })
 
 test('a wave moved to the stage it is already in keeps its step and checked head, and writes no ledger line', async () => {
@@ -152,11 +153,12 @@ test('wave shipped fast-forwards the sweep\'s branch, counts what passed and wha
   const t = await hunting()
   await t.cli('wave', 'add', '3', '1')
   await t.start()
-  await t.cli('stage', 'Ship')
+  await t.cli('stage', 'Review')
   for (const id of ['F1', 'F2', 'F3']) await t.cli('req', 'add', id, `fix ${id}`)
-  await t.cli('req', 'F1', 'pass')
-  await t.cli('req', 'F2', 'pass')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
+  await t.cli('req', 'F2', 'pass', '--by', REVIEWER)
   await t.cli('req', 'F3', 'drop')
+  await t.cli('stage', 'Ship')
   const tip = commit(t.wt, 'b.txt', 'fixed\n')
   const r = await t.ship('--pr', '12')
   assert.equal(r.code, 0, r.out)
@@ -184,8 +186,9 @@ test('a partly fixed fix ships but is not counted as fixed, and status says how 
   await t.start()
   await t.cli('req', 'add', 'F1', 'fix one')
   await t.cli('req', 'add', 'F2', 'fix two')
-  await t.cli('req', 'F1', 'pass')
-  assert.equal((await t.cli('req', 'F2', 'partial')).code, 0)
+  await t.cli('stage', 'Review')
+  await t.cli('req', 'F1', 'pass', '--by', REVIEWER)
+  assert.equal((await t.cli('req', 'F2', 'partial', '--by', REVIEWER)).code, 0)
   await t.cli('stage', 'Ship')
   commit(t.wt, 'b.txt', 'fix\n')
   assert.match((await t.ship()).out, /1 fixed, 1 partly fixed/)
@@ -196,6 +199,7 @@ test('a partly fixed fix ships but is not counted as fixed, and status says how 
 
 test('wave shipped is refused when the sweep\'s branch cannot fast-forward to the wave, and nothing moves', async () => {
   const t = await shipping(1)
+  await passed(t, 1)
   commit(t.wt, 'b.txt', 'fix\n')
   await t.cli('wave', 'step', 'final checks')
   await t.cli('wave', 'step', 'merging')
@@ -213,7 +217,7 @@ test('a task whose problem was not real is dropped in a build too, and counts as
   const r = await t.cli('task', 'F1', 'dropped')
   assert.equal(r.code, 0, r.out)
   assert.equal(t.state().tasks[0].status, 'dropped')
-  await t.cli('stage', 'Build')
+  for (const stage of ['Spec', 'Plan', 'Build']) await t.cli('stage', stage)
   assert.doesNotMatch((await t.cli('status')).out, /parked/)
 })
 

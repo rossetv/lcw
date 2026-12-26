@@ -20,7 +20,7 @@ import { READ_EVERY_MS, judgeUsual, readPrograms, tempItems, usualLine } from '.
 import { isNote, keep, list as notesToRead, putBack, strike } from './memory-notes.mjs'
 import { claudeSaid, eachLine, matcher, personSaid } from './transcript.mjs'
 import { isOnly, namesFile, scrubbed, sessionsNamed, tooShort, transcript, wordsIn } from './said.mjs'
-import { COMMIT_MS, aboutRuns, alike, bothEnds, heaviest, judgeSession, lookPart, midTurn, others, quoted, readCommits, readSession, repoOf, standing } from './whip-watch.mjs'
+import { COMMIT_MS, aboutRuns, alike, bothEnds, gonePart, heaviest, judgeSession, lookPart, midTurn, others, quoted, readCommits, readSession, repoOf, sinceLook, standing } from './whip-watch.mjs'
 
 const MIN = 60_000
 const HOUR = 60 * MIN
@@ -167,6 +167,9 @@ export function look({ sessionId, now, first = false }) {
   // while resting nobody is woken, so nothing is noted as told that only a wake would tell
   const resting = atItsMark(sessionId, now)
   const regular = !!found && !resting && (first || now - seen.lookedAt >= LOOK_EVERY_MS)
+  // read from the ledgers themselves, so that a run that has ended or lost its session is still told
+  const ran = regular ? sinceLook(seen.lookedAt, now) : []
+  const driver = new Map(ran.map((r) => [r, sessions.find((s) => s.run?.dir === r.dir) ?? sessions.find((s) => s.ids.includes(r.state.driver))]))
 
   for (const s of sessions) {
     const was = seen.sessions[s.id] ??= { seenAt: now }
@@ -187,7 +190,7 @@ export function look({ sessionId, now, first = false }) {
     trips.push(...wrong.map((t) => ({ ...t, text: `${t.text}. The repository is ${repo.root}, ${repo.face}`, s })), ...judged.trips.map((t) => ({ ...t, s })))
     calls.push(...judged.calls.map((c) => ({ ...c, name: s.name })))
     if (regular) {
-      const part = lookPart(was, s, at, judged.hour, repo, now, first)
+      const part = lookPart(was, s, at, judged.hour, repo, now, first, ran.filter((r) => driver.get(r) === s))
       if (part) { parts.push(part); shown.add(s.id) }
     }
     const trouble = judged.calls[0] ?? (judged.silent && { text: 'silent' }) ?? null
@@ -198,6 +201,7 @@ export function look({ sessionId, now, first = false }) {
         || (!s.run && !at.agents ? (midTurn(s) ? 'at work' : 'nothing running') : '') || `${at.agents} agent${at.agents === 1 ? '' : 's'} at work${was.landedAt ? `, last finished ${duration(Math.max(0, now - was.landedAt))} ago` : ''}`,
     })
   }
+  parts.push(...ran.filter((r) => !driver.get(r)).map((r) => gonePart(r, now)))
   if (found) for (const id of Object.keys(seen.sessions)) if (!sessions.some((s) => s.id === id)) delete seen.sessions[id]
 
   const figures = readMachine()
