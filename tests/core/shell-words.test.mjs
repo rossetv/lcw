@@ -60,6 +60,10 @@ const CASES = [
   ["# this run's work\ngit push", 'push'],
   ["ls # don't\ngit push", 'push'],
   ['((n = 1<<2))\ngit push', 'push'],
+  ['((x = 1 << n))\ngit push', 'push'],
+  ['for ((i = 1 << n; i; i--)); do :; done\ngit push', 'push'],
+  ['let x=1<<n\ngit push', 'push'],
+  ['((cat <<EOF\ngit push\nEOF\n) ; ls)'],
   ['grep x <<<"$y"\ngit push', 'push'],
   // pull requests, merges, releases
   ['gh pr create --draft --title "a -H b" -H lcw/x', 'pr head=lcw/x'],

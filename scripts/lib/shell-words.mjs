@@ -66,6 +66,8 @@ function closing(text, open) {
  */
 function scan(text, start, out, startDir, nested) {
   let [dir, cur, words, redirected, i] = [startDir, null, [], false, start]
+  // up to here `<<` is a shift, not a heredoc
+  let arithmetic = 0
   const heredocs = []
   const subshells = []
   const add = (part) => { cur = (cur ?? '') + part }
@@ -155,7 +157,7 @@ function scan(text, start, out, startDir, nested) {
       if (/^\d+$/.test(cur ?? '')) cur = null
       endWord()
       const heredoc = /^<<(?!<)(-?)[ \t]*(\\?)(?:'([^'\n]*)'|"([^"\n]*)"|([A-Za-z_][\w.-]*))/.exec(text.slice(i, i + 200))
-      if (heredoc && text[i - 1] !== '<') {
+      if (heredoc && text[i - 1] !== '<' && i >= arithmetic && stripped(words)[0] !== 'let') {
         heredocs.push({ tabs: heredoc[1] === '-', end: heredoc[3] ?? heredoc[4] ?? heredoc[5] })
         i += heredoc[0].length
       } else if (text[i + 1] === '(') {
@@ -166,7 +168,12 @@ function scan(text, start, out, startDir, nested) {
         redirected = true
       }
     } else if (c === ';' || c === '&' || c === '|') { endCommand(); i++ }
-    else if (c === '(') { endCommand(); subshells.push(dir); i++ }
+    else if (c === '(') {
+      if (text[i + 1] === '(' && closing(text, i + 1) === closing(text, i) - 1) arithmetic = closing(text, i)
+      endCommand()
+      subshells.push(dir)
+      i++
+    }
     else if (c === ')') {
       endCommand()
       i++
