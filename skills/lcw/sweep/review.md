@@ -24,7 +24,7 @@ A sweep has a next wave, so finished fixes do not wait until nobody has anything
 
 **From round 2**, change the wave only for what would make shipping it do harm: something it made worse than before, or easier to reach; a test or check that passed at its base and fails now; a security hole; a line of the charter crossed; work that goes against a `PRODUCT.md`, or a change to one that the person did not approve, which is never recorded as partial nor made a new finding (`when/product.md`). All else is a new finding, a further polish of a fix that works included. A fix still failing is not yours to record as `partial`, harm or none: have it fixed, or park or drop it. The wave ships with what passed. Nothing is lost, since the sweep ends only when a hunt finds nothing to fix. Where the charter says a kind of concern is fixed in its own wave, that wins.
 
-**A fix that was built is parked or dropped** only once its commits are taken out (`git revert`) and a reviewer has read that.
+**A fix that was built is parked or dropped** only once its commits are taken out (`git revert`, never a reset or a rebase once a later wave holds them) and a reviewer has read that.
 
 **What the wave did not change**, in any round, is a new finding too. Fix it here only when it bears on what the wave ships: the wave made it worse or easier to reach, one of its fixes does not work for the person while it stands, or the wave would ship something broken. When you cannot tell, fix it here.
 

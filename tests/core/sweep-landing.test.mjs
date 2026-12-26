@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { git, begin, REVIEWER } from './helpers.mjs'
 import { hunting, commit, passed, BYPASS_FLAG } from './sweep-kit.mjs'
+import { holdsUnpassed } from '../../scripts/lib/stages.mjs'
 
 const WAYS = ['stacked', 'merged', 'end']
 const DOORS = [['wave', 'step', 'merging'], ['wave', 'shipped']]
@@ -106,7 +107,37 @@ for (const prs of WAYS) test(`a wave holding another's commits lands only once t
   await t.on(2, 'wave', 'shipped')
 })
 
-for (const prs of ['stacked', 'merged']) test(`a later wave merged into an earlier one by hand is not landed with it, nor closed as empty (${prs})`, async () => {
+for (const prs of ['merged', 'end']) test(`a wave another has merged in by hand lands once its own review has passed (${prs})`, async () => {
+  const t = await sweepOf(prs, 2)
+  const one = await t.wave('one.txt')
+  takeMain(t, one)
+  await t.on(1, 'stage', 'Review')
+  const two = await t.wave('two.txt')
+  git(two, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-1')
+  await t.on(2, 'stage', 'Build')
+  await t.review(1)
+  await t.on(1, 'stage', 'Ship')
+  assert.equal(holdsUnpassed(t.state(), 'lcw/tidy-wave-1'), null, 'nor is its push held')
+  await t.on(1, 'wave', 'step', 'merging')
+  await t.on(1, 'wave', 'shipped')
+})
+
+// what reached a wave by fast-forward is in no branch's log as made there
+test('a wave holding what an unreviewed one took from a side branch is not landed', async () => {
+  const t = await sweepOf('merged', 2)
+  const one = await t.wave('one.txt')
+  const two = await t.wave()
+  git(two, 'switch', '-q', '-c', 'side')
+  commit(two, 'two.txt', 'two\n')
+  git(two, 'switch', '-q', 'lcw/tidy-wave-2')
+  git(two, 'merge', '-q', '--ff-only', 'side')
+  git(one, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-2')
+  await t.review(1)
+  await t.on(1, 'stage', 'Ship')
+  await t.refused(1, [/holds commits of wave 2, whose Review has not passed/], 'wave', 'step', 'merging')
+})
+
+for (const prs of WAYS) test(`a later wave merged into an earlier one by hand is not landed with it, nor closed as empty (${prs})`, async () => {
   const t = await sweepOf(prs, 2)
   const one = await t.wave('one.txt')
   await t.wave('two.txt')

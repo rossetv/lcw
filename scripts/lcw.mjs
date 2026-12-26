@@ -2664,7 +2664,9 @@ function carriedUnreviewed(s, w) {
   const tip = tipOf(s, w)
   const target = targetRef(s)
   const published = target && hasCommit(s, target) ? [`^${target}`] : []
-  const ranged = carriedBy(s, w, tip).filter((p) => Number(git(s.repoRoot, 'rev-list', '--count', `${p.from}..${p.to}`, ...published))).map((p) => p.x)
+  // two waves also share what w made and the other merged in; a clean merge holds nothing, and logged() reads a resolved one
+  const mine = new Set(madeHere(s.repoRoot, w, tip))
+  const ranged = carriedBy(s, w, tip).filter((p) => git(s.repoRoot, 'rev-list', '--no-merges', `${p.from}..${p.to}`, ...published).split('\n').some((sha) => sha && !mine.has(sha))).map((p) => p.x)
   const logged = (x) => {
     if (!x.base || !branchExists(s.repoRoot, x.branch)) return false
     const beyond = new Set(git(s.repoRoot, 'rev-list', tip, `^${x.base}`, ...published, ...(x.landed ?? []).map((l) => `^${l.to}`)).split('\n'))
