@@ -23,7 +23,7 @@ function scene({ driver = 's1', status = 'running', messages = [said('2026-03-02
   return { home, input: JSON.stringify({ session_id: 's1', transcript_path: transcript, source: 'compact' }) }
 }
 const told = async ({ home, input }, env) => {
-  const r = await hookIn(HOOK, { home, cwd: home, input, env })
+  const r = await hookIn(HOOK, { home, cwd: home, input, env: { TZ: 'UTC', ...env } })
   assert.equal(r.code, 0, r.err)
   assert.equal(r.err, '')
   return r.out
