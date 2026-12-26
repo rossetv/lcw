@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { readCommands, actsIn } from './shell-words.mjs'
-import { bringIn, bringInStep, factsOf, holdsUnpassed, nextStep, notRight, passedReview, unsettled } from './stages.mjs'
+import { bringIn, bringInStep, factsOf, holdsUnpassed, nextStep, notRight, openTasks, passedReview, unsettled } from './stages.mjs'
 import { howTo } from './bypass.mjs'
 
 /** git's answer, or null where git ran and said no. Not found or too slow throws: that is a failure of the check. */
@@ -225,6 +225,8 @@ const SPELL = { path: 'The command does not tell which folder it acts in: write 
 /** The way on for a refused wave; the usual next step of a merging one is the very push refused where nothing of it was judged. */
 function wayOn(state, wave) {
   if (wave?.step !== 'merging' || wave.stage !== 'Ship' || notRight(wave) || passedReview(wave)) return nextStep(state, wave)
+  const open = openTasks(wave)
+  if (open.length) return `close the open tasks of wave ${wave.n} (${open.join(', ')}), \`lcw task <id> done|dropped --wave ${wave.n}\``
   return `no fix of wave ${wave.n} has passed a Review: put each fix on record, \`lcw req add <id> "<name>" --wave ${wave.n}\`, and go back with \`lcw stage Review --wave ${wave.n}\` for their verdicts`
 }
 

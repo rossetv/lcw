@@ -450,6 +450,13 @@ test('a bypass at the hook is counted on the run, and lets through where the run
   assert.equal(fs.existsSync(`${t.paths.dir}/lock`), true)
 })
 
+test('a wave at its merging step with an open task is told to close it', async () => {
+  const t = sweep(wave({ ...passed, tasks }))
+  const said = await t.refused('git push origin lcw/tidy-w1')
+  assert.match(said, /^Next: close .*T2 todo.*`lcw task <id> done\|dropped --wave 1`/m)
+  assert.doesNotMatch(said, /no fix of wave 1 has passed/)
+})
+
 /** The command of hooks.json under a shell, against a plugin root of our own where given. */
 function shell(t, command, { plugin = root, env = {}, exe = '/bin/sh', args } = {}) {
   const input = JSON.stringify({ session_id: 's1', cwd: plainRepo, tool_input: { command } })
