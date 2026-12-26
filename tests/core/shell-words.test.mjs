@@ -26,8 +26,8 @@ const CASES = [
   ['gh pr merge --help'],
   ['gh pr create -h'],
   ['gh pr merge 12 -h'],
-  ['gh pr create --fill --dry-run'],
-  ['gh pr create --dry-run=false', 'pr'],
+  // gh may still push on a dry run
+  ['gh pr create --fill --dry-run', 'pr'],
   ['gh pr create --body -h', 'pr'],
   ['gh repo create acme/new -h https://a.example --source=. --push', 'push dir=. all'],
   ['cat <<EOF > notes\ngit push\nit\'s gh pr merge 1\nEOF\nls'],
