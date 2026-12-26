@@ -364,6 +364,18 @@ function targetRef(s) {
     return ['main', 'master'].map((b) => `refs/remotes/origin/${b}`).find((r) => hasCommit(s, r))
   }
 }
+/**
+ * The refs that hold the sweep's target branch, whose commits are no wave's work where a wave merged them in: as fetched,
+ * and as it is here, since GitHub may not have it all, or there may be no GitHub. The one here is left out where it holds
+ * what w up to `tip` made, since then someone merged the wave into it.
+ */
+function targetRefs(s, w, tip) {
+  const fetched = targetRef(s)
+  const refs = fetched && hasCommit(s, fetched) ? [fetched] : []
+  const here = s.sweep?.into && `refs/heads/${s.sweep.into}`
+  if (here && hasCommit(s, here) && !madeHere(s.repoRoot, w, tip).some((sha) => isAncestor(s, sha, here))) refs.push(here)
+  return refs
+}
 /** Fetches one branch from origin, where it can. */
 function fetchBranch(s, branch) {
   try { execFileSync('git', ['fetch', '-q', 'origin', branch], { cwd: s.repoRoot, stdio: 'ignore', timeout: 30000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }) } catch {}
@@ -435,8 +447,7 @@ function joined(s, a, b) {
 function carriedBy(s, w, tip) {
   // what w made, or what is published already, another wave holds only by having merged it in: none of it is that wave's
   const mine = new Set(madeHere(s.repoRoot, w, tip))
-  const target = targetRef(s)
-  const published = target && hasCommit(s, target) ? [`^${target}`] : []
+  const published = targetRefs(s, w, tip).map((ref) => `^${ref}`)
   // independent waves have no order, so one holds another's work only where it was merged in by hand, whichever their numbers
   return openWaves(s).filter((x) => x !== w && x.status === 'running' && (independent(s) || x.n < w.n)).map((x) => {
     const to = git(s.repoRoot, 'merge-base', tip, `refs/heads/${x.branch}`)
@@ -2675,7 +2686,9 @@ function carriedUnreviewed(s, w) {
   const published = target && hasCommit(s, target) ? [`^${target}`] : []
   // two waves also share what w made and the other merged in; a clean merge holds nothing, and logged() reads a resolved one
   const mine = new Set(madeHere(s.repoRoot, w, tip))
-  const ranged = carriedBy(s, w, tip).filter((p) => git(s.repoRoot, 'rev-list', '--no-merges', `${p.from}..${p.to}`, ...published).split('\n').some((sha) => sha && !mine.has(sha))).map((p) => p.x)
+  // logged() below still tells what a wave made, where the local target branch holds it
+  const onTarget = targetRefs(s, w, tip).map((ref) => `^${ref}`)
+  const ranged = carriedBy(s, w, tip).filter((p) => git(s.repoRoot, 'rev-list', '--no-merges', `${p.from}..${p.to}`, ...onTarget).split('\n').some((sha) => sha && !mine.has(sha))).map((p) => p.x)
   const logged = (x) => {
     if (!x.base || !branchExists(s.repoRoot, x.branch)) return false
     const beyond = new Set(git(s.repoRoot, 'rev-list', tip, `^${x.base}`, ...published, ...(x.landed ?? []).map((l) => `^${l.to}`)).split('\n'))
@@ -2835,7 +2848,7 @@ function ownFiles(s, w) {
   const tip = tipOf(s, w)
   const later = s.sweep.waves.filter((x) => x.n > w.n).map((x) => x.branch)
   const beneath = [w.after, s.branch, ...earlierOpen(s, w)].filter((b) => b && !later.includes(b)).map((b) => `refs/heads/${b}`)
-  const refs = [...beneath, targetRef(s)].filter((ref) => ref && hasCommit(s, ref))
+  const refs = [...beneath.filter((ref) => hasCommit(s, ref)), ...targetRefs(s, w, tip)]
   const parts = [...new Set(refs.flatMap((ref) => git(s.repoRoot, 'merge-base', '--all', ref, tip).split('\n')))]
   const stands = git(s.repoRoot, 'merge-base', '--independent', ...parts).split('\n').reduce((a, b) => joined(s, a, b))
   return git(s.repoRoot, 'diff', '--name-only', '--no-renames', stands, tip).split('\n').filter(Boolean)
@@ -2845,7 +2858,7 @@ function ownFiles(s, w) {
 function landsNothing(s, w) {
   const tip = tipOf(s, w)
   const made = madeHere(s.repoRoot, w, tip)
-  const landedOn = [`refs/heads/${s.branch}`, targetRef(s)].filter((ref) => ref && hasCommit(s, ref))
+  const landedOn = [...[`refs/heads/${s.branch}`].filter((ref) => hasCommit(s, ref)), ...targetRefs(s, w, tip)]
   const past = landedOn.map((ref) => `^${ref}`)
   const unlanded = made.length ? new Set(git(s.repoRoot, 'rev-list', `${w.base}..${tip}`, ...past).split('\n')) : new Set()
   // work an earlier wave has taken into its own branch before it landed is still this wave's, though the count leaves it out

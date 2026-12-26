@@ -124,6 +124,38 @@ for (const prs of ['merged', 'end']) test(`a wave another has merged in by hand 
   assert.doesNotMatch(await t.on(1, 'wave', 'shipped'), foreign)
 })
 
+for (const prs of WAYS) for (const remote of [true, false]) test(`commits of the local default branch merged into waves are no wave's work, ${remote ? 'ahead of GitHub' : 'with no remote'} (${prs})`, async () => {
+  const t = await sweepOf(prs, 3)
+  if (!remote) git(t.repo, 'remote', 'remove', 'origin')
+  commit(t.repo, 'elsewhere.txt', 'on main, not pushed\n')
+  const merge = (wt) => git(wt, 'merge', '-q', '--no-edit', 'main')
+  merge(await t.wave('one.txt'))
+  await t.on(1, 'stage', 'Review')
+  merge(await t.wave('two.txt'))
+  await t.review(2)
+  await t.on(2, 'stage', 'Ship')
+  // stacked, wave 2 is built on wave 1's work where it has any, so wave 1 goes first there
+  if (prs !== 'stacked') await t.on(2, 'wave', 'shipped')
+  merge(await t.wave())
+  assert.match(await t.on(3, 'wave', 'shipped'), /shipped empty/)
+})
+
+test('a wave merged into the local default branch by hand is still not landed with another, nor closed as empty', async () => {
+  const t = await sweepOf('end', 2)
+  git(t.repo, 'remote', 'remove', 'origin')
+  const one = await t.wave('one.txt')
+  git(t.repo, 'merge', '-q', '--no-ff', '--no-edit', 'lcw/tidy-wave-1')
+  const two = await t.wave('two.txt')
+  git(two, 'merge', '-q', '--no-edit', 'main')
+  await t.review(2)
+  await t.on(2, 'stage', 'Ship')
+  await t.refused(2, [/holds commits of wave 1, whose Review has not passed/], 'wave', 'step', 'merging')
+  git(one, 'merge', '-q', '--ff-only', 'main')
+  await t.on(1, 'req', 'add', 'F1', 'the 404')
+  await t.on(1, 'req', 'F1', 'drop')
+  await t.refused(1, [/it still changes one\.txt/], 'wave', 'shipped')
+})
+
 // what reached a wave by fast-forward is in no branch's log as made there
 for (const prs of WAYS) test(`a wave holding what an unreviewed one took from a side branch is not landed, nor that one closed as empty (${prs})`, async () => {
   const t = await sweepOf(prs, 2)
