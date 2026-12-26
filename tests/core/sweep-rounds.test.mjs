@@ -102,7 +102,7 @@ test('a wave with no commits ships empty with no pull request, and the waves aft
   await t.cli('set', 'sweep.prs=merged')
   await t.cli('wave', 'add', '1')
   await t.start()
-  await t.cli('stage', 'Ship')
+  await t.cli('stage', 'Review')
   const head = commit(t.wt, 'b.txt', 'fix\n')
   await passedFix(t, 2)
   assert.equal((await t.ship('--pr', '9')).code, 0)

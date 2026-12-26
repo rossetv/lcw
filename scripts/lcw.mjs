@@ -2622,8 +2622,11 @@ function throughDoor(s, wave, door) {
   const carried = door === 'Ship' || (door === 'shipped' && !lands()) ? [] : carriedUnreviewed(s, wave)
   // said instead where every fix was taken out and its work is still there
   const unjudged = !recorded && owed && !left.length
+  // what a wave builds after going ahead while it had nothing to land had no Review
+  const skipped = door !== 'Ship' && !outside && wave.noReview && !wave.round && lands()
   const lacks = [
     ...(outside && owed ? [door === 'shipped' ? `a wave ships from Ship, and it is in ${wave.stage}` : `it is in ${wave.stage}, so it has not had its review`] : []),
+    ...(skipped ? ['it has never been in Review'] : []),
     ...(open.length ? [`tasks still open: ${open.join(', ')}`] : []),
     ...(failed.length ? [`fixes not passed: ${failed.join(', ')}`] : []),
     ...(unjudged ? ['no fix is on record, so nothing was judged'] : []),
@@ -2710,6 +2713,8 @@ function recordWaveEntry(wave, way, past) {
   // a wave from before this was recorded may have been reviewed already, at a time nothing tells: its reviewers all count
   if (wave.stage === 'Review' || wave.stage === 'Ship' || wave.round) wave.firstReviewAt ??= 0
   else if (way === 'Review' || past) wave.firstReviewAt ??= now()
+  // only a wave with nothing to land gets from here to Ship unrefused
+  else if ((wave.stage === 'Plan' || wave.stage === 'Build') && (way === 'Ship' || way === 'merging')) wave.noReview = true
   const names = way === 'merging' ? [...(wave.stage === 'Ship' ? [] : ['Ship']), 'merging'] : way === 'shipped' ? ['merging'] : way === 'Review' || way === 'Ship' ? [way] : []
   if (!names.length) return
   const others = (wave.forced ?? []).filter((x) => !names.includes(x))

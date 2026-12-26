@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { REVIEWER, git, begin } from './helpers.mjs'
 import { hunting, commit, passed, overlapping, BYPASS_FLAG } from './sweep-kit.mjs'
-import { holdsUnpassed } from '../../scripts/lib/stages.mjs'
+import { holdsUnpassed, nextStep, passedReview } from '../../scripts/lib/stages.mjs'
 import { judge, refusal } from '../../scripts/lib/publish.mjs'
 
 const DOORS = [['stage', 'Ship'], ['wave', 'step', 'merging'], ['wave', 'shipped']]
@@ -113,6 +113,23 @@ test('an empty wave closes from Plan by each door, but not past a running task o
   await t.ok('wave', 'step', 'merging')
   await t.ok('wave', 'shipped')
   assert.deepEqual([t.wave().status, t.wave().forced], ['shipped', undefined])
+})
+
+for (const gone of [[['stage', 'Ship']], [['wave', 'step', 'merging']], [['stage', 'Ship'], ['stage', 'Build'], ['stage', 'Review']]]) test(`a wave that went ${gone.map((a) => a.join(' ')).join(', ')} while empty is reviewed before it lands what was built since`, async () => {
+  const t = await waveIn('Plan', { empty: true })
+  for (const a of gone) await t.ok(...a)
+  commit(t.wt, 'b.txt', 'fix\n')
+  const inReview = t.wave().stage === 'Review'
+  await passed(t, 1)
+  if (!inReview) {
+    assert.equal(passedReview(t.wave()), false, 'nor may its branch be pushed')
+    assert.match(nextStep(t.state(), t.wave()), /^go back with `lcw stage Review --wave 1`/)
+    for (const door of DOORS.slice(t.wave().step === 'merging' ? 2 : 1)) await t.refused([/never been in Review/, /lcw stage Review --wave 1/], ...door)
+    await t.ok('stage', 'Review')
+  }
+  await t.ok('stage', 'Ship')
+  await t.ok('wave', 'step', 'merging')
+  await t.ok('wave', 'shipped')
 })
 
 test('merging by bypass from Build marks Ship and merging, and a clean entry into Ship clears them', async () => {
