@@ -2642,7 +2642,8 @@ function throughDoor(s, wave, door) {
 
 /** A sweep's open waves with work of their own whose Review has not passed; one git cannot tell of counts, as at the doors. */
 const unreviewedOpen = (s) => (s.sweep.waves ?? []).filter((w) => {
-  if (w.status !== 'running' || passedReview(w)) return false
+  // at its final checks a wave may be carried, but no suite of its own is known to have passed until it enters Ship
+  if (w.status !== 'running' || (w.stage === 'Ship' && passedReview(w))) return false
   try { return !landsNothing(s, w) } catch { return true }
 })
 

@@ -189,6 +189,9 @@ test('a sweep finishes over a wave that passed and has not landed, and one that 
   await t.ok('req', 'add', 'F1', 'the 404')
   await t.ok('req', 'F1', 'pass', '--by', REVIEWER)
   await t.ok('wave', 'step', 'final checks')
+  // the whole suites may still be running, or may have failed
+  await t.refused([/wave 1 .*in Review/, /lcw stage Ship --wave 1/], 'finish')
+  await t.ok('stage', 'Ship')
   await t.ok('finish')
 
   const u = await waveIn('Plan', { empty: true })
