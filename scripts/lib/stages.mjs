@@ -66,6 +66,29 @@ function answers(repoRoot, ...args) {
   }
 }
 
+// what the branches waves land on held when last fetched is published already
+const published = (state) => [state.sweep?.into, 'HEAD', 'main', 'master'].filter(Boolean).map((name) => `refs/remotes/origin/${name}`)
+  .filter((ref) => answers(state.repoRoot, 'rev-parse', '--verify', '-q', ref))
+
+/**
+ * The command that brings `branch`, which holds commits made on wave x's, to hold x's work as it now stands, so that what
+ * was taken out there is out here too; null where it does already.
+ */
+export function bringIn(state, x, branch) {
+  const { repoRoot } = state
+  const tip = `refs/heads/${branch}`
+  const ofX = `refs/heads/${x.branch}`
+  const within = (sha, ref) => answers(repoRoot, 'merge-base', '--is-ancestor', sha, ref)
+  // taken out by a reset or a rewrite, x's branch no longer holds them, so merging it leaves them where they are
+  const gone = madeHere(repoRoot, x, tip).filter((sha) => !within(sha, ofX) && !published(state).some((ref) => within(sha, ref)))
+  if (gone.length) return `git rebase --onto ${x.branch} ${git(repoRoot, 'merge-base', '--independent', ...gone).split('\n')[0]}`
+  return within(ofX, tip) ? null : `git merge ${x.branch}`
+}
+
+/** As a next step: the command of bringIn, and where to run it. */
+export const bringInStep = (x, wave, command) =>
+  `bring what takes wave ${x.n}'s commits out into wave ${wave.n}: \`${command}\` in ${wave.worktree}`
+
 /**
  * The first wave that keeps a branch from being pushed, or null: the sweep's own by default, else a wave's, which that
  * wave's own commits do not keep back.
@@ -73,26 +96,21 @@ function answers(repoRoot, ...args) {
 export function holdsUnpassed(state, branch = state.branch) {
   const { repoRoot } = state
   const own = branch === state.branch
-  const has = (ref) => answers(repoRoot, 'rev-parse', '--verify', '-q', ref)
-  const there = (name) => has(`refs/heads/${name}`)
-  const landed = (sha) => answers(repoRoot, 'merge-base', '--is-ancestor', sha, `refs/heads/${branch}`)
+  const there = (name) => answers(repoRoot, 'rev-parse', '--verify', '-q', `refs/heads/${name}`)
   let found
-  // what the branches waves land on held when last fetched is published already
-  const published = () => [state.sweep?.into, 'HEAD', 'main', 'master'].filter(Boolean).map((name) => `refs/remotes/origin/${name}`).filter(has)
   return (state.sweep?.waves ?? []).find((wave) => {
-    // one closed empty keeps back what holds its commits and not its tip, so not what took them out again
+    // one closed empty keeps back what holds its commits and not what took them out again
     const emptied = wave.status === 'shipped' && Boolean(wave.empty)
     if (!emptied && passedReview(wave)) return false
     // what a shipped wave left unreviewed is on the sweep's branch
     if (!emptied && wave.status === 'shipped' && own) return true
     // a queued wave has no branch, and one whose branch is gone has no log to tell by
     if ((!own && wave.branch === branch) || !wave.branch || !there(wave.branch) || !(found ??= there(branch))) return false
-    if (emptied && landed(`refs/heads/${wave.branch}`)) return false
-    if (own) return madeHere(repoRoot, wave, `refs/heads/${wave.branch}`).some(landed)
     const made = madeHere(repoRoot, wave, `refs/heads/${branch}`)
-    if (!made.length) return false
+    if (!made.length || (emptied && !bringIn(state, wave, branch))) return false
+    if (own) return true
     // what landed with another wave is on record
-    const past = [...published(), ...(wave.landed ?? []).map((l) => l.to)]
+    const past = [...published(state), ...(wave.landed ?? []).map((l) => l.to)]
     const beyond = new Set(git(repoRoot, 'rev-list', `${wave.base}..refs/heads/${branch}`, ...past.map((ref) => `^${ref}`)).split('\n'))
     return made.some((sha) => beyond.has(sha))
   }) ?? null

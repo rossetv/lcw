@@ -133,7 +133,7 @@ test('the next step is an honest command for where the run stands', () => {
   const at = (stage, more) => nextStep({ shape: 'build', stage, ...more })
   assert.match(at('Spec'), /`lcw stage Plan`/)
   assert.match(at('Plan'), /`lcw stage Build`/)
-  assert.match(at('Build'), /open tasks.*`lcw stage Review`.*verdict comes in Review/)
+  assert.match(at('Build'), /open tasks.*`lcw stage Review`/)
   assert.match(at('Review'), /suites.*`lcw req <id> pass --by .*`lcw stage Ship`/)
   assert.match(at('Ship', { requirements: [{ id: 'R4', status: 'pass', forced: ['verdict'] }] }), /`lcw req R4 pass\|failing --by/)
   assert.match(at('Ship', { forced: ['Ship'] }), /`lcw stage Review`.*`lcw stage Ship`/)

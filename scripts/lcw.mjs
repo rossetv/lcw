@@ -35,7 +35,7 @@ import { nameSession } from './lib/names.mjs'
 import { look } from './lib/stuck.mjs'
 import { COMMANDS, helpFor } from './lib/help.mjs'
 import { reasonIn, howTo, bypassLine, readBypass, readFailed, everyBypass, printBypasses } from './lib/bypass.mjs'
-import { openTasks, unsettled, anyForced, notRight, isClosures, passedReview, madeHere, nextStep, held as heldBack } from './lib/stages.mjs'
+import { openTasks, unsettled, anyForced, notRight, isClosures, passedReview, madeHere, bringIn, bringInStep, nextStep, held as heldBack } from './lib/stages.mjs'
 import { reviewerOf, saidSince } from './lib/verdicts.mjs'
 import { others } from './lib/whip-watch.mjs'
 
@@ -2672,16 +2672,16 @@ function carriedUnreviewed(s, w) {
   }
   return s.sweep.waves.filter((x) => x !== w && x.status !== 'queued' && (emptied(x)
     // one closed empty has nothing left to judge, only to be held whole
-    ? logged(x) && !holdsTip(s, w, x)
+    ? logged(x) && bringIn(s, x, w.branch) !== null
     : !passedReview(x) && (ranged.includes(x) || logged(x))))
 }
 
 const emptied = (x) => x.status === 'shipped' && Boolean(x.empty)
-const holdsTip = (s, w, x) => isAncestor(s, `refs/heads/${x.branch}`, tipOf(s, w))
 
 /** What gets a carried wave out of the way. One that changes nothing is owed no review, and has none to pass. */
 function carriedNext(s, w, x) {
-  const takeIn = `merge wave ${x.n}'s branch into this one, which brings what takes those commits out: \`git merge ${x.branch}\` in ${w.worktree}`
+  const command = bringIn(s, x, w.branch)
+  const takeIn = command && bringInStep(x, w, command)
   if (emptied(x)) return takeIn
   if (x.status === 'shipped') {
     // a shipped wave takes verdicts and nothing else
@@ -2691,7 +2691,7 @@ function carriedNext(s, w, x) {
   }
   if (!landsNothing(s, x)) return `get wave ${x.n} through its Review first: ${nextStep(s, x)}`
   const close = `close wave ${x.n}, which changes nothing of its own: \`lcw wave shipped --wave ${x.n}\``
-  return holdsTip(s, w, x) ? close : `${takeIn}; then ${close}`
+  return takeIn ? `${takeIn}; then ${close}` : close
 }
 
 /**

@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import { REVIEWER, git, begin } from './helpers.mjs'
 import { hunting, commit, passed, overlapping, BYPASS_FLAG } from './sweep-kit.mjs'
 import { holdsUnpassed } from '../../scripts/lib/stages.mjs'
+import { judge, refusal } from '../../scripts/lib/publish.mjs'
 
 const DOORS = [['stage', 'Ship'], ['wave', 'step', 'merging'], ['wave', 'shipped']]
 
@@ -309,4 +310,75 @@ test('the sweep\'s branch is held where it has a commit of an empty wave without
   assert.equal(holdsUnpassed(t.state())?.n, 1)
   git(t.repo, 'branch', '-f', t.state().branch, t.w(1).branch)
   assert.equal(holdsUnpassed(t.state()), null)
+})
+
+/** Runs every command a refusal's "Next:" line names, as written: git in the wave's worktree, lcw in the sweep's. */
+async function follow(t, said) {
+  const line = /^Next: (.*)$/m.exec(said)?.[1] ?? ''
+  const commands = [...line.matchAll(/`((?:git|lcw) [^`]+)`/g)].map((m) => m[1].split(' '))
+  assert.ok(commands.length, said)
+  for (const [program, ...args] of commands) {
+    if (program === 'git') git(t.wt2, ...args)
+    else assert.equal((await t.cli(...args)).code, 0, `${args.join(' ')} after\n${said}`)
+  }
+}
+
+/** The ways a commit is taken out of wave 1's branch. */
+const TAKEN_OUT = {
+  revert: (t) => git(t.wt1, 'revert', '--no-edit', 'HEAD'),
+  reset: (t) => git(t.wt1, 'reset', '-q', '--hard', 'HEAD~1'),
+  rebase: (t) => {
+    git(t.repo, 'commit', '-q', '--allow-empty', '-m', 'moved on')
+    git(t.wt1, 'rebase', '-q', 'main')
+    git(t.wt1, 'revert', '--no-edit', 'HEAD')
+  },
+}
+
+/** Waves 1 and 2, wave 2 holding wave 1's one commit and one of its own. */
+async function carrying(prs) {
+  const t = await overlapping(prs)
+  if (prs !== 'stacked') git(t.wt2, 'merge', '--no-edit', '-q', t.w(1).branch)
+  commit(t.wt2, 'e.txt', 'two\n')
+  await t.at(1, 'req', 'add', 'F1', 'a fix')
+  return t
+}
+
+const without = (t, file) => assert.ok(!git(t.repo, 'ls-tree', '--name-only', t.w(2).branch).split('\n').includes(file), `${file} is still in wave 2`)
+
+for (const prs of ['stacked', 'merged', 'end']) for (const how of ['reset', 'rebase']) {
+  test(`following each next step, a later wave lands without a commit an earlier one took out by ${how} (${prs})`, async () => {
+    const t = await carrying(prs)
+    await t.at(1, 'req', 'F1', 'failing', '--by', REVIEWER)
+    await t.at(1, 'req', 'F1', 'drop')
+    TAKEN_OUT[how](t)
+    await t.at(2, 'stage', 'Review')
+    await passed(t, 2)
+    let r = await t.at(2, 'wave', 'step', 'merging')
+    for (let turn = 0; r.code !== 0 && turn < 3; turn++) {
+      await follow(t, r.out)
+      r = await t.at(2, 'wave', 'step', 'merging')
+    }
+    assert.equal(r.code, 0, r.out)
+    without(t, 'b.txt')
+    const shipped = await t.at(2, 'wave', 'shipped')
+    assert.equal(shipped.code, 0, shipped.out)
+  })
+}
+
+for (const how of Object.keys(TAKEN_OUT)) test(`the hook gives a wave at merging the next step that frees it, after a ${how}`, async () => {
+  const t = await carrying('stacked')
+  await t.at(1, 'req', 'F1', 'pass', '--by', REVIEWER)
+  await t.at(1, 'stage', 'Ship')
+  await t.at(2, 'stage', 'Review')
+  await passed(t, 2)
+  assert.equal((await t.at(2, 'wave', 'step', 'merging')).code, 0)
+  await t.at(1, 'req', 'F1', 'drop')
+  TAKEN_OUT[how](t)
+  assert.equal((await t.at(1, 'wave', 'shipped')).code, 0)
+  const push = () => judge({ command: `git push origin ${t.w(2).branch}`, cwd: t.wt2, state: t.state() })
+  const refused = push()
+  assert.equal(refused.length, 1)
+  await follow(t, refusal(t.state(), refused))
+  assert.deepEqual(push(), [])
+  without(t, 'b.txt')
 })

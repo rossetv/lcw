@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { readCommands, actsIn } from './shell-words.mjs'
-import { factsOf, holdsUnpassed, nextStep, notRight, passedReview, unsettled } from './stages.mjs'
+import { bringIn, bringInStep, factsOf, holdsUnpassed, nextStep, notRight, passedReview, unsettled } from './stages.mjs'
 import { howTo } from './bypass.mjs'
 
 /** git's answer, or null where git ran and said no. Not found or too slow throws: that is a failure of the check. */
@@ -185,6 +185,10 @@ export function refusal(state, refused, { agent = false } = {}) {
   const carrying = refused.find((r) => r.held)
   const chained = refused.find((r) => r.after)
   const other = refused.find((r) => !r.after)
+  // one closed empty has no Review left to pass, only what took its commits out to hand on
+  const undone = carrying?.held.status === 'shipped' && carrying.held.empty
+    ? bringInStep(carrying.held, carrying.wave, bringIn(state, carrying.held, carrying.wave.branch))
+    : null
   return [
     ...(chained
       ? [`LCW: refused, because this line runs \`${chained.after}\` before ${WHAT[chained.act]}: run ${WHAT[chained.act]} as a command of its own, after the rest. The line is checked before it runs, so what would then be published cannot be told. Run alone, it is judged on that, with no bypass needed to split the line.`, factsOf(state)]
@@ -194,9 +198,9 @@ export function refusal(state, refused, { agent = false } = {}) {
     ...(refused.some((r) => r.act === 'push' || r.act === 'pr')
       ? [`Nothing of a run is pushed, or opened as a pull request, before its Review has passed and it is ${sweep ? 'at its merging step' : 'in Ship'}.`]
       : []),
-    ...(carrying ? [`Wave ${carrying.wave.n} holds commits of wave ${carrying.held.n}, whose Review has not passed; nothing unreviewed goes to GitHub.`] : []),
+    ...(carrying ? [`Wave ${carrying.wave.n} holds commits of wave ${carrying.held.n}${undone ? ' without what took them out again' : ', whose Review has not passed'}; nothing unreviewed goes to GitHub.`] : []),
     ...[...new Set(refused.map((r) => r.cannot).filter(Boolean))].map((what) => SPELL[what]),
-    carrying
+    undone ? `Next: ${undone}.` : carrying
       ? `Next: get wave ${carrying.held.n} through its Review first: ${nextStep(state, carrying.held)}. One that changes nothing of its own is closed with \`lcw wave shipped --wave ${carrying.held.n}\` instead.`
       : other ? `Next: ${wayOn(state, other.wave)}.` : 'Next: run what comes before first, then the rest as a command of its own.',
     'Another route (a script, ssh, an API) is the same breach. The person\'s leave to merge, urgency, a small or ready piece, or a piece with its own reviewers is no reason: tell the person.',
