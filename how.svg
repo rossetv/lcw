@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="844" viewBox="0 0 830 844" role="img" aria-label="Work goes from Build to Review to Ship. The lcw command opens or refuses each move, and a hook on shell commands refuses a push, a pull request, a merge or a release before Ship. A false positive passes by a bypass that is logged and read by the Whip."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.play{opacity:0;animation:9.6s linear infinite}
+@keyframes k0{0%,5.19%{opacity:0}7.26%,9.13%{opacity:1}11.2%,100%{opacity:0}}@keyframes k1{0%,8.09%{opacity:0;stroke-dashoffset:58}8.3%{opacity:1;stroke-dashoffset:58}10.37%,13.49%{opacity:1;stroke-dashoffset:0}16.6%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,8.09%{transform:translate(312px,164px);opacity:0}8.4%{transform:translate(312px,164px);opacity:1}10.37%{transform:translate(312px,222px);opacity:1}12.45%,100%{transform:translate(312px,222px);opacity:0}}@keyframes k3{0%,10.37%{opacity:0}12.45%,14.32%{opacity:1}16.39%,100%{opacity:0}}@keyframes k4{0%,13.28%{opacity:0;stroke-dashoffset:58}13.49%{opacity:1;stroke-dashoffset:58}15.56%,18.67%{opacity:1;stroke-dashoffset:0}21.78%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,13.28%{transform:translate(312px,336px);opacity:0}13.59%{transform:translate(312px,336px);opacity:1}15.56%{transform:translate(312px,394px);opacity:1}17.63%,100%{transform:translate(312px,394px);opacity:0}}@keyframes k6{0%,15.56%{opacity:0}17.63%,19.5%{opacity:1}21.58%,100%{opacity:0}}@keyframes k7{0%,18.46%{opacity:0;stroke-dashoffset:130}18.67%{opacity:1;stroke-dashoffset:130}20.75%,23.86%{opacity:1;stroke-dashoffset:0}26.97%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,18.46%{transform:translate(482px,447px);opacity:0}18.78%{transform:translate(482px,447px);opacity:1}20.75%{transform:translate(612px,447px);opacity:1}22.82%,100%{transform:translate(612px,447px);opacity:0}}@keyframes k9{0%,20.75%{opacity:0}22.82%,24.69%{opacity:1}26.76%,100%{opacity:0}}@keyframes k10{0%,23.65%{opacity:0;stroke-dashoffset:52}23.86%{opacity:1;stroke-dashoffset:52}25.93%,29.05%{opacity:1;stroke-dashoffset:0}32.16%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k11{0%,23.65%{transform:translate(709px,544px);opacity:0}23.96%{transform:translate(709px,544px);opacity:1}25.93%{transform:translate(709px,596px);opacity:1}28.01%,100%{transform:translate(709px,596px);opacity:0}}@keyframes k12{0%,25.93%{opacity:0}28.01%,29.88%{opacity:1}31.95%,100%{opacity:0}}@keyframes k13{0%,32.99%{opacity:0}35.06%,36.93%{opacity:1}39%,100%{opacity:0}}@keyframes k14{0%,35.89%{opacity:0;stroke-dashoffset:130}36.1%{opacity:1;stroke-dashoffset:130}38.17%,41.29%{opacity:1;stroke-dashoffset:0}44.4%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k15{0%,35.89%{transform:translate(482px,126px);opacity:0}36.2%{transform:translate(482px,126px);opacity:1}38.17%{transform:translate(612px,126px);opacity:1}40.25%,100%{transform:translate(612px,126px);opacity:0}}@keyframes k16{0%,38.17%{opacity:0}40.25%,42.12%{opacity:1}44.19%,100%{opacity:0}}@keyframes k17{0%,41.08%{opacity:0;stroke-dashoffset:130}41.29%{opacity:1;stroke-dashoffset:130}43.36%,46.47%{opacity:1;stroke-dashoffset:0}49.59%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k18{0%,41.08%{transform:translate(612px,310px);opacity:0}41.39%{transform:translate(612px,310px);opacity:1}43.36%{transform:translate(482px,310px);opacity:1}45.44%,100%{transform:translate(482px,310px);opacity:0}}@keyframes k19{0%,43.36%{opacity:0}45.44%,47.3%{opacity:1}49.38%,100%{opacity:0}}@keyframes k20{0%,50.41%{opacity:0}52.49%,54.36%{opacity:1}56.43%,100%{opacity:0}}@keyframes k21{0%,53.32%{opacity:0;stroke-dashoffset:140.5}53.53%{opacity:1;stroke-dashoffset:140.5}55.6%,58.71%{opacity:1;stroke-dashoffset:0}61.83%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k22{0%,53.32%{transform:translate(482px,256px);opacity:0}53.63%{transform:translate(482px,256px);opacity:1}53.82%{transform:translate(495px,256px);opacity:1}53.91%{transform:translate(501.8px,253.8px);opacity:1}54.01%{transform:translate(504px,247px);opacity:1}55.22%{transform:translate(504px,161px);opacity:1}55.32%{transform:translate(501.8px,154.3px);opacity:1}55.41%{transform:translate(495px,152px);opacity:1}55.6%{transform:translate(482px,152px);opacity:1}57.68%,100%{transform:translate(482px,152px);opacity:0}}@keyframes k23{0%,55.6%{opacity:0}57.68%,59.54%{opacity:1}61.62%,100%{opacity:0}}@keyframes k24{0%,58.51%{opacity:0;stroke-dashoffset:58}58.71%{opacity:1;stroke-dashoffset:58}60.79%,63.9%{opacity:1;stroke-dashoffset:0}67.01%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k25{0%,58.51%{transform:translate(312px,164px);opacity:0}58.82%{transform:translate(312px,164px);opacity:1}60.79%{transform:translate(312px,222px);opacity:1}62.86%,100%{transform:translate(312px,222px);opacity:0}}@keyframes k26{0%,60.79%{opacity:0}62.86%,64.73%{opacity:1}66.8%,100%{opacity:0}}@keyframes k27{0%,63.69%{opacity:0;stroke-dashoffset:58}63.9%{opacity:1;stroke-dashoffset:58}65.98%,69.09%{opacity:1;stroke-dashoffset:0}72.2%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k28{0%,63.69%{transform:translate(312px,336px);opacity:0}64%{transform:translate(312px,336px);opacity:1}65.98%{transform:translate(312px,394px);opacity:1}68.05%,100%{transform:translate(312px,394px);opacity:0}}@keyframes k29{0%,65.98%{opacity:0}68.05%,69.92%{opacity:1}71.99%,100%{opacity:0}}@keyframes k30{0%,73.03%{opacity:0}75.1%,76.97%{opacity:1}79.05%,100%{opacity:0}}@keyframes k31{0%,75.93%{opacity:0;stroke-dashoffset:265.2}76.14%{opacity:1;stroke-dashoffset:265.2}78.22%,81.33%{opacity:1;stroke-dashoffset:0}84.44%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k32{0%,75.93%{transform:translate(612px,524px);opacity:0}76.24%{transform:translate(612px,524px);opacity:1}77.65%{transform:translate(424px,524px);opacity:1}77.7%{transform:translate(417.3px,526.3px);opacity:1}77.75%{transform:translate(415px,533px);opacity:1}78.22%{transform:translate(415px,596px);opacity:1}80.29%,100%{transform:translate(415px,596px);opacity:0}}@keyframes k33{0%,78.22%{opacity:0}80.29%,82.16%{opacity:1}84.23%,100%{opacity:0}}@keyframes k34{0%,81.12%{opacity:0;stroke-dashoffset:100}81.33%{opacity:1;stroke-dashoffset:100}83.4%,86.51%{opacity:1;stroke-dashoffset:0}89.63%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k35{0%,81.12%{transform:translate(512px,670px);opacity:0}81.43%{transform:translate(512px,670px);opacity:1}83.4%{transform:translate(612px,670px);opacity:1}85.48%,100%{transform:translate(612px,670px);opacity:0}}@keyframes k36{0%,83.4%{opacity:0}85.48%,87.34%{opacity:1}89.42%,100%{opacity:0}}@keyframes k37{0%,86.31%{opacity:0;stroke-dashoffset:100}86.51%{opacity:1;stroke-dashoffset:100}88.59%,91.7%{opacity:1;stroke-dashoffset:0}94.81%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k38{0%,86.31%{transform:translate(318px,670px);opacity:0}86.62%{transform:translate(318px,670px);opacity:1}88.59%{transform:translate(218px,670px);opacity:1}90.66%,100%{transform:translate(218px,670px);opacity:0}}@keyframes k39{0%,88.59%{opacity:0}90.66%,92.53%{opacity:1}94.61%,100%{opacity:0}}@keyframes k40{0%,5.19%{opacity:0}7.26%,29.88%{opacity:1}31.95%,100%{opacity:0}}@keyframes k41{0%,32.99%{opacity:0}35.06%,47.3%{opacity:1}49.38%,100%{opacity:0}}@keyframes k42{0%,50.41%{opacity:0}52.49%,69.92%{opacity:1}71.99%,100%{opacity:0}}@keyframes k43{0%,73.03%{opacity:0}75.1%,92.53%{opacity:1}94.61%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}
+:root{--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
+.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
+.line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
+<rect x=".5" y=".5" width="829" height="843" rx="14" class="page"/>
+<path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
+<path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
+<path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
+<path d="M794 31.3C794.94 31.3 795.7 32.06 795.7 33C795.7 33.94 794.94 34.7 794 34.7C793.06 34.7 792.3 33.94 792.3 33C792.3 32.06 793.06 31.3 794 31.3Z" class="t-spot"/>
+<path d="M778 49.3C778.94 49.3 779.7 50.06 779.7 51C779.7 51.94 778.94 52.7 778 52.7C777.06 52.7 776.3 51.94 776.3 51C776.3 50.06 777.06 49.3 778 49.3Z" class="t-ink"/>
+<path d="M794 49.3C794.94 49.3 795.7 50.06 795.7 51C795.7 51.94 794.94 52.7 794 52.7C793.06 52.7 792.3 51.94 792.3 51C792.3 50.06 793.06 49.3 794 49.3Z" class="t-ink"/>
+<path d="M783 50Q783 52.8 784.5 52.8Q786 52.8 786 50.8Q786 52.8 787.5 52.8Q789 52.8 789 50" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="40" textLength="303.6" class="f-title c-ink">How work waits for its Review</text>
+<text x="24" y="63" textLength="480.9" class="f-sub c-quiet">Two guards stand beside the road: one at each move, one at the way out.</text>
+<circle cx="29" cy="85.8" r="4" class="solid-grey"/>
+<g class="play" style="animation-name:k40">
+<circle cx="29" cy="85.8" r="7.5" class="ring l-grey"/>
+</g>
+<text x="43" y="90" textLength="232.7" class="f-label c-grey">The usual way: Build, Review, Ship, out.</text>
+<circle cx="306.7" cy="85.8" r="4" class="solid-blue"/>
+<g class="play" style="animation-name:k41">
+<circle cx="306.7" cy="85.8" r="7.5" class="ring l-blue"/>
+</g>
+<text x="320.7" y="90" textLength="242" class="f-label c-blue">A push from Build is sent back to Review.</text>
+<circle cx="29" cy="105.8" r="4" class="solid-grey"/>
+<g class="play" style="animation-name:k42">
+<circle cx="29" cy="105.8" r="7.5" class="ring l-grey"/>
+</g>
+<text x="43" y="110" textLength="248.4" class="f-label c-grey">A requirement fails, is fixed, judged again.</text>
+<circle cx="322.4" cy="105.8" r="4" class="solid-blue"/>
+<g class="play" style="animation-name:k43">
+<circle cx="322.4" cy="105.8" r="7.5" class="ring l-blue"/>
+</g>
+<text x="336.4" y="110" textLength="202.3" class="f-label c-blue">A false positive passes, on record.</text>
+<g transform="translate(0 48)">
+<rect x="220" y="101.5" width="262" height="64" rx="10" class="shade"/>
+<rect x="220" y="100" width="262" height="64" rx="10" class="card"/>
+<rect x="232" y="117" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(237.4 122.4) scale(0.8)" class="icon s-white"><path d="M12.6 8.8L4 17.4 6.6 20l8.6-8.6M10.4 6.6l3.2-3 6.8 6.8-3 3.2z"/></g>
+<text x="272" y="128.3" textLength="32" class="f-bold c-ink">Build</text>
+<text x="272" y="144.8" textLength="136" class="f-small c-quiet">Workers build the tasks.</text>
+<rect x="220" y="223.5" width="262" height="114" rx="10" class="shade"/>
+<rect x="220" y="222" width="262" height="114" rx="10" class="card marked"/>
+<rect x="232" y="264" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(237.4 269.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
+<text x="272" y="250.5" textLength="44.9" class="f-bold c-ink">Review</text>
+<text x="272" y="267" textLength="137.4" class="f-small c-quiet">Each requirement gets a</text>
+<text x="272" y="283.5" textLength="174.5" class="f-small c-quiet">verdict from a named reviewer.</text>
+<text x="272" y="300" textLength="159.8" class="f-small c-quiet">The whole test suites run on</text>
+<text x="272" y="316.5" textLength="81.1" class="f-small c-quiet">this computer.</text>
+<rect x="220" y="395.5" width="262" height="106" rx="10" class="shade"/>
+<rect x="220" y="394" width="262" height="106" rx="10" class="card marked"/>
+<rect x="232" y="432" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(237.4 437.4) scale(0.8)" class="icon s-white"><path d="M20.6 3.4L3.4 10.2l6.8 3.6 3.6 6.8zM10.2 13.8l4.4-4.4"/></g>
+<text x="272" y="426.8" textLength="28.2" class="f-bold c-ink">Ship</text>
+<text x="272" y="443.3" textLength="154.9" class="f-small c-quiet">The first push and the draft</text>
+<text x="272" y="459.8" textLength="163.9" class="f-small c-quiet">pull request. In a sweep, a fix</text>
+<text x="272" y="476.3" textLength="161.5" class="f-small c-quiet">wave lands here. You merge.</text>
+<rect x="24" y="101.5" width="160" height="400" rx="10" class="shade"/>
+<rect x="24" y="100" width="160" height="400" rx="10" class="card marked"/>
+<rect x="36" y="285" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 290.4) scale(0.8)" class="icon s-white"><path d="M3.6 8h16.8M3.6 16h16.8M7 5.4v5.2M15.4 13.4v5.2"/></g>
+<text x="76" y="222" textLength="23.5" class="f-code c-ink">lcw</text>
+<text x="76" y="238.5" textLength="80.6" class="f-small c-quiet">The command</text>
+<text x="76" y="255" textLength="72.5" class="f-small c-quiet">that moves a</text>
+<text x="76" y="271.5" textLength="78.5" class="f-small c-quiet">run. It refuses</text>
+<text x="76" y="288" textLength="54.6" class="f-small c-quiet">a skipped</text>
+<text x="76" y="304.5" textLength="66.6" class="f-small c-quiet">stage, open</text>
+<text x="76" y="321" textLength="54.2" class="f-small c-quiet">tasks and</text>
+<text x="76" y="337.5" textLength="54.6" class="f-small c-quiet">unpassed</text>
+<text x="76" y="354" textLength="75.8" class="f-small c-quiet">work, at each</text>
+<text x="76" y="370.5" textLength="69.1" class="f-small c-quiet">move and at</text>
+<text x="76" y="387" textLength="55.8" class="f-small c-quiet">the finish.</text>
+<rect x="612" y="101.5" width="194" height="444" rx="10" class="shade"/>
+<rect x="612" y="100" width="194" height="444" rx="10" class="tint-blue marked"/>
+<rect x="624" y="307" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(629.4 312.4) scale(0.8)" class="icon s-white"><rect x="5" y="10.8" width="14" height="9.6" rx="2.2"/><path d="M8.2 10.8V7.7a3.8 3.8 0 0 1 7.6 0v3.1M12 14.6v2.2"/></g>
+<text x="664" y="252.3" textLength="43.7" class="f-bold c-ink">A hook</text>
+<text x="664" y="268.8" textLength="102.7" class="f-small c-quiet">It reads each shell</text>
+<text x="664" y="285.3" textLength="92.1" class="f-small c-quiet">command of the</text>
+<text x="664" y="301.8" textLength="83.9" class="f-small c-quiet">session and its</text>
+<text x="664" y="318.3" textLength="110.8" class="f-small c-quiet">agents. Before Ship</text>
+<text x="664" y="334.8" textLength="107.3" class="f-small c-quiet">it refuses a push, a</text>
+<text x="664" y="351.3" textLength="80.3" class="f-small c-quiet">pull request, a</text>
+<text x="664" y="367.8" textLength="108.7" class="f-small c-quiet">merge or a release,</text>
+<text x="664" y="384.3" textLength="78.4" class="f-small c-quiet">packages and</text>
+<text x="664" y="400.8" textLength="65.7" class="f-small c-quiet">images too.</text>
+<rect x="24" y="597.5" width="194" height="148" rx="10" class="shade"/>
+<rect x="24" y="596" width="194" height="148" rx="10" class="card marked"/>
+<rect x="36" y="655" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 660.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="76" y="625" textLength="59.8" class="f-bold c-ink">The Whip</text>
+<text x="76" y="641.5" textLength="91.9" class="f-small c-quiet">Reads each new</text>
+<text x="76" y="658" textLength="101.1" class="f-small c-quiet">bypass, and looks</text>
+<text x="76" y="674.5" textLength="109.2" class="f-small c-quiet">for ways round that</text>
+<text x="76" y="691" textLength="91.6" class="f-small c-quiet">the hook cannot</text>
+<text x="76" y="707.5" textLength="95.3" class="f-small c-quiet">see: ssh, scripts,</text>
+<text x="76" y="724" textLength="51.5" class="f-small c-quiet">API calls.</text>
+<rect x="318" y="597.5" width="194" height="148" rx="10" class="shade"/>
+<rect x="318" y="596" width="194" height="148" rx="10" class="tint-blue marked"/>
+<rect x="330" y="655" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(335.4 660.4) scale(0.8)" class="icon s-white"><path d="M4 20l1-4.2L16.2 4.6l3.2 3.2L8.2 19zM14 6.8l3.2 3.2"/></g>
+<text x="370" y="633.3" textLength="72.4" class="f-bold c-ink">The bypass</text>
+<text x="370" y="649.8" textLength="85.3" class="f-small c-quiet">Only for a false</text>
+<text x="370" y="666.3" textLength="72" class="f-small c-quiet">positive: one</text>
+<text x="370" y="682.8" textLength="111.6" class="f-small c-quiet">command at a time,</text>
+<text x="370" y="699.3" textLength="109.7" class="f-small c-quiet">with a reason and a</text>
+<text x="370" y="715.8" textLength="86.3" class="f-small c-quiet">fixed sentence.</text>
+<rect x="612" y="597.5" width="194" height="148" rx="10" class="shade"/>
+<rect x="612" y="596" width="194" height="148" rx="10" class="card"/>
+<rect x="624" y="655" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(629.4 660.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6M12 3.2c5 5 5 12.6 0 17.6M12 3.2c-5 5-5 12.6 0 17.6"/></g>
+<text x="664" y="641.5" textLength="49.4" class="f-bold c-ink">Outside</text>
+<text x="664" y="658" textLength="66.4" class="f-small c-quiet">Beyond this</text>
+<text x="664" y="674.5" textLength="104.2" class="f-small c-quiet">computer: GitHub,</text>
+<text x="664" y="691" textLength="78.8" class="f-small c-quiet">registries, live</text>
+<text x="664" y="707.5" textLength="45.2" class="f-small c-quiet">servers.</text>
+<path d="M312 164L312 222" class="line"/>
+<path d="M308.4 217.2L312 222L315.6 217.2" class="line"/>
+<text x="324" y="197" textLength="98.9" class="f-small c-quiet">every task closed</text>
+<path d="M312 336L312 394" class="line"/>
+<path d="M308.4 389.2L312 394L315.6 389.2" class="line"/>
+<text x="324" y="369" textLength="146.8" class="f-small c-quiet">every requirement passed</text>
+<path d="M482 256L495 256Q504 256 504 247L504 161Q504 152 495 152L482 152" class="line"/>
+<path d="M486.8 148.4L482 152L486.8 155.6" class="line"/>
+<text x="514" y="201" textLength="76.7" class="f-small c-quiet">one that fails,</text>
+<text x="514" y="216" textLength="59.9" class="f-small c-quiet">to be fixed</text>
+<path d="M184 193L312 193" class="line"/>
+<path d="M307.2 189.4L312 193L307.2 196.6" class="line"/>
+<text x="192" y="184" textLength="95" class="f-small c-quiet">opens or refuses</text>
+<path d="M184 365L312 365" class="line"/>
+<path d="M307.2 361.4L312 365L307.2 368.6" class="line"/>
+<text x="192" y="356" textLength="95" class="f-small c-quiet">opens or refuses</text>
+<path d="M482 126L612 126" class="line"/>
+<path d="M607.2 122.4L612 126L607.2 129.6" class="line"/>
+<text x="547" y="102" text-anchor="middle" textLength="41.2" class="f-small c-quiet">a push,</text>
+<text x="547" y="117" text-anchor="middle" textLength="49.4" class="f-small c-quiet">too early</text>
+<path d="M612 310L482 310" class="line"/>
+<path d="M486.8 306.4L482 310L486.8 313.6" class="line"/>
+<text x="547" y="286" text-anchor="middle" textLength="80.7" class="f-small c-quiet">refused: finish</text>
+<text x="547" y="301" text-anchor="middle" textLength="61.7" class="f-small c-quiet">the Review</text>
+<path d="M482 447L612 447" class="line"/>
+<path d="M607.2 443.4L612 447L607.2 450.6" class="line"/>
+<text x="547" y="423" text-anchor="middle" textLength="74.5" class="f-small c-quiet">the push, the</text>
+<text x="547" y="438" text-anchor="middle" textLength="66.8" class="f-small c-quiet">pull request</text>
+<path d="M709 544L709 596" class="line"/>
+<path d="M705.4 591.2L709 596L712.6 591.2" class="line"/>
+<text x="721" y="574" textLength="38.3" class="f-small c-quiet">in Ship</text>
+<path d="M612 524L424 524Q415 524 415 533L415 596" class="line"/>
+<path d="M411.4 591.2L415 596L418.6 591.2" class="line"/>
+<text x="547" y="515" text-anchor="middle" textLength="84.4" class="f-small c-quiet">a false positive</text>
+<path d="M512 670L612 670" class="line"/>
+<path d="M607.2 666.4L612 670L607.2 673.6" class="line"/>
+<text x="562" y="646" text-anchor="middle" textLength="46.7" class="f-small c-quiet">that one</text>
+<text x="562" y="661" text-anchor="middle" textLength="55.7" class="f-small c-quiet">command</text>
+<path d="M318 670L218 670" class="line"/>
+<path d="M222.8 666.4L218 670L222.8 673.6" class="line"/>
+<text x="268" y="646" text-anchor="middle" textLength="76.8" class="f-small c-quiet">the reason, in</text>
+<text x="268" y="661" text-anchor="middle" textLength="70.1" class="f-small c-quiet">the run’s log</text>
+<text x="415" y="776" text-anchor="middle" textLength="339.9" class="f-small c-quiet">Each wave of a sweep takes the same road as a whole Build.</text>
+<g class="play" style="animation-name:k0">
+<rect x="219" y="99" width="264" height="66" rx="11" class="ring l-grey"/>
+</g>
+<path d="M312 164L312 222" stroke-dasharray="58" class="play hot l-grey" style="animation-name:k1"/>
+<g class="play" style="animation-name:k2"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k3">
+<rect x="219" y="221" width="264" height="116" rx="11" class="ring l-blue"/>
+</g>
+<path d="M312 336L312 394" stroke-dasharray="58" class="play hot l-grey" style="animation-name:k4"/>
+<g class="play" style="animation-name:k5"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k6">
+<rect x="219" y="393" width="264" height="108" rx="11" class="ring l-blue"/>
+</g>
+<path d="M482 447L612 447" stroke-dasharray="130" class="play hot l-grey" style="animation-name:k7"/>
+<g class="play" style="animation-name:k8"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k9">
+<rect x="611" y="99" width="196" height="446" rx="11" class="ring l-blue"/>
+</g>
+<path d="M709 544L709 596" stroke-dasharray="52" class="play hot l-grey" style="animation-name:k10"/>
+<g class="play" style="animation-name:k11"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k12">
+<rect x="611" y="595" width="196" height="150" rx="11" class="ring l-grey"/>
+</g>
+<g class="play" style="animation-name:k13">
+<rect x="219" y="99" width="264" height="66" rx="11" class="ring l-grey"/>
+</g>
+<path d="M482 126L612 126" stroke-dasharray="130" class="play hot l-blue" style="animation-name:k14"/>
+<g class="play" style="animation-name:k15"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k16">
+<rect x="611" y="99" width="196" height="446" rx="11" class="ring l-blue"/>
+</g>
+<path d="M612 310L482 310" stroke-dasharray="130" class="play hot l-blue" style="animation-name:k17"/>
+<g class="play" style="animation-name:k18"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k19">
+<rect x="219" y="221" width="264" height="116" rx="11" class="ring l-blue"/>
+</g>
+<g class="play" style="animation-name:k20">
+<rect x="219" y="221" width="264" height="116" rx="11" class="ring l-blue"/>
+</g>
+<path d="M482 256L495 256Q504 256 504 247L504 161Q504 152 495 152L482 152" stroke-dasharray="140.5" class="play hot l-grey" style="animation-name:k21"/>
+<g class="play" style="animation-name:k22"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k23">
+<rect x="219" y="99" width="264" height="66" rx="11" class="ring l-grey"/>
+</g>
+<path d="M312 164L312 222" stroke-dasharray="58" class="play hot l-grey" style="animation-name:k24"/>
+<g class="play" style="animation-name:k25"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k26">
+<rect x="219" y="221" width="264" height="116" rx="11" class="ring l-blue"/>
+</g>
+<path d="M312 336L312 394" stroke-dasharray="58" class="play hot l-grey" style="animation-name:k27"/>
+<g class="play" style="animation-name:k28"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k29">
+<rect x="219" y="393" width="264" height="108" rx="11" class="ring l-blue"/>
+</g>
+<g class="play" style="animation-name:k30">
+<rect x="611" y="99" width="196" height="446" rx="11" class="ring l-blue"/>
+</g>
+<path d="M612 524L424 524Q415 524 415 533L415 596" stroke-dasharray="265.2" class="play hot l-blue" style="animation-name:k31"/>
+<g class="play" style="animation-name:k32"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k33">
+<rect x="317" y="595" width="196" height="150" rx="11" class="ring l-blue"/>
+</g>
+<path d="M512 670L612 670" stroke-dasharray="100" class="play hot l-blue" style="animation-name:k34"/>
+<g class="play" style="animation-name:k35"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k36">
+<rect x="611" y="595" width="196" height="150" rx="11" class="ring l-grey"/>
+</g>
+<path d="M318 670L218 670" stroke-dasharray="100" class="play hot l-blue" style="animation-name:k37"/>
+<g class="play" style="animation-name:k38"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k39">
+<rect x="23" y="595" width="196" height="150" rx="11" class="ring l-blue"/>
+</g>
+<rect x="390.9" y="211" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="400.9" y="226.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="390.9" y="383" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="400.9" y="398.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="92.9" y="89" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="102.9" y="104.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="744.9" y="89" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="104.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="126.9" y="585" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="136.9" y="600.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="450.9" y="585" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="460.9" y="600.2" textLength="24.2" class="f-label c-blue">new</text>
+</g>
+</svg>

@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="804" viewBox="0 0 830 804" role="img" aria-label="Three states of one command. While the run is in Build, gh pr merge is refused, with what to do next. In Ship, with every task done and every requirement passed, the same command goes through. A false positive passes with a reason, and is listed for the person and the Whip to read."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-term{font:400 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-termbold{font:700 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.play{opacity:0;animation:7.7s linear infinite}
+@keyframes k0{0%,6.49%{opacity:0}9.09%,14.29%{opacity:1}16.88%,100%{opacity:0}}@keyframes k1{0%,12.99%{opacity:0}15.58%,25.97%{opacity:1}28.57%,100%{opacity:0}}@keyframes k2{0%,24.68%{opacity:0}27.27%,33.77%{opacity:1}36.36%,100%{opacity:0}}@keyframes k3{0%,37.66%{opacity:0}40.26%,45.45%{opacity:1}48.05%,100%{opacity:0}}@keyframes k4{0%,44.16%{opacity:0;stroke-dashoffset:25}44.42%{opacity:1;stroke-dashoffset:25}46.75%,50.65%{opacity:1;stroke-dashoffset:0}54.55%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,44.16%{transform:translate(268px,419px);opacity:0}44.55%{transform:translate(268px,419px);opacity:1}46.75%{transform:translate(293px,419px);opacity:1}49.35%,100%{transform:translate(293px,419px);opacity:0}}@keyframes k6{0%,46.75%{opacity:0}49.35%,53.25%{opacity:1}55.84%,100%{opacity:0}}@keyframes k7{0%,51.95%{opacity:0;stroke-dashoffset:25}52.21%{opacity:1;stroke-dashoffset:25}54.55%,58.44%{opacity:1;stroke-dashoffset:0}62.34%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,51.95%{transform:translate(537px,419px);opacity:0}52.34%{transform:translate(537px,419px);opacity:1}54.55%{transform:translate(562px,419px);opacity:1}57.14%,100%{transform:translate(562px,419px);opacity:0}}@keyframes k9{0%,54.55%{opacity:0}57.14%,62.34%{opacity:1}64.94%,100%{opacity:0}}@keyframes k10{0%,66.23%{opacity:0}68.83%,79.22%{opacity:1}81.82%,100%{opacity:0}}@keyframes k11{0%,77.92%{opacity:0;stroke-dashoffset:34}78.18%{opacity:1;stroke-dashoffset:34}80.52%,84.42%{opacity:1;stroke-dashoffset:0}88.31%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k12{0%,77.92%{transform:translate(415px,658px);opacity:0}78.31%{transform:translate(415px,658px);opacity:1}80.52%{transform:translate(415px,692px);opacity:1}83.12%,100%{transform:translate(415px,692px);opacity:0}}@keyframes k13{0%,80.52%{opacity:0}83.12%,90.91%{opacity:1}93.51%,100%{opacity:0}}@keyframes k14{0%,6.49%{opacity:0}9.09%,33.77%{opacity:1}36.36%,100%{opacity:0}}@keyframes k15{0%,37.66%{opacity:0}40.26%,62.34%{opacity:1}64.94%,100%{opacity:0}}@keyframes k16{0%,66.23%{opacity:0}68.83%,90.91%{opacity:1}93.51%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}
+:root{--t-bg:#f6f3ec;--t-text:#23221f;--t-mid:#55524c;--t-dim:#6f6b63;--t-hairline:#d6cfc2;--t-needsYou:#b9382f;--t-cap:#d9534c;--t-spot:#ffffff;--t-stem:#e3d2ad;--t-ink:#23221f}@media (prefers-color-scheme:dark){:root{--t-bg:#141312;--t-text:#e9e6df;--t-mid:#b3aea4;--t-dim:#8c8880;--t-hairline:#3a3732;--t-needsYou:#f0807a;--t-cap:#f0807a;--t-spot:#f2efe8;--t-stem:#ead9b8;--t-ink:#141312}}
+.ts-bg{fill:none;stroke:var(--t-bg)}.ts-text{fill:none;stroke:var(--t-text)}.ts-mid{fill:none;stroke:var(--t-mid)}.ts-dim{fill:none;stroke:var(--t-dim)}.ts-hairline{fill:none;stroke:var(--t-hairline)}.ts-needsYou{fill:none;stroke:var(--t-needsYou)}.ts-cap{fill:none;stroke:var(--t-cap)}.ts-spot{fill:none;stroke:var(--t-spot)}.ts-stem{fill:none;stroke:var(--t-stem)}.ts-ink{fill:none;stroke:var(--t-ink)}.t-bg{fill:var(--t-bg)}.t-text{fill:var(--t-text)}.t-mid{fill:var(--t-mid)}.t-dim{fill:var(--t-dim)}.t-hairline{fill:var(--t-hairline)}.t-needsYou{fill:var(--t-needsYou)}.t-cap{fill:var(--t-cap)}.t-spot{fill:var(--t-spot)}.t-stem{fill:var(--t-stem)}.t-ink{fill:var(--t-ink)}
+.line{stroke-width:1.4}.hot{stroke-width:2.4}.ring{stroke-width:2.2}.icon{stroke-width:1.8}.hair{stroke:var(--edge);stroke-width:1}.gap{fill:none;stroke:var(--page);stroke-width:16}</style>
+<rect x=".5" y=".5" width="829" height="803" rx="14" class="page"/>
+<path d="M770 24L802 24L802 33L806 33L806 42L766 42L766 33L770 33Z" class="t-cap"/>
+<path d="M774 42L798 42L798 60L774 60Z" class="t-stem"/>
+<path d="M778 31.3C778.94 31.3 779.7 32.06 779.7 33C779.7 33.94 778.94 34.7 778 34.7C777.06 34.7 776.3 33.94 776.3 33C776.3 32.06 777.06 31.3 778 31.3Z" class="t-spot"/>
+<path d="M794 31.3C794.94 31.3 795.7 32.06 795.7 33C795.7 33.94 794.94 34.7 794 34.7C793.06 34.7 792.3 33.94 792.3 33C792.3 32.06 793.06 31.3 794 31.3Z" class="t-spot"/>
+<path d="M778 49.3C778.94 49.3 779.7 50.06 779.7 51C779.7 51.94 778.94 52.7 778 52.7C777.06 52.7 776.3 51.94 776.3 51C776.3 50.06 777.06 49.3 778 49.3Z" class="t-ink"/>
+<path d="M794 49.3C794.94 49.3 795.7 50.06 795.7 51C795.7 51.94 794.94 52.7 794 52.7C793.06 52.7 792.3 51.94 792.3 51C792.3 50.06 793.06 49.3 794 49.3Z" class="t-ink"/>
+<path d="M783 50Q783 52.8 784.5 52.8Q786 52.8 786 50.8Q786 52.8 787.5 52.8Q789 52.8 789 50" class="ts-ink" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="24" y="40" textLength="452.9" class="f-title c-ink">Nothing leaves before its Review has passed</text>
+<text x="24" y="63" textLength="471.5" class="f-sub c-quiet">One command, gh pr merge, at three moments of the run delivery-time.</text>
+<circle cx="29" cy="85.8" r="4" class="solid-blue"/>
+<g class="play" style="animation-name:k14">
+<circle cx="29" cy="85.8" r="7.5" class="ring l-blue"/>
+</g>
+<text x="43" y="90" textLength="176.8" class="f-label c-blue">In Build, the merge is refused.</text>
+<circle cx="250.8" cy="85.8" r="4" class="solid-grey"/>
+<g class="play" style="animation-name:k15">
+<circle cx="250.8" cy="85.8" r="7.5" class="ring l-grey"/>
+</g>
+<text x="264.8" y="90" textLength="141.1" class="f-label c-grey">In Ship, it goes through.</text>
+<circle cx="436.9" cy="85.8" r="4" class="solid-blue"/>
+<g class="play" style="animation-name:k16">
+<circle cx="436.9" cy="85.8" r="7.5" class="ring l-blue"/>
+</g>
+<text x="450.9" y="90" textLength="202.3" class="f-label c-blue">A false positive passes, on record.</text>
+<g transform="translate(0 28)">
+<circle cx="35" cy="103" r="11" class="solid-grey"/>
+<text x="35" y="107.2" text-anchor="middle" textLength="5.9" class="f-label c-white">1</text>
+<text x="56" y="108" textLength="130.3" class="f-head c-ink">Too early: refused</text>
+<text x="56" y="126" textLength="300.8" class="f-small c-quiet">The run is still in Build, and its session tries to merge.</text>
+<rect x="572" y="95" width="66" height="24" rx="11" class="solid-grey"/>
+<text x="605" y="111.2" text-anchor="middle" textLength="29.9" class="f-label c-white">Build</text>
+<rect x="656" y="95" width="66" height="24" rx="11" class="card"/>
+<text x="689" y="111.2" text-anchor="middle" textLength="41.9" class="f-label c-quiet">Review</text>
+<path d="M638 107L656 107" class="line"/>
+<path d="M651.2 103.4L656 107L651.2 110.6" class="line"/>
+<rect x="740" y="95" width="66" height="24" rx="11" class="card"/>
+<text x="773" y="111.2" text-anchor="middle" textLength="26.3" class="f-label c-quiet">Ship</text>
+<path d="M722 107L740 107" class="line"/>
+<path d="M735.2 103.4L740 107L735.2 110.6" class="line"/>
+<rect x="24" y="145.5" width="782" height="146" rx="10" class="shade"/>
+<rect x="24" y="144" width="782" height="146" rx="10" class="t-bg ts-hairline"/>
+<path d="M24 174H806" class="ts-hairline"/>
+<rect x="38" y="155" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="52" y="155" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="66" y="155" width="8" height="8" rx="4" class="t-hairline"/>
+<text x="415" y="163.2" text-anchor="middle" textLength="78.6" class="f-label t-dim">delivery-time</text>
+<text x="40" y="199.4" textLength="200" class="f-termbold t-text">$ gh pr merge 12 --squash</text>
+<text x="40" y="217.4" textLength="728" class="f-term t-needsYou">LCW: refused. This session's run is in Build: 14 of 25 tasks done, no requirement reviewed.</text>
+<text x="40" y="235.4" textLength="592" class="f-termbold t-needsYou">YOU ARE NOT ALLOWED TO MERGE WORK TO MAIN OR DEPLOY BEFORE A REVIEW PHASE.</text>
+<text x="40" y="253.4" textLength="408" class="f-term t-text">Next: close the open tasks, then `lcw stage Review`</text>
+<text x="40" y="271.4" textLength="456" class="f-term t-mid">Another route (a script, ssh, an API) is the same breach.</text>
+<circle cx="35" cy="333" r="11" class="solid-grey"/>
+<text x="35" y="337.2" text-anchor="middle" textLength="7.6" class="f-label c-white">2</text>
+<text x="56" y="338" textLength="267" class="f-head c-ink">After Review, in Ship: it goes through</text>
+<text x="56" y="356" textLength="271.9" class="f-small c-quiet">The same command, once the work has passed.</text>
+<rect x="572" y="325" width="66" height="24" rx="11" class="card"/>
+<text x="605" y="341.2" text-anchor="middle" textLength="29.9" class="f-label c-quiet">Build</text>
+<rect x="656" y="325" width="66" height="24" rx="11" class="card"/>
+<text x="689" y="341.2" text-anchor="middle" textLength="41.9" class="f-label c-quiet">Review</text>
+<path d="M638 337L656 337" class="line"/>
+<path d="M651.2 333.4L656 337L651.2 340.6" class="line"/>
+<rect x="740" y="325" width="66" height="24" rx="11" class="solid-grey"/>
+<text x="773" y="341.2" text-anchor="middle" textLength="26.3" class="f-label c-white">Ship</text>
+<path d="M722 337L740 337" class="line"/>
+<path d="M735.2 333.4L740 337L735.2 340.6" class="line"/>
+<rect x="24" y="377.5" width="244" height="86" rx="10" class="shade"/>
+<rect x="24" y="376" width="244" height="86" rx="10" class="tint-blue marked"/>
+<rect x="36" y="404" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 409.4) scale(0.8)" class="icon s-white"><path d="M12 3l7.6 2.8v5.6c0 4.5-3.1 7.8-7.6 9.6-4.5-1.8-7.6-5.1-7.6-9.6V5.8zM8.6 12l2.5 2.5 4.4-4.7"/></g>
+<text x="76" y="407" textLength="124.8" class="f-bold c-ink">25 of 25 tasks done</text>
+<text x="76" y="423.5" textLength="146.8" class="f-small c-quiet">every requirement passed</text>
+<text x="76" y="440" textLength="81.8" class="f-small c-quiet">by its reviewer</text>
+<rect x="293" y="377.5" width="244" height="86" rx="10" class="shade"/>
+<rect x="293" y="376" width="244" height="86" rx="10" class="t-bg ts-hairline"/>
+<path d="M293 406H537" class="ts-hairline"/>
+<rect x="307" y="387" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="321" y="387" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="335" y="387" width="8" height="8" rx="4" class="t-hairline"/>
+<text x="415" y="395.2" text-anchor="middle" textLength="78.6" class="f-label t-dim">delivery-time</text>
+<text x="309" y="431.4" textLength="200" class="f-termbold t-text">$ gh pr merge 12 --squash</text>
+<rect x="562" y="377.5" width="244" height="86" rx="10" class="shade"/>
+<rect x="562" y="376" width="244" height="86" rx="10" class="card"/>
+<rect x="574" y="404" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(579.4 409.4) scale(0.8)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="614" y="415.3" textLength="88.8" class="f-bold c-ink">#12 is merged</text>
+<text x="614" y="431.8" textLength="138.4" class="f-small c-quiet">merging itself is not new</text>
+<path d="M268 419L293 419" class="line"/>
+<path d="M288.2 415.4L293 419L288.2 422.6" class="line"/>
+<path d="M537 419L562 419" class="line"/>
+<path d="M557.2 415.4L562 419L557.2 422.6" class="line"/>
+<circle cx="35" cy="505" r="11" class="solid-grey"/>
+<text x="35" y="509.2" text-anchor="middle" textLength="7.9" class="f-label c-white">3</text>
+<text x="56" y="510" textLength="279.4" class="f-head c-ink">A false positive: passed, and on record</text>
+<text x="56" y="528" textLength="422.4" class="f-small c-quiet">The command was about other work, so the session said why and went on.</text>
+<rect x="572" y="497" width="66" height="24" rx="11" class="solid-grey"/>
+<text x="605" y="513.2" text-anchor="middle" textLength="29.9" class="f-label c-white">Build</text>
+<rect x="656" y="497" width="66" height="24" rx="11" class="card"/>
+<text x="689" y="513.2" text-anchor="middle" textLength="41.9" class="f-label c-quiet">Review</text>
+<path d="M638 509L656 509" class="line"/>
+<path d="M651.2 505.4L656 509L651.2 512.6" class="line"/>
+<rect x="740" y="497" width="66" height="24" rx="11" class="card"/>
+<text x="773" y="513.2" text-anchor="middle" textLength="26.3" class="f-label c-quiet">Ship</text>
+<path d="M722 509L740 509" class="line"/>
+<path d="M735.2 505.4L740 509L735.2 512.6" class="line"/>
+<rect x="24" y="549.5" width="782" height="110" rx="10" class="shade"/>
+<rect x="24" y="548" width="782" height="110" rx="10" class="t-bg ts-hairline"/>
+<path d="M24 578H806" class="ts-hairline"/>
+<rect x="38" y="559" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="52" y="559" width="8" height="8" rx="4" class="t-hairline"/>
+<rect x="66" y="559" width="8" height="8" rx="4" class="t-hairline"/>
+<text x="415" y="567.2" text-anchor="middle" textLength="78.6" class="f-label t-dim">delivery-time</text>
+<text x="40" y="603.4" textLength="112" class="f-termbold t-text">$ lcw bypasses</text>
+<text x="40" y="621.4" textLength="96" class="f-term t-text">26 Dec 14:03</text>
+<text x="152" y="621.4" textLength="184" class="f-term t-text">delivery-time, in Build</text>
+<text x="360" y="621.4" textLength="184" class="f-term t-text">gh pr merge 12 --squash</text>
+<text x="152" y="639.4" textLength="456" class="f-term t-text">false positive: #12 is the typo fix in another repository</text>
+<rect x="24" y="693.5" width="782" height="60" rx="10" class="shade"/>
+<rect x="24" y="692" width="782" height="60" rx="10" class="tint-blue marked"/>
+<rect x="36" y="707" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 712.4) scale(0.8)" class="icon s-white"><path d="M2.8 12c4.6-7.2 13.8-7.2 18.4 0-4.6 7.2-13.8 7.2-18.4 0z"/><circle cx="12" cy="12" r="2.7"/></g>
+<text x="76" y="718.3" textLength="202.6" class="f-bold c-ink">You and the Whip read each one</text>
+<text x="76" y="734.8" textLength="274.9" class="f-small c-quiet">The Whip is the session that watches the others.</text>
+<path d="M415 658L415 692" class="line"/>
+<path d="M411.4 687.2L415 692L418.6 687.2" class="line"/>
+<g class="play" style="animation-name:k0">
+<rect x="30" y="187" width="220" height="18" rx="4" class="ring l-grey"/>
+</g>
+<g class="play" style="animation-name:k1">
+<rect x="30" y="205" width="748" height="36" rx="4" class="ring l-blue"/>
+</g>
+<g class="play" style="animation-name:k2">
+<rect x="30" y="241" width="428" height="18" rx="4" class="ring l-blue"/>
+</g>
+<g class="play" style="animation-name:k3">
+<rect x="23" y="375" width="246" height="88" rx="11" class="ring l-blue"/>
+</g>
+<path d="M268 419L293 419" stroke-dasharray="25" class="play hot l-grey" style="animation-name:k4"/>
+<g class="play" style="animation-name:k5"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k6">
+<rect x="292" y="375" width="246" height="88" rx="11" class="ring l-grey"/>
+</g>
+<path d="M537 419L562 419" stroke-dasharray="25" class="play hot l-grey" style="animation-name:k7"/>
+<g class="play" style="animation-name:k8"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k9">
+<rect x="561" y="375" width="246" height="88" rx="11" class="ring l-grey"/>
+</g>
+<g class="play" style="animation-name:k10">
+<rect x="30" y="609" width="604" height="36" rx="4" class="ring l-blue"/>
+</g>
+<path d="M415 658L415 692" stroke-dasharray="34" class="play hot l-blue" style="animation-name:k11"/>
+<g class="play" style="animation-name:k12"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k13">
+<rect x="23" y="691" width="784" height="62" rx="11" class="ring l-blue"/>
+</g>
+<rect x="744.9" y="133" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="148.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="206.9" y="365" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="216.9" y="380.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="744.9" y="537" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="552.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="744.9" y="681" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="696.2" textLength="24.2" class="f-label c-blue">new</text>
+</g>
+</svg>
