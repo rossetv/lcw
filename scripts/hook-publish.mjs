@@ -83,11 +83,12 @@ function check(raw) {
     const reason = comment && /^lcw-bypass:/i.test(comment) ? reasonIn(comment.replace(/^lcw-bypass:\s*/i, '')) : null
     if (agent || !reason) return { refuse: refusal(state, refused, { agent }) }
     if (refused.length > 1) return { refuse: `${refusal(state, refused)}\nOne bypass covers one command: run each alone.` }
-    const { wave } = refused[0]
+    const { wave, folder } = refused[0]
     const marker = [...command.matchAll(/#+[ \t]*lcw-bypass:/gi)].at(-1)
     const line = bypassLine({
       stage: wave ? `wave ${wave.n}, ${wave.stage}` : state.stage,
-      command: command.slice(0, marker?.index),
+      // in front, so that a long command cut in the list keeps it
+      command: `${folder ? `(in ${folder}) ` : ''}${command.slice(0, marker?.index)}`,
       reason,
       past: factsOf(state),
     })

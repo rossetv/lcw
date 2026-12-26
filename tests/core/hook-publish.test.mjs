@@ -110,7 +110,7 @@ test('one well-formed bypass lets one command through, writes the ledger and tel
   assert.equal(r.code, 0, r.err)
   assert.match(r.told, /Tell the person now/)
   const [entry] = t.ledger().split('\n').map(readBypass).filter(Boolean)
-  assert.deepEqual([entry.stage, entry.command, entry.reason], ['Build', 'gh pr merge 12 --squash', 'false positive: the person asked for this typo fix elsewhere'])
+  assert.deepEqual([entry.stage, entry.command, entry.reason], ['Build', `(in ${plainRepo}) gh pr merge 12 --squash`, 'false positive: the person asked for this typo fix elsewhere'])
   assert.match(t.ledger(), /went past: This session's run is in Build/)
   await t.refused('gh pr merge 12 --squash')
 })
@@ -455,6 +455,12 @@ test('a wave at its merging step with an open task is told to close it', async (
   const said = await t.refused('git push origin lcw/tidy-w1')
   assert.match(said, /^Next: close .*T2 todo.*`lcw task <id> done\|dropped --wave 1`/m)
   assert.doesNotMatch(said, /no fix of wave 1 has passed/)
+})
+
+test('a bypass keeps the folder the act runs in, where the line tells it', async () => {
+  const t = run(build('Build'))
+  for (const command of ['cd /srv/other && gh pr merge 12', 'cd "$W" && git push']) assert.equal((await t.say(marked(command))).code, 0)
+  assert.deepEqual(t.ledger().split('\n').map(readBypass).filter(Boolean).map((b) => b.command), ['(in /srv/other) cd /srv/other && gh pr merge 12', 'cd "$W" && git push'])
 })
 
 /** The command of hooks.json under a shell, against a plugin root of our own where given. */

@@ -202,7 +202,7 @@ export function judge({ command, cwd, state }) {
     const why = state.shape === 'sweep' ? sweepRefuses(act, state) : {}
     if (!why) return []
     const capitals = act.act === 'merge' || act.act === 'release' || (act.act === 'push' && reachesDefault(act))
-    return [{ act: act.act, capitals, ...why }]
+    return [{ act: act.act, folder: act.folder, capitals, ...why }]
   })
 }
 
