@@ -321,7 +321,9 @@ function ghAct(words, from) {
   const withValue = group === 'pr' ? GH_WITH_VALUE[action] ?? []
     : group === 'repo' ? NEW_REPO_WITH_VALUE : RELEASE_WITH_VALUE[group] ?? []
   const gh = parsed(words.slice(1), [...GH_REPO, '--hostname', ...withValue])
-  if (gh.has('--help')) return null
+  // -h is the homepage of a new repository and help everywhere else
+  if (gh.has('--help') || (group !== 'repo' && gh.has('-h'))) return null
+  if (group === 'pr' && action === 'create' && gh.has('--dry-run') && gh.of('--dry-run') !== 'false') return null
   // a new repository's first push goes to its default branch
   if (group === 'repo' && action === 'create') {
     if (!gh.has('--push') || gh.of('--push') === 'false') return null
