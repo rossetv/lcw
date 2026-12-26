@@ -63,7 +63,7 @@ It says what is missing and the command for it. Beyond that:
 
 **A conflict after the wave has shipped** is fixed as `sweep/ship.md` says of a shipped wave. The worker merges the freshly fetched default branch, settles it from what each side is for, runs the tests of what it touched and commits, pushing nothing. `lcw ledger --wave <n> "conflict settled at <commit>, not pushed: read by <reviewer id>, worker <id>"`: the reviewer reads the merge, and again after any correction. Its brief says to read it with `git show --remerge-diff <merge>`. After the push, `lcw merge <n>`.
 
-**A fix that fails on the live product** keeps its verdict, since `lcw` takes no new one on a shipped wave. The finding goes back under Fix in findings.md, and a new wave takes it back or fixes it, through its own stages: `lcw req add <its F id> "<name>" --wave <that wave>`. `fixed` then counts that fix in both waves, so for a stop line that counts fixes, leave one of the two out of it, or both where the new wave only takes the fix back. The sweep does not finish until that wave has landed.
+**A fix that fails on the live product** keeps its verdict, since `lcw` takes no new one on a shipped wave. The finding goes back under Fix in findings.md, and a new wave takes it back or fixes it, through its own stages: `lcw req add <its F id> "<name>" --wave <that wave>`. The sweep does not finish until that wave has landed.
 
 ## The sweep's last pass
 
