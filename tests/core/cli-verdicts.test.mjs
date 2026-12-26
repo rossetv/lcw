@@ -105,6 +105,20 @@ test('a drop and a rename past a refusal stay marked until each is made again on
   assert.deepEqual(t.state().forcedDrops, [])
 })
 
+test('a requirement added since the review began is dropped freely until it has had a verdict', async () => {
+  const t = await build('Review')
+  await t.ok('req', 'add', 'R3', 'added by mistake')
+  await t.ok('req', 'R3', 'drop')
+  await t.ok('req', 'add', 'R3', 'judged since')
+  await t.ok('req', 'R3', 'failing', '--by', REVIEWER)
+  await t.ok('req', 'R3', 'todo')
+  await t.refused(/only on the person's own words/, 'req', 'R3', 'drop')
+  // one that brings back a drop past a refusal is no way to make that drop without the person's words
+  await t.ok('req', 'R1', 'drop', '--bypass', OK)
+  await t.ok('req', 'add', 'R1', 'back again')
+  await t.refused(/only on the person's own words/, 'req', 'R1', 'drop')
+})
+
 test('before its first Review a Build drops and rewords freely', async () => {
   const t = await build('Build')
   await t.ok('req', 'R1', 'rename', 'other words')
