@@ -963,6 +963,12 @@ test('a finish by bypass between two looks is in the next one with its bypass, o
   assert.doesNotMatch(lookWake(91), /Bypassed LCW|finished, 12:10/)
 })
 
+test('a note that starts like an end is not told as one while the run goes on', () => {
+  world()
+  for (const note of ['stopped; the dev server', 'finished, the first half']) ledger(SHOP, NOON + 10 * MIN, note)
+  assert.doesNotMatch(lookWake(61), /was stopped|finished, 12:10/)
+})
+
 test('a run stopped before a push is told beside what its session published, a sweep with its waves\' stages', () => {
   world({ notes: { shape: 'sweep', stage: 'Hunt', sweep: { waves: [{ n: 2, status: 'running', stage: 'Build' }] } } })
   for (const id of [SHOP, NOTES]) { ledger(id, NOON + 10 * MIN, 'stopped'); ended(id, 'stopped') }

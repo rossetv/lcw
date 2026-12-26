@@ -105,6 +105,15 @@ test('a drop and a rename past a refusal stay marked until each is made again on
   assert.deepEqual(t.state().forcedDrops, [])
 })
 
+test('a Build from before the review\'s start was recorded, sent back from Ship, keeps what was said and reviewed then', async () => {
+  const t = await build('Ship', records(['take out the first thing', '2026-01-02T10:00:00.000Z']).config)
+  const s = t.state()
+  delete s.firstReviewAt
+  fs.writeFileSync(`${t.dir}/state.json`, JSON.stringify(s))
+  await t.ok('stage', 'Review')
+  await t.ok('req', 'R1', 'drop', '--words', 'take out the first thing')
+})
+
 test('before its first Review a Build drops and rewords freely', async () => {
   const t = await build('Build')
   await t.ok('req', 'R1', 'rename', 'other words')
@@ -187,7 +196,7 @@ test('a run keeps the sessions that drove it, and a reviewer of one of them stil
 test('lcw set reaches none of what a refusal reads', async () => {
   const t = await build('Review')
   const before = fs.readFileSync(`${t.dir}/state.json`, 'utf8')
-  for (const pair of ['forced=[]', 'forced.0=', 'forcedDrops=[]', 'firstReviewAt=null', 'begun=false', 'drivers=[]']) {
+  for (const pair of ['forced=[]', 'forced.0=', 'forcedDrops=[]', 'firstReviewAt=null', 'begun=false', 'drivers=[]', 'repoRoot=/elsewhere', 'branch=main', 'stageSince=0', 'worktree=/elsewhere', 'bypasses=0']) {
     const r = await t.cli('set', pair)
     assert.equal(r.code, 1, `${pair}\n${r.out}`)
   }

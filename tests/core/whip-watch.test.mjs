@@ -298,6 +298,13 @@ test('a run\'s ledger gives what landed and what the person answered, not its de
   assert.deepEqual(was.answers.at(-1), { at: NOON, question: 'Where?', text: 'here', pressed: true })
 })
 
+test('the person\'s words quoted on a drop or rename line set no round and land nothing', () => {
+  const was = { fresh: { done: 0, landed: 0 } }
+  for (const verb of ['dropped', 'renamed: a -> b']) readLedger(was, `- ${at(NOON)} req R1 ${verb}; on the person's words, ${at(NOON)}: "after round 7, PR #4 is live"`)
+  assert.equal(was.round, undefined)
+  assert.equal(was.fresh.landed, 0)
+})
+
 const ledgerLine = (t, text) => `- ${at(t)} ${text}\n`
 const wrote = (command) => bypassLine({ stage: 'Build', command, reason: "false positive: another repository's typo fix", past: 'This run is in Build.' })
 
@@ -314,6 +321,17 @@ test('each new bypass is shown once, quoted and scrubbed, and alone brings the s
   assert.match(out, /\nBypassed LCW, 02:00, in Build: "[^"]*gh pr merge 4"; its reason: "false positive: another repository's typo fix"/)
   assert.equal(out.split('Bypassed LCW').length, 2, 'the wave\'s ledger repeats the run\'s')
   assert.ok(!out.includes(token))
+})
+
+test('a long command that was bypassed or let through is shown with the push at its end', () => {
+  const w = world()
+  const command = `${'npm test && '.repeat(40)}git push origin last`
+  fs.appendFileSync(w.run.paths.ledger, ledgerLine(NOON, wrote(command)))
+  fs.appendFileSync(w.run.paths.ledger, ledgerLine(NOON, failedLine({ stage: 'Build', why: 'no state', command })))
+  w.read()
+  const out = w.part()
+  assert.match(out, /Bypassed LCW[^\n]*: "npm test[^"]*git push origin last"/)
+  assert.match(out, /check before publishing failed[^\n]*: "npm test[^"]*git push origin last"/)
 })
 
 test('a check before publishing that failed is counted, with the newest command it let through', () => {

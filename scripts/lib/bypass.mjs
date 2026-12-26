@@ -97,19 +97,29 @@ export function everyBypass() {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const two = (n) => String(n).padStart(2, '0')
-const cut = (text) => {
-  const chars = [...text]
-  return chars.length > 200 ? `${chars.slice(0, 197).join('')}...` : text
+
+/** A long text as its beginning and its end, saying how much is left out between them. */
+export function bothEnds(text, most) {
+  const all = [...String(text)]
+  if (all.length <= most) return String(text)
+  const head = Math.ceil(most / 2)
+  return `${all.slice(0, head).join('')} [... ${all.length - most} characters left out ...] ${all.slice(head - most).join('')}`
 }
 
-/** The list as text: the time, run and command, and the reason under the command. Local time. */
-export function printBypasses(list) {
+const SHOWN = 50
+
+/** The newest of the list as text: the time, run and command, and the reason under the command. Local time. */
+export function printBypasses(list, now = Date.now()) {
   if (!list.length) return 'no bypasses on this machine'
-  return list.map(({ at, run, stage, command, reason }) => {
+  const year = new Date(now).getFullYear()
+  const lines = list.slice(0, SHOWN).map(({ at, run, stage, command, reason }) => {
     const d = new Date(at)
-    const when = `${d.getDate()} ${MONTHS[d.getMonth()]} ${two(d.getHours())}:${two(d.getMinutes())}  `
+    const day = `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() === year ? '' : ` ${d.getFullYear()}`}`
+    const when = `${day} ${two(d.getHours())}:${two(d.getMinutes())}  `
     // cleaned before the cut, which could leave half a token unrecognised
-    const clean = (text) => cut(scrub(text))
+    const clean = (text) => bothEnds(scrub(text), 200)
     return `${when}${scrub(run)}${stage ? `, in ${scrub(stage)}` : ''}   ${clean(command)}\n${' '.repeat(when.length)}${clean(reason)}`
-  }).join('\n')
+  })
+  if (list.length > SHOWN) lines.push(`and ${list.length - SHOWN} older`)
+  return lines.join('\n')
 }

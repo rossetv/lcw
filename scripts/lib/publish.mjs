@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { readCommands, actsIn } from './shell-words.mjs'
-import { bringIn, bringInStep, factsOf, holdsUnpassed, nextStep, notRight, passedReview, unsettled } from './stages.mjs'
+import { bringIn, bringInStep, factsOf, holdsUnpassed, nextStep, notRight, openTasks, passedReview, unsettled } from './stages.mjs'
 import { howTo } from './bypass.mjs'
 
 /** git's answer, or null where git ran and said no. Not found or too slow throws: that is a failure of the check. */
@@ -30,6 +30,17 @@ const github = (dir) => {
   return m ? `${m[1]}/${m[2]}`.toLowerCase() : null
 }
 const namesOrigin = (repo, state) => repo.replace(/^(https?:\/\/)?github\.com\//i, '').toLowerCase() === github(state.repoRoot)
+
+const URL_ON_GITHUB = /^(?:(?:https?|ssh|git):\/\/(?:[^@/]*@)?github\.com(?::\d+)?\/|(?:[^@/]+@)?github\.com:)([^/]+\/[^/]+?)(?:\.git)?\/?$/i
+const repoAt = (url) => URL_ON_GITHUB.exec(url)?.[1].toLowerCase()
+
+/** Whether a push's remote is written as a URL, or a variable, that is not known to be origin's. */
+function notOrigins(remote, state) {
+  if (!remote || !/[:$`]/.test(remote)) return false
+  const own = [ask(state.repoRoot, 'config', '--get', 'remote.origin.url'),
+    ...ask(state.repoRoot, 'remote', 'get-url', '--push', '--all', 'origin')?.split('\n') ?? []]
+  return !own.includes(remote) && !(repoAt(remote) && own.some((url) => url && repoAt(url) === repoAt(remote)))
+}
 
 const currentBranch = (dir) => ask(dir, 'symbolic-ref', '-q', '--short', 'HEAD')
 
@@ -100,13 +111,15 @@ function sweepRefuses(act, state) {
       const held = holdsUnpassed(state, wave.branch)
       if (held) return { cannot, wave, held }
     }
-    return { cannot, wave: named[0] }
+    // the sweep's own branch is no wave's, so what holds it is looked up; one closed empty has no next step of its own
+    const holds = names.includes(state.branch) ? holdsUnpassed(state) : null
+    return { cannot, wave: named.find((w) => !waveFree(w)) ?? (holds?.empty ? null : holds) ?? named[0] }
   }
   // the repository is read as it stands before the line runs; a merge that names its pull request does not depend on it
   if (act.after && !(act.act === 'merge' && act.ref) && (act.act !== 'release' || act.packaged)) return { after: act.after }
   if (act.act === 'push') {
     if (!act.folder) return no([], 'path')
-    if (!sameRepo(act.folder, state)) return no()
+    if (!sameRepo(act.folder, state) || notOrigins(act.remote, state)) return no()
     const names = pushed(act)
     if (names === null) return no([], 'branch')
     // a plain push names its branch twice, and each look at it costs git calls
@@ -151,7 +164,7 @@ export function judge({ command, cwd, state }) {
     const why = state.shape === 'sweep' ? sweepRefuses(act, state) : {}
     if (!why) return []
     const capitals = act.act === 'merge' || act.act === 'release' || (act.act === 'push' && reachesDefault(act))
-    return [{ act: act.act, capitals, ...why }]
+    return [{ act: act.act, folder: act.folder, capitals, ...why }]
   })
 }
 
@@ -174,6 +187,8 @@ const SPELL = { path: 'The command does not tell which folder it acts in: write 
 /** The way on for a refused wave; the usual next step of a merging one is the very push refused where nothing of it was judged. */
 function wayOn(state, wave) {
   if (wave?.step !== 'merging' || wave.stage !== 'Ship' || notRight(wave) || passedReview(wave)) return nextStep(state, wave)
+  const open = openTasks(wave)
+  if (open.length) return `close the open tasks of wave ${wave.n} (${open.join(', ')}), \`lcw task <id> done|dropped --wave ${wave.n}\``
   return `no fix of wave ${wave.n} has passed a Review: put each fix on record, \`lcw req add <id> "<name>" --wave ${wave.n}\`, and go back with \`lcw stage Review --wave ${wave.n}\` for their verdicts`
 }
 

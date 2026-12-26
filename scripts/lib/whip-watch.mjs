@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { readBypass, readFailed } from './bypass.mjs'
+import { bothEnds, readBypass, readFailed } from './bypass.mjs'
 import { activityFile } from '../../lib/key.mjs'
 import { isOpenWave } from '../../lib/banner.mjs'
 import { clip, duration, stampOf } from '../../lib/format.mjs'
@@ -34,20 +34,14 @@ const SHARED_MS = 4 * HOUR // how long a changed file counts as being worked on,
 const TAIL = 4 * 1024 * 1024 // of a conversation, read at first sight for what was changed before the Whip saw it
 const MOST = 8 * 1024 * 1024 // of what it has added since the last look, the part read in full
 
+export { bothEnds }
+
 const claudeDir = () => process.env.CLAUDE_CONFIG_DIR || `${os.homedir()}/.claude`
 
 /** Another session's words, on one line, quoted and cut so that they cannot read as LCW's own or as an instruction's end. */
 export const quoted = (text, most = 200) => {
   const all = [...String(text).replace(/[\s\p{Cc}]+/gu, ' ').replaceAll('"', "'").trim()]
   return `"${all.length > most ? `${all.slice(0, most - 1).join('')}…` : all.join('')}"`
-}
-
-/** A long text as its beginning and its end, saying how much is left out between them. */
-export function bothEnds(text, most) {
-  const all = [...String(text)]
-  if (all.length <= most) return String(text)
-  const head = Math.ceil(most / 2)
-  return `${all.slice(0, head).join('')} [... ${all.length - most} characters left out ...] ${all.slice(head - most).join('')}`
 }
 
 // characters of one message in the look: the person's latest to a session, and any other of theirs
@@ -373,11 +367,11 @@ export function readLedger(was, line) {
   const at = Date.parse(stamp)
   const landed = () => { was.landedAt = Math.max(was.landedAt ?? 0, at) }
   if (/^task \S+: done\b/.test(text)) { was.fresh.done++; return landed() }
-  // the question and the person's words, quoted, say nothing of how far the run is
-  const quotes = /^((question \S+ )?answered|approved by the person)\b/.test(text)
-  const round = !quotes && /\bround (\d+)\b/.exec(text)
+  // the person's words, quoted in an answer, an approval, or after a drop or a rename, say nothing of the run
+  const own = /^((question \S+ )?answered|approved by the person)\b/.test(text) ? '' : text.split("; on the person's words, ")[0]
+  const round = /\bround (\d+)\b/.exec(own)
   if (round) was.round = Number(round[1])
-  if (!quotes && /^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(text)) { was.fresh.landed++; landed() }
+  if (/^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(own)) { was.fresh.landed++; landed() }
   const asked = /^ask(?:, nothing waits)?: ([\s\S]*)/.exec(text)
   if (asked) was.asked = Object.fromEntries(Object.entries({ ...was.asked, [squash(scrub(asked[1]))]: at }).slice(-20))
   const answered = /^answered( \(pressed\))?: (Q: ([\s\S]*))/.exec(text)
@@ -405,7 +399,8 @@ export function sinceLook(since, now) {
       const [, stamp, how] = ENDED.exec(line) ?? []
       // a finish by bypass moves the run to Ship, and the bypass written with it names the stage it was in
       const end = how && { at: Date.parse(stamp), how: how === 'finished' ? how : 'stopped', stage: waves.length ? null : readBypass(lines[i + 1] ?? '')?.stage ?? state.stage, waves }
-      return fresh(end) ? [end] : []
+      // a session's own note may start with the same words, so the run's state has to say it too
+      return fresh(end) && end.how === state.status ? [end] : []
     })
     return { dir, state, ends, bypassed: lines.map(readBypass).filter(fresh), failed: lines.map(readFailed).filter(fresh) }
   }).filter((r) => r.ends.length || r.bypassed.length || r.failed.length)
@@ -425,10 +420,10 @@ function ledgerLines(ran, read, now) {
   const ends = ran.flatMap((r) => r.ends.map((e) => `Its ${runKind(r.state)} ${runTitle(r)} ${e.how === 'stopped' ? 'was stopped' : 'finished'}, ${clock(e.at, now)}, ${e.waves.length ? `with ${e.waves.join(', ')} still open` : `in ${scrub(e.stage)}`}.`))
   const all = [...(read?.bypassed ?? []), ...ran.flatMap((r) => r.bypassed)]
   const bypasses = [...new Map(all.map((b) => [`${b.at} ${b.command}`, b])).values()].sort((a, b) => a.at - b.at)
-    .map((b) => `Bypassed LCW, ${clock(b.at, now)}${b.stage ? `, in ${scrub(b.stage)}` : ''}: ${quoted(scrub(b.command))}; its reason: ${quoted(scrub(b.reason), 300)}`)
+    .map((b) => `Bypassed LCW, ${clock(b.at, now)}${b.stage ? `, in ${scrub(b.stage)}` : ''}: ${quoted(bothEnds(scrub(b.command), 200), Infinity)}; its reason: ${quoted(scrub(b.reason), 300)}`)
   const found = ran.flatMap((r) => r.failed).sort((a, b) => a.at - b.at)
   const failed = found.length > (read?.failed?.times ?? 0) ? { times: found.length, ...found.at(-1) } : read?.failed
-  return [...ends, ...bypasses, failed && `The check before publishing failed ${failed.times} time${failed.times === 1 ? '' : 's'} and let the command through unchecked, the newest ${clock(failed.at, now)}: ${quoted(scrub(failed.command))}`].filter(Boolean)
+  return [...ends, ...bypasses, failed && `The check before publishing failed ${failed.times} time${failed.times === 1 ? '' : 's'} and let the command through unchecked, the newest ${clock(failed.at, now)}: ${quoted(bothEnds(scrub(failed.command), 200), Infinity)}`].filter(Boolean)
 }
 
 /** The repository a session works in: { root, open, face }. open: GitHub says public, or nobody knows; face says it in words. */

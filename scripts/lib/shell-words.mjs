@@ -8,7 +8,16 @@ const WRAPPERS = {
   env: ['-u', '--unset', '-C', '--chdir'],
   sudo: ['-u', '-g', '-h', '-p', '-C', '-D', '-r', '-t', '-U'],
   timeout: ['-s', '--signal', '-k', '--kill-after'],
+  nice: ['-n', '--adjustment'],
+  stdbuf: ['-i', '--input', '-o', '--output', '-e', '--error'],
+  xargs: ['-a', '--arg-file', '-d', '--delimiter', '-E', '-I', '-J', '-L', '-n', '--max-args', '-P', '--max-procs', '-R',
+    '-S', '-s', '--max-chars'],
+  caffeinate: ['-t', '-w'],
+  gtimeout: ['-s', '--signal', '-k', '--kill-after'],
+  xcrun: ['--sdk', '-sdk', '--toolchain', '-toolchain'],
 }
+
+const SHELLS = ['bash', 'sh', 'zsh']
 
 /** The words without what only says how to run the command that follows. */
 function stripped(words) {
@@ -21,7 +30,7 @@ function stripped(words) {
     } else if (Object.hasOwn(WRAPPERS, posixName(word))) {
       const withValue = WRAPPERS[posixName(word)]
       for (i++; words[i]?.startsWith('-'); i++) if (withValue.includes(words[i])) i++
-      if (posixName(word) === 'timeout') i++
+      if (posixName(word).endsWith('timeout')) i++
     } else break
   }
   return words.slice(i)
@@ -45,9 +54,18 @@ function moved(from, to) {
 function given(words) {
   const name = posixName(words[0])
   if (name === 'eval') return words.slice(1).join(' ')
-  if (!['bash', 'sh', 'zsh'].includes(name)) return null
+  if (!SHELLS.includes(name)) return null
   const flag = words.findIndex((word) => /^-[a-z]*c[a-z]*$/.test(word))
   return flag < 0 ? null : words.slice(flag + 1).find((word) => !/^[-+]/.test(word)) ?? null
+}
+
+/** Whether a command is a shell that reads what it runs from its input, as `bash <<EOF` does. */
+function readsInput(words) {
+  if (!SHELLS.includes(posixName(words[0]))) return false
+  const args = words.slice(1).filter((word, i) => !/^[-+][a-z]*o$/.test(words[i]))
+  // -c runs the text it is given instead, and -n runs nothing
+  if (args.some((arg) => /^-[a-z]*[cn]/.test(arg))) return false
+  return args.some((arg) => /^-[a-z]*s/.test(arg)) || args.every((arg) => /^[-+]/.test(arg))
 }
 
 /** The index of the `)` or `}` that closes the one opened at `open`, or -1. */
@@ -66,6 +84,8 @@ function closing(text, open) {
  */
 function scan(text, start, out, startDir, nested) {
   let [dir, cur, words, redirected, i] = [startDir, null, [], false, start]
+  // up to here `<<` is a shift, not a heredoc
+  let arithmetic = 0
   const heredocs = []
   const subshells = []
   const add = (part) => { cur = (cur ?? '') + part }
@@ -83,9 +103,15 @@ function scan(text, start, out, startDir, nested) {
     endWord()
     redirected = false
     const run = stripped(words)
+    // DOCKER_HOST set before this command, or exported for the ones that follow
+    const set = (list) => list.some((word) => /^DOCKER_HOST=./.test(word))
+    if (run[0] === 'export' && set(run)) out.dockerHost = true
+    const dockerHost = out.dockerHost || set(words.slice(0, words.length - run.length))
     words = []
+    const script = run.length && readsInput(run) ? { dir } : false
+    for (const heredoc of heredocs) heredoc.script ??= script
     if (!run.length) return
-    out.commands.push({ words: run, dir })
+    out.commands.push(dockerHost ? { words: run, dir, dockerHost } : { words: run, dir })
     if (run[0] === 'cd') {
       const to = run.slice(1).find((word) => word === '-' || !word.startsWith('-'))
       dir = !to || to === '-' || /[$`]/.test(to) ? undefined : moved(dir, to)
@@ -109,16 +135,22 @@ function scan(text, start, out, startDir, nested) {
     return true
   }
   const skipHeredocs = () => {
-    for (const { end, tabs } of heredocs.splice(0)) {
+    for (const { end, tabs, script } of heredocs.splice(0)) {
+      const body = []
+      let closed = false
       while (i < text.length) {
         const stop = text.indexOf('\n', i)
         const raw = text.slice(i, stop < 0 ? text.length : stop)
         const line = tabs ? raw.replace(/^\t+/, '') : raw
         // inside a substitution the closing bracket may follow the last line
-        if (nested && line.startsWith(`${end})`)) { i += raw.length - line.length + end.length; return }
+        closed = nested && line.startsWith(`${end})`)
+        if (closed) { i += raw.length - line.length + end.length; break }
         i += raw.length + 1
         if (line === end) break
+        body.push(line)
       }
+      if (script) scan(body.join('\n'), 0, out, script.dir, true)
+      if (closed) return
     }
   }
 
@@ -155,7 +187,7 @@ function scan(text, start, out, startDir, nested) {
       if (/^\d+$/.test(cur ?? '')) cur = null
       endWord()
       const heredoc = /^<<(?!<)(-?)[ \t]*(\\?)(?:'([^'\n]*)'|"([^"\n]*)"|([A-Za-z_][\w.-]*))/.exec(text.slice(i, i + 200))
-      if (heredoc && text[i - 1] !== '<') {
+      if (heredoc && text[i - 1] !== '<' && i >= arithmetic && stripped(words)[0] !== 'let') {
         heredocs.push({ tabs: heredoc[1] === '-', end: heredoc[3] ?? heredoc[4] ?? heredoc[5] })
         i += heredoc[0].length
       } else if (text[i + 1] === '(') {
@@ -166,7 +198,12 @@ function scan(text, start, out, startDir, nested) {
         redirected = true
       }
     } else if (c === ';' || c === '&' || c === '|') { endCommand(); i++ }
-    else if (c === '(') { endCommand(); subshells.push(dir); i++ }
+    else if (c === '(') {
+      if (text[i + 1] === '(' && closing(text, i + 1) === closing(text, i) - 1) arithmetic = closing(text, i)
+      endCommand()
+      subshells.push(dir)
+      i++
+    }
     else if (c === ')') {
       endCommand()
       i++
@@ -228,8 +265,20 @@ function gitVerb(words, from) {
   return { verb: words[i], args: words.slice(i + 1), dir }
 }
 
+const SUBTREE_WITH_VALUE = ['-P', '--prefix', '-b', '--branch', '-m', '--message', '--annotate', '--onto']
+
+/** `git subtree push` sends what is split from the current branch to the branch it names. */
+function subtreeAct(args, dir) {
+  const line = parsed(args, SUBTREE_WITH_VALUE)
+  const [command, remote, spec = ''] = line.rest
+  if (command !== 'push' || line.has('-h', '--help')) return null
+  const to = spec.slice(spec.indexOf(':') + 1).replace(/^\+?(refs\/heads\/)?/, '')
+  return { act: 'push', dir, remote, refs: to ? [{ from: 'HEAD', to }] : [], all: false, tags: false, delete: false }
+}
+
 function gitAct(words, from) {
   const { verb, args, dir } = gitVerb(words, from)
+  if (verb === 'subtree') return subtreeAct(args, dir)
   if (verb !== 'push') return null
   const push = parsed(args, PUSH_WITH_VALUE)
   if (push.has('-n', '--dry-run', '-h', '--help')) return null
@@ -276,7 +325,8 @@ function ghAct(words, from) {
   const withValue = group === 'pr' ? GH_WITH_VALUE[action] ?? []
     : group === 'repo' ? NEW_REPO_WITH_VALUE : RELEASE_WITH_VALUE[group] ?? []
   const gh = parsed(words.slice(1), [...GH_REPO, '--hostname', ...withValue])
-  if (gh.has('--help')) return null
+  // -h is the homepage of a new repository and help everywhere else
+  if (gh.has('--help') || (group !== 'repo' && gh.has('-h'))) return null
   // a new repository's first push goes to its default branch
   if (group === 'repo' && action === 'create') {
     if (!gh.has('--push') || gh.of('--push') === 'false') return null
@@ -286,7 +336,7 @@ function ghAct(words, from) {
   const at = { dir: from, repo: gh.of(...GH_REPO) }
   if (group === 'pr' && action === 'create') return { act: 'pr', ...at, head: gh.of('-H', '--head') }
   if (group === 'pr' && action === 'merge') return gh.has('--disable-auto') ? null : { act: 'merge', ...at, ref: gh.rest[2] ?? null }
-  const released = (group === 'release' && (action === 'create' || (action === 'edit' && gh.of('--draft') === 'false')))
+  const released = (group === 'release' && (action === 'create' || action === 'upload' || (action === 'edit' && gh.of('--draft') === 'false')))
     || (group === 'workflow' && action === 'run')
   // the branch or commit it goes out from, null where none is named, which is the default branch
   return released ? { act: 'release', ...at, ref: group === 'workflow' ? gh.of('-r', '--ref') : gh.of('--target') } : null
@@ -326,8 +376,11 @@ const IMAGE_GROUPS = ['image', 'compose', 'buildx', 'builder', 'manifest']
 const LOCAL_IMAGE = /^(docker:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?\//
 
 /** A container image sent to its registry, by a push or a build that pushes, which is a release as a package is. */
-function imageAct(words, from) {
+function imageAct(words, from, dockerHost) {
   const line = parsed(words.slice(1), IMAGE_WITH_VALUE)
+  // only before the command: `build -c` sets the CPU shares
+  const before = parsed(words.slice(1, words.indexOf(line.rest[0])), IMAGE_WITH_VALUE)
+  const elsewhere = dockerHost || before.has('-H', '--host', '-c', '--context', '--connection', '--url')
   const verbs = [...line.rest]
   while (IMAGE_GROUPS.includes(verbs[0])) verbs.shift()
   if (line.has('-h', '--help') || (line.has('--dry-run') && line.of('--dry-run') !== 'false')) return null
@@ -340,7 +393,7 @@ function imageAct(words, from) {
     images = words.flatMap((word, i) => (word === '-t' || word === '--tag' ? words.slice(i + 1, i + 2)
       : /^(-t|--tag=)./.test(word) ? [word.replace(/^(-t=?|--tag=)/, '')] : []))
   } else return null
-  if (images.length && images.every((image) => LOCAL_IMAGE.test(image))) return null
+  if (!elsewhere && images.length && images.every((image) => LOCAL_IMAGE.test(image))) return null
   return { act: 'release', dir: from, ref: null, packaged: true }
 }
 
@@ -371,11 +424,11 @@ function moves(words) {
 /** What the commands publish, in their order, each with the command before it that `moves` names, as `after`. */
 export function actsIn(commands) {
   let after = null
-  return commands.flatMap(({ words, dir }) => {
+  return commands.flatMap(({ words, dir, dockerHost }) => {
     const program = posixName(words[0])
     const act = program === 'git' ? gitAct(words, dir) : program === 'gh' ? ghAct(words, dir)
       : Object.hasOwn(PACKAGE_WITH_VALUE, program) ? packageAct(program, words, dir)
-      : ['docker', 'docker-compose', 'podman'].includes(program) ? imageAct(words, dir) : null
+      : ['docker', 'docker-compose', 'podman'].includes(program) ? imageAct(words, dir, dockerHost) : null
     const found = act ? [after ? { ...act, after } : act] : []
     after ??= moves(words)
     return found

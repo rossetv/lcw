@@ -110,7 +110,7 @@ test('one well-formed bypass lets one command through, writes the ledger and tel
   assert.equal(r.code, 0, r.err)
   assert.match(r.told, /Tell the person now/)
   const [entry] = t.ledger().split('\n').map(readBypass).filter(Boolean)
-  assert.deepEqual([entry.stage, entry.command, entry.reason], ['Build', 'gh pr merge 12 --squash', 'false positive: the person asked for this typo fix elsewhere'])
+  assert.deepEqual([entry.stage, entry.command, entry.reason], ['Build', `(in ${plainRepo}) gh pr merge 12 --squash`, 'false positive: the person asked for this typo fix elsewhere'])
   assert.match(t.ledger(), /went past: This session's run is in Build/)
   await t.refused('gh pr merge 12 --squash')
 })
@@ -355,6 +355,64 @@ test('a failure of its own lets the command through and says so, in the ledger t
   assert.match(unwritten.told, /let this command through/)
 
   await bad.passes('git push', { session: 'other' })
+})
+
+test('a push to a folder on this disk is refused like any other, since a hook there may send it on', async () => {
+  const bare = tmp('bare')
+  git(bare, 'init', '-q', '--bare')
+  const repo = makeRepo()
+  git(repo, 'remote', 'add', 'origin', bare)
+  const t = run(build('Build'), repo)
+  for (const command of ['git push origin main', `git push ${bare} main`]) await t.refused(command)
+})
+
+test('a refused push of the sweep\'s branch names the wave that holds it, not the first one running', async () => {
+  const { repo, hook } = twoBranches()
+  git(repo, 'branch', '-f', 'lcw/tidy', 'lcw/tidy-w2')
+  // wave 1 comes first and holds nothing of the branch; wave 2's commit is on it
+  const said = await hook(passed, { stage: 'Build', step: null, tasks, requirements: [{ id: 'F1', status: 'todo' }] }).refused('git push origin lcw/tidy')
+  assert.match(said, /^Next: .*--wave 2/m)
+})
+
+test('a sweep refuses a push to a URL that is not origin\'s', async () => {
+  const t = sweep(wave(passed))
+  for (const url of ['https://github.com/acme/widgets.git', 'git@github.com:Acme/widgets', 'ssh://git@github.com/acme/widgets.git/']) {
+    await t.passes(`git push ${url} lcw/tidy-w1`)
+  }
+  for (const url of ['https://github.com/acme/other.git', 'git@github.com:acme/other', 'https://example.com/github.com/acme/widgets', '"$REMOTE"']) {
+    await t.refused(`git push ${url} lcw/tidy-w1`)
+  }
+  await t.refused('git push --repo=https://github.com/acme/other.git')
+})
+
+test('a bypass at the hook is counted on the run, and lets through where the run\'s lock is held', async () => {
+  const t = run(build('Build'))
+  const count = () => JSON.parse(fs.readFileSync(t.paths.state, 'utf8')).bypasses
+  for (const times of [1, 2]) {
+    assert.equal((await t.say(marked('git push'))).code, 0)
+    assert.equal(count(), times)
+  }
+  assert.equal(fs.existsSync(`${t.paths.dir}/lock`), false)
+  fs.mkdirSync(`${t.paths.dir}/lock`)
+  const r = await t.say(marked('git push'), { env: { LCW_LOCK_WAIT_MS: '30' } })
+  assert.equal(r.code, 0)
+  assert.match(r.told, /Tell the person now/)
+  assert.equal(count(), 2)
+  assert.equal(t.ledger().split('\n').map(readBypass).filter(Boolean).length, 3)
+  assert.equal(fs.existsSync(`${t.paths.dir}/lock`), true)
+})
+
+test('a wave at its merging step with an open task is told to close it', async () => {
+  const t = sweep(wave({ ...passed, tasks }))
+  const said = await t.refused('git push origin lcw/tidy-w1')
+  assert.match(said, /^Next: close .*T2 todo.*`lcw task <id> done\|dropped --wave 1`/m)
+  assert.doesNotMatch(said, /no fix of wave 1 has passed/)
+})
+
+test('a bypass keeps the folder the act runs in, where the line tells it', async () => {
+  const t = run(build('Build'))
+  for (const command of ['cd /srv/other && gh pr merge 12', 'cd "$W" && git push']) assert.equal((await t.say(marked(command))).code, 0)
+  assert.deepEqual(t.ledger().split('\n').map(readBypass).filter(Boolean).map((b) => b.command), ['(in /srv/other) cd /srv/other && gh pr merge 12', 'cd "$W" && git push'])
 })
 
 /** The command of hooks.json under a shell, against a plugin root of our own where given. */

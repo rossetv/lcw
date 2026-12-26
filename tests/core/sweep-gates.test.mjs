@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { REVIEWER, git, begin } from './helpers.mjs'
 import { hunting, commit, passed, overlapping, BYPASS_FLAG } from './sweep-kit.mjs'
-import { holdsUnpassed } from '../../scripts/lib/stages.mjs'
+import { holdsUnpassed, nextStep, passedReview } from '../../scripts/lib/stages.mjs'
 import { judge, refusal } from '../../scripts/lib/publish.mjs'
 
 const DOORS = [['stage', 'Ship'], ['wave', 'step', 'merging'], ['wave', 'shipped']]
@@ -115,6 +115,23 @@ test('an empty wave closes from Plan by each door, but not past a running task o
   assert.deepEqual([t.wave().status, t.wave().forced], ['shipped', undefined])
 })
 
+for (const gone of [[['stage', 'Ship']], [['wave', 'step', 'merging']], [['stage', 'Ship'], ['stage', 'Build'], ['stage', 'Review']]]) test(`a wave that went ${gone.map((a) => a.join(' ')).join(', ')} while empty is reviewed before it lands what was built since`, async () => {
+  const t = await waveIn('Plan', { empty: true })
+  for (const a of gone) await t.ok(...a)
+  commit(t.wt, 'b.txt', 'fix\n')
+  const inReview = t.wave().stage === 'Review'
+  await passed(t, 1)
+  if (!inReview) {
+    assert.equal(passedReview(t.wave()), false, 'nor may its branch be pushed')
+    assert.match(nextStep(t.state(), t.wave()), /^go back with `lcw stage Review --wave 1`/)
+    for (const door of DOORS.slice(t.wave().step === 'merging' ? 2 : 1)) await t.refused([/never been in Review/, /lcw stage Review --wave 1/], ...door)
+    await t.ok('stage', 'Review')
+  }
+  await t.ok('stage', 'Ship')
+  await t.ok('wave', 'step', 'merging')
+  await t.ok('wave', 'shipped')
+})
+
 test('merging by bypass from Build marks Ship and merging, and a clean entry into Ship clears them', async () => {
   const t = await waveIn('Build')
   await t.ok('req', 'add', 'F1', 'the 404')
@@ -189,6 +206,9 @@ test('a sweep finishes over a wave that passed and has not landed, and one that 
   await t.ok('req', 'add', 'F1', 'the 404')
   await t.ok('req', 'F1', 'pass', '--by', REVIEWER)
   await t.ok('wave', 'step', 'final checks')
+  // the whole suites may still be running, or may have failed
+  await t.refused([/wave 1 .*in Review/, /lcw stage Ship --wave 1/], 'finish')
+  await t.ok('stage', 'Ship')
   await t.ok('finish')
 
   const u = await waveIn('Plan', { empty: true })
@@ -245,6 +265,20 @@ test('a wave shipped with no refusal keeps no mark of a way in since put right',
   await passed(t, 1)
   await t.ok('wave', 'shipped')
   assert.deepEqual(t.wave().forced, [])
+})
+
+test('a verdict given once a wave has shipped counts in the totals, and one taken back does not', async () => {
+  const t = await waveIn('Review')
+  for (const id of ['F1', 'F2']) await t.ok('req', 'add', id, 'a fix')
+  await t.ok('wave', 'shipped', ...BYPASS_FLAG)
+  const counts = () => [t.wave().fixed, t.wave().partial ?? 0, t.state().sweep.fixed, t.state().sweep.partial]
+  const given = (...a) => t.ok('req', ...a, '--by', REVIEWER, '--wave', '1')
+  await given('F1', 'pass')
+  await given('F2', 'partial')
+  assert.deepEqual(counts(), [1, 1, 1, 1])
+  t.edit((s) => { s.sweep.waves[0].requirements[0].forced = ['verdict'] })
+  await given('F1', 'failing')
+  assert.deepEqual(counts(), [0, 1, 0, 1])
 })
 
 test('a held shipped wave keeps back a later wave that holds its commits, at the doors and at its push', async () => {

@@ -71,6 +71,12 @@ test('a move back out of Ship says the verdicts stand, and resets none', async (
   assert.equal(t.state().requirements[0].status, 'pass')
 })
 
+test('a refusal in Review with a task open says to close it first', async () => {
+  const t = await build('Review', { reqs: { R1: 'pass' } })
+  await t.cli('task', 'add', 'X1', 'a fix found in review')
+  assert.match((await t.cli('stage', 'Ship')).out, /\nNext: close the open tasks, then /)
+})
+
 test('Ship names all it lacks in one refusal', async () => {
   const t = await build('Review', { reqs: { R1: 'todo', R2: 'failing' } })
   await refusedThenBypassed(t, ['stage', 'Ship'], /requirements not passed: R1 todo, R2 failing/)

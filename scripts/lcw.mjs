@@ -85,7 +85,7 @@ const SHOWN_WITHIN_MS = 15 * 60000
 const HEALTH_CELLS = 160
 const STAGES = ['Brainstorm', 'Spec', 'Plan', 'Build', 'Review', 'Ship']
 const SWEEP_STAGES = ['Charter', 'Hunt', 'Plan', 'Build', 'Review', 'Ship']
-const PROTECTED = ['id', 'version', 'tasks', 'asks', 'requirements', 'driver', 'approval', 'approved', 'roomSaidAt', 'shape', 'questions', 'forced', 'forcedDrops', 'firstReviewAt', 'begun', 'drivers']
+const PROTECTED = ['id', 'version', 'tasks', 'asks', 'requirements', 'driver', 'approval', 'approved', 'roomSaidAt', 'shape', 'questions', 'forced', 'forcedDrops', 'firstReviewAt', 'begun', 'drivers', 'repoRoot', 'branch', 'stageSince', 'worktree', 'bypasses']
 const PR_CHOICES = { stacked: 'stacked, one draft for each wave', merged: 'merged as it goes', end: 'one at the end' }
 const HUNT_COUNTS = ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop']
 
@@ -433,14 +433,19 @@ function joined(s, a, b) {
  * review range that lands, which stay fixed however the branches move afterwards.
  */
 function carriedBy(s, w, tip) {
+  // what w made, or what is published already, another wave holds only by having merged it in: none of it is that wave's
+  const mine = new Set(madeHere(s.repoRoot, w, tip))
+  const target = targetRef(s)
+  const published = target && hasCommit(s, target) ? [`^${target}`] : []
   // independent waves have no order, so one holds another's work only where it was merged in by hand, whichever their numbers
   return openWaves(s).filter((x) => x !== w && x.status === 'running' && (independent(s) || x.n < w.n)).map((x) => {
     const to = git(s.repoRoot, 'merge-base', tip, `refs/heads/${x.branch}`)
     const start = rangeFrom(s, x, to)
     const from = git(s.repoRoot, 'rev-parse', start.rev)
-    const count = (...more) => Number(git(s.repoRoot, 'rev-list', '--count', ...more, `${from}..${to}`))
+    const revs = (...more) => git(s.repoRoot, 'rev-list', ...more, `${from}..${to}`, ...published).split('\n').filter(Boolean)
     // where take-in merges are all there is, they count: one may hold a resolution that lands nowhere else
-    return { x, from, to, two: start.dots === '..', count: count('--no-merges') || count() }
+    const plain = revs('--no-merges')
+    return { x, from, to, two: start.dots === '..', count: (plain.length ? plain : revs()).filter((sha) => !mine.has(sha)).length }
   }).filter((p) => p.count)
 }
 
@@ -2512,9 +2517,9 @@ function finishLacks(s) {
 
 /** What a Build's move leaves on record: a stage entered by a bypass, until it is entered without one, and when it first got to Review. */
 function recordEntry(s, stage, bypass) {
-  // a run from before this was recorded may stand in Review or Ship already
+  // a run from before this was recorded may stand in Review or Ship already, reviewed at a time nothing tells: as for a wave
   const reviewed = s.stage === 'Review' || s.stage === 'Ship'
-  if (reviewed || STAGES.indexOf(stage) >= STAGES.indexOf('Review')) s.firstReviewAt ??= reviewed ? s.stageSince : now()
+  if (reviewed || STAGES.indexOf(stage) >= STAGES.indexOf('Review')) s.firstReviewAt ??= reviewed ? 0 : now()
   if (stage !== 'Review' && stage !== 'Ship') return
   const others = (s.forced ?? []).filter((x) => x !== stage)
   if (bypass) s.forced = [...others, stage]
@@ -2617,8 +2622,11 @@ function throughDoor(s, wave, door) {
   const carried = door === 'Ship' || (door === 'shipped' && !lands()) ? [] : carriedUnreviewed(s, wave)
   // said instead where every fix was taken out and its work is still there
   const unjudged = !recorded && owed && !left.length
+  // what a wave builds after going ahead while it had nothing to land had no Review
+  const skipped = door !== 'Ship' && !outside && wave.noReview && !wave.round && lands()
   const lacks = [
     ...(outside && owed ? [door === 'shipped' ? `a wave ships from Ship, and it is in ${wave.stage}` : `it is in ${wave.stage}, so it has not had its review`] : []),
+    ...(skipped ? ['it has never been in Review'] : []),
     ...(open.length ? [`tasks still open: ${open.join(', ')}`] : []),
     ...(failed.length ? [`fixes not passed: ${failed.join(', ')}`] : []),
     ...(unjudged ? ['no fix is on record, so nothing was judged'] : []),
@@ -2642,7 +2650,8 @@ function throughDoor(s, wave, door) {
 
 /** A sweep's open waves with work of their own whose Review has not passed; one git cannot tell of counts, as at the doors. */
 const unreviewedOpen = (s) => (s.sweep.waves ?? []).filter((w) => {
-  if (w.status !== 'running' || passedReview(w)) return false
+  // at its final checks a wave may be carried, but no suite of its own is known to have passed until it enters Ship
+  if (w.status !== 'running' || (w.stage === 'Ship' && passedReview(w))) return false
   try { return !landsNothing(s, w) } catch { return true }
 })
 
@@ -2704,6 +2713,8 @@ function recordWaveEntry(wave, way, past) {
   // a wave from before this was recorded may have been reviewed already, at a time nothing tells: its reviewers all count
   if (wave.stage === 'Review' || wave.stage === 'Ship' || wave.round) wave.firstReviewAt ??= 0
   else if (way === 'Review' || past) wave.firstReviewAt ??= now()
+  // only a wave with nothing to land gets from here to Ship unrefused
+  else if ((wave.stage === 'Plan' || wave.stage === 'Build') && (way === 'Ship' || way === 'merging')) wave.noReview = true
   const names = way === 'merging' ? [...(wave.stage === 'Ship' ? [] : ['Ship']), 'merging'] : way === 'shipped' ? ['merging'] : way === 'Review' || way === 'Ship' ? [way] : []
   if (!names.length) return
   const others = (wave.forced ?? []).filter((x) => !names.includes(x))
@@ -3417,6 +3428,13 @@ function listItem(cmd, field, statuses, make) {
   // work has started for the wave, so what it was waiting for is over
   change(run, `${cmd} ${id}: ${status}${verdict?.by ?? ''}`, (s) => {
     if (takenUp) unpark(s, id)
+    // a shipped wave was counted as it shipped, so a verdict given since moves those totals too
+    if (cmd === 'req' && wave?.status === 'shipped' && !isClosures(item)) for (const [total, verdictOf] of [['fixed', 'pass'], ['partial', 'partial']]) {
+      const by = (status === verdictOf) - (item.status === verdictOf)
+      if (!by) continue
+      wave[total] = (wave[total] ?? 0) + by
+      s.sweep[total] = (s.sweep[total] ?? 0) + by
+    }
     item.status = status
     if (verdict) markForced(item, 'verdict', verdict.forced)
     if (cmd === 'task' && status === 'running') delete (wave ?? s).waits

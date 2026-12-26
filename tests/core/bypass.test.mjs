@@ -41,6 +41,16 @@ test('a long command is cut without splitting a character', () => {
   assert.equal(printBypasses(list).isWellFormed(), true)
 })
 
+test('the list shows the year only where it is not this year, and only the newest 50', () => {
+  const entry = (at, n) => ({ at: Date.parse(at), run: `run-${n}`, stage: null, command: 'git push', reason: 'false positive: r' })
+  const list = [entry('2026-06-15T12:00:00Z', 0), entry('2025-06-15T12:00:00Z', 1), ...Array.from({ length: 50 }, (_, i) => entry('2025-06-14T12:00:00Z', i + 2))]
+  const out = printBypasses(list, Date.parse('2026-12-01T12:00:00Z')).split('\n')
+  assert.match(out[0], /^15 Jun \d\d:/)
+  assert.match(out[2], /^15 Jun 2025 \d\d:/)
+  assert.ok(out[98].includes('run-49'))
+  assert.deepEqual(out.slice(100), ['and 2 older'])
+})
+
 test('a bypass line reads back, with a semicolon and quotes in the command', () => {
   const command = 'cd /w; gh pr merge 12 --squash --body "a; b"'
   const written = bypassLine({ stage: 'wave 3, Build', command, reason: `false positive: ${WHY}`, past: 'LCW: refused.' })
@@ -81,8 +91,8 @@ test('the bypasses of every run are listed newest first, from the runs\' own led
   const list = everyBypass()
   assert.deepEqual(list.map((b) => b.run), ['newer', '1-older'])
   const [first, second] = printBypasses(list).split('\n')
-  assert.match(first, /newer, in Build {3}x+\.\.\.$/)
-  assert.ok(first.length < 260)
+  assert.match(first, /newer, in Build {3}x+ \[\.\.\. 200 characters left out \.\.\.\] x+$/)
+  assert.ok(first.length < 280)
   assert.equal(second.trim(), `false positive: ${WHY}`)
   assert.equal(second.indexOf('false'), first.indexOf('newer'))
 })

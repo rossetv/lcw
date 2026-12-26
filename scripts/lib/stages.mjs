@@ -23,8 +23,12 @@ export const anyForced = (of) => Boolean(of.forced?.length || of.forcedDrops?.le
 /** Whether a Build or a wave may not go out even in Ship: something past a refusal, or a requirement unsettled. */
 export const notRight = (of) => anyForced(of) || unsettled(of).length > 0
 
+// it went ahead while it had nothing to land, so what it has built since had no Review
+const skippedReview = (wave) => Boolean(wave.noReview) && !wave.round
+
 export function passedReview(wave) {
   if (wave.status === 'shipped') return !notRight(wave)
+  if (skippedReview(wave)) return false
   const reviewed = wave.stage === 'Ship' || (wave.stage === 'Review' && (wave.step === 'closures' || wave.step === 'final checks'))
   // a wave with nothing on record, or only parked fixes, had nothing judged
   const judged = (wave.requirements ?? []).some((r) => r.status === 'pass' || r.status === 'partial')
@@ -157,13 +161,14 @@ export function nextStep(state, wave) {
       return wave?.status === 'shipped' ? record : `${record}, or go back with \`lcw stage Review${flag}\``
     }
     if (anyForced(of) || wave?.status === 'shipped') return OUTSIDE
+    if (wave && skippedReview(wave) && wave.requirements?.length) return `go back with \`lcw stage Review${flag}\`, then \`lcw stage Ship${flag}\``
     if (wave?.step === 'merging') return `push its branch and open its pull request, then \`lcw wave shipped${flag}\``
     return `run \`lcw wave step merging${flag}\``
   }
   if (of.stage === 'Review') {
     const verdicts = `record each verdict with \`lcw req <id> pass --by <its reviewer's agent id>${flag}\``
     const first = wave ? `${verdicts}, after its closures run the whole suites with \`lcw wave step "final checks"${flag}\`` : `run the whole suites on this computer, ${verdicts}`
-    return `${add ? `${add}, then ` : ''}${first}, then \`lcw stage Ship${flag}\`; the branch is pushed there`
+    return `${openTasks(of).length ? 'close the open tasks, then ' : ''}${add ? `${add}, then ` : ''}${first}, then \`lcw stage Ship${flag}\`; the branch is pushed there`
   }
   if (of.stage === 'Build') return `close the open tasks, then \`lcw stage Review${flag}\`${wave ? '; what is partly fixed goes in the ledger, its verdict comes in Review' : ''}`
   const next = wave ? 'Build' : BUILD_STAGES[BUILD_STAGES.indexOf(of.stage) + 1]
