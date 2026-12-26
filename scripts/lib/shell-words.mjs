@@ -333,7 +333,7 @@ function ghAct(words, from) {
   const at = { dir: from, repo: gh.of(...GH_REPO) }
   if (group === 'pr' && action === 'create') return { act: 'pr', ...at, head: gh.of('-H', '--head') }
   if (group === 'pr' && action === 'merge') return gh.has('--disable-auto') ? null : { act: 'merge', ...at, ref: gh.rest[2] ?? null }
-  const released = (group === 'release' && (action === 'create' || (action === 'edit' && gh.of('--draft') === 'false')))
+  const released = (group === 'release' && (action === 'create' || action === 'upload' || (action === 'edit' && gh.of('--draft') === 'false')))
     || (group === 'workflow' && action === 'run')
   // the branch or commit it goes out from, null where none is named, which is the default branch
   return released ? { act: 'release', ...at, ref: group === 'workflow' ? gh.of('-r', '--ref') : gh.of('--target') } : null
