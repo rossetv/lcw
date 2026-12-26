@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { tmp, makeRepo, git, fakeClaude } from './helpers.mjs'
+import { tmp, makeRepo, git } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { sessionFile, runPaths } from '../../lib/key.mjs'
 import { SENTENCE, readBypass, readFailed } from '../../scripts/lib/bypass.mjs'
@@ -381,37 +381,6 @@ test('a push that moves a sweep\'s branch here leaves what follows it on the lin
   const t = sweep(wave(passed))
   await t.passes('git push . lcw/tidy-w1:lcw/tidy')
   assert.match(await t.refused('git push . lcw/tidy-w1:lcw/tidy && git push origin lcw/tidy'), /because this line runs `git push`/)
-})
-
-test('only a session that is not the driver\'s, while the driver is open, goes unheld', async () => {
-  const open = fakeClaude()
-  const own = fakeClaude()
-  try {
-    const t = run(build('Build', { driver: 'd' }))
-    const session = (id, claudePid) => fs.writeFileSync(sessionFile(t.home, id), JSON.stringify({ runDir: path.dirname(t.paths.state), claudePid }))
-    const env = { CLAUDE_PID: String(own.pid) }
-    session('d', open.pid)
-    session('s1', own.pid)
-    await t.passes('git push', { env })
-    // an agent cannot bypass in any session
-    await t.refused('node /p/scripts/lcw.mjs stage Ship --bypass "x"', { agent_id: 'a1', env })
-    // the driver and its agents
-    session('d', own.pid)
-    await t.refused('git push', { session: 'd', env })
-    await t.refused('git push', { session: 'd', agent_id: 'a1', env })
-    // the driver after /clear: a new session id in the same Claude Code
-    await t.refused('git push', { env })
-    // nothing tells which process this session is
-    session('d', open.pid)
-    session('s1', undefined)
-    await t.refused('git push')
-    // the driver's Claude Code is closed, as when the run was resumed elsewhere
-    session('d', 2 ** 30)
-    await t.refused('git push', { env })
-  } finally {
-    open.kill()
-    own.kill()
-  }
 })
 
 test('a refused push of the sweep\'s branch names the wave that holds it, not the first one running', async () => {

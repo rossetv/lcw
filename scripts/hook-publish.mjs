@@ -4,7 +4,6 @@ import fs from 'node:fs'
 import { sessionFile, runPaths } from '../lib/key.mjs'
 import { appendLedger, home, loadState, readJson, saveState, writeJson } from './lib/store.mjs'
 import { sessionIds } from './lib/gate.mjs'
-import { claudeAlive } from './lib/awake.mjs'
 import { held, factsOf } from './lib/stages.mjs'
 import { judge, refusal } from './lib/publish.mjs'
 import { readCommands, bypassed } from './lib/shell-words.mjs'
@@ -18,18 +17,6 @@ function mentions(raw) {
 }
 
 const context = (text) => JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', additionalContext: text } })
-
-/**
- * Whether the run is driven by another session in a Claude Code that is still open. A new session id after /clear is the
- * same process, and where this session's process is not known, the run counts as its own.
- */
-function anothers({ driver }, ids) {
-  if (!driver || ids.includes(driver)) return false
-  const pidOf = (id) => readJson(sessionFile(home(), id))?.claudePid
-  const mine = [process.env.CLAUDE_PID, ...ids.map(pidOf)].map(Number).filter(Boolean)
-  const theirs = Number(pidOf(driver))
-  return mine.length > 0 && !mine.includes(theirs) && claudeAlive(theirs)
-}
 
 /**
  * One more bypass on the run's own count, for the card, under the lock lcw takes to change the state. Where that cannot
@@ -61,8 +48,7 @@ function check(raw) {
   try {
     const input = JSON.parse(raw)
     command = String(input.tool_input?.command ?? '')
-    const ids = sessionIds(input)
-    for (const id of ids) {
+    for (const id of sessionIds(input)) {
       const dir = readJson(sessionFile(home(), id))?.runDir
       if (!dir) continue
       paths = runPaths(dir)
@@ -77,7 +63,7 @@ function check(raw) {
     const agent = Boolean(input.agent_id)
     const { commands, comment } = readCommands(command)
     if (agent && commands.some(bypassed)) return { refuse: 'LCW: refused. An agent cannot bypass a refusal: report it to your orchestrator.' }
-    if (!held(state) || anothers(state, ids)) return {}
+    if (!held(state)) return {}
     const refused = judge({ command, cwd: input.cwd || process.cwd(), state })
     if (!refused.length) return {}
     const reason = comment && /^lcw-bypass:/i.test(comment) ? reasonIn(comment.replace(/^lcw-bypass:\s*/i, '')) : null
