@@ -10,6 +10,8 @@ const WRAPPERS = {
   timeout: ['-s', '--signal', '-k', '--kill-after'],
 }
 
+const SHELLS = ['bash', 'sh', 'zsh']
+
 /** The words without what only says how to run the command that follows. */
 function stripped(words) {
   let i = 0
@@ -45,9 +47,18 @@ function moved(from, to) {
 function given(words) {
   const name = posixName(words[0])
   if (name === 'eval') return words.slice(1).join(' ')
-  if (!['bash', 'sh', 'zsh'].includes(name)) return null
+  if (!SHELLS.includes(name)) return null
   const flag = words.findIndex((word) => /^-[a-z]*c[a-z]*$/.test(word))
   return flag < 0 ? null : words.slice(flag + 1).find((word) => !/^[-+]/.test(word)) ?? null
+}
+
+/** Whether a command is a shell that reads what it runs from its input, as `bash <<EOF` does. */
+function readsInput(words) {
+  if (!SHELLS.includes(posixName(words[0]))) return false
+  const args = words.slice(1).filter((word, i) => !/^[-+][a-z]*o$/.test(words[i]))
+  // -c runs the text it is given instead, and -n runs nothing
+  if (args.some((arg) => /^-[a-z]*[cn]/.test(arg))) return false
+  return args.some((arg) => /^-[a-z]*s/.test(arg)) || args.every((arg) => /^[-+]/.test(arg))
 }
 
 /** The index of the `)` or `}` that closes the one opened at `open`, or -1. */
@@ -86,6 +97,8 @@ function scan(text, start, out, startDir, nested) {
     redirected = false
     const run = stripped(words)
     words = []
+    const script = run.length && readsInput(run) ? { dir } : false
+    for (const heredoc of heredocs) heredoc.script ??= script
     if (!run.length) return
     out.commands.push({ words: run, dir })
     if (run[0] === 'cd') {
@@ -111,16 +124,22 @@ function scan(text, start, out, startDir, nested) {
     return true
   }
   const skipHeredocs = () => {
-    for (const { end, tabs } of heredocs.splice(0)) {
+    for (const { end, tabs, script } of heredocs.splice(0)) {
+      const body = []
+      let closed = false
       while (i < text.length) {
         const stop = text.indexOf('\n', i)
         const raw = text.slice(i, stop < 0 ? text.length : stop)
         const line = tabs ? raw.replace(/^\t+/, '') : raw
         // inside a substitution the closing bracket may follow the last line
-        if (nested && line.startsWith(`${end})`)) { i += raw.length - line.length + end.length; return }
+        closed = nested && line.startsWith(`${end})`)
+        if (closed) { i += raw.length - line.length + end.length; break }
         i += raw.length + 1
         if (line === end) break
+        body.push(line)
       }
+      if (script) scan(body.join('\n'), 0, out, script.dir, true)
+      if (closed) return
     }
   }
 

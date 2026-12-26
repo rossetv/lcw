@@ -64,6 +64,16 @@ const CASES = [
   ['for ((i = 1 << n; i; i--)); do :; done\ngit push', 'push'],
   ['let x=1<<n\ngit push', 'push'],
   ['((cat <<EOF\ngit push\nEOF\n) ; ls)'],
+  // a heredoc a shell reads its commands from
+  ['bash <<EOF\ngit push\nEOF', 'push'],
+  ['cd /w && sudo sh -eu <<-\'END\' > log\n\tgit push\n\tEND\ngh pr create', 'push dir=/w', 'pr dir=/w'],
+  ['bash -s -- x <<EOF && ls\ncd /w\ngit push\nEOF', 'push dir=/w'],
+  ['x=$(bash -o pipefail <<EOF\ngit push\nEOF\n)', 'push'],
+  // here it is only what the script or the command is given
+  ['bash deploy.sh <<EOF\ngit push\nEOF'],
+  ['bash -c cat <<EOF\ngit push\nEOF'],
+  ['bash -n <<EOF\ngit push\nEOF'],
+  ['bash <<EOF\ncat <<IN\ngit push\nIN\nEOF'],
   ['grep x <<<"$y"\ngit push', 'push'],
   // pull requests, merges, releases
   ['gh pr create --draft --title "a -H b" -H lcw/x', 'pr head=lcw/x'],
