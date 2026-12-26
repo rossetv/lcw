@@ -2530,9 +2530,9 @@ function finishLacks(s) {
 
 /** What a Build's move leaves on record: a stage entered by a bypass, until it is entered without one, and when it first got to Review. */
 function recordEntry(s, stage, bypass) {
-  // a run from before this was recorded may stand in Review or Ship already
+  // a run from before this was recorded may stand in Review or Ship already, reviewed at a time nothing tells: as for a wave
   const reviewed = s.stage === 'Review' || s.stage === 'Ship'
-  if (reviewed || STAGES.indexOf(stage) >= STAGES.indexOf('Review')) s.firstReviewAt ??= reviewed ? s.stageSince : now()
+  if (reviewed || STAGES.indexOf(stage) >= STAGES.indexOf('Review')) s.firstReviewAt ??= reviewed ? 0 : now()
   if (stage !== 'Review' && stage !== 'Ship') return
   const others = (s.forced ?? []).filter((x) => x !== stage)
   if (bypass) s.forced = [...others, stage]

@@ -119,6 +119,15 @@ test('a requirement added since the review began is dropped freely until it has 
   await t.refused(/only on the person's own words/, 'req', 'R1', 'drop')
 })
 
+test('a Build from before the review\'s start was recorded, sent back from Ship, keeps what was said and reviewed then', async () => {
+  const t = await build('Ship', records(['take out the first thing', '2026-01-02T10:00:00.000Z']).config)
+  const s = t.state()
+  delete s.firstReviewAt
+  fs.writeFileSync(`${t.dir}/state.json`, JSON.stringify(s))
+  await t.ok('stage', 'Review')
+  await t.ok('req', 'R1', 'drop', '--words', 'take out the first thing')
+})
+
 test('before its first Review a Build drops and rewords freely', async () => {
   const t = await build('Build')
   await t.ok('req', 'R1', 'rename', 'other words')
