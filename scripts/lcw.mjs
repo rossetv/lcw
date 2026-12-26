@@ -1723,10 +1723,10 @@ const commands = {
       const earlier = merges(s) ? [] : openWaves(s).filter((x) => x.n < wave.n && x.status === 'running')
       // an empty wave on one at merging is never pushed: that one lands the commits itself
       const onPassed = (parts) => !merges(s) && parts.every((p) => p.x.step === 'merging') && parts.some((p) => tipOf(s, p.x) === tipOf(s, wave))
-      // stacked, only reviewed work is pushed: not another wave's before its review has passed, nor as it stood before its review's fixes
+      // only reviewed work goes out: not another wave's before its review has passed, nor, held below, as it stood before its review's fixes
       const has = (branch) => isAncestor(s, `refs/heads/${branch}`, tipOf(s, wave))
       const takeIn = `lcw wave take --wave ${wave.n}, then the final checks again if code changed`
-      const holdFor = (x) => (s.sweep.prs !== 'stacked' || !passedReview(x) || has(x.branch) ? '' : ` Hold the push: wave ${x.n} has later commits this one lacks. Take them in first: ${takeIn}.`)
+      const holdFor = (x) => (!passedReview(x) || has(x.branch) ? '' : ` Hold the push: wave ${x.n} has later commits this one lacks. Take them in first: ${takeIn}.`)
       const lacks = () => (nothing || s.sweep.prs !== 'stacked' || has(s.branch) ? [] : [`Hold the push: ${s.branch} holds landed commits this wave lacks. Take them in first: ${takeIn}.`])
       const published = () => (nothing ? [] : carriedBy(s, wave, tipOf(s, wave))).filter((p, i, parts) => !onPassed(parts)).map(({ x, count }) => `Wave ${wave.n} carries ${count} commit${count > 1 ? 's' : ''} of wave ${x.n}, which ${reviewSaid(x)}: ${atEnd(s) ? '' : `pushing its branch publishes ${count > 1 ? 'them' : 'it'}, and `}landing wave ${wave.n} lands ${count > 1 ? 'them' : 'it'}.${holdFor(x)}`).concat(lacks())
       const inOrder = (what, at) => {
