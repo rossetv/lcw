@@ -35,7 +35,7 @@ import { nameSession } from './lib/names.mjs'
 import { look } from './lib/stuck.mjs'
 import { COMMANDS, helpFor } from './lib/help.mjs'
 import { reasonIn, howTo, bypassLine, readBypass, readFailed, everyBypass, printBypasses } from './lib/bypass.mjs'
-import { openTasks, unsettled, anyForced, notRight, isClosures, passedReview, madeHere, bringIn, bringInStep, nextStep, held as heldBack } from './lib/stages.mjs'
+import { openTasks, unsettled, anyForced, notRight, isClosures, passedReview, madeHere, bringIn, bringInStep, nextStep, settleable, held as heldBack } from './lib/stages.mjs'
 import { reviewerOf, saidSince } from './lib/verdicts.mjs'
 import { others } from './lib/whip-watch.mjs'
 
@@ -1874,7 +1874,9 @@ const commands = {
       return out(`wave ${wave.n}: ${wave.fixes} fixes; wave ${n} queued with ${later?.fixes ?? k}`)
     }
     if (sub === 'shipped') {
-      const wave = mustRun(waveOf(s) || fail('No wave is running. Nothing was changed.'))
+      const named = waveOf(s, { shipped: true }) || fail('No wave is running. Nothing was changed.')
+      if (settleable(named)) return settleShipped(run, named)
+      const wave = mustRun(named)
       const past = throughDoor(s, wave, 'shipped')
       if (flags.pr !== undefined && s.sweep.prs === 'end') fail('The charter chose one pull request at the end, so a wave has no pull request of its own. Nothing was changed.')
       const pr = flags.pr === undefined ? null : prOf(flags.pr).number || fail(`--pr takes the pull request's number, not ${flags.pr}. Nothing was changed.`)
@@ -2654,9 +2656,19 @@ function throughDoor(s, wave, door) {
   const way = door === 'shipped' ? 'be marked shipped' : door === 'merging' ? 'go to merging' : 'enter Ship'
   const next = carried.length ? `Next: ${lands() ? carriedNext(s, wave, carried[0]) :`it has nothing to land, so close it with \`lcw wave shipped --wave ${wave.n}\`: nothing of it is pushed`}.`
     : left.length ? `Next: take those fixes' commits out in its worktree; closures that are left go on record for a reviewer, \`lcw stage Review --wave ${wave.n}\` then \`lcw req add C1 "<the closures>" --wave ${wave.n}\`.`
-      : wave.stage === 'Ship' ? `Next: put that right, or go back with \`lcw stage Review --wave ${wave.n}\`.` : undefined
+      : wave.stage === 'Ship' && wave.status !== 'shipped' ? `Next: put that right, or go back with \`lcw stage Review --wave ${wave.n}\`.` : undefined
   block(`Wave ${wave.n} cannot ${way}: ${lacks.join('; ')}; nothing unreviewed goes to GitHub.${fix}${closures}${taken} Nothing was changed.`, s, { wave, next })
   return true
+}
+
+/** lcw wave shipped for a wave already shipped past a refusal: the door asks the same again, and unrefused it settles that. */
+function settleShipped(run, wave) {
+  const s = run.state
+  // a verdict or a drop past a refusal is put right by recording it again, not by this door
+  if (anyForced({ ...wave, forced: [] })) fail(`Wave ${wave.n} shipped past a refusal, and more of it went past one: ${nextStep(s, wave)}. Nothing was changed.`)
+  if (throughDoor(s, wave, 'shipped')) return out(`wave ${wave.n} is still held: a bypass settles nothing`)
+  change(run, `wave ${wave.n}: nothing refuses it as shipped now, so the hook holds it no longer`, () => recordWaveEntry(wave, 'shipped', false), wave)
+  out(`wave ${wave.n}: nothing refuses it as shipped now, so the hook holds it no longer`)
 }
 
 /** A sweep's open waves with work of their own whose Review has not passed; one git cannot tell of counts, as at the doors. */
@@ -2708,10 +2720,10 @@ function carriedNext(s, w, x) {
   const takeIn = command && bringInStep(x, w, command)
   if (emptied(x)) return takeIn
   if (x.status === 'shipped') {
-    // a shipped wave takes verdicts and nothing else
-    return unsettled(x).length || x.requirements?.some((r) => r.forced?.includes('verdict'))
+    // a shipped wave takes verdicts and its own door again, and nothing else
+    return settleable(x) || unsettled(x).length || x.requirements?.some((r) => r.forced?.includes('verdict'))
       ? `put wave ${x.n} right first: ${nextStep(s, x)}`
-      : `tell the person: wave ${x.n} shipped past a refusal and nothing recorded now puts that right, so how its commits go out is theirs to decide; \`lcw stop\` ends the sweep`
+      : nextStep(s, x)
   }
   if (!landsNothing(s, x)) return `get wave ${x.n} through its Review first: ${nextStep(s, x)}`
   const close = `close wave ${x.n}, which changes nothing of its own: \`lcw wave shipped --wave ${x.n}\``
