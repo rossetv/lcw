@@ -299,7 +299,7 @@ test('a run\'s ledger gives what landed and what the person answered, not its de
 
 test('an answer quoted in the ledger sets no round and lands nothing', () => {
   const was = { fresh: { done: 0, landed: 0 } }
-  for (const text of ['answered: Q: After round 7, is PR #4 live? A: PR #4 is merged', 'answered (pressed): Q: Round? A: round 8', 'question 3 answered: PR #5 is live since round 9']) readLedger(was, `- ${at(NOON)} ${text}`)
+  for (const text of ['answered: Q: After round 7, is PR #4 live? A: PR #4 is merged', 'answered (pressed): Q: Round? A: round 8', 'question 3 answered: PR #5 is live since round 9', 'approved by the person\'s own words of 26 December: "PR #6 is merged, so build round 3"']) readLedger(was, `- ${at(NOON)} ${text}`)
   assert.equal(was.round, undefined)
   assert.deepEqual(was.fresh, { done: 0, landed: 0 })
   assert.equal(was.answers.length, 2)

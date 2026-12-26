@@ -363,7 +363,7 @@ export function readLedger(was, line) {
   const landed = () => { was.landedAt = Math.max(was.landedAt ?? 0, at) }
   if (/^task \S+: done\b/.test(text)) { was.fresh.done++; return landed() }
   // the question and the person's words, quoted, say nothing of how far the run is
-  const quotes = /^(question \S+ )?answered\b/.test(text)
+  const quotes = /^((question \S+ )?answered|approved by the person)\b/.test(text)
   const round = !quotes && /\bround (\d+)\b/.exec(text)
   if (round) was.round = Number(round[1])
   if (!quotes && /^(wave \d+ (shipped|merged)|finished\b)|\bPR #\d+ (is )?(merged|live)/i.test(text)) { was.fresh.landed++; landed() }
