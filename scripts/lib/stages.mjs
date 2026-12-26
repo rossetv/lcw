@@ -80,11 +80,14 @@ export function holdsUnpassed(state, branch = state.branch) {
   // what the branches waves land on held when last fetched is published already
   const published = () => [state.sweep?.into, 'HEAD', 'main', 'master'].filter(Boolean).map((name) => `refs/remotes/origin/${name}`).filter(has)
   return (state.sweep?.waves ?? []).find((wave) => {
-    if (passedReview(wave)) return false
+    // one closed empty keeps back what holds its commits and not its tip, so not what took them out again
+    const emptied = wave.status === 'shipped' && Boolean(wave.empty)
+    if (!emptied && passedReview(wave)) return false
     // what a shipped wave left unreviewed is on the sweep's branch
-    if (wave.status === 'shipped' && own) return true
+    if (!emptied && wave.status === 'shipped' && own) return true
     // a queued wave has no branch, and one whose branch is gone has no log to tell by
     if ((!own && wave.branch === branch) || !wave.branch || !there(wave.branch) || !(found ??= there(branch))) return false
+    if (emptied && landed(`refs/heads/${wave.branch}`)) return false
     if (own) return madeHere(repoRoot, wave, `refs/heads/${wave.branch}`).some(landed)
     const made = madeHere(repoRoot, wave, `refs/heads/${branch}`)
     if (!made.length) return false

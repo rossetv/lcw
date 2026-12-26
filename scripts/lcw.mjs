@@ -2623,14 +2623,17 @@ function throughDoor(s, wave, door) {
     ...(failed.length ? [`fixes not passed: ${failed.join(', ')}`] : []),
     ...(unjudged ? ['no fix is on record, so nothing was judged'] : []),
     ...(left.length ? [`every fix of it is parked or dropped, and it still changes ${left.slice(0, 5).join(', ')}${left.length > 5 ? ` and ${left.length - 5} more` : ''}`] : []),
-    ...(carried.length ? [`it holds commits of ${carried.map((x) => `wave ${x.n}`).join(' and ')}, whose Review has not passed`] : []),
+    ...[false, true].flatMap((gone) => {
+      const of = carried.filter((x) => emptied(x) === gone).map((x) => `wave ${x.n}`).join(' and ')
+      return of ? [`it holds commits of ${of}${gone ? ' without what took them out again' : ', whose Review has not passed'}`] : []
+    }),
   ]
   if (!lacks.length) return false
   const fix = failed.length ? ` Record each fix as its review found it, lcw req <id> pass|partial --by <its reviewer's agent id> --wave ${wave.n}, or take it out with lcw req <id> park|drop --wave ${wave.n}.` : ''
   const closures = unjudged ? ` A wave that only writes closures records them for a reviewer to judge: lcw req add C1 "<the closures>" --wave ${wave.n}.` : ''
   const taken = left.length ? ` A built fix is parked or dropped only once its commits are taken out (git revert) and that is read. Closures left over go on record as an item, lcw req add C1 "<the closures>" --wave ${wave.n}, for a reviewer to judge.` : ''
   const way = door === 'shipped' ? 'be marked shipped' : door === 'merging' ? 'go to merging' : 'enter Ship'
-  const next = carried.length ? `Next: ${lands() ? carriedNext(s, carried[0]) : `it has nothing to land, so close it with \`lcw wave shipped --wave ${wave.n}\`: nothing of it is pushed`}.`
+  const next = carried.length ? `Next: ${lands() ? carriedNext(s, wave, carried[0]) :`it has nothing to land, so close it with \`lcw wave shipped --wave ${wave.n}\`: nothing of it is pushed`}.`
     : left.length ? `Next: take those fixes' commits out in its worktree; closures that are left go on record for a reviewer, \`lcw stage Review --wave ${wave.n}\` then \`lcw req add C1 "<the closures>" --wave ${wave.n}\`.`
       : wave.stage === 'Ship' ? `Next: put that right, or go back with \`lcw stage Review --wave ${wave.n}\`.` : undefined
   block(`Wave ${wave.n} cannot ${way}: ${lacks.join('; ')}; nothing unreviewed goes to GitHub.${fix}${closures}${taken} Nothing was changed.`, s, { wave, next })
@@ -2667,15 +2670,29 @@ function carriedUnreviewed(s, w) {
     const beyond = new Set(git(s.repoRoot, 'rev-list', tip, `^${x.base}`, ...published, ...(x.landed ?? []).map((l) => `^${l.to}`)).split('\n'))
     return madeHere(s.repoRoot, x, tip).some((sha) => beyond.has(sha))
   }
-  return s.sweep.waves.filter((x) => x !== w && x.status !== 'queued' && !passedReview(x) && (ranged.includes(x) || logged(x)))
+  return s.sweep.waves.filter((x) => x !== w && x.status !== 'queued' && (emptied(x)
+    // one closed empty has nothing left to judge, only to be held whole
+    ? logged(x) && !holdsTip(s, w, x)
+    : !passedReview(x) && (ranged.includes(x) || logged(x))))
 }
 
+const emptied = (x) => x.status === 'shipped' && Boolean(x.empty)
+const holdsTip = (s, w, x) => isAncestor(s, `refs/heads/${x.branch}`, tipOf(s, w))
+
 /** What gets a carried wave out of the way. One that changes nothing is owed no review, and has none to pass. */
-const carriedNext = (s, x) => (x.status === 'shipped'
-  ? `put wave ${x.n} right first: ${nextStep(s, x)}`
-  : landsNothing(s, x)
-    ? `close wave ${x.n} first, which changes nothing of its own: \`lcw wave shipped --wave ${x.n}\``
-    : `get wave ${x.n} through its Review first: ${nextStep(s, x)}`)
+function carriedNext(s, w, x) {
+  const takeIn = `merge wave ${x.n}'s branch into this one, which brings what takes those commits out: \`git merge ${x.branch}\` in ${w.worktree}`
+  if (emptied(x)) return takeIn
+  if (x.status === 'shipped') {
+    // a shipped wave takes verdicts and nothing else
+    return unsettled(x).length || x.requirements?.some((r) => r.forced?.includes('verdict'))
+      ? `put wave ${x.n} right first: ${nextStep(s, x)}`
+      : `tell the person: wave ${x.n} shipped past a refusal and nothing recorded now puts that right, so how its commits go out is theirs to decide; \`lcw stop\` ends the sweep`
+  }
+  if (!landsNothing(s, x)) return `get wave ${x.n} through its Review first: ${nextStep(s, x)}`
+  const close = `close wave ${x.n}, which changes nothing of its own: \`lcw wave shipped --wave ${x.n}\``
+  return holdsTip(s, w, x) ? close : `${takeIn}; then ${close}`
+}
 
 /**
  * As recordEntry, for a wave, called before its stage changes. way: the stage it moves to, or merging or shipped;

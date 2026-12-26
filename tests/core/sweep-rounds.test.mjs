@@ -834,7 +834,12 @@ test('the worktree of a shipped wave stays while one of its tasks is marked runn
   await t.cli('stage', 'Review')
   await passed(t, 2)
   await t.cli('stage', 'Ship')
-  const r = await t.ship()
+  await t.cli('wave', 'step', 'final checks')
+  // wave 2 is cut from a wave that shipped past a refusal, so its own landing goes past one too
+  const held = await t.cli('wave', 'step', 'merging')
+  assert.match(held.out, /commits of wave 1[\s\S]*\nNext: tell the person: wave 1 shipped past a refusal/)
+  await t.cli('wave', 'step', 'merging', ...BYPASS_FLAG)
+  const r = await t.cli('wave', 'shipped', ...BYPASS_FLAG)
   assert.equal(r.code, 0, r.out)
   assert.match(r.out, /worktree kept: .*T1 of its wave is still marked running/)
   assert.ok(fs.existsSync(wt1))
