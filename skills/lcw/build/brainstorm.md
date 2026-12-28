@@ -93,7 +93,7 @@ It says nothing about deploying, which is a reading of its own. Recommend the on
 
 Say that this is the one approval the run needs: from here you go on alone to a draft pull request, or to the merge, and come back only if something they agreed cannot be built as agreed. End with the question again and the three replies:
 
-1. **Go**: build it as played back.
+1. **Go**: build it as played back; with **Go and merge** beside it where you offer that. A yes that does not say merge is the plain Go.
 2. **Yes, but**: with the change they want.
 3. **Something else**: drop this and pick again.
 

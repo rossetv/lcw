@@ -22,7 +22,7 @@ Write the report under "Baseline" in charter.md. The playback does not wait for 
 
 ## Final checks
 
-- The tests that touch what a wave changed run on this machine, in its Review, and its whole suites on GitHub, on its pull request, whatever an older charter says. A check the criteria name for this machine still runs here.
+- The tests that touch what a wave changed run on this machine, in its Review, and its whole suites on GitHub, on its pull request, whatever an older charter says, or here where no working job runs them (`stages/review.md`). A check the criteria name for this machine still runs here.
 - Give the reviewer the baseline too: a test that failed there was already broken.
 - Take the default branch in only for a conflict. A pass still stands when other waves merge, since the pull request's head does not change, and taking them in only starts GitHub's checks again.
 - Several waves checked together are merged onto the remote's default branch, fetched first: the main checkout's copy is behind after `lcw merge`.
