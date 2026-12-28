@@ -193,14 +193,29 @@ test('with two GitHub remotes and no setting that says which, pictures are pushe
 
 test('pictures follow the remote git would push the branch to', async () => {
   const t = forked()
-  git(t.repo, 'config', 'branch.main.remote', 'fork')
+  git(t.repo, 'switch', '-q', '-c', 'kites')
+  git(t.repo, 'config', 'branch.kites.remote', 'fork')
+  git(t.repo, 'config', 'branch.kites.merge', 'refs/heads/kites')
   assert.equal(await t.went(), 'me')
   git(t.repo, 'config', 'remote.pushDefault', 'origin')
   assert.equal(await t.went(), 'acme')
-  git(t.repo, 'config', 'branch.main.pushRemote', 'fork')
+  git(t.repo, 'config', 'branch.kites.pushRemote', 'fork')
   assert.equal(await t.went(), 'me')
   git(t.repo, 'checkout', '-q', '--detach')
   assert.equal(await t.went(), 'acme', 'a detached tree has no branch, so only remote.pushDefault says')
   git(t.repo, 'config', '--unset', 'remote.pushDefault')
   await t.refused(/--remote <name>/)
+})
+
+test('in a fork\'s clone, a branch that only tracks where it was cut from sends no pictures there', async () => {
+  const t = forked()
+  // what a clone sets for its default branch, and git for a branch cut from origin/main
+  for (const branch of ['main', 'kites']) {
+    if (branch !== 'main') git(t.repo, 'switch', '-q', '-c', branch)
+    git(t.repo, 'config', `branch.${branch}.remote`, 'origin')
+    git(t.repo, 'config', `branch.${branch}.merge`, 'refs/heads/main')
+    await t.refused(/fork and origin.*--remote <name>/)
+  }
+  git(t.repo, 'remote', 'remove', 'fork')
+  assert.equal(await t.went(), 'acme', 'with one GitHub remote there is nothing to tell apart')
 })

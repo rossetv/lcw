@@ -167,7 +167,7 @@ export function nextStep(state, wave) {
   }
   if (of.stage === 'Review') {
     const verdicts = `record each verdict with \`lcw req <id> pass --by <its reviewer's agent id>${flag}\``
-    const first = wave ? `${verdicts}, after its closures run the whole suites with \`lcw wave step "final checks"${flag}\`` : `run the whole suites on this computer, ${verdicts}`
+    const first = wave ? `${verdicts}, after its closures run the tests that touch what it changed with \`lcw wave step "final checks"${flag}\`` : `run the tests that touch the change on this computer, ${verdicts}`
     return `${openTasks(of).length ? 'close the open tasks, then ' : ''}${add ? `${add}, then ` : ''}${first}, then \`lcw stage Ship${flag}\`; the branch is pushed there`
   }
   if (of.stage === 'Build') return `close the open tasks, then \`lcw stage Review${flag}\`${wave ? '; what is partly fixed goes in the ledger, its verdict comes in Review' : ''}`

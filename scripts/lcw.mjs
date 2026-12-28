@@ -318,7 +318,7 @@ function unbuiltTail(open) {
   for (const x of [...open].reverse()) { if (x.status === 'running' && !isBuilt(x)) tail.unshift(x); else break }
   return tail
 }
-// each step of a wave and the stage it belongs to: 'final checks', its whole suites, ends its Review and is repeated in Ship where it took in landed code;
+// each step of a wave and the stage it belongs to: 'final checks', its tests on this machine, ends its Review and is repeated in Ship where it took in landed code;
 // 'merging' says it is landing, the checks passed unless wave.unchecked says otherwise
 const STEPS = { closures: ['Review'], 'final checks': ['Review', 'Ship'], merging: ['Ship'], none: true }
 /** Every choice but stacked, and one never recorded, which acts as one at the end: no wave is built on another, so they land in no fixed order. */
@@ -617,9 +617,14 @@ function picturesRemote(from) {
   // where a remote pushes to a URL that is not GitHub's, the links still follow what it fetches from
   const repoOf = (remote) => githubRepo(from, remote, '--push') || githubRepo(from, remote)
   const remotes = git(from, 'remote').split('\n').filter(Boolean)
+  const onGitHub = remotes.filter(repoOf)
   const branch = git(from, 'branch', '--show-current')
+  // a branch cut from origin/main tracks that one, and a clone's default branch its origin: in a fork's clone neither says where work goes
+  let head = ''
+  try { head = git(from, 'symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD').replace(/^origin\//, '') } catch {}
+  const tracksOwn = setting(`branch.${branch}.merge`) === `refs/heads/${branch}` && !['main', 'master', head].includes(branch)
   // "." is a branch that tracks another of this repository's, which says nothing of where it is pushed
-  const set = [branch && `branch.${branch}.pushRemote`, 'remote.pushDefault', branch && `branch.${branch}.remote`]
+  const set = [branch && `branch.${branch}.pushRemote`, 'remote.pushDefault', branch && (tracksOwn || onGitHub.length < 2) && `branch.${branch}.remote`]
     .filter(Boolean).map((key) => ({ key, remote: setting(key) })).find((x) => x.remote && x.remote !== '.')
   const named = flags.remote ?? set?.remote
   if (named !== undefined) {
@@ -627,7 +632,6 @@ function picturesRemote(from) {
     if (!remotes.includes(named)) fail(`${said} is no remote of this repository. Nothing was pushed.`)
     return { remote: named, repo: repoOf(named) || fail(`${said} is not a remote on GitHub. Nothing was pushed.`) }
   }
-  const onGitHub = remotes.filter(repoOf)
   if (onGitHub.length > 1) fail(`${onGitHub.join(' and ')} are all GitHub remotes: add --remote <name> to say which the pictures go to. Nothing was pushed.`)
   if (onGitHub[0] !== 'origin') fail('lcw pictures needs a GitHub remote named origin, or --remote <name>. Nothing was pushed.')
   return { remote: 'origin', repo: repoOf('origin') }
@@ -2635,7 +2639,7 @@ function waveStage(run, wave, stage) {
   if (stage === 'Review' || stage === 'Ship') adviseRange(run.state, wave)
   const past = stage === 'Review' ? intoReview(run.state, wave) : stage === 'Ship' && throughDoor(run.state, wave, 'Ship')
   const { early, apply, checked } = stageMove(run, wave, stage, past)
-  if (stage === 'Ship' && !checked && !landsNothing(run.state, wave)) goAhead(`No final checks are on record for wave ${wave.n}. The whole suites run in Review, before anything is pushed: lcw stage Review --wave ${wave.n}, then lcw wave step "final checks" --wave ${wave.n}.`)
+  if (stage === 'Ship' && !checked && !landsNothing(run.state, wave)) goAhead(`No final checks are on record for wave ${wave.n}. The tests that touch what it changed run in Review, before anything is pushed: lcw stage Review --wave ${wave.n}, then lcw wave step "final checks" --wave ${wave.n}.`)
   const passedOn = stage === 'Ship' && checked ? [`wave ${wave.n}'s final checks passed at ${checked}`] : []
   const stands = wave.stage === 'Ship' ? [verdictsStand(wave)] : []
   const noFix = stage === 'Build' && wave.stage === 'Plan' && !(wave.requirements ?? []).length && !wave.dropped
@@ -3293,7 +3297,7 @@ function checkClaim(run) {
 }
 
 const WHOLE_SUITE = /\b(full|whole|entire)\s+(test\s+)?suites?\b|\ball\s+(the\s+)?(tests|suites)\b/i
-const WHOLE_SUITE_NOTE = 'note: the whole suites run once, on the head the review settles on (in a sweep, in the wave\'s final checks, the last step of its Review); a milestone check runs the tests of the packages it touched (stages/plan.md). Keep this task only if nothing smaller can check it.'
+const WHOLE_SUITE_NOTE = 'note: the whole suites run on GitHub, once Review has passed, and here only where it has no working check for them (stages/review.md); a milestone check runs the tests of the packages it touched (stages/plan.md). Keep this task only if nothing smaller can check it.'
 
 // a parked fix leaves the parked count once, whether its question is used or it is taken up or dropped first
 function unpark(s, id) {
