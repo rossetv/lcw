@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="626" viewBox="0 0 830 626" role="img" aria-label="A Build from approval to merge. After Go or Go and merge, Review runs only the tests that touch the change on your computer; after the first push GitHub runs all the tests on the draft pull request; a red one is fixed and read before it is pushed again; once green you merge, or after Go and merge Claude does, going past a missing approval but never a red or missing check."><style>:root{--page:#ffffff;--edge:#d1d9e0;--ink:#1f2328;--quiet:#59636e;--line:#6e7781;--shade:#1f23280f;--grey-tint:#f6f8fa;--grey-edge:#d1d9e0;--grey-ink:#59636e;--grey-solid:#6e7781;--blue-tint:#ddf4ff;--blue-edge:#a5d8ff;--blue-ink:#0969da;--blue-solid:#0969da;--orange-tint:#fff1e5;--orange-edge:#ffcfa3;--orange-ink:#bc4c00;--orange-solid:#d4622a;--purple-tint:#fbefff;--purple-edge:#e2c5ff;--purple-ink:#8250df;--purple-solid:#8250df;--green-tint:#e6fbeb;--green-edge:#9fe3b0;--green-ink:#1a7f37;--green-solid:#1f883d;--yellow-tint:#fff8d6;--yellow-edge:#ecd47e;--yellow-ink:#7d4e00;--yellow-solid:#bf8700;--pink-tint:#ffeff7;--pink-edge:#ffadda;--pink-ink:#a8388c;--pink-solid:#bf3989;--teal-tint:#d9f5f1;--teal-edge:#8bd6cc;--teal-ink:#0b6660;--teal-solid:#0d857c;--red-tint:#ffebe9;--red-edge:#ffc1bc;--red-ink:#cf222e;--red-solid:#cf222e}@media (prefers-color-scheme:dark){:root{--page:#0d1117;--edge:#3d444d;--ink:#f0f6fc;--quiet:#9198a1;--line:#7d8590;--shade:#00000000;--grey-tint:#151b23;--grey-edge:#3d444d;--grey-ink:#9198a1;--grey-solid:#656c76;--blue-tint:#121d2f;--blue-edge:#25487a;--blue-ink:#79c0ff;--blue-solid:#1f6feb;--orange-tint:#241810;--orange-edge:#70401d;--orange-ink:#ffa657;--orange-solid:#bd561d;--purple-tint:#1d1530;--purple-edge:#4b3480;--purple-ink:#d2a8ff;--purple-solid:#8957e5;--green-tint:#11231a;--green-edge:#245c35;--green-ink:#56d364;--green-solid:#238636;--yellow-tint:#211b0c;--yellow-edge:#5f4a14;--yellow-ink:#e3b341;--yellow-solid:#9e6a03;--pink-tint:#2a1322;--pink-edge:#6e2d53;--pink-ink:#f778ba;--pink-solid:#bf4b8a;--teal-tint:#0b2321;--teal-edge:#1d5a54;--teal-ink:#5fd6c9;--teal-solid:#127a71;--red-tint:#2a1517;--red-edge:#6e2b2e;--red-ink:#f85149;--red-solid:#da3633}}
+.f-title{font:700 22px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-sub{font:500 14px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-head{font:650 15px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-bold{font:600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-text{font:400 13px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-small{font:400 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-label{font:600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}.f-code{font:600 13px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}.f-file{font:500 12px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace}
+.c-ink{fill:var(--ink)}.c-quiet{fill:var(--quiet)}.c-white{fill:#fff}.s-ink{stroke:var(--ink)}.s-quiet{stroke:var(--quiet)}.s-white{stroke:#fff}.page,.card{fill:var(--page);stroke:var(--edge)}.shade{fill:var(--shade)}.on-page{fill:var(--page)}
+.tint-grey{fill:var(--grey-tint);stroke:var(--grey-edge)}.c-grey{fill:var(--grey-ink)}.s-grey{stroke:var(--grey-ink)}.solid-grey{fill:var(--grey-solid)}.l-grey{stroke:var(--grey-solid)}.tint-blue{fill:var(--blue-tint);stroke:var(--blue-edge)}.c-blue{fill:var(--blue-ink)}.s-blue{stroke:var(--blue-ink)}.solid-blue{fill:var(--blue-solid)}.l-blue{stroke:var(--blue-solid)}.tint-orange{fill:var(--orange-tint);stroke:var(--orange-edge)}.c-orange{fill:var(--orange-ink)}.s-orange{stroke:var(--orange-ink)}.solid-orange{fill:var(--orange-solid)}.l-orange{stroke:var(--orange-solid)}.tint-purple{fill:var(--purple-tint);stroke:var(--purple-edge)}.c-purple{fill:var(--purple-ink)}.s-purple{stroke:var(--purple-ink)}.solid-purple{fill:var(--purple-solid)}.l-purple{stroke:var(--purple-solid)}.tint-green{fill:var(--green-tint);stroke:var(--green-edge)}.c-green{fill:var(--green-ink)}.s-green{stroke:var(--green-ink)}.solid-green{fill:var(--green-solid)}.l-green{stroke:var(--green-solid)}.tint-yellow{fill:var(--yellow-tint);stroke:var(--yellow-edge)}.c-yellow{fill:var(--yellow-ink)}.s-yellow{stroke:var(--yellow-ink)}.solid-yellow{fill:var(--yellow-solid)}.l-yellow{stroke:var(--yellow-solid)}.tint-pink{fill:var(--pink-tint);stroke:var(--pink-edge)}.c-pink{fill:var(--pink-ink)}.s-pink{stroke:var(--pink-ink)}.solid-pink{fill:var(--pink-solid)}.l-pink{stroke:var(--pink-solid)}.tint-teal{fill:var(--teal-tint);stroke:var(--teal-edge)}.c-teal{fill:var(--teal-ink)}.s-teal{stroke:var(--teal-ink)}.solid-teal{fill:var(--teal-solid)}.l-teal{stroke:var(--teal-solid)}.tint-red{fill:var(--red-tint);stroke:var(--red-edge)}.c-red{fill:var(--red-ink)}.s-red{stroke:var(--red-ink)}.solid-red{fill:var(--red-solid)}.l-red{stroke:var(--red-solid)}
+.marked{stroke:var(--blue-solid);stroke-width:1.5}.icon{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.line{fill:none;stroke:var(--line);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dash{stroke-dasharray:5 4}.hot{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ring{fill:none;stroke-width:2.2}.halo{opacity:.2}.play{opacity:0;animation:6.8s linear infinite}
+@keyframes k0{0%,7.33%{opacity:0}10.26%,12.32%{opacity:1}15.25%,100%{opacity:0}}@keyframes k1{0%,10.85%{opacity:0;stroke-dashoffset:40}11.14%{opacity:1;stroke-dashoffset:40}14.37%,18.77%{opacity:1;stroke-dashoffset:0}23.17%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k2{0%,10.85%{transform:translate(212.5px,176px);opacity:0}11.29%{transform:translate(212.5px,176px);opacity:1}14.37%{transform:translate(212.5px,216px);opacity:1}17.3%,100%{transform:translate(212.5px,216px);opacity:0}}@keyframes k3{0%,14.37%{opacity:0}17.3%,19.35%{opacity:1}22.29%,100%{opacity:0}}@keyframes k4{0%,17.89%{opacity:0;stroke-dashoffset:50}18.18%{opacity:1;stroke-dashoffset:50}21.41%,25.81%{opacity:1;stroke-dashoffset:0}30.21%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k5{0%,17.89%{transform:translate(259px,296px);opacity:0}18.33%{transform:translate(259px,296px);opacity:1}21.41%{transform:translate(259px,346px);opacity:1}24.34%,100%{transform:translate(259px,346px);opacity:0}}@keyframes k6{0%,21.41%{opacity:0}24.34%,26.39%{opacity:1}29.33%,100%{opacity:0}}@keyframes k7{0%,24.93%{opacity:0;stroke-dashoffset:50}25.22%{opacity:1;stroke-dashoffset:50}28.45%,32.84%{opacity:1;stroke-dashoffset:0}37.24%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k8{0%,24.93%{transform:translate(212.5px,426px);opacity:0}25.37%{transform:translate(212.5px,426px);opacity:1}28.45%{transform:translate(212.5px,476px);opacity:1}31.38%,100%{transform:translate(212.5px,476px);opacity:0}}@keyframes k9{0%,28.45%{opacity:0}31.38%,33.43%{opacity:1}36.36%,100%{opacity:0}}@keyframes k10{0%,37.83%{opacity:0}40.76%,43.11%{opacity:1}46.04%,100%{opacity:0}}@keyframes k11{0%,41.64%{opacity:0;stroke-dashoffset:76}41.94%{opacity:1;stroke-dashoffset:76}45.45%,49.85%{opacity:1;stroke-dashoffset:0}54.25%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k12{0%,41.64%{transform:translate(494px,372px);opacity:0}42.08%{transform:translate(494px,372px);opacity:1}45.45%{transform:translate(570px,372px);opacity:1}48.39%,100%{transform:translate(570px,372px);opacity:0}}@keyframes k13{0%,45.45%{opacity:0}48.39%,50.73%{opacity:1}53.67%,100%{opacity:0}}@keyframes k14{0%,49.27%{opacity:0;stroke-dashoffset:76}49.56%{opacity:1;stroke-dashoffset:76}53.08%,57.48%{opacity:1;stroke-dashoffset:0}61.88%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k15{0%,49.27%{transform:translate(570px,402px);opacity:0}49.71%{transform:translate(570px,402px);opacity:1}53.08%{transform:translate(494px,402px);opacity:1}56.01%,100%{transform:translate(494px,402px);opacity:0}}@keyframes k16{0%,53.08%{opacity:0}56.01%,58.36%{opacity:1}61.29%,100%{opacity:0}}@keyframes k17{0%,62.76%{opacity:0}65.69%,67.74%{opacity:1}70.67%,100%{opacity:0}}@keyframes k18{0%,66.28%{opacity:0;stroke-dashoffset:40}66.57%{opacity:1;stroke-dashoffset:40}69.79%,74.19%{opacity:1;stroke-dashoffset:0}78.59%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k19{0%,66.28%{transform:translate(617.5px,176px);opacity:0}66.72%{transform:translate(617.5px,176px);opacity:1}69.79%{transform:translate(617.5px,216px);opacity:1}72.73%,100%{transform:translate(617.5px,216px);opacity:0}}@keyframes k20{0%,69.79%{opacity:0}72.73%,74.78%{opacity:1}77.71%,100%{opacity:0}}@keyframes k21{0%,73.31%{opacity:0;stroke-dashoffset:50}73.61%{opacity:1;stroke-dashoffset:50}76.83%,81.23%{opacity:1;stroke-dashoffset:0}85.63%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k22{0%,73.31%{transform:translate(259px,296px);opacity:0}73.75%{transform:translate(259px,296px);opacity:1}76.83%{transform:translate(259px,346px);opacity:1}79.77%,100%{transform:translate(259px,346px);opacity:0}}@keyframes k23{0%,76.83%{opacity:0}79.77%,81.82%{opacity:1}84.75%,100%{opacity:0}}@keyframes k24{0%,80.35%{opacity:0;stroke-dashoffset:50}80.65%{opacity:1;stroke-dashoffset:50}83.87%,88.27%{opacity:1;stroke-dashoffset:0}92.67%,100%{opacity:0;stroke-dashoffset:0}}@keyframes k25{0%,80.35%{transform:translate(459px,426px);opacity:0}80.79%{transform:translate(459px,426px);opacity:1}83.87%{transform:translate(459px,476px);opacity:1}86.8%,100%{transform:translate(459px,476px);opacity:0}}@keyframes k26{0%,83.87%{opacity:0}86.8%,88.86%{opacity:1}91.79%,100%{opacity:0}}@keyframes k27{0%,7.33%{opacity:0}10.26%,33.43%{opacity:1}36.36%,100%{opacity:0}}@keyframes k28{0%,37.83%{opacity:0}40.76%,58.36%{opacity:1}61.29%,100%{opacity:0}}@keyframes k29{0%,62.76%{opacity:0}65.69%,88.86%{opacity:1}91.79%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.play{animation:none}}</style>
+<rect x=".5" y=".5" width="829" height="625" rx="14" class="page"/>
+<text x="24" y="40" textLength="428" class="f-title c-ink">Where the tests run now, and who merges</text>
+<text x="24" y="63" textLength="519.1" class="f-sub c-quiet">A Build from its approval to the merge. A sweep tests each wave the same way.</text>
+<circle cx="29" cy="85.8" r="4" class="solid-grey"/>
+<g class="play" style="animation-name:k27">
+<circle cx="29" cy="85.8" r="7.5" class="ring l-grey"/>
+</g>
+<text x="43" y="90" textLength="223.2" class="f-label c-grey">The usual way: green, and you merge.</text>
+<circle cx="297.2" cy="85.8" r="4" class="solid-grey"/>
+<g class="play" style="animation-name:k28">
+<circle cx="297.2" cy="85.8" r="7.5" class="ring l-grey"/>
+</g>
+<text x="311.2" y="90" textLength="155.7" class="f-label c-grey">A test goes red on GitHub.</text>
+<circle cx="497.9" cy="85.8" r="4" class="solid-blue"/>
+<g class="play" style="animation-name:k29">
+<circle cx="497.9" cy="85.8" r="7.5" class="ring l-blue"/>
+</g>
+<text x="511.9" y="90" textLength="222.8" class="f-label c-blue">With “Go and merge”, Claude merges.</text>
+<g transform="translate(0 28)">
+<rect x="24" y="97.5" width="377" height="80" rx="10" class="shade"/>
+<rect x="24" y="96" width="377" height="80" rx="10" class="card"/>
+<rect x="36" y="121" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 126.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="76" y="124" textLength="95.9" class="f-bold c-ink">You press “Go”</text>
+<text x="76" y="140.5" textLength="251.2" class="f-small c-quiet">The run ends at a draft pull request, and you</text>
+<text x="76" y="157" textLength="50.1" class="f-small c-quiet">merge it.</text>
+<rect x="429" y="97.5" width="377" height="80" rx="10" class="shade"/>
+<rect x="429" y="96" width="377" height="80" rx="10" class="tint-blue marked"/>
+<rect x="441" y="121" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(446.4 126.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="481" y="124" textLength="120.1" class="f-bold c-ink">Or “Go and merge”</text>
+<text x="481" y="140.5" textLength="261.2" class="f-small c-quiet">Claude also merges it and its follow-up, where</text>
+<text x="481" y="157" textLength="148.6" class="f-small c-quiet">you merge your own work.</text>
+<path d="M212.5 176L212.5 216" class="line"/>
+<path d="M208.9 211.2L212.5 216L216.1 211.2" class="line"/>
+<text x="224.5" y="200" textLength="79.5" class="f-small c-quiet">plan and build</text>
+<path d="M617.5 176L617.5 216" class="line"/>
+<path d="M613.9 211.2L617.5 216L621.1 211.2" class="line"/>
+<rect x="24" y="217.5" width="782" height="80" rx="10" class="shade"/>
+<rect x="24" y="216" width="782" height="80" rx="10" class="card marked"/>
+<rect x="36" y="241" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 246.4) scale(0.8)" class="icon s-white"><rect x="3.2" y="4.8" width="17.6" height="14.4" rx="2.2"/><path d="M7 9.4l3 2.8-3 2.8M12.6 15h4.4"/></g>
+<text x="76" y="244" textLength="163.5" class="f-bold c-ink">Review, on your computer</text>
+<text x="76" y="260.5" textLength="642.7" class="f-small c-quiet">Reviewers check the work, and only the tests that touch the change run, in one browser. The plan has listed them,</text>
+<text x="76" y="277" textLength="234.6" class="f-small c-quiet">so that none is left expecting the old way.</text>
+<path d="M259 296L259 346" class="line"/>
+<path d="M255.4 341.2L259 346L262.6 341.2" class="line"/>
+<text x="271" y="325" textLength="75" class="f-small c-quiet">the first push</text>
+<rect x="24" y="347.5" width="470" height="80" rx="10" class="shade"/>
+<rect x="24" y="346" width="470" height="80" rx="10" class="card marked"/>
+<rect x="36" y="371" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(41.4 376.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="12" r="8.8"/><path d="M3.2 12h17.6M12 3.2c5 5 5 12.6 0 17.6M12 3.2c-5 5-5 12.6 0 17.6"/></g>
+<text x="76" y="382.3" textLength="204.5" class="f-bold c-ink">GitHub, on the draft pull request</text>
+<text x="76" y="398.8" textLength="329.8" class="f-small c-quiet">All the tests run here. Nothing is merged before they pass.</text>
+<rect x="570" y="347.5" width="236" height="80" rx="10" class="shade"/>
+<rect x="570" y="346" width="236" height="80" rx="10" class="card"/>
+<rect x="582" y="371" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(587.4 376.4) scale(0.8)" class="icon s-white"><path d="M12.6 8.8L4 17.4 6.6 20l8.6-8.6M10.4 6.6l3.2-3 6.8 6.8-3 3.2z"/></g>
+<text x="622" y="374" textLength="63" class="f-bold c-ink">Fixed first</text>
+<text x="622" y="390.5" textLength="144.9" class="f-small c-quiet">and read by an agent that</text>
+<text x="622" y="407" textLength="81.6" class="f-small c-quiet">did not write it</text>
+<path d="M494 372L570 372" class="line"/>
+<path d="M565.2 368.4L570 372L565.2 375.6" class="line"/>
+<text x="532" y="363" text-anchor="middle" textLength="18.6" class="f-small c-quiet">red</text>
+<path d="M570 402L494 402" class="line"/>
+<path d="M498.8 398.4L494 402L498.8 405.6" class="line"/>
+<path d="M212.5 426L212.5 476" class="line"/>
+<path d="M208.9 471.2L212.5 476L216.1 471.2" class="line"/>
+<text x="224.5" y="455" textLength="96" class="f-small c-quiet">green, after “Go”</text>
+<path d="M459 426L459 476" class="line"/>
+<path d="M455.4 471.2L459 476L462.6 471.2" class="line"/>
+<text x="471" y="455" textLength="159.6" class="f-small c-quiet">green, after “Go and merge”</text>
+<rect x="24" y="477.5" width="377" height="98" rx="10" class="shade"/>
+<rect x="24" y="476" width="377" height="98" rx="10" class="card"/>
+<rect x="36" y="510" width="30" height="30" rx="8.4" class="solid-grey"/>
+<g transform="translate(41.4 515.4) scale(0.8)" class="icon s-white"><circle cx="12" cy="7.8" r="4"/><path d="M4.4 20.4a7.6 7.6 0 0 1 15.2 0"/></g>
+<text x="76" y="521.3" textLength="67.1" class="f-bold c-ink">You merge</text>
+<text x="76" y="537.8" textLength="191" class="f-small c-quiet">The draft waits for you, as before.</text>
+<rect x="429" y="477.5" width="377" height="98" rx="10" class="shade"/>
+<rect x="429" y="476" width="377" height="98" rx="10" class="tint-blue marked"/>
+<rect x="441" y="510" width="30" height="30" rx="8.4" class="solid-blue"/>
+<g transform="translate(446.4 515.4) scale(0.8)" class="icon s-white"><circle cx="6.4" cy="5.8" r="2.4"/><circle cx="6.4" cy="18.2" r="2.4"/><circle cx="17.6" cy="18.2" r="2.4"/><path d="M6.4 8.2v7.6M17.6 15.8V9.4a3 3 0 0 0-3-3h-3M13.6 3.8L11 6.4 13.6 9"/></g>
+<text x="481" y="504.8" textLength="95" class="f-bold c-ink">Claude merges</text>
+<text x="481" y="521.3" textLength="267.8" class="f-small c-quiet">If only an approval is missing, it merges without</text>
+<text x="481" y="537.8" textLength="237.2" class="f-small c-quiet">it. A red or missing check, or a request for</text>
+<text x="481" y="554.3" textLength="159.3" class="f-small c-quiet">changes, it never goes past.</text>
+<g class="play" style="animation-name:k0">
+<rect x="23" y="95" width="379" height="82" rx="11" class="ring l-grey"/>
+</g>
+<path d="M212.5 176L212.5 216" stroke-dasharray="40" class="play hot l-grey" style="animation-name:k1"/>
+<g class="play" style="animation-name:k2"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k3">
+<rect x="23" y="215" width="784" height="82" rx="11" class="ring l-grey"/>
+</g>
+<path d="M259 296L259 346" stroke-dasharray="50" class="play hot l-grey" style="animation-name:k4"/>
+<g class="play" style="animation-name:k5"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k6">
+<rect x="23" y="345" width="472" height="82" rx="11" class="ring l-grey"/>
+</g>
+<path d="M212.5 426L212.5 476" stroke-dasharray="50" class="play hot l-grey" style="animation-name:k7"/>
+<g class="play" style="animation-name:k8"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k9">
+<rect x="23" y="475" width="379" height="100" rx="11" class="ring l-grey"/>
+</g>
+<g class="play" style="animation-name:k10">
+<rect x="23" y="345" width="472" height="82" rx="11" class="ring l-grey"/>
+</g>
+<path d="M494 372L570 372" stroke-dasharray="76" class="play hot l-grey" style="animation-name:k11"/>
+<g class="play" style="animation-name:k12"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k13">
+<rect x="569" y="345" width="238" height="82" rx="11" class="ring l-grey"/>
+</g>
+<path d="M570 402L494 402" stroke-dasharray="76" class="play hot l-grey" style="animation-name:k14"/>
+<g class="play" style="animation-name:k15"><circle r="9" class="solid-grey halo"/><circle r="4.5" class="solid-grey"/></g>
+<g class="play" style="animation-name:k16">
+<rect x="23" y="345" width="472" height="82" rx="11" class="ring l-grey"/>
+</g>
+<g class="play" style="animation-name:k17">
+<rect x="428" y="95" width="379" height="82" rx="11" class="ring l-blue"/>
+</g>
+<path d="M617.5 176L617.5 216" stroke-dasharray="40" class="play hot l-blue" style="animation-name:k18"/>
+<g class="play" style="animation-name:k19"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k20">
+<rect x="23" y="215" width="784" height="82" rx="11" class="ring l-blue"/>
+</g>
+<path d="M259 296L259 346" stroke-dasharray="50" class="play hot l-blue" style="animation-name:k21"/>
+<g class="play" style="animation-name:k22"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k23">
+<rect x="23" y="345" width="472" height="82" rx="11" class="ring l-blue"/>
+</g>
+<path d="M459 426L459 476" stroke-dasharray="50" class="play hot l-blue" style="animation-name:k24"/>
+<g class="play" style="animation-name:k25"><circle r="9" class="solid-blue halo"/><circle r="4.5" class="solid-blue"/></g>
+<g class="play" style="animation-name:k26">
+<rect x="428" y="475" width="379" height="100" rx="11" class="ring l-blue"/>
+</g>
+<rect x="744.9" y="85" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="100.2" textLength="24.2" class="f-label c-blue">new</text>
+<rect x="714.9" y="205" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="724.9" y="220.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="402.9" y="335" width="77.1" height="22" rx="11" class="on-page"/>
+<text x="412.9" y="350.2" textLength="51" class="f-label c-blue">changed</text>
+<rect x="744.9" y="465" width="47.1" height="22" rx="11" class="on-page"/>
+<text x="754.9" y="480.2" textLength="24.2" class="f-label c-blue">new</text>
+</g>
+</svg>
