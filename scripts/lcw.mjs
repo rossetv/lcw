@@ -1944,6 +1944,9 @@ const commands = {
       change(run, note, (st) => {
         for (const c of cleared) if (c.gone) c.x.worktree = null
         for (const { x, from, to, two } of carried) (x.landed ??= []).push({ from, to, with: wave.n, ...(two ? { two } : {}) })
+        // what shipping writes over, for lcw wave unship
+        const { checked, step, unchecked: was, forced, firstReviewAt, noReview } = wave
+        wave.beforeShipped = { checked, step, unchecked: was, forced, firstReviewAt, noReview }
         recordWaveEntry(wave, 'shipped', past)
         Object.assign(wave, { status: 'shipped', pr, fixed, ...(partial ? { partial } : {}), ...(empty ? { empty: true } : {}), ...(landedWith ? { landedWith } : {}) })
         if (!nothing) st.sweep.lastLanded = wave.n
@@ -1961,6 +1964,58 @@ const commands = {
       out(note, ...lacking, ...(merges(s) ? [] : [queuedLine(s, wave.n)]), ...stillHeld(s, wave))
       if (pr) tellPeers(run, 'landed') // with no pull request only a local branch has moved
       return
+    }
+    if (sub === 'unship') {
+      const usage = 'Usage: lcw wave unship --wave <n> "<why>"'
+      const why = words[0]?.trim()
+      if (flags.wave === undefined || words.length !== 1 || !why) fail(`${usage}. Nothing was changed.`)
+      const wave = waveOf(s, { shipped: true })
+      const n = wave.n
+      if (wave.status !== 'shipped') fail(`Wave ${n} has not shipped, so there is nothing to put back. Nothing was changed.`)
+      if (!merges(s)) fail(`Only a sweep merged as it goes can put a wave back: in this one lcw wave shipped moved ${s.branch}, which holds the wave's work now. Nothing was changed.`)
+      const merged = `Wave ${n}'s pull request #${wave.pr} is merged`
+      if (wave.merged) fail(`${merged} already, so it stays shipped. Nothing was changed.`)
+      let state = null
+      if (wave.pr) {
+        const repo = githubRepo(s.repoRoot) || fail(`GitHub cannot be asked whether #${wave.pr} is merged: there is no GitHub remote named origin. Nothing was changed.`)
+        try { state = JSON.parse(gh(s.repoRoot, 'pr', 'view', String(wave.pr), '-R', repo, '--json', 'state')).state } catch (e) { fail(`gh could not read #${wave.pr}: ${firstLine(e)}. Nothing was changed.`) }
+        if (state === 'MERGED') fail(`${merged} on GitHub, so it stays shipped: lcw merge ${n} records it. Nothing was changed.`)
+      }
+      let worktree = wave.worktree && fs.existsSync(wave.worktree) ? wave.worktree : null
+      const trees = worktree ? null : treesFor(s)
+      if (!worktree) {
+        if (!branchExists(s.repoRoot, wave.branch)) fail(`Wave ${n}'s branch ${wave.branch} is gone, so it cannot be worked on again. Nothing was changed.`)
+        const wanted = `${trees}/${s.name}-wave-${n}`
+        try { worktree = addWorktree(run, wanted, wave.branch, undefined, true) } catch (e) { fail(`git could not make the worktree ${wanted} on ${wave.branch}: ${firstLine(e)}. Nothing was changed.${ELSEWHERE}`) }
+      }
+      const pr = wave.pr
+      // the wave that landed latest before this one, by the ledger's lines
+      const lines = fs.readFileSync(run.paths.ledger, 'utf8').split('\n')
+      const landedAt = (x) => ['shipped', 'merged on GitHub'].map((how) => lines.findLastIndex((l) => new RegExp(`^- \\S+ wave ${x.n} ${how}\\b`).test(l))).find((i) => i >= 0) ?? -1
+      const before = w.waves.filter((x) => x !== wave && x.status === 'shipped' && !x.empty).sort((a, b) => landedAt(a) - landedAt(b)).at(-1)
+      change(run, `wave ${n} put back: ${why}${pr ? ` (PR #${pr})` : ''}`, (st) => {
+        if (trees) keepTrees(st, trees)
+        st.sweep.fixed -= wave.fixed ?? 0
+        st.sweep.partial = (st.sweep.partial ?? 0) - (wave.partial ?? 0)
+        st.sweep.dropped -= wave.dropped ?? 0
+        if (st.sweep.lastLanded === n) {
+          if (before) st.sweep.lastLanded = before.n
+          else delete st.sweep.lastLanded
+        }
+        const was = wave.beforeShipped
+        if (was) {
+          for (const k of ['forced', 'firstReviewAt', 'noReview']) if (was[k] === undefined) delete wave[k]; else wave[k] = was[k]
+          // final checks run again since it shipped say for themselves whether they passed
+          if (wave.checked === was.checked && wave.step === was.step) {
+            if (was.unchecked === undefined) delete wave.unchecked
+            else wave.unchecked = was.unchecked
+          }
+        }
+        for (const k of ['beforeShipped', 'fixed', 'partial', 'empty', 'landedWith']) delete wave[k]
+        Object.assign(wave, { status: 'running', pr: null, worktree })
+      }, wave)
+      return out(`wave ${n} put back: running, in ${wave.stage}${wave.step ? `, at ${wave.step}` : ''}`, `worktree: ${worktree}`,
+        pr ? `PR #${pr} is ${state === 'CLOSED' ? 'closed' : 'still open'} on GitHub: lcw wave shipped --wave ${n} --pr ${pr} records it again.` : `lcw wave shipped --wave ${n} records it again.`)
     }
     if (sub === 'pr') {
       const [n, ref] = words
@@ -1986,7 +2041,7 @@ const commands = {
       out(note)
       return tellPeers(run, 'landed')
     }
-    fail('Usage: lcw wave add <fixes> ... | wave size <fixes> --wave <n> | wave start | wave files | wave defer <k> | wave take | wave round | wave step <closures|final checks|merging|none> [--at <commit>] [--passed "<names>"] | wave shipped [--pr <number>] | wave pr <n> <number|url>, each acting on one wave taking [--wave <n>]')
+    fail('Usage: lcw wave add <fixes> ... | wave size <fixes> --wave <n> | wave start | wave files | wave defer <k> | wave take | wave round | wave step <closures|final checks|merging|none> [--at <commit>] [--passed "<names>"] | wave shipped [--pr <number>] | wave unship --wave <n> "<why>" | wave pr <n> <number|url>, each acting on one wave taking [--wave <n>]')
   },
 
   merge() {
@@ -1995,8 +2050,8 @@ const commands = {
     const n = wholeNumber(rest[0], 'lcw merge')
     // the run may have been paused or stopped while the wait went on
     const waited = flags.wait !== undefined && w.waves.find((x) => x.n === n)
-    try { if (flags.wait !== undefined) stillOn(run, waited?.pr) } catch (e) {
-      if (waitNoted && e instanceof Fail) noteNoMerge(run, waited, e)
+    try { if (flags.wait !== undefined) stillOn(run, waitedFor?.pr ?? waited?.pr, waitedFor?.n) } catch (e) {
+      if (waitedFor && e instanceof Fail) noteNoMerge(run, waitedFor, e)
       throw e
     }
     if (w.prs !== 'merged') {
@@ -2334,14 +2389,14 @@ async function waitForChecks() {
   } catch { return }
   // the ledger holds a wait's start and, when it merges nothing, its end: a session compacted meanwhile reads both
   appendLedger(run.paths, `wave ${wave.n}: waiting up to ${limit} minutes for the checks of #${pr}, to merge it once they pass`, wave)
-  waitNoted = true
+  waitedFor = wave
   try { await checksPass(run, wave.n, pr, limit) } catch (e) {
     if (e instanceof Fail) noteNoMerge(run, wave, e)
     throw e
   }
 }
 
-let waitNoted = false // this call wrote the ledger line that says a wait began
+let waitedFor = null // the wave, as it was when this call wrote the ledger line that says a wait for it began
 
 /** The ledger's other half of a wait that began: it ended, nothing was merged, and why. */
 function noteNoMerge(run, wave, e) {
@@ -2368,7 +2423,7 @@ async function checksPass(run, n, pr, limit) {
   const start = Date.now()
   let unread = 0, last = null, over = false
   for (;;) {
-    stillOn(run, pr)
+    stillOn(run, pr, n)
     const look = lookAtChecks(root, repo, pr)
     const { head, checks, error } = look
     // a lost connection or a rate limit passes: only the third failed read in a row ends the wait
@@ -2414,10 +2469,12 @@ async function checksPass(run, n, pr, limit) {
   }
 }
 
-/** A wait for checks ends, and merges nothing, once its run is paused, stopped or finished. */
-function stillOn(run, pr) {
-  const status = loadState(run.paths)?.status
+/** A wait for checks ends, and merges nothing, once its run is paused, stopped or finished, or the wave it waits for (n) is put back. */
+function stillOn(run, pr, n) {
+  const state = loadState(run.paths)
+  const status = state?.status
   if (['paused', 'stopped', 'finished'].includes(status)) fail(`Run ${run.state.id} is ${status}, so lcw merge --wait ends here${pr ? ` for #${pr}` : ''}. Nothing was merged.`)
+  if (n && state.sweep.waves.find((x) => x.n === n)?.status !== 'shipped') fail(`Wave ${n} is no longer shipped, so lcw merge --wait ends here for #${pr}. Nothing was merged.`)
 }
 
 /** A pull request given as a number or a URL; a bare number gets its URL when the repository's remote is on GitHub. */
@@ -2481,12 +2538,12 @@ function excludeTree(root, real) {
   if (!text.split('\n').includes(line)) fs.appendFileSync(exclude, `${text && !text.endsWith('\n') ? '\n' : ''}${line}\n`)
 }
 
-/** A new worktree on a new branch, kept out of the main checkout's git status, where lcw finds this run. Returns its real path. */
-function addWorktree(run, dir, branch, from) {
+/** A new worktree on a new branch, or again on one there is, kept out of the main checkout's git status, where lcw finds this run. Returns its real path. */
+function addWorktree(run, dir, branch, from, again = false) {
   const root = run.state.repoRoot
   forgetMissing(root, dir)
   const had = branchExists(root, branch)
-  try { git(root, 'worktree', 'add', '-q', '-b', branch, dir, ...(from ? [from] : [])) } catch (e) {
+  try { git(root, 'worktree', 'add', '-q', ...(again ? [dir, branch] : ['-b', branch, dir, ...(from ? [from] : [])])) } catch (e) {
     // git makes the branch before it finds the folder unusable; one that was there already is not lcw's to delete
     if (!had && branchExists(root, branch)) try { git(root, 'branch', '-D', branch) } catch {}
     throw e
@@ -3740,7 +3797,7 @@ Object.assign(commands, {
 // how many words a command that records takes after its name, where it does not take them all
 const TAKES = {
   start: 1, stage: 1, pause: 1, resume: 0, stop: 0, finish: 0, worktree: 0, take: 1, abandon: 1, hunt: 0, merge: 1, awake: 0, bypasses: 0, tidy: 1, task: 2, req: 2,
-  'wave start': 1, 'wave files': 1, 'wave take': 1, 'wave shipped': 1, 'wave round': 2, 'wave defer': 2, 'question add': 2, 'question pick': 3, 'question used': 2, 'outside check': 1,
+  'wave start': 1, 'wave files': 1, 'wave take': 1, 'wave shipped': 1, 'wave unship': 2, 'wave round': 2, 'wave defer': 2, 'question add': 2, 'question pick': 3, 'question used': 2, 'outside check': 1,
 }
 
 // the commands for the sessions open on this computer: loaded only when typed, and none needs a run
@@ -3777,7 +3834,7 @@ async function exec(argv, dir) {
   lockHeld = null
   passedHead = null
   noneOnGitHub = false
-  waitNoted = false
+  waitedFor = null
   LOCK_WAIT_MS = msFrom('LCW_LOCK_WAIT_MS', 30000)
   LOCK_HUNG_MS = msFrom('LCW_LOCK_HUNG_MS', 10 * 60000)
   try { parse(argv) } catch (e) {
