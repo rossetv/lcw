@@ -43,7 +43,7 @@
 
   const go = [L, 316, FULL, 58]
   const toGo = down(L + FULL / 2, 286, 316)
-  node(go, { icon: 'person', color: 'blue', title: 'You say “Go”', text: 'The one approval a Build needs. Or say “Yes, but” with your change, and it is played back again.', tint: true })
+  node(go, { icon: 'person', color: 'blue', title: 'You say “Go”', text: 'The one approval a Build needs. With “Go and merge” it merges too. “Yes, but” has it played back again.', tint: true })
 
   // The spec, and the two agents that take it up at the same time.
   const spec = [L, 420, FULL, 58], cold = [L, 504, HALF, 76], plan = [RIGHT, 504, HALF, 76]
@@ -116,7 +116,7 @@
   // Whatever the answer, the review ends the same way.
   const END = ASK + 152 + 32, close = [L, END, FULL, 58]
   const toClose = down(TRUNK, ASK + 152, END)
-  node(close, { icon: 'check', color: 'green', title: 'The review ends', text: 'Your whole test suites have run on your computer. Nothing is pushed before this.' })
+  node(close, { icon: 'check', color: 'green', title: 'The review ends', text: 'The tests your change touches have passed on your computer. Nothing is pushed before this.' })
   // When everything passes there is no question: straight past it, in the margin.
   const past = [[L, REVIEW + 119], [L / 2, REVIEW + 119], [L / 2, END + 29], [L, END + 29]]
   arrow(past)
@@ -134,7 +134,7 @@
   pullRequest(paper(RIGHT), { title: 'Delivery time: rare cases #13', sections: [
     { name: 'Merge #12 first', text: 'With a merge commit, then point this one at main.' }] })
   const yours = (x, words) => { tile(x + PAD, OUT + 180, 26, 'person', 'blue'); bold(x + PAD + 36, OUT + 197.5, words) }
-  yours(L, 'You review it and merge it')
+  yours(L, 'GitHub runs every test, you merge it')
   yours(RIGHT, 'You merge this one second')
   const toLater = [[L + HALF, OUT + HIGH / 2], [RIGHT, OUT + HIGH / 2]]
   arrow(toLater)
@@ -154,6 +154,6 @@
   story('Rare cases follow separately.', 'green', [
     ...quick(0.1, toDraft), green(draft, 0.2), ...quick(0.1, toLater), green(later, 0.35),
   ])
-  finish(OUT + HIGH + 24, 'A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. If one thing you asked for still fails you choose, keep going or take it out; your test suites run on your computer, and only then is anything pushed: it ends in a draft pull request, sometimes with a second draft for the rare cases, to merge after the first.')
+  finish(OUT + HIGH + 24, 'A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. If one thing you asked for still fails you choose, keep going or take it out; the tests your change touches run on your computer, and only then is anything pushed: it ends in a draft pull request, on which GitHub runs all your tests, sometimes with a second draft for the rare cases, to merge after the first.')
 }
 </script></body>
