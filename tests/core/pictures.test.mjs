@@ -145,3 +145,62 @@ test('the pictures\' commit is signed where the repository signs its commits, an
   assert.match(refused.out, /could not sign.*Nothing was pushed/s)
   assert.deepEqual(k.pushed(), [signed])
 })
+
+/** No run, in a clone of someone else's repository (origin) with the person's own fork as a second remote, each with a repository of its own behind it. */
+function forked() {
+  const repo = makeRepo()
+  const k = pictureKit({ repo })
+  const mine = tmp('fork')
+  git(mine, 'init', '-q', '--bare')
+  git(repo, 'remote', 'add', 'fork', 'https://github.com/me/widgets.git')
+  git(repo, 'remote', 'set-url', '--push', 'fork', mine)
+  const o = { home: tmp('home'), cwd: repo, session: 'small' }
+  const refs = (at) => git(at, 'for-each-ref', 'refs/lcw/pictures').split('\n').filter(Boolean).length
+  const lcw = (...args) => cli(['pictures', k.file, ...args], o)
+  /** Pushes, and says which of the two got it, after checking that the link is to the same one. */
+  const went = async (...args) => {
+    const before = [refs(k.bare), refs(mine)]
+    fs.appendFileSync(k.file, '<!-- redrawn -->')
+    const r = await lcw(...args)
+    assert.equal(r.code, 0, r.out)
+    const to = refs(mine) > before[1] ? 'me' : 'acme'
+    assert.deepEqual([refs(k.bare) - before[0], refs(mine) - before[1]], to === 'me' ? [0, 1] : [1, 0])
+    assert.match(r.out, new RegExp(`^https://github\\.com/${to}/widgets/raw/`))
+    return to
+  }
+  const refused = async (why, ...args) => {
+    const before = [refs(k.bare), refs(mine)]
+    const r = await lcw(...args)
+    assert.equal(r.code, 1, r.out)
+    assert.match(r.out, why)
+    assert.match(r.out, /Nothing was pushed\./)
+    assert.deepEqual([refs(k.bare), refs(mine)], before)
+  }
+  return { repo, went, refused }
+}
+
+test('with two GitHub remotes and no setting that says which, pictures are pushed only where --remote says', async () => {
+  const t = forked()
+  await t.refused(/fork and origin.*--remote <name>/)
+  assert.equal(await t.went('--remote', 'fork'), 'me')
+  assert.equal(await t.went('--remote', 'origin'), 'acme')
+  await t.refused(/nowhere is no remote/, '--remote', 'nowhere')
+  git(t.repo, 'remote', 'add', 'backup', '/srv/backup.git')
+  await t.refused(/backup is not a remote on GitHub/, '--remote', 'backup')
+  git(t.repo, 'remote', 'remove', 'fork')
+  assert.equal(await t.went(), 'acme', 'the only GitHub remote')
+})
+
+test('pictures follow the remote git would push the branch to', async () => {
+  const t = forked()
+  git(t.repo, 'config', 'branch.main.remote', 'fork')
+  assert.equal(await t.went(), 'me')
+  git(t.repo, 'config', 'remote.pushDefault', 'origin')
+  assert.equal(await t.went(), 'acme')
+  git(t.repo, 'config', 'branch.main.pushRemote', 'fork')
+  assert.equal(await t.went(), 'me')
+  git(t.repo, 'checkout', '-q', '--detach')
+  assert.equal(await t.went(), 'acme', 'a detached tree has no branch, so only remote.pushDefault says')
+  git(t.repo, 'config', '--unset', 'remote.pushDefault')
+  await t.refused(/--remote <name>/)
+})

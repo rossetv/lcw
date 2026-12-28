@@ -63,7 +63,7 @@ const PARAGRAPHS = [
     ['mark', 'mark <1-100 | 80% | 5500usd> moves the usage mark, on the person\'s words alone.'],
     ['cap', 'cap <usd> sets the weekly dollar cap for this machine.'],
     ['pause', 'pause [human|mark] pauses the run.'],
-    ['pictures', 'pictures <file>... [--wave <n>] pushes them and prints their links; in a run it waits, as every push does, for Ship, or for the wave\'s merging step.'],
+    ['pictures', 'pictures <file>... [--remote <name>] [--wave <n>] pushes them and prints their links, to the remote --remote names, else the one git\'s settings push the branch to, else origin where it is the only GitHub remote; in a run it waits, as every push does, for Ship, or for the wave\'s merging step.'],
   ],
   [
     ['set finish', 'In a build, set pr=<url> records the draft pull request opened before the run is finished, and pr= or pr=null clears it.'],
@@ -131,7 +131,7 @@ const PARAGRAPHS = [
     ['hunt', 'hunt --areas --hunted --running --findings --fix --park --drop;'],
     ['question', 'question --fix;'],
     ['wave', 'wave --pr --wave --in;'],
-    ['pictures', 'pictures --wave;'],
+    ['pictures', 'pictures --remote --wave;'],
     ['merge', 'merge --wait --pr --wave;'],
     ['where', 'where --json;'],
     ['status', 'status --wave;'],

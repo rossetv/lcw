@@ -71,7 +71,7 @@ const now = () => (Number.isFinite(Number(process.env.LCW_NOW)) && process.env.L
 const COMMAND_FLAGS = {
   start: ['title', 'shape'], status: ['wave'], answer: ['wave'], milestone: ['wave'], task: ['model', 'effort', 'wave'], req: ['wave', 'by', 'words'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend', 'keep'],
   approval: ['meaning', 'recommend', 'from', 'for'], finish: ['pr', 'branch'], stop: ['pr'], worktree: ['in'],
-  hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in', 'at', 'passed'], pictures: ['wave'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend', 'fix'], merge: ['wait', 'pr', 'wave'],
+  hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in', 'at', 'passed'], pictures: ['wave', 'remote'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend', 'fix'], merge: ['wait', 'pr', 'wave'],
   outside: ['shown', 'why'], scope: ['folders', 'with'],
 }
 // flags that take no value
@@ -484,10 +484,10 @@ function appendLedger(paths, text, wave = null) {
   appendRunLedger({ ledger: `${waveDir(paths.dir, wave.n)}/ledger.md` }, text)
 }
 
-/** owner/name of the repository's GitHub remote origin, or null. */
-function githubRepo(root) {
+/** owner/name of the repository's GitHub remote, origin unless another is named, or null. */
+function githubRepo(root, name = 'origin', ...which) {
   let remote = ''
-  try { remote = git(root, 'remote', 'get-url', 'origin') } catch {}
+  try { remote = git(root, 'remote', 'get-url', ...which, name) } catch {}
   const m = /github\.com[:/]([^/]+)\/(.+?)(?:\.git)?\/?$/.exec(remote)
   return m ? `${m[1]}/${m[2]}` : null
 }
@@ -608,9 +608,34 @@ function setDotted(obj, key, value) {
 }
 
 
+/**
+ * The remote the pictures go to from the tree `from`, and its owner/name: the one --remote names, else the one git's
+ * settings push its branch to, else origin where no other remote is on GitHub. A push cannot be taken back, so never a guess.
+ */
+function picturesRemote(from) {
+  const setting = (key) => { try { return git(from, 'config', '--get', key) } catch { return '' } }
+  // where a remote pushes to a URL that is not GitHub's, the links still follow what it fetches from
+  const repoOf = (remote) => githubRepo(from, remote, '--push') || githubRepo(from, remote)
+  const remotes = git(from, 'remote').split('\n').filter(Boolean)
+  const branch = git(from, 'branch', '--show-current')
+  // "." is a branch that tracks another of this repository's, which says nothing of where it is pushed
+  const set = [branch && `branch.${branch}.pushRemote`, 'remote.pushDefault', branch && `branch.${branch}.remote`]
+    .filter(Boolean).map((key) => ({ key, remote: setting(key) })).find((x) => x.remote && x.remote !== '.')
+  const named = flags.remote ?? set?.remote
+  if (named !== undefined) {
+    const said = flags.remote === undefined ? `git's ${set.key} names ${named}, which` : `${named}`
+    if (!remotes.includes(named)) fail(`${said} is no remote of this repository. Nothing was pushed.`)
+    return { remote: named, repo: repoOf(named) || fail(`${said} is not a remote on GitHub. Nothing was pushed.`) }
+  }
+  const onGitHub = remotes.filter(repoOf)
+  if (onGitHub.length > 1) fail(`${onGitHub.join(' and ')} are all GitHub remotes: add --remote <name> to say which the pictures go to. Nothing was pushed.`)
+  if (onGitHub[0] !== 'origin') fail('lcw pictures needs a GitHub remote named origin, or --remote <name>. Nothing was pushed.')
+  return { remote: 'origin', repo: repoOf('origin') }
+}
+
 /** Pushes the files as one commit on a ref of its own, from the tree `from`; their names and a URL for each. */
 function pushPictures(root, from, name) {
-  const repo = githubRepo(root) || fail('lcw pictures needs a GitHub remote named origin. Nothing was pushed.')
+  const { remote, repo } = picturesRemote(from)
   const names = rest.map((f) => path.basename(f))
   if (new Set(names).size !== names.length) fail('Two of the pictures have the same file name.')
   for (const f of rest) if (!fs.existsSync(f)) fail(`No such file: ${f}`)
@@ -625,7 +650,7 @@ function pushPictures(root, from, name) {
     fail(`git could not sign the pictures' commit: ${firstLine(e)}. Nothing was pushed.`)
   }
   // a ref for each push: on one they shared, a later push would leave the links of an earlier one to nothing
-  git(from, 'push', '-q', 'origin', `${commit}:refs/lcw/pictures/${name}-${commit.slice(0, 12)}`)
+  git(from, 'push', '-q', remote, `${commit}:refs/lcw/pictures/${name}-${commit.slice(0, 12)}`)
   return { names, urls: names.map((n) => `https://github.com/${repo}/raw/${commit}/${encodeURIComponent(n)}`) }
 }
 /** lcw pictures pushes from inside lcw, where no hook sees it, so it asks here what the hook would. */
@@ -1426,7 +1451,7 @@ const commands = {
     // a run elsewhere is not this change's: its repository may be public and this one private
     const elsewhere = mine && inOtherRepo(mine.state.repoRoot)
     const run = flags.wave !== undefined ? need() : elsewhere ? null : mine
-    if (!rest.length) fail('Usage: lcw pictures <file>... [--wave <n>]')
+    if (!rest.length) fail('Usage: lcw pictures <file>... [--remote <name>] [--wave <n>]')
     if (!run) {
       const { urls } = pushPictures(topLevel(), topLevel(), currentBranch())
       return out(...urls, ...(elsewhere ? [`note: pushed to the repository you are in, not to that of the run ${mine.state.name}`] : []))
