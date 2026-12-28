@@ -1,6 +1,6 @@
 # Review
 
-The finished work is checked against what the person meant: by independent reviewers, and by a check of your own, since you hold the intent. It is meant to take far less time by the clock, and fewer agents and tokens, than reviews once did: they ran too long and cost too much, the time above all, so weigh that when you choose how many reviewers or rounds. The file of your run's shape adds what its reviewers are given, where the concerns that wait are written, when the suites run and how the review ends.
+The finished work is checked against what the person meant: by independent reviewers, and by a check of your own, since you hold the intent. It is meant to take far less time by the clock, and fewer agents and tokens, than reviews once did: they ran too long and cost too much, the time above all, so weigh that when you choose how many reviewers or rounds. The file of your run's shape adds what its reviewers are given, where the concerns that wait are written, when the tests run and how the review ends.
 
 How a reviewer reads, runs and reports is in its own file; a brief or a message gives what is particular to this work.
 
@@ -35,7 +35,7 @@ Reviewers raise everything they find, and some of it challenges decisions they w
 
 **What waits.** The rest is real and is not dropped, but it does not hold the review: a rare case, a missing test of anything but money, access or what cannot simply be got again, wording, finer polish. No reason needs writing for it. Where a reviewer's "rare" does not convince you, move the concern up, and where its "now" does not, move it down, though never a failing requirement: a report whose every concern was taken for now is a sign that nobody weighed them.
 
-**When a fix brings the next problem**, first make the fix smaller: where its reviewer says that taking out what it added beyond its problem answers it, that is the fix. Guard what it added with a second fix only where the reviewer says the first problem would come back without it. In one run the fixes of a small feature came to more lines than the feature.
+**When a later problem sits in a piece that a fix has already changed**, whatever the problem is, it is not patched again: one Opus agent reads the whole piece and puts the cause right (`stages/build.md`, "The second fix to the same piece"). In one run the fixes of a small feature came to more lines than the feature.
 
 **When it is good enough.** The review ends when you have made the call on every concern of a round, none needs a change now, each requirement has its reviewer's pass, and your own check finds nothing that does. Then stop: another round would find something to say and make nothing better for the person.
 
@@ -81,9 +81,11 @@ Does the whole do what the person meant? Have a requirements-reviewer (Sonnet, h
 
 `lcw ledger "own check at <commit>: <what you found>"`. It is no second pass for small things, and no fix waits for it. What it finds is judged and fixed like the rest. Run it again only when later fixes change what the thing does for the person, and only for what they changed.
 
-## The suites
+## The tests
 
-The whole test suites run once, on this machine, on the head the review settles on, before anything is pushed. A suite this machine cannot run is named: `lcw ledger "left for GitHub in Ship: <suite>, because <why>"`. No round before that runs them: the milestone checks and each fix's worker have run the tests of the packages they touched. Work that is ready together is put together first, and one run covers all of it. A change only to styling, spacing, copy, comments or documents has no suites to run: a reviewer looks at the result, and runs the repository's build or lint if it has one.
+On this machine they run once, on the head the review settles on, before anything is pushed: the tests that touch what changed, which are plan.md's list and those the work and its fixes added, in one browser engine, and the repository's own checks that are no test suite (lint, types, formatting). The whole suites run on GitHub, once the review has passed and Ship has pushed, and nothing is merged before they are green. Name what waits there: `lcw ledger "left for GitHub in Ship: <each suite, with its job's name>"`. A whole suite runs here, in the same run, only where plan.md says so: no working job will run it, or it takes no more than about two minutes.
+
+No round before that runs them: the milestone checks and each fix's worker have run the tests of the packages they touched. Work that is ready together is put together first, and one run covers all of it. For a change only to styling, spacing, copy, comments or documents, a reviewer looks at the result, and runs the repository's build or lint if it has one and whatever tests plan.md lists for it.
 
 Start them when a round leaves nothing to change, or beside one you expect to be the last. On a head that still moves, the run is wasted. One requirements-reviewer (Sonnet, medium) runs them at that commit, from plan.md's list, with the repository's own checks it names. A test that already failed at the commit the change started from does not hold the run: `lcw ledger "already broken: <test>"`. One the run broke starts a new round.
 
@@ -93,4 +95,4 @@ A check tied to a service the repository runs from one checkout, such as a share
 
 ## The pages and pictures the change made false
 
-They are corrected once, when the work has settled. One worker (Sonnet, medium) loads the `lcw:docs` skill, searches the documents and the pictures' sources for every name the whole change added, removed or renamed, opens each hit and each page that lists such things, corrects them, and reports the pages changed or the names searched. In a picture it corrects a name, a number or a line of text; one that has to be drawn again it names in its report, for `lcw:visuals-worker`, whose commit is read the same way. Where it committed something, a fresh requirements-reviewer (Sonnet, medium) reads that commit against the code; what is wrong goes back to the worker, and nothing of it is pushed before it passes. This is no review round, and the suites' answer stands, except for a check that reads the documents, which runs again.
+They are corrected once, when the work has settled. One worker (Sonnet, medium) loads the `lcw:docs` skill, searches the documents and the pictures' sources for every name the whole change added, removed or renamed, opens each hit and each page that lists such things, corrects them, and reports the pages changed or the names searched. In a picture it corrects a name, a number or a line of text; one that has to be drawn again it names in its report, for `lcw:visuals-worker`, whose commit is read the same way. Where it committed something, a fresh requirements-reviewer (Sonnet, medium) reads that commit against the code; what is wrong goes back to the worker, and nothing of it is pushed before it passes. This is no review round, and the tests' answer stands, except for a check that reads the documents, which runs again.

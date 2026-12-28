@@ -15,7 +15,7 @@ gh pr create --draft --head lcw/<name> --base <default branch> --title "<title>"
 lcw finish --pr <url>
 ```
 
-A suite left for GitHub (`sweep/ship.md`) is answered on this pull request, so wait for it before `lcw finish`. A failure the sweep caused is fixed in a wave of its own, and the branch is pushed again once that wave has landed.
+The whole suites run on GitHub on this pull request, for every wave at once: wait for them, as `sweep/ship.md` says, before `lcw finish`. What the sweep caused is fixed together in one wave, and the branch is pushed again once that wave has landed. With no GitHub remote they run on this machine, in each wave's final checks.
 
 With no way to push, `lcw finish --branch lcw/<name>`. If it prints 0, `lcw finish`, and the report says that no wave changed anything.
 

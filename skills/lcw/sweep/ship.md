@@ -12,15 +12,19 @@ A wave comes here with its final checks run in Review (`sweep/review.md`). Run t
 
 Any other work after Ship began that changes a fix goes back first too, until the wave has shipped: `lcw stage Review --wave <n>`, `lcw req <F id> todo --wave <n>`, the work built and read there, a new verdict, the final checks, Ship, and only then the push.
 
-**A shipped wave is not reopened.** A fix to it, such as for a red GitHub check, is committed on its branch by a worker (Sonnet, medium), in its worktree or a throwaway one, read by a fresh requirements-reviewer (Sonnet, medium) that did not write it, and the final checks run again (`lcw wave step "final checks" --wave <n>`, the run, `lcw wave step merging --wave <n>`). Only then is it pushed, and a throwaway worktree removed. Until then the wave is not merged: end any `lcw merge --wait` on it (TaskStop). Once it is merged, or with one pull request at the end, the fix is a new wave's.
+**A shipped wave is not reopened.** A fix to it, such as for a red GitHub check, is committed on its branch by a worker (Sonnet, medium, or Opus for a second fix to the same piece), in its worktree or a throwaway one, read by a fresh requirements-reviewer (Sonnet, medium) that did not write it, and the final checks run again (`lcw wave step "final checks" --wave <n>`, the run, `lcw wave step merging --wave <n>`). Only then is it pushed, and a throwaway worktree removed. Until then the wave is not merged: end any `lcw merge --wait` on it (TaskStop). Once it is merged, or with one pull request at the end, the fix is a new wave's. A wave marked shipped by mistake, in a sweep merged as it goes, is put back while its pull request is unmerged: `lcw wave unship --wave <n> "<why>"`.
 
-## A suite this machine cannot run
+## The whole suites, on GitHub
 
-This holds for every way. In Review, name it in the wave's ledger: `lcw ledger --wave <n> "left for GitHub in Ship: <suite>, because <why>"`. The wave is pushed at its merging step and its pull request opened as a draft. Then it waits in Ship for GitHub's answer on that suite (`lcw set waits=...`), with neither `lcw wave shipped` nor `lcw merge` before it.
+They run on the wave's pull request once it is open, and no wave is merged before the jobs named in Review as left for GitHub have passed on the head you pushed (`gh pr view <number> --json headRefOid`).
 
-Wait with one background command that polls `gh pr checks <number> --json name,bucket,link` once a minute until each has ended, for about as long as they usually take, on the head you pushed (`gh pr view <number> --json headRefOid`). None yet, skipped or cancelled is no pass; with no answer in that time, `lcw ask --wave <n> "<question>"`. A failure that the default branch has too goes as the charter says. One the wave caused: `lcw stage Review --wave <n>`, `lcw req <F id> todo --wave <n>`, fix it, have it read there and record a new verdict, run the final checks again and come back through Ship. Push only then, to the same pull request.
+- **Merged as it goes**: `lcw wave shipped` as soon as the pull request is open, then `lcw merge --wait` waits for them where the criteria name them, or the command below.
+- **Stacked**: the wave waits in Ship (`lcw set waits=...`), and `lcw wave shipped` comes after the answer, so that the next wave takes in what it brought.
+- **One at the end**: no wave is pushed, and `sweep/end.md` says where the answer is waited for.
 
-With one pull request at the end, no wave is pushed: `sweep/end.md` says where the answer is waited for.
+Wait with one background command that polls `gh pr checks <number> --json name,bucket,link` once a minute until each has ended, for about as long as they usually take. None yet, skipped or cancelled is no pass: with no answer in that time run that suite here, or `lcw ask --wave <n> "<question>"` where this machine cannot.
+
+**A red one** is read as `stages/ship.md` says; one the default branch has too goes as the charter says. What the wave caused goes, in a shipped wave, as above. In one still in Ship, a test that expects the old way is corrected the same way, with no change of stage. Where the work itself is wrong: `lcw stage Review --wave <n>`, `lcw req <F id> todo --wave <n>`, fix it, have it read there and record a new verdict, run the final checks again and come back through Ship. Push only then, to the same pull request.
 
 ## Say what it waits for
 

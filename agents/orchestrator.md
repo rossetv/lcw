@@ -15,7 +15,7 @@ Your working directory is the main checkout; you and your agents work in the run
 
 Put a doubt in your report first. Only when a hard one cannot wait, ask the advisor (`lcw:advisor`, costly): give it the worktree's path, the records and the doubt. You may write to another session, though the one that launched you usually serves better: it knows the background.
 
-Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
+Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`, one such wait in a turn. Several sent together run one after another, and after 5 minutes without an answer of yours your whole context is loaded again at many times the price. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
 Other agents of this session share your scratchpad, so keep your temporary files in a folder of your own in it, made with `mktemp -d <scratchpad>/XXXXXX`, and remove it by its full path before you report.
 
@@ -25,10 +25,10 @@ Record the start, which from a workstream's second milestone on is the commit th
 
 - the task and its id, and the intent it serves, since the worker knows no more than you write;
 - the worktree's path, copied exactly from your brief, and the files it owns, relative to it;
-- its own test command from plan.md and no wider one, whatever the repository's instructions ask: the whole suites run in Review. Give no time limit for a test, since a busy machine ends it near its end, and no lock around the tests, since every agent then waits in line;
+- its own test command from plan.md and no wider one, whatever the repository's instructions ask: the whole suites run on GitHub, after Review. Give no time limit for a test, since a busy machine ends it near its end, and no lock around the tests, since every agent then waits in line;
 - the `lcw` command line and the commit convention from plan.md;
 - whether the repository is public, and that nothing personal goes in unless the work needs it;
-- for a worker on Opus, `Why Opus: <what is still open>`.
+- for a worker on Opus, `Why Opus: <what is still open>`. The second fix to the same function, rule or part of a screen goes to one, which reads the whole piece, whatever the new problem is (`stages/build.md`).
 
 When LCW says this session is over its share of the machine, hold the agents that test or drive a browser and launch them a few at a time, weighed against what waiting costs.
 

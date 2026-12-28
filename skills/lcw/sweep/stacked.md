@@ -52,8 +52,9 @@ One run of the final checks can cover several waves that are ready together: a r
 ```
 git -C <the wave's worktree> push -u origin lcw/<name>-wave-<n>
 gh pr create --draft --head lcw/<name>-wave-<n> --base <base> --title "<title>" --body-file <file>
-lcw wave shipped --wave <n> --pr <number>
 ```
+
+Once GitHub has answered on its whole suites (`sweep/ship.md`), `lcw wave shipped --wave <n> --pr <number>`. Many repositories start no checks on a pull request into another branch than the default one: there the suites run on this machine, in the final checks.
 
 The base is the branch of the last landed wave that has one, where that one is still unmerged (`gh pr view <number> --json state`), else the default branch. Before opening it, `git rev-parse lcw/<name>-wave-<n>` equals `git rev-parse origin/lcw/<name>-wave-<n>`. If the push or the pull request needs what only the person can give, such as write access, the wave holds at merging: `lcw ask --wave <n> "<question>"`. A later wave that carries its commits is not pushed either until they answer, since that would publish them.
 

@@ -18,7 +18,9 @@ You write it yourself. Load the `lcw:pull-request` skill and follow it: What, Wh
 
 `lcw:visuals-worker` draws the pictures. Until the ledger says "pictures: ready", wait for its report; launch one now only where the ledger names none, or the one it names is gone.
 
-**GitHub's checks on what you hand over are the person's part of checking it.** Wait for them or act on them only for one the run turned red, a suite left for GitHub, and a sweep whose merge criteria name them.
+**GitHub's checks run the whole suites on what you hand over**, so the run waits for the jobs left to them in Review, and nothing is merged before they are green. The file of your run's shape says how to wait. Any other check of theirs is the person's part, unless the run turned it red or a sweep's merge criteria name it.
+
+**A red one**: read its log first. One that fails on the default branch too is not the run's: name it to the person. One that fails by chance, seen by its log and by passing on the same commit, is run again once: `gh run rerun <run id> --failed`. What the run did cause is put right all at once, since each push starts every check again.
 
 **With no GitHub remote, or no way to push**, the work stays on its branch. Tell the person which branch and why there is no pull request, put its text in the conversation, and show its pictures as the `lcw:visuals` skill says.
 
@@ -39,7 +41,7 @@ Merge or deploy only where the person gave leave, and only here in Ship: their l
 
 - One piece at a time, each checked on the live product before the next. A batch the person agreed to in the charter counts as one piece, checked after its last merge.
 - A script or list of steps for it is read by a reviewer before it runs.
-- Skipping a repository's protections or checks, such as an admin merge or checks switched off, is theirs to allow, not yours.
+- Skipping a repository's protections or checks, such as an admin merge or checks switched off, is theirs to allow, not yours. A Build's Go that covers merging allows one: a missing approval (`build/ship.md`).
 
 ## After a merge
 

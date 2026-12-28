@@ -15,10 +15,11 @@ A wave's Fix items in findings.md stand in for a spec, and each recipe is a requ
 5. **Record the fixes** under the ids findings.md gave them, which run on across the whole sweep: `lcw req add F<id> "<recipe in a line>" --wave <n>`. Besides the probe that checks the plan (step 7), send probes only for what the recipes leave open, and name the wave's worktree in their briefs.
 
 6. **Write the plan**, with the F id beside each finding:
+   - A fix to a piece that an earlier wave's fix changed already goes to a worker on Opus, whatever the new problem is (`stages/build.md`, "The second fix to the same piece").
    - One task for each area, or more where an area is large and its files separate, none able to break another's test command half-way, all in the first milestone. Generated files that every area changes belong to one task in a milestone after the fixes.
    - The closures are no task: they are written once the wave has passed its review.
    - The first wave's plan sets the commit convention, and later waves keep it.
-   - A light wave's plan is a few lines: one task and one worker for all its fixes, with a commit for each that also closes its backlog row and corrects the pages it made false. It reports any such page in another repository to you: tell the person. On their yes it is corrected once the fix is live, by another session, or by this one after `lcw finish`, since until then the hook refuses this session's push there. The sweep's last report names each still to do.
+   - A light wave's plan is a few lines: one task and one worker for all its fixes, the existing tests that touch what they change, and a commit for each that also closes its backlog row and corrects the pages it made false. It reports any such page in another repository to you: tell the person. On their yes it is corrected once the fix is live, by another session, or by this one after `lcw finish`, since until then the hook refuses this session's push there. The sweep's last report names each still to do.
 
 7. **Have a probe check a full wave's plan** (`stages/plan.md`), with the wave's fixes in findings.md in place of the spec. Put right what it finds, and write its agent id and what you changed in the ledger. A light wave's plan needs no probe: compare it with the recipes yourself.
 

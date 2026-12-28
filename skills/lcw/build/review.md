@@ -30,13 +30,13 @@ Say plainly what does not work, any harm to money, data or privacy first. Keep o
 
 This counts your own check and any walk, and needs a pass for every requirement. Load `lcw:pull-request`, then start these together:
 
-**The suites**, run here as `stages/review.md` says. After a later commit that changes code, they run again.
+**The tests**, as `stages/review.md` says. After a later commit that changes code, those that touch what it changed run again.
 
 **The pull request's pictures.** Write their brief and launch `lcw:visuals-worker`. Drawn earlier, they would show work that then changed; later, Ship would wait. The files stay in the run folder's `artifacts/`: `lcw pictures` publishes them, so it runs in Ship. `lcw ledger "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. If a later fix changes what one shows, tell the same worker once that fix has passed, and write the first line again.
 
 **The documents**, as `stages/review.md` says, over `git diff <base>..HEAD`. `lcw ledger "docs: being put right by <its agent id>"`, then `"docs: checked"` or `"docs: none needed"`. A page a reviewer finds false before then is no fix of the round: `lcw ledger "for the docs: <page, what is wrong>"`, and give the worker each such line. A later fix that changes what a page says goes to the same worker, with the first line written again. Its commit is pushed with the rest, in Ship.
 
-The review waits for the suites, not for the pictures or the documents; Ship waits for both. Then:
+The review waits for these tests, not for the pictures or the documents; Ship waits for both. Then:
 
 ```
 lcw ledger "review passed on round <n>"
