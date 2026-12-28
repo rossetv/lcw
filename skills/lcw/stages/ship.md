@@ -18,7 +18,9 @@ You write it yourself. Load the `lcw:pull-request` skill and follow it: What, Wh
 
 `lcw:visuals-worker` draws the pictures. Until the ledger says "pictures: ready", wait for its report; launch one now only where the ledger names none, or the one it names is gone.
 
-**GitHub's checks on what you hand over are the person's part of checking it.** Wait for them or act on them only for one the run turned red, a suite left for GitHub, and a sweep whose merge criteria name them.
+**GitHub's checks run the whole suites on what you hand over**, so the run waits for the jobs left to them in Review, and nothing is merged before they are green. The file of your run's shape says how to wait. Any other check of theirs is the person's part, unless the run turned it red or a sweep's merge criteria name it.
+
+**A red one**: read its log first. One that fails on the default branch too is not the run's: name it to the person. One that fails by chance, seen by its log and by passing on the same commit, is run again once: `gh run rerun <run id> --failed`. What the run did cause is put right all at once, since each push starts every check again.
 
 **With no GitHub remote, or no way to push**, the work stays on its branch. Tell the person which branch and why there is no pull request, put its text in the conversation, and show its pictures as the `lcw:visuals` skill says.
 
@@ -39,10 +41,10 @@ Merge or deploy only where the person gave leave, and only here in Ship: their l
 
 - One piece at a time, each checked on the live product before the next. A batch the person agreed to in the charter counts as one piece, checked after its last merge.
 - A script or list of steps for it is read by a reviewer before it runs.
-- Skipping a repository's protections or checks, such as an admin merge or checks switched off, is theirs to allow, not yours.
+- Skipping a repository's protections or checks, such as an admin merge or checks switched off, is theirs to allow, not yours. A Build's Go that covers merging allows one: a missing approval (`build/ship.md`).
 
 ## After a merge
 
-**When the person has you merge** a Build's pull request, or the one at a sweep's end, `gh pr merge <number> --delete-branch` with the repository's way of merging. Before any merge, see that every change to a `PRODUCT.md` in it is one they approved (`when/product.md`); one that is not is not merged, whatever the other criteria say. A wave's own is merged as `sweep/merged.md` or `sweep/stacked.md` says: the first checks their criteria, the second needs merge commits, in order. One left open that `lcw merge` refuses, or whose sweep has finished, gets `gh pr merge` on their word, then `lcw merge <n>` records it while the sweep is open. Then tidy the main checkout: `git fetch --prune`, and, where it is on the default branch and `git status --porcelain --untracked-files=no` prints nothing, `git pull --ff-only`. Where it is on another branch, has uncommitted changes or cannot fast-forward, leave it and tell them why. After a merge of theirs on GitHub, the next run's `lcw worktree` does this.
+**When the person has you merge** a Build's pull request, or the one at a sweep's end, `gh pr merge <number> -R <owner>/<name> --delete-branch --match-head-commit <the head whose checks passed>` with the repository's way of merging (`-R` keeps gh from the branches and worktrees here). Before any merge, see that every change to a `PRODUCT.md` in it is one they approved (`when/product.md`); one that is not is not merged, whatever the other criteria say. A wave's own is merged as `sweep/merged.md` or `sweep/stacked.md` says: the first checks their criteria, the second needs merge commits, in order. One left open that `lcw merge` refuses, or whose sweep has finished, gets `gh pr merge` on their word, then `lcw merge <n>` records it while the sweep is open. Then tidy the main checkout: `git fetch --prune`, and, where it is on the default branch and `git status --porcelain --untracked-files=no` prints nothing, `git pull --ff-only`. Where it is on another branch, has uncommitted changes or cannot fast-forward, leave it and tell them why. After a merge of theirs on GitHub, the next run's `lcw worktree` does this.
 
 **Once the change is live**, correct the pages in another repository that their yes to the work covered. In a sweep, another session corrects them, or you do after `lcw finish`, since LCW refuses this session such a push until then. Where you deployed it, have an agent use it once on the live product, as the person would, with each outside service the deploy touches, within the limits `stages/review.md` sets for your own check: a health check or a login misses what they would see. `lcw ledger "live: <what was used, what it did>"`.

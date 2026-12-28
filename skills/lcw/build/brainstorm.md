@@ -12,7 +12,7 @@ The person has said what they want, or asked whether it could be done. Find out 
 - how each run ended: left as a draft, merged, or merged and deployed, and how long after it finished (state.json has the pull request and `finishedAt`; `gh pr view <url> --json state,mergedAt` has the rest; a deploy counts only where a record shows it);
 - what was parked, limited or left unfinished that this request touches.
 
-Tell the person in a line or two what you took from it. Play an earlier decision back as a reading they can strike ("last time you chose X because Y; I am taking that to hold here") instead of asking again, and do the same where they usually had you merge, deploy and check the result live after the pull request, saying when: at Ship, after Review. What they say now wins; where it goes against an earlier decision, ask which stands.
+Tell the person in a line or two what you took from it. Play an earlier decision back as a reading they can strike ("last time you chose X because Y; I am taking that to hold here") instead of asking again, and do the same where they usually had you deploy and check the result live after the pull request, saying when: at Ship, after Review. Where they usually had you merge, recommend the Go that covers it (below). What they say now wins; where it goes against an earlier decision, ask which stands.
 
 Take over the person's words, not the rulebook an earlier session built on them, which has been followed as if it were theirs. Write what you took in brainstorm.md under "From earlier runs", with each run's id.
 
@@ -83,13 +83,21 @@ Open with the question in bold: is this what they want built? Then, short, with 
 
 A reading or line here that mentions merging or deploying says when: at Ship, after Review.
 
-Say that this is the one approval the run needs: from here you go on alone to a draft pull request, and come back only if something they agreed cannot be built as agreed. End with the question again and the three replies:
+**Who merges.** Where the person merges their own work, offer two: **Go**, which ends at the draft pull request, and **Go and merge**, which covers three things more, each named in the playback, since that press is their word for them:
 
-1. **Go**: build it as played back.
+- you merge the pull request once Review has passed and the whole suites are green on GitHub;
+- you merge the follow-up with the rare cases the same way;
+- where the branch asks for an approval and only that is missing, you merge without it, as an administrator. Never past a check that is red or missing.
+
+It says nothing about deploying, which is a reading of its own. Recommend the one they usually picked. Where other people review the work before it is merged, as at work, or there is no way to push, offer Go alone.
+
+Say that this is the one approval the run needs: from here you go on alone to a draft pull request, or to the merge, and come back only if something they agreed cannot be built as agreed. End with the question again and the three replies:
+
+1. **Go**: build it as played back; with **Go and merge** beside it where you offer that. A yes that does not say merge is the plain Go.
 2. **Yes, but**: with the change they want.
 3. **Something else**: drop this and pick again.
 
-Just before you send it, `lcw approval` puts the same question in LCW's box above their prompt; the message still carries it, since the box can be hidden. If the playback leaves them a choice, name each Go, what it builds and the one you recommend: `lcw approval "Go (a)" "Go (b)" --recommend 1 --meaning "build it as played back, with (a) wrapped or (b) short rows on a phone"`.
+Just before you send it, `lcw approval` puts the same question in LCW's box above their prompt; the message still carries it, since the box can be hidden. Where they choose who merges: `lcw approval "Go" "Go and merge" --recommend <1|2> --meaning "build it as played back; the second also merges it and its follow-up once Review and GitHub's tests pass, without an approval where only that is missing"`. Any other choice the playback leaves them takes the same form ("Go (a)" "Go (b)"), so settle it before the playback where merging is offered too.
 
 Then send nothing until they answer. If they correct the playback, or something you learn changes it, send it again whole with what changed marked, and run `lcw approval` again.
 
@@ -100,7 +108,7 @@ A press on the box approves the run as a typed reply does. Do not ask in a quest
 **When they approve**, write the whole playback into brainstorm.md as they finally approved it, word for word, each correction in place of what it replaced, with the words of their yes under it: the agent that writes the spec was not here and has only that file. Then:
 
 ```
-lcw ledger "intent approved: <one line>"
+lcw ledger "intent approved: <one line>; merging: <the person's | covered by their Go>"
 lcw stage Spec
 ```
 

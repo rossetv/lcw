@@ -50,8 +50,9 @@ LCW's own records are in `~/.lcw`, never in your repository:
 | Has a hook read each shell command of the session and its agents, and refuse a push, pull request, merge or release (a package or image publish and a workflow started by hand included), in any repository, before the run's review has passed. A Sweep lets only its reviewed work through until it ends. The hook cannot see what a script or an ssh command does. `lcw bypasses`, which you can ask Claude to run, lists the newest bypasses of a refusal | In a run |
 | Adds a line to `.git/info/exclude`, to keep the worktree out of `git status` | In a run |
 | Works on branches named `lcw/...`, pushes them and opens draft pull requests, with their pictures at `refs/lcw/pictures/...` | In a run; a pull request's pictures also for a small change |
+| Pushes a throwaway branch named `measure/...`, with none of the run's work in it, to measure something only GitHub can show | In a run, where it needs to, once an agent that did not write it has read it |
 | Fetches and fast-forwards your main checkout | When a run starts and after merging, if the checkout has no uncommitted changes and no commits of its own |
-| Merges a pull request | Only when you say so, or in a Sweep where you [chose that](runs.md#how-the-pull-requests-arrive) |
+| Merges a pull request | Only when you say so, as with [Go and merge](runs.md#a-build), or in a Sweep where you [chose that](runs.md#how-the-pull-requests-arrive) |
 | Moves other open pull requests based on the merged branch onto the target, then deletes that branch on GitHub | After such a Sweep merge |
 | Removes the run's worktree and local branch | The worktree when the run is done with it, the branch once GitHub holds the work |
 | Looks for other merged branches and worktrees | Once a week, in an idle session. They go only when you press **Clean Up**, or agree to it after **Discuss it** |

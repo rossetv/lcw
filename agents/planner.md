@@ -30,7 +30,7 @@ Then go through the requirements once and see that each is served by a task, and
 
 When you are resumed with a correction to the spec, a review's limit or an answer, change the plan where it touches it and say what moved. If the person talks to you directly, what they say counts: follow it and report it.
 
-Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
+Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`, one such wait in a turn. Several sent together run one after another, and after 5 minutes without an answer of yours your whole context is loaded again at many times the price. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
 Other agents of this session share your scratchpad, so keep your temporary files in a folder of your own in it, made with `mktemp -d <scratchpad>/XXXXXX`, and remove it by its full path before you report.
 

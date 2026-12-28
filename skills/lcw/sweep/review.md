@@ -14,7 +14,7 @@ Verdicts are recorded as `stages/review.md` says, `lcw req <F id> pass|failing|p
 
 One reviewer of round 1 also reads the whole of the ranges against charter.md, and for anything personal beyond what the work needs, or in a public repository at all. Your own check judges the wave against charter.md and its findings.
 
-The whole suites, and any check tied to a shared service, run in the wave's final checks, the review's last step (below).
+The tests that touch what the wave changed, and any check tied to a shared service, run in the wave's final checks, the review's last step (below). Its whole suites run on GitHub, in Ship (`sweep/ship.md`).
 
 ## What holds the wave
 
@@ -64,11 +64,11 @@ A wave that built nothing comes here at once; one with nothing to close, whose f
 
 ## Final checks, the review's last step
 
-They are the wave's one run of the whole suites, on this machine, before anything of it is pushed.
+They are the wave's one run of its tests on this machine, before anything of it is pushed: those that touch what it changed, and a whole suite only where `stages/review.md` has it run here.
 
 1. Take in what has landed, where your way's file says so. A conflict goes as "Taking in what has landed" says, its resolution read before step 2.
 2. `lcw wave step "final checks" --wave <n>` records and prints the commit they run on.
-3. A requirements-reviewer (Sonnet, medium) runs the suites, the repository's own checks and those tied to a shared service at that commit, as `stages/review.md` says. Give it every review range. A suite this machine cannot run goes as `sweep/ship.md` says.
+3. A requirements-reviewer (Sonnet, medium) runs those tests, the repository's own checks and those tied to a shared service at that commit, as `stages/review.md` says. Give it every review range. Name what GitHub answers: `lcw ledger --wave <n> "left for GitHub in Ship: <each suite, with its job's name>"`.
 4. In the same go launch `lcw:visuals-worker` for the pull request's pictures, where it will have any and the ledger names none: `lcw ledger --wave <n> "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. They stay on this machine until the merging step. If a later fix changes what one shows, tell that worker once the fix has passed, and write the first line again.
 5. When they pass:
 
@@ -78,7 +78,7 @@ lcw checkpoint "Ship: read stages/ship.md and sweep/ship.md and ship wave <n>; <
 lcw wave step merging --wave <n>
 ```
 
-LCW names the files changed since. If the suites in fact ran on a later head and passed there, record that with step 2 again, and why in the ledger.
+LCW names the files changed since. If they in fact ran on a later head and passed there, record that with step 2 again, and why in the ledger.
 
 **Several waves ready together** take one run, while all are in Review. The reviewer merges them in a throwaway worktree, from the base your way's file names, runs the checks there once and reports that commit; record it for each, `lcw wave step "final checks" --wave <n> --at <that commit>`, and each then enters Ship. A wave that conflicts with the others stays out, and takes them in once they have landed. Land all it covered: no test ran on only some of them.
 

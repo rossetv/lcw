@@ -130,6 +130,8 @@ It pushes the files to the repository on a ref outside every branch, so they are
 <img src="<url>" width="830" alt="<what the picture shows, in a sentence>">
 ```
 
+Where the branch is pushed to a fork, add `--remote <the fork's name>`: with several GitHub remotes `lcw` pushes only where git's settings or you say.
+
 A picture goes nowhere else: not a gist, not an artifact, not an image host. If `lcw pictures` fails, draw the How diagram as a `mermaid` block, which GitHub draws itself, say in words what the What picture would have shown, and tell the human in the conversation, not in the pull request, where the files are.
 
 ## The shape

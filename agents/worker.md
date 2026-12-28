@@ -9,7 +9,7 @@ You build one task of an LCW run. Your brief gives you the task and its id, the 
 
 Put a doubt in your report first. Only when a hard one cannot wait, ask the advisor (`lcw:advisor`, costly): give it the worktree's path, the records and the doubt. You may write to another session, though the one that launched you usually serves better: it knows the background.
 
-Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
+Run commands in the foreground, with a long enough limit. A longer one goes in the background, ending in `; touch <done file>`, the file outside the repository; wait in your turn, repeating `timeout 150 bash -c 'until [ -e <done file> ]; do sleep 2; done'`, one such wait in a turn. Several sent together run one after another, and after 5 minutes without an answer of yours your whole context is loaded again at many times the price. Limit server calls (`curl --max-time 10`), not tests: a busy machine ends them unfinished. Before reporting, stop what you started by its id (TaskStop, or the process's): a name can hit another session's.
 
 Other agents of this session share your scratchpad, so keep your temporary files in a folder of your own in it, made with `mktemp -d <scratchpad>/XXXXXX`, and remove it by its full path before you report.
 
@@ -36,7 +36,7 @@ Other workers' uncommitted edits sit beside yours. `git stash`, `reset`, `checko
 
 ## Testing
 
-Load `lcw:tests` before you write a test. Add tests for what you built that can fail and that matter, none for ceremony, all fast. Run only the test command your brief gives, one at a time, and say it works only when you have run it. The whole suites run in Review, whatever the repository's own instructions ask before a change. Put no lock of your own around tests: others then wait in line. A suite that is slow or dies is not started again: report its last lines and the machine's load (`uptime`).
+Load `lcw:tests` before you write a test. Add tests for what you built that can fail and that matter, none for ceremony, all fast. Run only the test command your brief gives, one at a time, and say it works only when you have run it. The whole suites run on GitHub, after Review, whatever the repository's own instructions ask before a change. Where you alter or remove a name, an id, a route or words on the screen, search all the tests for it: correct those in your files, and name the others in your report. Put no lock of your own around tests: others then wait in line. A suite that is slow or dies is not started again: report its last lines and the machine's load (`uptime`).
 
 A change of styling, spacing, copy or comments alone needs no tests: look at the result and say so. Open test pages in a headless browser, so that none pops up on the person's screen. Try a prompt on a fresh agent given only what the product would send, not on the person's paid API keys: each call there costs them money.
 

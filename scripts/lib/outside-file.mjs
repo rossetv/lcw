@@ -336,7 +336,8 @@ function sweepPieces(run, now) {
     }
     const titles = [...fixes.values()]
     const status = run.state.sweep?.waves?.find((x) => String(x.n) === n)?.status
-    if (status === 'shipped' || status === 'merged' || texts.some((t) => /wave \d+ (shipped|merged)/.test(t))) {
+    // the ledger alone would call a wave shipped that lcw wave unship has put back
+    if (status ? status === 'shipped' || status === 'merged' : texts.some((t) => /wave \d+ (shipped|merged)/.test(t))) {
       if (titles.length && now - w.at(-1).at < 48 * HOUR) shipped.push(titles.join('; ').slice(0, 240))
       continue
     }

@@ -244,6 +244,16 @@ test('open pieces are listed longest first with failures and rounds, and a shipp
   assert.match(text, /This run finished at 2026-03-10T14:30/)
 })
 
+test('a wave put back after it was marked shipped is open work again', () => {
+  const { repo } = world()
+  const run = makeRun(repo, { sweep: { waves: [{ n: 1, status: 'running' }] } }, [entry(9, 'stage: Hunt')], {
+    1: [entry(9, 'req F1 added: Bigger kites'), entry(8, 'wave 1 shipped'), entry(7, 'wave 1 put back: its tests had not run')],
+  })
+  const { text } = build(repo, run)
+  assert.match(text, /- open for 9\.0 h: Bigger kites/)
+  assert.match(text, /Landed in the last two days: nothing/)
+})
+
 test('the commands that recur in the agents\' prompts are listed, without their reasons', () => {
   const { repo, project, transcript } = world()
   transcript('driver', [typed(5, 'go')])
