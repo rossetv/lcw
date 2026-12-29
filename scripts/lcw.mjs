@@ -1961,7 +1961,9 @@ const commands = {
       const cleared = w.waves.filter((x) => x.n !== latest && (x.status === 'shipped' || x === wave) && x.worktree).map((x) => {
         // an agent may still be working in it
         const busy = runningTasks(x)
-        const said = busy.length ? `worktree kept: ${x.worktree}, because ${busy.join(', ')} of its wave ${busy.length > 1 ? 'are' : 'is'} still marked running` : dropWorktree(s, x.worktree)
+        const said = busy.length ? `worktree kept: ${x.worktree}, because ${busy.join(', ')} of its wave ${busy.length > 1 ? 'are' : 'is'} still marked running`
+          // a check that fails there is fixed in it
+          : x.pr && !x.merged && fs.existsSync(x.worktree) ? `worktree kept: ${x.worktree}, until #${x.pr} is recorded as merged` : dropWorktree(s, x.worktree)
         const gone = !fs.existsSync(x.worktree)
         if (gone) fs.rmSync(placeFile(home(), x.worktree), { force: true })
         return { x, said, gone }
@@ -3118,7 +3120,8 @@ const fixesIn = (x) => Math.max(x.fixes ?? 0, fixesOf(x).length + (x.dropped ?? 
 const fixesHeld = (sw) => sw.waves.reduce((n, x) => n + fixesIn(x), 0)
 
 const itemLine = (x) => `${x.id} [${x.status}] ${x.title ?? x.name}`
-const waveLine = (x) => `${x.n} [${x.status}] ${fixesIn(x)} fixes  branch: ${x.branch ?? 'none yet'}  ${x.pr ? `PR #${x.pr} ${x.merged ? 'merged' : 'not merged'}` : x.empty ? 'empty, no PR' : x.landedWith ? `landed with wave ${x.landedWith}, no PR` : 'no PR'}${x.status === 'queued' && x.waits ? `  waits: ${x.waits}` : ''}${x.unchecked ? '  no final checks' : ''}`
+// a shipped wave's worktree is named here alone, and the clean-up at the sweep's end goes by it
+const waveLine = (x) => `${x.n} [${x.status}] ${fixesIn(x)} fixes  branch: ${x.branch ?? 'none yet'}  ${x.pr ? `PR #${x.pr} ${x.merged ? 'merged' : 'not merged'}` : x.empty ? 'empty, no PR' : x.landedWith ? `landed with wave ${x.landedWith}, no PR` : 'no PR'}${x.status === 'queued' && x.waits ? `  waits: ${x.waits}` : ''}${x.unchecked ? '  no final checks' : ''}${x.status === 'shipped' && x.worktree && fs.existsSync(x.worktree) ? `  worktree: ${x.worktree}` : ''}`
 
 /** Whether the words after lcw wave only ask to see: nothing, list, or a wave's number. */
 const showsWave = ([sub, ...more]) => !more.length && (sub === undefined || sub === 'list' || /^\d+$/.test(sub))

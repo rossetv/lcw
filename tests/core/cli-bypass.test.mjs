@@ -175,7 +175,7 @@ test('a wave marked shipped with no final checks goes ahead, says so, and leaves
   assert.match(r.out, said)
   assert.match(t.ledger(), said)
   assert.doesNotMatch(t.ledger(), BYPASS)
-  assert.match((await t.cli('status')).out, /^ {2}1 \[shipped\].* {2}no final checks$/m)
+  assert.match((await t.cli('status')).out, /^ {2}1 \[shipped\].* {2}no final checks {2}worktree: \S+$/m)
   await t.cli('wave', 'add', '1')
   const next = await t.cli('wave', 'start')
   assert.equal(next.code, 0, next.out)
