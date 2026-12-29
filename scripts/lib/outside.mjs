@@ -519,7 +519,7 @@ function saidTo(session, quotes, answers) {
 function personWords(who, quotes, { answers = true } = {}) {
   const caller = process.env.CLAUDE_CODE_SESSION_ID
   const found = []
-  try { const root = rootOf(who); found.push(...quotes.map((q) => findWords(root, q, who.sessionId, { answers }))) } catch {}
+  try { const root = rootOf(who); found.push(...quotes.map((q) => findWords(root, q, who.sessionId, { answers, run: who.run }))) } catch {}
   if (caller && caller !== who.sessionId) try { found.push(saidTo(caller, quotes, answers)) } catch {}
   const latest = found.filter(Boolean).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0]
   return latest ? { ...latest, text: around(latest.text, quotes[0]) } : null

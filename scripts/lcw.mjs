@@ -85,7 +85,7 @@ const SHOWN_WITHIN_MS = 15 * 60000
 const HEALTH_CELLS = 160
 const STAGES = ['Brainstorm', 'Spec', 'Plan', 'Build', 'Review', 'Ship']
 const SWEEP_STAGES = ['Charter', 'Hunt', 'Plan', 'Build', 'Review', 'Ship']
-const PROTECTED = ['id', 'version', 'tasks', 'asks', 'requirements', 'driver', 'approval', 'approved', 'roomSaidAt', 'shape', 'questions', 'forced', 'forcedDrops', 'firstReviewAt', 'begun', 'drivers', 'repoRoot', 'branch', 'stageSince', 'worktree', 'bypasses']
+const PROTECTED = ['id', 'version', 'tasks', 'asks', 'requirements', 'driver', 'approval', 'approved', 'roomSaidAt', 'shape', 'questions', 'forced', 'forcedDrops', 'firstReviewAt', 'begun', 'drivers', 'leftAt', 'repoRoot', 'branch', 'stageSince', 'worktree', 'bypasses']
 const PR_CHOICES = { stacked: 'stacked, one draft for each wave', merged: 'merged as it goes', end: 'one at the end' }
 const HUNT_COUNTS = ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop']
 
@@ -3582,6 +3582,9 @@ function adopt(run) {
   s.usdAtStart = cumOf(sessionId) ?? 0
   // a run from before drivers were kept cannot say who drove it, so the field stays absent there
   if (s.drivers && known && !s.drivers.includes(s.driver)) s.drivers.push(s.driver)
+  // what is said to a session after this is no longer said to the run
+  if (known) s.leftAt = { ...s.leftAt, [s.driver]: now() }
+  if (s.leftAt) delete s.leftAt[sessionId]
   s.driver = sessionId
   const mark = sessionMark(sessionId)
   if (known && mark !== s.markPercent) {
@@ -3696,8 +3699,9 @@ async function checkNow({ another, ...who }) {
   if (!r.started) return out(`No check was started: ${r.why}.`)
   if (!flags.wait) return out(`Check ${r.n} has started and runs by itself: lcw outside show ${r.n} gives it once it has ended.`)
   if (watch) {
-    const reading = () => readJson(`${outside.placeOf(who)}/outside.json`)?.running
-    for (const end = Date.now() + 8 * 60_000; reading()?.n === r.n && alive(reading().pid) && Date.now() < end;) await new Promise((done) => setTimeout(done, 100))
+    // read once each time round: the record can lose its reader between two reads
+    const reading = () => { const now = readJson(`${outside.placeOf(who)}/outside.json`)?.running; return now?.n === r.n && alive(now.pid) }
+    for (const end = Date.now() + 8 * 60_000; reading() && Date.now() < end;) await new Promise((done) => setTimeout(done, 100))
   }
   const said = watch ? outside.show({ ...who, n: r.n }) : r.why ? `Check ${r.n} gave no reading: ${r.why}.` : r.text
   out(said, '', outside.show(who), readLine(['when/outside.md']))

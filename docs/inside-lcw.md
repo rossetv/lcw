@@ -26,6 +26,6 @@ It checks whether your session has drifted from what you said.
 
 One starts sooner if you complain about the time or the sense of the work. There are at most twelve a day in a run, and none when nothing is new. The work carries on meanwhile.
 
-The reader is a separate Claude (Opus) on your account, with no tools. It gets your own messages in this repository, including those to your other sessions, a list of the work, and what earlier readers said and were answered. Secrets LCW recognises are taken out first. What LCW keeps of this is in [LCW on your computer](your-computer.md#what-it-keeps).
+The reader is a separate Claude (Opus) on your account, with no tools. It gets your own messages in this repository, including those to your other sessions, and those to the run's sessions wherever you opened them, a list of the work, and what earlier readers said and were answered. Secrets LCW recognises are taken out first. What LCW keeps of this is in [LCW on your computer](your-computer.md#what-it-keeps).
 
 A point made twice that you have not settled appears in a box above your prompt. With [a Whip](the-whip.md) watching, the Whip calls you instead.

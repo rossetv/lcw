@@ -102,6 +102,68 @@ test('worktrees and subfolders count, a folder that only looks like one does not
   assert.doesNotMatch(text, /another project/)
 })
 
+test('the sessions that drive or drove a run are read wherever they were opened, and for that run alone', () => {
+  const { repo, transcript } = world()
+  const far = tmp('far')
+  const dir = `${process.env.CLAUDE_CONFIG_DIR}/projects/${far.replace(/[^A-Za-z0-9]/g, '-')}`
+  transcript('driver', [typed(11, 'build me a kite shop')], dir, far)
+  transcript('before', [typed(9, 'with a red door')], dir, far)
+  transcript('stranger', [typed(8, 'bake the bread')], dir, far)
+  const old = (hoursAgo, display, sessionId) => `${JSON.stringify({ display, timestamp: NOW - hoursAgo * 3600_000, project: far, sessionId })}\n`
+  fs.writeFileSync(`${process.env.CLAUDE_CONFIG_DIR}/history.jsonl`, old(900, 'kites need wind', 'gone') + old(901, 'bread needs salt', 'baker'))
+  const run = makeRun(repo, { leftAt: { before: NOW, gone: NOW } }, [])
+  const { text } = build(repo, run)
+  assert.match(text, /\[to this run's session, before it started\]: build me a kite shop/)
+  assert.match(text, /\[to this run\]: with a red door/)
+  assert.match(text, /kites need wind/)
+  assert.doesNotMatch(text, /bread/)
+  assert.equal(findWords(repo, 'build me a kite shop', 'driver').text, 'build me a kite shop')
+
+  transcript('driver', [typed(2, 'and a blue roof')], dir, far)
+  assert.equal(build(repo, run).text.match(/a kite shop|a blue roof/g).length, 2, 'read on, with nothing twice')
+  assert.doesNotMatch(buildFile({ run: null, sessionId: 'someone', repoRoot: repo, now: NOW }).text, /kite|door|roof/)
+})
+
+test('a session copied under a new id gives its messages to the run the copy drives', () => {
+  const { repo, transcript } = world()
+  const far = tmp('far')
+  const dir = `${process.env.CLAUDE_CONFIG_DIR}/projects/${far.replace(/[^A-Za-z0-9]/g, '-')}`
+  for (const id of ['first', 'copy']) transcript(id, [typed(9, 'build me a kite shop')], dir, far)
+  transcript('inside', [typed(9, 'build me a kite shop')])
+  for (const id of ['first', 'copy', 'inside']) {
+    assert.match(buildFile({ run: null, sessionId: id, repoRoot: repo, now: NOW }).text, /\[to this session\]: build me a kite shop/, id)
+  }
+})
+
+test('an earlier driver counts until another session took the run over, its agents too, and its words can be quoted', () => {
+  const { repo, transcript } = world()
+  const far = tmp('far')
+  const dir = `${process.env.CLAUDE_CONFIG_DIR}/projects/${far.replace(/[^A-Za-z0-9]/g, '-')}`
+  const file = transcript('before', [typed(9, 'use a red door'), typed(2, 'bake the bread')], dir, far)
+  transcript('near', [typed(8, 'hang a bell'), typed(1, 'sweep the yard')])
+  const agents = `${file.slice(0, -6)}/subagents`
+  fs.mkdirSync(agents, { recursive: true })
+  for (let i = 0; i < 6; i++) for (const [hours, rule] of [[7, 'Never paint the kites in the dark shed.'], [2, 'Never open the oven before the bread is brown.']]) {
+    fs.writeFileSync(`${agents}/agent-${hours}-${i}.jsonl`, JSON.stringify({ type: 'user', timestamp: iso(hours), message: { content: rule } }))
+  }
+  const run = makeRun(repo, { leftAt: { before: Date.parse(iso(4)), near: Date.parse(iso(4)) } }, [])
+  const { text } = build(repo, run)
+  assert.match(text, /\[to this run\]: use a red door/)
+  assert.match(text, /\[to this run\]: hang a bell/)
+  assert.match(text, /\[to another session, meanwhile\]: sweep the yard/)
+  assert.match(text, /in 6 of 6 briefs\) Never paint the kites/)
+  assert.doesNotMatch(text, /bread/)
+  assert.equal(findWords(repo, 'use a red door', 'driver', { run }).text, 'use a red door')
+  assert.equal(findWords(repo, 'bake the bread', 'driver', { run }), null)
+})
+
+test('a session passed over as another folder\'s is read from its start once it drives a run', () => {
+  const { repo, project, transcript } = world()
+  transcript('driver', [typed(3, 'build me a kite shop')], `${project}-two`, `${repo}-two`)
+  assert.doesNotMatch(buildFile({ run: null, sessionId: 'someone', repoRoot: repo, now: NOW }).text, /kite shop/)
+  assert.match(build(repo, makeRun(repo, {}, [])).text, /build me a kite shop/)
+})
+
 test('each message says whether it was said to this run, meanwhile, or before it', () => {
   const { repo, transcript } = world()
   transcript('driver', [typed(20, 'the request that started it'), typed(5, 'for the run')])
