@@ -38,7 +38,7 @@ const anyRecord = (folders) => folders.some((folder) => {
  * Whether `id` names a reviewer of this run that has worked at or after `since`: { ok, type }, { ok: false, why },
  * or { ok: true, unchecked: true } where that cannot be told.
  */
-export function reviewerOf(state, id, { sessionId, since } = {}) {
+export function reviewerOf(state, id, { sessionId, since, what = 'the review began' } = {}) {
   const name = String(id).replace(/^agent-/, '')
   if (!/^[\w-]+$/.test(name)) return { ok: false, why: `"${id}" is no agent's id` }
   const folders = agentFolders(sessionsOf(state, sessionId))
@@ -48,7 +48,7 @@ export function reviewerOf(state, id, { sessionId, since } = {}) {
     if (!REVIEWERS.includes(type)) return { ok: false, why: `agent ${name} is ${type}, not a reviewer` }
     let wrote
     try { wrote = fs.statSync(`${folder}/agent-${name}.jsonl`).mtimeMs } catch {}
-    return wrote < since ? { ok: false, why: `reviewer ${name} has not worked since the review began` } : { ok: true, type }
+    return wrote < since ? { ok: false, why: `reviewer ${name} has not worked since ${what}` } : { ok: true, type }
   }
   // without the earlier drivers a reviewer of theirs cannot be found
   if (state.drivers && anyRecord(folders)) return { ok: false, why: `no agent ${name} is on record for this run` }

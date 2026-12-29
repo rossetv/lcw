@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { readCommands, actsIn } from './shell-words.mjs'
 import { bringIn, bringInStep, factsOf, holdsUnpassed, nextStep, notRight, openTasks, passedReview, unsettled } from './stages.mjs'
 import { howTo } from './bypass.mjs'
+import { shellWord } from './scopes.mjs'
 
 /** git's answer, or null where git ran and said no. Not found or too slow throws: that is a failure of the check. */
 function ask(dir, ...args) {
@@ -88,8 +89,8 @@ function reachesDefault(act) {
 }
 
 const waves = (state) => state.sweep?.waves ?? []
-// a wave shipped empty has nothing of its own to publish, and its branch may hold another's unreviewed commits
 const goesOut = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && passedReview(wave)
+// a wave shipped empty has nothing of its own to publish, and its branch may hold another's unreviewed commits
 const waveFree = (wave) => !wave.empty && goesOut(wave)
 // a wave may have taken in another's commits since the door to its merging step let it through, or since it shipped
 const branchFree = (state, name) => waves(state).some((w) => w.branch === name && waveFree(w) && !holdsUnpassed(state, w.branch))
@@ -105,31 +106,45 @@ function releaseFree({ ref }, state) {
 }
 
 /**
- * An act in another repository than the run's: free for the one commit a wave has on record there (`lcw wave also`), on the
+ * An act in another repository than the run's: free for the commit a wave has on record there (`lcw wave also`), on the
  * one branch named for it, once that wave may go out itself; else why not, and the way on.
  */
 function apart(act, state) {
-  const home = act.folder && !act.repo ? commonDir(act.folder) : null
-  const there = home ? waves(state).flatMap((wave) => (wave.also ?? []).filter((one) => one.repo === home).map((one) => ({ wave, one }))) : []
   const record = '`lcw wave also <its folder> <branch> [--to <branch it is pushed to>] --by <agent id of who reviewed that commit> --wave <n>`'
   if (act.act === 'release') return { apart: 'This publishes from another repository than the run\'s, which waits for `lcw finish`.', next: 'leave it until the sweep has finished, or to another session' }
+  if (act.repo) return { apart: 'This names another repository than the run\'s, and what a wave has on record is looked up by the folder a command runs in.', next: `run it in that repository's folder, without -R; what is not on record there yet is reviewed and recorded first, ${record}` }
+  const home = commonDir(act.folder)
+  const there = home ? waves(state).flatMap((wave) => (wave.also ?? []).filter((one) => one.repo === home).map((one) => ({ wave, one }))) : []
   if (!there.length) {
     return { apart: 'This is another repository than the run\'s, and no wave has a branch of it on record.', next: `if it is a wave's work, have it reviewed and record it, ${record}; it may go once that wave is at its merging step or shipped` }
   }
-  const to = act.act === 'push' ? act.refs[0]?.to : act.act === 'pr' ? act.head : act.ref
+  if (act.made) return { apart: `This line runs \`${act.made}\` before ${WHAT[act.act]}, and the line is checked before it runs.`, next: `have what it commits reviewed and recorded, ${record}, then run ${WHAT[act.act]} as a command of its own` }
+  const push = act.act === 'push'
+  const branch = (name) => (name === 'HEAD' ? currentBranch(act.folder) : name)
+  const to = push ? branch(act.refs[0]?.to) : act.act === 'pr' ? act.head : act.ref
   const named = there.filter(({ one }) => one.to === to)
-  const { wave, one } = named.find((x) => goesOut(x.wave)) ?? named[0] ?? there[0]
-  const spelled = `git -C ${act.folder} push origin ${one.branch}:${one.to}`
-  if (!named.length || (act.act === 'push' && (act.remote !== 'origin' || act.refs.length !== 1 || act.all || act.tags || act.delete || act.force))) {
-    return { apart: `Of this other repository, wave ${wave.n} has only ${one.branch} on record, to go to ${one.to} on origin, with no force.`, next: `push just that, \`${spelled}\`; a pull request of it is named by its branch, \`gh pr create --head ${one.to}\`, \`gh pr merge ${one.to}\`` }
+  const pushOf = ({ one }) => `\`git -C ${shellWord(act.folder)} push origin ${shellWord(`${one.branch}:${one.to}`)}\``
+  if (!named.length || (push && (act.remote !== 'origin' || act.refs.length !== 1 || act.all || act.tags || act.delete || act.force))) {
+    const list = (named.length ? named : there)
+    return {
+      apart: `Of this other repository, what is on record is ${list.map(({ wave, one }) => `${one.branch}, to go to ${one.to} on origin (wave ${wave.n})`).join('; ')}: one branch at a time, with no force.`,
+      next: push ? `push just that, ${list.map(pushOf).join(' or ')}` : `name the branch on record, \`gh pr create --head <branch>\` or \`gh pr merge <branch>\``,
+    }
   }
   // a pull request is of what was pushed
-  const at = ask(act.folder, 'rev-parse', '-q', '--verify', `${act.act === 'push' ? act.refs[0].from : `refs/remotes/origin/${to}`}^{commit}`)
-  if (at !== one.commit) {
-    return { apart: `Wave ${wave.n} has ${one.branch} of this other repository on record at ${one.commit.slice(0, 8)}, and this would send ${at?.slice(0, 8) ?? 'a commit that is not there'}.`, next: `have what is new reviewed, then record it again, ${record}` }
+  const at = ask(act.folder, 'rev-parse', '-q', '--verify', `${push ? act.refs[0].from : `refs/remotes/origin/${to}`}^{commit}`)
+  const same = named.filter(({ one }) => one.commit === at)
+  if (!same.length) {
+    const latest = named.at(-1)
+    if (!at && !push) return { apart: `${to} of this other repository is not on origin yet.`, next: `push it first, ${pushOf(latest)}` }
+    return { apart: `Wave ${latest.wave.n} has ${latest.one.branch} of this other repository on record at ${latest.one.commit.slice(0, 8)}, and this would send ${at?.slice(0, 8) ?? 'what git does not find'}.`, next: `have what is new reviewed, then record it again, ${record}` }
   }
-  if (goesOut(wave)) return null
-  return { apart: `This is wave ${wave.n}'s work in another repository, and goes out with it: wave ${wave.n} is in ${wave.stage}.`, next: nextStep(state, wave) }
+  // a wave shipped empty may never have had a Review, so something of it has to have been judged
+  const judged = (wave) => (wave.requirements ?? []).some((r) => r.status === 'pass' || r.status === 'partial')
+  if (same.some(({ wave }) => goesOut(wave) && judged(wave))) return null
+  const { wave } = same.at(-1)
+  if (wave.status === 'shipped' && !judged(wave)) return { apart: `This is wave ${wave.n}'s work in another repository, and that wave shipped with nothing of it judged.`, next: 'record it on a wave whose Review covers it, or leave it until the sweep has finished' }
+  return { apart: `This is wave ${wave.n}'s work in another repository, and goes out with it: wave ${wave.n} is in ${wave.stage}.`, next: wayOn(state, wave) }
 }
 
 /** Why a sweep may not do this act now, or null where it may. `cannot` names what the command has to spell out. */

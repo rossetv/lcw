@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { git, makeRepo, tmp } from './helpers.mjs'
+import { cli, git, makeRepo, tmp } from './helpers.mjs'
 import { hookIn } from './hook-inproc.mjs'
 import { hunting, commit, passed } from './sweep-kit.mjs'
 
@@ -41,7 +42,7 @@ test('a wave\'s work in a second repository goes out once the wave does, and sta
   assert.match(unrecorded, /^Next: .*`lcw wave also /m)
   assert.doesNotMatch(unrecorded, /This session's run is a sweep/)
 
-  assert.match((await t.also('--by', 'a1')).out, /git -C \S+ push origin limits:main/)
+  assert.match((await t.also('--by', 'a1')).out, /git -C "\S+" push origin "limits:main"/)
   assert.match(await t.hook(t.push), /wave 1 is in Review/)
   await t.land()
   assert.equal(await t.hook(t.push), 'goes')
@@ -81,11 +82,13 @@ test('a pull request of the second repository\'s branch goes once the recorded c
   await t.ok('wave', 'also', t.server, 'limits', '--by', 'a1', '--wave', '1')
   await t.land()
   const create = `cd ${t.server} && gh pr create --head limits`
-  assert.match(await t.hook(create), /a commit that is not there/)
+  assert.match(await t.hook(create), /limits of this other repository is not on origin yet\.[^]*^Next: push it first, `git -C \S+ push origin "limits:limits"`/m)
+  assert.equal(await t.hook(`git -C ${t.server} push -u origin HEAD`), 'goes')
   git(t.server, 'push', '-q', 'origin', 'limits')
   assert.equal(await t.hook(create), 'goes')
   assert.equal(await t.hook(`cd ${t.server} && gh pr merge limits --merge`), 'goes')
   assert.match(await t.hook(`cd ${t.server} && gh pr merge 3 --merge`), /^LCW: refused/)
+  assert.match(await t.hook('gh pr merge limits -R acme/server'), /^Next: run it in that repository's folder, without -R/m)
 })
 
 test('a branch is not recorded without a reviewer, from the run\'s own repository, or where it does not exist', async () => {
@@ -98,4 +101,65 @@ test('a branch is not recorded without a reviewer, from the run\'s own repositor
     assert.match(r.out, why)
   }
   assert.deepEqual(t.state().sweep, before.sweep)
+})
+
+test('a later wave\'s newer commit on the same branch goes once that wave does, whatever the earlier one has on record', async () => {
+  const t = await twoRepositories()
+  await t.also('--by', 'a1')
+  await t.land()
+  await t.ok('wave', 'shipped', '--pr', '7')
+  await t.ok('wave', 'add', '1')
+  await t.start()
+  commit(t.wt, 'second.txt', 'fix\n')
+  commit(t.server, 'cores.txt', '4\n')
+  await t.ok('wave', 'also', t.server, 'limits', '--to', 'main', '--by', 'a1', '--wave', '2')
+  assert.match(await t.hook(t.push), /wave 2 is in Plan/)
+  await t.ok('stage', 'Build', '--wave', '2')
+  await t.ok('stage', 'Review', '--wave', '2')
+  await passed(t, 2)
+  for (const step of ['final checks', 'merging']) await t.ok('wave', 'step', step, '--wave', '2')
+  assert.equal(await t.hook(t.push), 'goes')
+})
+
+test('what the same line commits before the push does not go with it', async () => {
+  const t = await twoRepositories()
+  await t.also('--by', 'a1')
+  await t.land()
+  for (const first of ['commit -am more', 'commit --amend --no-edit', 'revert HEAD']) {
+    assert.match(await t.hook(`cd ${t.server} && git ${first} && git push origin limits:main`), /^LCW: refused\. This line runs `git (commit|revert)` before the push/, first)
+  }
+})
+
+test('a wave that shipped with nothing judged lets nothing out of the second repository', async () => {
+  const t = await twoRepositories()
+  await t.also('--by', 'a1')
+  await t.land()
+  t.edit((s) => { Object.assign(s.sweep.waves[0], { status: 'shipped', empty: true, requirements: [{ id: 'F1', status: 'parked' }] }) })
+  assert.match(await t.hook(t.push), /shipped with nothing of it judged/)
+})
+
+test('a wave at merging with a task open is told to close it, not to push again', async () => {
+  const t = await twoRepositories()
+  await t.also('--by', 'a1')
+  await t.land()
+  await t.ok('task', 'add', 'T9', 'one more')
+  assert.match(await t.hook(t.push), /^Next: close the open tasks of wave 1 \(T9/m)
+})
+
+test('a reviewer who has not worked since the commit was written cannot be named for it', async () => {
+  const t = await twoRepositories()
+  const config = tmp('records')
+  const dir = `${config}/projects/p/s1/subagents`
+  fs.mkdirSync(dir, { recursive: true })
+  fs.writeFileSync(`${dir}/agent-r1.meta.json`, JSON.stringify({ agentType: 'lcw:requirements-reviewer' }))
+  fs.writeFileSync(`${dir}/agent-r1.jsonl`, '{}\n')
+  const record = () => cli(['wave', 'also', t.server, 'limits', '--by', 'r1', '--wave', '1'], { ...t.o, env: { CLAUDE_CONFIG_DIR: config } })
+  const later = Date.now() / 1000 + 60
+  fs.utimesSync(`${dir}/agent-r1.jsonl`, later, later)
+  assert.equal((await record()).code, 0)
+  fs.utimesSync(`${dir}/agent-r1.jsonl`, later - 7200, later - 7200)
+  t.edit((s) => { delete s.sweep.waves[0].firstReviewAt })
+  const r = await record()
+  assert.equal(r.code, 1)
+  assert.match(r.out, /reviewer r1 has not worked since limits was last committed to/)
 })

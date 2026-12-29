@@ -422,16 +422,18 @@ function moves(words) {
   return `git ${verb}`
 }
 
-/** What the commands publish, in their order, each with the command before it that `moves` names, as `after`. */
+/** What the commands publish, in their order, each with the command before it that `moves` names, as `after`, and one that commits, as `made`. */
 export function actsIn(commands) {
   let after = null
+  let made = null
   return commands.flatMap(({ words, dir, dockerHost }) => {
     const program = posixName(words[0])
     const act = program === 'git' ? gitAct(words, dir) : program === 'gh' ? ghAct(words, dir)
       : Object.hasOwn(PACKAGE_WITH_VALUE, program) ? packageAct(program, words, dir)
       : ['docker', 'docker-compose', 'podman'].includes(program) ? imageAct(words, dir, dockerHost) : null
-    const found = act ? [after ? { ...act, after } : act] : []
+    const found = act ? [{ ...act, ...(after ? { after } : {}), ...(made ? { made } : {}) }] : []
     after ??= moves(words)
+    if (program === 'git' && ['commit', 'revert'].includes(gitVerb(words, null).verb)) made ??= `git ${gitVerb(words, null).verb}`
     return found
   })
 }

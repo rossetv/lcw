@@ -1622,15 +1622,17 @@ const commands = {
       if (repo === commonDir(s.repoRoot)) fail(`${root} is the run's own repository, where a wave's work goes on its own branch. ${usage}. Nothing was changed.`)
       if (!branchExists(root, branch)) fail(`${root} has no branch ${branch}. Nothing was changed.`)
       const commit = git(root, 'rev-parse', `refs/heads/${branch}^{commit}`)
+      // the author's date, which a rebase of what was read keeps
+      const written = Number(git(root, 'log', '-1', '--format=%at', commit)) * 1000
       const to = (flags.to ?? branch).replace(/^refs\/heads\//, '')
       if (!to) fail(`--to takes the name of the branch it is pushed to. Nothing was changed.`)
-      const who = flags.by === undefined ? { why: 'no reviewer is named, with --by <agent id of who reviewed it>' } : reviewerOf(s, flags.by, { sessionId, since: wave.firstReviewAt })
+      const who = flags.by === undefined ? { why: 'no reviewer is named, with --by <agent id of who reviewed it>' } : reviewerOf(s, flags.by, { sessionId, since: Math.max(wave.firstReviewAt ?? 0, written), what: `${branch} was last committed to` })
       if (!who.ok) fail(`${branch} is recorded once it has been reviewed: ${who.why}. Nothing was changed.`)
       const note = `wave ${wave.n} also has ${branch} of ${root} at ${commit}, to go to ${to} on origin; reviewed by ${flags.by}${who.unchecked ? ', reviewer not checked' : ''}`
       change(run, note, () => {
         wave.also = [...(wave.also ?? []).filter((x) => x.repo !== repo || x.branch !== branch), { repo, branch, commit, to }]
       }, wave)
-      return out(note, `Once wave ${wave.n} is at its merging step or shipped: git -C ${root} push origin ${branch}:${to}`)
+      return out(note, `Once wave ${wave.n} is at its merging step or shipped: git -C ${shellWord(root)} push origin ${shellWord(`${branch}:${to}`)}`)
     }
     if (sub === 'add') {
       if (!words.length) fail('Usage: lcw wave add <fixes> [<fixes> ...]')
