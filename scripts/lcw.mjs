@@ -430,13 +430,38 @@ function joined(s, a, b) {
 }
 
 /**
+ * The commits made on wave y that its passed review answers for, where `tip` holds all of what was reviewed: a part of it
+ * may hold what a later commit there took out. Where that cannot be told there are none.
+ */
+function reviewedOn(s, y, tip) {
+  if (!y.branch || !passedReview(y) || !branchExists(s.repoRoot, y.branch)) return []
+  // what is committed on a shipped wave afterwards had no review
+  const read = y.status === 'shipped' ? y.covered ?? y.checked ?? y.mergingAt : `refs/heads/${y.branch}`
+  if (![y.base, read].every((c) => c && hasCommit(s, c)) || !isAncestor(s, read, tip)) return []
+  return madeHere(s.repoRoot, y, read, true)
+}
+
+/** Whether a merge holds anything but what git makes of its parents; one git cannot make again counts as holding something. */
+function resolvedMerge(s, sha) {
+  const [tree, ...parents] = git(s.repoRoot, 'show', '-s', '--format=%T %P', sha).split(' ')
+  if (parents.length !== 2) return true
+  try { return git(s.repoRoot, 'merge-tree', '--write-tree', ...parents).split('\n')[0] !== tree } catch { return true }
+}
+
+/**
  * The commits of earlier open waves that landing `tip` for wave w takes along: for each, the two ends of the part of its
- * review range that lands, which stay fixed however the branches move afterwards. merges: only merges of x's are held.
+ * review range that lands, which stay fixed however the branches move afterwards. work: they hold more than clean merges.
  */
 function carriedBy(s, w, tip) {
-  // what w or a third wave made, or what is published already, x holds only by having merged it in: none of it is x's
-  const made = new Map()
-  const madeOn = (y) => made.get(y) ?? made.set(y, new Set(y === w || branchExists(s.repoRoot, y.branch) ? madeHere(s.repoRoot, y, tip) : [])).get(y)
+  // what w made, or what is published already, another wave holds only by having merged it in: none of it is that wave's
+  const mine = new Set(madeHere(s.repoRoot, w, tip))
+  // nor is what a third wave made and its own review passed
+  const reviewed = new Map()
+  const answered = (x) => (sha) => s.sweep.waves.some((y) => {
+    if (y === x || y === w) return false
+    if (!reviewed.has(y)) reviewed.set(y, new Set(reviewedOn(s, y, tip)))
+    return reviewed.get(y).has(sha)
+  })
   const target = targetRef(s)
   const published = target && hasCommit(s, target) ? [`^${target}`] : []
   // independent waves have no order, so one holds another's work only where it was merged in by hand, whichever their numbers
@@ -447,12 +472,12 @@ function carriedBy(s, w, tip) {
     const revs = (...more) => git(s.repoRoot, 'rev-list', ...more, `${from}..${to}`, ...published).split('\n').filter(Boolean)
     // where take-in merges are all there is, they count: one may hold a resolution that lands nowhere else
     const plain = revs('--no-merges')
-    const others = s.sweep.waves.filter((y) => y !== x && y.branch)
-    const ofX = (shas) => shas.filter((sha) => madeOn(x).has(sha) || !others.some((y) => madeOn(y).has(sha)))
-    const own = ofX(plain)
-    // beside others' work only a merge x resolved is its own: the rest took that work in as it stood
-    const counted = own.length ? own : plain.length ? revs('--merges').filter((sha) => madeOn(x).has(sha)) : ofX(revs())
-    return { x, from, to, two: start.dots === '..', merges: !own.length, count: counted.length }
+    const held = (plain.length ? plain : revs()).filter((sha) => !mine.has(sha))
+    const elsewhere = answered(x)
+    let own = plain.length ? held.filter((sha) => !elsewhere(sha)) : held
+    // where all of it is another wave's, what x settled in taking that in is still its own
+    if (held.length && !own.length) own = revs('--merges').filter((sha) => !mine.has(sha) && !elsewhere(sha) && resolvedMerge(s, sha))
+    return { x, from, to, two: start.dots === '..', work: plain.length > 0, count: own.length }
   }).filter((p) => p.count)
 }
 
@@ -2791,8 +2816,8 @@ function carriedUnreviewed(s, w) {
   const tip = tipOf(s, w)
   const target = targetRef(s)
   const published = target && hasCommit(s, target) ? [`^${target}`] : []
-  // a clean merge holds nothing, and logged() reads a resolved one
-  const ranged = carriedBy(s, w, tip).filter((p) => !p.merges).map((p) => p.x)
+  // where merges are all there is, a clean one holds nothing, and logged() reads a resolved one
+  const ranged = carriedBy(s, w, tip).filter((p) => p.work).map((p) => p.x)
   const logged = (x) => {
     if (!x.base || !branchExists(s.repoRoot, x.branch)) return false
     const beyond = new Set(git(s.repoRoot, 'rev-list', tip, `^${x.base}`, ...published, ...(x.landed ?? []).map((l) => `^${l.to}`)).split('\n'))
