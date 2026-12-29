@@ -148,8 +148,8 @@ function apart(act, state) {
   if (!same.some(free)) return waits(same.at(-1))
   // what a wave that may not go out has on record there goes along where the commit is built on it
   const within = (commit, of) => ask(act.folder, 'merge-base', '--is-ancestor', commit, of) !== null
-  const carried = there.find((x) => !free(x) && x.one.commit !== at && within(x.one.commit, at) && (!push || !within(x.one.commit, `refs/remotes/origin/${to}`)))
-  return carried ? { apart: `This would take wave ${carried.wave.n}'s commits along, which may not go out yet.`, next: waits(carried).next } : null
+  const carried = there.find((x) => !free(x) && (x.one.commit !== at || x.wave.status !== 'shipped') && within(x.one.commit, at) && (!push || !within(x.one.commit, `refs/remotes/origin/${to}`)))
+  return carried ? { apart: `This would take wave ${carried.wave.n}'s commits along, which may not go out yet.`, next: carried.wave.status === 'shipped' && !judged(carried.wave) ? `take those commits off the branch, have the result reviewed and record it, ${record}, or leave it until the sweep has finished` : waits(carried).next } : null
 }
 
 /** Why a sweep may not do this act now, or null where it may. `cannot` names what the command has to spell out. */
