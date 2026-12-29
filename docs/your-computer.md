@@ -26,7 +26,7 @@ LCW's own records are in `~/.lcw`, never in your repository:
 | Record | What is in it |
 |---|---|
 | Runs, under `repos/` | What you asked for in your own words, the plan, the log and any pictures |
-| Your words, `words.jsonl` under `repos/` | A copy of the messages you typed in a repository, with a run or not, made from Claude Code's transcripts and prompt history. Outside a repository, only those of a session whose work the Whip has judged by a separate reader. Secrets LCW recognises are taken out |
+| Your words, `words.jsonl` under `repos/` | A copy of the messages you typed in a repository, with a run or not, made from Claude Code's transcripts and prompt history, and of those to a session opened elsewhere that works on a run of that repository. Outside a repository, only those of a session whose work the Whip has judged by a separate reader. Secrets LCW recognises are taken out |
 | Sessions and teams | What each session is doing, team chatter, and the messages between a team's sessions |
 | Your choices | Such as the weekly cap and the boxes you dismissed |
 | Status line and backups | The status line's files and the copies of your settings |

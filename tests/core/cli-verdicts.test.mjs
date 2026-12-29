@@ -190,7 +190,10 @@ test('a run keeps the sessions that drove it, and a reviewer of one of them stil
   const t = await build('Review')
   await t.other('req', 'R1', 'pass', '--by', REVIEWER)
   assert.deepEqual([t.state().driver, t.state().drivers], ['s2', ['s1']])
+  assert.deepEqual(Object.keys(t.state().leftAt), ['s1'])
   assert.doesNotMatch(t.ledger(), /not checked/)
+  await t.ok('req', 'R1', 'pass', '--by', REVIEWER)
+  assert.deepEqual(Object.keys(t.state().leftAt), ['s2'], 'a driver that is back has not left')
 })
 
 test('lcw set reaches none of what a refusal reads', async () => {

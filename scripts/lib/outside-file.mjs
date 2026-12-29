@@ -114,20 +114,27 @@ function inRepository(folder) {
   try { execFileSync('git', ['-C', folder, 'rev-parse', '--git-dir'], { timeout: 10_000, stdio: 'ignore' }); return true } catch { return false }
 }
 
-/** The transcripts that may be this repository's: { file, session }. A folder's name only suggests it. */
-function transcripts(roots) {
+/** The transcripts that may be this repository's, whose folder's name only suggests it, and those of `mine` wherever they are: { file, session }. */
+function transcripts(roots, mine) {
   const base = `${claudeDir()}/projects`
   const names = roots.map((r) => r.replace(/[^A-Za-z0-9]/g, '-'))
   let dirs = []
-  try { dirs = fs.readdirSync(base).filter((d) => names.some((n) => d === n || d.startsWith(`${n}-`))) } catch {}
+  try { dirs = fs.readdirSync(base) } catch {}
   return dirs.flatMap((dir) => {
+    if (!names.some((n) => dir === n || dir.startsWith(`${n}-`))) {
+      return [...mine.keys()].map((session) => ({ file: `${base}/${dir}/${session}.jsonl`, session })).filter((t) => fs.existsSync(t.file))
+    }
     try { return fs.readdirSync(`${base}/${dir}`).filter((f) => f.endsWith('.jsonl')).map((f) => ({ file: `${base}/${dir}/${f}`, session: f.slice(0, -6) })) } catch { return [] }
   })
 }
 
-/** The messages in the lines added to one transcript, and how far it was read. */
-function readWords(file, session, was, roots) {
-  let next = was?.next ?? 0
+/**
+ * The messages in the lines added to one transcript, and how far it was read. A session opened outside the roots is
+ * read only where it is `wanted`, and its messages are marked `elsewhere`.
+ */
+function readWords(file, session, was, roots, wanted) {
+  // one passed over before it was wanted has had none of its messages taken
+  let next = was?.ours === false && wanted && !was.taken ? 0 : was?.next ?? 0
   try { if (fs.statSync(file).size < next) next = 0 } catch { return { words: [], was } }
   let ours = was?.ours
   const words = []
@@ -137,25 +144,29 @@ function readWords(file, session, was, roots) {
       const cwd = parse(line)?.cwd
       if (typeof cwd === 'string') ours = within(cwd, roots)
     }
-    if (ours === false) return
+    if (ours === false && !wanted) return
     try { for (const s of saidOn(line)) words.push({ at: s.at, session, text: scrub(s.text), pressed: s.pressed, ...(s.question ? { question: scrub(s.question) } : {}) }) } catch {}
   }, next)
   // until a row says where the session ran, nothing is kept and the file is read again
-  return ours === undefined ? { words: [], was } : { words: ours ? words : [], was: { next, ours } }
+  if (ours === undefined) return { words: [], was }
+  if (ours) return { words, was: { next, ours } }
+  return wanted ? { words: words.map((w) => ({ ...w, elsewhere: true })), was: { next, ours, taken: true } } : { words: [], was: { next, ours } }
 }
 
-/** What Claude Code's prompt history holds of this repository: older than any transcript it has deleted. */
-function historyWords(roots) {
+/** What Claude Code's prompt history holds of this repository and of the sessions in `mine`: older than any transcript it has deleted. */
+function historyWords(roots, mine) {
   const words = []
   eachLine(`${claudeDir()}/history.jsonl`, (line) => {
     const row = parse(line)
-    if (!row || typeof row.display !== 'string' || typeof row.project !== 'string' || !within(row.project, roots)) return
+    if (!row || typeof row.display !== 'string' || typeof row.project !== 'string') return
+    const here = within(row.project, roots)
+    if (!here && !mine.has(row.sessionId)) return
     const text = row.display.replace(/\[Pasted text #(\d+)[^\][]{0,200}\]/g, (mark, id) => {
       const paste = row.pastedContents?.[id]?.content
       return typeof paste === 'string' ? asPasted(paste) : mark
     }).trim()
     if (!text || /^\/\S+$/.test(text) || !Number(row.timestamp)) return
-    words.push({ at: Number(row.timestamp), session: row.sessionId ?? '', text: scrub(text), pressed: false })
+    words.push({ at: Number(row.timestamp), session: row.sessionId ?? '', text: scrub(text), pressed: false, ...(here ? {} : { elsewhere: true }) })
   })
   return words
 }
@@ -180,17 +191,37 @@ const unmarked = (text) => squash(text.replaceAll(PASTE_STARTS, '').replaceAll('
 const whole = (w) => `${squash(w.text)}\0${squash(w.question ?? '')}`
 
 /**
+ * The sessions a reading is of, each with the time until which it was at this work: the one named, those bound to the
+ * run, and those that drove it before, until another took it over.
+ */
+function sessionsOf(run, sessionId) {
+  const until = new Map()
+  if (run) {
+    try {
+      for (const f of fs.readdirSync(`${home()}/sessions`)) {
+        const id = f.slice(0, -5)
+        if (readJson(sessionFile(home(), id))?.runDir === run.dir) until.set(id, Infinity)
+      }
+    } catch {}
+    for (const [id, at] of Object.entries(run.state.leftAt ?? {})) until.set(id, at)
+  }
+  for (const id of [sessionId, run?.state.driver]) if (id) until.set(id, Infinity)
+  return until
+}
+
+/**
  * Every message the person sent in this repository, oldest first. What is read is kept in words.jsonl, since Claude
  * Code deletes transcripts after 30 days, and each transcript is read on from where it was left.
  * A folder that is no repository may hold every project the person has: only the sessions in `mine` are read there.
+ * Those are read wherever they were opened, and what they hold from another folder is given for them alone.
  */
-function gather(repoRoot, mine = new Set()) {
+function gather(repoRoot, mine) {
   const root = mainCheckout(repoRoot)
   const repo = `${home()}/repos/${repoKey(root)}`
   const runs = listRuns(runsDir(home(), repoKey(root)))
   const roots = rootsOf(root, runs)
   const all_of_it = inRepository(root)
-  const ours = (w) => all_of_it || mine.has(w.session)
+  const ours = (w) => (all_of_it && !w.elsewhere) || mine.has(w.session)
   const store = `${repo}/words.jsonl`
   const readFile = `${repo}/words-read.json`
   const text = readText(store) ?? ''
@@ -198,19 +229,21 @@ function gather(repoRoot, mine = new Set()) {
 
   const read = readJson(readFile) ?? {}
   const fresh = []
-  for (const { file, session } of transcripts(roots).filter(ours)) {
+  for (const { file, session } of transcripts(roots, mine).filter(ours)) {
     try {
-      const got = readWords(file, session, read[file], roots)
+      const got = readWords(file, session, read[file], roots, mine.has(session))
       fresh.push(...got.words)
       if (got.was) read[file] = got.was
     } catch {}
   }
   // a session with a transcript has all its messages there, so history adds only what transcripts no longer hold
   const sessions = new Set([...kept, ...fresh].filter((w) => !w.history).map((w) => w.session))
-  const known = new Set(kept.map((w) => `${w.at}\0${whole(w)}`))
-  const typed = new Set([...kept, ...fresh].map((w) => unmarked(w.text)))
-  for (const w of historyWords(roots).filter(ours)) if (w.session ? !sessions.has(w.session) : !typed.has(unmarked(w.text))) fresh.push({ ...w, history: true })
-  const added = fresh.filter((w) => !known.has(`${w.at}\0${whole(w)}`))
+  // by session, since a copy of a session may be shown where the first is not
+  const keyOf = (w) => `${w.session}\0${!!w.elsewhere}\0${w.at}\0${whole(w)}`
+  const known = new Set(kept.map(keyOf))
+  const typed = new Set([...kept, ...fresh].filter(ours).map((w) => unmarked(w.text)))
+  for (const w of historyWords(roots, mine).filter(ours)) if (w.session ? !sessions.has(w.session) : !typed.has(unmarked(w.text))) fresh.push({ ...w, history: true })
+  const added = fresh.filter((w) => !known.has(keyOf(w)))
   try {
     fs.mkdirSync(repo, { recursive: true })
     if (added.length) fs.appendFileSync(store, `${text && !text.endsWith('\n') ? '\n' : ''}${added.map((w) => JSON.stringify(w)).join('\n')}\n`)
@@ -222,11 +255,11 @@ function gather(repoRoot, mine = new Set()) {
   const all = []
   // only a press counts of what a run records: what the person typed is in the conversation
   const presses = sweepWords(runs).filter((w) => w.pressed).map(({ choices, ...w }) => ({ ...w, question: `${w.question}${choices}` }))
-  for (const w of [...kept, ...added, ...presses].filter(ours).sort((a, b) => a.at - b.at)) {
+  for (const w of [...kept, ...added, ...presses].filter((w) => ours(w) && !(w.elsewhere && w.at >= mine.get(w.session))).sort((a, b) => a.at - b.at)) {
     const key = whole(w)
     const before = last.get(key)
     if (before && w.at - before.at < 10 * 60_000) {
-      if (mine.has(w.session) && !mine.has(before.session)) before.session = w.session
+      if (w.at < mine.get(w.session) && !(before.at < mine.get(before.session))) before.session = w.session
       continue
     }
     const one = { ...w }
@@ -236,10 +269,10 @@ function gather(repoRoot, mine = new Set()) {
   return { words: all, runs, roots }
 }
 
-/** The latest message of the person that holds the quote, or null: { at, text, pressed, question? }. */
-export function findWords(repoRoot, quote, sessionId, { answers = true } = {}) {
+/** The latest message of the person that holds the quote, or null: { at, text, pressed, question? }. With `run`, it is looked for wherever that run's reader is given words from. */
+export function findWords(repoRoot, quote, sessionId, { answers = true, run = null } = {}) {
   let words = []
-  try { words = gather(repoRoot, new Set([sessionId])).words } catch {}
+  try { words = gather(repoRoot, sessionsOf(run, sessionId)).words } catch {}
   const found = words.findLast(matcher(quote, { answers }))
   return found ? { at: new Date(found.at).toISOString(), text: found.text, pressed: !!found.pressed, ...(found.question ? { question: found.question } : {}) } : null
 }
@@ -490,16 +523,16 @@ const filesUnder = (dir) => {
   try { return namesUnder(dir).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(dir, f)) } catch { return [] }
 }
 
-/** The sentences of command that recur in what the run told its agents in the last two days. */
-function commands(files, since) {
+/** The sentences of command that recur in what the run told its agents in the last two days, by the transcripts of its sessions: { file, until }. */
+function commands(sessions, since) {
   const found = new Map()
   const named = new Map() // a file's path, to the number of briefs that name it
   let briefs = 0
-  for (const file of files.flatMap((f) => filesUnder(`${f.slice(0, -6)}/subagents`))) {
+  for (const { file, until } of sessions.flatMap((t) => filesUnder(`${t.file.slice(0, -6)}/subagents`).map((file) => ({ file, until: t.until })))) {
     // a transcript not written to in the window holds no brief given in it
     try { if (fs.statSync(file).mtimeMs < since) continue } catch { continue }
     const brief = briefOf(file)
-    if (!brief || !(brief.at >= since)) continue
+    if (!brief || !(brief.at >= since && brief.at < until)) continue
     briefs++
     for (const p of new Set(brief.text.match(/\/[\w./-]+\.md/g))) if (p.includes('scratchpad')) named.set(p, (named.get(p) ?? 0) + 1)
     const seen = new Set()
@@ -619,24 +652,16 @@ function fit(words, blocks, over) {
  * Returns { text, about: { messages, pressed, leftOut } }.
  */
 export function buildFile({ run, sessionId, repoRoot, now = Date.now(), points = [] }) {
-  const mine = new Set([sessionId, run?.state.driver].filter(Boolean))
-  if (run) {
-    try {
-      for (const f of fs.readdirSync(`${home()}/sessions`)) {
-        const id = f.slice(0, -5)
-        if (readJson(sessionFile(home(), id))?.runDir === run.dir) mine.add(id)
-      }
-    } catch {}
-  }
+  const mine = sessionsOf(run, sessionId)
   let got = { words: [], runs: [], roots: [repoRoot] }
   try { got = gather(repoRoot, mine) } catch {}
-  const files = transcripts(got.roots).filter((t) => mine.has(t.session)).map((t) => t.file)
+  const files = transcripts(got.roots, mine).filter((t) => mine.has(t.session))
 
   const told = got.words.filter((w) => w.at <= now)
   const born = run ? new Date(run.state.createdAt).getTime() : told.find((w) => mine.has(w.session))?.at ?? 0
   const thing = run ? 'run' : 'session'
   const where = (w) => {
-    if (!mine.has(w.session)) return w.at < born ? `elsewhere, before this ${thing}` : 'to another session, meanwhile'
+    if (!(w.at < mine.get(w.session))) return w.at < born ? `elsewhere, before this ${thing}` : 'to another session, meanwhile'
     return w.at < born ? `to this ${thing}'s session, before it started` : `to this ${thing}`
   }
   // an approval's press says only the button: the question is the one the run put on the box
@@ -651,10 +676,10 @@ export function buildFile({ run, sessionId, repoRoot, now = Date.now(), points =
   })
 
   let blocks = []
-  try { blocks = run ? work(run, now, told) : deeds(files, got.roots, now) } catch { blocks = [{ name: 'the work', cut: 0, lines: ['The records of the work could not be read.'] }] }
+  try { blocks = run ? work(run, now, told) : deeds(files.map((t) => t.file), got.roots, now) } catch { blocks = [{ name: 'the work', cut: 0, lines: ['The records of the work could not be read.'] }] }
   if (run) {
     let rules = []
-    try { rules = commands(files, Math.max(born, now - 48 * HOUR)) } catch {}
+    try { rules = commands(files.map((t) => ({ file: t.file, until: mine.get(t.session) })), Math.max(born, now - 48 * HOUR)) } catch {}
     if (rules.length) blocks.push({ name: 'the recurring commands', cut: 5, lines: ['', '# Commands that recur in the instructions this run gave its agents', '', ...rules] })
   }
   const earlier = points.length ? ['', '# Points an earlier reading raised, each with what answered it', '',
@@ -662,7 +687,7 @@ export function buildFile({ run, sessionId, repoRoot, now = Date.now(), points =
 
   for (const b of blocks) b.lines = b.lines.map(scrub)
   const render = (note) => [
-    '# What the person said in this repository, in their own words (oldest first, local time)', '',
+    `# What the person said in this repository and to this ${thing}, in their own words (oldest first, local time)`, '',
     ...(note.length ? [`Too long for one reader, so left out: ${note.join('; ')}.`, ''] : []),
     ...words.map((w) => w.line()), '',
     `# What this ${thing} ${run ? 'is doing' : 'did'} (collected by a script; now is ${stamp(now)})`, '',
