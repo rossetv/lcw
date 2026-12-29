@@ -430,12 +430,40 @@ function joined(s, a, b) {
 }
 
 /**
+ * The commits made on wave y that its passed review answers for, where `tip` holds all of what was reviewed: a part of it
+ * may hold what a later commit there took out. Where that cannot be told there are none.
+ */
+function reviewedOn(s, y, tip) {
+  if (!y.branch || !passedReview(y) || !branchExists(s.repoRoot, y.branch)) return []
+  // what is committed on a shipped wave afterwards had no review, and its final checks may have run on less or on more
+  const read = y.status === 'shipped' ? y.shippedAt : `refs/heads/${y.branch}`
+  if (![y.base, read].every((c) => c && hasCommit(s, c)) || !isAncestor(s, read, tip)) return []
+  return madeHere(s.repoRoot, y, read, true)
+}
+
+/** Whether a merge holds anything but what git makes of its parents; one git cannot make again counts as holding something. */
+function resolvedMerge(s, sha) {
+  const [tree, ...parents] = git(s.repoRoot, 'show', '-s', '--format=%T %P', sha).split(' ')
+  if (parents.length !== 2) return true
+  try { return git(s.repoRoot, 'merge-tree', '--write-tree', ...parents).split('\n')[0] !== tree } catch { return true }
+}
+
+/**
  * The commits of earlier open waves that landing `tip` for wave w takes along: for each, the two ends of the part of its
- * review range that lands, which stay fixed however the branches move afterwards.
+ * review range that lands, which stay fixed however the branches move afterwards. work: they hold more than clean merges.
  */
 function carriedBy(s, w, tip) {
   // what w made, or what is published already, another wave holds only by having merged it in: none of it is that wave's
   const mine = new Set(madeHere(s.repoRoot, w, tip))
+  // nor is what a third wave made and its own review passed. Where x has passed too this only says what goes out, so a
+  // wave that gets no line of its own is counted with x
+  const listed = (y) => y.status === 'running' && (independent(s) || y.n < w.n)
+  const reviewed = new Map()
+  const answered = (x) => (sha) => s.sweep.waves.some((y) => {
+    if (y === x || y === w || (passedReview(x) && !listed(y))) return false
+    if (!reviewed.has(y)) reviewed.set(y, new Set(reviewedOn(s, y, tip)))
+    return reviewed.get(y).has(sha)
+  })
   const target = targetRef(s)
   const published = target && hasCommit(s, target) ? [`^${target}`] : []
   // independent waves have no order, so one holds another's work only where it was merged in by hand, whichever their numbers
@@ -446,7 +474,12 @@ function carriedBy(s, w, tip) {
     const revs = (...more) => git(s.repoRoot, 'rev-list', ...more, `${from}..${to}`, ...published).split('\n').filter(Boolean)
     // where take-in merges are all there is, they count: one may hold a resolution that lands nowhere else
     const plain = revs('--no-merges')
-    return { x, from, to, two: start.dots === '..', count: (plain.length ? plain : revs()).filter((sha) => !mine.has(sha)).length }
+    const held = (plain.length ? plain : revs()).filter((sha) => !mine.has(sha))
+    const elsewhere = answered(x)
+    let own = plain.length ? held.filter((sha) => !elsewhere(sha)) : held
+    // where all of it is another wave's, what x settled in taking that in is still its own
+    if (held.length && !own.length) own = revs('--merges').filter((sha) => !mine.has(sha) && !elsewhere(sha) && resolvedMerge(s, sha))
+    return { x, from, to, two: start.dots === '..', work: plain.length > 0, count: own.length }
   }).filter((p) => p.count)
 }
 
@@ -1978,7 +2011,7 @@ const commands = {
         const { checked, step, unchecked: was, forced, firstReviewAt, noReview } = wave
         wave.beforeShipped = { checked, step, unchecked: was, forced, firstReviewAt, noReview }
         recordWaveEntry(wave, 'shipped', past)
-        Object.assign(wave, { status: 'shipped', pr, fixed, ...(partial ? { partial } : {}), ...(empty ? { empty: true } : {}), ...(landedWith ? { landedWith } : {}) })
+        Object.assign(wave, { status: 'shipped', shippedAt: tip, pr, fixed, ...(partial ? { partial } : {}), ...(empty ? { empty: true } : {}), ...(landedWith ? { landedWith } : {}) })
         if (!nothing) st.sweep.lastLanded = wave.n
         if (unchecked) wave.unchecked = unchecked
         else delete wave.unchecked
@@ -2041,7 +2074,7 @@ const commands = {
             else wave.unchecked = was.unchecked
           }
         }
-        for (const k of ['beforeShipped', 'fixed', 'partial', 'empty', 'landedWith']) delete wave[k]
+        for (const k of ['beforeShipped', 'shippedAt', 'fixed', 'partial', 'empty', 'landedWith']) delete wave[k]
         Object.assign(wave, { status: 'running', pr: null, worktree })
       }, wave)
       return out(`wave ${n} put back: running, in ${wave.stage}${wave.step ? `, at ${wave.step}` : ''}`, `worktree: ${worktree}`,
@@ -2785,9 +2818,8 @@ function carriedUnreviewed(s, w) {
   const tip = tipOf(s, w)
   const target = targetRef(s)
   const published = target && hasCommit(s, target) ? [`^${target}`] : []
-  // two waves also share what w made and the other merged in; a clean merge holds nothing, and logged() reads a resolved one
-  const mine = new Set(madeHere(s.repoRoot, w, tip))
-  const ranged = carriedBy(s, w, tip).filter((p) => git(s.repoRoot, 'rev-list', '--no-merges', `${p.from}..${p.to}`, ...published).split('\n').some((sha) => sha && !mine.has(sha))).map((p) => p.x)
+  // where merges are all there is, a clean one holds nothing, and logged() reads a resolved one
+  const ranged = carriedBy(s, w, tip).filter((p) => p.work).map((p) => p.x)
   const logged = (x) => {
     if (!x.base || !branchExists(s.repoRoot, x.branch)) return false
     const beyond = new Set(git(s.repoRoot, 'rev-list', tip, `^${x.base}`, ...published, ...(x.landed ?? []).map((l) => `^${l.to}`)).split('\n'))
