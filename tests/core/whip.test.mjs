@@ -63,6 +63,16 @@ test('one Whip at a time, and never a session that drives a run', () => {
   assert.match(nudge().out, /not the Whip/)
 })
 
+test('a look with nothing to measure the cores against says so, not that they are free', () => {
+  world()
+  const calm = process.env.LCW_MACHINE
+  try {
+    process.env.LCW_MACHINE = JSON.stringify({ load: 43, cores: 14, memory: 1, free: 10 * 1024 ** 3 }) // the short disk wakes the Whip
+    lookAt(1)
+  } finally { process.env.LCW_MACHINE = calm }
+  assert.match(wake(), /Machine: cores not measured yet \(load 43 on 14\)/)
+})
+
 test('a new Whip starts fresh of what the one before said and wondered, but keeps the causes it found', () => {
   world()
   nudge()

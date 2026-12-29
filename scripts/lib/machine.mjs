@@ -63,7 +63,7 @@ const LOW_BATTERY = 20
 export function judgeMachine(m, was, now, working) {
   const keep = { since: {}, told: { ...was?.told }, clear: {}, cpu: m.cpu }
   const passed = (m.cpu?.spent ?? 0) - (was?.cpu?.spent ?? Infinity)
-  const idle = m.idle ?? (passed > 0 ? (m.cpu.idle - was.cpu.idle) / passed : 1)
+  const idle = m.idle ?? (passed > 0 ? (m.cpu.idle - was.cpu.idle) / passed : null) // null: with no look before this one it cannot be told
   const trips = []
   const calls = []
   const over = (kind, on, forMs, out, say) => {
@@ -81,7 +81,7 @@ export function judgeMachine(m, was, now, working) {
   }
   const gb = `${Math.round(m.free / GB)} GB of disk left`
   const load = `load ${Math.round(m.load)} on ${m.cores} cores, ${Math.round(idle * 100)}% idle`
-  const hot = m.cores > 0 && m.load > m.cores * 1.5 && idle < BUSY
+  const hot = m.cores > 0 && m.load > m.cores * 1.5 && idle !== null && idle < BUSY
   over('load', hot, LOAD_FOR_MS, trips, () => `${load} for over ten minutes`)
   over('load-stays', hot, LOAD_FOR_MS + 20 * 60_000, calls, () => `The computer has been overloaded for half an hour (${load}) and it is not coming down.`)
   over('memory', m.memory >= 2, 2 * 60_000, trips, () => 'memory is short, by the system\'s own measure')
