@@ -56,6 +56,18 @@ test('a wave put back gets its worktree again, and the wave that landed before i
   assert.equal(t.state().sweep.lastLanded, undefined)
 })
 
+test('a shipped wave keeps its worktree until its pull request is merged, and loses it as the next one ships', async () => {
+  const t = await inShip(3)
+  await t.run('wave', 'shipped', '--wave', '1', '--pr', '7')
+  const second = await t.run('wave', 'shipped', '--wave', '2', '--pr', '8')
+  assert.match(second.out, /worktree kept: \S+wave-1, until #7 is recorded as merged/)
+  assert.ok(fs.existsSync(t.wts[0]))
+  t.edit((s) => { s.sweep.waves[0].merged = true })
+  await t.run('wave', 'shipped', '--wave', '3', '--pr', '9')
+  assert.deepEqual(t.wts.map((wt) => fs.existsSync(wt)), [false, true, true])
+  assert.deepEqual(t.state().sweep.waves.map((w) => Boolean(w.worktree)), [false, true, true])
+})
+
 test('a wave is not put back where that would undo what has landed, or where GitHub cannot say', async () => {
   const t = await shippedWaves()
   const refused = async (why, env = open().env, ...words) => {

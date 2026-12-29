@@ -1961,7 +1961,9 @@ const commands = {
       const cleared = w.waves.filter((x) => x.n !== latest && (x.status === 'shipped' || x === wave) && x.worktree).map((x) => {
         // an agent may still be working in it
         const busy = runningTasks(x)
-        const said = busy.length ? `worktree kept: ${x.worktree}, because ${busy.join(', ')} of its wave ${busy.length > 1 ? 'are' : 'is'} still marked running` : dropWorktree(s, x.worktree)
+        const said = busy.length ? `worktree kept: ${x.worktree}, because ${busy.join(', ')} of its wave ${busy.length > 1 ? 'are' : 'is'} still marked running`
+          // a check that fails there is fixed in it
+          : x.pr && !x.merged ? `worktree kept: ${x.worktree}, until #${x.pr} is recorded as merged` : dropWorktree(s, x.worktree)
         const gone = !fs.existsSync(x.worktree)
         if (gone) fs.rmSync(placeFile(home(), x.worktree), { force: true })
         return { x, said, gone }
