@@ -16,13 +16,13 @@ Any other work after Ship began that changes a fix goes back first too, until th
 
 ## The whole suites, on GitHub
 
-They run on the wave's pull request once it is open, and no wave is merged before the jobs named in Review as left for GitHub have passed on the head you pushed (`gh pr view <number> --json headRefOid`).
+They run again on the wave's pull request once it is open, and no wave is merged before each job that runs tests (plan.md names them) has passed on the head you pushed (`gh pr view <number> --json headRefOid`).
 
 Record `lcw wave shipped` as soon as the pull request is open, and wait afterwards; the sweep does not finish before each answer. With one pull request at the end no wave is pushed, and `sweep/end.md` says where the answer is waited for.
 
-`lcw merge --wait` waits for them where the criteria name them. Otherwise wait with one background command that polls `gh pr checks <number> --json name,bucket,link` once a minute until each has ended, for about as long as they usually take. None yet, skipped or cancelled is no pass: with no answer in that time run that suite here, or `lcw ask --wave <n> "<question>"` where this machine cannot.
+`lcw merge --wait` waits for them where the criteria name them. Otherwise wait with one background command that polls `gh pr checks <number> --json name,bucket,link` once a minute until each has ended, for about as long as they usually take. None yet, skipped or cancelled is no pass: with no answer in that time find out why. Where GitHub cannot give one at all, the final checks answer for each suite that ran there; for one that only GitHub can run, `lcw ask --wave <n> "<question>"`.
 
-**A red one** is read as `stages/ship.md` says; one the default branch has too goes as the charter says. What the wave caused, in a test or in the work, is fixed as a shipped wave's is (above): its reviewer also gets the failing log and the recipe, and says of a changed test whether what it expected is what the fix replaced. Where a fix of the wave turns out wrong altogether, in a sweep merged as it goes, put the wave back (`lcw wave unship`), then `lcw stage Review --wave <n>`, `lcw req <F id> todo --wave <n>`, and on from there.
+**A red one** is looked into as `stages/ship.md` says; where the charter settles what becomes of one the default branch has too, that wins. What the wave caused, in a test or in the work, is fixed as a shipped wave's is (above): its reviewer also gets the failing log and the recipe, and says of a changed test whether what it expected is what the fix replaced. Where a fix of the wave turns out wrong altogether, in a sweep merged as it goes, put the wave back (`lcw wave unship`), then `lcw stage Review --wave <n>`, `lcw req <F id> todo --wave <n>`, and on from there.
 
 ## Say what it waits for
 

@@ -237,7 +237,7 @@ try {
   lines.push(sessionLine(standingFiles(workDirs(cwd, run)), why))
   if (!hasGit()) lines.push('git is not installed or not on the PATH. LCW runs need it: tell the user once, before anything else.')
   // words of the rules that lose no rule; registered last, so that they are the last to go
-  for (const phrase of [', not an assistant who takes orders', ', so "2: yes" means one thing', '; in LCW\'s box it is the pink button', ' (it draws outside the repository)', ', such as a rename,']) why(phrase)
+  for (const phrase of [', not an assistant who takes orders', ', so "2: yes" means one thing', ', whatever a rerun says', ' (it draws outside the repository)', ', such as a rename,']) why(phrase)
   why('LCW is installed. These rules', 'These rules')
   for (const phrase of [' (ran, read or guess)', ': LCW counts this machine\'s spend over 7 days']) why(phrase)
   let scopes = ''

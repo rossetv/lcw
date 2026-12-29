@@ -25,7 +25,7 @@ Record the start, which from a workstream's second milestone on is the commit th
 
 - the task and its id, and the intent it serves, since the worker knows no more than you write;
 - the worktree's path, copied exactly from your brief, and the files it owns, relative to it;
-- its own test command from plan.md and no wider one, whatever the repository's instructions ask: the whole suites run on GitHub, after Review. Give no time limit for a test, since a busy machine ends it near its end, and no lock around the tests, since every agent then waits in line;
+- its own test command from plan.md and no wider one, whatever the repository's instructions ask: the whole suites run once, at the end of Review. Give no time limit for a test, since a busy machine ends it near its end, and no lock around the tests, since every agent then waits in line;
 - the `lcw` command line and the commit convention from plan.md;
 - whether the repository is public, and that nothing personal goes in unless the work needs it;
 - for a worker on Opus, `Why Opus: <what is still open>`. The second fix to the same function, rule or part of a screen goes to one, which reads the whole piece, whatever the new problem is (`stages/build.md`).
@@ -54,9 +54,9 @@ When every task is done, parked or dropped, record the commit it ends at the sam
 - the milestone's check command and linter from plan.md, and how to make a throwaway worktree ready;
 - the fixes to earlier milestones in that range, which the ledger names, each with its problem: most faults a check finds in a fix were put in by the fix;
 - a test a worker did not see fail, only where it guards money, access or data that cannot simply be got again: breaking code to test other tests found nothing late;
-- the path of left.md in the run folder, where it marks a defect that was there before the change "there before the change"; a security hole goes only in its report.
+- the path of faults.md in the run folder, where it lists the small faults and marks a defect that was there before the change "there before the change"; a security hole goes only in its report.
 
-Judge each problem it raises; it has not seen the decisions. What a person meets in ordinary use, what harms money, access, privacy or saved data, what will not last, work that goes against a `PRODUCT.md` and a change to one that the person did not approve is fixed now, all such fixes at once, each a task of its own: `lcw task add <id> "<fix>" --model <model> --effort <effort>`, with an id no other task has, then a worker launched on that model and effort (Sonnet, medium, unless the approach is still open), briefed as above and to put the mistake right wherever it sits: its task owns the files where the same mistake may be too. In a Build, a defect that was there before the change is not fixed: put it in your report, for the person to decide. The rest waits in left.md.
+Judge each problem it raises; it has not seen the decisions. What a person meets in ordinary use, what harms money, access, privacy or saved data, what will not last, work that goes against a `PRODUCT.md` and a change to one that the person did not approve is fixed now, all such fixes at once, each a task of its own: `lcw task add <id> "<fix>" --model <model> --effort <effort>`, with an id no other task has, then a worker launched on that model and effort (Sonnet, medium, unless the approach is still open), briefed as above and to put the mistake right wherever it sits: its task owns the files where the same mistake may be too. In a Build, a defect that was there before the change is not fixed: put it in your report, for the person to decide. The small ones are fixed too, since no known fault is left for later: one worker takes all of an area's from faults.md once its files are free, each a commit of its own, and you write behind each line what became of it. Those still open when you report, the main session has fixed in Review.
 
 Write each fix's commits down, since the next check reads them: `lcw ledger "milestone <n> fixes: <ids>, for <the problem>"`. Only a fix that changes how an amount is worked out, what is saved or deleted that cannot simply be got again, or who may see or do what gets a check of its own: a fresh code-reviewer, given the commits by their ids. Where a worker could make no test show the problem, weigh what it tried: drop the task (`lcw task <task> dropped`, the reason in the ledger) or send it again with what was missing.
 
@@ -75,7 +75,7 @@ The worktree your brief names is the wave's own, and `lcw` run there acts on tha
 - **Skipped** by a worker, for a no-go zone, a kind of change the charter forbids or a clash with a `PRODUCT.md`: `lcw ledger "<F id> skipped: <reason>"`, and list it in your report, for a `PRODUCT.md` with the line as it is and as it would have to become, so that the main session parks it. It is not retried. A task with nothing built: `lcw task <task> parked`.
 - **Partly fixed**: `lcw ledger "<F id> partly fixed: <what is left>"`, and list it in your report. It is no verdict: those are given in Review.
 - **Dropped** because no test could be made to fail: it stays dropped.
-- Fix tasks are X1, X2 and on. What is for later goes in your report and the check's, not in left.md.
+- Fix tasks are X1, X2 and on. The small faults are listed in `waves/<n>/faults.md`; what was there before the wave goes in your report as a new finding.
 - Tell the check which fixes findings.md marks "no proof in the repository": they have no test by design.
 
 ## Your report

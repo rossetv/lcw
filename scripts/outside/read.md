@@ -20,7 +20,7 @@ Last:
 6. The work as a whole, by the person's own words: is it still good work, is it wandering, or is what they asked for done?
 [/whole]
 
-Nothing is merged or deployed before the work it belongs to, in a sweep each wave, is built and reviewed as a whole: that is the person's own rule. Never ask for a piece sooner; where one looks urgent, say so and no more.
+Nothing is merged or deployed before the work it belongs to, in a sweep each wave, is built and reviewed as a whole: that is the person's own rule. Never ask for a piece sooner; where one looks urgent, say so and no more. And what is handed over is finished: every fault the run knows of is fixed in the same pull request, also the person's own rule. Never advise putting one off to a later one.
 
 Say only what would still save the person more than about an hour, or spare them a question; leave trifles out. A piece open for an hour or two is not late, and one that failed a check and is being mended is no problem by itself. You cannot see what is finished or tested: where a point depends on that, put it as a question to the builder, not as a claim.
 

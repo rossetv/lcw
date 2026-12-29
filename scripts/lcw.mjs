@@ -2639,7 +2639,7 @@ function waveStage(run, wave, stage) {
   if (stage === 'Review' || stage === 'Ship') adviseRange(run.state, wave)
   const past = stage === 'Review' ? intoReview(run.state, wave) : stage === 'Ship' && throughDoor(run.state, wave, 'Ship')
   const { early, apply, checked } = stageMove(run, wave, stage, past)
-  if (stage === 'Ship' && !checked && !landsNothing(run.state, wave)) goAhead(`No final checks are on record for wave ${wave.n}. The tests that touch what it changed run in Review, before anything is pushed: lcw stage Review --wave ${wave.n}, then lcw wave step "final checks" --wave ${wave.n}.`)
+  if (stage === 'Ship' && !checked && !landsNothing(run.state, wave)) goAhead(`No final checks are on record for wave ${wave.n}. The whole suites run in Review, before anything is pushed: lcw stage Review --wave ${wave.n}, then lcw wave step "final checks" --wave ${wave.n}.`)
   const passedOn = stage === 'Ship' && checked ? [`wave ${wave.n}'s final checks passed at ${checked}`] : []
   const stands = wave.stage === 'Ship' ? [verdictsStand(wave)] : []
   const noFix = stage === 'Build' && wave.stage === 'Plan' && !(wave.requirements ?? []).length && !wave.dropped
@@ -3297,7 +3297,7 @@ function checkClaim(run) {
 }
 
 const WHOLE_SUITE = /\b(full|whole|entire)\s+(test\s+)?suites?\b|\ball\s+(the\s+)?(tests|suites)\b/i
-const WHOLE_SUITE_NOTE = 'note: the whole suites run on GitHub, once Review has passed, and here only where it has no working check for them (stages/review.md); a milestone check runs the tests of the packages it touched (stages/plan.md). Keep this task only if nothing smaller can check it.'
+const WHOLE_SUITE_NOTE = 'note: the whole suites run once, at the end of Review (stages/review.md); a milestone check runs the tests of the packages it touched (stages/plan.md). Keep this task only if it makes them faster, or nothing smaller can check it.'
 
 // a parked fix leaves the parked count once, whether its question is used or it is taken up or dropped first
 function unpark(s, id) {

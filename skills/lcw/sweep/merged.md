@@ -8,7 +8,7 @@ Waves are cut from `lcw/<name>`, which follows the default branch, and land in a
 
 Write their criteria in their own words, and settle with them:
 
-- **Which checks count.** Record each by name: `lcw set sweep.checks="Core tests; make check"`, or `GitHub` for all of a pull request's checks, or `none` only where their criteria name none. `lcw merge` stops until each has passed. Recommend the jobs that run the whole suites, by name, since those run nowhere else: `GitHub` is met by a pull request that has no checks at all, a name only by that check's own pass. If they say all checks and pull requests here get none, record those they name for this machine, or `none`, and tell them. Checks that only fail within seconds have failed: ask which count instead, and leave `GitHub` until they answer.
+- **Which checks count.** Record each by name: `lcw set sweep.checks="Core tests; make check"`, or `GitHub` for all of a pull request's checks, or `none` only where their criteria name none. `lcw merge` stops until each has passed. Recommend the jobs that run the whole suites, by name: `GitHub` is met by a pull request that has no checks at all, a name only by that check's own pass. If they say all checks and pull requests here get none, record those they name for this machine, or `none`, and tell them. Checks that only fail within seconds have failed: ask which count instead, and leave `GitHub` until they answer.
 - **Drafts.** The sweep's pull requests stay drafts until it merges them, so where the repository skips its checks on drafts, a check named there is never met, and where it starts none on a draft, `GitHub` is met with none run: name them.
 - **Batches.** Where the criteria wait for the default branch's checks after a merge, recommend merging every ready wave as a batch (below): a batch of five saves four full CI runs.
 - **A check of this machine that already fails** on the default branch, before any fix: does the sweep fix it in a wave, merge anyway and say so, or wait for them?
@@ -22,7 +22,7 @@ Write the report under "Baseline" in charter.md. The playback does not wait for 
 
 ## Final checks
 
-- The tests that touch what a wave changed run on this machine, in its Review, and its whole suites on GitHub, on its pull request, whatever an older charter says, or here where no working job runs them (`stages/review.md`). A check the criteria name for this machine still runs here.
+- The whole suites run on this machine, in the wave's Review, and again on GitHub, on its pull request, whatever an older charter says (`stages/review.md`).
 - Give the reviewer the baseline too: a test that failed there was already broken.
 - Take the default branch in only for a conflict. A pass still stands when other waves merge, since the pull request's head does not change, and taking them in only starts GitHub's checks again.
 - Several waves checked together are merged onto the remote's default branch, fetched first: the main checkout's copy is behind after `lcw merge`.
@@ -48,7 +48,7 @@ After each wave ships, go through every shipped wave not yet merged, from the fi
 
 **Any other wait at GitHub is one background command too**, such as the default branch's run after a merge: `gh run watch <id> -R <repo> --exit-status --interval 60`, with the id from the commit you wait for (`gh run list -R <repo> --commit <sha>`), or it reads an earlier push's run. Keep the interval: gh asks every three seconds without it, and a few such waits once used up the 5,000 calls an hour that every session on the account shares.
 
-**With the charter's batch rule**, waves that meet the criteria together are merged together: one run of the tests that touch any of them, on all of them together (the final checks' run serves, if it covered them), `lcw merge` for each, back to back, then one wait for the default branch's run on the last. A failure there stops merging until a wave fixes it.
+**With the charter's batch rule**, waves that meet the criteria together are merged together: one run of the whole suites on all of them together (the final checks' run serves, if it covered them), `lcw merge` for each, back to back, then one wait for the default branch's run on the last. A failure there stops merging until a wave fixes it.
 
 ## What `lcw merge` says
 

@@ -23,6 +23,7 @@ This table is guidance, not a rule.
 | The milestone check where the code changes what people see or use, or a miss costs money, security or data that cannot simply be got again | Opus | high |
 | Comparing the built thing with the approved examples | Sonnet | high |
 | Running the tests, checking closures, resolving a merge and checking it | Sonnet | medium |
+| Finding what made a test fail, where its log does not say | Opus | medium |
 | Probe that compares the plan with the spec, needs a judgment, hunts an open area, or runs a small real test | Sonnet | medium |
 | Probe that hunts where a miss costs money, security or data that cannot simply be got again | Opus | high |
 | Probe that finds, lists and reports; a version raise, ledger entries, routine git work | Haiku | medium |
