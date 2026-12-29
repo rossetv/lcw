@@ -29,7 +29,8 @@ test('a high load wakes the Whip after ten minutes and calls the person after ha
 test('a high load on half idle cores is no trouble, told by the time the cores spent since the last look', () => {
   assert.deepEqual(play([60, { load: 90, idle: 0.4 }]), [])
   const at = (minute, idle, was) => judgeMachine({ ...fine, idle: undefined, load: 90, cpu: { idle: 1000 + idle, spent: 5000 + minute * 600 } }, was, NOON + minute * MIN, true)
-  assert.equal(at(1, 0, undefined).idle, 1, 'the first look cannot tell')
+  assert.equal(at(1, 0, undefined).idle, null, 'the first look cannot tell')
+  assert.deepEqual(Object.keys(at(1, 0, undefined).keep.since), [], 'and does not take the cores for busy')
   assert.equal(at(2, 300, at(1, 0, undefined).keep).idle, 0.5)
   assert.equal(at(2, 6, at(1, 0, undefined).keep).idle, 0.01)
 })
