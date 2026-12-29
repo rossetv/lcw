@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process'
 import { readCommands, actsIn } from './shell-words.mjs'
 import { bringIn, bringInStep, factsOf, holdsUnpassed, nextStep, notRight, openTasks, passedReview, unsettled } from './stages.mjs'
 import { howTo } from './bypass.mjs'
+import { shellWord } from './scopes.mjs'
 
 /** git's answer, or null where git ran and said no. Not found or too slow throws: that is a failure of the check. */
 function ask(dir, ...args) {
@@ -17,7 +18,7 @@ function ask(dir, ...args) {
   }
 }
 
-const commonDir = (dir) => {
+export const commonDir = (dir) => {
   const found = ask(dir, 'rev-parse', '--git-common-dir')
   return found === null ? null : fs.realpathSync(path.resolve(fs.realpathSync(dir), found))
 }
@@ -88,8 +89,9 @@ function reachesDefault(act) {
 }
 
 const waves = (state) => state.sweep?.waves ?? []
+const goesOut = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && passedReview(wave)
 // a wave shipped empty has nothing of its own to publish, and its branch may hold another's unreviewed commits
-const waveFree = (wave) => (wave.step === 'merging' || wave.status === 'shipped') && !wave.empty && passedReview(wave)
+const waveFree = (wave) => !wave.empty && goesOut(wave)
 // a wave may have taken in another's commits since the door to its merging step let it through, or since it shipped
 const branchFree = (state, name) => waves(state).some((w) => w.branch === name && waveFree(w) && !holdsUnpassed(state, w.branch))
   || (name === state.branch && !holdsUnpassed(state))
@@ -101,6 +103,53 @@ function releaseFree({ ref }, state) {
   const head = ask(state.repoRoot, 'symbolic-ref', '-q', '--short', 'refs/remotes/origin/HEAD')
   const from = String(ref).replace(/^refs\/heads\//, '')
   return from === state.branch || (head ? [head.replace(/^origin\//, '')] : ['main', 'master']).includes(from)
+}
+
+/**
+ * An act in another repository than the run's: free for the commit a wave has on record there (`lcw wave also`), on the
+ * one branch named for it, once that wave may go out itself; else why not, and the way on.
+ */
+function apart(act, state) {
+  const record = '`lcw wave also <its folder> <branch> [--to <branch it is pushed to>] --by <agent id of who reviewed that commit> --wave <n>`'
+  if (act.act === 'release') return { apart: 'This publishes from another repository than the run\'s, which waits for `lcw finish`.', next: 'leave it until the sweep has finished, or to another session' }
+  if (act.repo) return { apart: 'This names another repository than the run\'s, and what a wave has on record is looked up by the folder a command runs in.', next: `run it in that repository's folder, without -R; what is not on record there yet is reviewed and recorded first, ${record}` }
+  const home = commonDir(act.folder)
+  const there = home ? waves(state).flatMap((wave) => (wave.also ?? []).filter((one) => one.repo === home).map((one) => ({ wave, one }))) : []
+  if (!there.length) {
+    return { apart: 'This is another repository than the run\'s, and no wave has a branch of it on record.', next: `if it is a wave's work, have it reviewed and record it, ${record}; it may go once that wave is at its merging step or shipped` }
+  }
+  if (act.made) return { apart: `This line runs \`${act.made}\` before ${WHAT[act.act]}, and the line is checked before it runs.`, next: `have what it commits reviewed and recorded, ${record}, then run ${WHAT[act.act]} as a command of its own` }
+  const push = act.act === 'push'
+  const branch = (name) => (name === 'HEAD' ? currentBranch(act.folder) : name)
+  const to = push ? branch(act.refs[0]?.to) : act.act === 'pr' ? act.head : act.ref
+  const named = there.filter(({ one }) => one.to === to)
+  const pushOf = ({ one }) => `\`git -C ${shellWord(act.folder)} push origin ${shellWord(`${one.branch}:${one.to}`)}\``
+  if (!named.length || (push && (act.remote !== 'origin' || act.refs.length !== 1 || act.all || act.tags || act.delete || act.force))) {
+    const list = (named.length ? named : there)
+    return {
+      apart: `Of this other repository, what is on record is ${list.map(({ wave, one }) => `${one.branch}, to go to ${one.to} on origin (wave ${wave.n})`).join('; ')}: one branch at a time, with no force.`,
+      next: push ? `push just that, ${[...new Set(list.map(pushOf))].join(' or ')}` : 'a pull request is named by the branch the work is pushed to, `gh pr create --head <branch>` or `gh pr merge <branch>`; work recorded to go straight to the default branch has none, unless it is recorded again with a branch of its own in --to',
+    }
+  }
+  // a wave shipped empty may never have had a Review, so something of it has to have been judged
+  const judged = (wave) => (wave.requirements ?? []).some((r) => r.status === 'pass' || r.status === 'partial')
+  const free = ({ wave }) => goesOut(wave) && judged(wave)
+  const waits = ({ wave }) => (wave.status === 'shipped' && !judged(wave)
+    ? { apart: `This is wave ${wave.n}'s work in another repository, and that wave shipped with nothing of it judged.`, next: 'record it on a wave whose Review covers it, or leave it until the sweep has finished' }
+    : { apart: `This is wave ${wave.n}'s work in another repository, and goes out with it: wave ${wave.n} is in ${wave.stage}.`, next: wayOn(state, wave) })
+  // a pull request is of what was pushed
+  const at = ask(act.folder, 'rev-parse', '-q', '--verify', `${push ? act.refs[0].from : `refs/remotes/origin/${to}`}^{commit}`)
+  const same = named.filter(({ one }) => one.commit === at)
+  if (!same.length) {
+    const latest = named.at(-1)
+    if (!at && !push) return free(latest) ? { apart: `${to} of this other repository is not on origin yet.`, next: `push it first, ${pushOf(latest)}` } : waits(latest)
+    return { apart: `Wave ${latest.wave.n} has ${latest.one.branch} of this other repository on record at ${latest.one.commit.slice(0, 8)}, and this would send ${at?.slice(0, 8) ?? 'what git does not find'}.`, next: `have what is new reviewed, then record it again, ${record}` }
+  }
+  if (!same.some(free)) return waits(same.at(-1))
+  // what a wave that may not go out has on record there goes along where the commit is built on it
+  const within = (commit, of) => ask(act.folder, 'merge-base', '--is-ancestor', commit, of) !== null
+  const carried = there.find((x) => !free(x) && (x.one.commit !== at || x.wave.status !== 'shipped') && within(x.one.commit, at) && (!push || !within(x.one.commit, `refs/remotes/origin/${to}`)))
+  return carried ? { apart: `This would take wave ${carried.wave.n}'s commits along, which may not go out yet.`, next: carried.wave.status === 'shipped' && !judged(carried.wave) ? `take those commits off the branch, have the result reviewed and record it, ${record}, or leave it until the sweep has finished` : waits(carried).next } : null
 }
 
 /** Why a sweep may not do this act now, or null where it may. `cannot` names what the command has to spell out. */
@@ -119,7 +168,8 @@ function sweepRefuses(act, state) {
   if (act.after && !(act.act === 'merge' && act.ref) && (act.act !== 'release' || act.packaged)) return { after: act.after }
   if (act.act === 'push') {
     if (!act.folder) return no([], 'path')
-    if (!sameRepo(act.folder, state) || notOrigins(act.remote, state)) return no()
+    if (!sameRepo(act.folder, state)) return apart(act, state)
+    if (notOrigins(act.remote, state)) return no()
     const names = pushed(act)
     if (names === null) return no([], 'branch')
     // a plain push names its branch twice, and each look at it costs git calls
@@ -127,9 +177,9 @@ function sweepRefuses(act, state) {
     return free ? null : no(names)
   }
   if (act.repo) {
-    if (!namesOrigin(act.repo, state)) return no()
+    if (!namesOrigin(act.repo, state)) return apart(act, state)
   } else if (!act.folder) return no([], 'path')
-  else if (!sameRepo(act.folder, state)) return no()
+  else if (!sameRepo(act.folder, state)) return apart(act, state)
   if (act.act === 'release') {
     // a package goes out from what is checked out, and a detached head is no branch a release may leave from
     return releaseFree(act.packaged ? { ref: currentBranch(act.folder) ?? '' } : act, state) ? null : no()
@@ -200,6 +250,7 @@ export function refusal(state, refused, { agent = false } = {}) {
   const carrying = refused.find((r) => r.held)
   const chained = refused.find((r) => r.after)
   const other = refused.find((r) => !r.after)
+  const elsewhere = other?.apart ? other : null
   // one closed empty has no Review left to pass, only what took its commits out to hand on
   const undone = carrying?.held.status === 'shipped' && carrying.held.empty
     ? bringInStep(carrying.held, carrying.wave, bringIn(state, carrying.held, carrying.wave.branch))
@@ -207,7 +258,7 @@ export function refusal(state, refused, { agent = false } = {}) {
   return [
     ...(chained
       ? [`LCW: refused, because this line runs \`${chained.after}\` before ${WHAT[chained.act]}: run ${WHAT[chained.act]} as a command of its own, after the rest. The line is checked before it runs, so what would then be published cannot be told. Run alone, it is judged on that, with no bypass needed to split the line.`, factsOf(state)]
-      : [`LCW: refused. ${factsOf(state)}`]),
+      : [`LCW: refused. ${elsewhere ? elsewhere.apart : factsOf(state)}`]),
     ...(past.length ? [`Still held, since ${past.join('; ')}.`] : []),
     ...(refused.some((r) => r.capitals) ? [CAPITALS] : []),
     ...(refused.some((r) => r.act === 'push' || r.act === 'pr')
@@ -217,7 +268,7 @@ export function refusal(state, refused, { agent = false } = {}) {
     ...[...new Set(refused.map((r) => r.cannot).filter(Boolean))].map((what) => SPELL[what]),
     undone ? `Next: ${undone}.` : carrying
       ? `Next: get wave ${carrying.held.n} through its Review first: ${nextStep(state, carrying.held)}. One that changes nothing of its own is closed with \`lcw wave shipped --wave ${carrying.held.n}\` instead.`
-      : other ? `Next: ${wayOn(state, other.wave)}.` : 'Next: run what comes before first, then the rest as a command of its own.',
+      : elsewhere ? `Next: ${elsewhere.next}.` : other ? `Next: ${wayOn(state, other.wave)}.` : 'Next: run what comes before first, then the rest as a command of its own.',
     'Another route (a script, ssh, an API) is the same breach. The person\'s leave to merge, urgency, a small or ready piece, or a piece with its own reviewers is no reason: tell the person.',
     ...(agent
       ? ['An agent cannot bypass this: report it to your orchestrator.']
