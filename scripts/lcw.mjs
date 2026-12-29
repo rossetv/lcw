@@ -1626,7 +1626,7 @@ const commands = {
       const written = Number(git(root, 'log', '-1', '--format=%at', commit)) * 1000
       const to = (flags.to ?? branch).replace(/^refs\/heads\//, '')
       if (!to) fail(`--to takes the name of the branch it is pushed to. Nothing was changed.`)
-      const who = flags.by === undefined ? { why: 'no reviewer is named, with --by <agent id of who reviewed it>' } : reviewerOf(s, flags.by, { sessionId, since: Math.max(wave.firstReviewAt ?? 0, written), what: `${branch} was last committed to` })
+      const who = flags.by === undefined ? { why: 'no reviewer is named, with --by <agent id of who reviewed it>' } : reviewerOf(s, flags.by, { sessionId, since: Math.max(wave.firstReviewAt ?? 0, written), ...(written > (wave.firstReviewAt ?? 0) ? { what: `${branch} was last committed to` } : {}) })
       if (!who.ok) fail(`${branch} is recorded once it has been reviewed: ${who.why}. Nothing was changed.`)
       const note = `wave ${wave.n} also has ${branch} of ${root} at ${commit}, to go to ${to} on origin; reviewed by ${flags.by}${who.unchecked ? ', reviewer not checked' : ''}`
       change(run, note, () => {

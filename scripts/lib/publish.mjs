@@ -128,23 +128,28 @@ function apart(act, state) {
     const list = (named.length ? named : there)
     return {
       apart: `Of this other repository, what is on record is ${list.map(({ wave, one }) => `${one.branch}, to go to ${one.to} on origin (wave ${wave.n})`).join('; ')}: one branch at a time, with no force.`,
-      next: push ? `push just that, ${list.map(pushOf).join(' or ')}` : `name the branch on record, \`gh pr create --head <branch>\` or \`gh pr merge <branch>\``,
+      next: push ? `push just that, ${[...new Set(list.map(pushOf))].join(' or ')}` : 'a pull request is named by the branch the work is pushed to, `gh pr create --head <branch>` or `gh pr merge <branch>`; work recorded to go straight to the default branch has none, unless it is recorded again with a branch of its own in --to',
     }
   }
+  // a wave shipped empty may never have had a Review, so something of it has to have been judged
+  const judged = (wave) => (wave.requirements ?? []).some((r) => r.status === 'pass' || r.status === 'partial')
+  const free = ({ wave }) => goesOut(wave) && judged(wave)
+  const waits = ({ wave }) => (wave.status === 'shipped' && !judged(wave)
+    ? { apart: `This is wave ${wave.n}'s work in another repository, and that wave shipped with nothing of it judged.`, next: 'record it on a wave whose Review covers it, or leave it until the sweep has finished' }
+    : { apart: `This is wave ${wave.n}'s work in another repository, and goes out with it: wave ${wave.n} is in ${wave.stage}.`, next: wayOn(state, wave) })
   // a pull request is of what was pushed
   const at = ask(act.folder, 'rev-parse', '-q', '--verify', `${push ? act.refs[0].from : `refs/remotes/origin/${to}`}^{commit}`)
   const same = named.filter(({ one }) => one.commit === at)
   if (!same.length) {
     const latest = named.at(-1)
-    if (!at && !push) return { apart: `${to} of this other repository is not on origin yet.`, next: `push it first, ${pushOf(latest)}` }
+    if (!at && !push) return free(latest) ? { apart: `${to} of this other repository is not on origin yet.`, next: `push it first, ${pushOf(latest)}` } : waits(latest)
     return { apart: `Wave ${latest.wave.n} has ${latest.one.branch} of this other repository on record at ${latest.one.commit.slice(0, 8)}, and this would send ${at?.slice(0, 8) ?? 'what git does not find'}.`, next: `have what is new reviewed, then record it again, ${record}` }
   }
-  // a wave shipped empty may never have had a Review, so something of it has to have been judged
-  const judged = (wave) => (wave.requirements ?? []).some((r) => r.status === 'pass' || r.status === 'partial')
-  if (same.some(({ wave }) => goesOut(wave) && judged(wave))) return null
-  const { wave } = same.at(-1)
-  if (wave.status === 'shipped' && !judged(wave)) return { apart: `This is wave ${wave.n}'s work in another repository, and that wave shipped with nothing of it judged.`, next: 'record it on a wave whose Review covers it, or leave it until the sweep has finished' }
-  return { apart: `This is wave ${wave.n}'s work in another repository, and goes out with it: wave ${wave.n} is in ${wave.stage}.`, next: wayOn(state, wave) }
+  if (!same.some(free)) return waits(same.at(-1))
+  // what a wave that may not go out has on record there goes along where the commit is built on it
+  const within = (commit, of) => ask(act.folder, 'merge-base', '--is-ancestor', commit, of) !== null
+  const carried = there.find((x) => !free(x) && x.one.commit !== at && within(x.one.commit, at) && (!push || !within(x.one.commit, `refs/remotes/origin/${to}`)))
+  return carried ? { apart: `This would take wave ${carried.wave.n}'s commits along, which may not go out yet.`, next: waits(carried).next } : null
 }
 
 /** Why a sweep may not do this act now, or null where it may. `cannot` names what the command has to spell out. */
