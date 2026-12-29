@@ -116,28 +116,26 @@
   // Whatever the answer, the review ends the same way.
   const END = ASK + 152 + 32, close = [L, END, FULL, 58]
   const toClose = down(TRUNK, ASK + 152, END)
-  node(close, { icon: 'check', color: 'green', title: 'The review ends', text: 'The tests your change touches have passed on your computer. Nothing is pushed before this.' })
+  node(close, { icon: 'check', color: 'green', title: 'The review ends', text: 'Every fault found is fixed, and all your tests have passed on your computer. Nothing is pushed before this.' })
   // When everything passes there is no question: straight past it, in the margin.
   const past = [[L, REVIEW + 119], [L / 2, REVIEW + 119], [L / 2, END + 29], [L, END + 29]]
   arrow(past)
   note(L, END - 12, 'if everything passes, no question')
 
-  // The ways out, side by side.
-  const OUT = END + 58 + 34, HIGH = 222
-  const draft = [L, OUT, HALF, HIGH], later = [RIGHT, OUT, HALF, HIGH]
+  // The way out: the one pull request, then what happens to it.
+  const OUT = END + 58 + 34, TALL = 128, HIGH = 24 + TALL + PAD
+  const draft = [L, OUT, FULL, HIGH]
   const toDraft = down(TRUNK, END + 58, OUT)
   panel(draft, 'Your draft pull request', { color: 'green', tint: 'green' })
-  panel(later, 'Sometimes a follow-up', { color: 'green', tint: 'green' })
-  const paper = (x) => [x + PAD, OUT + 22, HALF - 2 * PAD, 142]
-  pullRequest(paper(L), { title: 'Pick a delivery time #12', sections: [
-    { name: 'Scope', text: '3 rare cases the review found are fixed in a follow-up.' }] })
-  pullRequest(paper(RIGHT), { title: 'Delivery time: rare cases #13', sections: [
-    { name: 'Merge #12 first', text: 'With a merge commit, then point this one at main.' }] })
-  const yours = (x, words) => { tile(x + PAD, OUT + 180, 26, 'person', 'blue'); bold(x + PAD + 36, OUT + 197.5, words) }
-  yours(L, 'GitHub runs every test, you merge it')
-  yours(RIGHT, 'You merge this one second')
-  const toLater = [[L + HALF, OUT + HIGH / 2], [RIGHT, OUT + HIGH / 2]]
-  arrow(toLater)
+  const paper = [L + PAD, OUT + 24, IN, TALL]
+  pullRequest(paper, { title: 'Pick a delivery time #12', sections: [
+    { name: 'Scope', text: 'The review found 9 faults, all fixed.' }] })
+  const github = [RIGHT, OUT + 24, IN, 52], merge = [RIGHT, OUT + 24 + TALL - 52, IN, 52]
+  node(github, { icon: 'globe', color: 'teal', title: 'GitHub runs all your tests again', text: 'on the draft pull request' })
+  node(merge, { icon: 'person', color: 'blue', title: 'You merge it', text: 'or LCW does, if you said “Go and merge”' })
+  const toGithub = [[L + PAD + IN, github[1] + 26], [RIGHT, github[1] + 26]]
+  arrow(toGithub)
+  const toMerge = down(MID[1], github[1] + 52, merge[1])
 
   const quick = (time, ...parts) => parts.map((part) => (Array.isArray(part[0]) ? { path: part, time } : { box: part, time }))
   const green = (box, time) => ({ box, time, color: 'green' }), purple = (box, time) => ({ box, time, color: 'purple' })
@@ -146,14 +144,11 @@
     ...quick(0.1, toPlan), green(cold, 0.1), purple(plan, 0.2), ...quick(0.1, fromPlan),
     ...one.workers.map((w) => purple(w, 0.1)), ...quick(0.1, toRead, toTwo), green(read, 0.1), ...two.workers.map((w) => purple(w, 0.1)),
     ...quick(0.08, toReview), ...looks.map((l) => green(l, 0.1)), ...quick(0.12, fixes[0]), purple(fix, 0.18), { path: [...fixes[0]].reverse(), time: 0.12 },
-    ...quick(0.25, past), green(close, 0.2), ...quick(0.1, toDraft), green(draft, 0.3),
+    ...quick(0.25, past), green(close, 0.2), ...quick(0.1, toDraft), green(paper, 0.25), ...quick(0.1, toGithub), { box: github, time: 0.25, color: 'teal' }, ...quick(0.1, toMerge), { box: merge, time: 0.3 },
   ])
   story('One thing still fails: you choose.', 'orange', [
-    ...quick(0.1, toAsk), { box: ask, time: 0.4 }, ...quick(0.1, toClose), green(close, 0.2),
+    ...quick(0.1, toAsk), { box: ask, time: 0.4 }, ...quick(0.1, toClose), green(close, 0.2), ...quick(0.1, toDraft), green(draft, 0.35),
   ])
-  story('Rare cases follow separately.', 'green', [
-    ...quick(0.1, toDraft), green(draft, 0.2), ...quick(0.1, toLater), green(later, 0.35),
-  ])
-  finish(OUT + HIGH + 24, 'A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. If one thing you asked for still fails you choose, keep going or take it out; the tests your change touches run on your computer, and only then is anything pushed: it ends in a draft pull request, on which GitHub runs all your tests, sometimes with a second draft for the rare cases, to merge after the first.')
+  finish(OUT + HIGH + 24, 'A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. If one thing you asked for still fails you choose, keep going or take it out; every fault found in your change is fixed and all your tests pass on your computer, and only then is anything pushed: it ends in one draft pull request, on which GitHub runs all your tests again before you merge it.')
 }
 </script></body>
