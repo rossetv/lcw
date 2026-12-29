@@ -37,6 +37,7 @@ import { COMMANDS, helpFor } from './lib/help.mjs'
 import { reasonIn, howTo, bypassLine, readBypass, readFailed, everyBypass, printBypasses } from './lib/bypass.mjs'
 import { openTasks, unsettled, anyForced, notRight, isClosures, passedReview, madeHere, bringIn, bringInStep, nextStep, held as heldBack } from './lib/stages.mjs'
 import { reviewerOf, saidSince } from './lib/verdicts.mjs'
+import { commonDir } from './lib/publish.mjs'
 import { others } from './lib/whip-watch.mjs'
 
 class Fail extends Error {}
@@ -71,7 +72,7 @@ const now = () => (Number.isFinite(Number(process.env.LCW_NOW)) && process.env.L
 const COMMAND_FLAGS = {
   start: ['title', 'shape'], status: ['wave'], answer: ['wave'], milestone: ['wave'], task: ['model', 'effort', 'wave'], req: ['wave', 'by', 'words'], set: ['wave'], stage: ['wave'], ledger: ['wave'], ask: ['waiting', 'wave', 'a', 'b', 'c', 'recommend', 'keep'],
   approval: ['meaning', 'recommend', 'from', 'for'], finish: ['pr', 'branch'], stop: ['pr'], worktree: ['in'],
-  hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in', 'at', 'passed'], pictures: ['wave', 'remote'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend', 'fix'], merge: ['wait', 'pr', 'wave'],
+  hunt: ['areas', 'hunted', 'running', 'findings', 'fix', 'park', 'drop'], wave: ['pr', 'wave', 'in', 'at', 'passed', 'to', 'by'], pictures: ['wave', 'remote'], checkpoint: ['keep'], question: ['text', 'why', 'a', 'b', 'c', 'recommend', 'fix'], merge: ['wait', 'pr', 'wave'],
   outside: ['shown', 'why'], scope: ['folders', 'with'],
 }
 // flags that take no value
@@ -1610,6 +1611,27 @@ const commands = {
     if (['round', 'defer'].includes(sub) && words.filter(isNumber).length > 1) unsureWave(`lcw wave ${sub} <${sub === 'round' ? 'r' : 'k'}> --wave <n>`)
     if (flags.at !== undefined && !(sub === 'step' && words.join(' ') === 'final checks')) fail('--at goes with lcw wave step "final checks": the commit the checks ran on. Nothing was changed.')
     if (flags.passed !== undefined && !(sub === 'step' && words.join(' ') === 'merging')) fail('--passed goes with lcw wave step merging: the checks that passed on this machine. Nothing was changed.')
+    if ((flags.to !== undefined || flags.by !== undefined) && sub !== 'also') fail('--to and --by go with lcw wave also. Nothing was changed.')
+    if (sub === 'also') {
+      const usage = 'Usage: lcw wave also <folder of the other repository> <branch> [--to <branch it is pushed to>] --by <agent id of who reviewed it> --wave <n>'
+      const [folder, branch] = words
+      if (words.length !== 2) fail(`${usage}. Nothing was changed.`)
+      const wave = waveOf(s, { shipped: true }) || fail('No wave is open: pass --wave <n>. Nothing was changed.')
+      const root = path.resolve(cwd, folder)
+      const repo = commonDir(root) || fail(`${root} is in no git repository. Nothing was changed.`)
+      if (repo === commonDir(s.repoRoot)) fail(`${root} is the run's own repository, where a wave's work goes on its own branch. ${usage}. Nothing was changed.`)
+      if (!branchExists(root, branch)) fail(`${root} has no branch ${branch}. Nothing was changed.`)
+      const commit = git(root, 'rev-parse', `refs/heads/${branch}^{commit}`)
+      const to = (flags.to ?? branch).replace(/^refs\/heads\//, '')
+      if (!to) fail(`--to takes the name of the branch it is pushed to. Nothing was changed.`)
+      const who = flags.by === undefined ? { why: 'no reviewer is named, with --by <agent id of who reviewed it>' } : reviewerOf(s, flags.by, { sessionId, since: wave.firstReviewAt })
+      if (!who.ok) fail(`${branch} is recorded once it has been reviewed: ${who.why}. Nothing was changed.`)
+      const note = `wave ${wave.n} also has ${branch} of ${root} at ${commit}, to go to ${to} on origin; reviewed by ${flags.by}${who.unchecked ? ', reviewer not checked' : ''}`
+      change(run, note, () => {
+        wave.also = [...(wave.also ?? []).filter((x) => x.repo !== repo || x.branch !== branch), { repo, branch, commit, to }]
+      }, wave)
+      return out(note, `Once wave ${wave.n} is at its merging step or shipped: git -C ${root} push origin ${branch}:${to}`)
+    }
     if (sub === 'add') {
       if (!words.length) fail('Usage: lcw wave add <fixes> [<fixes> ...]')
       if (!words.every((x) => /^\d+$/.test(x))) fail(`lcw wave add takes how many fixes each wave holds, not "${words.join(' ')}": "lcw wave add 2" queues one wave of 2, "lcw wave add 1 1" two waves of 1. A fix is named once its wave has started: lcw req add <id> "<name>". Nothing was changed.`)
@@ -2045,7 +2067,7 @@ const commands = {
       out(note)
       return tellPeers(run, 'landed')
     }
-    fail('Usage: lcw wave add <fixes> ... | wave size <fixes> --wave <n> | wave start | wave files | wave defer <k> | wave take | wave round | wave step <closures|final checks|merging|none> [--at <commit>] [--passed "<names>"] | wave shipped [--pr <number>] | wave unship --wave <n> "<why>" | wave pr <n> <number|url>, each acting on one wave taking [--wave <n>]')
+    fail('Usage: lcw wave add <fixes> ... | wave size <fixes> --wave <n> | wave start | wave files | wave defer <k> | wave take | wave round | wave step <closures|final checks|merging|none> [--at <commit>] [--passed "<names>"] | wave shipped [--pr <number>] | wave unship --wave <n> "<why>" | wave also <folder> <branch> [--to <branch>] --by <agent id> --wave <n> | wave pr <n> <number|url>, each acting on one wave taking [--wave <n>]')
   },
 
   merge() {
@@ -3139,6 +3161,7 @@ function waveStatus(run, x) {
     `wave ${x.n}: ${where}  branch: ${x.branch}  worktree: ${x.worktree ?? 'none'}${x.checked && !x.unchecked ? `  final checks on: ${x.checked}` : ''}`,
     ...(x.landed ?? []).map((p) => `  review range, the part landed with wave ${p.with}: git diff ${p.from}${p.two ? '..' : '...'}${p.to}`),
     `  review range: git diff ${said}${dots}${x.branch}`,
+    ...(x.also ?? []).map((one) => `  also, in another repository: ${one.branch} at ${one.commit}, to ${one.to} (${one.repo})`),
     `  plan: ${dir}/plan.md`, `  ledger: ${dir}/ledger.md`,
     '  tasks:', ...((x.tasks ?? []).length ? x.tasks.map((t) => `    ${itemLine(t)}`) : ['    none']),
     '  requirements:', ...((x.requirements ?? []).length ? x.requirements.map((r) => `    ${itemLine(r)}`) : ['    none']),

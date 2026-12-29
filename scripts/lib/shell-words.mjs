@@ -286,6 +286,7 @@ function gitAct(words, from) {
   let all = push.has('--all', '--branches', '--mirror')
   let tags = push.has('--tags', '--follow-tags', '--mirror')
   let deletes = push.has('-d', '--delete')
+  const force = push.has('-f', '--force', '--force-with-lease') || specs.some((spec) => spec.startsWith('+'))
   const refs = []
   const name = (ref) => (ref === '@' ? 'HEAD' : ref.replace(/^refs\/heads\//, ''))
   for (let j = 0; j < specs.length; j++) {
@@ -303,7 +304,7 @@ function gitAct(words, from) {
       refs.push({ from: !source || (push.has('-d', '--delete') && colon < 0) ? null : name(source), to: name(target) })
     }
   }
-  return { act: 'push', dir, remote, refs, all, tags, delete: deletes }
+  return { act: 'push', dir, remote, refs, all, tags, delete: deletes, ...(force ? { force } : {}) }
 }
 
 const GH_WITH_VALUE = {
