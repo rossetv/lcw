@@ -86,7 +86,7 @@ A reading or line here that mentions merging or deploying says when: at Ship, af
 **Who merges.** Where the person merges their own work, offer two: **Go**, which ends at the draft pull request, and **Go and merge**, which covers three things more, each named in the playback, since that press is their word for them:
 
 - you merge the pull request once Review has passed and the whole suites are green on GitHub;
-- you merge the follow-up with the rare cases the same way;
+- a fix for something that shows only once the work is live, you merge the same way;
 - where the branch asks for an approval and only that is missing, you merge without it, as an administrator. Never past a check that is red or missing.
 
 It says nothing about deploying, which is a reading of its own. Recommend the one they usually picked. Where other people review the work before it is merged, as at work, or there is no way to push, offer Go alone.
@@ -97,7 +97,7 @@ Say that this is the one approval the run needs: from here you go on alone to a 
 2. **Yes, but**: with the change they want.
 3. **Something else**: drop this and pick again.
 
-Just before you send it, `lcw approval` puts the same question in LCW's box above their prompt; the message still carries it, since the box can be hidden. Where they choose who merges: `lcw approval "Go" "Go and merge" --recommend <1|2> --meaning "build it as played back; the second also merges it and its follow-up once Review and GitHub's tests pass, without an approval where only that is missing"`. Any other choice the playback leaves them takes the same form ("Go (a)" "Go (b)"), so settle it before the playback where merging is offered too.
+Just before you send it, `lcw approval` puts the same question in LCW's box above their prompt; the message still carries it, since the box can be hidden. Where they choose who merges: `lcw approval "Go" "Go and merge" --recommend <1|2> --meaning "build it as played back; the second also merges it once Review and GitHub's tests pass, without an approval where only that is missing"`. Any other choice the playback leaves them takes the same form ("Go (a)" "Go (b)"), so settle it before the playback where merging is offered too.
 
 Then send nothing until they answer. If they correct the playback, or something you learn changes it, send it again whole with what changed marked, and run `lcw approval` again.
 

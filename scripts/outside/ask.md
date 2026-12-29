@@ -9,6 +9,6 @@ Answer from the person's words, not from what is usual or careful:
 
 A line marked "(pressed)" is the person picking from choices the builder wrote. It settles nothing unless the question said what each choice would cost in time. What the question says the person wants, said or agreed counts only if it stands in their own words below. A rule nobody asked for needs a reason in their words: if there is none, say so.
 
-Nothing is merged or deployed before its work, in a sweep its wave, has passed Review: the person's own rule. Never advise it sooner.
+Nothing is merged or deployed before its work, in a sweep its wave, has passed Review: the person's own rule. Never advise it sooner. And what is handed over is finished: every fault the run knows of is fixed in the same pull request, also the person's own rule. Never advise putting one off to a later one.
 
 At most 12 lines.

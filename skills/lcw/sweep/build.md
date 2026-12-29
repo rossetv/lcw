@@ -27,7 +27,7 @@ In a wave still open, `lcw req <F id> todo --wave <n>`; from a wave that has lan
 
 - Every milestone gets its check, except in a light wave, where it is part of the one review (`sweep/review.md`).
 - Fix tasks from a check or a review are X1, X2 and on, since F ids belong to the wave's fixes.
-- The check lists what is for later in its report, and each is a new finding.
+- What the check finds in what the wave changed is fixed in the wave, the small ones too: it lists them in `waves/<n>/faults.md`. What was there before is a new finding.
 - Its brief, and that of any X task, names each fix marked "no proof in the repository" and says it has no test by design.
 - Where the same mistake also sits in a file another open wave has changed (`lcw wave files`), that place is usually better left as a new finding, unless waiting costs more than settling the conflict.
 

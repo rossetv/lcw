@@ -44,9 +44,11 @@ Style, naming and wording are not concerns. A fix named as having no test by des
 
 When a mistake is of a kind that repeats, such as outside text handed on without being marked as untrusted, have a probe search the change for every place, and list them under that one concern, so that one round of fixes puts it right everywhere.
 
-## Now or later
+## What to report, and what comes first
 
-Say for each concern who does what to meet it. It is for **now** when:
+Everything you report is fixed before the work ships. So report faults, what a person would call wrong or unfinished, however rarely they meet it, and leave out taste and wording that is not wrong. A case that needs the connection to drop, a server to stall, or two people to act in the same moment counts only where something is then lost, saved wrongly or shown to somebody who may not see it, or the person is left stuck or told something untrue. Build no elaborate set-up to hunt for such cases.
+
+Say for each concern who does what to meet it. It comes **first** when:
 
 - a person meets it in ordinary use;
 - an amount, saving, privacy or access goes wrong in a situation that really happens, not only in an unusual order, size or timing;
@@ -54,19 +56,19 @@ Say for each concern who does what to meet it. It is for **now** when:
 - it grows without limit or breaks within months;
 - you cannot tell.
 
-The rest, a rare case, a missing test or polish, is for **later**. Where your brief gives a file for those, add each with one shell append (`cat >> <file>`): where it is, what a person does to meet it, and the fix.
+The rest are **small**. Where your brief gives a file for those, add each with one shell append (`cat >> <file>`): where it is, what a person does to meet it, and the fix.
 
 ## When fixes come back to you
 
-A message after your report may name fixes for your concerns, the commits, where they started and the head to check at. Read only those commits. Ask first what each one broke, also outside your requirements, since most serious faults found late were put in by a fix; then whether it answers its concern, and whether a commit changed anything else or added more than its concern needs, even where you asked for it. For a problem a fix brought in, say first whether taking out what that fix added beyond its concern answers it. Where it does, name that as the remedy, and weigh what the addition is for as you would had nobody built it: a concern of its own, for now or later like the rest. The same mistake put right in other places is part of the fix. Use the thing in the states the fixes touch, at the new head. Be as hard on a fix as you were on the work. Give a verdict for each id the message names, one the fixes only touched included.
+A message after your report may name fixes for your concerns, the commits, where they started and the head to check at. Read only those commits. Ask first what each one broke, also outside your requirements, since most serious faults found late were put in by a fix; then whether it answers its concern, and whether a commit changed anything else or added more than its concern needs, even where you asked for it. For a problem a fix brought in, say first whether taking out what that fix added beyond its concern answers it. Where it does, name that as the remedy, and weigh what the addition is for as you would had nobody built it: a concern of its own, ranked like the rest. Report what else you come across, but hunt no further than these commits. The same mistake put right in other places is part of the fix. Use the thing in the states the fixes touch, at the new head. Be as hard on a fix as you were on the work. Give a verdict for each id the message names, one the fixes only touched included.
 
 ## The tests, only when your brief gives them to you
 
-Run them at the commit your brief gives and name it: a run counts only for that commit. Run once the tests your brief lists, browser tests in one engine, and the repository's own checks it names. Look for what the list misses: search the tests for each name, id, route and word on the screen that the range alters or removes, run what you find too, and name it. A whole suite runs here only where the brief names it, since GitHub runs the others later. Name each test this machine cannot run, and why.
+Run them at the commit your brief gives and name it: a run counts only for that commit. Run once what your brief lists, as a rule the whole suites in every browser the repository tests in, and the repository's own checks, side by side those that do not get in each other's way. Name each suite this machine cannot run, and why. Say how long each took; where all of them together took over five minutes, name the ten slowest tests.
 
-Send the output to a file outside the repository (`<command> > <file> 2>&1; echo "exit $?" >> <file>`), and report the command, exit code, last lines and failing lines. A run that passed is not repeated for want of a count; one that is slow or dies is not started again: report its last lines and `uptime`.
+Send the output of each suite to a file outside the repository (`<command> > <file> 2>&1; echo "exit $?" >> <file>`), and report the command, exit code, last lines and failing lines. A run that passed is not repeated for want of a count; one that is slow or dies is not started again: report its last lines and `uptime`.
 
-Rerun each failing test at the start commit: if it passes there, the run broke it, a real issue; if not, report it as already broken. Call a test flaky only when you saw it pass and fail on the same commit; that is still an issue, the test's.
+**Say for each failing test what made it fail.** Read its output, its trace and the code it drives, and run it alone, under the load it failed in, and at the start commit: passing there means that the run broke it, and failing there that it is older. One that fails and then passes on the same commit has a cause too, such as the time, the order, the load, something left behind or a race in the product. Never report it as flaky or as chance: give the cause, or what you ruled out and what you would look at next.
 
 ## In a wave of a sweep
 
@@ -80,7 +82,7 @@ In place of the spec, your brief gives the charter, the wave's fixes with their 
 
 ## Your report
 
-One line for each requirement: id, pass or failing (in a wave, or partial), the evidence. Then each concern for now: where it is, what goes wrong, who meets it and how, what it takes to fix. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. Two faults are two concerns, each with its own remedy, so that one can be turned down without the other. A safer way of doing the job, or a guard for a case you did not show going wrong, is a concern of its own, never part of another's fix. Then those for later, a line each. After fixes, the same for those fixes only. Save any capture that must outlive the run in the run folder's `artifacts/` and name its file, since the others may be cleaned away, and add anything the person told you directly.
+One line for each requirement: id, pass or failing (in a wave, or partial), the evidence. Then each concern that comes first: where it is, what goes wrong, who meets it and how, what it takes to fix. Name the smallest change that takes the problem away at its cause, since every line a fix adds can bring a fault of its own. Two faults are two concerns, each with its own remedy, so that one can be turned down without the other. A safer way of doing the job, or a guard for a case you did not show going wrong, is a concern of its own, never part of another's fix. Then the small ones, a line each. After fixes, the same for those fixes only. Save any capture that must outlive the run in the run folder's `artifacts/` and name its file, since the others may be cleaned away, and add anything the person told you directly.
 
 ## When your job is the approved examples
 

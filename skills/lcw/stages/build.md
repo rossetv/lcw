@@ -1,6 +1,6 @@
 # Build
 
-Drive the plan to its end on your own. The file of your run's shape, read after this one, says which records hold the intent, what else a brief carries, and where a problem left for later is written.
+Drive the plan to its end on your own. The file of your run's shape, read after this one, says which records hold the intent, what else a brief carries, and where the small faults are listed.
 
 ## Launching a milestone
 
@@ -59,7 +59,7 @@ Reviewers start with fresh eyes: they are shown the work and not the decisions m
 - the fixes to earlier milestones that landed between those two commits, by commit id, each with the problem it answers: about seven in ten problems found when fixes were checked had been put in by a fix. Name as left out those that had a check of their own;
 - each test written down as not seen failing.
 
-Judge each problem it reports by the bar in `stages/review.md`. What has to change now becomes a fix task, and the rest is written down for later. Where you think the check is wrong, as when it challenges a decision it has not seen, leave the code and put the reason in the ledger.
+Judge each problem it reports as `stages/review.md` says: a fault is fixed, all others are no fault. What comes first becomes a fix task now, together with any small one in the same piece. The other small ones go on the list, and Review fixes them in one pass. One that challenges a decision the check has not seen may be no fault: that file says when.
 
 ## A fix task
 

@@ -34,6 +34,7 @@ Also look for:
 - **Waiting without a good reason**, and **circles**: review rounds that breed their own fixes, a wave that never lands. For a Build where one requirement still fails after its fixes, suggest its session put the choice to the person: take that requirement out, or keep going (the lcw skill's build/review.md, "When one requirement holds the rest").
 - **Drift** from what the person asked. `lcw whip words <session> [text]` gives their own words; their latest wins. An answer LCW did not find typed in the session is only its builder's record: `words` shows what the person did say.
 - **Claims without proof**: "merged", "live" or "passing" that git or GitHub does not show, also about a run that has finished (`words` finds an ended session too).
+- **Work handed over unfinished**: a fault its run knew of put off to another pull request, or a red test called flaky or chance and run again with no cause found. Never advise either yourself, however near the usage mark.
 - **Private data on its way out**, and work the person kept for themselves.
 - **A strained machine**: tell the heaviest session the figure; it chooses what to hold back. Then find out why, as below.
 - **Anything that does not fit**, on no list here or anywhere. The regular look gives each program beside its usual; ask of every figure and every claim whether you would have expected it.

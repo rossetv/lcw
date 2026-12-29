@@ -10,7 +10,7 @@ The person gave you an open goal, and a sweep goes on until nothing is left to f
 | Hunt | every finding is sorted into Fix, Park or Drop and the fixes are queued as waves; or nothing is left to fix, and the sweep ends as the charter's stop line says |
 | Plan | the wave has its worktree, its plan and its recorded tasks |
 | Build | every task of the wave is done, parked or dropped |
-| Review | a round leaves nothing you decide to change, the wave's closures are checked and its final checks have passed |
+| Review | every fault known in what the wave changed is fixed, its closures are checked and its final checks have passed |
 | Ship | the wave has shipped (`lcw wave shipped`) |
 
 The last four hold for each wave. Read the files of every stage an open wave is in.

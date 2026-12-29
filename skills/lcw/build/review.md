@@ -2,15 +2,15 @@
 
 What a Build adds to `stages/review.md`. Start with `lcw set health="checking the result against the spec"`.
 
-Each requirements-reviewer gets spec.md, the commit the run branched from (`lcw status` prints it as base), and the path of left.md in the run folder. Your own check compares the result with brainstorm.md.
+Each requirements-reviewer gets spec.md, the commit the run branched from (`lcw status` prints it as base), and the path of faults.md in the run folder. Your own check compares the result with brainstorm.md.
 
 **The approved examples.** What the person approved is the design: where the build differs, the build is fixed and not the example, unless the ledger says why the two cannot match. If the spec lists any, round 1 has one more requirements-reviewer (Sonnet, high) for them alone. Give it spec.md, plan.md (how each state is reached), the file of each approved state, the worktree and the run folder. `lcw ledger "examples: <n> match, <n> differ, <n> not compared"`. Its context fills with pictures, so it is not sent on: where a fix touched something an example shows, a fresh one checks those states.
 
-**What waits goes in left.md**, and Ship fixes it, together, in a follow-up straight after (`build/ship.md`); the pull request tells the person. Reviewers add to it what they judge can wait, and you what you moved down. One you move up: `lcw ledger "from left.md, now: <the concern>"`. It takes rare cases beyond a requirement as written, never a failing requirement: that holds the review until it passes. A breach of a `PRODUCT.md` that this work brought, or a change to one the person did not approve, never waits and never goes there (`when/product.md`). From round 2, only what meets the bar in `stages/review.md` holds the review.
+**The small faults are listed in faults.md**, in the run folder. Reviewers and checks add theirs, and you what a report holds besides. Write behind each line what became of it: `fixed <commit>` or `no fault: <why>`, each once its area's reader or the reviewer who raised it agrees; `there before the change`, with what the person said of it, if anything (below); or, where they decided to leave a fault of this change, their words. The review does not pass with any other line open, and the pull request gives the count. What comes first (`stages/review.md`) is a fix task at once and not a line here, and neither a failing requirement nor a breach of a `PRODUCT.md` ever goes on the list. A run begun when it was called left.md works through that one the same way.
 
 **Nothing joins the work in Review.** What a reviewer, the outside check or an old remark would add beyond the spec is offered to the person in the conversation, and built only if they ask for it now.
 
-**A defect that was there before the change** is offered the same way, however it ranks by the bar: they asked for this change, not for that repair, and they decide whether it is folded in or fixed later. One that keeps what they asked for from working is part of this change, and is fixed. Say what a person does to meet it and, plainly, where the change makes it worse. Until they ask for it, leave it as it is and write it in left.md marked "there before the change", so that the pull request names it; ask each reviewer given left.md's path to mark such a one there too, and to put a security hole only in its report. A security hole in a public repository goes in the ledger as "not for the pull request: ...", is told to them in the conversation, and again with the pull request's link, and is kept out of left.md and the pull request: naming it would publish it.
+**A defect that was there before the change** is offered the same way, however it ranks by the bar: they asked for this change, not for that repair, and they decide whether it joins this pull request or becomes a change of its own. Offer it as soon as it is found, so that a yes still reaches this one. One that keeps what they asked for from working is part of this change and is fixed, and so is one that the change made worse or easier to reach. Say what a person does to meet it. Until they ask for it, leave it as it is and write it in faults.md marked "there before the change", so that the pull request names it; ask each reviewer given that path to mark such a one there too, and to put a security hole only in its report. A security hole in a public repository goes in the ledger as "not for the pull request: ...", is told to them in the conversation, and again with the pull request's link, and is kept out of faults.md and the pull request: naming it would publish it.
 
 ## When one requirement holds the rest
 
@@ -28,9 +28,9 @@ Say plainly what does not work, any harm to money, data or privacy first. Keep o
 
 ## When a round leaves nothing to change
 
-This counts your own check and any walk, and needs a pass for every requirement. Load `lcw:pull-request`, then start these together:
+This counts your own check and any walk, and needs a pass for every requirement and no line open in faults.md. Load `lcw:pull-request`, then start these together:
 
-**The tests**, as `stages/review.md` says. After a later commit that changes code, those that touch what it changed run again.
+**The whole suites**, as `stages/review.md` says.
 
 **The pull request's pictures.** Write their brief and launch `lcw:visuals-worker`. Drawn earlier, they would show work that then changed; later, Ship would wait. The files stay in the run folder's `artifacts/`: `lcw pictures` publishes them, so it runs in Ship. `lcw ledger "pictures: being drawn by <its agent id>"`, and `"pictures: ready"` once you have looked at them and they pass. If a later fix changes what one shows, tell the same worker once that fix has passed, and write the first line again.
 
@@ -39,7 +39,7 @@ This counts your own check and any walk, and needs a pass for every requirement.
 The review waits for these tests, not for the pictures or the documents; Ship waits for both. Then:
 
 ```
-lcw ledger "review passed on round <n>"
+lcw ledger "review passed on round <n>: <n> faults found, all fixed; <n> were no fault"
 lcw stage Ship
 lcw checkpoint "Ship: read stages/ship.md and build/ship.md, and write the draft pull request from brainstorm.md, spec.md and the ledger"
 ```
