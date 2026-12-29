@@ -66,6 +66,17 @@ test('a shipped wave keeps its worktree until its pull request is merged, and lo
   await t.run('wave', 'shipped', '--wave', '3', '--pr', '9')
   assert.deepEqual(t.wts.map((wt) => fs.existsSync(wt)), [false, true, true])
   assert.deepEqual(t.state().sweep.waves.map((w) => Boolean(w.worktree)), [false, true, true])
+  // merged, no wave is open any more, and the clean-up at the end still has to find both
+  t.edit((s) => { for (const w of s.sweep.waves) w.merged = true })
+  const status = (await t.run('status')).out
+  for (const [i, wt] of t.wts.entries()) assert.equal(status.includes(`  worktree: ${wt}\n`), i > 0, status)
+})
+
+test('a kept worktree that somebody removed by hand is said to be gone', async () => {
+  const t = await inShip(2)
+  await t.run('wave', 'shipped', '--wave', '1', '--pr', '7')
+  git(t.repo, 'worktree', 'remove', '--force', t.wts[0])
+  assert.match((await t.run('wave', 'shipped', '--wave', '2', '--pr', '8')).out, /worktree \S+wave-1 was already gone/)
 })
 
 test('a wave is not put back where that would undo what has landed, or where GitHub cannot say', async () => {
