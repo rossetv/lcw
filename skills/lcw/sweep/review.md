@@ -80,4 +80,4 @@ LCW names the files changed since. If they in fact ran on a later head and passe
 
 **When they fail**, `lcw ledger --wave <n> "final checks failed: <what>"`, `lcw wave step none --wave <n>`, then find each cause and put it right, as `stages/review.md` says under "A test that fails". The wave is in Review already, so there is no stage to change. After the fixes' review, a worker corrects any closure or page they made wrong, the closures' reviewer reads them again, and the final checks run again.
 
-**A wave with no final checks on record** lands only where this machine can run none of its suites, or on the person's word: LCW says so and does not stop you. Its pull request and the sweep's last report then say "no final checks", and nothing you write calls it checked.
+**A wave with no final checks on record** lands only where it changes nothing but documents, where this machine can run none of its suites, or on the person's word: LCW says so and does not stop you. Its pull request and the sweep's last report then say "no final checks", and nothing you write calls it checked.

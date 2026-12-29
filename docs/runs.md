@@ -14,7 +14,7 @@ Where you merge your own work, you can press "Go and merge" instead of "Go". Cla
 
 After your "Go", Claude comes back to you if something cannot be built as agreed, or needs something only you can give, such as a credential. Ideas that go beyond what you agreed are offered to you, not built.
 
-A defect from before your change is fixed only if you say so, or if it keeps what you asked for from working. The pull request names it, unless it is a security hole in a public repository: that you are told in the conversation.
+A defect from before your change is fixed only if you say so, if your change made it worse, or if it keeps what you asked for from working. The pull request names it, unless it is a security hole in a public repository: that you are told in the conversation.
 
 Nothing of a run is pushed, merged or deployed before its review has passed. So "merge it when it is ready" means at the end; give something urgent to another session, as a small change of its own. What can only be measured on GitHub may be tried there earlier, on a throwaway branch with none of the run's work in it.
 
