@@ -59,7 +59,7 @@ Reviewers start with fresh eyes: they are shown the work and not the decisions m
 - the fixes to earlier milestones that landed between those two commits, by commit id, each with the problem it answers: about seven in ten problems found when fixes were checked had been put in by a fix. Name as left out those that had a check of their own;
 - each test written down as not seen failing.
 
-Judge each problem it reports as `stages/review.md` says: a fault is fixed, all others are no fault. What comes first becomes a fix task now. The small ones go on the list, and one worker takes an area's as soon as its files are free, beside the next milestone; those still open when the last task is done are fixed in Review. Where you think the check is wrong, as when it challenges a decision it has not seen, leave the code and put the reason in the ledger.
+Judge each problem it reports as `stages/review.md` says: a fault is fixed, all others are no fault. What comes first becomes a fix task now, together with any small one in the same piece. The other small ones go on the list, and Review fixes them in one pass. One that challenges a decision the check has not seen may be no fault: that file says when.
 
 ## A fix task
 

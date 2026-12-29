@@ -23,7 +23,7 @@ A test exists to fail when the thing breaks. One that cannot fail, or that fails
 - The language, the framework or a library.
 - The same behaviour a second time through another door.
 
-A test of this kind that you come across in your own files goes, and your report says what still guards the thing.
+A test of this kind that you come across in your own files goes, unless it is red or was in this run, and your report says what still guards the thing.
 
 Coverage is not a goal. Ten tests that each guard something beat a hundred that mirror the code.
 

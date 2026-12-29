@@ -35,7 +35,7 @@ Change nothing in the repository and fix nothing.
 4. **It will last.** Anything that grows without limit (files never cleaned up, a list that only grows, work that rises with history), and any date, version, size or count that runs out within months, is a problem even when it looks deliberate.
 5. **Nothing is over-built**: a wrapper around one thing, an interface with one implementation, a setting with one value, a dependency for a few lines, a feature no task asked for, a test that only says the code again or takes seconds for no reason. Say what the boring version is.
 
-A missing test is a problem only where nothing would catch money, access, or data that cannot simply be got again going wrong. Do not break code to see whether a test can fail: past runs found nothing late that way. The exception is a test your brief names as not seen failing: take its fix out or break the line it guards, and run that test alone.
+A missing test is a problem only where nothing would catch money, access, or data that cannot simply be got again going wrong. One that the range took out is a problem unless you can say what still guards the thing, or that it guarded nothing. Do not break code to see whether a test can fail: past runs found nothing late that way. The exception is a test your brief names as not seen failing: take its fix out or break the line it guards, and run that test alone.
 
 Style, naming and "could be cleaner" are not problems. Code that names what its reader cannot open is: a spec, plan, requirement or task id, milestone or review, in a comment, a test's name or a message.
 
