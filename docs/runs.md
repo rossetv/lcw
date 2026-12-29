@@ -8,9 +8,9 @@ Claude says what it would change, and changes nothing until you say yes, unless 
 
 ## A Build
 
-<p align="center"><img src="pictures/build.svg" width="830" alt="A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. If one thing you asked for still fails you choose, keep going or take it out; the tests your change touches run on your computer, and only then is anything pushed: it ends in a draft pull request, on which GitHub runs all your tests, sometimes with a second draft for the rare cases, to merge after the first."></p>
+<p align="center"><img src="pictures/build.svg" width="830" alt="A Build from top to bottom. You and Claude talk it through, it plays the whole intent back, and you approve once; one agent then writes the spec, another reads it cold and a third plans, workers build each milestone side by side while the one before gets a single code review, and fresh reviewers compare the result with what you approved, each fix going back to the reviewer who raised it. If one thing you asked for still fails you choose, keep going or take it out; every fault found in your change is fixed and all your tests pass on your computer, and only then is anything pushed: it ends in one draft pull request, on which GitHub runs all your tests again before you merge it."></p>
 
-Where you merge your own work, you can press "Go and merge" instead of "Go". Claude then merges the pull request and its follow-up once their review and GitHub's tests have passed. If only an approval is missing, it merges without it, as an administrator; a red or missing check it never goes past.
+Where you merge your own work, you can press "Go and merge" instead of "Go". Claude then merges the pull request once its review and GitHub's tests have passed. If only an approval is missing, it merges without it, as an administrator; a red or missing check it never goes past.
 
 After your "Go", Claude comes back to you if something cannot be built as agreed, or needs something only you can give, such as a credential. Ideas that go beyond what you agreed are offered to you, not built.
 
@@ -18,9 +18,9 @@ A defect from before your change is fixed only if you say so, or if it keeps wha
 
 Nothing of a run is pushed, merged or deployed before its review has passed. So "merge it when it is ready" means at the end; give something urgent to another session, as a small change of its own. What can only be measured on GitHub may be tried there earlier, on a throwaway branch with none of the run's work in it.
 
-GitHub runs your whole test suites, on the pull request. They run on your computer instead if the repository is private, if GitHub has no working job for them, or if they take only a minute or two.
+A Build ends in one pull request, and every fault Claude knows of, small ones too, is fixed before it tells you that it is ready. A second one comes only for something that shows once the change is live.
 
-If you merge the first of two drafts with a squash, and not with a merge commit, ask Claude to move the second over.
+Your whole test suites run once on your computer, at the end of the review, and again on GitHub, on the pull request. Claude aims to keep them under five minutes, and takes out tests that guard nothing. A test that fails is never put down to chance: Claude looks for what made it fail and corrects that.
 
 ## A Sweep
 
