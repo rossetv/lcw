@@ -435,8 +435,8 @@ function joined(s, a, b) {
  */
 function reviewedOn(s, y, tip) {
   if (!y.branch || !passedReview(y) || !branchExists(s.repoRoot, y.branch)) return []
-  // what is committed on a shipped wave afterwards had no review
-  const read = y.status === 'shipped' ? y.covered ?? y.checked ?? y.mergingAt : `refs/heads/${y.branch}`
+  // what is committed on a shipped wave afterwards had no review, and its final checks may have run on less or on more
+  const read = y.status === 'shipped' ? y.shippedAt : `refs/heads/${y.branch}`
   if (![y.base, read].every((c) => c && hasCommit(s, c)) || !isAncestor(s, read, tip)) return []
   return madeHere(s.repoRoot, y, read, true)
 }
@@ -455,10 +455,12 @@ function resolvedMerge(s, sha) {
 function carriedBy(s, w, tip) {
   // what w made, or what is published already, another wave holds only by having merged it in: none of it is that wave's
   const mine = new Set(madeHere(s.repoRoot, w, tip))
-  // nor is what a third wave made and its own review passed
+  // nor is what a third wave made and its own review passed. Where x has passed too this only says what goes out, so a
+  // wave that gets no line of its own is counted with x
+  const listed = (y) => y.status === 'running' && (independent(s) || y.n < w.n)
   const reviewed = new Map()
   const answered = (x) => (sha) => s.sweep.waves.some((y) => {
-    if (y === x || y === w) return false
+    if (y === x || y === w || (passedReview(x) && !listed(y))) return false
     if (!reviewed.has(y)) reviewed.set(y, new Set(reviewedOn(s, y, tip)))
     return reviewed.get(y).has(sha)
   })
@@ -2009,7 +2011,7 @@ const commands = {
         const { checked, step, unchecked: was, forced, firstReviewAt, noReview } = wave
         wave.beforeShipped = { checked, step, unchecked: was, forced, firstReviewAt, noReview }
         recordWaveEntry(wave, 'shipped', past)
-        Object.assign(wave, { status: 'shipped', pr, fixed, ...(partial ? { partial } : {}), ...(empty ? { empty: true } : {}), ...(landedWith ? { landedWith } : {}) })
+        Object.assign(wave, { status: 'shipped', shippedAt: tip, pr, fixed, ...(partial ? { partial } : {}), ...(empty ? { empty: true } : {}), ...(landedWith ? { landedWith } : {}) })
         if (!nothing) st.sweep.lastLanded = wave.n
         if (unchecked) wave.unchecked = unchecked
         else delete wave.unchecked
@@ -2072,7 +2074,7 @@ const commands = {
             else wave.unchecked = was.unchecked
           }
         }
-        for (const k of ['beforeShipped', 'fixed', 'partial', 'empty', 'landedWith']) delete wave[k]
+        for (const k of ['beforeShipped', 'shippedAt', 'fixed', 'partial', 'empty', 'landedWith']) delete wave[k]
         Object.assign(wave, { status: 'running', pr: null, worktree })
       }, wave)
       return out(`wave ${n} put back: running, in ${wave.stage}${wave.step ? `, at ${wave.step}` : ''}`, `worktree: ${worktree}`,

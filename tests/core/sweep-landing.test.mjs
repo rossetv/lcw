@@ -177,6 +177,62 @@ test('what is committed on a wave after it shipped is not credited to its review
   await heldByThree(t, two)
 })
 
+test('final checks recorded again on a shipped wave do not stand for a review of what came after it', async () => {
+  const t = await sweepOf('merged', 3)
+  const one = await t.wave('one.txt')
+  await t.review(1)
+  await t.on(1, 'wave', 'step', 'final checks')
+  await t.on(1, 'wave', 'step', 'merging')
+  await t.on(1, 'wave', 'shipped', '--pr', '7')
+  commit(one, 'late.txt', 'late\n')
+  await t.on(1, 'wave', 'step', 'final checks')
+  const two = await t.wave('two.txt')
+  git(await t.wave(), 'merge', '-q', '--no-ff', '--no-edit', 'lcw/tidy-wave-1')
+  await heldByThree(t, two)
+})
+
+test('what a wave took out between its final checks and shipping is not credited to it', async () => {
+  const t = await sweepOf('merged', 3)
+  const one = await t.wave('one.txt', 'bad.txt')
+  await t.review(1)
+  await t.on(1, 'wave', 'step', 'final checks')
+  const two = await t.wave('two.txt')
+  git(await t.wave(), 'merge', '-q', '--no-ff', '--no-edit', 'lcw/tidy-wave-1')
+  git(one, 'revert', '--no-edit', 'HEAD')
+  await t.on(1, 'wave', 'step', 'merging')
+  await t.on(1, 'wave', 'shipped', '--pr', '7')
+  await heldByThree(t, two)
+})
+
+test('commits of a wave that gets no line of its own are counted with the reviewed wave that brings them', async () => {
+  const shipped = await sweepOf('merged', 3)
+  await shipped.wave('one.txt')
+  await shipped.review(1)
+  await shipped.on(1, 'wave', 'step', 'merging')
+  await shipped.on(1, 'wave', 'shipped', '--pr', '7')
+  const later = await sweepOf('stacked', 3)
+  const first = await later.wave('one.txt')
+  await later.on(1, 'stage', 'Review')
+
+  const two = await shipped.wave('two.txt')
+  git(await shipped.wave('three.txt'), 'merge', '-q', '--no-edit', 'lcw/tidy-wave-1')
+  const second = await later.wave('two.txt')
+  await later.on(2, 'stage', 'Review')
+  await later.wave('three.txt')
+  git(first, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-3')
+  await later.review(3)
+  await later.on(3, 'wave', 'step', 'final checks')
+
+  for (const [t, wt, by] of [[shipped, two, 3], [later, second, 1]]) {
+    await t.review(by)
+    await t.on(by, 'wave', 'step', 'final checks')
+    git(wt, 'merge', '-q', '--no-edit', `lcw/tidy-wave-${by}`)
+    await t.review(2)
+    await t.on(2, 'stage', 'Ship')
+    assert.match(await t.on(2, 'wave', 'step', 'merging'), new RegExp(`Wave 2 carries 2 commits of wave ${by}, which has passed`))
+  }
+})
+
 test('a shipped wave is credited with what was reviewed, and one whose base is gone stops nothing', async () => {
   const t = await sweepOf('merged', 3)
   await t.wave('one.txt')
