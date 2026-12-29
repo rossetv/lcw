@@ -124,6 +124,48 @@ for (const prs of ['merged', 'end']) test(`a wave another has merged in by hand 
   assert.doesNotMatch(await t.on(1, 'wave', 'shipped'), foreign)
 })
 
+for (const prs of ['merged', 'end']) test(`a commit two waves merged in is credited to the wave that made it (${prs})`, async () => {
+  const t = await sweepOf(prs, 3)
+  await t.wave('one.txt')
+  await t.on(1, 'stage', 'Review')
+  const two = await t.wave('two.txt')
+  const three = await t.wave('three.txt')
+  for (const wt of [two, three]) git(wt, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-1')
+  await t.review(2)
+  await t.on(2, 'stage', 'Ship')
+  const before = await t.cli('wave', 'step', 'merging', '--wave', '2')
+  assert.equal(before.code, 1, before.out)
+  assert.match(before.out, /holds commits of wave 1, whose Review has not passed/, 'the one that made it still holds it back')
+  assert.doesNotMatch(before.out, /wave 3/i)
+
+  await t.review(1)
+  await t.on(1, 'wave', 'step', 'final checks')
+  const merging = await t.on(2, 'wave', 'step', 'merging')
+  assert.match(merging, /Wave 2 carries 1 commit of wave 1, which has passed its review/)
+  assert.doesNotMatch(merging, /wave 3/i)
+  assert.doesNotMatch(await t.on(2, 'wave', 'shipped'), /Wave 3 has/)
+})
+
+test('a wave that settled a conflict with a reviewed one is still held to its own review', async () => {
+  const t = await sweepOf('merged', 3)
+  const one = await t.wave()
+  commit(one, 'same.txt', 'one\n')
+  await t.review(1)
+  await t.on(1, 'wave', 'step', 'final checks')
+  const two = await t.wave('two.txt')
+  const three = await t.wave()
+  // the resolution is all wave 3 made of its own, once what it conflicted with is on main
+  commit(t.repo, 'same.txt', 'main\n')
+  git(t.repo, 'update-ref', 'refs/remotes/origin/main', 'main')
+  git(three, 'merge', '-q', '--ff-only', 'origin/main')
+  assert.throws(() => git(three, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-1'))
+  commit(three, 'same.txt', 'both\n')
+  git(two, 'merge', '-q', '--no-edit', 'lcw/tidy-wave-3')
+  await t.review(2)
+  await t.on(2, 'stage', 'Ship')
+  await t.refused(2, [/holds commits of wave 3, whose Review has not passed/], 'wave', 'step', 'merging')
+})
+
 // what reached a wave by fast-forward is in no branch's log as made there
 test('a wave holding what an unreviewed one took from a side branch is not landed', async () => {
   const t = await sweepOf('merged', 2)
